@@ -11,6 +11,7 @@ import {
   GraduationCap,
   LogOut,
   ChevronLeft,
+  User,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -20,6 +21,7 @@ const navItems = [
   { label: 'My Reports', href: '/student/my-reports', icon: FileText },
   { label: 'All Issues', href: '/student/issues', icon: List },
   { label: 'Notifications', href: '/student/notifications', icon: Bell },
+  { label: 'Profile', href: '/student/profile', icon: User },
 ];
 
 export default function StudentSidebar() {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
@@ -16,14 +16,18 @@ import {
   ThumbsUp,
   Loader2,
   ChevronRight,
+  ClipboardList,
+  Search,
 } from 'lucide-react';
 
 // ── Status / Priority helpers ──
 const statusConfig: Record<string, { label: string; class: string }> = {
-  OPEN: { label: 'Open', class: 'badge-open' },
+  REPORTED: { label: 'Reported', class: 'badge-open' },
+  ASSIGNED: { label: 'Assigned', class: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' },
   IN_PROGRESS: { label: 'In Progress', class: 'badge-in-progress' },
+  VERIFICATION: { label: 'Verification', class: 'bg-purple-500/10 text-purple-500 border-purple-500/20' },
   RESOLVED: { label: 'Resolved', class: 'badge-resolved' },
-  CLOSED: { label: 'Closed', class: 'badge-closed' },
+  REJECTED: { label: 'Rejected', class: 'badge-closed' },
 };
 
 const priorityConfig: Record<string, { label: string; class: string }> = {
@@ -45,13 +49,30 @@ const categoryEmoji: Record<string, string> = {
 
 export default function DashboardPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(null);
-
   useEffect(() => {
     const t = localStorage.getItem('token');
-    if (!t) router.push('/login');
-    else setToken(t);
+    if (!t) {
+      router.push('/login');
+    } else {
+      setToken(t);
+    }
   }, [router]);
+
+  const upvoteMutation = useMutation({
+    mutationFn: async (issueId: string) => {
+      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/upvote`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to toggle upvote');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+    },
+  });
 
   const { data: issues, isLoading } = useQuery({
     queryKey: ['issues'],
@@ -71,52 +92,143 @@ export default function DashboardPage() {
     enabled: !!token,
   });
 
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
+      const res = await fetch('http://localhost:3001/api/auth/profile', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to fetch profile');
+      return res.json();
+    },
+    enabled: !!token,
+  });
+
   if (!token) return null;
 
   // ── KPI calculations ──
   const total = issues?.length ?? 0;
-  const pending = issues?.filter((i: any) => i.status === 'OPEN').length ?? 0;
-  const inProgress = issues?.filter((i: any) => i.status === 'IN_PROGRESS').length ?? 0;
-  const resolved = issues?.filter((i: any) => i.status === 'RESOLVED').length ?? 0;
+  const myReports = issues?.filter((i: any) => i.authorId === profile?.id).length ?? 0;
+  const openIssues = issues?.filter((i: any) => 
+    i.status === 'REPORTED' || 
+    i.status === 'ASSIGNED' || 
+    i.status === 'IN_PROGRESS' || 
+    i.status === 'VERIFICATION'
+  ).length ?? 0;
+  const resolvedIssues = issues?.filter((i: any) => i.status === 'RESOLVED').length ?? 0;
+  
+  let votesContributed = 0;
+  if (issues && profile?.id) {
+    issues.forEach((issue: any) => {
+      if (issue.upvotes?.some((u: any) => u.userId === profile.id)) {
+        votesContributed++;
+      }
+    });
+  }
 
   const kpis = [
-    { label: 'Total Issues', value: total, icon: BarChart3, color: 'text-primary', bg: 'bg-primary/10' },
-    { label: 'Pending', value: pending, icon: Clock, color: 'text-amber-500', bg: 'bg-amber-500/10' },
-    { label: 'In Progress', value: inProgress, icon: AlertTriangle, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-    { label: 'Resolved', value: resolved, icon: CheckCircle2, color: 'text-green-500', bg: 'bg-green-500/10' },
+    { label: 'My Reports', value: myReports, subtitle: 'Issues Reported', icon: BarChart3, color: 'text-primary', bg: 'bg-primary/10' },
+    { label: 'Open Issues', value: openIssues, subtitle: 'Still Active', icon: AlertTriangle, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+    { label: 'Resolved Issues', value: resolvedIssues, subtitle: 'Resolved', icon: CheckCircle2, color: 'text-green-500', bg: 'bg-green-500/10' },
+    { label: 'Votes Contributed', value: votesContributed, subtitle: 'Issues Supported', icon: ThumbsUp, color: 'text-purple-500', bg: 'bg-purple-500/10' },
   ];
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening';
+  const firstName = profile?.name ? profile.name.split(' ')[0] : 'User';
+  const userId = profile?.id;
+
+  // Generate recent updates
+  const recentUpdates = issues
+    ? [...issues]
+        .sort((a: any, b: any) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+        .slice(0, 4)
+        .map((issue: any) => {
+          let text = '';
+          if (issue.status === 'RESOLVED') text = 'Marked as Resolved';
+          else if (issue.status === 'IN_PROGRESS') text = 'Status changed to In Progress';
+          else if (issue.status === 'CLOSED') text = 'Issue Closed';
+          else if (issue.assignedDepartment) text = `Assigned to ${issue.assignedDepartment.name}`;
+          else text = 'Recently Reported';
+
+          return {
+            id: issue.id,
+            title: issue.title,
+            emoji: categoryEmoji[issue.category] ?? '📋',
+            text,
+          };
+        })
+    : [];
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Dashboard" subtitle="Overview of all campus issues" />
+      <Topbar title={`${greeting}, ${firstName} 👋`} subtitle="Report campus issues and track their progress." />
 
       <div className="p-6 space-y-6">
         {/* ── KPI Cards ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {kpis.map((kpi, i) => (
-            <div key={i} className="bg-card border border-border rounded-xl p-5 flex items-center gap-4">
-              <div className={`w-11 h-11 rounded-lg ${kpi.bg} flex items-center justify-center flex-shrink-0`}>
-                <kpi.icon className={`w-5 h-5 ${kpi.color}`} />
+            <div key={i} className="bg-card border border-border rounded-xl p-5 flex flex-col justify-between">
+              <div className="flex items-start justify-between mb-4">
+                <p className="text-[14px] font-semibold text-muted-foreground">{kpi.label}</p>
+                <div className={`w-8 h-8 rounded-lg ${kpi.bg} flex items-center justify-center flex-shrink-0`}>
+                  <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
+                </div>
               </div>
               <div>
-                <p className="text-[12px] font-medium text-muted-foreground uppercase tracking-wide">{kpi.label}</p>
-                <p className="text-[24px] font-bold text-foreground leading-tight">
+                <h3 className="text-3xl font-bold text-foreground">
                   {isLoading ? '—' : kpi.value}
-                </p>
+                </h3>
+                <p className="text-[12px] text-muted-foreground mt-1">{kpi.subtitle}</p>
               </div>
             </div>
           ))}
         </div>
 
-        {/* ── Header Row ── */}
-        <div className="flex items-center justify-between">
-          <h2 className="text-[18px] font-bold text-foreground">Recent Issues</h2>
-          <Link href="/student/report-issue">
-            <Button className="h-9 rounded-lg text-[13px] font-semibold">
-              <PlusCircle className="w-4 h-4 mr-2" /> Report Issue
-            </Button>
-          </Link>
+        {/* ── Quick Actions ── */}
+        <div className="space-y-4">
+          <h2 className="text-[18px] font-bold text-foreground">Quick Actions</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Link href="/student/report-issue" className="block">
+              <Button variant="outline" className="w-full h-[72px] text-[16px] font-semibold justify-start px-6 bg-card hover:bg-secondary/80 border-border transition-all">
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mr-4">
+                  <PlusCircle className="w-5 h-5 text-primary" />
+                </div>
+                Report New Issue
+              </Button>
+            </Link>
+            <Link href="/student/my-reports" className="block">
+              <Button variant="outline" className="w-full h-[72px] text-[16px] font-semibold justify-start px-6 bg-card hover:bg-secondary/80 border-border transition-all">
+                <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center mr-4">
+                  <ClipboardList className="w-5 h-5 text-amber-500" />
+                </div>
+                View My Reports
+              </Button>
+            </Link>
+            <Link href="/student/issues" className="block">
+              <Button variant="outline" className="w-full h-[72px] text-[16px] font-semibold justify-start px-6 bg-card hover:bg-secondary/80 border-border transition-all">
+                <div className="w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center mr-4">
+                  <Search className="w-5 h-5 text-purple-500" />
+                </div>
+                Browse Campus Issues
+              </Button>
+            </Link>
+          </div>
         </div>
+
+        {/* ── Main Content Grid ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* Left Column: Recent Issues */}
+          <div className="lg:col-span-2 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[18px] font-bold text-foreground">Recent Issues</h2>
+              <Link href="/student/report-issue">
+                <Button className="h-9 rounded-lg text-[13px] font-semibold">
+                  <PlusCircle className="w-4 h-4 mr-2" /> Report Issue
+                </Button>
+              </Link>
+            </div>
 
         {/* ── Issue List ── */}
         {isLoading ? (
@@ -145,6 +257,7 @@ export default function DashboardPage() {
               return (
                 <div
                   key={issue.id}
+                  onClick={() => router.push(`/student/issues/${issue.id}`)}
                   className={`flex items-center gap-4 px-5 py-4 hover:bg-secondary/50 transition-colors cursor-pointer group ${
                     index < issues.length - 1 ? 'border-b border-border' : ''
                   }`}
@@ -183,10 +296,20 @@ export default function DashboardPage() {
 
                   {/* Votes + Arrow */}
                   <div className="flex items-center gap-3 flex-shrink-0">
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <ThumbsUp className="w-3.5 h-3.5" />
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        upvoteMutation.mutate(issue.id);
+                      }}
+                      className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                        issue.upvotes?.some((u: any) => u.userId === userId)
+                          ? 'text-primary bg-primary/10 hover:bg-primary/20'
+                          : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                      }`}
+                    >
+                      <ThumbsUp className={`w-3.5 h-3.5 ${issue.upvotes?.some((u: any) => u.userId === userId) ? 'fill-current' : ''}`} />
                       <span className="text-[12px] font-medium">{issue.upvotes?.length ?? 0}</span>
-                    </div>
+                    </button>
                     <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                 </div>
@@ -194,6 +317,33 @@ export default function DashboardPage() {
             })}
           </div>
         )}
+          </div>
+
+          {/* Right Column: Recent Updates Widget */}
+          <div className="space-y-4">
+            <h2 className="text-[18px] font-bold text-foreground">Recent Updates</h2>
+            <div className="bg-card border border-border rounded-xl p-5">
+              {recentUpdates.length === 0 ? (
+                <p className="text-[13px] text-muted-foreground text-center py-4">No recent updates.</p>
+              ) : (
+                <div className="space-y-2">
+                  {recentUpdates.map((update, idx) => (
+                    <Link href={`/student/issues/${update.id}`} key={update.id} className="block">
+                      <div className={`flex items-start gap-3 p-3 rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer ${idx < recentUpdates.length - 1 ? 'border-b border-border' : ''}`}>
+                        <div className="text-[18px] mt-0.5">{update.emoji}</div>
+                        <div>
+                          <h4 className="text-[14px] font-semibold text-foreground line-clamp-1 mb-0.5 group-hover:text-primary transition-colors">{update.title}</h4>
+                          <p className="text-[13px] text-muted-foreground">{update.text}</p>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          
+        </div>
       </div>
     </div>
   );

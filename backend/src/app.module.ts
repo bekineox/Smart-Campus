@@ -5,9 +5,10 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { IssuesModule } from './issues/issues.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
-  imports: [PrismaModule, UsersModule, AuthModule, IssuesModule],
+  imports: [PrismaModule, UsersModule, AuthModule, IssuesModule, NotificationsModule],
   controllers: [AppController],
   providers: [AppService],
 })

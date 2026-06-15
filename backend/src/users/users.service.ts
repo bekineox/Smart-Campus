@@ -8,15 +8,37 @@ export class UsersService {
 
   async user(
     userWhereUniqueInput: Prisma.UserWhereUniqueInput,
-  ): Promise<User | null> {
+  ): Promise<any | null> {
     return this.prisma.user.findUnique({
       where: userWhereUniqueInput,
+      include: {
+        department: true,
+      },
+    });
+  }
+
+  async updateUser(params: {
+    where: Prisma.UserWhereUniqueInput;
+    data: Prisma.UserUpdateInput;
+  }): Promise<any> {
+    return this.prisma.user.update({
+      where: params.where,
+      data: params.data,
+      include: {
+        department: true,
+      },
     });
   }
 
   async createUser(data: Prisma.UserCreateInput): Promise<User> {
     return this.prisma.user.create({
       data,
+    });
+  }
+
+  async getDepartments() {
+    return this.prisma.department.findMany({
+      orderBy: { name: 'asc' },
     });
   }
 }

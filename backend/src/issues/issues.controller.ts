@@ -8,6 +8,8 @@ import {
   Delete,
   UseGuards,
   Request,
+  UseInterceptors,
+  UploadedFiles,
 } from '@nestjs/common';
 import { IssuesService } from './issues.service';
 import type { CreateIssueDto, UpdateIssueDto } from '@smart-campus/shared';
@@ -16,6 +18,9 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '@prisma/client';
 import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
 
 @ApiTags('issues')
 @ApiBearerAuth()
@@ -23,6 +28,30 @@ import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagg
 @Controller('api/issues')
 export class IssuesController {
   constructor(private readonly issuesService: IssuesService) {}
+
+  @Post('upload')
+  @Roles(Role.STUDENT, Role.STAFF)
+  @UseInterceptors(
+    AnyFilesInterceptor({
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (req, file, cb) => {
+          const randomName = Array(32)
+            .fill(null)
+            .map(() => Math.round(Math.random() * 16).toString(16))
+            .join('');
+          cb(null, `${randomName}${extname(file.originalname)}`);
+        },
+      }),
+    }),
+  )
+  @ApiOperation({ summary: 'Upload file evidence (photos/videos)' })
+  uploadFiles(@UploadedFiles() files: Array<any>) {
+    return files.map((file) => ({
+      url: `http://localhost:3001/uploads/${file.filename}`,
+      type: file.mimetype.startsWith('video/') ? 'video' : 'image',
+    }));
+  }
 
   @Post()
   @Roles(Role.STUDENT, Role.STAFF)
@@ -45,6 +74,28 @@ export class IssuesController {
   @ApiResponse({ status: 404, description: 'Issue not found.' })
   findOne(@Param('id') id: string) {
     return this.issuesService.findOne(id);
+  }
+
+  @Post(':id/upvote')
+  @ApiOperation({ summary: 'Toggle upvote for an issue' })
+  @ApiResponse({ status: 200, description: 'Upvote toggled.' })
+  @ApiResponse({ status: 404, description: 'Issue not found.' })
+  toggleUpvote(@Param('id') id: string, @Request() req: any) {
+    // Allows any authenticated user to upvote
+    return this.issuesService.toggleUpvote(id, req.user.id);
+  }
+
+  @Post(':id/verify')
+  @Roles(Role.STUDENT)
+  @ApiOperation({ summary: 'Verify issue resolution' })
+  @ApiResponse({ status: 200, description: 'Resolution verified.' })
+  @ApiResponse({ status: 404, description: 'Issue not found.' })
+  verify(
+    @Param('id') id: string,
+    @Body() body: { resolved: boolean; reason?: string },
+    @Request() req: any
+  ) {
+    return this.issuesService.verify(id, body.resolved, req.user.id, body.reason);
   }
 
   @Patch(':id')

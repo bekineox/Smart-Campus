@@ -62,4 +62,25 @@ export class AuthService {
       }
     };
   }
+
+  async updateProfile(userId: string, data: { name?: string; departmentId?: string }) {
+    const updateData: any = {};
+    if (data.name !== undefined) updateData.name = data.name;
+    if (data.departmentId !== undefined) {
+      updateData.departmentId = data.departmentId || null;
+    }
+    
+    const user = await this.usersService.updateUser({
+      where: { id: userId },
+      data: updateData
+    });
+    
+    // Return updated user profile info omitting password
+    const { password, ...result } = user;
+    return result;
+  }
+
+  async getDepartments() {
+    return this.usersService.getDepartments();
+  }
 }
