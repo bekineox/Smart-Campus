@@ -13,6 +13,8 @@ model User {
   password  String
   role      Role     @default(STUDENT)
   name      String
+  departmentId String?
+  department Department? @relation("StaffDepartment", fields: [departmentId], references: [id])
   issues    Issue[]
   upvotes   Upvote[]
   notifications Notification[]
@@ -30,6 +32,7 @@ model Department {
   id        String   @id @default(uuid())
   name      String   @unique
   issues    Issue[]
+  staff     User[]   @relation("StaffDepartment")
 }
 
 model Issue {

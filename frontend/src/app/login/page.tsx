@@ -32,7 +32,10 @@ export default function LoginPage() {
     },
     onSuccess: (data) => {
       localStorage.setItem('token', data.access_token);
-      router.push('/dashboard');
+      const role = data.user.role;
+      if (role === 'ADMIN') router.push('/admin/dashboard');
+      else if (role === 'STAFF') router.push('/department/dashboard');
+      else router.push('/student/dashboard');
     },
     onError: (err: any) => {
       setError(err.message);
