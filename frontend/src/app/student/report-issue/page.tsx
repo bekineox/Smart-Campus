@@ -10,7 +10,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
-import Sidebar from '@/components/layout/sidebar';
 import { ArrowLeft, ImageIcon, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -59,7 +58,7 @@ export default function CreateIssuePage() {
       }
       return response.json();
     },
-    onSuccess: () => router.push('/dashboard'),
+    onSuccess: () => router.push('/student/dashboard'),
     onError: (err: any) => setError(err.message),
   });
 
@@ -82,13 +81,11 @@ export default function CreateIssuePage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <Sidebar />
-      <main className="flex-1 ml-[240px]">
-        <Topbar title="Report Issue" subtitle="Submit a new campus facility issue" />
+    <>
+      <Topbar title="Report Issue" subtitle="Submit a new campus facility issue" />
 
         <div className="p-6 max-w-2xl">
-          <Link href="/dashboard" className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors mb-6">
+          <Link href="/student/dashboard" className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors mb-6">
             <ArrowLeft className="w-4 h-4" /> Back to Dashboard
           </Link>
 
@@ -187,7 +184,7 @@ export default function CreateIssuePage() {
 
                 {/* Actions */}
                 <div className="flex justify-end gap-3 pt-4 border-t border-border">
-                  <Link href="/dashboard">
+                  <Link href="/student/dashboard">
                     <Button type="button" variant="ghost" className="h-10 rounded-lg text-[13px]">Cancel</Button>
                   </Link>
                   <Button
@@ -206,7 +203,6 @@ export default function CreateIssuePage() {
             </form>
           </Card>
         </div>
-      </main>
-    </div>
+    </>
   );
 }

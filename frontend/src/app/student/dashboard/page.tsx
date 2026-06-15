@@ -111,7 +111,7 @@ export default function DashboardPage() {
         {/* ── Header Row ── */}
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-bold text-foreground">Recent Issues</h2>
-          <Link href="/issues/new">
+          <Link href="/student/report-issue">
             <Button className="h-9 rounded-lg text-[13px] font-semibold">
               <PlusCircle className="w-4 h-4 mr-2" /> Report Issue
             </Button>
@@ -131,7 +131,7 @@ export default function DashboardPage() {
             </div>
             <h3 className="text-[18px] font-bold text-foreground mb-2">All clear!</h3>
             <p className="text-[14px] text-muted-foreground mb-6 max-w-xs">No issues have been reported yet. Be the first to make a difference.</p>
-            <Link href="/issues/new">
+            <Link href="/student/report-issue">
               <Button className="rounded-lg">Report an Issue</Button>
             </Link>
           </div>

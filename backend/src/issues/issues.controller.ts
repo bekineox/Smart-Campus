@@ -10,7 +10,7 @@ import {
   Request,
 } from '@nestjs/common';
 import { IssuesService } from './issues.service';
-import { CreateIssueDto, UpdateIssueDto } from '@smart-campus/shared';
+import type { CreateIssueDto, UpdateIssueDto } from '@smart-campus/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
