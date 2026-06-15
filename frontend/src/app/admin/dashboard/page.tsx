@@ -15,6 +15,7 @@ import {
   ListChecks,
   Loader2,
   ShieldCheck,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -31,6 +32,7 @@ type Issue = {
     name?: string;
   } | null;
   upvotes?: Array<unknown>;
+  affectedStudents?: number;
 };
 
 type OverviewCard = {
@@ -165,6 +167,75 @@ function TrendChart({
           <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
           Resolved
         </span>
+      </div>
+    </div>
+  );
+}
+
+const categoryIcons: Record<string, string> = {
+  WATER: '🚰',
+  ELECTRICITY: '⚡',
+  DORMITORY: '🏠',
+  CLASSROOM: '📚',
+  CAFETERIA: '🍽',
+  ENVIRONMENT: '🌳',
+  SECURITY: '🔒',
+};
+
+function ImpactWidget({ issues }: { issues: Issue[] }) {
+  const impacted = useMemo(() => {
+    return issues
+      .filter((issue) => (issue.affectedStudents ?? 0) > 0)
+      .sort((a, b) => (b.affectedStudents ?? 0) - (a.affectedStudents ?? 0))
+      .slice(0, 5);
+  }, [issues]);
+
+  const totalAffected = impacted.reduce((sum, issue) => sum + (issue.affectedStudents ?? 0), 0);
+
+  return (
+    <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[13px] font-semibold text-muted-foreground">Issue Impact</p>
+          <h2 className="mt-1 text-[18px] font-bold text-foreground">Affected Students</h2>
+        </div>
+        <Users className="h-5 w-5 text-primary" />
+      </div>
+
+      <div className="mb-4 rounded-lg bg-primary/5 px-4 py-3 text-center">
+        <p className="text-3xl font-bold text-primary">{totalAffected}</p>
+        <p className="text-[12px] font-semibold text-muted-foreground">total students across top issues</p>
+      </div>
+
+      <div className="space-y-3">
+        {impacted.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-border bg-secondary/30 px-4 py-6 text-center">
+            <p className="text-[13px] font-semibold text-foreground">No impact data</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              Set affected student counts on issues to see impact.
+            </p>
+          </div>
+        ) : (
+          impacted.map((issue) => (
+            <div key={issue.id} className="border-b border-border pb-3 last:border-b-0 last:pb-0">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-base">{categoryIcons[issue.category] ?? '📌'}</span>
+                    <p className="truncate text-[13px] font-semibold text-foreground" title={issue.title}>
+                      {issue.title}
+                    </p>
+                  </div>
+                  <p className="mt-1.5 text-[12px] text-muted-foreground">{issue.location}</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-[18px] font-bold text-rose-500">{issue.affectedStudents ?? 0}</p>
+                  <p className="text-[10px] font-semibold text-muted-foreground">students</p>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
@@ -556,6 +627,8 @@ export default function AdminDashboardPage() {
 
           <div className="space-y-6">
             <CalendarWidget issues={issues} visibleMonth={visibleMonth} onMonthChange={setVisibleMonth} />
+
+            <ImpactWidget issues={issues} />
 
             <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between gap-3">
