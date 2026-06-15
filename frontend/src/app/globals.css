@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+/* ── Smart Campus Design Tokens ── */
+:root {
+  /* Primary (Trust / System Core) */
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-foreground: #FFFFFF;
+
+  /* Success (Resolved) */
+  --success: #16A34A;
+  --success-light: #22C55E;
+
+  /* Warning (In Progress) */
+  --warning: #F59E0B;
+  --warning-light: #FBBF24;
+
+  /* Danger (Urgent / Critical) */
+  --destructive: #EF4444;
+  --destructive-hover: #DC2626;
+  --destructive-foreground: #FFFFFF;
+
+  /* Neutral (Light Mode) */
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+  --secondary: #F1F5F9;
+  --secondary-foreground: #334155;
+  --muted: #F1F5F9;
+  --muted-foreground: #94A3B8;
+  --accent: #F1F5F9;
+  --accent-foreground: #0F172A;
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #2563EB;
+  --radius: 0.75rem;
+
+  /* Sidebar */
+  --sidebar-bg: #FFFFFF;
+  --sidebar-border: #E2E8F0;
+  --sidebar-text: #64748B;
+  --sidebar-text-active: #2563EB;
+  --sidebar-item-hover: #F1F5F9;
+  --sidebar-item-active: #EFF6FF;
+}
+
+/* ── Dark Mode ── */
+.dark {
+  --background: #0F172A;
+  --foreground: #E2E8F0;
+  --card: #111827;
+  --card-foreground: #E2E8F0;
+  --popover: #111827;
+  --popover-foreground: #E2E8F0;
+  --primary: #3B82F6;
+  --primary-hover: #2563EB;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1E293B;
+  --secondary-foreground: #CBD5E1;
+  --muted: #1E293B;
+  --muted-foreground: #94A3B8;
+  --accent: #1E293B;
+  --accent-foreground: #E2E8F0;
+  --border: #1E293B;
+  --input: #1E293B;
+  --ring: #3B82F6;
+  --destructive: #EF4444;
+  --destructive-hover: #DC2626;
+  --destructive-foreground: #FFFFFF;
+
+  --sidebar-bg: #111827;
+  --sidebar-border: #1E293B;
+  --sidebar-text: #94A3B8;
+  --sidebar-text-active: #3B82F6;
+  --sidebar-item-hover: #1E293B;
+  --sidebar-item-active: #1E3A5F;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ── Status Badge Colors ── */
+@layer utilities {
+  .badge-open { background-color: #EFF6FF; color: #2563EB; }
+  .badge-in-progress { background-color: #FFFBEB; color: #D97706; }
+  .badge-resolved { background-color: #F0FDF4; color: #16A34A; }
+  .badge-closed { background-color: #F1F5F9; color: #64748B; }
+  .badge-critical { background-color: #FEF2F2; color: #DC2626; }
+  .badge-high { background-color: #FFF7ED; color: #EA580C; }
+  .badge-medium { background-color: #FFFBEB; color: #D97706; }
+  .badge-low { background-color: #F0FDF4; color: #16A34A; }
+
+  .dark .badge-open { background-color: #1E3A5F; color: #60A5FA; }
+  .dark .badge-in-progress { background-color: #422006; color: #FBBF24; }
+  .dark .badge-resolved { background-color: #052e16; color: #4ADE80; }
+  .dark .badge-closed { background-color: #1E293B; color: #94A3B8; }
+  .dark .badge-critical { background-color: #450a0a; color: #FCA5A5; }
+  .dark .badge-high { background-color: #431407; color: #FB923C; }
+  .dark .badge-medium { background-color: #422006; color: #FBBF24; }
+  .dark .badge-low { background-color: #052e16; color: #4ADE80; }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+/* ── Smooth Transitions ── */
+* { transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
