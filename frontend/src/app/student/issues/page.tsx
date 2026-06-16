@@ -98,7 +98,9 @@ function AllIssuesPageContent() {
           localStorage.removeItem('token');
           router.push('/login');
         }
-        throw new Error('Failed to fetch');
+        const errorBody = await response.json().catch(() => response.text());
+        console.error(`Failed to fetch issues: Status ${response.status}`, errorBody);
+        throw new Error('Failed to fetch issues');
       }
       return response.json();
     },

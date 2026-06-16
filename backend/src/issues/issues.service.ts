@@ -55,7 +55,10 @@ export class IssuesService {
     if (parsedSortBy.success && parsedSortBy.data === 'impactLevel') {
       const issues = await this.prisma.issue.findMany({ include: issueInclude });
       return issues.sort((a, b) => {
-        const diff = IMPACT_LEVEL_RANK[a.impactLevel] - IMPACT_LEVEL_RANK[b.impactLevel];
+        // Provide a default rank (e.g., 0) if impactLevel is not found, to prevent runtime errors
+        const rankA = IMPACT_LEVEL_RANK[a.impactLevel] ?? 0;
+        const rankB = IMPACT_LEVEL_RANK[b.impactLevel] ?? 0;
+        const diff = rankA - rankB;
         return order === 'asc' ? diff : -diff;
       });
     }
