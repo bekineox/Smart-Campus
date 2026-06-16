@@ -27,7 +27,7 @@ async function fetchIssues(status: FilterStatus, searchQuery: string): Promise<I
     queryParams.append('search', searchQuery);
   }
 
-  const res = await fetch(`/api/issues?${queryParams.toString()}`, {
+  const res = await fetch(`http://localhost:3001/api/issues?${queryParams.toString()}`, {
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,

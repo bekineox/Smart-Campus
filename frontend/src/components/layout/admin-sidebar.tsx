@@ -11,16 +11,20 @@ import {
   BarChart3,
   LogOut,
   ChevronLeft,
+  Megaphone,
+  Settings,
 } from 'lucide-react';
 import { useState } from 'react';
 
 const navItems = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'All Issues', href: '/admin/all-issues', icon: List },
-  { label: 'Assign Issues', href: '/admin/assign-issues', icon: Shield },
-  { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-  { label: 'Users', href: '/admin/users', icon: Users },
+  { label: 'All Issues', href: '/admin/issues', icon: List },
+  { label: 'Assign Issues', href: '/admin/assignments', icon: Shield },
   { label: 'Departments', href: '/admin/departments', icon: Building },
+  { label: 'Users', href: '/admin/users', icon: Users },
+  { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
+  { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
+  { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 
 export default function AdminSidebar() {
@@ -55,7 +59,7 @@ export default function AdminSidebar() {
           Admin
         </p>
         {navItems.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = pathname === item.href || (item.href !== '/admin/dashboard' && pathname.startsWith(item.href));
           return (
             <Link
               key={item.href}

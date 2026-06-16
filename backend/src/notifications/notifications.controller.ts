@@ -5,9 +5,13 @@ import {
   Param,
   UseGuards,
   Request,
+  Body,
 } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { Role } from '@prisma/client';
 import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
 
 @ApiTags('notifications')
@@ -21,6 +25,14 @@ export class NotificationsController {
   @ApiOperation({ summary: 'Get all notifications for logged-in user' })
   findAll(@Request() req: any) {
     return this.notificationsService.findAll(req.user.id);
+  }
+
+  @Post('announcement')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'Create a global announcement' })
+  createAnnouncement(@Body() body: { message: string }) {
+    return this.notificationsService.createAnnouncement(body.message);
   }
 
   @Post(':id/read')

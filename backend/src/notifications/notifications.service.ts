@@ -36,4 +36,15 @@ export class NotificationsService {
       data: { read: true },
     });
   }
+
+  async createAnnouncement(message: string) {
+    const users = await this.prisma.user.findMany({ select: { id: true } });
+    const notifications = users.map((user) => ({
+      userId: user.id,
+      message,
+    }));
+    return this.prisma.notification.createMany({
+      data: notifications,
+    });
+  }
 }
