@@ -53,7 +53,13 @@ export class UsersService {
 
   async createDepartment(name: string) {
     return this.prisma.department.create({
-      data: { name },
+      data: { name, isOperational: true },
+    });
+  }
+
+  async deleteDepartment(id: string) {
+    return this.prisma.department.delete({
+      where: { id },
     });
   }
 }

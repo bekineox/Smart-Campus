@@ -16,10 +16,12 @@ import {
   Loader2,
   ShieldCheck,
   Users,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
 import type { ImpactLevel } from '@smart-campus/shared';
+import { Button } from '@/components/ui/button';
 
 type Issue = {
   id: string;
@@ -48,6 +50,7 @@ type OverviewCard = {
   color: string;
   tint: string;
   icon: LucideIcon;
+  url?: string;
 };
 
 const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short' });
@@ -55,6 +58,21 @@ const fullMonthFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', yea
 const weekdayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 const clampPercent = (value: number) => Math.max(0, Math.min(100, value));
+
+function formatRelativeTime(dateString: string) {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays === 1) return 'Yesterday';
+  return `${diffDays}d ago`;
+}
 
 function subscribeToTokenChange(callback: () => void) {
   if (typeof window === 'undefined') return () => {};
@@ -89,9 +107,15 @@ function RingProgress({ progress, color }: { progress: number; color: string }) 
 
 function OverviewMetricCard({ card, loading }: { card: OverviewCard; loading: boolean }) {
   const Icon = card.icon;
+  const router = useRouter();
 
   return (
-    <div className={`min-h-[154px] rounded-lg border border-border bg-card p-5 shadow-sm ${card.tint}`}>
+    <div
+      onClick={() => card.url && router.push(card.url)}
+      className={`min-h-[154px] rounded-lg border border-border bg-card p-5 shadow-sm ${card.tint} ${
+        card.url ? 'cursor-pointer hover:shadow-md hover:border-primary/20 transition-all duration-300' : ''
+      }`}
+    >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-background/70 ring-1 ring-border">
@@ -187,6 +211,7 @@ const categoryIcons: Record<string, string> = {
 };
 
 function ImpactWidget({ issues }: { issues: Issue[] }) {
+  const router = useRouter();
   const impacted = useMemo(() => {
     return issues
       .filter((issue) => (issue.affectedStudentsCount ?? 0) > 0)
@@ -224,12 +249,16 @@ function ImpactWidget({ issues }: { issues: Issue[] }) {
           </div>
         ) : (
           impacted.map((issue) => (
-            <div key={issue.id} className="border-b border-border pb-3 last:border-b-0 last:pb-0">
+            <div
+              key={issue.id}
+              onClick={() => router.push(`/student/issues/${issue.id}`)}
+              className="border-b border-border pb-3 last:border-b-0 last:pb-0 cursor-pointer p-2 -mx-2 hover:bg-secondary/40 rounded-lg transition-colors group"
+            >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="text-base">{categoryIcons[issue.category] ?? '📌'}</span>
-                    <p className="truncate text-[13px] font-semibold text-foreground" title={issue.title}>
+                    <p className="truncate text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors" title={issue.title}>
                       {issue.title}
                     </p>
                   </div>
@@ -460,6 +489,7 @@ export default function AdminDashboardPage() {
         color: '#38BDF8',
         tint: 'bg-sky-500/5',
         icon: ListChecks,
+        url: '/admin/issues',
       },
       {
         label: 'Assigned Flow',
@@ -470,6 +500,7 @@ export default function AdminDashboardPage() {
         color: '#2DD4BF',
         tint: 'bg-teal-500/5',
         icon: ShieldCheck,
+        url: '/admin/issues?status=ASSIGNED',
       },
       {
         label: 'Resolved',
@@ -480,6 +511,7 @@ export default function AdminDashboardPage() {
         color: '#22C55E',
         tint: 'bg-emerald-500/5',
         icon: CheckCircle2,
+        url: '/admin/issues?status=RESOLVED',
       },
       {
         label: 'Critical',
@@ -490,6 +522,7 @@ export default function AdminDashboardPage() {
         color: '#F43F5E',
         tint: 'bg-rose-500/5',
         icon: AlertTriangle,
+        url: '/admin/issues?priority=CRITICAL',
       },
     ];
 
@@ -547,6 +580,12 @@ export default function AdminDashboardPage() {
     };
   }, [issues]);
 
+  const recentReports = useMemo(() => {
+    return [...issues]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 5);
+  }, [issues]);
+
   if (!token) return null;
 
   return (
@@ -565,13 +604,17 @@ export default function AdminDashboardPage() {
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[560px]">
             {[
-              { label: 'Reported', value: dashboard.reported, color: 'text-sky-400' },
-              { label: 'In Progress', value: dashboard.inProgress + dashboard.verification, color: 'text-amber-400' },
-              { label: 'Resolved', value: dashboard.resolved, color: 'text-emerald-400' },
-              { label: 'Rejected', value: dashboard.rejected, color: 'text-rose-400' },
+              { label: 'Reported', value: dashboard.reported, color: 'text-sky-400', url: '/admin/issues?status=REPORTED' },
+              { label: 'In Progress', value: dashboard.inProgress + dashboard.verification, color: 'text-amber-400', url: '/admin/issues?status=IN_PROGRESS' },
+              { label: 'Resolved', value: dashboard.resolved, color: 'text-emerald-400', url: '/admin/issues?status=RESOLVED' },
+              { label: 'Rejected', value: dashboard.rejected, color: 'text-rose-400', url: '/admin/issues?status=REJECTED' },
             ].map((item) => (
-              <div key={item.label} className="rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
-                <p className="text-[11px] font-semibold text-muted-foreground">{item.label}</p>
+              <div
+                key={item.label}
+                onClick={() => router.push(item.url)}
+                className="rounded-lg border border-border bg-card px-4 py-3 shadow-sm cursor-pointer hover:shadow-md hover:border-primary/20 transition-all duration-300 group"
+              >
+                <p className="text-[11px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">{item.label}</p>
                 <p className={`mt-1 text-2xl font-bold ${item.color}`}>{isLoading ? '--' : item.value}</p>
               </div>
             ))}
@@ -611,6 +654,7 @@ export default function AdminDashboardPage() {
                   detail: `${dashboard.assigned} assigned, ${dashboard.reported} waiting`,
                   icon: Clock3,
                   color: 'text-amber-400',
+                  url: '/admin/issues?status=ACTIVE',
                 },
                 {
                   label: 'Community Votes',
@@ -618,6 +662,7 @@ export default function AdminDashboardPage() {
                   detail: 'Student support signals across issues',
                   icon: BarChart3,
                   color: 'text-sky-400',
+                  url: '/admin/issues',
                 },
                 {
                   label: 'Verification',
@@ -625,14 +670,19 @@ export default function AdminDashboardPage() {
                   detail: 'Waiting for student confirmation',
                   icon: ShieldCheck,
                   color: 'text-teal-400',
+                  url: '/admin/issues?status=VERIFICATION',
                 },
               ].map((item) => {
                 const Icon = item.icon;
 
                 return (
-                  <div key={item.label} className="rounded-lg border border-border bg-card p-5 shadow-sm">
+                  <div
+                    key={item.label}
+                    onClick={() => router.push(item.url)}
+                    className="rounded-lg border border-border bg-card p-5 shadow-sm cursor-pointer hover:shadow-md hover:border-primary/20 transition-all duration-300 group"
+                  >
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-[13px] font-semibold text-muted-foreground">{item.label}</p>
+                      <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">{item.label}</p>
                       <Icon className={`h-4 w-4 ${item.color}`} />
                     </div>
                     <p className="mt-4 text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
@@ -641,10 +691,87 @@ export default function AdminDashboardPage() {
                 );
               })}
             </div>
+
+            <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[13px] font-semibold text-muted-foreground">Recent Activity</p>
+                  <h2 className="mt-1 text-[18px] font-bold text-foreground">Live Reports Feed</h2>
+                </div>
+                <div className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              </div>
+              <div className="divide-y divide-border">
+                {recentReports.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-muted-foreground">No reports logged yet.</p>
+                ) : (
+                  recentReports.map((report) => (
+                    <div
+                      key={report.id}
+                      onClick={() => router.push(`/student/issues/${report.id}`)}
+                      className="flex items-center justify-between py-3 cursor-pointer group hover:bg-secondary/20 p-2 -mx-2 rounded-lg transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-primary/10 text-base">
+                          {categoryIcons[report.category] ?? '📌'}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                            {report.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {report.location} • <span className="font-semibold text-foreground/80">{report.priority}</span>
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-medium text-muted-foreground whitespace-nowrap ml-4">
+                        {formatRelativeTime(report.createdAt)}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="space-y-6">
             <CalendarWidget issues={issues} visibleMonth={visibleMonth} onMonthChange={setVisibleMonth} />
+
+            <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <p className="text-[13px] font-semibold text-muted-foreground">Quick Admin Commands</p>
+                <Sparkles className="h-4 w-4 text-amber-500" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  onClick={() => router.push('/admin/assignments')}
+                  variant="outline"
+                  className="text-xs font-semibold h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80"
+                >
+                  🚀 <span className="truncate">Assign Issues</span>
+                </Button>
+                <Button
+                  onClick={() => router.push('/admin/announcements')}
+                  variant="outline"
+                  className="text-xs font-semibold h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80"
+                >
+                  📢 <span className="truncate">Broadcast Alert</span>
+                </Button>
+                <Button
+                  onClick={() => router.push('/admin/departments')}
+                  variant="outline"
+                  className="text-xs font-semibold h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80"
+                >
+                  👥 <span className="truncate">Manage Teams</span>
+                </Button>
+                <Button
+                  onClick={() => router.push('/admin/settings')}
+                  variant="outline"
+                  className="text-xs font-semibold h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80"
+                >
+                  ⚙️ <span className="truncate">System Config</span>
+                </Button>
+              </div>
+            </div>
 
             <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
               <label className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
@@ -687,9 +814,16 @@ export default function AdminDashboardPage() {
                     const progress = stats.total ? Math.round((stats.resolved / stats.total) * 100) : 0;
 
                     return (
-                      <div key={department} className="border-b border-border pb-3 last:border-b-0 last:pb-0">
+                      <div
+                        key={department}
+                        onClick={() => {
+                          const categoryKey = department.toUpperCase();
+                          router.push(`/admin/issues?category=${categoryKey}`);
+                        }}
+                        className="border-b border-border pb-3 last:border-b-0 last:pb-0 cursor-pointer p-2 -mx-2 hover:bg-secondary/40 rounded-lg transition-colors group"
+                      >
                         <div className="flex items-center justify-between gap-3">
-                          <p className="truncate text-[13px] font-semibold text-foreground">{department}</p>
+                          <p className="truncate text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors">{department}</p>
                           <p className="text-[12px] font-bold text-muted-foreground">{stats.total} total</p>
                         </div>
                         <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">

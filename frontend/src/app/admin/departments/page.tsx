@@ -3,7 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Building2, Plus, Loader2, Check, AlertCircle } from 'lucide-react';
+import { Building2, Plus, Loader2, Check, AlertCircle, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -38,7 +38,8 @@ export default function DepartmentsAdminPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
-      return res.json();
+      const allDepts = await res.json();
+      return allDepts.filter((dept: any) => dept.isOperational);
     },
     enabled: !!token,
   });
@@ -71,10 +72,41 @@ export default function DepartmentsAdminPage() {
     },
   });
 
+  const deleteDeptMutation = useMutation({
+    mutationFn: async (deptId: string) => {
+      const res = await fetch(`http://localhost:3001/api/users/departments/${deptId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to delete department');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
+      setSuccessMsg('Department deleted successfully!');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.message || 'Failed to delete department');
+      setTimeout(() => setErrorMsg(''), 5000);
+    },
+  });
+
   const handleCreateDept = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDeptName.trim()) return;
     createDeptMutation.mutate(newDeptName.trim());
+  };
+
+  const handleDeleteDept = (id: string) => {
+    if (window.confirm('Are you sure you want to delete this department?')) {
+      deleteDeptMutation.mutate(id);
+    }
   };
 
   if (!token) return null;
@@ -123,7 +155,18 @@ export default function DepartmentsAdminPage() {
                         </div>
                         <span className="font-semibold text-sm">{dept.name}</span>
                       </div>
-                      <span className="text-[12px] text-muted-foreground font-mono">ID: {dept.id.slice(0, 8).toUpperCase()}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[12px] text-muted-foreground font-mono mr-2">ID: {dept.id.slice(0, 8).toUpperCase()}</span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDeleteDept(dept.id)}
+                          disabled={deleteDeptMutation.isPending}
+                          className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+                        >
+                          <Trash2 className="w-4.5 h-4.5" />
+                        </Button>
+                      </div>
                     </div>
                   ))}
                 </div>

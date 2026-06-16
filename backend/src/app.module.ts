@@ -94,9 +94,15 @@ export class AppModule implements OnApplicationBootstrap {
       });
       if (!existingDept) {
         await this.prisma.department.create({
-          data: { name },
+          data: { name, isOperational: true },
         });
         console.log(`✅ Seeded department: ${name}`);
+      } else {
+        // Ensure they are marked as operational
+        await this.prisma.department.update({
+          where: { id: existingDept.id },
+          data: { isOperational: true },
+        });
       }
     }
   }

@@ -3,6 +3,7 @@ import {
   Get,
   Patch,
   Post,
+  Delete,
   Param,
   Body,
   UseGuards,
@@ -54,5 +55,11 @@ export class UsersController {
   @ApiOperation({ summary: 'Create a new department' })
   createDepartment(@Body() body: { name: string }) {
     return this.usersService.createDepartment(body.name);
+  }
+
+  @Delete('departments/:id')
+  @ApiOperation({ summary: 'Delete a department' })
+  deleteDepartment(@Param('id') id: string) {
+    return this.usersService.deleteDepartment(id);
   }
 }

@@ -43,7 +43,7 @@ export default function AssignmentsPage() {
     }
   }, [router]);
 
-  const { data: issues = [], isLoading: isIssuesLoading, refetch: refetchIssues } = useQuery<Issue[]>({
+  const { data: issues = [], isLoading: isIssuesLoading, refetch: refetchIssues, isFetching } = useQuery<Issue[]>({
     queryKey: ['admin-issues-assignments'],
     queryFn: async () => {
       const res = await fetch('http://localhost:3001/api/issues', {
@@ -63,7 +63,7 @@ export default function AssignmentsPage() {
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
       const allDepts = await res.json();
-      return allDepts.filter((dept: any) => ['Dormitory', 'Water', 'Electricity', 'Classroom', 'Cafeteria', 'Environment', 'Security'].includes(dept.name));
+      return allDepts.filter((dept: any) => dept.isOperational);
     },
     enabled: !!token,
   });
@@ -105,10 +105,27 @@ export default function AssignmentsPage() {
     setSelectedDepts((prev) => ({ ...prev, [issueId]: deptId }));
   };
 
-  // Filter issues that are not resolved or rejected
+  // Filter issues that are not assigned to a department yet, and are not resolved or rejected
   const unassignedIssues = issues.filter(
-    (issue) => issue.status !== 'RESOLVED' && issue.status !== 'REJECTED'
+    (issue) => !issue.assignedDepartmentId && issue.status !== 'RESOLVED' && issue.status !== 'REJECTED'
   );
+
+  // Sort issues: CRITICAL first, then HIGH, then MEDIUM, then LOW. If equal, newest first.
+  const priorityWeight = {
+    CRITICAL: 4,
+    HIGH: 3,
+    MEDIUM: 2,
+    LOW: 1,
+  };
+
+  const sortedIssues = [...unassignedIssues].sort((a, b) => {
+    const weightA = priorityWeight[a.priority as keyof typeof priorityWeight] || 0;
+    const weightB = priorityWeight[b.priority as keyof typeof priorityWeight] || 0;
+    if (weightA !== weightB) {
+      return weightB - weightA;
+    }
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
 
   const isLoading = isIssuesLoading || isDeptsLoading;
 
@@ -121,8 +138,14 @@ export default function AssignmentsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Assign Issues</h1>
           <p className="text-muted-foreground mt-1">Assign reported campus issues to specialized departments.</p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => refetchIssues()} className="flex items-center gap-1.5">
-          <RefreshCw className="w-3.5 h-3.5" /> Reload
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => refetchIssues()}
+          disabled={isFetching}
+          className="flex items-center gap-1.5 cursor-pointer"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} /> Reload
         </Button>
       </div>
 
@@ -143,7 +166,7 @@ export default function AssignmentsPage() {
           <Loader2 className="w-8 h-8 animate-spin mb-3 text-primary" />
           <p className="text-sm font-medium">Loading issue assignments...</p>
         </div>
-      ) : unassignedIssues.length === 0 ? (
+      ) : sortedIssues.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center bg-card border rounded-xl">
           <ShieldAlert className="w-10 h-10 text-muted-foreground opacity-40 mb-3" />
           <h4 className="text-base font-semibold">No issues require assignment</h4>
@@ -151,7 +174,7 @@ export default function AssignmentsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {unassignedIssues.map((issue) => {
+          {sortedIssues.map((issue) => {
             const currentSelected = selectedDepts[issue.id] || issue.assignedDepartmentId || '';
             const isPendingMutation = assignMutation.isPending && assignMutation.variables?.issueId === issue.id;
 

@@ -79,12 +79,14 @@ export type IssueLike = {
   category: string;
   status: IssueStatus;
   location: string;
+  description: string;
   createdAt: string;
   updatedAt: string;
   authorId?: string;
   affectedStudentsCount?: number;
   supportVotesCount?: number;
   impactLevel?: ImpactLevel;
+  priority: string;
   assignedDepartment?: { name?: string } | null;
   upvotes?: Array<{ userId: string }>;
   author?: { name?: string };

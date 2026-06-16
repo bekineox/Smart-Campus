@@ -61,7 +61,7 @@ export default function UsersAdminPage() {
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
       const allDepts = await res.json();
-      return allDepts.filter((dept: any) => ['Dormitory', 'Water', 'Electricity', 'Classroom', 'Cafeteria', 'Environment', 'Security'].includes(dept.name));
+      return allDepts.filter((dept: any) => dept.isOperational);
     },
     enabled: !!token,
   });

@@ -77,7 +77,7 @@ export default function AnalyticsPage() {
         <>
           {/* Top Metric Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card>
+            <Card onClick={() => router.push('/admin/issues')} className="hover:shadow-md hover:border-primary/40 cursor-pointer transition-all duration-300">
               <CardContent className="pt-6">
                 <div className="flex justify-between items-start">
                   <div>
@@ -92,7 +92,7 @@ export default function AnalyticsPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card onClick={() => router.push('/admin/issues?status=ACTIVE')} className="hover:shadow-md hover:border-amber-500/40 cursor-pointer transition-all duration-300">
               <CardContent className="pt-6">
                 <div className="flex justify-between items-start">
                   <div>
@@ -107,7 +107,7 @@ export default function AnalyticsPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card onClick={() => router.push('/admin/issues?status=RESOLVED')} className="hover:shadow-md hover:border-emerald-500/40 cursor-pointer transition-all duration-300">
               <CardContent className="pt-6">
                 <div className="flex justify-between items-start">
                   <div>
@@ -122,7 +122,7 @@ export default function AnalyticsPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card onClick={() => router.push('/admin/issues')} className="hover:shadow-md hover:border-primary/40 cursor-pointer transition-all duration-300">
               <CardContent className="pt-6">
                 <div className="flex justify-between items-start">
                   <div>
@@ -143,9 +143,9 @@ export default function AnalyticsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base font-bold">Issue Status Distribution</CardTitle>
-                <CardDescription>Breakdown of reports across different lifecycle stages.</CardDescription>
+                <CardDescription>Breakdown of reports across different lifecycle stages. Click a row to view issues.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-2">
                 {Object.entries(stats.byStatus).map(([status, count]) => {
                   const percent = stats.total ? Math.round((count / stats.total) * 100) : 0;
                   const statusColors: Record<string, string> = {
@@ -158,9 +158,13 @@ export default function AnalyticsPage() {
                   };
 
                   return (
-                    <div key={status} className="space-y-1.5">
+                    <div
+                      key={status}
+                      onClick={() => router.push(`/admin/issues?status=${status}`)}
+                      className="space-y-1 p-2 -mx-2 rounded-lg cursor-pointer hover:bg-secondary/40 transition-colors group"
+                    >
                       <div className="flex items-center justify-between text-xs font-medium">
-                        <span className="capitalize font-semibold text-foreground">{status.replace('_', ' ').toLowerCase()}</span>
+                        <span className="capitalize font-semibold text-foreground group-hover:text-primary transition-colors">{status.replace('_', ' ').toLowerCase()}</span>
                         <span className="text-muted-foreground">{count} ({percent}%)</span>
                       </div>
                       <div className="h-2 rounded-full bg-secondary overflow-hidden">
@@ -176,16 +180,20 @@ export default function AnalyticsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base font-bold">Category Incident Share</CardTitle>
-                <CardDescription>Incident volumes categorized by facility types.</CardDescription>
+                <CardDescription>Incident volumes categorized by facility types. Click a row to view issues.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-2">
                 {Object.entries(stats.byCategory).map(([category, count]) => {
                   const percent = stats.total ? Math.round((count / stats.total) * 100) : 0;
 
                   return (
-                    <div key={category} className="space-y-1.5">
+                    <div
+                      key={category}
+                      onClick={() => router.push(`/admin/issues?category=${category.toLowerCase()}`)}
+                      className="space-y-1 p-2 -mx-2 rounded-lg cursor-pointer hover:bg-secondary/40 transition-colors group"
+                    >
                       <div className="flex items-center justify-between text-xs font-medium">
-                        <span className="capitalize font-semibold text-foreground">{category.toLowerCase()}</span>
+                        <span className="capitalize font-semibold text-foreground group-hover:text-primary transition-colors">{category.toLowerCase()}</span>
                         <span className="text-muted-foreground">{count} ({percent}%)</span>
                       </div>
                       <div className="h-2 rounded-full bg-secondary overflow-hidden">
@@ -203,20 +211,24 @@ export default function AnalyticsPage() {
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle className="text-base font-bold">Report Priority Breakdown</CardTitle>
-                <CardDescription>Auditing reports grouped by critical impact priority levels.</CardDescription>
+                <CardDescription>Auditing reports grouped by critical impact priority levels. Click a circle to view issues.</CardDescription>
               </CardHeader>
               <CardContent className="flex items-center justify-around flex-wrap gap-6 py-6">
                 {Object.entries(stats.byPriority).map(([priority, count]) => {
                   const percent = stats.total ? Math.round((count / stats.total) * 100) : 0;
                   const colors: Record<string, string> = {
-                    LOW: 'border-emerald-500 text-emerald-500 bg-emerald-50',
-                    MEDIUM: 'border-blue-500 text-blue-500 bg-blue-50',
-                    HIGH: 'border-amber-500 text-amber-500 bg-amber-50',
-                    CRITICAL: 'border-rose-500 text-rose-500 bg-rose-50',
+                    LOW: 'border-emerald-500 text-emerald-500 bg-emerald-50 hover:bg-emerald-100/60',
+                    MEDIUM: 'border-blue-500 text-blue-500 bg-blue-50 hover:bg-blue-100/60',
+                    HIGH: 'border-amber-500 text-amber-500 bg-amber-50 hover:bg-amber-100/60',
+                    CRITICAL: 'border-rose-500 text-rose-500 bg-rose-50 hover:bg-rose-100/60',
                   };
 
                   return (
-                    <div key={priority} className={`w-28 h-28 rounded-full border-2 ${colors[priority]} flex flex-col items-center justify-center text-center shadow-sm`}>
+                    <div
+                      key={priority}
+                      onClick={() => router.push(`/admin/issues?priority=${priority.toLowerCase()}`)}
+                      className={`w-28 h-28 rounded-full border-2 ${colors[priority]} flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200`}
+                    >
                       <span className="text-[10px] font-bold uppercase tracking-wider">{priority}</span>
                       <span className="text-xl font-black mt-1 leading-none">{count}</span>
                       <span className="text-[10px] font-bold mt-1 opacity-80">{percent}% share</span>
@@ -235,7 +247,7 @@ export default function AnalyticsPage() {
                 <CardDescription>Automated diagnostic recommendations.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-xs leading-relaxed text-muted-foreground pt-2">
-                <div className="p-3 bg-secondary/30 rounded-lg">
+                <div onClick={() => router.push('/admin/issues?status=ACTIVE')} className="p-3 bg-secondary/30 hover:bg-secondary/50 rounded-lg cursor-pointer transition-colors">
                   <h4 className="font-semibold text-foreground mb-1">Queue Load Advice</h4>
                   <p>
                     {stats.activeQueue > 10
@@ -243,7 +255,7 @@ export default function AnalyticsPage() {
                       : 'Queue density is within nominal limits. Response workflows are operating efficiently.'}
                   </p>
                 </div>
-                <div className="p-3 bg-secondary/30 rounded-lg">
+                <div onClick={() => router.push('/admin/issues?status=VERIFICATION')} className="p-3 bg-secondary/30 hover:bg-secondary/50 rounded-lg cursor-pointer transition-colors">
                   <h4 className="font-semibold text-foreground mb-1">Resolution Rate Advice</h4>
                   <p>
                     {stats.resolutionRate < 50
