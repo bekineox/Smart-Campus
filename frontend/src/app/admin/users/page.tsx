@@ -143,8 +143,8 @@ export default function UsersAdminPage() {
               <span>No users registered on the platform.</span>
             </div>
           ) : (
-            <div className="border rounded-lg overflow-hidden">
-              <table className="w-full text-left border-collapse text-sm">
+            <div className="border rounded-lg overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm min-w-[700px]">
                 <thead>
                   <tr className="bg-secondary/40 border-b">
                     <th className="p-4 font-semibold text-foreground text-[12px] uppercase tracking-wider">Name</th>
