@@ -27,7 +27,12 @@ async function bootstrap() {
   SwaggerModule.setup('api/docs', app, document);
 
   // Enable CORS for frontend
-  app.enableCors();
+  app.enableCors({
+    origin: true, // Allow all origins
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Allow all common methods
+    credentials: true, // Allow cookies and authorization headers to be sent
+    allowedHeaders: 'Content-Type, Accept, Authorization', // Explicitly allow necessary headers
+  });
 
   await app.listen(process.env.PORT ?? 3001);
 }
