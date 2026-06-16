@@ -60,7 +60,8 @@ export default function UsersAdminPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
-      return res.json();
+      const allDepts = await res.json();
+      return allDepts.filter((dept: any) => ['Dormitory', 'Water', 'Electricity', 'Classroom', 'Cafeteria', 'Environment', 'Security'].includes(dept.name));
     },
     enabled: !!token,
   });

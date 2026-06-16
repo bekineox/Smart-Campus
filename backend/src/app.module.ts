@@ -75,5 +75,29 @@ export class AppModule implements OnApplicationBootstrap {
         console.log(`   Password: ${password}`);
       }
     }
+
+    // Seed operational departments
+    const operationalDepts = [
+      'Dormitory',
+      'Water',
+      'Electricity',
+      'Classroom',
+      'Cafeteria',
+      'Environment',
+      'Security',
+    ];
+
+    console.log('Checking for operational departments...');
+    for (const name of operationalDepts) {
+      const existingDept = await this.prisma.department.findUnique({
+        where: { name },
+      });
+      if (!existingDept) {
+        await this.prisma.department.create({
+          data: { name },
+        });
+        console.log(`✅ Seeded department: ${name}`);
+      }
+    }
   }
 }
