@@ -53,7 +53,9 @@ export class IssuesService {
     const order = parsedSortOrder.success ? parsedSortOrder.data : 'desc';
 
     if (parsedSortBy.success && parsedSortBy.data === 'impactLevel') {
-      const issues = await this.prisma.issue.findMany({ include: issueInclude });
+      const issues = await this.prisma.issue.findMany({
+        include: issueInclude,
+      });
       return issues.sort((a, b) => {
         // Provide a default rank (e.g., 0) if impactLevel is not found, to prevent runtime errors
         const rankA = IMPACT_LEVEL_RANK[a.impactLevel] ?? 0;
@@ -88,9 +90,7 @@ export class IssuesService {
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
 
-    const { impacts, ...rest } = issue as typeof issue & {
-      impacts?: Array<{ id: string }>;
-    };
+    const { impacts, ...rest } = issue;
 
     return {
       ...rest,
@@ -140,7 +140,9 @@ export class IssuesService {
   }
 
   async markAffected(issueId: string, studentId: string, dto: MarkAffectedDto) {
-    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+    });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
@@ -150,7 +152,9 @@ export class IssuesService {
     });
 
     if (existing) {
-      throw new ConflictException('You have already marked yourself as affected for this issue');
+      throw new ConflictException(
+        'You have already marked yourself as affected for this issue',
+      );
     }
 
     await this.prisma.issueImpact.create({
@@ -171,7 +175,9 @@ export class IssuesService {
     });
 
     if (!existing) {
-      throw new NotFoundException('You have not marked yourself as affected for this issue');
+      throw new NotFoundException(
+        'You have not marked yourself as affected for this issue',
+      );
     }
 
     await this.prisma.issueImpact.delete({ where: { id: existing.id } });
@@ -204,7 +210,9 @@ export class IssuesService {
   }
 
   async toggleUpvote(issueId: string, userId: string) {
-    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+    });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
@@ -243,15 +251,22 @@ export class IssuesService {
 
       if (updateIssueDto.status && updatedIssue.authorId) {
         let message = '';
-        if (updateIssueDto.status === 'ASSIGNED') message = 'Your report has been assigned.';
-        else if (updateIssueDto.status === 'IN_PROGRESS') message = 'Your report is now in progress.';
-        else if (updateIssueDto.status === 'RESOLVED') message = 'Your report has been resolved.';
+        if (updateIssueDto.status === 'ASSIGNED')
+          message = 'Your report has been assigned.';
+        else if (updateIssueDto.status === 'IN_PROGRESS')
+          message = 'Your report is now in progress.';
+        else if (updateIssueDto.status === 'RESOLVED')
+          message = 'Your report has been resolved.';
         else if (updateIssueDto.status === 'VERIFICATION') {
           message = 'Your report has been marked as fixed. Please verify.';
-        } else if (updateIssueDto.status === 'REJECTED') message = 'Your report has been rejected.';
+        } else if (updateIssueDto.status === 'REJECTED')
+          message = 'Your report has been rejected.';
 
         if (message) {
-          await this.notificationsService.create(updatedIssue.authorId, message);
+          await this.notificationsService.create(
+            updatedIssue.authorId,
+            message,
+          );
         }
       }
 
@@ -272,7 +287,9 @@ export class IssuesService {
     }
 
     if (issue.authorId !== userId) {
-      throw new ForbiddenException('Only the author of this issue can verify resolution');
+      throw new ForbiddenException(
+        'Only the author of this issue can verify resolution',
+      );
     }
 
     if (issue.status !== 'VERIFICATION') {
@@ -284,7 +301,10 @@ export class IssuesService {
         where: { id },
         data: { status: 'RESOLVED' },
       });
-      await this.notificationsService.create(updated.authorId, 'Your report has been resolved.');
+      await this.notificationsService.create(
+        updated.authorId,
+        'Your report has been resolved.',
+      );
       return updated;
     }
 
@@ -296,7 +316,10 @@ export class IssuesService {
       where: { id },
       data: { status: 'IN_PROGRESS', description: updatedDescription },
     });
-    await this.notificationsService.create(updated.authorId, 'Your report is now in progress.');
+    await this.notificationsService.create(
+      updated.authorId,
+      'Your report is now in progress.',
+    );
     return updated;
   }
 

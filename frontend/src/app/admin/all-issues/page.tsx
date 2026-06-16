@@ -81,7 +81,7 @@ export default function AdminAllIssuesPage() {
           value={searchQuery}
           onChange={handleSearchChange}
         />
-        <Select value={filterStatus} onValueChange={(value: FilterStatus) => setFilterStatus(value)}>
+        <Select value={filterStatus} onValueChange={(value) => { if (value) setFilterStatus(value as FilterStatus); }}>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Filter by Status" />
           </SelectTrigger>

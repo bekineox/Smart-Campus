@@ -13,13 +13,23 @@ import {
   Query,
 } from '@nestjs/common';
 import { IssuesService } from './issues.service';
-import type { CreateIssueDto, UpdateIssueDto, MarkAffectedDto } from '@smart-campus/shared';
+import type {
+  CreateIssueDto,
+  UpdateIssueDto,
+  MarkAffectedDto,
+} from '@smart-campus/shared';
 import { MarkAffectedSchema } from '@smart-campus/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '@prisma/client';
-import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
@@ -65,9 +75,21 @@ export class IssuesController {
 
   @Get()
   @ApiOperation({ summary: 'Get all issues' })
-  @ApiQuery({ name: 'sortBy', required: false, enum: ['impactLevel', 'affectedStudentsCount', 'supportVotesCount', 'createdAt'] })
+  @ApiQuery({
+    name: 'sortBy',
+    required: false,
+    enum: [
+      'impactLevel',
+      'affectedStudentsCount',
+      'supportVotesCount',
+      'createdAt',
+    ],
+  })
   @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'] })
-  findAll(@Query('sortBy') sortBy?: string, @Query('sortOrder') sortOrder?: string) {
+  findAll(
+    @Query('sortBy') sortBy?: string,
+    @Query('sortOrder') sortOrder?: string,
+  ) {
     return this.issuesService.findAll(sortBy, sortOrder);
   }
 
@@ -86,10 +108,16 @@ export class IssuesController {
   @Post(':id/affected')
   @Roles(Role.STUDENT)
   @ApiOperation({ summary: 'Mark current student as affected by this issue' })
-  markAffected(@Param('id') id: string, @Body() body: MarkAffectedDto, @Request() req: any) {
+  markAffected(
+    @Param('id') id: string,
+    @Body() body: MarkAffectedDto,
+    @Request() req: any,
+  ) {
     const parsed = MarkAffectedSchema.safeParse(body);
     if (!parsed.success) {
-      throw new BadRequestException(parsed.error.errors[0]?.message ?? 'Invalid request body');
+      throw new BadRequestException(
+        parsed.error.errors[0]?.message ?? 'Invalid request body',
+      );
     }
     return this.issuesService.markAffected(id, req.user.id, parsed.data);
   }
@@ -121,7 +149,12 @@ export class IssuesController {
     @Body() body: { resolved: boolean; reason?: string },
     @Request() req: any,
   ) {
-    return this.issuesService.verify(id, body.resolved, req.user.id, body.reason);
+    return this.issuesService.verify(
+      id,
+      body.resolved,
+      req.user.id,
+      body.reason,
+    );
   }
 
   @Patch(':id')
