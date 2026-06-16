@@ -1,14 +1,37 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
+import { ImpactLevel, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateIssueDto, UpdateIssueDto } from '@smart-campus/shared';
+import {
+  CreateIssueDto,
+  UpdateIssueDto,
+  MarkAffectedDto,
+  IssueSortByEnum,
+  SortOrderEnum,
+} from '@smart-campus/shared';
 import { NotificationsService } from '../notifications/notifications.service';
+import {
+  buildAffectedBreakdown,
+  calculateImpactLevel,
+  IMPACT_LEVEL_RANK,
+} from './impact.utils';
+
+const issueInclude = {
+  author: { select: { name: true, email: true } },
+  assignedDepartment: true,
+  upvotes: true,
+} satisfies Prisma.IssueInclude;
 
 @Injectable()
 export class IssuesService {
-  // Service handling campus issue reports and verification flows
   constructor(
     private prisma: PrismaService,
-    private notificationsService: NotificationsService
+    private notificationsService: NotificationsService,
   ) {}
 
   async create(createIssueDto: CreateIssueDto, userId: string) {
@@ -16,70 +39,196 @@ export class IssuesService {
       data: {
         ...createIssueDto,
         authorId: userId,
+        affectedStudentsCount: 0,
+        supportVotesCount: 0,
+        impactLevel: ImpactLevel.LOW,
       },
-      include: { author: { select: { name: true, email: true } } },
+      include: issueInclude,
     });
   }
 
-  async findAll() {
+  async findAll(sortBy?: string, sortOrder?: string) {
+    const parsedSortBy = IssueSortByEnum.safeParse(sortBy);
+    const parsedSortOrder = SortOrderEnum.safeParse(sortOrder);
+    const order = parsedSortOrder.success ? parsedSortOrder.data : 'desc';
+
+    if (parsedSortBy.success && parsedSortBy.data === 'impactLevel') {
+      const issues = await this.prisma.issue.findMany({ include: issueInclude });
+      return issues.sort((a, b) => {
+        const diff = IMPACT_LEVEL_RANK[a.impactLevel] - IMPACT_LEVEL_RANK[b.impactLevel];
+        return order === 'asc' ? diff : -diff;
+      });
+    }
+
+    const orderBy: Prisma.IssueOrderByWithRelationInput = parsedSortBy.success
+      ? { [parsedSortBy.data]: order }
+      : { createdAt: 'desc' };
+
     return this.prisma.issue.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: {
-        author: { select: { name: true, email: true } },
-        assignedDepartment: true,
-        upvotes: true,
-      },
+      orderBy,
+      include: issueInclude,
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, userId?: string) {
     const issue = await this.prisma.issue.findUnique({
       where: { id },
       include: {
-        author: { select: { name: true, email: true } },
-        assignedDepartment: true,
-        upvotes: true,
+        ...issueInclude,
+        impacts: userId
+          ? { where: { studentId: userId }, select: { id: true } }
+          : false,
       },
     });
+
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
-    return issue;
+
+    const { impacts, ...rest } = issue as typeof issue & {
+      impacts?: Array<{ id: string }>;
+    };
+
+    return {
+      ...rest,
+      isAffected: userId ? (impacts?.length ?? 0) > 0 : undefined,
+    };
   }
 
-  async toggleUpvote(issueId: string, userId: string) {
-    // Check if issue exists
+  async getImpactSummary(id: string, userId?: string) {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id },
+      select: {
+        affectedStudentsCount: true,
+        supportVotesCount: true,
+        impactLevel: true,
+        impacts: userId
+          ? { where: { studentId: userId }, select: { id: true } }
+          : false,
+      },
+    });
+
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${id} not found`);
+    }
+
+    const { impacts, ...summary } = issue as typeof issue & {
+      impacts?: Array<{ id: string }>;
+    };
+
+    return {
+      ...summary,
+      isAffected: userId ? (impacts?.length ?? 0) > 0 : undefined,
+    };
+  }
+
+  async getAffectedBreakdown(id: string) {
+    const issue = await this.prisma.issue.findUnique({ where: { id } });
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${id} not found`);
+    }
+
+    const impacts = await this.prisma.issueImpact.findMany({
+      where: { issueId: id },
+      select: { building: true, floor: true },
+    });
+
+    return buildAffectedBreakdown(impacts);
+  }
+
+  async markAffected(issueId: string, studentId: string, dto: MarkAffectedDto) {
     const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
 
-    // Check if upvote exists
-    const existingUpvote = await this.prisma.upvote.findUnique({
-      where: {
-        userId_issueId: {
-          userId,
-          issueId,
-        },
+    const existing = await this.prisma.issueImpact.findUnique({
+      where: { studentId_issueId: { studentId, issueId } },
+    });
+
+    if (existing) {
+      throw new ConflictException('You have already marked yourself as affected for this issue');
+    }
+
+    await this.prisma.issueImpact.create({
+      data: {
+        issueId,
+        studentId,
+        building: dto.building,
+        floor: dto.floor,
       },
     });
 
-    if (existingUpvote) {
-      // Remove upvote
-      await this.prisma.upvote.delete({
-        where: { id: existingUpvote.id },
-      });
-      return { message: 'Upvote removed', status: 'removed' };
-    } else {
-      // Add upvote
-      await this.prisma.upvote.create({
-        data: {
-          userId,
-          issueId,
-        },
-      });
-      return { message: 'Upvote added', status: 'added' };
+    return this.recalculateAndReturnImpact(issueId, studentId);
+  }
+
+  async removeAffected(issueId: string, studentId: string) {
+    const existing = await this.prisma.issueImpact.findUnique({
+      where: { studentId_issueId: { studentId, issueId } },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('You have not marked yourself as affected for this issue');
     }
+
+    await this.prisma.issueImpact.delete({ where: { id: existing.id } });
+    return this.recalculateAndReturnImpact(issueId, studentId);
+  }
+
+  private async recalculateAndReturnImpact(issueId: string, userId?: string) {
+    const count = await this.prisma.issueImpact.count({ where: { issueId } });
+    const impactLevel = calculateImpactLevel(count);
+
+    const updated = await this.prisma.issue.update({
+      where: { id: issueId },
+      data: { affectedStudentsCount: count, impactLevel },
+      select: {
+        affectedStudentsCount: true,
+        supportVotesCount: true,
+        impactLevel: true,
+      },
+    });
+
+    let isAffected: boolean | undefined;
+    if (userId) {
+      const record = await this.prisma.issueImpact.findUnique({
+        where: { studentId_issueId: { studentId: userId, issueId } },
+      });
+      isAffected = !!record;
+    }
+
+    return { ...updated, isAffected };
+  }
+
+  async toggleUpvote(issueId: string, userId: string) {
+    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    const existingUpvote = await this.prisma.upvote.findUnique({
+      where: { userId_issueId: { userId, issueId } },
+    });
+
+    if (existingUpvote) {
+      await this.prisma.$transaction([
+        this.prisma.upvote.delete({ where: { id: existingUpvote.id } }),
+        this.prisma.issue.update({
+          where: { id: issueId },
+          data: { supportVotesCount: { decrement: 1 } },
+        }),
+      ]);
+      return { message: 'Upvote removed', status: 'removed' };
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.upvote.create({ data: { userId, issueId } }),
+      this.prisma.issue.update({
+        where: { id: issueId },
+        data: { supportVotesCount: { increment: 1 } },
+      }),
+    ]);
+    return { message: 'Upvote added', status: 'added' };
   }
 
   async update(id: string, updateIssueDto: UpdateIssueDto) {
@@ -89,20 +238,14 @@ export class IssuesService {
         data: updateIssueDto,
       });
 
-      // Send status change notification if status is updated
       if (updateIssueDto.status && updatedIssue.authorId) {
         let message = '';
-        if (updateIssueDto.status === 'ASSIGNED') {
-          message = 'Your report has been assigned.';
-        } else if (updateIssueDto.status === 'IN_PROGRESS') {
-          message = 'Your report is now in progress.';
-        } else if (updateIssueDto.status === 'RESOLVED') {
-          message = 'Your report has been resolved.';
-        } else if (updateIssueDto.status === 'VERIFICATION') {
+        if (updateIssueDto.status === 'ASSIGNED') message = 'Your report has been assigned.';
+        else if (updateIssueDto.status === 'IN_PROGRESS') message = 'Your report is now in progress.';
+        else if (updateIssueDto.status === 'RESOLVED') message = 'Your report has been resolved.';
+        else if (updateIssueDto.status === 'VERIFICATION') {
           message = 'Your report has been marked as fixed. Please verify.';
-        } else if (updateIssueDto.status === 'REJECTED') {
-          message = 'Your report has been rejected.';
-        }
+        } else if (updateIssueDto.status === 'REJECTED') message = 'Your report has been rejected.';
 
         if (message) {
           await this.notificationsService.create(updatedIssue.authorId, message);
@@ -110,7 +253,7 @@ export class IssuesService {
       }
 
       return updatedIssue;
-    } catch (error) {
+    } catch {
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
   }
@@ -140,29 +283,24 @@ export class IssuesService {
       });
       await this.notificationsService.create(updated.authorId, 'Your report has been resolved.');
       return updated;
-    } else {
-      const updatedDescription = reason 
-        ? `${issue.description}\n\n❌ Verification Failed: ${reason}`
-        : issue.description;
-
-      const updated = await this.prisma.issue.update({
-        where: { id },
-        data: { 
-          status: 'IN_PROGRESS',
-          description: updatedDescription
-        },
-      });
-      await this.notificationsService.create(updated.authorId, 'Your report is now in progress.');
-      return updated;
     }
+
+    const updatedDescription = reason
+      ? `${issue.description}\n\n❌ Verification Failed: ${reason}`
+      : issue.description;
+
+    const updated = await this.prisma.issue.update({
+      where: { id },
+      data: { status: 'IN_PROGRESS', description: updatedDescription },
+    });
+    await this.notificationsService.create(updated.authorId, 'Your report is now in progress.');
+    return updated;
   }
 
   async remove(id: string) {
     try {
-      return await this.prisma.issue.delete({
-        where: { id },
-      });
-    } catch (error) {
+      return await this.prisma.issue.delete({ where: { id } });
+    } catch {
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
   }

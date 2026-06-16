@@ -19,6 +19,8 @@ import {
   ClipboardList,
   Search,
 } from 'lucide-react';
+import { ImpactSummaryBadge } from '@/components/issues/impact-indicator';
+import type { ImpactLevel } from '@smart-campus/shared';
 
 // ── Status / Priority helpers ──
 const statusConfig: Record<string, { label: string; class: string }> = {
@@ -127,10 +129,10 @@ export default function DashboardPage() {
   }
 
   const kpis = [
-    { label: 'My Reports', value: myReports, subtitle: 'Issues Reported', icon: BarChart3, color: 'text-primary', bg: 'bg-primary/10' },
-    { label: 'Open Issues', value: openIssues, subtitle: 'Still Active', icon: AlertTriangle, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-    { label: 'Resolved Issues', value: resolvedIssues, subtitle: 'Resolved', icon: CheckCircle2, color: 'text-green-500', bg: 'bg-green-500/10' },
-    { label: 'Votes Contributed', value: votesContributed, subtitle: 'Issues Supported', icon: ThumbsUp, color: 'text-purple-500', bg: 'bg-purple-500/10' },
+    { label: 'My Reports', value: myReports, subtitle: 'Issues Reported', icon: BarChart3, color: 'text-primary', bg: 'bg-primary/10', href: '/student/my-reports' },
+    { label: 'Open Issues', value: openIssues, subtitle: 'Still Active', icon: AlertTriangle, color: 'text-orange-500', bg: 'bg-orange-500/10', href: '/student/issues?status=open' },
+    { label: 'Resolved Issues', value: resolvedIssues, subtitle: 'Resolved', icon: CheckCircle2, color: 'text-green-500', bg: 'bg-green-500/10', href: '/student/issues?status=RESOLVED' },
+    { label: 'Votes Contributed', value: votesContributed, subtitle: 'Issues Supported', icon: ThumbsUp, color: 'text-purple-500', bg: 'bg-purple-500/10', href: '/student/issues?voted=true' },
   ];
 
   const hour = new Date().getHours();
@@ -167,21 +169,28 @@ export default function DashboardPage() {
       <div className="p-6 space-y-6">
         {/* ── KPI Cards ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {kpis.map((kpi, i) => (
-            <div key={i} className="bg-card border border-border rounded-xl p-5 flex flex-col justify-between">
-              <div className="flex items-start justify-between mb-4">
-                <p className="text-[14px] font-semibold text-muted-foreground">{kpi.label}</p>
-                <div className={`w-8 h-8 rounded-lg ${kpi.bg} flex items-center justify-center flex-shrink-0`}>
-                  <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
+          {kpis.map((kpi) => (
+            <Link
+              key={kpi.label}
+              href={kpi.href}
+              className="group relative flex flex-col justify-between rounded-xl border border-border bg-card p-5 transition-all hover:border-primary/30 hover:bg-secondary/20 hover:shadow-sm"
+            >
+              <div className="mb-4 flex items-start justify-between">
+                <p className="text-[14px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{kpi.label}</p>
+                <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg ${kpi.bg}`}>
+                  <kpi.icon className={`h-4 w-4 ${kpi.color}`} />
                 </div>
               </div>
               <div>
-                <h3 className="text-3xl font-bold text-foreground">
+                <h3 className="text-3xl font-bold text-foreground group-hover:text-primary transition-colors">
                   {isLoading ? '—' : kpi.value}
                 </h3>
-                <p className="text-[12px] text-muted-foreground mt-1">{kpi.subtitle}</p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="text-[12px] text-muted-foreground">{kpi.subtitle}</p>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
@@ -281,6 +290,15 @@ export default function DashboardPage() {
                       <span>{issue.author?.name ?? 'Unknown'}</span>
                       <span>·</span>
                       <span>{new Date(issue.createdAt).toLocaleDateString()}</span>
+                      {(issue.affectedStudentsCount ?? 0) > 0 && (
+                        <>
+                          <span>·</span>
+                          <ImpactSummaryBadge
+                            affectedStudentsCount={issue.affectedStudentsCount}
+                            impactLevel={(issue.impactLevel ?? 'LOW') as ImpactLevel}
+                          />
+                        </>
+                      )}
                     </div>
                   </div>
 

@@ -10,17 +10,20 @@ import {
   Request,
   UseInterceptors,
   UploadedFiles,
+  Query,
 } from '@nestjs/common';
 import { IssuesService } from './issues.service';
-import type { CreateIssueDto, UpdateIssueDto } from '@smart-campus/shared';
+import type { CreateIssueDto, UpdateIssueDto, MarkAffectedDto } from '@smart-campus/shared';
+import { MarkAffectedSchema } from '@smart-campus/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { Role } from '@prisma/client';
-import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
+import { BadRequestException } from '@nestjs/common';
 
 @ApiTags('issues')
 @ApiBearerAuth()
@@ -56,44 +59,67 @@ export class IssuesController {
   @Post()
   @Roles(Role.STUDENT, Role.STAFF)
   @ApiOperation({ summary: 'Create a new issue' })
-  @ApiResponse({ status: 201, description: 'The issue has been successfully created.' })
   create(@Body() createIssueDto: CreateIssueDto, @Request() req: any) {
     return this.issuesService.create(createIssueDto, req.user.id);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all issues' })
-  @ApiResponse({ status: 200, description: 'Return all issues.' })
-  findAll() {
-    return this.issuesService.findAll();
+  @ApiQuery({ name: 'sortBy', required: false, enum: ['impactLevel', 'affectedStudentsCount', 'supportVotesCount', 'createdAt'] })
+  @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'] })
+  findAll(@Query('sortBy') sortBy?: string, @Query('sortOrder') sortOrder?: string) {
+    return this.issuesService.findAll(sortBy, sortOrder);
+  }
+
+  @Get(':id/impact')
+  @ApiOperation({ summary: 'Get impact summary for an issue' })
+  getImpact(@Param('id') id: string, @Request() req: any) {
+    return this.issuesService.getImpactSummary(id, req.user.id);
+  }
+
+  @Get(':id/affected-breakdown')
+  @ApiOperation({ summary: 'Get location breakdown of affected students' })
+  getAffectedBreakdown(@Param('id') id: string) {
+    return this.issuesService.getAffectedBreakdown(id);
+  }
+
+  @Post(':id/affected')
+  @Roles(Role.STUDENT)
+  @ApiOperation({ summary: 'Mark current student as affected by this issue' })
+  markAffected(@Param('id') id: string, @Body() body: MarkAffectedDto, @Request() req: any) {
+    const parsed = MarkAffectedSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(parsed.error.errors[0]?.message ?? 'Invalid request body');
+    }
+    return this.issuesService.markAffected(id, req.user.id, parsed.data);
+  }
+
+  @Delete(':id/affected')
+  @Roles(Role.STUDENT)
+  @ApiOperation({ summary: 'Remove affected status for current student' })
+  removeAffected(@Param('id') id: string, @Request() req: any) {
+    return this.issuesService.removeAffected(id, req.user.id);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get an issue by id' })
-  @ApiResponse({ status: 200, description: 'Return the specific issue.' })
-  @ApiResponse({ status: 404, description: 'Issue not found.' })
-  findOne(@Param('id') id: string) {
-    return this.issuesService.findOne(id);
+  findOne(@Param('id') id: string, @Request() req: any) {
+    return this.issuesService.findOne(id, req.user.id);
   }
 
   @Post(':id/upvote')
   @ApiOperation({ summary: 'Toggle upvote for an issue' })
-  @ApiResponse({ status: 200, description: 'Upvote toggled.' })
-  @ApiResponse({ status: 404, description: 'Issue not found.' })
   toggleUpvote(@Param('id') id: string, @Request() req: any) {
-    // Allows any authenticated user to upvote
     return this.issuesService.toggleUpvote(id, req.user.id);
   }
 
   @Post(':id/verify')
   @Roles(Role.STUDENT)
   @ApiOperation({ summary: 'Verify issue resolution' })
-  @ApiResponse({ status: 200, description: 'Resolution verified.' })
-  @ApiResponse({ status: 404, description: 'Issue not found.' })
   verify(
     @Param('id') id: string,
     @Body() body: { resolved: boolean; reason?: string },
-    @Request() req: any
+    @Request() req: any,
   ) {
     return this.issuesService.verify(id, body.resolved, req.user.id, body.reason);
   }
@@ -101,8 +127,6 @@ export class IssuesController {
   @Patch(':id')
   @Roles(Role.ADMIN, Role.STAFF)
   @ApiOperation({ summary: 'Update an issue' })
-  @ApiResponse({ status: 200, description: 'The issue has been successfully updated.' })
-  @ApiResponse({ status: 404, description: 'Issue not found.' })
   update(@Param('id') id: string, @Body() updateIssueDto: UpdateIssueDto) {
     return this.issuesService.update(id, updateIssueDto);
   }
@@ -110,8 +134,6 @@ export class IssuesController {
   @Delete(':id')
   @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Delete an issue' })
-  @ApiResponse({ status: 200, description: 'The issue has been successfully deleted.' })
-  @ApiResponse({ status: 404, description: 'Issue not found.' })
   remove(@Param('id') id: string) {
     return this.issuesService.remove(id);
   }

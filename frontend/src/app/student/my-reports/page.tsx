@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
+import { ImpactSummaryBadge } from '@/components/issues/impact-indicator';
+import type { ImpactLevel } from '@smart-campus/shared';
 import {
   CheckCircle2,
   Loader2,
@@ -106,6 +108,7 @@ export default function MyReportsPage() {
                     <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Title</th>
                     <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
                     <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Department</th>
+                    <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Impact</th>
                     <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Created</th>
                   </tr>
                 </thead>
@@ -142,6 +145,16 @@ export default function MyReportsPage() {
                         </td>
                         <td className="px-6 py-4 text-[13px] text-muted-foreground">
                           {deptName}
+                        </td>
+                        <td className="px-6 py-4">
+                          {(issue.affectedStudentsCount ?? 0) > 0 ? (
+                            <ImpactSummaryBadge
+                              affectedStudentsCount={issue.affectedStudentsCount}
+                              impactLevel={(issue.impactLevel ?? 'LOW') as ImpactLevel}
+                            />
+                          ) : (
+                            <span className="text-[13px] text-muted-foreground">—</span>
+                          )}
                         </td>
                         <td className="px-6 py-4 text-[13px] text-muted-foreground">
                           {createdDate}

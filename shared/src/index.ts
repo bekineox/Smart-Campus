@@ -3,6 +3,7 @@ import { z } from 'zod';
 // Enums (Mirrored from Prisma Schema)
 export const RoleEnum = z.enum(['STUDENT', 'ADMIN', 'STAFF']);
 export const PriorityEnum = z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
+export const ImpactLevelEnum = z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
 export const IssueCategoryEnum = z.enum([
   'DORMITORY',
   'WATER',
@@ -45,7 +46,6 @@ export const CreateIssueSchema = z.object({
   priority: PriorityEnum.optional().default('MEDIUM'),
   location: z.string().min(2),
   imageUrl: z.string().optional(),
-  affectedStudents: z.number().int().min(0).optional().default(0),
 });
 export type CreateIssueDto = z.infer<typeof CreateIssueSchema>;
 
@@ -54,6 +54,45 @@ export const UpdateIssueSchema = z.object({
   priority: PriorityEnum.optional(),
   assignedDepartmentId: z.string().uuid().optional(),
   assignedStaffId: z.string().uuid().optional(),
-  affectedStudents: z.number().int().min(0).optional(),
 });
 export type UpdateIssueDto = z.infer<typeof UpdateIssueSchema>;
+
+export const MarkAffectedSchema = z.object({
+  building: z.string().min(1).max(100).optional(),
+  floor: z.string().min(1).max(50).optional(),
+});
+export type MarkAffectedDto = z.infer<typeof MarkAffectedSchema>;
+
+export const IssueSortByEnum = z.enum(['impactLevel', 'affectedStudentsCount', 'supportVotesCount', 'createdAt']);
+export const SortOrderEnum = z.enum(['asc', 'desc']);
+
+export type ImpactLevel = z.infer<typeof ImpactLevelEnum>;
+
+export type IssueImpactSummary = {
+  affectedStudentsCount: number;
+  supportVotesCount: number;
+  impactLevel: ImpactLevel;
+  isAffected?: boolean;
+};
+
+export type AffectedBreakdownItem = {
+  building: string;
+  floor: string | null;
+  count: number;
+  label: string;
+};
+
+/** Shared impact-level thresholds for frontend display */
+export function calculateImpactLevelFromCount(count: number): ImpactLevel {
+  if (count >= 151) return 'CRITICAL';
+  if (count >= 51) return 'HIGH';
+  if (count >= 11) return 'MEDIUM';
+  return 'LOW';
+}
+
+export const IMPACT_LEVEL_RANK: Record<ImpactLevel, number> = {
+  LOW: 1,
+  MEDIUM: 2,
+  HIGH: 3,
+  CRITICAL: 4,
+};

@@ -5,6 +5,11 @@ import { useRouter, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ImpactIndicator } from '@/components/issues/impact-indicator';
+import { AffectedAreasBreakdown } from '@/components/issues/affected-areas-breakdown';
+import type { ImpactLevel } from '@smart-campus/shared';
 import {
   ArrowLeft,
   MapPin,
@@ -56,6 +61,9 @@ export default function IssueDetailPage() {
   // Verification states
   const [showReasonForm, setShowReasonForm] = useState(false);
   const [reason, setReason] = useState('');
+  const [building, setBuilding] = useState('');
+  const [floor, setFloor] = useState('');
+  const [showAffectedForm, setShowAffectedForm] = useState(false);
 
   useEffect(() => {
     const t = localStorage.getItem('token');
@@ -91,6 +99,50 @@ export default function IssueDetailPage() {
     enabled: !!token && !!params.id,
   });
 
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
+      const res = await fetch('http://localhost:3001/api/auth/profile', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to fetch profile');
+      return res.json();
+    },
+    enabled: !!token,
+  });
+
+  const { data: impact } = useQuery({
+    queryKey: ['issue-impact', params.id],
+    queryFn: async () => {
+      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/impact`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch impact data');
+      return response.json();
+    },
+    enabled: !!token && !!params.id,
+  });
+
+  const { data: breakdown = [] } = useQuery({
+    queryKey: ['issue-breakdown', params.id],
+    queryFn: async () => {
+      const response = await fetch(
+        `http://localhost:3001/api/issues/${params.id}/affected-breakdown`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!response.ok) throw new Error('Failed to fetch breakdown');
+      return response.json();
+    },
+    enabled: !!token && !!params.id,
+  });
+
+  const invalidateImpactQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['issue', params.id] });
+    queryClient.invalidateQueries({ queryKey: ['issue-impact', params.id] });
+    queryClient.invalidateQueries({ queryKey: ['issue-breakdown', params.id] });
+    queryClient.invalidateQueries({ queryKey: ['issues'] });
+  };
+
   const upvoteMutation = useMutation({
     mutationFn: async () => {
       const response = await fetch(`http://localhost:3001/api/issues/${params.id}/upvote`, {
@@ -101,8 +153,51 @@ export default function IssueDetailPage() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['issue', params.id] });
-      queryClient.invalidateQueries({ queryKey: ['issues'] });
+      invalidateImpactQueries();
+    },
+  });
+
+  const markAffectedMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/affected`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          building: building.trim() || undefined,
+          floor: floor.trim() || undefined,
+        }),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to mark as affected');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      setShowAffectedForm(false);
+      setBuilding('');
+      setFloor('');
+      invalidateImpactQueries();
+    },
+  });
+
+  const removeAffectedMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/affected`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to remove affected status');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      invalidateImpactQueries();
     },
   });
 
@@ -131,6 +226,13 @@ export default function IssueDetailPage() {
   });
 
   if (!token) return null;
+
+  const isStudent = profile?.role === 'STUDENT';
+  const isAffected = impact?.isAffected ?? issue?.isAffected ?? false;
+  const affectedStudentsCount = impact?.affectedStudentsCount ?? issue?.affectedStudentsCount ?? 0;
+  const supportVotesCount = impact?.supportVotesCount ?? issue?.supportVotesCount ?? issue?.upvotes?.length ?? 0;
+  const impactLevel = (impact?.impactLevel ?? issue?.impactLevel ?? 'LOW') as ImpactLevel;
+  const hasUpvoted = issue?.upvotes?.some((u: { userId: string }) => u.userId === userId);
 
   // Compute status timeline states
   const isReported = true;
@@ -390,7 +492,7 @@ export default function IssueDetailPage() {
                       onClick={() => upvoteMutation.mutate()}
                       disabled={upvoteMutation.isPending}
                       className={`flex items-center gap-2 ml-auto font-medium h-8 ${
-                        issue.upvotes?.some((u: any) => u.userId === userId) 
+                        hasUpvoted
                           ? 'text-primary bg-primary/10 hover:bg-primary/20 hover:text-primary' 
                           : 'text-muted-foreground hover:text-primary hover:bg-primary/10'
                       }`}
@@ -398,10 +500,18 @@ export default function IssueDetailPage() {
                       {upvoteMutation.isPending ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        <ThumbsUp className={`w-4 h-4 ${issue.upvotes?.some((u: any) => u.userId === userId) ? 'fill-current' : ''}`} />
+                        <ThumbsUp className={`w-4 h-4 ${hasUpvoted ? 'fill-current' : ''}`} />
                       )}
-                      <span>{issue.upvotes?.length || 0} Upvotes</span>
+                      <span>{supportVotesCount} Support Votes</span>
                     </Button>
+                  </div>
+
+                  <div className="mt-4 px-6 pb-6">
+                    <ImpactIndicator
+                      affectedStudentsCount={affectedStudentsCount}
+                      supportVotesCount={supportVotesCount}
+                      impactLevel={impactLevel}
+                    />
                   </div>
                 </div>
 
@@ -468,6 +578,94 @@ export default function IssueDetailPage() {
                 })()}
 
               </div>
+
+              {isStudent && (
+                <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+                  <h3 className="text-[15px] font-bold text-foreground">Are you affected?</h3>
+                  <p className="mt-1 text-[13px] text-muted-foreground">
+                    Mark yourself as affected to help departments understand real campus impact.
+                  </p>
+
+                  {!isAffected ? (
+                    <div className="mt-4 space-y-4">
+                      {!showAffectedForm ? (
+                        <Button
+                          onClick={() => setShowAffectedForm(true)}
+                          className="h-10 rounded-lg text-[13px] font-semibold"
+                        >
+                          I Am Affected
+                        </Button>
+                      ) : (
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="space-y-1.5">
+                              <Label className="text-[12px]">Building (optional)</Label>
+                              <Input
+                                placeholder="e.g. Dormitory C"
+                                value={building}
+                                onChange={(e) => setBuilding(e.target.value)}
+                                className="h-9"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label className="text-[12px]">Floor (optional)</Label>
+                              <Input
+                                placeholder="e.g. 1"
+                                value={floor}
+                                onChange={(e) => setFloor(e.target.value)}
+                                className="h-9"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              onClick={() => markAffectedMutation.mutate()}
+                              disabled={markAffectedMutation.isPending}
+                              className="h-9 rounded-lg text-[13px] font-semibold"
+                            >
+                              {markAffectedMutation.isPending ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              ) : null}
+                              Confirm I Am Affected
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              onClick={() => setShowAffectedForm(false)}
+                              className="h-9 rounded-lg text-[13px]"
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                          {markAffectedMutation.isError && (
+                            <p className="text-[12px] text-destructive">
+                              {(markAffectedMutation.error as Error).message}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-4 space-y-3">
+                      <p className="text-[13px] font-medium text-emerald-600 dark:text-emerald-400">
+                        You have marked yourself as affected for this issue.
+                      </p>
+                      <Button
+                        variant="outline"
+                        onClick={() => removeAffectedMutation.mutate()}
+                        disabled={removeAffectedMutation.isPending}
+                        className="h-9 rounded-lg border-border text-[13px] font-semibold"
+                      >
+                        {removeAffectedMutation.isPending ? (
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : null}
+                        Remove My Affected Status
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <AffectedAreasBreakdown items={breakdown} />
             </div>
 
             {/* Right Column (1/3 width) - Status Timeline Widget */}
@@ -527,6 +725,7 @@ export default function IssueDetailPage() {
                   </div>
                 </div>
               )}
+
             </div>
 
           </div>

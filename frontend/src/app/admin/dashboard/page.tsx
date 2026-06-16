@@ -18,6 +18,8 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
+import type { ImpactLevel } from '@smart-campus/shared';
 
 type Issue = {
   id: string;
@@ -32,7 +34,9 @@ type Issue = {
     name?: string;
   } | null;
   upvotes?: Array<unknown>;
-  affectedStudents?: number;
+  affectedStudentsCount?: number;
+  supportVotesCount?: number;
+  impactLevel?: ImpactLevel;
 };
 
 type OverviewCard = {
@@ -185,12 +189,15 @@ const categoryIcons: Record<string, string> = {
 function ImpactWidget({ issues }: { issues: Issue[] }) {
   const impacted = useMemo(() => {
     return issues
-      .filter((issue) => (issue.affectedStudents ?? 0) > 0)
-      .sort((a, b) => (b.affectedStudents ?? 0) - (a.affectedStudents ?? 0))
+      .filter((issue) => (issue.affectedStudentsCount ?? 0) > 0)
+      .sort((a, b) => (b.affectedStudentsCount ?? 0) - (a.affectedStudentsCount ?? 0))
       .slice(0, 5);
   }, [issues]);
 
-  const totalAffected = impacted.reduce((sum, issue) => sum + (issue.affectedStudents ?? 0), 0);
+  const totalAffected = impacted.reduce(
+    (sum, issue) => sum + (issue.affectedStudentsCount ?? 0),
+    0
+  );
 
   return (
     <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
@@ -229,8 +236,13 @@ function ImpactWidget({ issues }: { issues: Issue[] }) {
                   <p className="mt-1.5 text-[12px] text-muted-foreground">{issue.location}</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-[18px] font-bold text-rose-500">{issue.affectedStudents ?? 0}</p>
+                  <p className="text-[18px] font-bold text-rose-500">{issue.affectedStudentsCount ?? 0}</p>
                   <p className="text-[10px] font-semibold text-muted-foreground">students</p>
+                  {issue.impactLevel && (
+                    <div className="mt-1 flex justify-end">
+                      <ImpactLevelBadge impactLevel={issue.impactLevel} />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -388,6 +400,9 @@ export default function AdminDashboardPage() {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const [impactSortBy, setImpactSortBy] = useState<'impactLevel' | 'affectedStudentsCount'>(
+    'affectedStudentsCount'
+  );
 
   useEffect(() => {
     if (typeof window !== 'undefined' && !localStorage.getItem('token')) {
@@ -396,11 +411,14 @@ export default function AdminDashboardPage() {
   }, [router]);
 
   const { data: issues = [], isLoading } = useQuery<Issue[]>({
-    queryKey: ['admin-dashboard-issues', token],
+    queryKey: ['admin-dashboard-issues', token, impactSortBy],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/issues', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetch(
+        `http://localhost:3001/api/issues?sortBy=${impactSortBy}&sortOrder=desc`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       if (!response.ok) {
         if (response.status === 401) {
@@ -627,6 +645,20 @@ export default function AdminDashboardPage() {
 
           <div className="space-y-6">
             <CalendarWidget issues={issues} visibleMonth={visibleMonth} onMonthChange={setVisibleMonth} />
+
+            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+              <label className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
+              <select
+                value={impactSortBy}
+                onChange={(e) =>
+                  setImpactSortBy(e.target.value as 'impactLevel' | 'affectedStudentsCount')
+                }
+                className="mt-1.5 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+              >
+                <option value="affectedStudentsCount">Affected student count</option>
+                <option value="impactLevel">Impact level</option>
+              </select>
+            </div>
 
             <ImpactWidget issues={issues} />
 

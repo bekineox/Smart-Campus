@@ -1,8 +1,8 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import Topbar from '@/components/layout/topbar';
 import {
@@ -17,6 +17,8 @@ import {
   Building2,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { ImpactSummaryBadge, ImpactLevelBadge } from '@/components/issues/impact-indicator';
+import type { ImpactLevel } from '@smart-campus/shared';
 
 const statusConfig: Record<string, { label: string; class: string; dot: string }> = {
   REPORTED: { label: 'Reported', class: 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' },
@@ -48,8 +50,11 @@ const CATEGORIES = [
   { value: 'SECURITY', label: '🔒 Security' },
 ];
 
+const OPEN_STATUSES = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
+
 const STATUSES = [
   { value: 'ALL', label: 'All Statuses' },
+  { value: 'OPEN', label: '🟢 Open (Active)' },
   { value: 'REPORTED', label: '🔵 Reported' },
   { value: 'ASSIGNED', label: '🟡 Assigned' },
   { value: 'IN_PROGRESS', label: '🟠 In Progress' },
@@ -58,8 +63,9 @@ const STATUSES = [
   { value: 'REJECTED', label: '🔴 Rejected' },
 ];
 
-export default function AllIssuesPage() {
+function AllIssuesPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(null);
 
@@ -68,6 +74,7 @@ export default function AllIssuesPage() {
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [buildingFilter, setBuildingFilter] = useState('ALL');
+  const [votedOnly, setVotedOnly] = useState(false);
 
   useEffect(() => {
     const t = localStorage.getItem('token');
@@ -77,6 +84,16 @@ export default function AllIssuesPage() {
       setToken(t);
     }
   }, [router]);
+
+  useEffect(() => {
+    const status = searchParams.get('status');
+    const voted = searchParams.get('voted');
+
+    if (status === 'open') setStatusFilter('OPEN');
+    else if (status) setStatusFilter(status);
+
+    setVotedOnly(voted === 'true');
+  }, [searchParams]);
 
   const upvoteMutation = useMutation({
     mutationFn: async (issueId: string) => {
@@ -146,21 +163,28 @@ export default function AllIssuesPage() {
     const matchesSearch = titleMatch || descMatch || locMatch;
 
     const matchesCategory = categoryFilter === 'ALL' || issue.category === categoryFilter;
-    const matchesStatus = statusFilter === 'ALL' || issue.status === statusFilter;
+    const matchesStatus =
+      statusFilter === 'ALL'
+        ? true
+        : statusFilter === 'OPEN'
+          ? OPEN_STATUSES.includes(issue.status)
+          : issue.status === statusFilter;
+    const matchesVoted =
+      !votedOnly || issue.upvotes?.some((u: { userId: string }) => u.userId === userId);
     
     const matchesBuilding = 
       buildingFilter === 'ALL' || 
       issue.location?.toLowerCase().startsWith(buildingFilter.toLowerCase()) ||
       issue.location?.toLowerCase().includes(buildingFilter.toLowerCase());
 
-    return matchesSearch && matchesCategory && matchesStatus && matchesBuilding;
+    return matchesSearch && matchesCategory && matchesStatus && matchesVoted && matchesBuilding;
   });
 
   return (
     <>
       <Topbar 
-        title="Campus Issues" 
-        subtitle="Browse, vote, and track all reported campus maintenance requests." 
+        title={votedOnly ? 'Issues You Supported' : statusFilter === 'OPEN' ? 'Open Campus Issues' : statusFilter === 'RESOLVED' ? 'Resolved Issues' : 'Campus Issues'}
+        subtitle={votedOnly ? 'Issues you have upvoted on campus.' : 'Browse, vote, and track all reported campus maintenance requests.'}
         searchQuery={searchQuery}
         onSearchQueryChange={setSearchQuery}
       />
@@ -183,13 +207,15 @@ export default function AllIssuesPage() {
             </div>
 
             {/* Reset Filters Option (when any filter is active) */}
-            {(categoryFilter !== 'ALL' || statusFilter !== 'ALL' || buildingFilter !== 'ALL' || searchQuery !== '') && (
+            {(categoryFilter !== 'ALL' || statusFilter !== 'ALL' || buildingFilter !== 'ALL' || votedOnly || searchQuery !== '') && (
               <button
                 onClick={() => {
                   setSearchQuery('');
                   setCategoryFilter('ALL');
                   setStatusFilter('ALL');
                   setBuildingFilter('ALL');
+                  setVotedOnly(false);
+                  router.replace('/student/issues');
                 }}
                 className="text-[13px] font-semibold text-primary hover:underline self-end md:self-auto py-2"
               >
@@ -301,6 +327,21 @@ export default function AllIssuesPage() {
                         </span>
                         <span>·</span>
                         <span>{new Date(issue.createdAt).toLocaleDateString()}</span>
+                        {(issue.affectedStudentsCount ?? 0) > 0 && (
+                          <>
+                            <span>·</span>
+                            <ImpactSummaryBadge
+                              affectedStudentsCount={issue.affectedStudentsCount}
+                              impactLevel={(issue.impactLevel ?? 'LOW') as ImpactLevel}
+                            />
+                          </>
+                        )}
+                        {issue.impactLevel && (
+                          <>
+                            <span>·</span>
+                            <ImpactLevelBadge impactLevel={issue.impactLevel as ImpactLevel} />
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -336,5 +377,20 @@ export default function AllIssuesPage() {
         )}
       </div>
     </>
+  );
+}
+
+export default function AllIssuesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
+          <Loader2 className="mb-3 h-8 w-8 animate-spin" />
+          <p className="text-[14px] font-medium">Loading campus issues...</p>
+        </div>
+      }
+    >
+      <AllIssuesPageContent />
+    </Suspense>
   );
 }
