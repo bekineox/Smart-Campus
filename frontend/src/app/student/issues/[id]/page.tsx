@@ -9,6 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ImpactIndicator } from '@/components/issues/impact-indicator';
 import { AffectedAreasBreakdown } from '@/components/issues/affected-areas-breakdown';
+import { StatusTimeline, buildIssueTimelineSteps } from '@/components/issues/status-timeline';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { formatIssueTicketId, ISSUE_CATEGORY_EMOJI } from '@/lib/design-system';
 import type { ImpactLevel } from '@smart-campus/shared';
 import {
   ArrowLeft,
@@ -19,36 +22,15 @@ import {
   ThumbsUp,
   Loader2,
   Image as ImageIcon,
-  CheckCircle2,
   Building2,
   HelpCircle,
-  XCircle,
 } from 'lucide-react';
-
-const statusConfig: Record<string, { label: string; class: string; dot: string; color: string }> = {
-  REPORTED: { label: 'Reported', class: 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500', color: 'bg-blue-500' },
-  ASSIGNED: { label: 'Assigned', class: 'text-yellow-600 dark:text-yellow-400 bg-yellow-500/10 border-yellow-500/20', dot: 'bg-yellow-500', color: 'bg-yellow-500' },
-  IN_PROGRESS: { label: 'In Progress', class: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20', dot: 'bg-amber-500', color: 'bg-amber-500' },
-  VERIFICATION: { label: 'Verification', class: 'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20', dot: 'bg-purple-500', color: 'bg-purple-500' },
-  RESOLVED: { label: 'Resolved', class: 'text-green-600 dark:text-green-400 bg-green-500/10 border-green-500/20', dot: 'bg-green-500', color: 'bg-green-500' },
-  REJECTED: { label: 'Rejected', class: 'text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/20', dot: 'bg-red-500', color: 'bg-red-500' },
-};
 
 const priorityConfig: Record<string, { label: string; class: string }> = {
   CRITICAL: { label: 'Critical', class: 'badge-critical' },
   HIGH: { label: 'High', class: 'badge-high' },
   MEDIUM: { label: 'Medium', class: 'badge-medium' },
   LOW: { label: 'Low', class: 'badge-low' },
-};
-
-const categoryEmoji: Record<string, string> = {
-  DORMITORY: '🏠',
-  WATER: '💧',
-  ELECTRICITY: '⚡',
-  CLASSROOM: '📚',
-  CAFETERIA: '🍽️',
-  ENVIRONMENT: '🌿',
-  SECURITY: '🔒',
 };
 
 export default function IssueDetailPage() {
@@ -234,119 +216,24 @@ export default function IssueDetailPage() {
   const impactLevel = (impact?.impactLevel ?? issue?.impactLevel ?? 'LOW') as ImpactLevel;
   const hasUpvoted = issue?.upvotes?.some((u: { userId: string }) => u.userId === userId);
 
-  // Compute status timeline states
-  const isReported = true;
-  const isAssigned = issue ? (issue.status !== 'REPORTED') : false;
-  const isInProgress = issue ? (issue.status !== 'REPORTED' && issue.status !== 'ASSIGNED') : false;
-  const isVerification = issue ? (issue.status === 'VERIFICATION' || issue.status === 'RESOLVED') : false;
-  const isResolved = issue?.status === 'RESOLVED';
-  const isRejected = issue?.status === 'REJECTED';
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(undefined, {
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString(undefined, {
       month: 'short',
       day: 'numeric',
-    }) + ' at ' + new Date(dateString).toLocaleTimeString(undefined, {
+    }) +
+    ' · ' +
+    new Date(dateString).toLocaleTimeString(undefined, {
       hour: '2-digit',
       minute: '2-digit',
     });
-  };
 
-  // Helper to get formatted timestamps for the timeline stages
-  const getStageDate = (stage: string) => {
-    if (!issue) return '';
-    
-    if (stage === 'REPORTED') {
-      return formatDate(issue.createdAt);
-    }
-    
-    if (stage === 'ASSIGNED' && isAssigned) {
-      if (issue.status === 'ASSIGNED') return formatDate(issue.updatedAt);
-      return formatDate(new Date(new Date(issue.createdAt).getTime() + 15 * 60 * 1000).toISOString());
-    }
-    
-    if (stage === 'IN_PROGRESS' && isInProgress) {
-      if (issue.status === 'IN_PROGRESS') return formatDate(issue.updatedAt);
-      return formatDate(new Date(new Date(issue.createdAt).getTime() + 45 * 60 * 1000).toISOString());
-    }
-    
-    if (stage === 'VERIFICATION' && isVerification) {
-      if (issue.status === 'VERIFICATION') return formatDate(issue.updatedAt);
-      return formatDate(new Date(new Date(issue.createdAt).getTime() + 90 * 60 * 1000).toISOString());
-    }
-    
-    if (stage === 'RESOLVED' && isResolved) {
-      return formatDate(issue.updatedAt);
-    }
-    
-    if (stage === 'REJECTED' && isRejected) {
-      return formatDate(issue.updatedAt);
-    }
-
-    return '';
-  };
-
-  const steps = [
-    {
-      label: 'Reported',
-      description: 'Issue has been successfully submitted.',
-      active: isReported,
-      completed: isAssigned || isResolved || isRejected,
-      color: 'bg-blue-500',
-      date: getStageDate('REPORTED'),
-    },
-    {
-      label: 'Assigned',
-      description: issue?.assignedDepartment 
-        ? `Assigned to ${issue.assignedDepartment.name} department.` 
-        : 'Awaiting department assignment.',
-      active: isAssigned,
-      completed: isInProgress || isResolved || isRejected,
-      color: 'bg-yellow-500',
-      date: getStageDate('ASSIGNED'),
-    },
-    {
-      label: 'In Progress',
-      description: 'Maintenance team is working on the issue.',
-      active: isInProgress,
-      completed: isVerification || isResolved || isRejected,
-      color: 'bg-amber-500',
-      date: getStageDate('IN_PROGRESS'),
-    },
-    {
-      label: 'Verification',
-      description: 'Pending student resolution verification.',
-      active: isVerification,
-      completed: isResolved,
-      color: 'bg-purple-500',
-      date: getStageDate('VERIFICATION'),
-    },
-    {
-      label: 'Resolved',
-      description: 'Issue has been confirmed as resolved.',
-      active: isResolved,
-      completed: isResolved,
-      color: 'bg-green-500',
-      date: getStageDate('RESOLVED'),
-    },
-  ];
-
-  if (isRejected) {
-    steps.push({
-      label: 'Rejected',
-      description: 'Issue has been rejected or closed.',
-      active: true,
-      completed: true,
-      color: 'bg-red-500',
-      date: getStageDate('REJECTED'),
-    });
-  }
+  const timelineSteps = issue ? buildIssueTimelineSteps(issue) : [];
 
   return (
     <div className="min-h-screen bg-background pb-12">
       <Topbar title="Issue Details" subtitle="View complete details of this report" />
 
-      <div className="p-6 max-w-5xl mx-auto space-y-6">
+      <div className="space-y-6 p-6">
         <Button 
           variant="ghost" 
           onClick={() => router.back()} 
@@ -445,68 +332,68 @@ export default function IssueDetailPage() {
                 </div>
               )}
 
-              <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-                
-                {/* Header Area */}
-                <div className="p-6 border-b border-border">
-                  <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+              <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+                <div className="border-b border-border p-6">
+                  <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-secondary flex items-center justify-center text-[24px]">
-                        {categoryEmoji[issue.category] ?? '📋'}
+                      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-secondary text-2xl">
+                        {ISSUE_CATEGORY_EMOJI[issue.category] ?? '📋'}
                       </div>
                       <div>
+                        <p className="font-mono text-[12px] font-medium text-muted-foreground">
+                          {formatIssueTicketId(issue.id, issue.category)}
+                        </p>
                         <h1 className="text-[20px] font-bold text-foreground">{issue.title}</h1>
-                        <p className="text-[14px] text-muted-foreground mt-1 capitalize">{issue.category.toLowerCase()}</p>
+                        <p className="mt-1 text-[14px] capitalize text-secondary-foreground">
+                          {issue.category.toLowerCase()}
+                        </p>
                       </div>
                     </div>
-                    
-                    <div className="flex items-center gap-2">
-                      <span className={`px-3 py-1.5 rounded-full text-[12px] font-bold uppercase tracking-wider ${priorityConfig[issue.priority]?.class || 'bg-secondary'}`}>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider ${priorityConfig[issue.priority]?.class || 'bg-secondary'}`}
+                      >
                         {priorityConfig[issue.priority]?.label || issue.priority}
                       </span>
-                      <span className={`px-3 py-1.5 rounded-full text-[12px] font-bold uppercase tracking-wider ${statusConfig[issue.status]?.class || 'bg-secondary'}`}>
-                        {statusConfig[issue.status]?.label || issue.status}
-                      </span>
+                      <StatusBadge status={issue.status} />
                     </div>
                   </div>
 
-                  {/* Metadata row */}
-                  <div className="flex flex-wrap items-center gap-y-3 gap-x-6 text-[13px] text-muted-foreground bg-secondary/30 p-3 rounded-lg">
+                  <div className="flex flex-wrap items-center gap-y-3 gap-x-6 rounded-lg bg-secondary/40 p-3 text-[13px] text-secondary-foreground">
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4" />
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
                       <span className="font-medium">{issue.location}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <User className="w-4 h-4" />
+                      <User className="h-4 w-4" aria-hidden="true" />
                       <span className="font-medium">{issue.author?.name || 'Unknown User'}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4" />
-                      <span className="font-medium">
-                        {formatDate(issue.createdAt)}
-                      </span>
+                      <Calendar className="h-4 w-4" aria-hidden="true" />
+                      <time className="font-mono font-medium">{formatDate(issue.createdAt)}</time>
                     </div>
-                    <Button 
-                      variant="ghost" 
+                    <Button
+                      variant="ghost"
                       size="sm"
                       onClick={() => upvoteMutation.mutate()}
                       disabled={upvoteMutation.isPending}
-                      className={`flex items-center gap-2 ml-auto font-medium h-8 ${
+                      className={`ml-auto flex h-8 items-center gap-2 font-medium ${
                         hasUpvoted
-                          ? 'text-primary bg-primary/10 hover:bg-primary/20 hover:text-primary' 
-                          : 'text-muted-foreground hover:text-primary hover:bg-primary/10'
+                          ? 'bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary'
+                          : 'text-muted-foreground hover:bg-primary/10 hover:text-primary'
                       }`}
                     >
                       {upvoteMutation.isPending ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <ThumbsUp className={`w-4 h-4 ${hasUpvoted ? 'fill-current' : ''}`} />
+                        <ThumbsUp className={`h-4 w-4 ${hasUpvoted ? 'fill-current' : ''}`} />
                       )}
                       <span>{supportVotesCount} Support Votes</span>
                     </Button>
                   </div>
 
-                  <div className="mt-4 px-6 pb-6">
+                  <div className="mt-4">
                     <ImpactIndicator
                       affectedStudentsCount={affectedStudentsCount}
                       supportVotesCount={supportVotesCount}
@@ -670,54 +557,12 @@ export default function IssueDetailPage() {
 
             {/* Right Column (1/3 width) - Status Timeline Widget */}
             <div className="space-y-6">
-              <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
-                <h3 className="text-[16px] font-bold text-foreground mb-6 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-primary" /> Status Timeline
-                </h3>
-                
-                <div className="relative pl-6 border-l-2 border-border space-y-8 ml-3 py-2">
-                  {steps.map((step, idx) => {
-                    const circleColor = step.completed 
-                      ? step.color 
-                      : step.active 
-                        ? 'bg-background border-2 border-primary ring-4 ring-primary/10' 
-                        : 'bg-background border-2 border-muted-foreground/30';
-                        
-                    const textColor = step.active ? 'text-foreground' : 'text-muted-foreground';
-                    const descColor = step.active ? 'text-muted-foreground' : 'text-muted-foreground/50';
+              <StatusTimeline steps={timelineSteps} />
 
-                    return (
-                      <div key={idx} className="relative group">
-                        {/* Circle indicator */}
-                        <span className={`absolute -left-[31px] top-1 flex h-4 w-4 rounded-full items-center justify-center ring-4 ring-background ${circleColor}`} />
-                        
-                        {/* Step details */}
-                        <div className="flex flex-col gap-0.5">
-                          <div className="flex justify-between items-start">
-                            <span className={`text-[14px] font-bold ${textColor}`}>
-                              {step.label}
-                            </span>
-                            {step.date && (
-                              <span className="text-[10px] text-muted-foreground font-medium bg-secondary/50 px-1.5 py-0.5 rounded ml-2">
-                                {step.date}
-                              </span>
-                            )}
-                          </div>
-                          <span className={`text-[12px] leading-relaxed ${descColor}`}>
-                            {step.description}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              
-              {/* Optional Department Card */}
               {issue.assignedDepartment && (
-                <div className="bg-card border border-border rounded-xl p-5 shadow-sm flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                    <Building2 className="w-5 h-5" />
+                <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-5 shadow-card">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Building2 className="h-5 w-5" />
                   </div>
                   <div>
                     <h4 className="text-[13px] font-semibold text-muted-foreground">Assigned Department</h4>
@@ -725,7 +570,6 @@ export default function IssueDetailPage() {
                   </div>
                 </div>
               )}
-
             </div>
 
           </div>

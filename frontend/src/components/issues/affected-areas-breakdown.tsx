@@ -27,7 +27,12 @@ export function AffectedAreasBreakdown({
   }
 
   return (
-    <div className={cn('rounded-xl border border-border bg-card p-5 shadow-sm', className)}>
+    <div
+      className={cn(
+        'rounded-xl border border-border bg-card p-5 shadow-card',
+        className
+      )}
+    >
       <h3 className="mb-4 text-[16px] font-bold text-foreground">Affected Areas</h3>
       <div className="space-y-3">
         {items.map((item) => (

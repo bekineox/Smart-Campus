@@ -52,7 +52,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
   const avatarInitial = profile?.name ? profile.name.charAt(0).toUpperCase() : 'U';
 
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-border bg-card/80 backdrop-blur-sm flex items-center justify-between px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6 shadow-card">
       <div>
         <h1 className="text-[20px] font-bold text-foreground leading-tight">{title}</h1>
         {subtitle && <p className="text-[13px] text-muted-foreground">{subtitle}</p>}
