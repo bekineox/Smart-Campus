@@ -41,4 +41,25 @@ export class UsersService {
       orderBy: { name: 'asc' },
     });
   }
+
+  async findAllUsers() {
+    return this.prisma.user.findMany({
+      include: {
+        department: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async createDepartment(name: string) {
+    return this.prisma.department.create({
+      data: { name, isOperational: true },
+    });
+  }
+
+  async deleteDepartment(id: string) {
+    return this.prisma.department.delete({
+      where: { id },
+    });
+  }
 }

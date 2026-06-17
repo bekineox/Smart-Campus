@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+} from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -8,12 +12,12 @@ import { RegisterDto, LoginDto } from '@smart-campus/shared';
 export class AuthService {
   constructor(
     private usersService: UsersService,
-    private jwtService: JwtService
+    private jwtService: JwtService,
   ) {}
 
   async validateUser(email: string, pass: string): Promise<any> {
     const user = await this.usersService.user({ email });
-    if (user && await bcrypt.compare(pass, user.password)) {
+    if (user && (await bcrypt.compare(pass, user.password))) {
       const { password, ...result } = user;
       return result;
     }
@@ -33,18 +37,20 @@ export class AuthService {
         email: user.email,
         name: user.name,
         role: user.role,
-      }
+      },
     };
   }
 
   async register(registerDto: RegisterDto) {
-    const existingUser = await this.usersService.user({ email: registerDto.email });
+    const existingUser = await this.usersService.user({
+      email: registerDto.email,
+    });
     if (existingUser) {
       throw new BadRequestException('User with this email already exists');
     }
 
     const hashedPassword = await bcrypt.hash(registerDto.password, 10);
-    
+
     const user = await this.usersService.createUser({
       email: registerDto.email,
       password: hashedPassword,
@@ -59,22 +65,25 @@ export class AuthService {
         email: user.email,
         name: user.name,
         role: user.role,
-      }
+      },
     };
   }
 
-  async updateProfile(userId: string, data: { name?: string; departmentId?: string }) {
+  async updateProfile(
+    userId: string,
+    data: { name?: string; departmentId?: string },
+  ) {
     const updateData: any = {};
     if (data.name !== undefined) updateData.name = data.name;
     if (data.departmentId !== undefined) {
       updateData.departmentId = data.departmentId || null;
     }
-    
+
     const user = await this.usersService.updateUser({
       where: { id: userId },
-      data: updateData
+      data: updateData,
     });
-    
+
     // Return updated user profile info omitting password
     const { password, ...result } = user;
     return result;

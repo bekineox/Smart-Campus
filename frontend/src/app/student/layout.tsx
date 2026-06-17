@@ -20,8 +20,8 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
   return (
     <div className="flex min-h-screen bg-background">
       <StudentSidebar />
-      <main className="flex-1 ml-[240px] transition-all duration-300">
-        {children}
+      <main className="ml-[240px] flex-1 transition-all duration-300">
+        <div className="mx-auto w-full max-w-[1440px]">{children}</div>
       </main>
     </div>
   );

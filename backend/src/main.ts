@@ -7,7 +7,7 @@ import * as fs from 'fs';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  
+
   // Ensure uploads directory exists and serve it
   const uploadDir = join(process.cwd(), 'uploads');
   if (!fs.existsSync(uploadDir)) {
@@ -22,12 +22,17 @@ async function bootstrap() {
     .setVersion('1.0')
     .addBearerAuth()
     .build();
-    
+
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
   // Enable CORS for frontend
-  app.enableCors();
+  app.enableCors({
+    origin: true, // Allow all origins
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Allow all common methods
+    credentials: true, // Allow cookies and authorization headers to be sent
+    allowedHeaders: 'Content-Type, Accept, Authorization', // Explicitly allow necessary headers
+  });
 
   await app.listen(process.env.PORT ?? 3001);
 }

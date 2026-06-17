@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { LoginSchema, LoginDto } from '@smart-campus/shared';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { GraduationCap, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -37,9 +37,7 @@ export default function LoginPage() {
       else if (role === 'STAFF') router.push('/department/dashboard');
       else router.push('/student/dashboard');
     },
-    onError: (err: any) => {
-      setError(err.message);
-    },
+    onError: (err: Error) => setError(err.message),
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -54,74 +52,63 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <div className="w-full max-w-[400px]">
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-            <GraduationCap className="w-6 h-6 text-white" />
+    <AuthShell title="Welcome back" subtitle="Sign in to your Smart Campus account">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-[13px] font-medium text-destructive"
+          >
+            {error}
           </div>
-          <span className="text-[20px] font-bold text-foreground">Smart Campus</span>
+        )}
+        <div className="space-y-2">
+          <Label htmlFor="email" className="text-[13px] font-medium">
+            Email
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="you@university.edu"
+            className="h-10 rounded-lg"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </div>
-
-        <Card className="border-border shadow-sm">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-[22px] font-bold">Welcome back</CardTitle>
-            <CardDescription className="text-[14px]">
-              Sign in to your account to continue
-            </CardDescription>
-          </CardHeader>
-          <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-4">
-              {error && (
-                <div className="p-3 text-[13px] font-medium text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
-                  {error}
-                </div>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-[13px] font-medium">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@university.edu"
-                  className="h-10"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-[13px] font-medium">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  className="h-10"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button
-                type="submit"
-                className="w-full h-10 rounded-lg text-[14px] font-semibold mt-2"
-                disabled={loginMutation.isPending}
-              >
-                {loginMutation.isPending ? (
-                  <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in...</>
-                ) : (
-                  'Sign In'
-                )}
-              </Button>
-              <p className="text-[13px] text-center text-muted-foreground pt-2">
-                Don&apos;t have an account?{' '}
-                <Link href="/register" className="text-primary hover:underline font-semibold">
-                  Register
-                </Link>
-              </p>
-            </CardContent>
-          </form>
-        </Card>
-      </div>
-    </div>
+        <div className="space-y-2">
+          <Label htmlFor="password" className="text-[13px] font-medium">
+            Password
+          </Label>
+          <Input
+            id="password"
+            type="password"
+            className="h-10 rounded-lg"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+        <Button
+          type="submit"
+          className="mt-2 h-10 w-full rounded-lg text-[14px] font-semibold"
+          disabled={loginMutation.isPending}
+        >
+          {loginMutation.isPending ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...
+            </>
+          ) : (
+            'Sign In'
+          )}
+        </Button>
+        <p className="pt-2 text-center text-[13px] text-muted-foreground">
+          Don&apos;t have an account?{' '}
+          <Link href="/register" className="font-semibold text-primary hover:underline">
+            Register
+          </Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 }

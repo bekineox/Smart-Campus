@@ -37,3 +37,4 @@ pnpm-debug.log*
 .gemini/
 AGENTS.md
 CLAUDE.md
+.aider*

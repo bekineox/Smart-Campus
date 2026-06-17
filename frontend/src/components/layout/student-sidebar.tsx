@@ -48,7 +48,12 @@ export default function StudentSidebar() {
         <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
           <GraduationCap className="w-5 h-5 text-white" />
         </div>
-        {!collapsed && <span className="font-bold text-[15px] text-foreground whitespace-nowrap">Student Portal</span>}
+        {!collapsed && (
+          <div className="min-w-0">
+            <span className="block truncate text-[15px] font-bold text-foreground">Smart Campus</span>
+            <span className="block text-[11px] font-medium text-muted-foreground">Student Portal</span>
+          </div>
+        )}
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">

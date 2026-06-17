@@ -3,30 +3,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Topbar from '@/components/layout/topbar';
-import {
-  CheckCircle2,
-  Loader2,
-} from 'lucide-react';
-
-const statusConfig: Record<string, { label: string; class: string; dot: string }> = {
-  REPORTED: { label: 'Reported', class: 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' },
-  ASSIGNED: { label: 'Assigned', class: 'text-yellow-600 dark:text-yellow-400 bg-yellow-500/10 border-yellow-500/20', dot: 'bg-yellow-500' },
-  IN_PROGRESS: { label: 'In Progress', class: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20', dot: 'bg-amber-500' },
-  VERIFICATION: { label: 'Verification', class: 'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20', dot: 'bg-purple-500' },
-  RESOLVED: { label: 'Resolved', class: 'text-green-600 dark:text-green-400 bg-green-500/10 border-green-500/20', dot: 'bg-green-500' },
-  REJECTED: { label: 'Rejected', class: 'text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/20', dot: 'bg-red-500' },
-};
-
-const categoryEmoji: Record<string, string> = {
-  DORMITORY: '🏠',
-  WATER: '💧',
-  ELECTRICITY: '⚡',
-  CLASSROOM: '📚',
-  CAFETERIA: '🍽️',
-  ENVIRONMENT: '🌿',
-  SECURITY: '🔒',
-};
+import { IssueCard } from '@/components/issues/issue-card';
+import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
+import { StatusBadge } from '@/components/ui/status-badge';
+import type { ImpactLevel } from '@smart-campus/shared';
+import { ImpactSummaryBadge } from '@/components/issues/impact-indicator';
+import { CheckCircle2, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function MyReportsPage() {
   const router = useRouter();
@@ -34,14 +19,11 @@ export default function MyReportsPage() {
 
   useEffect(() => {
     const t = localStorage.getItem('token');
-    if (!t) {
-      router.push('/login');
-    } else {
-      setToken(t);
-    }
+    if (!t) router.push('/login');
+    else setToken(t);
   }, [router]);
 
-  const { data: issues, isLoading } = useQuery({
+  const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
     queryKey: ['issues'],
     queryFn: async () => {
       const response = await fetch('http://localhost:3001/api/issues', {
@@ -71,84 +53,94 @@ export default function MyReportsPage() {
     enabled: !!token,
   });
 
-  const userId = profile?.id;
-
   if (!token) return null;
 
-  // Filter issues to only those authored by the current user
-  const myReports = issues?.filter((issue: any) => issue.authorId === userId);
+  const myReports = issues.filter((issue) => issue.authorId === profile?.id);
 
   return (
     <>
       <Topbar title="My Reports" subtitle="Track the status of issues you have reported." />
 
-      <div className="p-6 max-w-5xl mx-auto space-y-6">
-        {/* ── Issue List ── */}
+      <div className="space-y-6 p-6">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
-            <Loader2 className="w-8 h-8 animate-spin mb-3" />
+          <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card py-24 text-muted-foreground shadow-card">
+            <Loader2 className="mb-3 h-8 w-8 animate-spin" />
             <p className="text-[14px] font-medium">Loading your reports...</p>
           </div>
-        ) : !myReports || myReports.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-8 h-8 text-green-500" />
-            </div>
-            <h3 className="text-[18px] font-bold text-foreground mb-2">No reports yet</h3>
-            <p className="text-[14px] text-muted-foreground max-w-xs">You haven't reported any issues yet. When you do, they will appear here.</p>
+        ) : myReports.length === 0 ? (
+          <div className="flex flex-col items-center rounded-xl border border-border bg-card py-24 text-center shadow-card">
+            <CheckCircle2 className="mb-4 h-10 w-10 text-[#16A34A]" />
+            <h3 className="text-[18px] font-bold text-foreground">No reports yet</h3>
+            <p className="mt-2 max-w-xs text-[14px] text-muted-foreground">
+              You haven&apos;t reported any issues yet. When you do, they will appear here.
+            </p>
+            <Link href="/student/report-issue" className="mt-6">
+              <Button className="rounded-lg">Report an Issue</Button>
+            </Link>
           </div>
         ) : (
-          <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left">
                 <thead>
-                  <tr className="border-b border-border bg-secondary/10">
-                    <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Title</th>
-                    <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Status</th>
-                    <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Department</th>
-                    <th className="px-6 py-4 text-[13px] font-semibold text-muted-foreground uppercase tracking-wider">Created</th>
+                  <tr className="border-b border-border bg-secondary/40">
+                    <th className="px-6 py-4 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Issue
+                    </th>
+                    <th className="px-6 py-4 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Status
+                    </th>
+                    <th className="px-6 py-4 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Department
+                    </th>
+                    <th className="px-6 py-4 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Impact
+                    </th>
+                    <th className="px-6 py-4 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Created
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {myReports.map((issue: any) => {
-                    const status = statusConfig[issue.status] ?? { label: 'Reported', class: 'text-blue-500 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' };
-                    const emoji = categoryEmoji[issue.category] ?? '📋';
-                    const deptName = issue.assignedDepartment?.name || 'Not Assigned';
-                    const createdDate = new Date(issue.createdAt).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric'
-                    });
-
-                    return (
-                      <tr 
-                        key={issue.id} 
-                        onClick={() => router.push(`/student/issues/${issue.id}`)}
-                        className="hover:bg-secondary/30 transition-colors cursor-pointer group"
-                      >
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-3">
-                            <span className="text-[18px]">{emoji}</span>
-                            <span className="text-[14px] font-semibold text-foreground group-hover:text-primary transition-colors truncate max-w-xs sm:max-w-md block">
-                              {issue.title}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium border ${status.class}`}>
-                            <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${status.dot}`} />
-                            {status.label}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-[13px] text-muted-foreground">
-                          {deptName}
-                        </td>
-                        <td className="px-6 py-4 text-[13px] text-muted-foreground">
-                          {createdDate}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {myReports.map((issue) => (
+                    <tr
+                      key={issue.id}
+                      onClick={() => router.push(`/student/issues/${issue.id}`)}
+                      className="group cursor-pointer transition-colors hover:bg-secondary/40"
+                    >
+                      <td className="px-6 py-4">
+                        <p className="font-mono text-[11px] text-muted-foreground">
+                          {formatIssueTicketId(issue.id, issue.category)}
+                        </p>
+                        <p className="mt-0.5 max-w-md truncate text-[14px] font-semibold text-foreground group-hover:text-primary">
+                          {issue.title}
+                        </p>
+                      </td>
+                      <td className="px-6 py-4">
+                        <StatusBadge status={issue.status} />
+                      </td>
+                      <td className="px-6 py-4 text-[13px] text-secondary-foreground">
+                        {issue.assignedDepartment?.name ?? 'Not Assigned'}
+                      </td>
+                      <td className="px-6 py-4">
+                        {(issue.affectedStudentsCount ?? 0) > 0 ? (
+                          <ImpactSummaryBadge
+                            affectedStudentsCount={issue.affectedStudentsCount!}
+                            impactLevel={(issue.impactLevel ?? 'LOW') as ImpactLevel}
+                          />
+                        ) : (
+                          <span className="text-[13px] text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 font-mono text-[12px] text-muted-foreground">
+                        {new Date(issue.createdAt).toLocaleDateString(undefined, {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

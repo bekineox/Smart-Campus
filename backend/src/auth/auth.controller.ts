@@ -1,8 +1,21 @@
-import { Controller, Post, Body, Get, Patch, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Patch,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import type { RegisterDto, LoginDto } from '@smart-campus/shared';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 
 @ApiTags('auth')
 @Controller('api/auth')
@@ -38,8 +51,14 @@ export class AuthController {
   @Patch('profile')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update current user profile' })
-  @ApiResponse({ status: 200, description: 'User profile successfully updated.' })
-  async updateProfile(@Request() req: any, @Body() body: { name?: string; departmentId?: string }) {
+  @ApiResponse({
+    status: 200,
+    description: 'User profile successfully updated.',
+  })
+  async updateProfile(
+    @Request() req: any,
+    @Body() body: { name?: string; departmentId?: string },
+  ) {
     return this.authService.updateProfile(req.user.id, body);
   }
 

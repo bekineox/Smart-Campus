@@ -8,18 +8,19 @@ generator client {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  role      Role     @default(STUDENT)
-  name      String
-  departmentId String?
-  department Department? @relation("StaffDepartment", fields: [departmentId], references: [id])
-  issues    Issue[]
-  upvotes   Upvote[]
-  notifications Notification[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String         @id @default(uuid())
+  email          String         @unique
+  password       String
+  role           Role           @default(STUDENT)
+  name           String
+  departmentId   String?
+  department     Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
+  issues         Issue[]
+  upvotes        Upvote[]
+  issueImpacts   IssueImpact[]
+  notifications  Notification[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 }
 
 enum Role {
@@ -29,30 +30,41 @@ enum Role {
 }
 
 model Department {
-  id        String   @id @default(uuid())
-  name      String   @unique
-  issues    Issue[]
-  staff     User[]   @relation("StaffDepartment")
+  id            String      @id @default(uuid())
+  name          String      @unique
+  isOperational Boolean     @default(false)
+  issues        Issue[]
+  staff         User[]      @relation("StaffDepartment")
 }
 
 model Issue {
-  id                  String         @id @default(uuid())
-  title               String
-  description         String
-  category            IssueCategory
-  status              IssueStatus    @default(REPORTED)
-  priority            Priority       @default(MEDIUM)
-  location            String
-  imageUrl            String?
-  affectedStudents    Int          @default(0)
-  authorId            String
-  author              User           @relation(fields: [authorId], references: [id])
+  id                   String         @id @default(uuid())
+  title                String
+  description          String
+  category             IssueCategory
+  status               IssueStatus    @default(REPORTED)
+  priority             Priority       @default(MEDIUM)
+  location             String
+  imageUrl             String?
+  affectedStudentsCount Int           @default(0)
+  supportVotesCount    Int            @default(0)
+  impactLevel          ImpactLevel    @default(LOW)
+  authorId             String
+  author               User           @relation(fields: [authorId], references: [id])
   assignedDepartmentId String?
-  assignedDepartment  Department?    @relation(fields: [assignedDepartmentId], references: [id])
-  assignedStaffId     String?        
-  upvotes             Upvote[]
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @updatedAt
+  assignedDepartment   Department?    @relation(fields: [assignedDepartmentId], references: [id])
+  assignedStaffId      String?
+  upvotes              Upvote[]
+  impacts              IssueImpact[]
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+}
+
+enum ImpactLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
 }
 
 enum Priority {
@@ -79,6 +91,19 @@ enum IssueStatus {
   VERIFICATION
   RESOLVED
   REJECTED
+}
+
+model IssueImpact {
+  id        String   @id @default(uuid())
+  issueId   String
+  studentId String
+  building  String?
+  floor     String?
+  createdAt DateTime @default(now())
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, issueId])
 }
 
 model Upvote {
