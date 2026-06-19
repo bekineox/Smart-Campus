@@ -330,4 +330,136 @@ export class IssuesService {
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
   }
+
+  async getDepartmentStats(userId: string, departmentId?: string) {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+    const where: Prisma.IssueWhereInput = {
+      OR: [
+        { assignedStaffId: userId },
+        ...(departmentId ? [{ assignedDepartmentId: departmentId }] : []),
+      ],
+    };
+
+    const [assigned, inProgress, overdue, resolvedThisMonth] = await Promise.all([
+      this.prisma.issue.count({
+        where: {
+          ...where,
+          status: { not: 'REPORTED' },
+        },
+      }),
+      this.prisma.issue.count({
+        where: {
+          ...where,
+          status: 'IN_PROGRESS',
+        },
+      }),
+      this.prisma.issue.count({
+        where: {
+          ...where,
+          status: 'IN_PROGRESS',
+          updatedAt: { lt: sevenDaysAgo },
+        },
+      }),
+      this.prisma.issue.count({
+        where: {
+          ...where,
+          status: 'RESOLVED',
+          updatedAt: { gte: monthStart },
+        },
+      }),
+    ]);
+
+    return {
+      assigned,
+      inProgress,
+      overdue,
+      resolvedThisMonth,
+    };
+  }
+
+  async getWorkLogs(issueId: string) {
+    return this.prisma.workLog.findMany({
+      where: { issueId },
+      select: {
+        id: true,
+        message: true,
+        createdAt: true,
+        staff: { select: { id: true, name: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  async addWorkLog(issueId: string, staffId: string, message: string) {
+    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    return this.prisma.workLog.create({
+      data: {
+        issueId,
+        staffId,
+        message,
+      },
+      select: {
+        id: true,
+        message: true,
+        createdAt: true,
+        staff: { select: { id: true, name: true } },
+      },
+    });
+  }
+
+  async updateStatus(
+    issueId: string,
+    newStatus: string,
+  ): Promise<any> {
+    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    const validStatuses = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED', 'REJECTED'];
+    if (!validStatuses.includes(newStatus)) {
+      throw new BadRequestException(`Invalid status: ${newStatus}`);
+    }
+
+    const statusProgression: Record<string, string[]> = {
+      REPORTED: ['ASSIGNED', 'REJECTED'],
+      ASSIGNED: ['IN_PROGRESS', 'REJECTED'],
+      IN_PROGRESS: ['VERIFICATION', 'REJECTED'],
+      VERIFICATION: ['RESOLVED', 'IN_PROGRESS', 'REJECTED'],
+      RESOLVED: [],
+      REJECTED: [],
+    };
+
+    const allowedNextStatuses = statusProgression[issue.status] || [];
+    if (!allowedNextStatuses.includes(newStatus)) {
+      throw new BadRequestException(
+        `Cannot change status from ${issue.status} to ${newStatus}. ` +
+        `Allowed statuses: ${allowedNextStatuses.join(', ') || 'none (final state)'}`,
+      );
+    }
+
+    return this.prisma.issue.update({
+      where: { id: issueId },
+      data: { status: newStatus as any },
+    });
+  }
+
+  async uploadAfterPhoto(issueId: string, imageUrl: string) {
+    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    return this.prisma.issue.update({
+      where: { id: issueId },
+      data: { afterImageUrl: imageUrl },
+    });
+  }
 }

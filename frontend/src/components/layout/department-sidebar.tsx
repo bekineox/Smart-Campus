@@ -15,7 +15,7 @@ import { useState } from 'react';
 
 const navItems = [
   { label: 'Dashboard', href: '/department/dashboard', icon: LayoutDashboard },
-  { label: 'Assigned Issues', href: '/department/assigned-issues', icon: ClipboardList },
+  { label: 'Issues', href: '/department/issues', icon: ClipboardList },
   { label: 'Update Status', href: '/department/update-status', icon: CheckCircle2 },
   { label: 'History', href: '/department/history', icon: History },
 ];
