@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, CheckCircle2, Clock, AlertCircle, TrendingUp, ChevronRight } from 'lucide-react';
@@ -49,6 +49,14 @@ const priorityConfig: Record<string, { color: string; label: string }> = {
   CRITICAL: { color: 'text-red-500', label: '🔥 Critical' },
 };
 
+const subscribeToAuthToken = (onStoreChange: () => void) => {
+  window.addEventListener('storage', onStoreChange);
+  return () => window.removeEventListener('storage', onStoreChange);
+};
+
+const getAuthTokenSnapshot = () => localStorage.getItem('token');
+const getServerAuthTokenSnapshot = () => null;
+
 function KPICard({ card, loading }: { card: KPICard; loading: boolean }) {
   const Icon = card.icon;
 
@@ -76,7 +84,7 @@ function IssueCard({ issue, router }: { issue: Issue; router: ReturnType<typeof 
 
   return (
     <div
-      onClick={() => router.push(`/student/issues/${issue.id}`)}
+      onClick={() => router.push(`/department/issues/${issue.id}`)}
       className="border-b border-border pb-4 last:border-b-0 last:pb-0 cursor-pointer p-3 -mx-3 hover:bg-secondary/40 rounded-lg transition-colors group"
     >
       <div className="flex items-start justify-between gap-3">
@@ -103,13 +111,17 @@ function IssueCard({ issue, router }: { issue: Issue; router: ReturnType<typeof 
 
 export default function DepartmentDashboardPage() {
   const router = useRouter();
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  const token = useSyncExternalStore(
+    subscribeToAuthToken,
+    getAuthTokenSnapshot,
+    getServerAuthTokenSnapshot
+  );
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && !localStorage.getItem('token')) {
+    if (!token) {
       router.push('/login');
     }
-  }, [router]);
+  }, [router, token]);
 
   const { data: stats, isLoading } = useQuery<KPIStats>({
     queryKey: ['department-stats', token],

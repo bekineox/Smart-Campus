@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   ClipboardList,
   CheckCircle2,
-  History,
   Wrench,
   LogOut,
   ChevronLeft,
@@ -15,9 +14,8 @@ import { useState } from 'react';
 
 const navItems = [
   { label: 'Dashboard', href: '/department/dashboard', icon: LayoutDashboard },
-  { label: 'Issues', href: '/department/issues', icon: ClipboardList },
-  { label: 'Update Status', href: '/department/update-status', icon: CheckCircle2 },
-  { label: 'History', href: '/department/history', icon: History },
+  { label: 'Assigned Issues', href: '/department/assigned-issues', icon: CheckCircle2 },
+  { label: 'All Issues', href: '/department/issues', icon: ClipboardList },
 ];
 
 export default function DepartmentSidebar() {

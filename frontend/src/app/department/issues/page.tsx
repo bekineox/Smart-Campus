@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
 import { Loader2, Search, X } from 'lucide-react';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
+import { useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@smart-campus/shared';
 
 type Issue = {
@@ -30,16 +31,14 @@ const STATUS_CONFIG: Record<Issue['status'], { label: string; color: string }> =
 
 export default function DepartmentIssuesPage() {
   const router = useRouter();
-  const [token, setToken] = useState<string | null>(null);
+  const token = useAuthToken();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<Issue['status'] | ''>('');
   const [sortBy, setSortBy] = useState<'impactLevel' | 'affectedStudentsCount'>('impactLevel');
 
   useEffect(() => {
-    const t = localStorage.getItem('token');
-    if (!t) router.push('/login');
-    else setToken(t);
-  }, [router]);
+    if (token === null) router.push('/login');
+  }, [router, token]);
 
   const { data: allIssues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['department-all-issues', token],
@@ -199,7 +198,7 @@ export default function DepartmentIssuesPage() {
                 return (
                   <tr
                     key={issue.id}
-                    onClick={() => router.push(`/student/issues/${issue.id}`)}
+                    onClick={() => router.push(`/department/issues/${issue.id}`)}
                     className="cursor-pointer transition-colors hover:bg-secondary/30"
                   >
                     <td className="px-5 py-4">

@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { STATUS_CONFIG, type IssueStatus } from '@/lib/design-system';
 
@@ -14,6 +14,13 @@ export type TimelineStep = {
   completed: boolean;
 };
 
+export type TimelineEvent = {
+  id: string;
+  message: string;
+  timestamp: string;
+  actor?: string;
+};
+
 const STEP_STATUS: Record<string, IssueStatus> = {
   Reported: 'REPORTED',
   Assigned: 'ASSIGNED',
@@ -25,10 +32,11 @@ const STEP_STATUS: Record<string, IssueStatus> = {
 
 type StatusTimelineProps = {
   steps: TimelineStep[];
+  events?: TimelineEvent[];
   className?: string;
 };
 
-export function StatusTimeline({ steps, className }: StatusTimelineProps) {
+export function StatusTimeline({ steps, events = [], className }: StatusTimelineProps) {
   return (
     <section
       className={cn('rounded-xl border border-border bg-card p-5 shadow-card', className)}
@@ -96,6 +104,37 @@ export function StatusTimeline({ steps, className }: StatusTimelineProps) {
           );
         })}
       </ol>
+
+      {events.length > 0 && (
+        <div className="mt-6 border-t border-border pt-5">
+          <h4 className="mb-4 flex items-center gap-2 text-[13px] font-bold text-foreground">
+            <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            Department Updates
+          </h4>
+          <ol className="space-y-4">
+            {events.map((event) => (
+              <li key={event.id} className="rounded-lg bg-secondary/30 p-3">
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                  <time
+                    dateTime={event.timestamp}
+                    className="font-mono text-[10px] font-medium text-muted-foreground"
+                  >
+                    {event.timestamp}
+                  </time>
+                  {event.actor && (
+                    <span className="text-[10px] font-semibold text-muted-foreground">
+                      {event.actor}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[12px] leading-relaxed text-secondary-foreground">
+                  {event.message}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }
