@@ -31,7 +31,7 @@ export default function DepartmentSidebar() {
   return (
     <aside
       className={`fixed left-0 top-0 h-screen flex flex-col z-40 border-r transition-all duration-300 ${
-        collapsed ? 'w-[68px]' : 'w-[240px]'
+        collapsed ? 'w-17' : 'w-60'
       }`}
       style={{
         backgroundColor: 'var(--sidebar-bg)',
@@ -39,7 +39,7 @@ export default function DepartmentSidebar() {
       }}
     >
       <div className="flex items-center gap-3 px-4 h-16 border-b" style={{ borderColor: 'var(--sidebar-border)' }}>
-        <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center flex-shrink-0">
+        <div className="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center shrink-0">
           <Wrench className="w-5 h-5 text-white" />
         </div>
         {!collapsed && <span className="font-bold text-[15px] text-foreground whitespace-nowrap">Staff Portal</span>}
@@ -56,7 +56,7 @@ export default function DepartmentSidebar() {
               key={item.href}
               href={item.href}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium transition-colors group ${
-                isActive ? 'text-primary' : 'hover:bg-[var(--sidebar-item-hover)]'
+                isActive ? 'text-primary' : 'hover:bg-[--sidebar-item-hover]'
               }`}
               style={{
                 color: isActive ? 'var(--sidebar-text-active)' : 'var(--sidebar-text)',
@@ -64,7 +64,7 @@ export default function DepartmentSidebar() {
               }}
               title={collapsed ? item.label : undefined}
             >
-              <item.icon className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-primary' : 'text-[var(--sidebar-text)] group-hover:text-foreground'}`} />
+              <item.icon className={`w-4.5 h-4.5 shrink-0 ${isActive ? 'text-primary' : 'text-(--sidebar-text) group-hover:text-foreground'}`} />
               {!collapsed && <span>{item.label}</span>}
             </Link>
           );
@@ -74,19 +74,19 @@ export default function DepartmentSidebar() {
       <div className="px-3 py-3 border-t" style={{ borderColor: 'var(--sidebar-border)' }}>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium w-full transition-colors hover:bg-[var(--sidebar-item-hover)]"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium w-full transition-colors hover:bg-(--sidebar-item-hover)"
           style={{ color: 'var(--sidebar-text)' }}
           title={collapsed ? 'Sign Out' : undefined}
         >
-          <LogOut className="w-[18px] h-[18px] flex-shrink-0" />
+          <LogOut className="w-4.5 h-4.5 shrink-0" />
           {!collapsed && <span>Sign Out</span>}
         </button>
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium w-full transition-colors hover:bg-[var(--sidebar-item-hover)] mt-1"
+          className="flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium w-full transition-colors hover:bg-(--sidebar-item-hover) mt-1"
           style={{ color: 'var(--sidebar-text)' }}
         >
-          <ChevronLeft className={`w-[18px] h-[18px] flex-shrink-0 transition-transform ${collapsed ? 'rotate-180' : ''}`} />
+          <ChevronLeft className={`w-4.5 h-4.5 shrink-0 transition-transform ${collapsed ? 'rotate-180' : ''}`} />
           {!collapsed && <span className="text-[13px]">Collapse</span>}
         </button>
       </div>
