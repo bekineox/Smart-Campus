@@ -2,16 +2,21 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ImpactIndicator } from '@/components/issues/impact-indicator';
 import { AffectedAreasBreakdown } from '@/components/issues/affected-areas-breakdown';
-import { StatusTimeline, buildIssueTimelineSteps } from '@/components/issues/status-timeline';
+import {
+  StatusTimeline,
+  buildIssueTimelineSteps,
+  type TimelineEvent,
+} from '@/components/issues/status-timeline';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { formatIssueTicketId, ISSUE_CATEGORY_EMOJI } from '@/lib/design-system';
+import { getUserIdFromToken, useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@smart-campus/shared';
 import {
   ArrowLeft,
@@ -33,12 +38,19 @@ const priorityConfig: Record<string, { label: string; class: string }> = {
   LOW: { label: 'Low', class: 'badge-low' },
 };
 
+type WorkLog = {
+  id: string;
+  message: string;
+  createdAt: string;
+  staff: { id: string; name: string };
+};
+
 export default function IssueDetailPage() {
   const router = useRouter();
   const params = useParams();
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
+  const token = useAuthToken();
+  const userId = useMemo(() => getUserIdFromToken(token), [token]);
 
   // Verification states
   const [showReasonForm, setShowReasonForm] = useState(false);
@@ -48,17 +60,10 @@ export default function IssueDetailPage() {
   const [showAffectedForm, setShowAffectedForm] = useState(false);
 
   useEffect(() => {
-    const t = localStorage.getItem('token');
-    if (!t) {
+    if (token === null) {
       router.push('/login');
-    } else {
-      setToken(t);
-      try {
-        const payload = JSON.parse(atob(t.split('.')[1]));
-        setUserId(payload.sub);
-      } catch (e) {}
     }
-  }, [router]);
+  }, [router, token]);
 
   const { data: issue, isLoading, error } = useQuery({
     queryKey: ['issue', params.id],
@@ -113,6 +118,22 @@ export default function IssueDetailPage() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       if (!response.ok) throw new Error('Failed to fetch breakdown');
+      return response.json();
+    },
+    enabled: !!token && !!params.id,
+  });
+
+  const { data: workLogs = [] } = useQuery<WorkLog[]>({
+    queryKey: ['work-logs', params.id],
+    queryFn: async () => {
+      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/work-logs`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch department updates');
+      }
+
       return response.json();
     },
     enabled: !!token && !!params.id,
@@ -228,6 +249,12 @@ export default function IssueDetailPage() {
     });
 
   const timelineSteps = issue ? buildIssueTimelineSteps(issue) : [];
+  const timelineEvents: TimelineEvent[] = workLogs.map((log) => ({
+    id: log.id,
+    message: log.message,
+    timestamp: formatDate(log.createdAt),
+    actor: log.staff.name,
+  }));
 
   return (
     <div className="min-h-screen bg-background pb-12">
@@ -419,7 +446,7 @@ export default function IssueDetailPage() {
                     } else {
                       mediaList = [{ url: issue.imageUrl, type: 'image' }];
                     }
-                  } catch (e) {
+                  } catch {
                     mediaList = [{ url: issue.imageUrl, type: 'image' }];
                   }
 
@@ -557,7 +584,7 @@ export default function IssueDetailPage() {
 
             {/* Right Column (1/3 width) - Status Timeline Widget */}
             <div className="space-y-6">
-              <StatusTimeline steps={timelineSteps} />
+              <StatusTimeline steps={timelineSteps} events={timelineEvents} />
 
               {issue.assignedDepartment && (
                 <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-5 shadow-card">

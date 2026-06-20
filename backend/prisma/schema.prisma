@@ -19,6 +19,7 @@ model User {
   upvotes        Upvote[]
   issueImpacts   IssueImpact[]
   notifications  Notification[]
+  workLogs       WorkLog[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 }
@@ -46,6 +47,7 @@ model Issue {
   priority             Priority       @default(MEDIUM)
   location             String
   imageUrl             String?
+  afterImageUrl        String?
   affectedStudentsCount Int           @default(0)
   supportVotesCount    Int            @default(0)
   impactLevel          ImpactLevel    @default(LOW)
@@ -56,6 +58,7 @@ model Issue {
   assignedStaffId      String?
   upvotes              Upvote[]
   impacts              IssueImpact[]
+  workLogs             WorkLog[]
   createdAt            DateTime       @default(now())
   updatedAt            DateTime       @updatedAt
 }
@@ -122,5 +125,15 @@ model Notification {
   user      User     @relation(fields: [userId], references: [id])
   message   String
   read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model WorkLog {
+  id        String   @id @default(uuid())
+  issueId   String
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  staffId   String
+  staff     User     @relation(fields: [staffId], references: [id])
+  message   String
   createdAt DateTime @default(now())
 }

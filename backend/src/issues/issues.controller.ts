@@ -11,6 +11,7 @@ import {
   UseInterceptors,
   UploadedFiles,
   Query,
+  BadRequestException,
 } from '@nestjs/common';
 import { IssuesService } from './issues.service';
 import type {
@@ -33,7 +34,6 @@ import {
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
-import { BadRequestException } from '@nestjs/common';
 
 @ApiTags('issues')
 @ApiBearerAuth()
@@ -91,6 +91,92 @@ export class IssuesController {
     @Query('sortOrder') sortOrder?: string,
   ) {
     return this.issuesService.findAll(sortBy, sortOrder);
+  }
+
+  @Get('department/stats')
+  @Roles(Role.STAFF)
+  @ApiOperation({ summary: 'Get department KPI statistics' })
+  @ApiResponse({
+    status: 200,
+    description: 'Return department KPI stats.',
+    schema: {
+      type: 'object',
+      properties: {
+        assigned: { type: 'number' },
+        inProgress: { type: 'number' },
+        overdue: { type: 'number' },
+        resolvedThisMonth: { type: 'number' },
+      },
+    },
+  })
+  getDepartmentStats(@Request() req: any) {
+    return this.issuesService.getDepartmentStats(req.user.id, req.user.departmentId);
+  }
+
+  @Get(':id/work-logs')
+  @ApiOperation({ summary: 'Get work logs for an issue' })
+  getWorkLogs(@Param('id') id: string) {
+    return this.issuesService.getWorkLogs(id);
+  }
+
+  @Post(':id/work-logs')
+  @Roles(Role.STAFF)
+  @ApiOperation({ summary: 'Add a work log entry' })
+  addWorkLog(
+    @Param('id') id: string,
+    @Body() body: { message: string },
+    @Request() req: any,
+  ) {
+    if (!body.message || body.message.trim().length === 0) {
+      throw new BadRequestException('Message cannot be empty');
+    }
+    return this.issuesService.addWorkLog(id, req.user.id, body.message);
+  }
+
+  @Patch(':id/status')
+  @Roles(Role.STAFF)
+  @ApiOperation({ summary: 'Update issue status with validation' })
+  @ApiResponse({
+    status: 200,
+    description: 'Status updated successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid status transition.',
+  })
+  updateStatus(
+    @Param('id') id: string,
+    @Body() body: { status: string },
+  ) {
+    return this.issuesService.updateStatus(id, body.status);
+  }
+
+  @Post(':id/after-photo')
+  @Roles(Role.STAFF)
+  @UseInterceptors(
+    AnyFilesInterceptor({
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (req, file, cb) => {
+          const randomName = Array(32)
+            .fill(null)
+            .map(() => Math.round(Math.random() * 16).toString(16))
+            .join('');
+          cb(null, `${randomName}${extname(file.originalname)}`);
+        },
+      }),
+    }),
+  )
+  @ApiOperation({ summary: 'Upload after/completion photo for an issue' })
+  async uploadAfterPhoto(@Param('id') id: string, @UploadedFiles() files: Array<any>) {
+    if (!files || files.length === 0) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    const file = files[0];
+    const imageUrl = `http://localhost:3001/uploads/${file.filename}`;
+
+    return this.issuesService.uploadAfterPhoto(id, imageUrl);
   }
 
   @Get(':id/impact')

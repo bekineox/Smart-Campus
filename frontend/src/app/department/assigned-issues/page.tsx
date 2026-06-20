@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ImpactLevelBadge, ImpactSummaryBadge } from '@/components/issues/impact-indicator';
+import { useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@smart-campus/shared';
 
 type Issue = {
@@ -21,14 +22,12 @@ type Issue = {
 
 export default function DepartmentAssignedIssuesPage() {
   const router = useRouter();
-  const [token, setToken] = useState<string | null>(null);
+  const token = useAuthToken();
   const [sortBy, setSortBy] = useState<'impactLevel' | 'affectedStudentsCount'>('impactLevel');
 
   useEffect(() => {
-    const t = localStorage.getItem('token');
-    if (!t) router.push('/login');
-    else setToken(t);
-  }, [router]);
+    if (token === null) router.push('/login');
+  }, [router, token]);
 
   const { data: issues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['department-issues', token, sortBy],
@@ -95,7 +94,7 @@ export default function DepartmentAssignedIssuesPage() {
               {assignedIssues.map((issue) => (
                 <tr
                   key={issue.id}
-                  onClick={() => router.push(`/student/issues/${issue.id}`)}
+                  onClick={() => router.push(`/department/issues/${issue.id}`)}
                   className="cursor-pointer hover:bg-secondary/30"
                 >
                   <td className="px-5 py-4">
