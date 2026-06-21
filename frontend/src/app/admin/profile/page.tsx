@@ -101,157 +101,174 @@ export default function AdminProfilePage() {
     <div className="min-h-screen bg-background pb-12">
       <Topbar title="Admin Profile" subtitle="Manage your administrator account details." />
 
-      <div className="p-6 max-w-3xl mx-auto space-y-6">
+      <div className="w-full">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24 text-muted-foreground bg-card border border-border rounded-xl">
+          <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
             <Loader2 className="w-8 h-8 animate-spin mb-3" />
             <p className="text-[14px] font-medium">Loading profile details...</p>
           </div>
         ) : (
           <>
-            {/* Success and Error Alerts */}
-            {successMsg && (
-              <div className="bg-green-500/10 text-green-600 border border-green-500/20 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
-                <Check className="w-4 h-4" /> {successMsg}
-              </div>
-            )}
-            {errorMsg && (
-              <div className="bg-red-500/10 text-red-600 border border-red-500/20 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
-                <X className="w-4 h-4" /> {errorMsg}
-              </div>
-            )}
+            {/* Banner Section */}
+            <div className="h-48 md:h-64 bg-gradient-to-r from-blue-700 via-indigo-800 to-primary relative overflow-hidden">
+              <div className="absolute inset-0 bg-black/20"></div>
+            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Left Column: Avatar & Summary */}
-              <Card className="lg:col-span-1 shadow-card border-border overflow-hidden flex flex-col">
-                <div className="h-28 bg-gradient-to-br from-primary via-blue-600 to-indigo-800 relative">
-                  <div className="absolute inset-0 bg-black/10"></div>
+            {/* Profile Header Container */}
+            <div className="max-w-7xl mx-auto px-6 lg:px-8 relative">
+              {/* Avatar & Basic Info */}
+              <div className="flex flex-col md:flex-row md:items-end gap-6 -mt-16 md:-mt-20 mb-8 relative z-10">
+                <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-card border-4 border-background flex items-center justify-center shadow-xl flex-shrink-0">
+                  <div className="w-full h-full rounded-full bg-primary flex items-center justify-center text-5xl font-bold text-white shadow-inner">
+                    {profile?.name?.charAt(0).toUpperCase() || 'A'}
+                  </div>
                 </div>
-                <CardContent className="pt-0 flex flex-col items-center text-center flex-1">
-                  <div className="w-24 h-24 rounded-full bg-card border-4 border-card flex items-center justify-center -mt-12 shadow-lg relative z-10">
-                    <div className="w-full h-full rounded-full bg-primary flex items-center justify-center text-4xl font-bold text-white">
-                      {profile?.name?.charAt(0).toUpperCase() || 'A'}
-                    </div>
-                  </div>
-                  <h2 className="text-xl font-bold text-foreground mt-4 mb-1 tracking-tight">{profile?.name}</h2>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 px-3 py-1 rounded-full mb-4">
-                    <ShieldAlert className="w-3.5 h-3.5" /> SYSTEM ADMINISTRATOR
-                  </div>
-                  
-                  <div className="w-full mt-2 p-3 bg-secondary/50 rounded-lg border border-border/50">
-                    <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest mb-1">Admin ID</p>
-                    <p className="text-sm font-mono font-semibold text-foreground">{adminId}</p>
-                  </div>
-
-                  <div className="w-full mt-6 space-y-4 pt-6 border-t border-border">
-                    <div className="flex justify-between items-center text-sm">
-                      <span className="text-muted-foreground font-medium">Account Status</span>
-                      <span className="flex items-center gap-1.5 font-bold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-md">
-                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div> Active
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center text-sm">
-                      <span className="text-muted-foreground font-medium">Security Level</span>
-                      <span className="font-bold text-primary">Level 5 (Max)</span>
-                    </div>
-                    <div className="flex justify-between items-center text-sm">
-                      <span className="text-muted-foreground font-medium">Authentication</span>
-                      <span className="font-bold text-slate-600 dark:text-slate-400">JWT Secured</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Right Column: Details & Edit Form */}
-              <Card className="lg:col-span-2 shadow-card border-border">
-                <CardHeader className="flex flex-row items-center justify-between border-b border-border/50 bg-secondary/20 pb-5 pt-6">
-                  <div>
-                    <CardTitle className="text-lg font-bold tracking-tight">Identity Management</CardTitle>
-                    <CardDescription className="mt-1">View and manage your administrative credentials.</CardDescription>
-                  </div>
-                  {!isEditing && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setIsEditing(true)}
-                      className="h-9 px-4 text-xs font-semibold shadow-sm hover:bg-primary hover:text-primary-foreground transition-all"
-                    >
-                      <Edit2 className="w-3.5 h-3.5 mr-2" /> Edit Profile
-                    </Button>
-                  )}
-                </CardHeader>
-                <CardContent className="pt-8">
-                  {isEditing ? (
-                    <form onSubmit={handleSaveProfile} className="space-y-6">
-                      <div className="space-y-5">
-                        <div className="space-y-2">
-                          <Label htmlFor="name" className="text-sm font-semibold text-foreground">Official Full Name</Label>
-                          <Input
-                            id="name"
-                            value={editName}
-                            onChange={(e) => setEditName(e.target.value)}
-                            placeholder="Enter your official administrator name"
-                            className="h-11 shadow-sm bg-background transition-all focus-visible:ring-primary"
-                            autoFocus
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="email" className="text-sm font-semibold text-foreground">
-                            System Email Address 
-                            <span className="text-[11px] font-medium text-muted-foreground ml-2 px-2 py-0.5 bg-secondary rounded border">Read-only</span>
-                          </Label>
-                          <Input
-                            id="email"
-                            value={profile?.email || ''}
-                            disabled
-                            className="h-11 bg-secondary/50 text-muted-foreground border-dashed cursor-not-allowed"
-                          />
-                        </div>
+                <div className="flex-1 pb-2 md:pb-4">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                      <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{profile?.name}</h1>
+                      <div className="flex items-center gap-3 mt-2">
+                        <span className="flex items-center gap-1.5 text-sm font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full">
+                          <ShieldAlert className="w-4 h-4" /> System Administrator
+                        </span>
+                        <span className="text-sm font-mono font-medium text-muted-foreground bg-secondary px-3 py-1 rounded-md border border-border">
+                          ID: {adminId}
+                        </span>
                       </div>
-                      <div className="flex items-center justify-end gap-3 pt-6 border-t border-border mt-8">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Alerts */}
+              {successMsg && (
+                <div className="mb-6 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2 max-w-3xl">
+                  <Check className="w-4 h-4" /> {successMsg}
+                </div>
+              )}
+              {errorMsg && (
+                <div className="mb-6 bg-rose-500/10 text-rose-600 border border-rose-500/20 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2 max-w-3xl">
+                  <X className="w-4 h-4" /> {errorMsg}
+                </div>
+              )}
+
+              {/* Main Content Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                
+                {/* Left Sidebar (Status & Quick Stats) */}
+                <div className="md:col-span-4 lg:col-span-3 space-y-6">
+                  <Card className="shadow-sm border-border">
+                    <CardHeader className="pb-3 border-b border-border/50 bg-secondary/30">
+                      <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Security Status</CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-5 space-y-4">
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground font-medium">Account Status</span>
+                        <span className="flex items-center gap-1.5 font-bold text-emerald-600">
+                          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div> Active
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground font-medium">Security Level</span>
+                        <span className="font-bold text-primary">Level 5 (Max)</span>
+                      </div>
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground font-medium">Authentication</span>
+                        <span className="font-bold text-slate-600 dark:text-slate-400">JWT Secured</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Right Content (Identity Management) */}
+                <div className="md:col-span-8 lg:col-span-9">
+                  <Card className="shadow-sm border-border">
+                    <CardHeader className="flex flex-row items-center justify-between border-b border-border/50 bg-secondary/10 pb-5 pt-6">
+                      <div>
+                        <CardTitle className="text-xl font-bold tracking-tight">Identity Management</CardTitle>
+                        <CardDescription className="mt-1">View and manage your administrative credentials.</CardDescription>
+                      </div>
+                      {!isEditing && (
                         <Button
-                          type="button"
-                          variant="ghost"
-                          className="h-10 px-6 font-semibold"
-                          onClick={() => {
-                            setIsEditing(false);
-                            setEditName(profile?.name || '');
-                            setErrorMsg('');
-                          }}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsEditing(true)}
+                          className="h-9 px-4 text-xs font-semibold shadow-sm hover:bg-primary hover:text-primary-foreground transition-all"
                         >
-                          Cancel
+                          <Edit2 className="w-3.5 h-3.5 mr-2" /> Edit Profile
                         </Button>
-                        <Button type="submit" disabled={updateProfileMutation.isPending} className="h-10 px-6 font-semibold shadow-md">
-                          {updateProfileMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                          Save Changes
-                        </Button>
-                      </div>
-                    </form>
-                  ) : (
-                    <div className="space-y-8">
-                      <div className="flex items-start gap-4 p-4 rounded-xl hover:bg-secondary/40 transition-colors border border-transparent hover:border-border/50">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <User className="w-5 h-5 text-primary" />
+                      )}
+                    </CardHeader>
+                    <CardContent className="pt-6">
+                      {isEditing ? (
+                        <form onSubmit={handleSaveProfile} className="space-y-6 max-w-2xl">
+                          <div className="space-y-5">
+                            <div className="space-y-2">
+                              <Label htmlFor="name" className="text-sm font-semibold text-foreground">Official Full Name</Label>
+                              <Input
+                                id="name"
+                                value={editName}
+                                onChange={(e) => setEditName(e.target.value)}
+                                placeholder="Enter your official administrator name"
+                                className="h-11 shadow-sm bg-background transition-all focus-visible:ring-primary"
+                                autoFocus
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="email" className="text-sm font-semibold text-foreground">
+                                System Email Address 
+                                <span className="text-[11px] font-medium text-muted-foreground ml-2 px-2 py-0.5 bg-secondary rounded border border-border/60">Read-only</span>
+                              </Label>
+                              <Input
+                                id="email"
+                                value={profile?.email || ''}
+                                disabled
+                                className="h-11 bg-secondary/50 text-muted-foreground border-dashed cursor-not-allowed"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 pt-6 border-t border-border mt-8">
+                            <Button type="submit" disabled={updateProfileMutation.isPending} className="h-10 px-6 font-semibold shadow-md">
+                              {updateProfileMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                              Save Changes
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              className="h-10 px-6 font-semibold"
+                              onClick={() => {
+                                setIsEditing(false);
+                                setEditName(profile?.name || '');
+                                setErrorMsg('');
+                              }}
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </form>
+                      ) : (
+                        <div className="space-y-4 max-w-2xl">
+                          <div className="flex flex-col gap-1.5 p-5 rounded-xl border border-border/50 bg-secondary/20 hover:bg-secondary/40 transition-colors">
+                            <p className="text-[11px] uppercase font-bold text-muted-foreground tracking-widest">Official Full Name</p>
+                            <div className="flex items-center gap-3">
+                              <User className="w-5 h-5 text-primary opacity-80" />
+                              <p className="text-lg font-semibold text-foreground leading-none mt-0.5">{profile?.name}</p>
+                            </div>
+                          </div>
+                          
+                          <div className="flex flex-col gap-1.5 p-5 rounded-xl border border-border/50 bg-secondary/20 hover:bg-secondary/40 transition-colors">
+                            <p className="text-[11px] uppercase font-bold text-muted-foreground tracking-widest">System Email Address</p>
+                            <div className="flex items-center gap-3">
+                              <Mail className="w-5 h-5 text-primary opacity-80" />
+                              <p className="text-lg font-semibold text-foreground leading-none mt-0.5">{profile?.email}</p>
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-[11px] uppercase font-bold text-muted-foreground tracking-widest mb-1">Official Full Name</p>
-                          <p className="text-base font-semibold text-foreground">{profile?.name}</p>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-start gap-4 p-4 rounded-xl hover:bg-secondary/40 transition-colors border border-transparent hover:border-border/50">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <Mail className="w-5 h-5 text-primary" />
-                        </div>
-                        <div>
-                          <p className="text-[11px] uppercase font-bold text-muted-foreground tracking-widest mb-1">System Email Address</p>
-                          <p className="text-base font-semibold text-foreground">{profile?.email}</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             </div>
           </>
         )}
