@@ -93,9 +93,10 @@ export class UsersService {
       this.prisma.issue.count({ where: { status: 'RESOLVED' } }),
       this.prisma.issue.count({ where: { status: { in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] } } }),
       this.prisma.issue.count({ where: { priority: { in: ['HIGH', 'CRITICAL'] } } }),
-      this.prisma.department.count(),
+      this.prisma.department.count({ where: { isOperational: true } }),
       this.prisma.user.count({ where: { role: { in: ['STAFF', 'ADMIN'] } } }),
       this.prisma.department.findMany({
+        where: { isOperational: true },
         include: {
           _count: {
             select: { issues: { where: { status: { in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] } } } }
