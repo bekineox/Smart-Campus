@@ -66,7 +66,7 @@ export class IssuesService {
       }
     }
 
-    return this.prisma.issue.create({
+    const newIssue = await this.prisma.issue.create({
       data: {
         ...createIssueDto,
         authorId: userId,
@@ -78,6 +78,23 @@ export class IssuesService {
       },
       include: issueInclude,
     });
+
+    // Notify admins of new issue
+    await this.notificationsService.notifyAdmins(
+      `A new issue "${newIssue.title}" has been reported.`,
+      newIssue.id,
+    );
+
+    // Notify department managers if automatically routed
+    if (assignedDepartmentId) {
+      await this.notificationsService.notifyDepartmentManagers(
+        assignedDepartmentId,
+        `A new issue "${newIssue.title}" has been routed to your department.`,
+        newIssue.id,
+      );
+    }
+
+    return newIssue;
   }
 
   async findAll(
@@ -350,6 +367,14 @@ export class IssuesService {
         await this.notificationsService.create(
           updateIssueDto.assignedStaffId,
           `You have been assigned to the issue: "${updatedIssue.title}"`,
+          id,
+        );
+      }
+
+      if (updateIssueDto.assignedDepartmentId) {
+        await this.notificationsService.notifyDepartmentManagers(
+          updateIssueDto.assignedDepartmentId,
+          `The issue "${updatedIssue.title}" has been manually routed to your department.`,
           id,
         );
       }
