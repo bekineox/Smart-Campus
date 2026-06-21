@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ImpactLevelBadge, ImpactSummaryBadge } from '@/components/issues/impact-indicator';
+import Topbar from '@/components/layout/topbar';
 import { useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@smart-campus/shared';
 
@@ -63,18 +64,13 @@ export default function DepartmentAssignedIssuesPage() {
   if (!token) return null;
 
   return (
-    <div className="space-y-6 p-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {isManager ? 'Assigned Issues' : 'My Tasks'}
-          </h1>
-          <p className="mt-1 text-muted-foreground">
-            {isManager
-              ? 'Prioritize work using real-time student impact data.'
-              : 'Tasks assigned to you that need resolution.'}
-          </p>
-        </div>
+    <>
+      <Topbar 
+        title={isManager ? 'Assigned Issues' : 'My Tasks'} 
+        subtitle={isManager ? 'Prioritize work using real-time student impact data.' : 'Tasks assigned to you that need resolution.'} 
+      />
+      <div className="space-y-6 p-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-end">
         <select
           value={sortBy}
           onChange={(e) =>
@@ -139,5 +135,6 @@ export default function DepartmentAssignedIssuesPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import Topbar from '@/components/layout/topbar';
 import { Loader2, CheckCircle2, Clock, AlertCircle, TrendingUp, ChevronRight } from 'lucide-react';
 
 type KPIStats = {
@@ -30,6 +31,7 @@ type KPICard = {
   icon: React.ComponentType<{ className?: string }>;
   color: string;
   description: string;
+  href?: string;
 };
 
 const categoryIcons: Record<string, string> = {
@@ -57,14 +59,17 @@ const subscribeToAuthToken = (onStoreChange: () => void) => {
 const getAuthTokenSnapshot = () => localStorage.getItem('token');
 const getServerAuthTokenSnapshot = () => null;
 
-function KPICard({ card, loading }: { card: KPICard; loading: boolean }) {
+function KPICard({ card, loading, router }: { card: KPICard; loading: boolean; router: ReturnType<typeof useRouter> }) {
   const Icon = card.icon;
 
   return (
-    <div className="rounded-lg border border-border bg-card p-6 shadow-sm hover:shadow-md transition-all">
+    <div 
+      onClick={() => card.href && router.push(card.href)}
+      className={`rounded-lg border border-border bg-card p-6 shadow-sm hover:shadow-md transition-all ${card.href ? 'cursor-pointer group hover:border-primary/50' : ''}`}
+    >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[13px] font-semibold text-muted-foreground">{card.label}</p>
+          <p className={`text-[13px] font-semibold text-muted-foreground ${card.href ? 'group-hover:text-primary transition-colors' : ''}`}>{card.label}</p>
           <p className="text-[12px] text-muted-foreground mt-1">{card.description}</p>
         </div>
         <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${card.color}`}>
@@ -166,6 +171,7 @@ export default function DepartmentDashboardPage() {
       icon: CheckCircle2,
       color: 'bg-blue-500/80',
       description: 'Issues assigned to your department',
+      href: '/department/issues?status=ASSIGNED',
     },
     {
       label: 'In Progress',
@@ -173,6 +179,7 @@ export default function DepartmentDashboardPage() {
       icon: Clock,
       color: 'bg-amber-500/80',
       description: 'Currently being worked on',
+      href: '/department/issues?status=IN_PROGRESS',
     },
     {
       label: 'Overdue Issues',
@@ -180,6 +187,7 @@ export default function DepartmentDashboardPage() {
       icon: AlertCircle,
       color: 'bg-red-500/80',
       description: 'In progress for more than 7 days',
+      href: '/department/issues?status=IN_PROGRESS',
     },
     {
       label: 'Resolved This Month',
@@ -187,6 +195,7 @@ export default function DepartmentDashboardPage() {
       icon: TrendingUp,
       color: 'bg-green-500/80',
       description: 'Successfully completed issues',
+      href: '/department/issues?status=RESOLVED',
     },
   ];
 
@@ -202,15 +211,13 @@ export default function DepartmentDashboardPage() {
   if (!token) return null;
 
   return (
-    <div className="p-8 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Department Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Overview of issues assigned to your department.</p>
-      </div>
+    <>
+      <Topbar title="Department Dashboard" subtitle="Overview of issues assigned to your department." />
+      <div className="p-8 space-y-6">
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpiCards.map((card) => (
-          <KPICard key={card.label} card={card} loading={isLoading} />
+          <KPICard key={card.label} card={card} loading={isLoading} router={router} />
         ))}
       </div>
 
@@ -239,6 +246,7 @@ export default function DepartmentDashboardPage() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 }

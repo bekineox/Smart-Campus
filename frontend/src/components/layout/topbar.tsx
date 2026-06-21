@@ -48,8 +48,10 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     refetchInterval: 30000,
   });
 
-  const hasUnread = notifications?.some((n: any) => !n.read) ?? false;
+  const unreadCount = notifications?.filter((n: any) => !n.read).length ?? 0;
   const avatarInitial = profile?.name ? profile.name.charAt(0).toUpperCase() : 'U';
+
+  const roleBasePath = profile?.role === 'STAFF' ? '/department' : profile?.role === 'ADMIN' ? '/admin' : '/student';
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6 shadow-card">
@@ -72,19 +74,21 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         
         {/* Interactive Notification Bell */}
         <Link 
-          href="/student/notifications" 
+          href={`${roleBasePath}/notifications`}
           className="relative w-9 h-9 rounded-lg flex items-center justify-center hover:bg-secondary transition-colors"
           title="Notifications"
         >
           <Bell className="w-[18px] h-[18px] text-muted-foreground" />
-          {hasUnread && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-destructive rounded-full ring-2 ring-card"></span>
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] flex items-center justify-center bg-destructive text-[10px] font-bold text-white rounded-full px-1 ring-2 ring-card shadow-sm">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
           )}
         </Link>
         
         {/* Interactive Profile Avatar */}
         <Link 
-          href="/student/profile" 
+          href={`${roleBasePath}/profile`}
           className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[13px] font-bold text-white hover:opacity-90 hover:shadow-sm transition-all"
           title="My Profile"
         >

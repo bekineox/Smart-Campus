@@ -13,6 +13,8 @@ import {
   ChevronLeft,
   Megaphone,
   Settings,
+  Bell,
+  User,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -24,6 +26,8 @@ const navItems = [
   { label: 'Users', href: '/admin/users', icon: Users },
   { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
+  { label: 'Notifications', href: '/admin/notifications', icon: Bell },
+  { label: 'Profile', href: '/admin/profile', icon: User },
   { label: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 

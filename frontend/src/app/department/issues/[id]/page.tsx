@@ -77,7 +77,7 @@ const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
   REPORTED: ['ASSIGNED', 'REJECTED'],
   ASSIGNED: ['IN_PROGRESS'],
   IN_PROGRESS: ['VERIFICATION'],
-  VERIFICATION: ['RESOLVED'],
+  VERIFICATION: [],
   RESOLVED: [],
   REJECTED: [],
 };
@@ -137,10 +137,12 @@ function formatDateTime(dateString: string) {
 function IssueTimeline({
   status,
   isUpdating,
+  hasPhoto,
   onStatusChange,
 }: {
   status: IssueStatus;
   isUpdating: boolean;
+  hasPhoto?: boolean;
   onStatusChange: (status: IssueStatus) => void;
 }) {
   const currentIndex = TIMELINE_STEPS.findIndex((step) => step.status === status);
@@ -185,19 +187,26 @@ function IssueTimeline({
             Next Action
           </p>
           <div className="flex flex-col gap-2">
-            {nextStatuses.map((nextStatus) => (
-              <Button
-                key={nextStatus}
-                variant={nextStatus === 'REJECTED' ? 'outline' : 'default'}
-                size="sm"
-                onClick={() => onStatusChange(nextStatus)}
-                disabled={isUpdating}
-                className="justify-start text-[12px] font-semibold"
-              >
-                {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
-                Mark as {nextStatus.replaceAll('_', ' ').toLowerCase()}
-              </Button>
-            ))}
+            {nextStatuses.map((nextStatus) => {
+              const needsPhoto = nextStatus === 'VERIFICATION' && !hasPhoto;
+              return (
+                <div key={nextStatus} className="flex flex-col gap-1 w-full">
+                  <Button
+                    variant={nextStatus === 'REJECTED' ? 'outline' : 'default'}
+                    size="sm"
+                    onClick={() => onStatusChange(nextStatus)}
+                    disabled={isUpdating || needsPhoto}
+                    className="justify-start text-[12px] font-semibold w-full"
+                  >
+                    {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
+                    Mark as {nextStatus.replaceAll('_', ' ').toLowerCase()}
+                  </Button>
+                  {needsPhoto && (
+                    <p className="text-[10px] text-amber-600 font-medium">⚠️ Completion photo required</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -552,6 +561,7 @@ export default function DepartmentIssueDetailPage() {
             <IssueTimeline
               status={issue.status}
               isUpdating={updateStatusMutation.isPending}
+              hasPhoto={!!issue.afterImageUrl}
               onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
             />
 

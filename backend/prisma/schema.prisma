@@ -16,14 +16,26 @@ model User {
   departmentId   String?
   department     Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
   isManager      Boolean        @default(false)
+  twoFactorEnabled Boolean     @default(false)
+  tokenVersion   Int            @default(0)
   issues         Issue[]        @relation("IssueAuthor")
   assignedIssues Issue[]        @relation("AssignedStaff")
   upvotes        Upvote[]
   issueImpacts   IssueImpact[]
   notifications  Notification[]
   workLogs       WorkLog[]
+  loginHistory   LoginHistory[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
+}
+
+model LoginHistory {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String
+  userAgent String?
+  createdAt DateTime @default(now())
 }
 
 enum Role {
@@ -130,6 +142,7 @@ model Notification {
   userId    String
   user      User     @relation(fields: [userId], references: [id])
   message   String
+  issueId   String?
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
 }

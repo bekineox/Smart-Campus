@@ -12,11 +12,12 @@ export class NotificationsService {
     });
   }
 
-  async create(userId: string, message: string) {
+  async create(userId: string, message: string, issueId?: string) {
     return this.prisma.notification.create({
       data: {
         userId,
         message,
+        issueId,
       },
     });
   }
@@ -46,5 +47,39 @@ export class NotificationsService {
     return this.prisma.notification.createMany({
       data: notifications,
     });
+  }
+
+  async notifyAdmins(message: string, issueId?: string) {
+    const admins = await this.prisma.user.findMany({
+      where: { role: 'ADMIN' },
+      select: { id: true },
+    });
+    const notifications = admins.map((admin) => ({
+      userId: admin.id,
+      message,
+      issueId,
+    }));
+    if (notifications.length > 0) {
+      return this.prisma.notification.createMany({ data: notifications });
+    }
+  }
+
+  async notifyDepartmentManagers(departmentId: string, message: string, issueId?: string) {
+    const managers = await this.prisma.user.findMany({
+      where: {
+        role: 'STAFF',
+        departmentId,
+        isManager: true,
+      },
+      select: { id: true },
+    });
+    const notifications = managers.map((manager) => ({
+      userId: manager.id,
+      message,
+      issueId,
+    }));
+    if (notifications.length > 0) {
+      return this.prisma.notification.createMany({ data: notifications });
+    }
   }
 }
