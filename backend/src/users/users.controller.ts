@@ -34,6 +34,12 @@ export class UsersController {
     return this.usersService.findDepartmentStaff(req.user.departmentId);
   }
 
+  @Get('admin/stats')
+  @ApiOperation({ summary: 'Get overall platform statistics for admin dashboard' })
+  getAdminStats() {
+    return this.usersService.getAdminStats();
+  }
+
   @Get()
   @ApiOperation({ summary: 'Get all users' })
   findAll() {

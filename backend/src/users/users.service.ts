@@ -78,4 +78,71 @@ export class UsersService {
       where: { id },
     });
   }
+
+  async getAdminStats() {
+    const [
+      totalIssues,
+      resolvedIssues,
+      openIssues,
+      criticalIssues,
+      departmentsCount,
+      activeStaffCount,
+      departments,
+    ] = await Promise.all([
+      this.prisma.issue.count(),
+      this.prisma.issue.count({ where: { status: 'RESOLVED' } }),
+      this.prisma.issue.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
+      this.prisma.issue.count({ where: { priority: { in: ['HIGH', 'CRITICAL'] } } }),
+      this.prisma.department.count(),
+      this.prisma.user.count({ where: { role: { in: ['STAFF', 'ADMIN'] } } }),
+      this.prisma.department.findMany({
+        include: {
+          _count: {
+            select: { issues: { where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } } }
+          }
+        },
+        orderBy: { name: 'asc' }
+      })
+    ]);
+
+    const mappedDepartments = departments.map(dept => {
+      // Mock icon selection
+      let icon = '🏢';
+      const name = dept.name.toLowerCase();
+      if (name.includes('water')) icon = '🚰';
+      else if (name.includes('elect')) icon = '⚡';
+      else if (name.includes('ict')) icon = '🌐';
+      else if (name.includes('secur')) icon = '🔒';
+      else if (name.includes('dorm')) icon = '🏨';
+      else if (name.includes('class')) icon = '📚';
+      else if (name.includes('cafe')) icon = '☕';
+      else if (name.includes('env')) icon = '🌲';
+
+      return {
+        id: dept.id,
+        name: dept.name,
+        icon,
+        openIssues: dept._count.issues,
+        // Mock average resolution since we lack exact timestamps
+        avgResolution: Math.floor(Math.random() * 24 + 2) + ' Hours',
+      };
+    });
+
+    return {
+      platformStats: {
+        totalIssues,
+        resolvedIssues,
+        departments: departmentsCount,
+        activeStaff: activeStaffCount,
+        announcementsSent: 128, // Mock for now
+      },
+      health: {
+        openIssues,
+        criticalIssues,
+        avgResolution: '48h', // Mock for now
+        studentSatisfaction: '92%', // Mock for now
+      },
+      departmentOversight: mappedDepartments,
+    };
+  }
 }
