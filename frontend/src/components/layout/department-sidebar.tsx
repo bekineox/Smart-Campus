@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   BarChart3,
   User,
+  Bell,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -50,6 +51,7 @@ export default function DepartmentSidebar() {
           { label: 'My Tasks', href: '/department/assigned-issues', icon: CheckCircle2 },
         ]),
     { label: 'Analytics', href: '/department/analytics', icon: BarChart3 },
+    { label: 'Notifications', href: '/department/notifications', icon: Bell },
     { label: 'Profile', href: '/department/profile', icon: User },
   ];
 
