@@ -26,6 +26,12 @@ export default function AdminProfilePage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
+  // Password Change states
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
   useEffect(() => {
     const t = localStorage.getItem('token');
     if (!t) {
@@ -92,6 +98,36 @@ export default function AdminProfilePage() {
     },
   });
 
+  const changePasswordMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('http://localhost:3001/api/auth/change-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to change password');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      setIsChangingPassword(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setSuccessMsg('Password successfully changed!');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.message);
+      setTimeout(() => setErrorMsg(''), 5000);
+    },
+  });
+
   if (!token) return null;
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -103,6 +139,26 @@ export default function AdminProfilePage() {
     updateProfileMutation.mutate({
       name: editName.trim(),
     });
+  };
+
+  const handlePasswordChange = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setErrorMsg('Please fill in all password fields.');
+      setTimeout(() => setErrorMsg(''), 5000);
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setErrorMsg('New passwords do not match.');
+      setTimeout(() => setErrorMsg(''), 5000);
+      return;
+    }
+    if (newPassword.length < 6) {
+      setErrorMsg('Password must be at least 6 characters.');
+      setTimeout(() => setErrorMsg(''), 5000);
+      return;
+    }
+    changePasswordMutation.mutate();
   };
 
   const adminId = profile?.id ? `ADM-${profile.id.slice(0, 8).toUpperCase()}` : 'ADM-00000000';
@@ -160,10 +216,10 @@ export default function AdminProfilePage() {
 
                       {/* Quick Actions */}
                       <div className="grid grid-cols-1 w-full gap-2 border-t border-border pt-6">
-                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10" onClick={() => setIsEditing(!isEditing)}>
+                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10" onClick={() => { setIsEditing(!isEditing); setIsChangingPassword(false); }}>
                           <Edit2 className="w-4 h-4 mr-3 text-primary" /> Edit Profile Details
                         </Button>
-                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10">
+                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10" onClick={() => { setIsChangingPassword(!isChangingPassword); setIsEditing(false); }}>
                           <Key className="w-4 h-4 mr-3 text-primary" /> Change Password
                         </Button>
                         <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10">
@@ -217,6 +273,40 @@ export default function AdminProfilePage() {
                             <Button type="button" variant="ghost" onClick={() => setIsEditing(false)}>Cancel</Button>
                             <Button type="submit" disabled={updateProfileMutation.isPending}>
                               {updateProfileMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Save Changes
+                            </Button>
+                          </div>
+                        </form>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Change Password Dropdown (If active) */}
+                  {isChangingPassword && (
+                    <Card className="shadow-lg border-primary/50 relative z-10 animate-in slide-in-from-top-4">
+                      <CardHeader className="bg-primary/5 border-b border-border pb-4">
+                        <CardTitle className="text-lg">Change Your Password</CardTitle>
+                        <CardDescription>Ensure your new password is secure and at least 6 characters long.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="pt-6">
+                        <form onSubmit={handlePasswordChange} className="space-y-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="currentPassword" className="text-sm font-semibold text-foreground">Current Password</Label>
+                            <Input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoFocus />
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label htmlFor="newPassword" className="text-sm font-semibold text-foreground">New Password</Label>
+                              <Input id="newPassword" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="confirmPassword" className="text-sm font-semibold text-foreground">Confirm New Password</Label>
+                              <Input id="confirmPassword" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+                            </div>
+                          </div>
+                          <div className="flex justify-end gap-2 pt-4">
+                            <Button type="button" variant="ghost" onClick={() => setIsChangingPassword(false)}>Cancel</Button>
+                            <Button type="submit" disabled={changePasswordMutation.isPending}>
+                              {changePasswordMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Update Password
                             </Button>
                           </div>
                         </form>

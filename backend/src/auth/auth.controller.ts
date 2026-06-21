@@ -6,6 +6,7 @@ import {
   Patch,
   UseGuards,
   Request,
+  BadRequestException,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import type { RegisterDto, LoginDto } from '@smart-campus/shared';
@@ -60,6 +61,22 @@ export class AuthController {
     @Body() body: { name?: string; departmentId?: string },
   ) {
     return this.authService.updateProfile(req.user.id, body);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('change-password')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Change user password' })
+  @ApiResponse({ status: 200, description: 'Password changed successfully.' })
+  @ApiResponse({ status: 401, description: 'Current password is incorrect.' })
+  async changePassword(
+    @Request() req: any,
+    @Body() body: { currentPassword?: string; newPassword?: string },
+  ) {
+    if (!body.currentPassword || !body.newPassword) {
+      throw new BadRequestException('Missing passwords');
+    }
+    return this.authService.changePassword(req.user.id, body.currentPassword, body.newPassword);
   }
 
   @UseGuards(JwtAuthGuard)
