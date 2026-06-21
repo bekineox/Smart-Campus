@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
 import { Loader2, Search, X } from 'lucide-react';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
+import Topbar from '@/components/layout/topbar';
 import { useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@smart-campus/shared';
 
@@ -100,14 +101,9 @@ export default function DepartmentIssuesPage() {
   if (!token) return null;
 
   return (
-    <div className="space-y-6 p-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Assigned Issues</h1>
-        <p className="mt-1 text-muted-foreground">
-          Manage and prioritize issues assigned to your department.
-        </p>
-      </div>
+    <>
+      <Topbar title="Assigned Issues" subtitle="Manage and prioritize issues assigned to your department." />
+      <div className="space-y-6 p-8">
 
       {/* Search and Filters */}
       <div className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm">
@@ -265,5 +261,6 @@ export default function DepartmentIssuesPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

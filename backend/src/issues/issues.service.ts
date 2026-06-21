@@ -627,7 +627,7 @@ export class IssuesService {
       REPORTED: ['ASSIGNED', 'REJECTED'],
       ASSIGNED: ['IN_PROGRESS'],
       IN_PROGRESS: ['VERIFICATION'],
-      VERIFICATION: ['RESOLVED'],
+      VERIFICATION: [],
       RESOLVED: [],
       REJECTED: [],
     };

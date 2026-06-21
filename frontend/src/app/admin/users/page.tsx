@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Users, Loader2, Check, AlertCircle, Edit2, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Topbar from '@/components/layout/topbar';
 
 type User = {
   id: string;
@@ -114,11 +115,9 @@ export default function UsersAdminPage() {
   const isLoading = isUsersLoading || isDeptsLoading;
 
   return (
-    <div className="p-8 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Users</h1>
-        <p className="text-muted-foreground mt-1">Audit roles and assign operational departments to staff members.</p>
-      </div>
+    <>
+      <Topbar title="Users" subtitle="Audit roles and assign operational departments to staff members." />
+      <div className="p-8 space-y-6">
 
       {successMsg && (
         <div className="p-4 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-lg text-[13px] font-semibold flex items-center gap-2">
@@ -271,5 +270,6 @@ export default function UsersAdminPage() {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 }

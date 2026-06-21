@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { IssueCard } from '@/components/issues/issue-card';
+import Topbar from '@/components/layout/topbar';
 import { IssueStatus, IssueLike } from '@/lib/design-system';
 import {
   Select,
@@ -134,11 +135,9 @@ function IssuesPageContent() {
   }, [issues, filterStatus, filterCategory, filterPriority, searchVal]);
 
   return (
-    <div className="p-8 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">All Issues</h1>
-        <p className="text-muted-foreground mt-1">Manage and assign all campus issues.</p>
-      </div>
+    <>
+      <Topbar title="All Issues" subtitle="Manage and assign all campus issues." />
+      <div className="p-8 space-y-6">
 
       <div className="flex flex-wrap items-center gap-4">
         <Input
@@ -226,6 +225,7 @@ function IssuesPageContent() {
         </div>
       )}
     </div>
+    </>
   );
 }
 

@@ -22,6 +22,7 @@ import {
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
 import type { ImpactLevel } from '@smart-campus/shared';
 import { Button } from '@/components/ui/button';
+import Topbar from '@/components/layout/topbar';
 
 type Issue = {
   id: string;
@@ -589,8 +590,9 @@ export default function AdminDashboardPage() {
   if (!token) return null;
 
   return (
-    <div className="min-h-screen bg-background p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="min-h-screen bg-background">
+      <Topbar title="Admin Dashboard" subtitle="Overview of campus issues and statistics" />
+      <div className="mx-auto max-w-7xl space-y-6 p-6 lg:p-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex items-center gap-2 text-[13px] font-semibold text-primary">

@@ -51,6 +51,8 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
   const unreadCount = notifications?.filter((n: any) => !n.read).length ?? 0;
   const avatarInitial = profile?.name ? profile.name.charAt(0).toUpperCase() : 'U';
 
+  const roleBasePath = profile?.role === 'STAFF' ? '/department' : profile?.role === 'ADMIN' ? '/admin' : '/student';
+
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card px-6 shadow-card">
       <div>
@@ -72,7 +74,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         
         {/* Interactive Notification Bell */}
         <Link 
-          href="/student/notifications" 
+          href={`${roleBasePath}/notifications`}
           className="relative w-9 h-9 rounded-lg flex items-center justify-center hover:bg-secondary transition-colors"
           title="Notifications"
         >
@@ -86,7 +88,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         
         {/* Interactive Profile Avatar */}
         <Link 
-          href="/student/profile" 
+          href={`${roleBasePath}/profile`}
           className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[13px] font-bold text-white hover:opacity-90 hover:shadow-sm transition-all"
           title="My Profile"
         >

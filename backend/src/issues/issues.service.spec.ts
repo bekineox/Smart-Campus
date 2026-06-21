@@ -68,7 +68,7 @@ describe('IssuesService', () => {
       // IN_PROGRESS -> VERIFICATION
       expect(() => service.validateStatusTransition('IN_PROGRESS', 'VERIFICATION')).not.toThrow();
       // VERIFICATION -> RESOLVED
-      expect(() => service.validateStatusTransition('VERIFICATION', 'RESOLVED')).not.toThrow();
+      expect(() => service.validateStatusTransition('VERIFICATION', 'RESOLVED')).toThrow();
     });
 
     it('should block skipping stages', () => {
