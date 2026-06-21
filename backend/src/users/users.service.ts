@@ -115,10 +115,19 @@ export class UsersService {
         where: { status: 'RESOLVED' },
         select: { createdAt: true, updatedAt: true, rating: true }
       }),
-      // Count unique announcements (notifications with no issueId)
+      // Count unique announcements by filtering out standard system notifications
       this.prisma.notification.groupBy({
         by: ['message', 'createdAt'],
-        where: { issueId: null }
+        where: { 
+          issueId: null,
+          NOT: {
+            OR: [
+              { message: { startsWith: 'Your report' } },
+              { message: { startsWith: 'You have been assigned' } },
+              { message: { startsWith: 'New issue assigned' } }
+            ]
+          }
+        }
       }).then(res => res.length),
       this.prisma.issue.findMany({
         orderBy: { createdAt: 'desc' },
