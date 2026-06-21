@@ -91,14 +91,14 @@ export class UsersService {
     ] = await Promise.all([
       this.prisma.issue.count(),
       this.prisma.issue.count({ where: { status: 'RESOLVED' } }),
-      this.prisma.issue.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
+      this.prisma.issue.count({ where: { status: { in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] } } }),
       this.prisma.issue.count({ where: { priority: { in: ['HIGH', 'CRITICAL'] } } }),
       this.prisma.department.count(),
       this.prisma.user.count({ where: { role: { in: ['STAFF', 'ADMIN'] } } }),
       this.prisma.department.findMany({
         include: {
           _count: {
-            select: { issues: { where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } } }
+            select: { issues: { where: { status: { in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] } } } }
           }
         },
         orderBy: { name: 'asc' }
