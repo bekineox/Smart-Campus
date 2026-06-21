@@ -83,11 +83,14 @@ export class UsersService {
     const [
       totalIssues,
       resolvedIssues,
-      openIssues,
+      openIssuesCount,
       criticalIssues,
       departmentsCount,
       activeStaffCount,
       departments,
+      resolvedIssuesList,
+      notificationsCount,
+      recentIssues,
     ] = await Promise.all([
       this.prisma.issue.count(),
       this.prisma.issue.count({ where: { status: 'RESOLVED' } }),
@@ -100,14 +103,27 @@ export class UsersService {
         include: {
           _count: {
             select: { issues: { where: { status: { in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] } } } }
+          },
+          issues: {
+            where: { status: 'RESOLVED' },
+            select: { createdAt: true, updatedAt: true }
           }
         },
         orderBy: { name: 'asc' }
+      }),
+      this.prisma.issue.findMany({
+        where: { status: 'RESOLVED' },
+        select: { createdAt: true, updatedAt: true, rating: true }
+      }),
+      this.prisma.notification.count(),
+      this.prisma.issue.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+        select: { id: true, title: true, createdAt: true, category: true, status: true }
       })
     ]);
 
     const mappedDepartments = departments.map(dept => {
-      // Mock icon selection
       let icon = '🏢';
       const name = dept.name.toLowerCase();
       if (name.includes('water')) icon = '🚰';
@@ -119,15 +135,46 @@ export class UsersService {
       else if (name.includes('cafe')) icon = '☕';
       else if (name.includes('env')) icon = '🌲';
 
+      // Compute exact average resolution for this department
+      let avgResHours = 'N/A';
+      if (dept.issues.length > 0) {
+        const totalMs = dept.issues.reduce((acc, issue) => acc + (issue.updatedAt.getTime() - issue.createdAt.getTime()), 0);
+        const avgMs = totalMs / dept.issues.length;
+        avgResHours = Math.round(avgMs / (1000 * 60 * 60)) + 'h';
+      }
+
       return {
         id: dept.id,
         name: dept.name,
         icon,
         openIssues: dept._count.issues,
-        // Mock average resolution since we lack exact timestamps
-        avgResolution: Math.floor(Math.random() * 24 + 2) + ' Hours',
+        avgResolution: avgResHours,
       };
     });
+
+    // Compute global average resolution
+    let globalAvgRes = 'N/A';
+    if (resolvedIssuesList.length > 0) {
+      const totalMs = resolvedIssuesList.reduce((acc, issue) => acc + (issue.updatedAt.getTime() - issue.createdAt.getTime()), 0);
+      const avgMs = totalMs / resolvedIssuesList.length;
+      globalAvgRes = Math.round(avgMs / (1000 * 60 * 60)) + 'h';
+    }
+
+    // Compute student satisfaction (assuming ratings are 1-5)
+    let studentSatisfaction = 'N/A';
+    const ratedIssues = resolvedIssuesList.filter(i => i.rating !== null);
+    if (ratedIssues.length > 0) {
+      const totalRating = ratedIssues.reduce((acc, issue) => acc + (issue.rating || 0), 0);
+      const maxPossible = ratedIssues.length * 5;
+      studentSatisfaction = Math.round((totalRating / maxPossible) * 100) + '%';
+    }
+
+    // Map recent activity
+    const recentActivity = recentIssues.map(issue => ({
+      text: `Issue ${issue.status}: ${issue.title}`,
+      time: issue.createdAt,
+      category: issue.category
+    }));
 
     return {
       platformStats: {
@@ -135,15 +182,16 @@ export class UsersService {
         resolvedIssues,
         departments: departmentsCount,
         activeStaff: activeStaffCount,
-        announcementsSent: 128, // Mock for now
+        announcementsSent: notificationsCount,
       },
       health: {
-        openIssues,
+        openIssues: openIssuesCount,
         criticalIssues,
-        avgResolution: '48h', // Mock for now
-        studentSatisfaction: '92%', // Mock for now
+        avgResolution: globalAvgRes,
+        studentSatisfaction,
       },
       departmentOversight: mappedDepartments,
+      recentActivity,
     };
   }
 }

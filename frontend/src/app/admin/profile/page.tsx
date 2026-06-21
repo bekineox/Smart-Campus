@@ -431,25 +431,33 @@ export default function AdminProfilePage() {
                   </CardHeader>
                   <CardContent className="pt-6">
                     <div className="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-border before:via-border before:to-transparent">
-                      {[
-                        { text: 'Assigned Water Outage Issue #342', time: '10 mins ago', icon: Zap },
-                        { text: 'Created Campus Announcement', time: '1 hour ago', icon: Megaphone },
-                        { text: 'Added New Department Staff', time: '3 hours ago', icon: Users },
-                        { text: 'Updated SLA Configuration', time: 'Yesterday', icon: Lock },
-                        { text: 'Approved New Department Manager', time: 'Yesterday', icon: CheckCircle2 }
-                      ].map((activity, i) => (
-                        <div key={i} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                          {/* Icon */}
-                          <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-background bg-secondary text-primary shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 absolute left-0 md:left-1/2 transform -translate-x-1/2 z-10">
-                            <activity.icon className="w-4 h-4" />
+                      {adminStats?.recentActivity && adminStats.recentActivity.length > 0 ? adminStats.recentActivity.map((activity: any, i: number) => {
+                        let Icon = CheckCircle2;
+                        if (activity.category === 'WATER' || activity.category === 'ELECTRICITY') Icon = Zap;
+                        if (activity.category === 'SECURITY') Icon = Shield;
+                        
+                        // Formatting the time (e.g. "Today", "Yesterday", or the date)
+                        const date = new Date(activity.time);
+                        const today = new Date();
+                        const isToday = date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
+                        const timeString = isToday ? 'Today, ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : date.toLocaleDateString();
+
+                        return (
+                          <div key={i} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                            {/* Icon */}
+                            <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-background bg-secondary text-primary shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 absolute left-0 md:left-1/2 transform -translate-x-1/2 z-10">
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            {/* Card */}
+                            <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
+                              <p className="font-semibold text-sm mb-1">{activity.text}</p>
+                              <p className="text-xs font-bold text-muted-foreground uppercase">{timeString}</p>
+                            </div>
                           </div>
-                          {/* Card */}
-                          <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl border border-border bg-background shadow-sm hover:shadow-md transition-shadow">
-                            <p className="font-semibold text-sm mb-1">{activity.text}</p>
-                            <p className="text-xs font-bold text-muted-foreground uppercase">{activity.time}</p>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      }) : (
+                        <div className="text-center py-6 text-muted-foreground text-sm font-semibold">No recent activity</div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
