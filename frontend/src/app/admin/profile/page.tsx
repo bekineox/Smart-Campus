@@ -245,37 +245,37 @@ export default function AdminProfilePage() {
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="pt-6 grid grid-cols-2 gap-4">
-                        <div className="bg-background border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        <Link href="/admin/issues" className="bg-background border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
                           <div className="flex items-center gap-2 text-muted-foreground mb-2">
                             <Activity className="w-4 h-4" /> <span className="text-xs font-bold uppercase">Issues Managed</span>
                           </div>
                           <span className="text-2xl font-extrabold text-foreground">{adminStats?.platformStats?.totalIssues || 0}</span>
-                        </div>
-                        <div className="bg-background border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        </Link>
+                        <Link href="/admin/departments" className="bg-background border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
                           <div className="flex items-center gap-2 text-muted-foreground mb-2">
                             <Building className="w-4 h-4" /> <span className="text-xs font-bold uppercase">Departments</span>
                           </div>
                           <span className="text-2xl font-extrabold text-foreground">{adminStats?.platformStats?.departments || 0}</span>
-                        </div>
-                        <div className="bg-background border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        </Link>
+                        <Link href="/admin/users" className="bg-background border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-primary/50 transition-all cursor-pointer">
                           <div className="flex items-center gap-2 text-muted-foreground mb-2">
                             <Users className="w-4 h-4" /> <span className="text-xs font-bold uppercase">Active Staff</span>
                           </div>
                           <span className="text-2xl font-extrabold text-foreground">{adminStats?.platformStats?.activeStaff || 0}</span>
-                        </div>
-                        <div className="bg-background border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-md transition-shadow">
+                        </Link>
+                        <Link href="/admin/issues?status=RESOLVED" className="bg-background border border-border rounded-xl p-4 flex flex-col justify-between hover:shadow-md hover:border-emerald-500/50 transition-all cursor-pointer">
                           <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                            <CheckCircle2 className="w-4 h-4" /> <span className="text-xs font-bold uppercase">Resolved Issues</span>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" /> <span className="text-xs font-bold uppercase">Resolved Issues</span>
                           </div>
                           <span className="text-2xl font-extrabold text-emerald-600">{adminStats?.platformStats?.resolvedIssues || 0}</span>
-                        </div>
-                        <div className="col-span-2 bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-center justify-between mt-2">
+                        </Link>
+                        <Link href="/admin/announcements" className="col-span-2 bg-primary/5 border border-primary/20 rounded-xl p-4 flex items-center justify-between mt-2 hover:shadow-md hover:bg-primary/10 transition-all cursor-pointer">
                           <div className="flex items-center gap-3">
                             <Megaphone className="w-5 h-5 text-primary" />
                             <span className="font-semibold text-sm">Announcements Sent</span>
                           </div>
                           <span className="text-lg font-bold text-primary">{adminStats?.platformStats?.announcementsSent || 0}</span>
-                        </div>
+                        </Link>
                       </CardContent>
                     </Card>
 
