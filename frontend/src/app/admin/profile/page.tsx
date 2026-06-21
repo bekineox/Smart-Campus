@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -404,20 +405,22 @@ export default function AdminProfilePage() {
                   </CardHeader>
                   <CardContent className="pt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {adminStats?.departmentOversight?.map((dept: any, i: number) => (
-                      <div key={i} className="border border-border rounded-xl p-4 hover:border-primary/50 transition-colors bg-secondary/20">
-                        <div className="flex items-center gap-2 mb-3">
-                          <span className="text-xl">{dept.icon}</span>
-                          <h3 className="font-bold text-sm leading-tight">{dept.name}</h3>
+                      <Link href={`/admin/departments`} key={i}>
+                        <div className="border border-border rounded-xl p-4 hover:border-primary/50 transition-all hover:shadow-md bg-secondary/20 cursor-pointer h-full">
+                          <div className="flex items-center gap-2 mb-3">
+                            <span className="text-xl">{dept.icon}</span>
+                            <h3 className="font-bold text-sm leading-tight">{dept.name}</h3>
+                          </div>
+                          <div className="flex justify-between text-xs mb-1">
+                            <span className="text-muted-foreground font-semibold">Open Issues:</span>
+                            <span className="font-bold text-foreground">{dept.openIssues}</span>
+                          </div>
+                          <div className="flex justify-between text-xs">
+                            <span className="text-muted-foreground font-semibold">Avg Resolution:</span>
+                            <span className="font-bold text-emerald-600">{dept.avgResolution}</span>
+                          </div>
                         </div>
-                        <div className="flex justify-between text-xs mb-1">
-                          <span className="text-muted-foreground font-semibold">Open Issues:</span>
-                          <span className="font-bold text-foreground">{dept.openIssues}</span>
-                        </div>
-                        <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground font-semibold">Avg Resolution:</span>
-                          <span className="font-bold text-emerald-600">{dept.avgResolution}</span>
-                        </div>
-                      </div>
+                      </Link>
                     ))}
                   </CardContent>
                 </Card>
