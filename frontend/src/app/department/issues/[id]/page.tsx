@@ -68,9 +68,9 @@ const TIMELINE_STEPS: Array<{ status: IssueStatus; label: string }> = [
 
 const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
   REPORTED: ['ASSIGNED', 'REJECTED'],
-  ASSIGNED: ['IN_PROGRESS', 'REJECTED'],
-  IN_PROGRESS: ['VERIFICATION', 'REJECTED'],
-  VERIFICATION: ['RESOLVED', 'IN_PROGRESS', 'REJECTED'],
+  ASSIGNED: ['IN_PROGRESS'],
+  IN_PROGRESS: ['VERIFICATION'],
+  VERIFICATION: ['RESOLVED'],
   RESOLVED: [],
   REJECTED: [],
 };

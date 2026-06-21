@@ -244,6 +244,14 @@ export class IssuesService {
 
   async update(id: string, updateIssueDto: UpdateIssueDto) {
     try {
+      if (updateIssueDto.status) {
+        const issue = await this.prisma.issue.findUnique({ where: { id } });
+        if (!issue) {
+          throw new NotFoundException(`Issue with ID ${id} not found`);
+        }
+        this.validateStatusTransition(issue.status, updateIssueDto.status);
+      }
+
       const updatedIssue = await this.prisma.issue.update({
         where: { id },
         data: updateIssueDto,
@@ -414,6 +422,30 @@ export class IssuesService {
     });
   }
 
+  validateStatusTransition(currentStatus: string, newStatus: string) {
+    const validStatuses = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED', 'REJECTED'];
+    if (!validStatuses.includes(newStatus)) {
+      throw new BadRequestException(`Invalid status: ${newStatus}`);
+    }
+
+    const statusProgression: Record<string, string[]> = {
+      REPORTED: ['ASSIGNED', 'REJECTED'],
+      ASSIGNED: ['IN_PROGRESS'],
+      IN_PROGRESS: ['VERIFICATION'],
+      VERIFICATION: ['RESOLVED'],
+      RESOLVED: [],
+      REJECTED: [],
+    };
+
+    const allowedNextStatuses = statusProgression[currentStatus] || [];
+    if (!allowedNextStatuses.includes(newStatus)) {
+      throw new BadRequestException(
+        `Cannot change status from ${currentStatus} to ${newStatus}. ` +
+        `Allowed statuses: ${allowedNextStatuses.join(', ') || 'none (final state)'}`,
+      );
+    }
+  }
+
   async updateStatus(
     issueId: string,
     newStatus: string,
@@ -423,27 +455,7 @@ export class IssuesService {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
 
-    const validStatuses = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED', 'REJECTED'];
-    if (!validStatuses.includes(newStatus)) {
-      throw new BadRequestException(`Invalid status: ${newStatus}`);
-    }
-
-    const statusProgression: Record<string, string[]> = {
-      REPORTED: ['ASSIGNED', 'REJECTED'],
-      ASSIGNED: ['IN_PROGRESS', 'REJECTED'],
-      IN_PROGRESS: ['VERIFICATION', 'REJECTED'],
-      VERIFICATION: ['RESOLVED', 'IN_PROGRESS', 'REJECTED'],
-      RESOLVED: [],
-      REJECTED: [],
-    };
-
-    const allowedNextStatuses = statusProgression[issue.status] || [];
-    if (!allowedNextStatuses.includes(newStatus)) {
-      throw new BadRequestException(
-        `Cannot change status from ${issue.status} to ${newStatus}. ` +
-        `Allowed statuses: ${allowedNextStatuses.join(', ') || 'none (final state)'}`,
-      );
-    }
+    this.validateStatusTransition(issue.status, newStatus);
 
     return this.prisma.issue.update({
       where: { id: issueId },
