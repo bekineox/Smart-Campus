@@ -74,27 +74,37 @@ export class IssuesService {
         where,
         include: issueInclude,
       });
-      return issues.sort((a, b) => {
+      const sorted = issues.sort((a, b) => {
         // Provide a default rank (e.g., 0) if impactLevel is not found, to prevent runtime errors
         const rankA = IMPACT_LEVEL_RANK[a.impactLevel] ?? 0;
         const rankB = IMPACT_LEVEL_RANK[b.impactLevel] ?? 0;
         const diff = rankA - rankB;
         return order === 'asc' ? diff : -diff;
       });
+
+      if (role !== 'STAFF' && role !== 'ADMIN') {
+        return sorted.map(({ internalNotes, ...rest }: any) => rest);
+      }
+      return sorted;
     }
 
     const orderBy: Prisma.IssueOrderByWithRelationInput = parsedSortBy.success
       ? { [parsedSortBy.data]: order }
       : { createdAt: 'desc' };
 
-    return this.prisma.issue.findMany({
+    const issues = await this.prisma.issue.findMany({
       where,
       orderBy,
       include: issueInclude,
     });
+
+    if (role !== 'STAFF' && role !== 'ADMIN') {
+      return issues.map(({ internalNotes, ...rest }: any) => rest);
+    }
+    return issues;
   }
 
-  async findOne(id: string, userId?: string) {
+  async findOne(id: string, userId?: string, role?: string) {
     const issue = await this.prisma.issue.findUnique({
       where: { id },
       include: {
@@ -111,10 +121,16 @@ export class IssuesService {
 
     const { impacts, ...rest } = issue;
 
-    return {
+    const result = {
       ...rest,
       isAffected: userId ? (impacts?.length ?? 0) > 0 : undefined,
     };
+
+    if (role !== 'STAFF' && role !== 'ADMIN') {
+      delete (result as any).internalNotes;
+    }
+
+    return result;
   }
 
   async getImpactSummary(id: string, userId?: string) {

@@ -13,6 +13,7 @@ import {
   Clock,
   Image as ImageIcon,
   Loader2,
+  Lock,
   MapPin,
   Send,
   Upload,
@@ -46,6 +47,7 @@ type Issue = {
   assignedStaff?: { id: string; name: string; email: string } | null;
   imageUrl?: string | null;
   afterImageUrl?: string | null;
+  internalNotes?: string | null;
 };
 
 type WorkLog = {
@@ -229,6 +231,8 @@ export default function DepartmentIssueDetailPage() {
   const token = useAuthToken();
   const issueId = typeof params.id === 'string' ? params.id : '';
   const [workLogMessage, setWorkLogMessage] = useState('');
+  const [internalNotes, setInternalNotes] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
     if (token === null) {
@@ -385,6 +389,36 @@ export default function DepartmentIssueDetailPage() {
   });
 
   const evidence = useMemo(() => parseEvidenceMedia(issue?.imageUrl), [issue?.imageUrl]);
+
+  useEffect(() => {
+    if (issue) {
+      setInternalNotes(issue.internalNotes ?? '');
+    }
+  }, [issue]);
+
+  const updateNotesMutation = useMutation({
+    mutationFn: async (notes: string) => {
+      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ internalNotes: notes || null }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update internal notes');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    },
+  });
 
   if (!token) return null;
 
@@ -568,6 +602,54 @@ export default function DepartmentIssueDetailPage() {
                 ) : (
                   <p className="text-[12px] text-muted-foreground">No completion photo uploaded yet.</p>
                 )}
+              </div>
+            </section>
+
+            <section className="rounded-lg border border-border bg-card p-6 shadow-sm space-y-4">
+              <div className="flex items-center gap-2">
+                <span className="p-1.5 bg-amber-500/10 rounded-md text-amber-600">
+                  <Lock className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="text-[15px] font-semibold text-foreground">Internal Notes</h2>
+                  <p className="mt-0.5 text-[12px] text-muted-foreground">
+                    Private records only visible to staff and managers.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-md bg-amber-500/5 border border-amber-500/10 p-3 flex items-start gap-2">
+                <span className="text-[11px] text-amber-800 leading-normal font-medium">
+                  🔒 Private: These notes are never shown to student reporters or on public dashboards.
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                <textarea
+                  value={internalNotes}
+                  onChange={(event) => setInternalNotes(event.target.value)}
+                  placeholder="Enter private internal details (e.g. supplier contacted, replacement parts ordered)..."
+                  rows={4}
+                  className="w-full resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
+                />
+                <div className="flex items-center gap-3">
+                  <Button
+                    size="sm"
+                    onClick={() => updateNotesMutation.mutate(internalNotes)}
+                    disabled={updateNotesMutation.isPending}
+                    className="gap-2 font-semibold text-[12px] cursor-pointer"
+                  >
+                    {updateNotesMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : null}
+                    Save Notes
+                  </Button>
+                  {saveSuccess && (
+                    <span className="text-[12px] font-semibold text-emerald-600 animate-fade-in">
+                      ✓ Saved successfully
+                    </span>
+                  )}
+                </div>
               </div>
             </section>
 

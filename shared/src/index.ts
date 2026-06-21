@@ -55,6 +55,7 @@ export const UpdateIssueSchema = z.object({
   priority: PriorityEnum.optional(),
   assignedDepartmentId: z.string().uuid().optional(),
   assignedStaffId: z.string().uuid().optional(),
+  internalNotes: z.string().optional().nullable(),
 });
 export type UpdateIssueDto = z.infer<typeof UpdateIssueSchema>;
 

@@ -230,7 +230,7 @@ export class IssuesController {
   @Get(':id')
   @ApiOperation({ summary: 'Get an issue by id' })
   findOne(@Param('id') id: string, @Request() req: any) {
-    return this.issuesService.findOne(id, req.user.id);
+    return this.issuesService.findOne(id, req.user.id, req.user.role);
   }
 
   @Post(':id/upvote')

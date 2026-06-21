@@ -50,6 +50,7 @@ model Issue {
   location             String
   imageUrl             String?
   afterImageUrl        String?
+  internalNotes        String?
   affectedStudentsCount Int           @default(0)
   supportVotesCount    Int            @default(0)
   impactLevel          ImpactLevel    @default(LOW)
