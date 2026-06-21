@@ -36,6 +36,36 @@ export class IssuesService {
   ) {}
 
   async create(createIssueDto: CreateIssueDto, userId: string) {
+    let assignedDepartmentId = undefined;
+    let initialStatus = 'REPORTED';
+
+    const categoryToDeptName: Record<string, string[]> = {
+      DORMITORY: ['Dormitory', 'Housing', 'Dorm Maintenance'],
+      WATER: ['Water', 'Plumbing'],
+      ELECTRICITY: ['Electricity', 'Electrical'],
+      CLASSROOM: ['Classroom', 'Facilities', 'Maintenance'],
+      CAFETERIA: ['Cafeteria', 'Dining'],
+      ENVIRONMENT: ['Environment', 'Landscaping', 'Cleaning'],
+      SECURITY: ['Security', 'Campus Safety'],
+    };
+
+    const targetDeptNames = categoryToDeptName[createIssueDto.category] || [];
+    
+    if (targetDeptNames.length > 0) {
+      const departments = await this.prisma.department.findMany({
+        where: { isOperational: true },
+      });
+      
+      const match = departments.find(d => 
+        targetDeptNames.some(name => d.name.toLowerCase() === name.toLowerCase())
+      );
+
+      if (match) {
+        assignedDepartmentId = match.id;
+        initialStatus = 'ASSIGNED';
+      }
+    }
+
     return this.prisma.issue.create({
       data: {
         ...createIssueDto,
@@ -43,6 +73,8 @@ export class IssuesService {
         affectedStudentsCount: 0,
         supportVotesCount: 0,
         impactLevel: ImpactLevel.LOW,
+        status: initialStatus as any,
+        assignedDepartmentId,
       },
       include: issueInclude,
     });

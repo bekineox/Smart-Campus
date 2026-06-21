@@ -165,12 +165,20 @@ export default function StaffProfilePage() {
   };
 
   // Computations
+  const isManager = profile?.isManager ?? false;
+
+  // Staff computations
   const myAssignedIssues = issues?.filter((i: any) => i.assignedStaffId === profile?.id) || [];
   const tasksAssigned = myAssignedIssues.length;
   const tasksResolved = myAssignedIssues.filter((i: any) => i.status === 'RESOLVED').length;
-  
-  // Calculate average resolution time or efficiency score?
   const efficiencyScore = tasksAssigned > 0 ? Math.round((tasksResolved / tasksAssigned) * 100) : 0;
+
+  // Manager computations
+  const departmentIssues = issues || [];
+  const totalDeptIssues = departmentIssues.length;
+  const resolvedDeptIssues = departmentIssues.filter((i: any) => i.status === 'RESOLVED').length;
+  const openDeptIssues = departmentIssues.filter((i: any) => !['RESOLVED', 'REJECTED'].includes(i.status)).length;
+  const deptResolutionRate = totalDeptIssues > 0 ? Math.round((resolvedDeptIssues / totalDeptIssues) * 100) : 0;
 
   // Format Staff ID derived from short UUID
   const staffId = profile?.id ? `STF-${profile.id.slice(0, 8).toUpperCase()}` : 'STF-00000000';
@@ -371,31 +379,50 @@ export default function StaffProfilePage() {
                   <CardHeader className="pb-4">
                     <div className="flex items-center gap-2">
                       <Briefcase className="w-5 h-5 text-primary" />
-                      <CardTitle className="text-[16px] font-bold">Efficiency Score</CardTitle>
+                      <CardTitle className="text-[16px] font-bold">{isManager ? 'Dept Resolution Rate' : 'Efficiency Score'}</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-5">
                     <div className="text-center py-2">
                       <div className="text-5xl font-black text-foreground tracking-tight flex items-center justify-center gap-1">
-                        {efficiencyScore}
+                        {isManager ? deptResolutionRate : efficiencyScore}
                         <span className="text-[16px] font-bold text-primary">%</span>
                       </div>
-                      <p className="text-[13px] text-muted-foreground font-medium mt-1">Resolution Efficiency</p>
+                      <p className="text-[13px] text-muted-foreground font-medium mt-1">{isManager ? 'Resolution Rate' : 'Resolution Efficiency'}</p>
                     </div>
 
                     <div className="border-t border-border/60 pt-4 space-y-3">
                       <h4 className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                         My Tasks
+                         {isManager ? 'Department Overview' : 'My Tasks'}
                       </h4>
                       <ul className="text-[12.5px] text-muted-foreground space-y-2 leading-relaxed">
-                        <li className="flex justify-between items-center">
-                          <span>Tasks Assigned</span>
-                          <span className="font-bold">{tasksAssigned}</span>
-                        </li>
-                        <li className="flex justify-between items-center">
-                          <span>Tasks Resolved</span>
-                          <span className="font-bold text-emerald-500">{tasksResolved}</span>
-                        </li>
+                        {isManager ? (
+                          <>
+                            <li className="flex justify-between items-center">
+                              <span>Total Issues</span>
+                              <span className="font-bold">{totalDeptIssues}</span>
+                            </li>
+                            <li className="flex justify-between items-center">
+                              <span>Open Issues</span>
+                              <span className="font-bold text-amber-500">{openDeptIssues}</span>
+                            </li>
+                            <li className="flex justify-between items-center">
+                              <span>Resolved Issues</span>
+                              <span className="font-bold text-emerald-500">{resolvedDeptIssues}</span>
+                            </li>
+                          </>
+                        ) : (
+                          <>
+                            <li className="flex justify-between items-center">
+                              <span>Tasks Assigned</span>
+                              <span className="font-bold">{tasksAssigned}</span>
+                            </li>
+                            <li className="flex justify-between items-center">
+                              <span>Tasks Resolved</span>
+                              <span className="font-bold text-emerald-500">{tasksResolved}</span>
+                            </li>
+                          </>
+                        )}
                       </ul>
                     </div>
                   </CardContent>
@@ -403,26 +430,34 @@ export default function StaffProfilePage() {
               </div>
             </div>
 
-            {/* User's Recent Assigned Tasks */}
+            {/* Recent Tasks Display */}
             <div className="space-y-4 pt-6">
               <div className="flex items-center justify-between">
-                <h2 className="text-[18px] font-bold text-foreground">Recently Assigned Tasks</h2>
-                <Link href="/department/assigned-issues">
+                <h2 className="text-[18px] font-bold text-foreground">
+                  {isManager ? 'Recent Department Issues' : 'Recently Assigned Tasks'}
+                </h2>
+                <Link href={isManager ? "/department/dashboard" : "/department/assigned-issues"}>
                   <Button variant="ghost" size="sm" className="text-[13px] text-primary hover:underline hover:bg-transparent">
-                    View All Tasks <ChevronRight className="w-4 h-4 ml-0.5" />
+                    {isManager ? 'View Dashboard' : 'View All Tasks'} <ChevronRight className="w-4 h-4 ml-0.5" />
                   </Button>
                 </Link>
               </div>
 
-              {tasksAssigned === 0 ? (
+              {(isManager ? totalDeptIssues : tasksAssigned) === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center bg-card border border-border rounded-xl shadow-sm">
                   <ClipboardList className="w-8 h-8 text-muted-foreground opacity-40 mb-2" />
-                  <h4 className="text-[14px] font-semibold text-foreground">No tasks assigned</h4>
-                  <p className="text-[13px] text-muted-foreground max-w-xs mt-1">Issues assigned to you will appear here.</p>
+                  <h4 className="text-[14px] font-semibold text-foreground">
+                    {isManager ? 'No department issues' : 'No tasks assigned'}
+                  </h4>
+                  <p className="text-[13px] text-muted-foreground max-w-xs mt-1">
+                    {isManager 
+                      ? 'Issues assigned to your department will appear here.'
+                      : 'Issues assigned to you will appear here.'}
+                  </p>
                 </div>
               ) : (
                 <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-                  {myAssignedIssues.slice(0, 5).map((issue: any, index: number) => {
+                  {(isManager ? departmentIssues : myAssignedIssues).slice(0, 5).map((issue: any, index: number) => {
                     const status = statusConfig[issue.status] || { label: 'Reported', class: 'text-blue-500 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' };
                     const emoji = categoryEmoji[issue.category] || '📋';
                     const deptName = issue.assignedDepartment?.name || 'Not Assigned';
@@ -432,7 +467,7 @@ export default function StaffProfilePage() {
                         key={issue.id}
                         onClick={() => router.push(`/department/issues/${issue.id}`)}
                         className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 hover:bg-secondary/40 transition-colors cursor-pointer group ${
-                          index < Math.min(myAssignedIssues.length, 5) - 1 ? 'border-b border-border' : ''
+                          index < Math.min(isManager ? departmentIssues.length : myAssignedIssues.length, 5) - 1 ? 'border-b border-border' : ''
                         }`}
                       >
                         <div className="flex items-start gap-4 min-w-0">

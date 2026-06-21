@@ -56,6 +56,7 @@ export class UsersService {
       where: {
         role: 'STAFF',
         departmentId,
+        isManager: false,
       },
       select: {
         id: true,
