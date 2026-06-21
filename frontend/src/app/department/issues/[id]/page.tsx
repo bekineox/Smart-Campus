@@ -13,8 +13,10 @@ import {
   Clock,
   Image as ImageIcon,
   Loader2,
+  Lock,
   MapPin,
   Send,
+  Star,
   Upload,
   User,
   Video,
@@ -42,8 +44,13 @@ type Issue = {
   updatedAt: string;
   author: { name?: string } | null;
   assignedDepartment?: { name?: string } | null;
+  assignedStaffId?: string | null;
+  assignedStaff?: { id: string; name: string; email: string } | null;
   imageUrl?: string | null;
   afterImageUrl?: string | null;
+  internalNotes?: string | null;
+  resolutionFeedback?: string | null;
+  rating?: number | null;
 };
 
 type WorkLog = {
@@ -68,9 +75,9 @@ const TIMELINE_STEPS: Array<{ status: IssueStatus; label: string }> = [
 
 const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
   REPORTED: ['ASSIGNED', 'REJECTED'],
-  ASSIGNED: ['IN_PROGRESS', 'REJECTED'],
-  IN_PROGRESS: ['VERIFICATION', 'REJECTED'],
-  VERIFICATION: ['RESOLVED', 'IN_PROGRESS', 'REJECTED'],
+  ASSIGNED: ['IN_PROGRESS'],
+  IN_PROGRESS: ['VERIFICATION'],
+  VERIFICATION: ['RESOLVED'],
   RESOLVED: [],
   REJECTED: [],
 };
@@ -227,12 +234,62 @@ export default function DepartmentIssueDetailPage() {
   const token = useAuthToken();
   const issueId = typeof params.id === 'string' ? params.id : '';
   const [workLogMessage, setWorkLogMessage] = useState('');
+  const [internalNotes, setInternalNotes] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
     if (token === null) {
       router.push('/login');
     }
   }, [router, token]);
+
+  const { data: userProfile } = useQuery({
+    queryKey: ['user-profile', token],
+    queryFn: async () => {
+      const response = await fetch('http://localhost:3001/api/auth/profile', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch profile');
+      return response.json();
+    },
+    enabled: !!token,
+  });
+
+  const isManager = userProfile?.isManager ?? false;
+
+  const { data: staffMembers = [] } = useQuery<Array<{ id: string; name: string }>>({
+    queryKey: ['department-staff', token],
+    queryFn: async () => {
+      const response = await fetch('http://localhost:3001/api/users/department-staff', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch department staff');
+      return response.json();
+    },
+    enabled: Boolean(token && isManager),
+  });
+
+  const assignTechnicianMutation = useMutation({
+    mutationFn: async (staffId: string) => {
+      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ assignedStaffId: staffId || null }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to assign technician');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+    },
+  });
 
   const { data: issue, isLoading: issueLoading } = useQuery<Issue>({
     queryKey: ['department-issue', issueId],
@@ -336,6 +393,36 @@ export default function DepartmentIssueDetailPage() {
 
   const evidence = useMemo(() => parseEvidenceMedia(issue?.imageUrl), [issue?.imageUrl]);
 
+  useEffect(() => {
+    if (issue) {
+      setInternalNotes(issue.internalNotes ?? '');
+    }
+  }, [issue]);
+
+  const updateNotesMutation = useMutation({
+    mutationFn: async (notes: string) => {
+      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ internalNotes: notes || null }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update internal notes');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    },
+  });
+
   if (!token) return null;
 
   if (issueLoading) {
@@ -386,7 +473,7 @@ export default function DepartmentIssueDetailPage() {
             <ImpactLevelBadge impactLevel={issue.impactLevel} />
           </div>
 
-          <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-5">
+          <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-6">
             <div>
               <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Category</dt>
               <dd className="mt-1 text-[14px] font-semibold capitalize text-foreground">
@@ -398,6 +485,13 @@ export default function DepartmentIssueDetailPage() {
               <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
                 <User className="h-4 w-4 text-muted-foreground" />
                 {issue.author?.name ?? 'Student'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Assigned To</dt>
+              <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
+                <User className="h-4 w-4 text-muted-foreground" />
+                {issue.assignedStaff?.name ?? 'Unassigned'}
               </dd>
             </div>
             <div>
@@ -427,14 +521,49 @@ export default function DepartmentIssueDetailPage() {
               {issue.description}
             </p>
           </div>
+
+          {issue.status === 'RESOLVED' && (issue.rating || issue.resolutionFeedback) && (
+            <div className="mt-5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] font-bold text-emerald-800 uppercase tracking-wider">Student Resolution Feedback</span>
+                <span className="flex gap-0.5 text-amber-500">
+                  {issue.rating && [1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      className="h-3.5 w-3.5"
+                      fill={issue.rating! >= star ? 'currentColor' : 'none'}
+                    />
+                  ))}
+                </span>
+              </div>
+              {issue.resolutionFeedback ? (
+                <p className="text-[13px] italic font-semibold text-emerald-900 leading-relaxed">
+                  &ldquo;{issue.resolutionFeedback}&rdquo;
+                </p>
+              ) : (
+                <p className="text-[12px] text-emerald-700 italic">No feedback comment provided.</p>
+              )}
+            </div>
+          )}
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-          <IssueTimeline
-            status={issue.status}
-            isUpdating={updateStatusMutation.isPending}
-            onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
-          />
+          <div className="space-y-6">
+            <IssueTimeline
+              status={issue.status}
+              isUpdating={updateStatusMutation.isPending}
+              onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
+            />
+
+            {isManager && (
+              <AssignTechnicianCard
+                currentAssignedStaffId={issue.assignedStaffId}
+                staffMembers={staffMembers}
+                isUpdating={assignTechnicianMutation.isPending}
+                onAssign={(staffId) => assignTechnicianMutation.mutate(staffId)}
+              />
+            )}
+          </div>
 
           <div className="space-y-6">
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
@@ -503,6 +632,54 @@ export default function DepartmentIssueDetailPage() {
               </div>
             </section>
 
+            <section className="rounded-lg border border-border bg-card p-6 shadow-sm space-y-4">
+              <div className="flex items-center gap-2">
+                <span className="p-1.5 bg-amber-500/10 rounded-md text-amber-600">
+                  <Lock className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="text-[15px] font-semibold text-foreground">Internal Notes</h2>
+                  <p className="mt-0.5 text-[12px] text-muted-foreground">
+                    Private records only visible to staff and managers.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-md bg-amber-500/5 border border-amber-500/10 p-3 flex items-start gap-2">
+                <span className="text-[11px] text-amber-800 leading-normal font-medium">
+                  🔒 Private: These notes are never shown to student reporters or on public dashboards.
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                <textarea
+                  value={internalNotes}
+                  onChange={(event) => setInternalNotes(event.target.value)}
+                  placeholder="Enter private internal details (e.g. supplier contacted, replacement parts ordered)..."
+                  rows={4}
+                  className="w-full resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
+                />
+                <div className="flex items-center gap-3">
+                  <Button
+                    size="sm"
+                    onClick={() => updateNotesMutation.mutate(internalNotes)}
+                    disabled={updateNotesMutation.isPending}
+                    className="gap-2 font-semibold text-[12px] cursor-pointer"
+                  >
+                    {updateNotesMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : null}
+                    Save Notes
+                  </Button>
+                  {saveSuccess && (
+                    <span className="text-[12px] font-semibold text-emerald-600 animate-fade-in">
+                      ✓ Saved successfully
+                    </span>
+                  )}
+                </div>
+              </div>
+            </section>
+
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <div className="mb-4">
                 <h2 className="text-[15px] font-semibold text-foreground">Work Log</h2>
@@ -568,5 +745,57 @@ export default function DepartmentIssueDetailPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+function AssignTechnicianCard({
+  currentAssignedStaffId,
+  staffMembers,
+  isUpdating,
+  onAssign,
+}: {
+  currentAssignedStaffId?: string | null;
+  staffMembers: Array<{ id: string; name: string }>;
+  isUpdating: boolean;
+  onAssign: (staffId: string) => void;
+}) {
+  const [selectedStaffId, setSelectedStaffId] = useState(currentAssignedStaffId ?? '');
+
+  useEffect(() => {
+    setSelectedStaffId(currentAssignedStaffId ?? '');
+  }, [currentAssignedStaffId]);
+
+  return (
+    <section className="rounded-lg border border-border bg-card p-5 shadow-sm space-y-4">
+      <div>
+        <h2 className="text-[15px] font-semibold text-foreground">Assign Technician</h2>
+        <p className="text-[12px] text-muted-foreground mt-1">Delegate this issue to a department staff member.</p>
+      </div>
+
+      <div className="space-y-3">
+        <select
+          value={selectedStaffId}
+          onChange={(e) => setSelectedStaffId(e.target.value)}
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+        >
+          <option value="">-- Unassigned --</option>
+          {staffMembers.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.name}
+            </option>
+          ))}
+        </select>
+
+        <Button
+          size="sm"
+          disabled={selectedStaffId === (currentAssignedStaffId ?? '') || isUpdating}
+          onClick={() => onAssign(selectedStaffId)}
+          className="w-full font-semibold text-[12px]"
+        >
+          {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
+          Save Assignment
+        </Button>
+      </div>
+    </section>
   );
 }

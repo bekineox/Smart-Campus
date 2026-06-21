@@ -54,4 +54,34 @@ describe('IssuesService', () => {
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
+
+  describe('validateStatusTransition', () => {
+    it('should throw BadRequestException for invalid new status', () => {
+      expect(() => service.validateStatusTransition('ASSIGNED', 'INVALID')).toThrow();
+    });
+
+    it('should allow valid transitions', () => {
+      // REPORTED -> ASSIGNED
+      expect(() => service.validateStatusTransition('REPORTED', 'ASSIGNED')).not.toThrow();
+      // ASSIGNED -> IN_PROGRESS
+      expect(() => service.validateStatusTransition('ASSIGNED', 'IN_PROGRESS')).not.toThrow();
+      // IN_PROGRESS -> VERIFICATION
+      expect(() => service.validateStatusTransition('IN_PROGRESS', 'VERIFICATION')).not.toThrow();
+      // VERIFICATION -> RESOLVED
+      expect(() => service.validateStatusTransition('VERIFICATION', 'RESOLVED')).not.toThrow();
+    });
+
+    it('should block skipping stages', () => {
+      // ASSIGNED -> VERIFICATION (skips IN_PROGRESS)
+      expect(() => service.validateStatusTransition('ASSIGNED', 'VERIFICATION')).toThrow();
+      // IN_PROGRESS -> RESOLVED (skips VERIFICATION)
+      expect(() => service.validateStatusTransition('IN_PROGRESS', 'RESOLVED')).toThrow();
+    });
+
+    it('should block rejection from non-reported stages for staff transitions', () => {
+      expect(() => service.validateStatusTransition('ASSIGNED', 'REJECTED')).toThrow();
+      expect(() => service.validateStatusTransition('IN_PROGRESS', 'REJECTED')).toThrow();
+      expect(() => service.validateStatusTransition('VERIFICATION', 'REJECTED')).toThrow();
+    });
+  });
 });

@@ -29,6 +29,7 @@ export const RegisterSchema = z.object({
   name: z.string().min(2),
   role: RoleEnum.optional(),
   departmentId: z.string().uuid().optional(),
+  isManager: z.boolean().optional(),
 });
 export type RegisterDto = z.infer<typeof RegisterSchema>;
 
@@ -54,6 +55,7 @@ export const UpdateIssueSchema = z.object({
   priority: PriorityEnum.optional(),
   assignedDepartmentId: z.string().uuid().optional(),
   assignedStaffId: z.string().uuid().optional(),
+  internalNotes: z.string().optional().nullable(),
 });
 export type UpdateIssueDto = z.infer<typeof UpdateIssueSchema>;
 

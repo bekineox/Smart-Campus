@@ -29,6 +29,7 @@ import {
   Image as ImageIcon,
   Building2,
   HelpCircle,
+  Star,
 } from 'lucide-react';
 
 const priorityConfig: Record<string, { label: string; class: string }> = {
@@ -55,6 +56,8 @@ export default function IssueDetailPage() {
   // Verification states
   const [showReasonForm, setShowReasonForm] = useState(false);
   const [reason, setReason] = useState('');
+  const [rating, setRating] = useState(5);
+  const [resolutionFeedback, setResolutionFeedback] = useState('');
   const [building, setBuilding] = useState('');
   const [floor, setFloor] = useState('');
   const [showAffectedForm, setShowAffectedForm] = useState(false);
@@ -205,7 +208,7 @@ export default function IssueDetailPage() {
   });
 
   const verifyMutation = useMutation({
-    mutationFn: async (data: { resolved: boolean; reason?: string }) => {
+    mutationFn: async (data: { resolved: boolean; reason?: string; rating?: number; feedback?: string }) => {
       const response = await fetch(`http://localhost:3001/api/issues/${params.id}/verify`, {
         method: 'POST',
         headers: {
@@ -305,22 +308,53 @@ export default function IssueDetailPage() {
                   </div>
 
                   {!showReasonForm ? (
-                    <div className="flex gap-3 pl-13">
-                      <Button 
-                        onClick={() => verifyMutation.mutate({ resolved: true })}
-                        disabled={verifyMutation.isPending}
-                        className="h-9 rounded-lg px-4 text-[13px] font-semibold"
-                      >
-                        {verifyMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
-                        Yes, Resolved
-                      </Button>
-                      <Button 
-                        variant="outline"
-                        onClick={() => setShowReasonForm(true)}
-                        className="h-9 rounded-lg px-4 text-[13px] font-semibold border-border hover:bg-secondary"
-                      >
-                        No, Still Broken
-                      </Button>
+                    <div className="pl-13 space-y-4">
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-semibold text-muted-foreground">Rate your satisfaction</span>
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setRating(star)}
+                              className="text-amber-400 hover:scale-110 transition-transform duration-200 cursor-pointer"
+                            >
+                              <Star
+                                className="h-5 w-5"
+                                fill={rating >= star ? 'currentColor' : 'none'}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-semibold text-muted-foreground">Feedback explanation (optional)</span>
+                        <input
+                          type="text"
+                          value={resolutionFeedback}
+                          onChange={(e) => setResolutionFeedback(e.target.value)}
+                          placeholder="e.g. Problem solved quickly."
+                          className="w-full max-w-md h-9 px-3 rounded-lg border border-input bg-card text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+                        />
+                      </div>
+
+                      <div className="flex gap-3">
+                        <Button 
+                          onClick={() => verifyMutation.mutate({ resolved: true, rating, feedback: resolutionFeedback })}
+                          disabled={verifyMutation.isPending}
+                          className="h-9 rounded-lg px-4 text-[13px] font-semibold"
+                        >
+                          {verifyMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
+                          Yes, Resolved
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          onClick={() => setShowReasonForm(true)}
+                          className="h-9 rounded-lg px-4 text-[13px] font-semibold border-border hover:bg-secondary cursor-pointer"
+                        >
+                          No, Still Broken
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <div className="pl-13 space-y-3 max-w-md">
@@ -486,6 +520,96 @@ export default function IssueDetailPage() {
                             )}
                           </div>
                         ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Before & After Comparison */}
+                {issue.afterImageUrl && (() => {
+                  let beforeImage = '';
+                  try {
+                    if (issue.imageUrl) {
+                      if (issue.imageUrl.startsWith('[') || issue.imageUrl.startsWith('{')) {
+                        const mediaList = JSON.parse(issue.imageUrl);
+                        beforeImage = mediaList.find((m: any) => m.type === 'image')?.url || '';
+                      } else {
+                        beforeImage = issue.imageUrl;
+                      }
+                    }
+                  } catch {
+                    beforeImage = issue.imageUrl || '';
+                  }
+
+                  return (
+                    <div className="p-6 pt-0 border-t border-border mt-6">
+                      <h3 className="text-[15px] font-semibold text-foreground mb-4 pt-6 flex items-center gap-2">
+                        <ImageIcon className="w-4 h-4 text-primary" /> Before & After Photos
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Before */}
+                        <div className="group relative rounded-xl overflow-hidden border border-border bg-card shadow-sm transition-all duration-300 hover:shadow-md">
+                          <div className="aspect-video relative overflow-hidden bg-black/5 flex items-center justify-center">
+                            {beforeImage ? (
+                              <img 
+                                src={beforeImage} 
+                                alt="Before" 
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                onError={(e) => {
+                                  const target = e.target as HTMLImageElement;
+                                  target.style.display = 'none';
+                                  if (target.nextElementSibling) {
+                                    target.nextElementSibling.classList.remove('hidden');
+                                  }
+                                }}
+                              />
+                            ) : null}
+                            <div className="hidden absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-secondary/50">
+                              <ImageIcon className="w-8 h-8 mb-1 opacity-50" />
+                              <p className="text-[12px] font-medium">Failed to load media</p>
+                            </div>
+                            {!beforeImage && (
+                              <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-secondary/30">
+                                <ImageIcon className="w-8 h-8 mb-1 opacity-30" />
+                                <p className="text-[12px] font-medium">No before image reported</p>
+                              </div>
+                            )}
+                            <div className="absolute top-3 left-3 bg-rose-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm uppercase tracking-wider">
+                              Before
+                            </div>
+                          </div>
+                          <div className="p-4 border-t border-border/50 bg-secondary/5">
+                            <p className="text-[13px] font-medium text-secondary-foreground font-semibold">Reported issue condition</p>
+                          </div>
+                        </div>
+
+                        {/* After */}
+                        <div className="group relative rounded-xl overflow-hidden border border-emerald-500/30 bg-card shadow-sm transition-all duration-300 hover:shadow-md hover:border-emerald-500/50">
+                          <div className="aspect-video relative overflow-hidden bg-black/5 flex items-center justify-center">
+                            <img 
+                              src={issue.afterImageUrl} 
+                              alt="After" 
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement;
+                                target.style.display = 'none';
+                                if (target.nextElementSibling) {
+                                  target.nextElementSibling.classList.remove('hidden');
+                                }
+                              }}
+                            />
+                            <div className="hidden absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-secondary/50">
+                              <ImageIcon className="w-8 h-8 mb-1 opacity-50" />
+                              <p className="text-[12px] font-medium">Failed to load media</p>
+                            </div>
+                            <div className="absolute top-3 left-3 bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm uppercase tracking-wider">
+                              After
+                            </div>
+                          </div>
+                          <div className="p-4 border-t border-emerald-500/20 bg-emerald-500/5">
+                            <p className="text-[13px] font-medium text-emerald-700 dark:text-emerald-400 font-semibold">Resolved & repaired condition</p>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   );

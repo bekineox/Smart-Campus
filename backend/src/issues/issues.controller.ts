@@ -87,10 +87,18 @@ export class IssuesController {
   })
   @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'] })
   findAll(
+    @Request() req: any,
     @Query('sortBy') sortBy?: string,
     @Query('sortOrder') sortOrder?: string,
   ) {
-    return this.issuesService.findAll(sortBy, sortOrder);
+    return this.issuesService.findAll(
+      req.user.id,
+      req.user.role,
+      req.user.departmentId,
+      req.user.isManager,
+      sortBy,
+      sortOrder,
+    );
   }
 
   @Get('department/stats')
@@ -110,7 +118,22 @@ export class IssuesController {
     },
   })
   getDepartmentStats(@Request() req: any) {
-    return this.issuesService.getDepartmentStats(req.user.id, req.user.departmentId);
+    return this.issuesService.getDepartmentStats(
+      req.user.id,
+      req.user.departmentId,
+      req.user.isManager,
+    );
+  }
+
+  @Get('department/analytics')
+  @Roles(Role.STAFF, Role.ADMIN)
+  @ApiOperation({ summary: 'Get department analytics' })
+  getDepartmentAnalytics(@Request() req: any) {
+    return this.issuesService.getDepartmentAnalytics(
+      req.user.departmentId,
+      req.user.id,
+      req.user.isManager,
+    );
   }
 
   @Get(':id/work-logs')
@@ -218,7 +241,7 @@ export class IssuesController {
   @Get(':id')
   @ApiOperation({ summary: 'Get an issue by id' })
   findOne(@Param('id') id: string, @Request() req: any) {
-    return this.issuesService.findOne(id, req.user.id);
+    return this.issuesService.findOne(id, req.user.id, req.user.role);
   }
 
   @Post(':id/upvote')
@@ -232,7 +255,7 @@ export class IssuesController {
   @ApiOperation({ summary: 'Verify issue resolution' })
   verify(
     @Param('id') id: string,
-    @Body() body: { resolved: boolean; reason?: string },
+    @Body() body: { resolved: boolean; reason?: string; rating?: number; feedback?: string },
     @Request() req: any,
   ) {
     return this.issuesService.verify(
@@ -240,6 +263,8 @@ export class IssuesController {
       body.resolved,
       req.user.id,
       body.reason,
+      body.rating,
+      body.feedback,
     );
   }
 
