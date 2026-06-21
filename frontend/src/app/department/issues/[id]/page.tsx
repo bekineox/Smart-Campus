@@ -16,6 +16,7 @@ import {
   Lock,
   MapPin,
   Send,
+  Star,
   Upload,
   User,
   Video,
@@ -48,6 +49,8 @@ type Issue = {
   imageUrl?: string | null;
   afterImageUrl?: string | null;
   internalNotes?: string | null;
+  resolutionFeedback?: string | null;
+  rating?: number | null;
 };
 
 type WorkLog = {
@@ -518,6 +521,30 @@ export default function DepartmentIssueDetailPage() {
               {issue.description}
             </p>
           </div>
+
+          {issue.status === 'RESOLVED' && (issue.rating || issue.resolutionFeedback) && (
+            <div className="mt-5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] font-bold text-emerald-800 uppercase tracking-wider">Student Resolution Feedback</span>
+                <span className="flex gap-0.5 text-amber-500">
+                  {issue.rating && [1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      className="h-3.5 w-3.5"
+                      fill={issue.rating! >= star ? 'currentColor' : 'none'}
+                    />
+                  ))}
+                </span>
+              </div>
+              {issue.resolutionFeedback ? (
+                <p className="text-[13px] italic font-semibold text-emerald-900 leading-relaxed">
+                  &ldquo;{issue.resolutionFeedback}&rdquo;
+                </p>
+              ) : (
+                <p className="text-[12px] text-emerald-700 italic">No feedback comment provided.</p>
+              )}
+            </div>
+          )}
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[320px_1fr]">

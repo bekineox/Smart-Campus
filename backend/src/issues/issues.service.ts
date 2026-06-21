@@ -327,7 +327,7 @@ export class IssuesService {
     }
   }
 
-  async verify(id: string, resolved: boolean, userId: string, reason?: string, rating?: number) {
+  async verify(id: string, resolved: boolean, userId: string, reason?: string, rating?: number, feedback?: string) {
     const issue = await this.prisma.issue.findUnique({
       where: { id },
       include: { author: true },
@@ -353,6 +353,7 @@ export class IssuesService {
         data: {
           status: 'RESOLVED',
           rating: rating !== undefined ? rating : undefined,
+          resolutionFeedback: feedback !== undefined ? feedback : undefined,
         },
       });
       await this.notificationsService.create(

@@ -255,7 +255,7 @@ export class IssuesController {
   @ApiOperation({ summary: 'Verify issue resolution' })
   verify(
     @Param('id') id: string,
-    @Body() body: { resolved: boolean; reason?: string; rating?: number },
+    @Body() body: { resolved: boolean; reason?: string; rating?: number; feedback?: string },
     @Request() req: any,
   ) {
     return this.issuesService.verify(
@@ -264,6 +264,7 @@ export class IssuesController {
       req.user.id,
       body.reason,
       body.rating,
+      body.feedback,
     );
   }
 

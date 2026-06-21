@@ -52,6 +52,7 @@ model Issue {
   afterImageUrl        String?
   internalNotes        String?
   rating               Int?
+  resolutionFeedback   String?
   affectedStudentsCount Int           @default(0)
   supportVotesCount    Int            @default(0)
   impactLevel          ImpactLevel    @default(LOW)

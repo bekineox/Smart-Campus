@@ -57,6 +57,7 @@ export default function IssueDetailPage() {
   const [showReasonForm, setShowReasonForm] = useState(false);
   const [reason, setReason] = useState('');
   const [rating, setRating] = useState(5);
+  const [resolutionFeedback, setResolutionFeedback] = useState('');
   const [building, setBuilding] = useState('');
   const [floor, setFloor] = useState('');
   const [showAffectedForm, setShowAffectedForm] = useState(false);
@@ -207,7 +208,7 @@ export default function IssueDetailPage() {
   });
 
   const verifyMutation = useMutation({
-    mutationFn: async (data: { resolved: boolean; reason?: string; rating?: number }) => {
+    mutationFn: async (data: { resolved: boolean; reason?: string; rating?: number; feedback?: string }) => {
       const response = await fetch(`http://localhost:3001/api/issues/${params.id}/verify`, {
         method: 'POST',
         headers: {
@@ -326,10 +327,20 @@ export default function IssueDetailPage() {
                           ))}
                         </div>
                       </div>
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-semibold text-muted-foreground">Feedback explanation (optional)</span>
+                        <input
+                          type="text"
+                          value={resolutionFeedback}
+                          onChange={(e) => setResolutionFeedback(e.target.value)}
+                          placeholder="e.g. Problem solved quickly."
+                          className="w-full max-w-md h-9 px-3 rounded-lg border border-input bg-card text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+                        />
+                      </div>
 
                       <div className="flex gap-3">
                         <Button 
-                          onClick={() => verifyMutation.mutate({ resolved: true, rating })}
+                          onClick={() => verifyMutation.mutate({ resolved: true, rating, feedback: resolutionFeedback })}
                           disabled={verifyMutation.isPending}
                           className="h-9 rounded-lg px-4 text-[13px] font-semibold"
                         >
