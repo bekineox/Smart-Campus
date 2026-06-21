@@ -15,7 +15,9 @@ model User {
   name           String
   departmentId   String?
   department     Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
-  issues         Issue[]
+  isManager      Boolean        @default(false)
+  issues         Issue[]        @relation("IssueAuthor")
+  assignedIssues Issue[]        @relation("AssignedStaff")
   upvotes        Upvote[]
   issueImpacts   IssueImpact[]
   notifications  Notification[]
@@ -52,10 +54,11 @@ model Issue {
   supportVotesCount    Int            @default(0)
   impactLevel          ImpactLevel    @default(LOW)
   authorId             String
-  author               User           @relation(fields: [authorId], references: [id])
+  author               User           @relation("IssueAuthor", fields: [authorId], references: [id])
   assignedDepartmentId String?
   assignedDepartment   Department?    @relation(fields: [assignedDepartmentId], references: [id])
   assignedStaffId      String?
+  assignedStaff        User?          @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
   upvotes              Upvote[]
   impacts              IssueImpact[]
   workLogs             WorkLog[]

@@ -87,10 +87,18 @@ export class IssuesController {
   })
   @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'] })
   findAll(
+    @Request() req: any,
     @Query('sortBy') sortBy?: string,
     @Query('sortOrder') sortOrder?: string,
   ) {
-    return this.issuesService.findAll(sortBy, sortOrder);
+    return this.issuesService.findAll(
+      req.user.id,
+      req.user.role,
+      req.user.departmentId,
+      req.user.isManager,
+      sortBy,
+      sortOrder,
+    );
   }
 
   @Get('department/stats')
@@ -110,7 +118,11 @@ export class IssuesController {
     },
   })
   getDepartmentStats(@Request() req: any) {
-    return this.issuesService.getDepartmentStats(req.user.id, req.user.departmentId);
+    return this.issuesService.getDepartmentStats(
+      req.user.id,
+      req.user.departmentId,
+      req.user.isManager,
+    );
   }
 
   @Get(':id/work-logs')

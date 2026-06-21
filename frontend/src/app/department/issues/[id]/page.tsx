@@ -42,6 +42,8 @@ type Issue = {
   updatedAt: string;
   author: { name?: string } | null;
   assignedDepartment?: { name?: string } | null;
+  assignedStaffId?: string | null;
+  assignedStaff?: { id: string; name: string; email: string } | null;
   imageUrl?: string | null;
   afterImageUrl?: string | null;
 };
@@ -234,6 +236,54 @@ export default function DepartmentIssueDetailPage() {
     }
   }, [router, token]);
 
+  const { data: userProfile } = useQuery({
+    queryKey: ['user-profile', token],
+    queryFn: async () => {
+      const response = await fetch('http://localhost:3001/api/auth/profile', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch profile');
+      return response.json();
+    },
+    enabled: !!token,
+  });
+
+  const isManager = userProfile?.isManager ?? false;
+
+  const { data: staffMembers = [] } = useQuery<Array<{ id: string; name: string }>>({
+    queryKey: ['department-staff', token],
+    queryFn: async () => {
+      const response = await fetch('http://localhost:3001/api/users/department-staff', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch department staff');
+      return response.json();
+    },
+    enabled: Boolean(token && isManager),
+  });
+
+  const assignTechnicianMutation = useMutation({
+    mutationFn: async (staffId: string) => {
+      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ assignedStaffId: staffId || null }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to assign technician');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+    },
+  });
+
   const { data: issue, isLoading: issueLoading } = useQuery<Issue>({
     queryKey: ['department-issue', issueId],
     queryFn: async () => {
@@ -386,7 +436,7 @@ export default function DepartmentIssueDetailPage() {
             <ImpactLevelBadge impactLevel={issue.impactLevel} />
           </div>
 
-          <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-5">
+          <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-6">
             <div>
               <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Category</dt>
               <dd className="mt-1 text-[14px] font-semibold capitalize text-foreground">
@@ -398,6 +448,13 @@ export default function DepartmentIssueDetailPage() {
               <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
                 <User className="h-4 w-4 text-muted-foreground" />
                 {issue.author?.name ?? 'Student'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Assigned To</dt>
+              <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
+                <User className="h-4 w-4 text-muted-foreground" />
+                {issue.assignedStaff?.name ?? 'Unassigned'}
               </dd>
             </div>
             <div>
@@ -430,11 +487,22 @@ export default function DepartmentIssueDetailPage() {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-          <IssueTimeline
-            status={issue.status}
-            isUpdating={updateStatusMutation.isPending}
-            onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
-          />
+          <div className="space-y-6">
+            <IssueTimeline
+              status={issue.status}
+              isUpdating={updateStatusMutation.isPending}
+              onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
+            />
+
+            {isManager && (
+              <AssignTechnicianCard
+                currentAssignedStaffId={issue.assignedStaffId}
+                staffMembers={staffMembers}
+                isUpdating={assignTechnicianMutation.isPending}
+                onAssign={(staffId) => assignTechnicianMutation.mutate(staffId)}
+              />
+            )}
+          </div>
 
           <div className="space-y-6">
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
@@ -568,5 +636,57 @@ export default function DepartmentIssueDetailPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+function AssignTechnicianCard({
+  currentAssignedStaffId,
+  staffMembers,
+  isUpdating,
+  onAssign,
+}: {
+  currentAssignedStaffId?: string | null;
+  staffMembers: Array<{ id: string; name: string }>;
+  isUpdating: boolean;
+  onAssign: (staffId: string) => void;
+}) {
+  const [selectedStaffId, setSelectedStaffId] = useState(currentAssignedStaffId ?? '');
+
+  useEffect(() => {
+    setSelectedStaffId(currentAssignedStaffId ?? '');
+  }, [currentAssignedStaffId]);
+
+  return (
+    <section className="rounded-lg border border-border bg-card p-5 shadow-sm space-y-4">
+      <div>
+        <h2 className="text-[15px] font-semibold text-foreground">Assign Technician</h2>
+        <p className="text-[12px] text-muted-foreground mt-1">Delegate this issue to a department staff member.</p>
+      </div>
+
+      <div className="space-y-3">
+        <select
+          value={selectedStaffId}
+          onChange={(e) => setSelectedStaffId(e.target.value)}
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+        >
+          <option value="">-- Unassigned --</option>
+          {staffMembers.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.name}
+            </option>
+          ))}
+        </select>
+
+        <Button
+          size="sm"
+          disabled={selectedStaffId === (currentAssignedStaffId ?? '') || isUpdating}
+          onClick={() => onAssign(selectedStaffId)}
+          className="w-full font-semibold text-[12px]"
+        >
+          {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
+          Save Assignment
+        </Button>
+      </div>
+    </section>
   );
 }

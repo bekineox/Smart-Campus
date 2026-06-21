@@ -24,6 +24,7 @@ import {
 const issueInclude = {
   author: { select: { name: true, email: true } },
   assignedDepartment: true,
+  assignedStaff: { select: { id: true, name: true, email: true } },
   upvotes: true,
 } satisfies Prisma.IssueInclude;
 
@@ -47,13 +48,30 @@ export class IssuesService {
     });
   }
 
-  async findAll(sortBy?: string, sortOrder?: string) {
+  async findAll(
+    userId?: string,
+    role?: string,
+    departmentId?: string | null,
+    isManager?: boolean,
+    sortBy?: string,
+    sortOrder?: string,
+  ) {
     const parsedSortBy = IssueSortByEnum.safeParse(sortBy);
     const parsedSortOrder = SortOrderEnum.safeParse(sortOrder);
     const order = parsedSortOrder.success ? parsedSortOrder.data : 'desc';
 
+    const where: Prisma.IssueWhereInput = {};
+    if (role === 'STAFF') {
+      if (isManager) {
+        where.assignedDepartmentId = departmentId || undefined;
+      } else {
+        where.assignedStaffId = userId;
+      }
+    }
+
     if (parsedSortBy.success && parsedSortBy.data === 'impactLevel') {
       const issues = await this.prisma.issue.findMany({
+        where,
         include: issueInclude,
       });
       return issues.sort((a, b) => {
@@ -70,6 +88,7 @@ export class IssuesService {
       : { createdAt: 'desc' };
 
     return this.prisma.issue.findMany({
+      where,
       orderBy,
       include: issueInclude,
     });
@@ -255,6 +274,7 @@ export class IssuesService {
       const updatedIssue = await this.prisma.issue.update({
         where: { id },
         data: updateIssueDto,
+        include: issueInclude,
       });
 
       if (updateIssueDto.status && updatedIssue.authorId) {
@@ -278,8 +298,15 @@ export class IssuesService {
         }
       }
 
+      if (updateIssueDto.assignedStaffId) {
+        await this.notificationsService.create(
+          updateIssueDto.assignedStaffId,
+          `You have been assigned to the issue: "${updatedIssue.title}"`,
+        );
+      }
+
       return updatedIssue;
-    } catch {
+    } catch (e) {
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
   }
@@ -339,17 +366,14 @@ export class IssuesService {
     }
   }
 
-  async getDepartmentStats(userId: string, departmentId?: string) {
+  async getDepartmentStats(userId: string, departmentId: string | null | undefined, isManager: boolean) {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-    const where: Prisma.IssueWhereInput = {
-      OR: [
-        { assignedStaffId: userId },
-        ...(departmentId ? [{ assignedDepartmentId: departmentId }] : []),
-      ],
-    };
+    const where: Prisma.IssueWhereInput = isManager
+      ? { assignedDepartmentId: departmentId || undefined }
+      : { assignedStaffId: userId };
 
     const [assigned, inProgress, overdue, resolvedThisMonth] = await Promise.all([
       this.prisma.issue.count({

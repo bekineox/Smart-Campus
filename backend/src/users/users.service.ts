@@ -51,6 +51,21 @@ export class UsersService {
     });
   }
 
+  async findDepartmentStaff(departmentId: string) {
+    return this.prisma.user.findMany({
+      where: {
+        role: 'STAFF',
+        departmentId,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
   async createDepartment(name: string) {
     return this.prisma.department.create({
       data: { name, isOperational: true },

@@ -29,6 +29,7 @@ export const RegisterSchema = z.object({
   name: z.string().min(2),
   role: RoleEnum.optional(),
   departmentId: z.string().uuid().optional(),
+  isManager: z.boolean().optional(),
 });
 export type RegisterDto = z.infer<typeof RegisterSchema>;
 

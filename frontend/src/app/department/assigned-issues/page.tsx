@@ -29,6 +29,20 @@ export default function DepartmentAssignedIssuesPage() {
     if (token === null) router.push('/login');
   }, [router, token]);
 
+  const { data: userProfile } = useQuery({
+    queryKey: ['user-profile', token],
+    queryFn: async () => {
+      const response = await fetch('http://localhost:3001/api/auth/profile', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch profile');
+      return response.json();
+    },
+    enabled: !!token,
+  });
+
+  const isManager = userProfile?.isManager ?? false;
+
   const { data: issues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['department-issues', token, sortBy],
     queryFn: async () => {
@@ -52,9 +66,13 @@ export default function DepartmentAssignedIssuesPage() {
     <div className="space-y-6 p-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Assigned Issues</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {isManager ? 'Assigned Issues' : 'My Tasks'}
+          </h1>
           <p className="mt-1 text-muted-foreground">
-            Prioritize work using real-time student impact data.
+            {isManager
+              ? 'Prioritize work using real-time student impact data.'
+              : 'Tasks assigned to you that need resolution.'}
           </p>
         </div>
         <select

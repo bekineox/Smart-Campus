@@ -10,18 +10,44 @@ import {
   LogOut,
   ChevronLeft,
 } from 'lucide-react';
-import { useState } from 'react';
-
-const navItems = [
-  { label: 'Dashboard', href: '/department/dashboard', icon: LayoutDashboard },
-  { label: 'Assigned Issues', href: '/department/assigned-issues', icon: CheckCircle2 },
-  { label: 'All Issues', href: '/department/issues', icon: ClipboardList },
-];
+import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 export default function DepartmentSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    setToken(localStorage.getItem('token'));
+  }, []);
+
+  const { data: userProfile } = useQuery({
+    queryKey: ['user-profile', token],
+    queryFn: async () => {
+      const response = await fetch('http://localhost:3001/api/auth/profile', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch profile');
+      return response.json();
+    },
+    enabled: !!token,
+  });
+
+  const isManager = userProfile?.isManager ?? false;
+
+  const dynamicNavItems = [
+    { label: 'Dashboard', href: '/department/dashboard', icon: LayoutDashboard },
+    ...(isManager
+      ? [
+          { label: 'Assigned Issues', href: '/department/assigned-issues', icon: CheckCircle2 },
+          { label: 'All Issues', href: '/department/issues', icon: ClipboardList },
+        ]
+      : [
+          { label: 'My Tasks', href: '/department/assigned-issues', icon: CheckCircle2 },
+        ]),
+  ];
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -49,7 +75,7 @@ export default function DepartmentSidebar() {
         <p className={`text-[11px] font-semibold uppercase tracking-wider mb-3 px-3 ${collapsed ? 'hidden' : ''}`} style={{ color: 'var(--sidebar-text)' }}>
           Department
         </p>
-        {navItems.map((item) => {
+        {dynamicNavItems.map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link
