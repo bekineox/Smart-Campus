@@ -153,7 +153,7 @@ export class IssuesController {
     if (!body.message || body.message.trim().length === 0) {
       throw new BadRequestException('Message cannot be empty');
     }
-    return this.issuesService.addWorkLog(id, req.user.id, body.message);
+    return this.issuesService.addWorkLog(id, req.user.id, body.message, req.user.isManager);
   }
 
   @Patch(':id/status')
@@ -170,8 +170,9 @@ export class IssuesController {
   updateStatus(
     @Param('id') id: string,
     @Body() body: { status: string },
+    @Request() req: any,
   ) {
-    return this.issuesService.updateStatus(id, body.status);
+    return this.issuesService.updateStatus(id, body.status, req.user.id, req.user.isManager);
   }
 
   @Post(':id/after-photo')
@@ -191,7 +192,7 @@ export class IssuesController {
     }),
   )
   @ApiOperation({ summary: 'Upload after/completion photo for an issue' })
-  async uploadAfterPhoto(@Param('id') id: string, @UploadedFiles() files: Array<any>) {
+  async uploadAfterPhoto(@Param('id') id: string, @UploadedFiles() files: Array<any>, @Request() req: any) {
     if (!files || files.length === 0) {
       throw new BadRequestException('No file uploaded');
     }
@@ -199,7 +200,7 @@ export class IssuesController {
     const file = files[0];
     const imageUrl = `http://localhost:3001/uploads/${file.filename}`;
 
-    return this.issuesService.uploadAfterPhoto(id, imageUrl);
+    return this.issuesService.uploadAfterPhoto(id, imageUrl, req.user.id, req.user.isManager);
   }
 
   @Get(':id/impact')

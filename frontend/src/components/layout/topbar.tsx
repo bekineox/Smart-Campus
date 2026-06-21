@@ -48,7 +48,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     refetchInterval: 30000,
   });
 
-  const hasUnread = notifications?.some((n: any) => !n.read) ?? false;
+  const unreadCount = notifications?.filter((n: any) => !n.read).length ?? 0;
   const avatarInitial = profile?.name ? profile.name.charAt(0).toUpperCase() : 'U';
 
   return (
@@ -77,8 +77,10 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           title="Notifications"
         >
           <Bell className="w-[18px] h-[18px] text-muted-foreground" />
-          {hasUnread && (
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-destructive rounded-full ring-2 ring-card"></span>
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] flex items-center justify-center bg-destructive text-[10px] font-bold text-white rounded-full px-1 ring-2 ring-card shadow-sm">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
           )}
         </Link>
         

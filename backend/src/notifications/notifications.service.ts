@@ -12,11 +12,12 @@ export class NotificationsService {
     });
   }
 
-  async create(userId: string, message: string) {
+  async create(userId: string, message: string, issueId?: string) {
     return this.prisma.notification.create({
       data: {
         userId,
         message,
+        issueId,
       },
     });
   }

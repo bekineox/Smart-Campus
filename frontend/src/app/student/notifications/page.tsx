@@ -17,6 +17,7 @@ interface NotificationItem {
   id: string;
   message: string;
   read: boolean;
+  issueId?: string;
   createdAt: string;
 }
 
@@ -145,6 +146,9 @@ export default function NotificationsPage() {
                 onClick={() => {
                   if (!notification.read) {
                     readMutation.mutate(notification.id);
+                  }
+                  if (notification.issueId) {
+                    router.push(`/student/issues/${notification.issueId}`);
                   }
                 }}
                 className={`flex items-start gap-4 px-5 py-4 hover:bg-secondary/40 transition-colors cursor-pointer group relative ${

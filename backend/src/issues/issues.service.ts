@@ -350,6 +350,7 @@ export class IssuesService {
         await this.notificationsService.create(
           updateIssueDto.assignedStaffId,
           `You have been assigned to the issue: "${updatedIssue.title}"`,
+          id,
         );
       }
 
@@ -391,6 +392,7 @@ export class IssuesService {
       await this.notificationsService.create(
         updated.authorId,
         'Your report has been resolved.',
+        id,
       );
       return updated;
     }
@@ -406,6 +408,7 @@ export class IssuesService {
     await this.notificationsService.create(
       updated.authorId,
       'Your report is now in progress.',
+      id,
     );
     return updated;
   }
@@ -589,10 +592,14 @@ export class IssuesService {
     });
   }
 
-  async addWorkLog(issueId: string, staffId: string, message: string) {
+  async addWorkLog(issueId: string, staffId: string, message: string, isManager: boolean = false) {
     const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    if (!isManager && issue.assignedStaffId !== staffId) {
+      throw new ForbiddenException('You can only add work logs to issues assigned to you.');
     }
 
     return this.prisma.workLog.create({
@@ -637,24 +644,54 @@ export class IssuesService {
   async updateStatus(
     issueId: string,
     newStatus: string,
+    userId: string,
+    isManager: boolean = false,
   ): Promise<any> {
     const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
 
+    if (!isManager && issue.assignedStaffId !== userId) {
+      throw new ForbiddenException('You can only update the status of issues assigned to you.');
+    }
+
+    if (newStatus === 'VERIFICATION' && !issue.afterImageUrl) {
+      throw new BadRequestException('A completion photo must be uploaded before submitting for verification.');
+    }
+
     this.validateStatusTransition(issue.status, newStatus);
 
-    return this.prisma.issue.update({
+    const updated = await this.prisma.issue.update({
       where: { id: issueId },
       data: { status: newStatus as any },
     });
+
+    if (newStatus === 'VERIFICATION') {
+      await this.notificationsService.create(
+        issue.authorId,
+        'Your report has been marked as fixed. Please verify.',
+        issueId,
+      );
+    } else if (newStatus === 'IN_PROGRESS') {
+      await this.notificationsService.create(
+        issue.authorId,
+        'Your report is now in progress.',
+        issueId,
+      );
+    }
+
+    return updated;
   }
 
-  async uploadAfterPhoto(issueId: string, imageUrl: string) {
+  async uploadAfterPhoto(issueId: string, imageUrl: string, userId: string, isManager: boolean = false) {
     const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    if (!isManager && issue.assignedStaffId !== userId) {
+      throw new ForbiddenException('You can only upload photos for issues assigned to you.');
     }
 
     return this.prisma.issue.update({
