@@ -115,7 +115,11 @@ export class UsersService {
         where: { status: 'RESOLVED' },
         select: { createdAt: true, updatedAt: true, rating: true }
       }),
-      this.prisma.notification.count(),
+      // Count unique announcements (notifications with no issueId)
+      this.prisma.notification.groupBy({
+        by: ['message', 'createdAt'],
+        where: { issueId: null }
+      }).then(res => res.length),
       this.prisma.issue.findMany({
         orderBy: { createdAt: 'desc' },
         take: 5,
