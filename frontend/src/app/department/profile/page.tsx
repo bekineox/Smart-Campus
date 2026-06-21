@@ -95,7 +95,7 @@ export default function StaffProfilePage() {
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
       const allDepts = await res.json();
-      return allDepts.filter((dept: any) => !dept.isOperational);
+      return allDepts.filter((dept: any) => dept.isOperational);
     },
     enabled: !!token && isEditing,
   });
