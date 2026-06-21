@@ -12,7 +12,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import {
   User, Mail, Loader2, Edit2, Check, X, ShieldAlert, ShieldCheck,
   BarChart3, Users, Building, Megaphone, CheckCircle2,
-  Clock, Activity, Key, Lock, Server, Zap, CheckCircle, Shield, Smartphone
+  Clock, Activity, Key, Lock, Server, Zap, CheckCircle, Shield, Smartphone,
+  Globe, Monitor, LogOut, ToggleLeft, ToggleRight
 } from 'lucide-react';
 
 export default function AdminProfilePage() {
@@ -31,6 +32,9 @@ export default function AdminProfilePage() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+  // Security Settings state
+  const [isSecurityOpen, setIsSecurityOpen] = useState(false);
 
   useEffect(() => {
     const t = localStorage.getItem('token');
@@ -128,6 +132,61 @@ export default function AdminProfilePage() {
     },
   });
 
+  // Fetch security info
+  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery({
+    queryKey: ['securityInfo'],
+    queryFn: async () => {
+      const res = await fetch('http://localhost:3001/api/auth/security-info', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to fetch security info');
+      return res.json();
+    },
+    enabled: !!token && isSecurityOpen,
+  });
+
+  // Toggle 2FA mutation
+  const toggle2FAMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('http://localhost:3001/api/auth/toggle-2fa', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to toggle 2FA');
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['securityInfo'] });
+      setSuccessMsg(data.twoFactorEnabled ? '2FA has been enabled!' : '2FA has been disabled.');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.message);
+      setTimeout(() => setErrorMsg(''), 5000);
+    },
+  });
+
+  // Logout all devices mutation
+  const logoutAllMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('http://localhost:3001/api/auth/logout-all-devices', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to logout all devices');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['securityInfo'] });
+      setSuccessMsg('All other sessions have been invalidated.');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    },
+    onError: (err: any) => {
+      setErrorMsg(err.message);
+      setTimeout(() => setErrorMsg(''), 5000);
+    },
+  });
+
   if (!token) return null;
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -216,13 +275,13 @@ export default function AdminProfilePage() {
 
                       {/* Quick Actions */}
                       <div className="grid grid-cols-1 w-full gap-2 border-t border-border pt-6">
-                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10" onClick={() => { setIsEditing(!isEditing); setIsChangingPassword(false); }}>
+                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10" onClick={() => { setIsEditing(!isEditing); setIsChangingPassword(false); setIsSecurityOpen(false); }}>
                           <Edit2 className="w-4 h-4 mr-3 text-primary" /> Edit Profile Details
                         </Button>
-                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10" onClick={() => { setIsChangingPassword(!isChangingPassword); setIsEditing(false); }}>
+                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10" onClick={() => { setIsChangingPassword(!isChangingPassword); setIsEditing(false); setIsSecurityOpen(false); }}>
                           <Key className="w-4 h-4 mr-3 text-primary" /> Change Password
                         </Button>
-                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10">
+                        <Button variant="outline" className="w-full justify-start font-semibold text-sm h-10" onClick={() => { setIsSecurityOpen(!isSecurityOpen); setIsEditing(false); setIsChangingPassword(false); }}>
                           <Lock className="w-4 h-4 mr-3 text-primary" /> Security Settings
                         </Button>
                       </div>
@@ -310,6 +369,124 @@ export default function AdminProfilePage() {
                             </Button>
                           </div>
                         </form>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Security Settings Panel (If active) */}
+                  {isSecurityOpen && (
+                    <Card className="shadow-lg border-primary/50 relative z-10 animate-in slide-in-from-top-4">
+                      <CardHeader className="bg-primary/5 border-b border-border pb-4">
+                        <CardTitle className="text-lg flex items-center gap-2"><Shield className="w-5 h-5 text-primary" /> Security Audit Panel</CardTitle>
+                        <CardDescription>Monitor login activity, manage 2FA, and control active sessions.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="pt-6 space-y-6">
+                        {isSecurityLoading ? (
+                          <div className="flex items-center justify-center py-8">
+                            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                          </div>
+                        ) : (
+                          <>
+                            {/* Recent Login History */}
+                            <div>
+                              <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3 flex items-center gap-2">
+                                <Globe className="w-4 h-4" /> Recent Login Activity
+                              </h4>
+                              {securityInfo?.loginHistory?.length > 0 ? (
+                                <div className="border border-border rounded-xl overflow-hidden">
+                                  <table className="w-full text-sm">
+                                    <thead>
+                                      <tr className="bg-secondary/50 border-b border-border">
+                                        <th className="text-left p-3 font-bold text-muted-foreground text-xs uppercase">Timestamp</th>
+                                        <th className="text-left p-3 font-bold text-muted-foreground text-xs uppercase">IP Address</th>
+                                        <th className="text-left p-3 font-bold text-muted-foreground text-xs uppercase hidden md:table-cell">Device</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {securityInfo.loginHistory.map((entry: any) => {
+                                        const date = new Date(entry.timestamp);
+                                        const timeStr = date.toLocaleDateString() + ', ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                                        const deviceStr = entry.userAgent
+                                          ? (entry.userAgent.includes('Windows') ? 'Windows' : entry.userAgent.includes('Mac') ? 'macOS' : entry.userAgent.includes('Linux') ? 'Linux' : entry.userAgent.includes('Android') ? 'Android' : entry.userAgent.includes('iPhone') ? 'iPhone' : 'Unknown')
+                                          : 'Unknown';
+                                        return (
+                                          <tr key={entry.id} className="border-b border-border/50 last:border-0 hover:bg-secondary/30 transition-colors">
+                                            <td className="p-3 font-medium">{timeStr}</td>
+                                            <td className="p-3 font-mono text-xs">{entry.ipAddress}</td>
+                                            <td className="p-3 hidden md:table-cell">
+                                              <span className="flex items-center gap-1.5 text-xs">
+                                                <Monitor className="w-3 h-3" /> {deviceStr}
+                                              </span>
+                                            </td>
+                                          </tr>
+                                        );
+                                      })}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              ) : (
+                                <div className="text-center py-6 text-muted-foreground text-sm border border-dashed border-border rounded-xl">
+                                  No login history recorded yet. It will appear after your next login.
+                                </div>
+                              )}
+                            </div>
+
+                            {/* 2FA Toggle + Logout All */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="border border-border rounded-xl p-5 flex items-center justify-between">
+                                <div>
+                                  <p className="font-bold text-sm mb-1">Two-Factor Authentication</p>
+                                  <p className="text-xs text-muted-foreground">{securityInfo?.twoFactorEnabled ? 'Currently enabled' : 'Currently disabled'}</p>
+                                </div>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-10 w-14"
+                                  onClick={() => toggle2FAMutation.mutate()}
+                                  disabled={toggle2FAMutation.isPending}
+                                >
+                                  {toggle2FAMutation.isPending ? (
+                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                  ) : securityInfo?.twoFactorEnabled ? (
+                                    <ToggleRight className="w-8 h-8 text-emerald-500" />
+                                  ) : (
+                                    <ToggleLeft className="w-8 h-8 text-muted-foreground" />
+                                  )}
+                                </Button>
+                              </div>
+
+                              <div className="border border-rose-500/20 bg-rose-500/5 rounded-xl p-5 flex items-center justify-between">
+                                <div>
+                                  <p className="font-bold text-sm mb-1 text-rose-700 dark:text-rose-400">Log Out All Devices</p>
+                                  <p className="text-xs text-muted-foreground">Invalidate all active sessions</p>
+                                </div>
+                                <Button
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() => logoutAllMutation.mutate()}
+                                  disabled={logoutAllMutation.isPending}
+                                >
+                                  {logoutAllMutation.isPending ? (
+                                    <Loader2 className="w-4 h-4 animate-spin mr-1" />
+                                  ) : (
+                                    <LogOut className="w-4 h-4 mr-1" />
+                                  )}
+                                  Revoke
+                                </Button>
+                              </div>
+                            </div>
+
+                            {/* Session Info Footer */}
+                            <div className="flex items-center justify-between text-xs text-muted-foreground bg-secondary/30 rounded-lg p-3 border border-border">
+                              <span>Active sessions in last 24h: <strong className="text-foreground">{securityInfo?.activeSessions || 0}</strong></span>
+                              <span>Account created: <strong className="text-foreground">{securityInfo?.accountCreated ? new Date(securityInfo.accountCreated).toLocaleDateString() : 'N/A'}</strong></span>
+                            </div>
+                          </>
+                        )}
+
+                        <div className="flex justify-end pt-2">
+                          <Button variant="ghost" onClick={() => setIsSecurityOpen(false)}>Close</Button>
+                        </div>
                       </CardContent>
                     </Card>
                   )}

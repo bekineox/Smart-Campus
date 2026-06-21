@@ -7,12 +7,14 @@ import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto, LoginDto } from '@smart-campus/shared';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
+    private prisma: PrismaService,
   ) {}
 
   async validateUser(email: string, pass: string): Promise<any> {
@@ -24,11 +26,21 @@ export class AuthService {
     return null;
   }
 
-  async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto, ipAddress?: string, userAgent?: string) {
     const user = await this.validateUser(loginDto.email, loginDto.password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
+
+    // Record login history
+    await this.prisma.loginHistory.create({
+      data: {
+        userId: user.id,
+        ipAddress: ipAddress || 'unknown',
+        userAgent: userAgent || null,
+      },
+    });
+
     const payload = { email: user.email, sub: user.id, role: user.role };
     return {
       access_token: this.jwtService.sign(payload),
@@ -105,6 +117,69 @@ export class AuthService {
       where: { id: userId },
       data: { password: hashedPassword },
     });
+
+    return { success: true };
+  }
+
+  async getSecurityInfo(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        twoFactorEnabled: true,
+        tokenVersion: true,
+        updatedAt: true,
+        createdAt: true,
+      },
+    });
+
+    const loginHistory = await this.prisma.loginHistory.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+
+    // Active sessions = count of unique IPs in last 24h
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const recentLogins = await this.prisma.loginHistory.findMany({
+      where: { userId, createdAt: { gte: twentyFourHoursAgo } },
+      distinct: ['ipAddress'],
+    });
+
+    return {
+      twoFactorEnabled: user?.twoFactorEnabled || false,
+      accountCreated: user?.createdAt,
+      lastPasswordChange: user?.updatedAt,
+      activeSessions: recentLogins.length,
+      loginHistory: loginHistory.map((l) => ({
+        id: l.id,
+        ipAddress: l.ipAddress,
+        userAgent: l.userAgent,
+        timestamp: l.createdAt,
+      })),
+    };
+  }
+
+  async toggle2FA(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('User not found');
+
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: { twoFactorEnabled: !user.twoFactorEnabled },
+    });
+
+    return { twoFactorEnabled: updated.twoFactorEnabled };
+  }
+
+  async logoutAllDevices(userId: string) {
+    // Bump the token version so all existing JWTs become invalid
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+
+    // Clear all login history entries
+    await this.prisma.loginHistory.deleteMany({ where: { userId } });
 
     return { success: true };
   }

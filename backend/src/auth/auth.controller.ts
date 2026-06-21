@@ -6,6 +6,7 @@ import {
   Patch,
   UseGuards,
   Request,
+  Req,
   BadRequestException,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
@@ -35,8 +36,10 @@ export class AuthController {
   @ApiOperation({ summary: 'Log in a user' })
   @ApiResponse({ status: 200, description: 'User successfully logged in.' })
   @ApiResponse({ status: 401, description: 'Unauthorized.' })
-  async login(@Body() loginDto: LoginDto) {
-    return this.authService.login(loginDto);
+  async login(@Body() loginDto: LoginDto, @Req() req: any) {
+    const ip = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
+    const ua = req.headers['user-agent'] || null;
+    return this.authService.login(loginDto, ip, ua);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -77,6 +80,33 @@ export class AuthController {
       throw new BadRequestException('Missing passwords');
     }
     return this.authService.changePassword(req.user.id, body.currentPassword, body.newPassword);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('security-info')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get security audit info for current user' })
+  @ApiResponse({ status: 200, description: 'Return security info.' })
+  async getSecurityInfo(@Request() req: any) {
+    return this.authService.getSecurityInfo(req.user.id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('toggle-2fa')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Toggle 2FA for current user' })
+  @ApiResponse({ status: 200, description: '2FA toggled.' })
+  async toggle2FA(@Request() req: any) {
+    return this.authService.toggle2FA(req.user.id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('logout-all-devices')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Log out of all other devices' })
+  @ApiResponse({ status: 200, description: 'All sessions invalidated.' })
+  async logoutAllDevices(@Request() req: any) {
+    return this.authService.logoutAllDevices(req.user.id);
   }
 
   @UseGuards(JwtAuthGuard)
