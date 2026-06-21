@@ -483,6 +483,55 @@ export class IssuesService {
       studentSatisfaction = Math.round((averageRating / 5) * 100);
     }
 
+    let scoreboard: any[] | null = null;
+    if (isManager && departmentId) {
+      const staffMembers = await this.prisma.user.findMany({
+        where: {
+          role: 'STAFF',
+          departmentId: departmentId,
+        },
+        select: {
+          id: true,
+          name: true,
+          assignedIssues: {
+            where: {
+              status: 'RESOLVED',
+            },
+            select: {
+              rating: true,
+            },
+          },
+        },
+      });
+
+      scoreboard = staffMembers.map((staff) => {
+        const resolvedCount = staff.assignedIssues.length;
+        const ratedIssues = staff.assignedIssues.filter(
+          (issue) => issue.rating !== null && issue.rating !== undefined,
+        );
+        let averageRating = 0;
+        if (ratedIssues.length > 0) {
+          const sumRating = ratedIssues.reduce((sum, issue) => sum + (issue.rating ?? 0), 0);
+          averageRating = Number((sumRating / ratedIssues.length).toFixed(1));
+        }
+
+        return {
+          id: staff.id,
+          name: staff.name,
+          resolvedCount,
+          averageRating: ratedIssues.length > 0 ? averageRating : null,
+          ratingsCount: ratedIssues.length,
+        };
+      });
+
+      scoreboard.sort((a, b) => {
+        if (b.resolvedCount !== a.resolvedCount) {
+          return b.resolvedCount - a.resolvedCount;
+        }
+        return (b.averageRating ?? 0) - (a.averageRating ?? 0);
+      });
+    }
+
     return {
       openIssues,
       resolvedIssues,
@@ -491,6 +540,7 @@ export class IssuesService {
       studentSatisfaction,
       averageRating,
       ratingsCount: issuesWithRating.length,
+      scoreboard,
     };
   }
 
