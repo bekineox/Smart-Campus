@@ -9,6 +9,7 @@ import {
   Wrench,
   LogOut,
   ChevronLeft,
+  BarChart3,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -47,6 +48,7 @@ export default function DepartmentSidebar() {
       : [
           { label: 'My Tasks', href: '/department/assigned-issues', icon: CheckCircle2 },
         ]),
+    { label: 'Analytics', href: '/department/analytics', icon: BarChart3 },
   ];
 
   const handleLogout = () => {

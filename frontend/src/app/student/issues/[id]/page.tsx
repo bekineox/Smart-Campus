@@ -29,6 +29,7 @@ import {
   Image as ImageIcon,
   Building2,
   HelpCircle,
+  Star,
 } from 'lucide-react';
 
 const priorityConfig: Record<string, { label: string; class: string }> = {
@@ -55,6 +56,7 @@ export default function IssueDetailPage() {
   // Verification states
   const [showReasonForm, setShowReasonForm] = useState(false);
   const [reason, setReason] = useState('');
+  const [rating, setRating] = useState(5);
   const [building, setBuilding] = useState('');
   const [floor, setFloor] = useState('');
   const [showAffectedForm, setShowAffectedForm] = useState(false);
@@ -205,7 +207,7 @@ export default function IssueDetailPage() {
   });
 
   const verifyMutation = useMutation({
-    mutationFn: async (data: { resolved: boolean; reason?: string }) => {
+    mutationFn: async (data: { resolved: boolean; reason?: string; rating?: number }) => {
       const response = await fetch(`http://localhost:3001/api/issues/${params.id}/verify`, {
         method: 'POST',
         headers: {
@@ -305,22 +307,43 @@ export default function IssueDetailPage() {
                   </div>
 
                   {!showReasonForm ? (
-                    <div className="flex gap-3 pl-13">
-                      <Button 
-                        onClick={() => verifyMutation.mutate({ resolved: true })}
-                        disabled={verifyMutation.isPending}
-                        className="h-9 rounded-lg px-4 text-[13px] font-semibold"
-                      >
-                        {verifyMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
-                        Yes, Resolved
-                      </Button>
-                      <Button 
-                        variant="outline"
-                        onClick={() => setShowReasonForm(true)}
-                        className="h-9 rounded-lg px-4 text-[13px] font-semibold border-border hover:bg-secondary"
-                      >
-                        No, Still Broken
-                      </Button>
+                    <div className="pl-13 space-y-4">
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-[12px] font-semibold text-muted-foreground">Rate your satisfaction</span>
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setRating(star)}
+                              className="text-amber-400 hover:scale-110 transition-transform duration-200 cursor-pointer"
+                            >
+                              <Star
+                                className="h-5 w-5"
+                                fill={rating >= star ? 'currentColor' : 'none'}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3">
+                        <Button 
+                          onClick={() => verifyMutation.mutate({ resolved: true, rating })}
+                          disabled={verifyMutation.isPending}
+                          className="h-9 rounded-lg px-4 text-[13px] font-semibold"
+                        >
+                          {verifyMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
+                          Yes, Resolved
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          onClick={() => setShowReasonForm(true)}
+                          className="h-9 rounded-lg px-4 text-[13px] font-semibold border-border hover:bg-secondary cursor-pointer"
+                        >
+                          No, Still Broken
+                        </Button>
+                      </div>
                     </div>
                   ) : (
                     <div className="pl-13 space-y-3 max-w-md">

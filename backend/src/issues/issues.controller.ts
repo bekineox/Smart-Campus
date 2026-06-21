@@ -125,6 +125,17 @@ export class IssuesController {
     );
   }
 
+  @Get('department/analytics')
+  @Roles(Role.STAFF, Role.ADMIN)
+  @ApiOperation({ summary: 'Get department analytics' })
+  getDepartmentAnalytics(@Request() req: any) {
+    return this.issuesService.getDepartmentAnalytics(
+      req.user.departmentId,
+      req.user.id,
+      req.user.isManager,
+    );
+  }
+
   @Get(':id/work-logs')
   @ApiOperation({ summary: 'Get work logs for an issue' })
   getWorkLogs(@Param('id') id: string) {
@@ -244,7 +255,7 @@ export class IssuesController {
   @ApiOperation({ summary: 'Verify issue resolution' })
   verify(
     @Param('id') id: string,
-    @Body() body: { resolved: boolean; reason?: string },
+    @Body() body: { resolved: boolean; reason?: string; rating?: number },
     @Request() req: any,
   ) {
     return this.issuesService.verify(
@@ -252,6 +263,7 @@ export class IssuesController {
       body.resolved,
       req.user.id,
       body.reason,
+      body.rating,
     );
   }
 

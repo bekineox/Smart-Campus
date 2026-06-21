@@ -327,7 +327,7 @@ export class IssuesService {
     }
   }
 
-  async verify(id: string, resolved: boolean, userId: string, reason?: string) {
+  async verify(id: string, resolved: boolean, userId: string, reason?: string, rating?: number) {
     const issue = await this.prisma.issue.findUnique({
       where: { id },
       include: { author: true },
@@ -350,7 +350,10 @@ export class IssuesService {
     if (resolved) {
       const updated = await this.prisma.issue.update({
         where: { id },
-        data: { status: 'RESOLVED' },
+        data: {
+          status: 'RESOLVED',
+          rating: rating !== undefined ? rating : undefined,
+        },
       });
       await this.notificationsService.create(
         updated.authorId,
@@ -425,6 +428,68 @@ export class IssuesService {
       inProgress,
       overdue,
       resolvedThisMonth,
+    };
+  }
+
+  async getDepartmentAnalytics(departmentId: string | null | undefined, userId: string, isManager: boolean) {
+    const where: Prisma.IssueWhereInput = {};
+    if (departmentId) {
+      where.assignedDepartmentId = departmentId;
+    } else {
+      where.assignedStaffId = userId;
+    }
+
+    const issues = await this.prisma.issue.findMany({
+      where,
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        rating: true,
+      },
+    });
+
+    const openIssues = issues.filter(
+      (issue) => !['RESOLVED', 'REJECTED'].includes(issue.status),
+    ).length;
+
+    const resolvedIssuesList = issues.filter((issue) => issue.status === 'RESOLVED');
+    const resolvedIssues = resolvedIssuesList.length;
+
+    let averageResolutionTimeMs = 0;
+    if (resolvedIssues > 0) {
+      const totalMs = resolvedIssuesList.reduce((sum, issue) => {
+        const duration = new Date(issue.updatedAt).getTime() - new Date(issue.createdAt).getTime();
+        return sum + Math.max(0, duration);
+      }, 0);
+      averageResolutionTimeMs = totalMs / resolvedIssues;
+    }
+
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const overdueIssues = issues.filter(
+      (issue) =>
+        ['ASSIGNED', 'IN_PROGRESS'].includes(issue.status) &&
+        new Date(issue.updatedAt) < sevenDaysAgo,
+    ).length;
+
+    const issuesWithRating = resolvedIssuesList.filter((issue) => issue.rating !== null && issue.rating !== undefined);
+    let studentSatisfaction = 0;
+    let averageRating = 0;
+    if (issuesWithRating.length > 0) {
+      const sumRating = issuesWithRating.reduce((sum, issue) => sum + (issue.rating ?? 0), 0);
+      averageRating = sumRating / issuesWithRating.length;
+      studentSatisfaction = Math.round((averageRating / 5) * 100);
+    }
+
+    return {
+      openIssues,
+      resolvedIssues,
+      averageResolutionTimeMs,
+      overdueIssues,
+      studentSatisfaction,
+      averageRating,
+      ratingsCount: issuesWithRating.length,
     };
   }
 
