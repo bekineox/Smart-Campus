@@ -38,3 +38,9 @@ pnpm-debug.log*
 AGENTS.md
 CLAUDE.md
 .aider*
+
+# Uploads
+uploads/
+public/uploads/
+backend/uploads/
+frontend/public/uploads/
