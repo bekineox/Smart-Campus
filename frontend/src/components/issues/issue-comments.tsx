@@ -72,6 +72,26 @@ function SystemLogEntry({ event }: { event: SystemEvent }) {
   );
 }
 
+function TypingIndicator({ names }: { names: string[] }) {
+  if (names.length === 0) return null;
+  const text =
+    names.length === 1
+      ? `${names[0]} is typing...`
+      : names.length === 2
+      ? `${names[0]} and ${names[1]} are typing...`
+      : `${names[0]} and ${names.length - 1} others are typing...`;
+  return (
+    <div className="flex items-center gap-2 text-[12px] text-muted-foreground py-1.5">
+      <span className="flex gap-0.5">
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" />
+      </span>
+      <span className="font-medium">{text}</span>
+    </div>
+  );
+}
+
 function renderMentions(text: string) {
   const parts = text.split(/(@\w+)/g);
   return parts.map((part, i) => {
@@ -102,7 +122,22 @@ export default function IssueComments({
   const queryClient = useQueryClient();
   const [input, setInput] = useState('');
   const [socket, setSocket] = useState<Socket | null>(null);
+  const [typingUsers, setTypingUsers] = useState<{ userId: string; userName: string }[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isTypingRef = useRef(false);
+
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
+      const res = await fetch('http://localhost:3001/api/auth/profile', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to fetch profile');
+      return res.json() as Promise<{ name: string }>;
+    },
+    enabled: !!token,
+  });
 
   const { data: comments = [], isLoading } = useQuery<CommentItem[]>({
     queryKey: ['issue-comments', issueId],
@@ -150,9 +185,23 @@ export default function IssueComments({
       );
     });
 
+    newSocket.on('typing-start', ({ userId: uid, userName }: { userId: string; userName: string }) => {
+      setTypingUsers((prev) => {
+        if (prev.some((u) => u.userId === uid)) return prev;
+        return [...prev, { userId: uid, userName }];
+      });
+    });
+
+    newSocket.on('typing-stop', ({ userId: uid }: { userId: string }) => {
+      setTypingUsers((prev) => prev.filter((u) => u.userId !== uid));
+    });
+
     setSocket(newSocket);
 
     return () => {
+      if (isTypingRef.current) {
+        newSocket.emit('typing-stop', { issueId, userId });
+      }
       newSocket.emit('leave-issue-room', issueId);
       newSocket.disconnect();
     };
@@ -203,6 +252,14 @@ export default function IssueComments({
     },
     onSuccess: () => {
       setInput('');
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+        typingTimeoutRef.current = null;
+      }
+      if (isTypingRef.current) {
+        isTypingRef.current = false;
+        socket?.emit('typing-stop', { issueId, userId });
+      }
     },
   });
 
@@ -236,6 +293,28 @@ export default function IssueComments({
 
   const canDelete = (comment: CommentItem) => {
     return isOwnComment(comment) || userRole === 'ADMIN';
+  };
+
+  const handleInputChange = (value: string) => {
+    setInput(value);
+    if (!socket || !issueId || !userId) return;
+
+    if (!isTypingRef.current) {
+      isTypingRef.current = true;
+      socket.emit('typing-start', {
+        issueId,
+        userId,
+        userName: profile?.name || 'Someone',
+      });
+    }
+
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+    typingTimeoutRef.current = setTimeout(() => {
+      isTypingRef.current = false;
+      socket.emit('typing-stop', { issueId, userId });
+    }, 2000);
   };
 
   return (
@@ -352,10 +431,12 @@ export default function IssueComments({
         )}
       </div>
 
+      <TypingIndicator names={typingUsers.map((u) => u.userName)} />
+
       <div className="flex gap-2">
         <textarea
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => handleInputChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
