@@ -56,7 +56,7 @@ export class CommentsController {
       issueId,
       req.user.id,
       createCommentDto.content,
-      createCommentDto.imageUrl,
+      createCommentDto.imageUrl ?? undefined,
     );
 
     // Broadcast the new comment to all clients in the issue room

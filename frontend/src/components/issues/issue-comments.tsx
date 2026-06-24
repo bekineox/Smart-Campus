@@ -11,7 +11,6 @@ import {
   MessageCircle,
   Trash2,
   Paperclip,
-  Image,
   X,
   FileText,
   ArrowRight,
@@ -602,7 +601,7 @@ export default function IssueComments({
                 {isUploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Image className="h-4 w-4" />
+                  <Paperclip className="h-4 w-4" />
                 )}
               </Button>
               <Button
