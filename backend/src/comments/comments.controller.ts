@@ -45,12 +45,11 @@ export class CommentsController {
   }
 
   @Post()
-  @UsePipes(new ZodValidationPipe(CreateCommentSchema))
   @ApiOperation({ summary: 'Add a comment to an issue' })
   @ApiParam({ name: 'issueId', description: 'Issue ID' })
   async create(
     @Param('issueId') issueId: string,
-    @Body() createCommentDto: CreateCommentDto,
+    @Body(new ZodValidationPipe(CreateCommentSchema)) createCommentDto: CreateCommentDto,
     @Request() req: AuthenticatedRequest,
   ) {
     const comment = await this.commentsService.create(

@@ -253,11 +253,10 @@ export class IssuesController {
 
   @Post(':id/affected')
   @Roles(Role.STUDENT)
-  @UsePipes(new ZodValidationPipe(MarkAffectedSchema))
   @ApiOperation({ summary: 'Mark current student as affected by this issue' })
   markAffected(
     @Param('id') id: string,
-    @Body() body: MarkAffectedDto,
+    @Body(new ZodValidationPipe(MarkAffectedSchema)) body: MarkAffectedDto,
     @Request() req: AuthenticatedRequest,
   ) {
     return this.issuesService.markAffected(id, req.user.id, body);
