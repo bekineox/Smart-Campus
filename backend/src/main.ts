@@ -4,21 +4,13 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import * as express from 'express';
 import { join } from 'path';
 import * as fs from 'fs';
-import { ThrottlerGuard } from '@nestjs/throttler';
-import { ValidationPipe } from '@nestjs/common';
 import { SanitizeHtmlPipe } from './common/pipes/sanitize-html.pipe';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Apply global pipes: validation + XSS sanitization
-  app.useGlobalPipes(
-    new ValidationPipe({ transform: true, whitelist: true }),
-    new SanitizeHtmlPipe(),
-  );
-
-  // Apply global rate limiting guard
-  app.useGlobalGuards(app.get(ThrottlerGuard));
+  // Apply global pipes: XSS sanitization
+  app.useGlobalPipes(new SanitizeHtmlPipe());
 
   // Ensure uploads directory exists and serve it
   const uploadDir = join(process.cwd(), 'uploads');

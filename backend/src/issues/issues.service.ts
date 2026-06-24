@@ -335,7 +335,10 @@ export class IssuesService {
         if (!issue) {
           throw new NotFoundException(`Issue with ID ${id} not found`);
         }
-        this.validateStatusTransition(issue.status, updateIssueDto.status);
+        // Skip validation if the status isn't actually changing (e.g. re-assigning to a different department)
+        if (issue.status !== updateIssueDto.status) {
+          this.validateStatusTransition(issue.status, updateIssueDto.status);
+        }
       }
 
       const updatedIssue = await this.prisma.issue.update({
@@ -383,6 +386,10 @@ export class IssuesService {
 
       return updatedIssue;
     } catch (e) {
+      // Re-throw known HTTP exceptions (validation errors, not-found, etc.)
+      if (e instanceof NotFoundException || e instanceof BadRequestException || e instanceof ForbiddenException) {
+        throw e;
+      }
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
   }
