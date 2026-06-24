@@ -175,11 +175,11 @@ export default function IssueComments({
         ['issue-comments', issueId],
         (old) => {
           if (!old) return [comment];
-          // If this comment already exists (by real ID), skip
-          if (old.some((c) => c.id === comment.id)) return old;
-          // Remove any optimistic comments and add the real one
-          const withoutOptimistic = old.filter((c) => !c.isOptimistic);
-          return [...withoutOptimistic, comment];
+          // Remove any optimistic entries AND any duplicate with same real ID, then append
+          const cleaned = old.filter(
+            (c) => !c.isOptimistic && c.id !== comment.id
+          );
+          return [...cleaned, comment];
         }
       );
     });
@@ -299,10 +299,17 @@ export default function IssueComments({
       }
     },
     onSuccess: (serverComment) => {
-      // Replace the optimistic comment with the real server data
+      // Replace optimistic comment with the real server data (idempotent)
       queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
         if (!old) return [serverComment];
-        return old.map((c) => (c.isOptimistic ? serverComment : c));
+        // If WebSocket already added this comment, just remove leftover optimistic entries
+        const alreadyExists = old.some((c) => c.id === serverComment.id);
+        if (alreadyExists) {
+          return old.filter((c) => !c.isOptimistic);
+        }
+        // Otherwise replace the optimistic entry with the real one
+        const cleaned = old.filter((c) => !c.isOptimistic);
+        return [...cleaned, serverComment];
       });
       setInput('');
       setPendingImageUrl(null);
