@@ -5,8 +5,12 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
-import IssueComments from '@/components/issues/issue-comments';
+import IssueComments, { type SystemEvent } from '@/components/issues/issue-comments';
 import { useAuthToken } from '@/lib/use-auth-token';
+import { ProgressBar } from '@/components/issues/progress-bar';
+import { ResolutionETA } from '@/components/issues/resolution-eta';
+import { ActivityFeed, type ActivityEvent } from '@/components/issues/activity-feed';
+import { AttachmentsSection } from '@/components/issues/attachments-section';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -21,6 +25,9 @@ import {
   Upload,
   User,
   Video,
+  Building2,
+  Phone,
+  Mail,
 } from 'lucide-react';
 import type { ImpactLevel } from '@smart-campus/shared';
 
@@ -433,6 +440,134 @@ export default function DepartmentIssueDetailPage() {
     },
   });
 
+  const activityEvents = useMemo<ActivityEvent[]>(() => {
+    if (!issue) return [];
+    const events: ActivityEvent[] = [];
+
+    events.push({
+      id: 'created',
+      icon: 'circle',
+      title: 'Issue Reported',
+      description: 'Issue was submitted by the student.',
+      timestamp: formatDateTime(issue.createdAt),
+      actor: issue.author?.name ?? 'Student',
+    });
+
+    if (issue.assignedDepartment) {
+      events.push({
+        id: 'assigned-dept',
+        icon: 'building',
+        title: 'Assigned to Department',
+        description: `Routed to ${issue.assignedDepartment.name}.`,
+        timestamp: formatDateTime(issue.updatedAt),
+      });
+    }
+
+    if (issue.assignedStaff) {
+      events.push({
+        id: 'assigned-staff',
+        icon: 'user',
+        title: 'Technician Assigned',
+        description: `${issue.assignedStaff.name} has been assigned to this issue.`,
+        timestamp: formatDateTime(issue.updatedAt),
+      });
+    }
+
+    workLogs.forEach((log) => {
+      events.push({
+        id: log.id,
+        icon: 'message',
+        title: 'Department Update',
+        description: log.message,
+        timestamp: formatDateTime(log.createdAt),
+        actor: log.staff.name,
+      });
+    });
+
+    return events;
+  }, [issue, workLogs]);
+
+  const commentSystemEvents = useMemo<SystemEvent[]>(() => {
+    if (!issue) return [];
+    const events: SystemEvent[] = [];
+
+    // Issue created
+    events.push({
+      id: 'sys-created',
+      createdAt: issue.createdAt,
+      icon: 'create',
+      message: 'Issue reported',
+      subtext: issue.author?.name,
+    });
+
+    // Status transitions (derived from current status)
+    if (['ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED'].includes(issue.status)) {
+      events.push({
+        id: 'sys-assigned',
+        createdAt: issue.updatedAt, // approximate
+        icon: 'status',
+        message: 'Status changed to Assigned',
+      });
+    }
+    if (['IN_PROGRESS', 'VERIFICATION', 'RESOLVED'].includes(issue.status)) {
+      events.push({
+        id: 'sys-in-progress',
+        createdAt: issue.updatedAt,
+        icon: 'status',
+        message: 'Status changed to In Progress',
+      });
+    }
+    if (['VERIFICATION', 'RESOLVED'].includes(issue.status)) {
+      events.push({
+        id: 'sys-verification',
+        createdAt: issue.updatedAt,
+        icon: 'verify',
+        message: 'Status changed to Verification',
+      });
+    }
+    if (issue.status === 'RESOLVED') {
+      events.push({
+        id: 'sys-resolved',
+        createdAt: issue.updatedAt,
+        icon: 'resolve',
+        message: 'Issue resolved',
+      });
+    }
+
+    // Department assignment
+    if (issue.assignedDepartment) {
+      events.push({
+        id: 'sys-dept',
+        createdAt: issue.updatedAt,
+        icon: 'assign-dept',
+        message: `Issue assigned to ${issue.assignedDepartment.name}`,
+      });
+    }
+
+    // Staff assignment
+    if (issue.assignedStaff) {
+      events.push({
+        id: 'sys-staff',
+        createdAt: issue.updatedAt,
+        icon: 'assign-staff',
+        message: `${issue.assignedStaff.name} assigned to this issue`,
+      });
+    }
+
+    // Work logs as system events
+    workLogs.forEach((log) => {
+      events.push({
+        id: `sys-log-${log.id}`,
+        createdAt: log.createdAt,
+        icon: 'worklog',
+        message: log.message,
+        subtext: log.staff.name,
+      });
+    });
+
+    return events;
+  }, [issue, workLogs]);
+
   if (!token) return null;
 
   if (issueLoading) {
@@ -526,6 +661,10 @@ export default function DepartmentIssueDetailPage() {
             </div>
           </dl>
 
+          <div className="mt-5">
+            <ProgressBar status={issue.status} />
+          </div>
+
           <div className="mt-5 rounded-lg bg-secondary/30 p-4">
             <p className="text-[13px] leading-relaxed text-foreground whitespace-pre-wrap">
               {issue.description}
@@ -565,6 +704,10 @@ export default function DepartmentIssueDetailPage() {
               hasPhoto={!!issue.afterImageUrl}
               onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
             />
+
+            <ActivityFeed events={activityEvents} />
+            <ResolutionETA status={issue.status} />
+            <AttachmentsSection media={evidence} />
 
             {isManager && (
               <AssignTechnicianCard
@@ -752,7 +895,7 @@ export default function DepartmentIssueDetailPage() {
                 </ol>
               )}
             </section>
-            <IssueComments issueId={issueId} />
+            <IssueComments issueId={issueId} systemEvents={commentSystemEvents} />
           </div>
         </div>
       </div>

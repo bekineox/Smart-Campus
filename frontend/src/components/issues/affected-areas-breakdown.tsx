@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { MapPin } from 'lucide-react';
 import type { AffectedBreakdownItem } from '@smart-campus/shared';
 
 export function AffectedAreasBreakdown({
@@ -34,16 +35,17 @@ export function AffectedAreasBreakdown({
       )}
     >
       <h3 className="mb-4 text-[16px] font-bold text-foreground">Affected Areas</h3>
-      <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
         {items.map((item) => (
           <div
             key={`${item.building}-${item.floor ?? 'none'}`}
-            className="flex items-center justify-between gap-3 border-b border-border pb-3 last:border-b-0 last:pb-0"
+            className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-[13px] font-medium text-primary"
           >
-            <p className="text-[13px] font-medium text-foreground">{item.label}</p>
-            <p className="shrink-0 text-[14px] font-bold text-rose-500">
-              {item.count} {item.count === 1 ? 'student' : 'students'}
-            </p>
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{item.label}</span>
+            <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[11px] font-bold text-primary">
+              {item.count}
+            </span>
           </div>
         ))}
       </div>

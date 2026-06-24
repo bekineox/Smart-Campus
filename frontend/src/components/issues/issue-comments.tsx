@@ -5,7 +5,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { io, Socket } from 'socket.io-client';
 import { useAuthToken, getUserIdFromToken, getUserRoleFromToken } from '@/lib/use-auth-token';
 import { Button } from '@/components/ui/button';
-import { Loader2, Send, MessageCircle, Trash2 } from 'lucide-react';
+import {
+  Loader2,
+  Send,
+  MessageCircle,
+  Trash2,
+  Paperclip,
+  FileText,
+  ArrowRight,
+  Building2,
+  User,
+  MessageSquare,
+  CheckCircle2,
+  Clock,
+} from 'lucide-react';
 
 export type CommentItem = {
   id: string;
@@ -18,10 +31,71 @@ export type CommentItem = {
     name: string;
     email: string;
     role: string;
+    department?: string;
   };
 };
 
-export default function IssueComments({ issueId }: { issueId: string }) {
+export type SystemEvent = {
+  id: string;
+  createdAt: string;
+  icon: 'create' | 'status' | 'assign-dept' | 'assign-staff' | 'worklog' | 'resolve' | 'verify';
+  message: string;
+  subtext?: string;
+};
+
+type TimelineItem =
+  | { kind: 'comment'; data: CommentItem }
+  | { kind: 'system'; data: SystemEvent };
+
+function SystemLogEntry({ event }: { event: SystemEvent }) {
+  const iconMap: Record<SystemEvent['icon'], React.ElementType> = {
+    create: FileText,
+    status: ArrowRight,
+    'assign-dept': Building2,
+    'assign-staff': User,
+    worklog: MessageSquare,
+    resolve: CheckCircle2,
+    verify: Clock,
+  };
+  const Icon = iconMap[event.icon] ?? FileText;
+
+  return (
+    <div className="flex justify-center py-1">
+      <div className="flex items-center gap-2 rounded-full bg-secondary/40 px-3 py-1.5 text-[12px] text-muted-foreground">
+        <Icon className="h-3.5 w-3.5 flex-shrink-0" />
+        <span className="font-medium">{event.message}</span>
+        {event.subtext && (
+          <span className="text-[11px] opacity-70">· {event.subtext}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function renderMentions(text: string) {
+  const parts = text.split(/(@\w+)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('@')) {
+      return (
+        <span
+          key={i}
+          className="inline-flex items-center rounded bg-blue-500/10 px-1 py-0.5 text-[13px] font-medium text-blue-600"
+        >
+          {part}
+        </span>
+      );
+    }
+    return part;
+  });
+}
+
+export default function IssueComments({
+  issueId,
+  systemEvents = [],
+}: {
+  issueId: string;
+  systemEvents?: SystemEvent[];
+}) {
   const token = useAuthToken();
   const userId = useMemo(() => getUserIdFromToken(token), [token]);
   const userRole = useMemo(() => getUserRoleFromToken(token), [token]);
@@ -84,10 +158,29 @@ export default function IssueComments({ issueId }: { issueId: string }) {
     };
   }, [token, issueId, queryClient]);
 
-  // Auto-scroll to bottom when comments change
+  // Auto-scroll to bottom when timeline changes
+  const mergedTimeline = useMemo<TimelineItem[]>(() => {
+    const items: TimelineItem[] = [];
+
+    comments.forEach((c) =>
+      items.push({ kind: 'comment', data: c })
+    );
+    systemEvents.forEach((e) =>
+      items.push({ kind: 'system', data: e })
+    );
+
+    items.sort(
+      (a, b) =>
+        new Date(a.data.createdAt).getTime() -
+        new Date(b.data.createdAt).getTime()
+    );
+
+    return items;
+  }, [comments, systemEvents]);
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [comments.length]);
+  }, [mergedTimeline.length]);
 
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
@@ -142,7 +235,6 @@ export default function IssueComments({ issueId }: { issueId: string }) {
   const isAdmin = (comment: CommentItem) => comment.author.role === 'ADMIN';
 
   const canDelete = (comment: CommentItem) => {
-    // Authors can delete their own comments; admins can delete any comment
     return isOwnComment(comment) || userRole === 'ADMIN';
   };
 
@@ -150,9 +242,11 @@ export default function IssueComments({ issueId }: { issueId: string }) {
     <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
       <div className="mb-4 flex items-center gap-2">
         <MessageCircle className="h-5 w-5 text-primary" />
-        <h2 className="text-[15px] font-semibold text-foreground">Comments & Collaboration</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">
+          Comments & Activity
+        </h2>
         <span className="ml-auto rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
-          {comments.length}
+          {mergedTimeline.length}
         </span>
       </div>
 
@@ -161,74 +255,98 @@ export default function IssueComments({ issueId }: { issueId: string }) {
           <div className="flex justify-center py-8">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
-        ) : comments.length === 0 ? (
+        ) : mergedTimeline.length === 0 ? (
           <div className="py-8 text-center">
             <p className="text-[13px] font-medium text-muted-foreground">
-              No comments yet. Start the conversation!
+              No activity or comments yet. Start the conversation!
             </p>
           </div>
         ) : (
           <div className="space-y-4">
-            {comments.map((comment) => (
-              <div
-                key={comment.id}
-                className={`flex gap-3 ${
-                  isOwnComment(comment) ? 'flex-row-reverse' : 'flex-row'
-                }`}
-              >
+            {mergedTimeline.map((item) => {
+              if (item.kind === 'system') {
+                return (
+                  <SystemLogEntry key={item.data.id} event={item.data} />
+                );
+              }
+
+              const comment = item.data;
+              const hasUrl = /https?:\/\/\S+/i.test(comment.content);
+
+              return (
                 <div
-                  className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
-                    isAdmin(comment)
-                      ? 'bg-rose-500'
-                      : comment.author.role === 'STAFF'
-                      ? 'bg-amber-500'
-                      : 'bg-primary'
+                  key={comment.id}
+                  className={`flex gap-3 ${
+                    isOwnComment(comment) ? 'flex-row-reverse' : 'flex-row'
                   }`}
                 >
-                  {comment.author.name.charAt(0).toUpperCase()}
-                </div>
-                <div
-                  className={`max-w-[80%] rounded-xl px-4 py-2.5 ${
-                    isOwnComment(comment)
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-card border border-border'
-                  }`}
-                >
-                  <div className="mb-1 flex items-center gap-2">
-                    <span className="text-[12px] font-semibold">
-                      {comment.author.name}
-                    </span>
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                        isAdmin(comment)
-                          ? 'bg-rose-500/20 text-rose-600'
-                          : comment.author.role === 'STAFF'
-                          ? 'bg-amber-500/20 text-amber-600'
-                          : 'bg-primary/20 text-primary'
-                      }`}
-                    >
-                      {comment.author.role.toLowerCase()}
-                    </span>
-                    <span className="text-[10px] opacity-70">
-                      {formatTime(comment.createdAt)}
-                    </span>
-                    {canDelete(comment) && (
-                      <button
-                        onClick={() => deleteMutation.mutate(comment.id)}
-                        disabled={deleteMutation.isPending}
-                        className="ml-auto opacity-60 hover:opacity-100 transition-opacity"
-                        title="Delete comment"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    )}
+                  <div
+                    className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
+                      isAdmin(comment)
+                        ? 'bg-rose-500'
+                        : comment.author.role === 'STAFF'
+                        ? 'bg-amber-500'
+                        : 'bg-primary'
+                    }`}
+                  >
+                    {comment.author.name.charAt(0).toUpperCase()}
                   </div>
-                  <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
-                    {comment.content}
-                  </p>
+                  <div
+                    className={`max-w-[80%] rounded-xl px-4 py-2.5 transition-shadow hover:shadow-sm ${
+                      isOwnComment(comment)
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-card border border-border hover:border-primary/20'
+                    }`}
+                  >
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <span className="text-[12px] font-semibold">
+                        {comment.author.name}
+                      </span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                          isAdmin(comment)
+                            ? 'bg-rose-500/20 text-rose-600'
+                            : comment.author.role === 'STAFF'
+                            ? 'bg-amber-500/20 text-amber-600'
+                            : 'bg-primary/20 text-primary'
+                        }`}
+                      >
+                        {comment.author.role.toLowerCase()}
+                      </span>
+                      {(comment.author.department || comment.author.role === 'STAFF') && (
+                        <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600">
+                          {comment.author.department || 'Staff'}
+                        </span>
+                      )}
+                      <span className="text-[10px] opacity-70">
+                        {formatTime(comment.createdAt)}
+                      </span>
+                      {canDelete(comment) && (
+                        <button
+                          onClick={() => deleteMutation.mutate(comment.id)}
+                          disabled={deleteMutation.isPending}
+                          className="ml-auto opacity-60 hover:opacity-100 transition-opacity"
+                          title="Delete comment"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
+                        {renderMentions(comment.content)}
+                      </p>
+                      {hasUrl && (
+                        <div className="flex items-center gap-1 text-[11px] opacity-70">
+                          <Paperclip className="h-3 w-3" />
+                          <span>Contains attachment link</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             <div ref={bottomRef} />
           </div>
         )}

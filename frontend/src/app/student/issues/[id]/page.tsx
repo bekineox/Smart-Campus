@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ImpactIndicator } from '@/components/issues/impact-indicator';
 import { AffectedAreasBreakdown } from '@/components/issues/affected-areas-breakdown';
-import IssueComments from '@/components/issues/issue-comments';
+import IssueComments, { type SystemEvent } from '@/components/issues/issue-comments';
 import {
   StatusTimeline,
   buildIssueTimelineSteps,
@@ -19,6 +19,12 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { formatIssueTicketId, ISSUE_CATEGORY_EMOJI } from '@/lib/design-system';
 import { getUserIdFromToken, useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@smart-campus/shared';
+import {
+  ProgressBar,
+} from '@/components/issues/progress-bar';
+import { ResolutionETA } from '@/components/issues/resolution-eta';
+import { ActivityFeed, type ActivityEvent } from '@/components/issues/activity-feed';
+import { AttachmentsSection } from '@/components/issues/attachments-section';
 import {
   ArrowLeft,
   MapPin,
@@ -31,6 +37,10 @@ import {
   Building2,
   HelpCircle,
   Star,
+  Users,
+  Mail,
+  Phone,
+  Clock,
 } from 'lucide-react';
 
 const priorityConfig: Record<string, { label: string; class: string }> = {
@@ -260,6 +270,146 @@ export default function IssueDetailPage() {
     actor: log.staff.name,
   }));
 
+  const mediaList = useMemo(() => {
+    if (!issue?.imageUrl) return [];
+    try {
+      if (issue.imageUrl.startsWith('[') || issue.imageUrl.startsWith('{')) {
+        return JSON.parse(issue.imageUrl) as Array<{ url: string; type: 'image' | 'video' }>;
+      }
+      return [{ url: issue.imageUrl, type: 'image' as const }];
+    } catch {
+      return [{ url: issue.imageUrl, type: 'image' as const }];
+    }
+  }, [issue?.imageUrl]);
+
+  const activityEvents = useMemo<ActivityEvent[]>(() => {
+    if (!issue) return [];
+    const events: ActivityEvent[] = [];
+
+    events.push({
+      id: 'created',
+      icon: 'circle',
+      title: 'Issue Reported',
+      description: 'Issue was submitted by the student.',
+      timestamp: formatDate(issue.createdAt),
+      actor: issue.author?.name,
+    });
+
+    if (issue.assignedDepartment) {
+      events.push({
+        id: 'assigned-dept',
+        icon: 'building',
+        title: 'Assigned to Department',
+        description: `Routed to ${issue.assignedDepartment.name}.`,
+        timestamp: formatDate(issue.updatedAt),
+      });
+    }
+
+    if (issue.assignedStaff) {
+      events.push({
+        id: 'assigned-staff',
+        icon: 'user',
+        title: 'Technician Assigned',
+        description: `${issue.assignedStaff.name} has been assigned to this issue.`,
+        timestamp: formatDate(issue.updatedAt),
+      });
+    }
+
+    workLogs.forEach((log) => {
+      events.push({
+        id: log.id,
+        icon: 'message',
+        title: 'Department Update',
+        description: log.message,
+        timestamp: formatDate(log.createdAt),
+        actor: log.staff.name,
+      });
+    });
+
+    return events;
+  }, [issue, workLogs]);
+
+  const commentSystemEvents = useMemo<SystemEvent[]>(() => {
+    if (!issue) return [];
+    const events: SystemEvent[] = [];
+
+    // Issue created
+    events.push({
+      id: 'sys-created',
+      createdAt: issue.createdAt,
+      icon: 'create',
+      message: 'Issue reported',
+      subtext: issue.author?.name,
+    });
+
+    // Status transitions (derived from current status)
+    if (['ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED'].includes(issue.status)) {
+      events.push({
+        id: 'sys-assigned',
+        createdAt: issue.updatedAt, // approximate
+        icon: 'status',
+        message: 'Status changed to Assigned',
+      });
+    }
+    if (['IN_PROGRESS', 'VERIFICATION', 'RESOLVED'].includes(issue.status)) {
+      events.push({
+        id: 'sys-in-progress',
+        createdAt: issue.updatedAt,
+        icon: 'status',
+        message: 'Status changed to In Progress',
+      });
+    }
+    if (['VERIFICATION', 'RESOLVED'].includes(issue.status)) {
+      events.push({
+        id: 'sys-verification',
+        createdAt: issue.updatedAt,
+        icon: 'verify',
+        message: 'Status changed to Verification',
+      });
+    }
+    if (issue.status === 'RESOLVED') {
+      events.push({
+        id: 'sys-resolved',
+        createdAt: issue.updatedAt,
+        icon: 'resolve',
+        message: 'Issue resolved',
+      });
+    }
+
+    // Department assignment
+    if (issue.assignedDepartment) {
+      events.push({
+        id: 'sys-dept',
+        createdAt: issue.updatedAt,
+        icon: 'assign-dept',
+        message: `Issue assigned to ${issue.assignedDepartment.name}`,
+      });
+    }
+
+    // Staff assignment
+    if (issue.assignedStaff) {
+      events.push({
+        id: 'sys-staff',
+        createdAt: issue.updatedAt,
+        icon: 'assign-staff',
+        message: `${issue.assignedStaff.name} assigned to this issue`,
+      });
+    }
+
+    // Work logs as system events
+    workLogs.forEach((log) => {
+      events.push({
+        id: `sys-log-${log.id}`,
+        createdAt: log.createdAt,
+        icon: 'worklog',
+        message: log.message,
+        subtext: log.staff.name,
+      });
+    });
+
+    return events;
+  }, [issue, workLogs]);
+
   return (
     <div className="min-h-screen bg-background pb-12">
       <Topbar title="Issue Details" subtitle="View complete details of this report" />
@@ -406,9 +556,6 @@ export default function IssueDetailPage() {
                           {formatIssueTicketId(issue.id, issue.category)}
                         </p>
                         <h1 className="text-[20px] font-bold text-foreground">{issue.title}</h1>
-                        <p className="mt-1 text-[14px] capitalize text-secondary-foreground">
-                          {issue.category.toLowerCase()}
-                        </p>
                       </div>
                     </div>
 
@@ -422,7 +569,7 @@ export default function IssueDetailPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-y-3 gap-x-6 rounded-lg bg-secondary/40 p-3 text-[13px] text-secondary-foreground">
+                  <div className="flex flex-wrap items-center gap-y-3 gap-x-4 rounded-lg bg-secondary/40 p-3 text-[13px] text-secondary-foreground">
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4" aria-hidden="true" />
                       <span className="font-medium">{issue.location}</span>
@@ -435,32 +582,34 @@ export default function IssueDetailPage() {
                       <Calendar className="h-4 w-4" aria-hidden="true" />
                       <time className="font-mono font-medium">{formatDate(issue.createdAt)}</time>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => upvoteMutation.mutate()}
-                      disabled={upvoteMutation.isPending}
-                      className={`ml-auto flex h-8 items-center gap-2 font-medium ${
-                        hasUpvoted
-                          ? 'bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary'
-                          : 'text-muted-foreground hover:bg-primary/10 hover:text-primary'
-                      }`}
-                    >
-                      {upvoteMutation.isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <ThumbsUp className={`h-4 w-4 ${hasUpvoted ? 'fill-current' : ''}`} />
-                      )}
-                      <span>{supportVotesCount} Support Votes</span>
-                    </Button>
+                    <div className="ml-auto flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-3 py-1.5 text-[12px] font-bold text-rose-600">
+                        <Users className="h-3.5 w-3.5" />
+                        {affectedStudentsCount} Affected
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => upvoteMutation.mutate()}
+                        disabled={upvoteMutation.isPending}
+                        className={`flex h-8 items-center gap-2 rounded-full px-3 font-medium ${
+                          hasUpvoted
+                            ? 'bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary'
+                            : 'text-muted-foreground hover:bg-primary/10 hover:text-primary'
+                        }`}
+                      >
+                        {upvoteMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <ThumbsUp className={`h-4 w-4 ${hasUpvoted ? 'fill-current' : ''}`} />
+                        )}
+                        <span>{supportVotesCount} Votes</span>
+                      </Button>
+                    </div>
                   </div>
 
                   <div className="mt-4">
-                    <ImpactIndicator
-                      affectedStudentsCount={affectedStudentsCount}
-                      supportVotesCount={supportVotesCount}
-                      impactLevel={impactLevel}
-                    />
+                    <ProgressBar status={issue.status} />
                   </div>
                 </div>
 
@@ -705,7 +854,7 @@ export default function IssueDetailPage() {
               )}
 
               <AffectedAreasBreakdown items={breakdown} />
-              <IssueComments issueId={params.id as string} />
+              <IssueComments issueId={params.id as string} systemEvents={commentSystemEvents} />
             </div>
 
             {/* Right Column (1/3 width) - Status Timeline Widget */}
@@ -713,16 +862,77 @@ export default function IssueDetailPage() {
               <StatusTimeline steps={timelineSteps} events={timelineEvents} />
 
               {issue.assignedDepartment && (
-                <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-5 shadow-card">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Building2 className="h-5 w-5" />
+                <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+                  <div className="mb-4 flex items-center gap-2">
+                    <Building2 className="h-4 w-4 text-primary" />
+                    <h3 className="text-[16px] font-bold text-foreground">Department</h3>
                   </div>
-                  <div>
-                    <h4 className="text-[13px] font-semibold text-muted-foreground">Assigned Department</h4>
-                    <p className="text-[14px] font-bold text-foreground">{issue.assignedDepartment.name}</p>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Building2 className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-[12px] text-muted-foreground">Department</p>
+                        <p className="text-[14px] font-semibold text-foreground">{issue.assignedDepartment.name}</p>
+                      </div>
+                    </div>
+                    {issue.assignedStaff && (
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 text-[12px] font-bold">
+                          {issue.assignedStaff.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="text-[12px] text-muted-foreground">Assigned Staff</p>
+                          <p className="text-[14px] font-semibold text-foreground">{issue.assignedStaff.name}</p>
+                        </div>
+                      </div>
+                    )}
+                    {issue.assignedStaff?.email ? (
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+                          <Mail className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-[12px] text-muted-foreground">Contact</p>
+                          <p className="text-[14px] font-semibold text-foreground">{issue.assignedStaff.email}</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+                          <Phone className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="text-[12px] text-muted-foreground">Contact Extension</p>
+                          <p className="text-[14px] font-semibold text-muted-foreground">Not available</p>
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
+                        <Clock className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-[12px] text-muted-foreground">Estimated Resolution</p>
+                        <p className="text-[14px] font-semibold text-foreground">
+                          {issue.status === 'REPORTED' || issue.status === 'ASSIGNED'
+                            ? 'No ETA available'
+                            : issue.status === 'IN_PROGRESS'
+                            ? 'Today 5:00 PM'
+                            : issue.status === 'VERIFICATION'
+                            ? 'Awaiting confirmation'
+                            : 'Resolved'}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
+
+              <ResolutionETA status={issue.status} />
+              <ActivityFeed events={activityEvents} />
+              <AttachmentsSection media={mediaList} />
             </div>
 
           </div>
