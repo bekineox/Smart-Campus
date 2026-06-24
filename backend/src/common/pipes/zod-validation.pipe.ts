@@ -14,10 +14,8 @@ export class ZodValidationPipe implements PipeTransform {
     const result = this.schema.safeParse(value);
     if (!result.success) {
       const firstError = result.error.errors[0];
-      throw new BadRequestException(
-        firstError?.message || 'Validation failed',
-      );
+      throw new BadRequestException(firstError?.message || 'Validation failed');
     }
-    return result.data;
+    return result.data as unknown;
   }
 }

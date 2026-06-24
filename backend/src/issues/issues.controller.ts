@@ -42,6 +42,12 @@ import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 
+interface UploadedFile {
+  filename: string;
+  mimetype: string;
+  originalname: string;
+}
+
 @ApiTags('issues')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -66,7 +72,7 @@ export class IssuesController {
     }),
   )
   @ApiOperation({ summary: 'Upload file evidence (photos/videos)' })
-  uploadFiles(@UploadedFiles() files: Array<any>) {
+  uploadFiles(@UploadedFiles() files: UploadedFile[]) {
     return files.map((file) => ({
       url: `http://localhost:3001/uploads/${file.filename}`,
       type: file.mimetype.startsWith('video/') ? 'video' : 'image',
@@ -77,7 +83,10 @@ export class IssuesController {
   @Roles(Role.STUDENT, Role.STAFF)
   @UsePipes(new ZodValidationPipe(CreateIssueSchema))
   @ApiOperation({ summary: 'Create a new issue' })
-  create(@Body() createIssueDto: CreateIssueDto, @Request() req: AuthenticatedRequest) {
+  create(
+    @Body() createIssueDto: CreateIssueDto,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.issuesService.create(createIssueDto, req.user.id);
   }
 
@@ -212,7 +221,7 @@ export class IssuesController {
   @ApiOperation({ summary: 'Upload after/completion photo for an issue' })
   async uploadAfterPhoto(
     @Param('id') id: string,
-    @UploadedFiles() files: Array<any>,
+    @UploadedFiles() files: UploadedFile[],
     @Request() req: AuthenticatedRequest,
   ) {
     if (!files || files.length === 0) {
@@ -226,7 +235,7 @@ export class IssuesController {
       id,
       imageUrl,
       req.user.id,
-      req.user.isManager,
+      req.user.isManager ?? false,
     );
   }
 
@@ -257,7 +266,10 @@ export class IssuesController {
   @Delete(':id/affected')
   @Roles(Role.STUDENT)
   @ApiOperation({ summary: 'Remove affected status for current student' })
-  removeAffected(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  removeAffected(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.issuesService.removeAffected(id, req.user.id);
   }
 
