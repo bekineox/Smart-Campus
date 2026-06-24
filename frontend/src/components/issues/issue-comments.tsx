@@ -431,9 +431,15 @@ export default function IssueComments({
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : mergedTimeline.length === 0 ? (
-          <div className="py-8 text-center">
-            <p className="text-[13px] font-medium text-muted-foreground">
-              No activity or comments yet. Start the conversation!
+          <div className="flex flex-col items-center justify-center py-12 text-center opacity-80">
+            <div className="mb-3 rounded-full bg-secondary/50 p-4">
+              <MessageCircle className="h-6 w-6 text-muted-foreground opacity-60" />
+            </div>
+            <p className="text-[14px] font-semibold text-foreground">
+              No activity yet
+            </p>
+            <p className="mt-1 text-[13px] text-muted-foreground">
+              Start the conversation by sending a message below!
             </p>
           </div>
         ) : (
