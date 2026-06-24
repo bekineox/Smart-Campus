@@ -15,13 +15,27 @@ model User {
   name           String
   departmentId   String?
   department     Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
-  issues         Issue[]
+  isManager      Boolean        @default(false)
+  twoFactorEnabled Boolean     @default(false)
+  tokenVersion   Int            @default(0)
+  issues         Issue[]        @relation("IssueAuthor")
+  assignedIssues Issue[]        @relation("AssignedStaff")
   upvotes        Upvote[]
   issueImpacts   IssueImpact[]
   notifications  Notification[]
   workLogs       WorkLog[]
+  loginHistory   LoginHistory[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
+}
+
+model LoginHistory {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String
+  userAgent String?
+  createdAt DateTime @default(now())
 }
 
 enum Role {
@@ -48,14 +62,18 @@ model Issue {
   location             String
   imageUrl             String?
   afterImageUrl        String?
+  internalNotes        String?
+  rating               Int?
+  resolutionFeedback   String?
   affectedStudentsCount Int           @default(0)
   supportVotesCount    Int            @default(0)
   impactLevel          ImpactLevel    @default(LOW)
   authorId             String
-  author               User           @relation(fields: [authorId], references: [id])
+  author               User           @relation("IssueAuthor", fields: [authorId], references: [id])
   assignedDepartmentId String?
   assignedDepartment   Department?    @relation(fields: [assignedDepartmentId], references: [id])
   assignedStaffId      String?
+  assignedStaff        User?          @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
   upvotes              Upvote[]
   impacts              IssueImpact[]
   workLogs             WorkLog[]
@@ -113,8 +131,8 @@ model Upvote {
   id      String @id @default(uuid())
   userId  String
   issueId String
-  user    User   @relation(fields: [userId], references: [id])
-  issue   Issue  @relation(fields: [issueId], references: [id])
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  issue   Issue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
 
   @@unique([userId, issueId])
 }
@@ -122,8 +140,9 @@ model Upvote {
 model Notification {
   id        String   @id @default(uuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   message   String
+  issueId   String?
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
 }
@@ -133,7 +152,7 @@ model WorkLog {
   issueId   String
   issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
   staffId   String
-  staff     User     @relation(fields: [staffId], references: [id])
+  staff     User     @relation(fields: [staffId], references: [id], onDelete: Cascade)
   message   String
   createdAt DateTime @default(now())
 }

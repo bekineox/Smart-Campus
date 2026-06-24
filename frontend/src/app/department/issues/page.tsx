@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
 import { Loader2, Search, X } from 'lucide-react';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
+import Topbar from '@/components/layout/topbar';
 import { useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@smart-campus/shared';
 
@@ -16,6 +17,7 @@ type Issue = {
   category: string;
   affectedStudentsCount: number;
   impactLevel: ImpactLevel;
+  assignedStaffId: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -34,6 +36,7 @@ export default function DepartmentIssuesPage() {
   const token = useAuthToken();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<Issue['status'] | ''>('');
+  const [assignmentFilter, setAssignmentFilter] = useState<'all' | 'unassigned' | 'assigned'>('all');
   const [sortBy, setSortBy] = useState<'impactLevel' | 'affectedStudentsCount'>('impactLevel');
 
   useEffect(() => {
@@ -65,6 +68,13 @@ export default function DepartmentIssuesPage() {
       );
     }
 
+    // Filter by assignment
+    if (assignmentFilter === 'unassigned') {
+      result = result.filter((issue) => !issue.assignedStaffId);
+    } else if (assignmentFilter === 'assigned') {
+      result = result.filter((issue) => !!issue.assignedStaffId);
+    }
+
     // Filter by status
     if (statusFilter) {
       result = result.filter((issue) => issue.status === statusFilter);
@@ -91,14 +101,9 @@ export default function DepartmentIssuesPage() {
   if (!token) return null;
 
   return (
-    <div className="space-y-6 p-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Assigned Issues</h1>
-        <p className="mt-1 text-muted-foreground">
-          Manage and prioritize issues assigned to your department.
-        </p>
-      </div>
+    <>
+      <Topbar title="Assigned Issues" subtitle="Manage and prioritize issues assigned to your department." />
+      <div className="space-y-6 p-8">
 
       {/* Search and Filters */}
       <div className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm">
@@ -124,7 +129,23 @@ export default function DepartmentIssuesPage() {
 
         {/* Filters Row */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-1 gap-3">
+          <div className="flex flex-1 flex-wrap gap-3">
+            {/* Assignment Filter */}
+            <div className="flex rounded-lg bg-secondary/50 p-1 border border-border/50">
+              <button
+                onClick={() => setAssignmentFilter('all')}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${assignmentFilter === 'all' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              >All</button>
+              <button
+                onClick={() => setAssignmentFilter('unassigned')}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${assignmentFilter === 'unassigned' ? 'bg-background shadow-sm text-amber-600' : 'text-muted-foreground hover:text-foreground'}`}
+              >Unassigned</button>
+              <button
+                onClick={() => setAssignmentFilter('assigned')}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${assignmentFilter === 'assigned' ? 'bg-background shadow-sm text-emerald-600' : 'text-muted-foreground hover:text-foreground'}`}
+              >Assigned</button>
+            </div>
+
             {/* Status Filter */}
             <select
               value={statusFilter}
@@ -202,10 +223,17 @@ export default function DepartmentIssuesPage() {
                     className="cursor-pointer transition-colors hover:bg-secondary/30"
                   >
                     <td className="px-5 py-4">
-                      <p className="max-w-xs truncate text-[13px] font-semibold text-foreground">
-                        {issue.title}
-                      </p>
-                      <p className="text-[12px] text-muted-foreground">{issue.location}</p>
+                      <div className="flex items-center gap-2">
+                        <p className="max-w-xs truncate text-[13px] font-semibold text-foreground">
+                          {issue.title}
+                        </p>
+                        {!issue.assignedStaffId && (
+                          <span className="inline-flex items-center rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-600 border border-amber-500/20">
+                            UNASSIGNED
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[12px] text-muted-foreground mt-0.5">{issue.location}</p>
                     </td>
                     <td className="px-5 py-4">
                       <span
@@ -233,5 +261,6 @@ export default function DepartmentIssuesPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

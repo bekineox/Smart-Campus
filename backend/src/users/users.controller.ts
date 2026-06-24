@@ -7,6 +7,7 @@ import {
   Param,
   Body,
   UseGuards,
+  Request,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -23,6 +24,26 @@ import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @Get('department-staff')
+  @Roles(Role.STAFF)
+  @ApiOperation({
+    summary: "Get staff members of the current user's department",
+  })
+  findDeptStaff(@Request() req: any) {
+    if (!req.user.departmentId) {
+      return [];
+    }
+    return this.usersService.findDepartmentStaff(req.user.departmentId);
+  }
+
+  @Get('admin/stats')
+  @ApiOperation({
+    summary: 'Get overall platform statistics for admin dashboard',
+  })
+  getAdminStats() {
+    return this.usersService.getAdminStats();
+  }
+
   @Get()
   @ApiOperation({ summary: 'Get all users' })
   findAll() {
@@ -33,10 +54,12 @@ export class UsersController {
   @ApiOperation({ summary: 'Update user role/department' })
   update(
     @Param('id') id: string,
-    @Body() body: { role?: Role; departmentId?: string | null },
+    @Body()
+    body: { role?: Role; departmentId?: string | null; isManager?: boolean },
   ) {
     const updateData: any = {};
     if (body.role !== undefined) updateData.role = body.role;
+    if (body.isManager !== undefined) updateData.isManager = body.isManager;
     if (body.departmentId !== undefined) {
       if (body.departmentId === null) {
         updateData.department = { disconnect: true };

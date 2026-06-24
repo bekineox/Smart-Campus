@@ -24,6 +24,7 @@ import {
 const issueInclude = {
   author: { select: { name: true, email: true } },
   assignedDepartment: true,
+  assignedStaff: { select: { id: true, name: true, email: true } },
   upvotes: true,
 } satisfies Prisma.IssueInclude;
 
@@ -35,47 +36,126 @@ export class IssuesService {
   ) {}
 
   async create(createIssueDto: CreateIssueDto, userId: string) {
-    return this.prisma.issue.create({
+    let assignedDepartmentId = undefined;
+    let initialStatus = 'REPORTED';
+
+    const categoryToDeptName: Record<string, string[]> = {
+      DORMITORY: ['Dormitory', 'Housing', 'Dorm Maintenance'],
+      WATER: ['Water', 'Plumbing'],
+      ELECTRICITY: ['Electricity', 'Electrical'],
+      CLASSROOM: ['Classroom', 'Facilities', 'Maintenance'],
+      CAFETERIA: ['Cafeteria', 'Dining'],
+      ENVIRONMENT: ['Environment', 'Landscaping', 'Cleaning'],
+      SECURITY: ['Security', 'Campus Safety'],
+    };
+
+    const targetDeptNames = categoryToDeptName[createIssueDto.category] || [];
+
+    if (targetDeptNames.length > 0) {
+      const departments = await this.prisma.department.findMany({
+        where: { isOperational: true },
+      });
+
+      const match = departments.find((d) =>
+        targetDeptNames.some(
+          (name) => d.name.toLowerCase() === name.toLowerCase(),
+        ),
+      );
+
+      if (match) {
+        assignedDepartmentId = match.id;
+        initialStatus = 'ASSIGNED';
+      }
+    }
+
+    const newIssue = await this.prisma.issue.create({
       data: {
         ...createIssueDto,
         authorId: userId,
         affectedStudentsCount: 0,
         supportVotesCount: 0,
         impactLevel: ImpactLevel.LOW,
+        status: initialStatus as any,
+        assignedDepartmentId,
       },
       include: issueInclude,
     });
+
+    // Notify admins of new issue
+    await this.notificationsService.notifyAdmins(
+      `A new issue "${newIssue.title}" has been reported.`,
+      newIssue.id,
+    );
+
+    // Notify department managers if automatically routed
+    if (assignedDepartmentId) {
+      await this.notificationsService.notifyDepartmentManagers(
+        assignedDepartmentId,
+        `A new issue "${newIssue.title}" has been routed to your department.`,
+        newIssue.id,
+      );
+    }
+
+    return newIssue;
   }
 
-  async findAll(sortBy?: string, sortOrder?: string) {
+  async findAll(
+    userId?: string,
+    role?: string,
+    departmentId?: string | null,
+    isManager?: boolean,
+    sortBy?: string,
+    sortOrder?: string,
+  ) {
     const parsedSortBy = IssueSortByEnum.safeParse(sortBy);
     const parsedSortOrder = SortOrderEnum.safeParse(sortOrder);
     const order = parsedSortOrder.success ? parsedSortOrder.data : 'desc';
 
+    const where: Prisma.IssueWhereInput = {};
+    if (role === 'STAFF') {
+      if (isManager) {
+        where.assignedDepartmentId = departmentId || undefined;
+      } else {
+        where.assignedStaffId = userId;
+      }
+    }
+
     if (parsedSortBy.success && parsedSortBy.data === 'impactLevel') {
       const issues = await this.prisma.issue.findMany({
+        where,
         include: issueInclude,
       });
-      return issues.sort((a, b) => {
+      const sorted = issues.sort((a, b) => {
         // Provide a default rank (e.g., 0) if impactLevel is not found, to prevent runtime errors
         const rankA = IMPACT_LEVEL_RANK[a.impactLevel] ?? 0;
         const rankB = IMPACT_LEVEL_RANK[b.impactLevel] ?? 0;
         const diff = rankA - rankB;
         return order === 'asc' ? diff : -diff;
       });
+
+      if (role !== 'STAFF' && role !== 'ADMIN') {
+        return sorted.map(({ internalNotes, ...rest }: any) => rest);
+      }
+      return sorted;
     }
 
     const orderBy: Prisma.IssueOrderByWithRelationInput = parsedSortBy.success
       ? { [parsedSortBy.data]: order }
       : { createdAt: 'desc' };
 
-    return this.prisma.issue.findMany({
+    const issues = await this.prisma.issue.findMany({
+      where,
       orderBy,
       include: issueInclude,
     });
+
+    if (role !== 'STAFF' && role !== 'ADMIN') {
+      return issues.map(({ internalNotes, ...rest }: any) => rest);
+    }
+    return issues;
   }
 
-  async findOne(id: string, userId?: string) {
+  async findOne(id: string, userId?: string, role?: string) {
     const issue = await this.prisma.issue.findUnique({
       where: { id },
       include: {
@@ -92,10 +172,16 @@ export class IssuesService {
 
     const { impacts, ...rest } = issue;
 
-    return {
+    const result = {
       ...rest,
       isAffected: userId ? (impacts?.length ?? 0) > 0 : undefined,
     };
+
+    if (role !== 'STAFF' && role !== 'ADMIN') {
+      delete (result as any).internalNotes;
+    }
+
+    return result;
   }
 
   async getImpactSummary(id: string, userId?: string) {
@@ -244,9 +330,21 @@ export class IssuesService {
 
   async update(id: string, updateIssueDto: UpdateIssueDto) {
     try {
+      if (updateIssueDto.status) {
+        const issue = await this.prisma.issue.findUnique({ where: { id } });
+        if (!issue) {
+          throw new NotFoundException(`Issue with ID ${id} not found`);
+        }
+        // Skip validation if the status isn't actually changing (e.g. re-assigning to a different department)
+        if (issue.status !== updateIssueDto.status) {
+          this.validateStatusTransition(issue.status, updateIssueDto.status);
+        }
+      }
+
       const updatedIssue = await this.prisma.issue.update({
         where: { id },
         data: updateIssueDto,
+        include: issueInclude,
       });
 
       if (updateIssueDto.status && updatedIssue.authorId) {
@@ -270,13 +368,40 @@ export class IssuesService {
         }
       }
 
+      if (updateIssueDto.assignedStaffId) {
+        await this.notificationsService.create(
+          updateIssueDto.assignedStaffId,
+          `You have been assigned to the issue: "${updatedIssue.title}"`,
+          id,
+        );
+      }
+
+      if (updateIssueDto.assignedDepartmentId) {
+        await this.notificationsService.notifyDepartmentManagers(
+          updateIssueDto.assignedDepartmentId,
+          `The issue "${updatedIssue.title}" has been manually routed to your department.`,
+          id,
+        );
+      }
+
       return updatedIssue;
-    } catch {
+    } catch (e) {
+      // Re-throw known HTTP exceptions (validation errors, not-found, etc.)
+      if (e instanceof NotFoundException || e instanceof BadRequestException || e instanceof ForbiddenException) {
+        throw e;
+      }
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
   }
 
-  async verify(id: string, resolved: boolean, userId: string, reason?: string) {
+  async verify(
+    id: string,
+    resolved: boolean,
+    userId: string,
+    reason?: string,
+    rating?: number,
+    feedback?: string,
+  ) {
     const issue = await this.prisma.issue.findUnique({
       where: { id },
       include: { author: true },
@@ -299,11 +424,16 @@ export class IssuesService {
     if (resolved) {
       const updated = await this.prisma.issue.update({
         where: { id },
-        data: { status: 'RESOLVED' },
+        data: {
+          status: 'RESOLVED',
+          rating: rating !== undefined ? rating : undefined,
+          resolutionFeedback: feedback !== undefined ? feedback : undefined,
+        },
       });
       await this.notificationsService.create(
         updated.authorId,
         'Your report has been resolved.',
+        id,
       );
       return updated;
     }
@@ -319,6 +449,7 @@ export class IssuesService {
     await this.notificationsService.create(
       updated.authorId,
       'Your report is now in progress.',
+      id,
     );
     return updated;
   }
@@ -331,52 +462,182 @@ export class IssuesService {
     }
   }
 
-  async getDepartmentStats(userId: string, departmentId?: string) {
+  async getDepartmentStats(
+    userId: string,
+    departmentId: string | null | undefined,
+    isManager: boolean,
+  ) {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-    const where: Prisma.IssueWhereInput = {
-      OR: [
-        { assignedStaffId: userId },
-        ...(departmentId ? [{ assignedDepartmentId: departmentId }] : []),
-      ],
-    };
+    const where: Prisma.IssueWhereInput = isManager
+      ? { assignedDepartmentId: departmentId || undefined }
+      : { assignedStaffId: userId };
 
-    const [assigned, inProgress, overdue, resolvedThisMonth] = await Promise.all([
-      this.prisma.issue.count({
-        where: {
-          ...where,
-          status: { not: 'REPORTED' },
-        },
-      }),
-      this.prisma.issue.count({
-        where: {
-          ...where,
-          status: 'IN_PROGRESS',
-        },
-      }),
-      this.prisma.issue.count({
-        where: {
-          ...where,
-          status: 'IN_PROGRESS',
-          updatedAt: { lt: sevenDaysAgo },
-        },
-      }),
-      this.prisma.issue.count({
-        where: {
-          ...where,
-          status: 'RESOLVED',
-          updatedAt: { gte: monthStart },
-        },
-      }),
-    ]);
+    const [assigned, inProgress, overdue, resolvedThisMonth] =
+      await Promise.all([
+        this.prisma.issue.count({
+          where: {
+            ...where,
+            status: { not: 'REPORTED' },
+          },
+        }),
+        this.prisma.issue.count({
+          where: {
+            ...where,
+            status: 'IN_PROGRESS',
+          },
+        }),
+        this.prisma.issue.count({
+          where: {
+            ...where,
+            status: 'IN_PROGRESS',
+            updatedAt: { lt: sevenDaysAgo },
+          },
+        }),
+        this.prisma.issue.count({
+          where: {
+            ...where,
+            status: 'RESOLVED',
+            updatedAt: { gte: monthStart },
+          },
+        }),
+      ]);
 
     return {
       assigned,
       inProgress,
       overdue,
       resolvedThisMonth,
+    };
+  }
+
+  async getDepartmentAnalytics(
+    departmentId: string | null | undefined,
+    userId: string,
+    isManager: boolean,
+  ) {
+    const where: Prisma.IssueWhereInput = {};
+    if (departmentId) {
+      where.assignedDepartmentId = departmentId;
+    } else {
+      where.assignedStaffId = userId;
+    }
+
+    const issues = await this.prisma.issue.findMany({
+      where,
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        rating: true,
+      },
+    });
+
+    const openIssues = issues.filter(
+      (issue) => !['RESOLVED', 'REJECTED'].includes(issue.status),
+    ).length;
+
+    const resolvedIssuesList = issues.filter(
+      (issue) => issue.status === 'RESOLVED',
+    );
+    const resolvedIssues = resolvedIssuesList.length;
+
+    let averageResolutionTimeMs = 0;
+    if (resolvedIssues > 0) {
+      const totalMs = resolvedIssuesList.reduce((sum, issue) => {
+        const duration =
+          new Date(issue.updatedAt).getTime() -
+          new Date(issue.createdAt).getTime();
+        return sum + Math.max(0, duration);
+      }, 0);
+      averageResolutionTimeMs = totalMs / resolvedIssues;
+    }
+
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const overdueIssues = issues.filter(
+      (issue) =>
+        ['ASSIGNED', 'IN_PROGRESS'].includes(issue.status) &&
+        new Date(issue.updatedAt) < sevenDaysAgo,
+    ).length;
+
+    const issuesWithRating = resolvedIssuesList.filter(
+      (issue) => issue.rating !== null && issue.rating !== undefined,
+    );
+    let studentSatisfaction = 0;
+    let averageRating = 0;
+    if (issuesWithRating.length > 0) {
+      const sumRating = issuesWithRating.reduce(
+        (sum, issue) => sum + (issue.rating ?? 0),
+        0,
+      );
+      averageRating = sumRating / issuesWithRating.length;
+      studentSatisfaction = Math.round((averageRating / 5) * 100);
+    }
+
+    let scoreboard: any[] | null = null;
+    if (isManager && departmentId) {
+      const staffMembers = await this.prisma.user.findMany({
+        where: {
+          role: 'STAFF',
+          departmentId: departmentId,
+        },
+        select: {
+          id: true,
+          name: true,
+          assignedIssues: {
+            where: {
+              status: 'RESOLVED',
+            },
+            select: {
+              rating: true,
+            },
+          },
+        },
+      });
+
+      scoreboard = staffMembers.map((staff) => {
+        const resolvedCount = staff.assignedIssues.length;
+        const ratedIssues = staff.assignedIssues.filter(
+          (issue) => issue.rating !== null && issue.rating !== undefined,
+        );
+        let averageRating = 0;
+        if (ratedIssues.length > 0) {
+          const sumRating = ratedIssues.reduce(
+            (sum, issue) => sum + (issue.rating ?? 0),
+            0,
+          );
+          averageRating = Number((sumRating / ratedIssues.length).toFixed(1));
+        }
+
+        return {
+          id: staff.id,
+          name: staff.name,
+          resolvedCount,
+          averageRating: ratedIssues.length > 0 ? averageRating : null,
+          ratingsCount: ratedIssues.length,
+        };
+      });
+
+      scoreboard.sort((a, b) => {
+        if (b.resolvedCount !== a.resolvedCount) {
+          return b.resolvedCount - a.resolvedCount;
+        }
+        return (b.averageRating ?? 0) - (a.averageRating ?? 0);
+      });
+    }
+
+    return {
+      openIssues,
+      resolvedIssues,
+      averageResolutionTimeMs,
+      overdueIssues,
+      studentSatisfaction,
+      averageRating,
+      ratingsCount: issuesWithRating.length,
+      scoreboard,
     };
   }
 
@@ -393,10 +654,23 @@ export class IssuesService {
     });
   }
 
-  async addWorkLog(issueId: string, staffId: string, message: string) {
-    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+  async addWorkLog(
+    issueId: string,
+    staffId: string,
+    message: string,
+    isManager: boolean = false,
+  ) {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+    });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    if (!isManager && issue.assignedStaffId !== staffId) {
+      throw new ForbiddenException(
+        'You can only add work logs to issues assigned to you.',
+      );
     }
 
     return this.prisma.workLog.create({
@@ -414,47 +688,103 @@ export class IssuesService {
     });
   }
 
-  async updateStatus(
-    issueId: string,
-    newStatus: string,
-  ): Promise<any> {
-    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
-    if (!issue) {
-      throw new NotFoundException(`Issue with ID ${issueId} not found`);
-    }
-
-    const validStatuses = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED', 'REJECTED'];
+  validateStatusTransition(currentStatus: string, newStatus: string) {
+    const validStatuses = [
+      'REPORTED',
+      'ASSIGNED',
+      'IN_PROGRESS',
+      'VERIFICATION',
+      'RESOLVED',
+      'REJECTED',
+    ];
     if (!validStatuses.includes(newStatus)) {
       throw new BadRequestException(`Invalid status: ${newStatus}`);
     }
 
     const statusProgression: Record<string, string[]> = {
       REPORTED: ['ASSIGNED', 'REJECTED'],
-      ASSIGNED: ['IN_PROGRESS', 'REJECTED'],
-      IN_PROGRESS: ['VERIFICATION', 'REJECTED'],
-      VERIFICATION: ['RESOLVED', 'IN_PROGRESS', 'REJECTED'],
+      ASSIGNED: ['IN_PROGRESS'],
+      IN_PROGRESS: ['VERIFICATION'],
+      VERIFICATION: [],
       RESOLVED: [],
       REJECTED: [],
     };
 
-    const allowedNextStatuses = statusProgression[issue.status] || [];
+    const allowedNextStatuses = statusProgression[currentStatus] || [];
     if (!allowedNextStatuses.includes(newStatus)) {
       throw new BadRequestException(
-        `Cannot change status from ${issue.status} to ${newStatus}. ` +
-        `Allowed statuses: ${allowedNextStatuses.join(', ') || 'none (final state)'}`,
+        `Cannot change status from ${currentStatus} to ${newStatus}. ` +
+          `Allowed statuses: ${allowedNextStatuses.join(', ') || 'none (final state)'}`,
+      );
+    }
+  }
+
+  async updateStatus(
+    issueId: string,
+    newStatus: string,
+    userId: string,
+    isManager: boolean = false,
+  ): Promise<any> {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+    });
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    if (!isManager && issue.assignedStaffId !== userId) {
+      throw new ForbiddenException(
+        'You can only update the status of issues assigned to you.',
       );
     }
 
-    return this.prisma.issue.update({
+    if (newStatus === 'VERIFICATION' && !issue.afterImageUrl) {
+      throw new BadRequestException(
+        'A completion photo must be uploaded before submitting for verification.',
+      );
+    }
+
+    this.validateStatusTransition(issue.status, newStatus);
+
+    const updated = await this.prisma.issue.update({
       where: { id: issueId },
       data: { status: newStatus as any },
     });
+
+    if (newStatus === 'VERIFICATION') {
+      await this.notificationsService.create(
+        issue.authorId,
+        'Your report has been marked as fixed. Please verify.',
+        issueId,
+      );
+    } else if (newStatus === 'IN_PROGRESS') {
+      await this.notificationsService.create(
+        issue.authorId,
+        'Your report is now in progress.',
+        issueId,
+      );
+    }
+
+    return updated;
   }
 
-  async uploadAfterPhoto(issueId: string, imageUrl: string) {
-    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+  async uploadAfterPhoto(
+    issueId: string,
+    imageUrl: string,
+    userId: string,
+    isManager: boolean = false,
+  ) {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+    });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+
+    if (!isManager && issue.assignedStaffId !== userId) {
+      throw new ForbiddenException(
+        'You can only upload photos for issues assigned to you.',
+      );
     }
 
     return this.prisma.issue.update({

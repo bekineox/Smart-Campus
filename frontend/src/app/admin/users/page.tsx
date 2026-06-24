@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Users, Loader2, Check, AlertCircle, Edit2, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Topbar from '@/components/layout/topbar';
 
 type User = {
   id: string;
@@ -14,6 +15,7 @@ type User = {
   role: 'STUDENT' | 'STAFF' | 'ADMIN';
   departmentId?: string | null;
   department?: { name: string } | null;
+  isManager: boolean;
   createdAt: string;
 };
 
@@ -29,6 +31,7 @@ export default function UsersAdminPage() {
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editRole, setEditRole] = useState<'STUDENT' | 'STAFF' | 'ADMIN'>('STUDENT');
   const [editDeptId, setEditDeptId] = useState<string>('');
+  const [editIsManager, setEditIsManager] = useState<boolean>(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -67,14 +70,14 @@ export default function UsersAdminPage() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({ userId, role, departmentId }: { userId: string; role: string; departmentId: string | null }) => {
+    mutationFn: async ({ userId, role, departmentId, isManager }: { userId: string; role: string; departmentId: string | null; isManager: boolean }) => {
       const res = await fetch(`http://localhost:3001/api/users/${userId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ role, departmentId }),
+        body: JSON.stringify({ role, departmentId, isManager }),
       });
       if (!res.ok) throw new Error('Failed to update user scope');
       return res.json();
@@ -95,6 +98,7 @@ export default function UsersAdminPage() {
     setEditingUserId(user.id);
     setEditRole(user.role);
     setEditDeptId(user.departmentId || '');
+    setEditIsManager(user.isManager || false);
   };
 
   const handleSave = (userId: string) => {
@@ -102,6 +106,7 @@ export default function UsersAdminPage() {
       userId,
       role: editRole,
       departmentId: editRole === 'STAFF' && editDeptId ? editDeptId : null,
+      isManager: editRole === 'STAFF' ? editIsManager : false,
     });
   };
 
@@ -110,11 +115,9 @@ export default function UsersAdminPage() {
   const isLoading = isUsersLoading || isDeptsLoading;
 
   return (
-    <div className="p-8 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Users</h1>
-        <p className="text-muted-foreground mt-1">Audit roles and assign operational departments to staff members.</p>
-      </div>
+    <>
+      <Topbar title="Users" subtitle="Audit roles and assign operational departments to staff members." />
+      <div className="p-8 space-y-6">
 
       {successMsg && (
         <div className="p-4 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-lg text-[13px] font-semibold flex items-center gap-2">
@@ -189,22 +192,40 @@ export default function UsersAdminPage() {
                         </td>
                         <td className="p-4">
                           {isEditing ? (
-                            <select
-                              value={editDeptId}
-                              disabled={editRole !== 'STAFF'}
-                              onChange={(e) => setEditDeptId(e.target.value)}
-                              className="h-8 rounded-lg border border-input bg-card px-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
-                            >
-                              <option value="">-- No Department --</option>
-                              {departments.map((dept) => (
-                                <option key={dept.id} value={dept.id}>
-                                  {dept.name}
-                                </option>
-                              ))}
-                            </select>
+                            <div className="flex flex-col gap-2">
+                              <select
+                                value={editDeptId}
+                                disabled={editRole !== 'STAFF'}
+                                onChange={(e) => setEditDeptId(e.target.value)}
+                                className="h-8 rounded-lg border border-input bg-card px-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+                              >
+                                <option value="">-- No Department --</option>
+                                {departments.map((dept) => (
+                                  <option key={dept.id} value={dept.id}>
+                                    {dept.name}
+                                  </option>
+                                ))}
+                              </select>
+                              {editRole === 'STAFF' && (
+                                <label className="flex items-center gap-1.5 text-[11px] font-semibold text-foreground mt-1 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={editIsManager}
+                                    onChange={(e) => setEditIsManager(e.target.checked)}
+                                    className="rounded border-input text-primary focus:ring-ring"
+                                  />
+                                  <span>Department Manager</span>
+                                </label>
+                              )}
+                            </div>
                           ) : (
                             <span className="text-muted-foreground font-medium">
                               {user.department?.name || '-'}
+                              {user.role === 'STAFF' && user.isManager && (
+                                <span className="ml-1 text-[11px] font-bold text-amber-600 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                                  Manager
+                                </span>
+                              )}
                             </span>
                           )}
                         </td>
@@ -249,5 +270,6 @@ export default function UsersAdminPage() {
         </CardContent>
       </Card>
     </div>
+    </>
   );
 }
