@@ -242,15 +242,6 @@ export default function IssueDetailPage() {
     },
   });
 
-  if (!token) return null;
-
-  const isStudent = profile?.role === 'STUDENT';
-  const isAffected = impact?.isAffected ?? issue?.isAffected ?? false;
-  const affectedStudentsCount = impact?.affectedStudentsCount ?? issue?.affectedStudentsCount ?? 0;
-  const supportVotesCount = impact?.supportVotesCount ?? issue?.supportVotesCount ?? issue?.upvotes?.length ?? 0;
-  const impactLevel = (impact?.impactLevel ?? issue?.impactLevel ?? 'LOW') as ImpactLevel;
-  const hasUpvoted = issue?.upvotes?.some((u: { userId: string }) => u.userId === userId);
-
   const formatDate = (dateString: string) =>
     new Date(dateString).toLocaleDateString(undefined, {
       month: 'short',
@@ -261,14 +252,6 @@ export default function IssueDetailPage() {
       hour: '2-digit',
       minute: '2-digit',
     });
-
-  const timelineSteps = issue ? buildIssueTimelineSteps(issue) : [];
-  const timelineEvents: TimelineEvent[] = workLogs.map((log) => ({
-    id: log.id,
-    message: log.message,
-    timestamp: formatDate(log.createdAt),
-    actor: log.staff.name,
-  }));
 
   const mediaList = useMemo(() => {
     if (!issue?.imageUrl) return [];
@@ -333,7 +316,6 @@ export default function IssueDetailPage() {
     if (!issue) return [];
     const events: SystemEvent[] = [];
 
-    // Issue created
     events.push({
       id: 'sys-created',
       createdAt: issue.createdAt,
@@ -342,11 +324,10 @@ export default function IssueDetailPage() {
       subtext: issue.author?.name,
     });
 
-    // Status transitions (derived from current status)
     if (['ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED'].includes(issue.status)) {
       events.push({
         id: 'sys-assigned',
-        createdAt: issue.updatedAt, // approximate
+        createdAt: issue.updatedAt,
         icon: 'status',
         message: 'Status changed to Assigned',
       });
@@ -376,7 +357,6 @@ export default function IssueDetailPage() {
       });
     }
 
-    // Department assignment
     if (issue.assignedDepartment) {
       events.push({
         id: 'sys-dept',
@@ -386,7 +366,6 @@ export default function IssueDetailPage() {
       });
     }
 
-    // Staff assignment
     if (issue.assignedStaff) {
       events.push({
         id: 'sys-staff',
@@ -396,7 +375,6 @@ export default function IssueDetailPage() {
       });
     }
 
-    // Work logs as system events
     workLogs.forEach((log) => {
       events.push({
         id: `sys-log-${log.id}`,
@@ -409,6 +387,23 @@ export default function IssueDetailPage() {
 
     return events;
   }, [issue, workLogs]);
+
+  if (!token) return null;
+
+  const isStudent = profile?.role === 'STUDENT';
+  const isAffected = impact?.isAffected ?? issue?.isAffected ?? false;
+  const affectedStudentsCount = impact?.affectedStudentsCount ?? issue?.affectedStudentsCount ?? 0;
+  const supportVotesCount = impact?.supportVotesCount ?? issue?.supportVotesCount ?? issue?.upvotes?.length ?? 0;
+  const impactLevel = (impact?.impactLevel ?? issue?.impactLevel ?? 'LOW') as ImpactLevel;
+  const hasUpvoted = issue?.upvotes?.some((u: { userId: string }) => u.userId === userId);
+
+  const timelineSteps = issue ? buildIssueTimelineSteps(issue) : [];
+  const timelineEvents: TimelineEvent[] = workLogs.map((log) => ({
+    id: log.id,
+    message: log.message,
+    timestamp: formatDate(log.createdAt),
+    actor: log.staff.name,
+  }));
 
   return (
     <div className="min-h-screen bg-background pb-12">
