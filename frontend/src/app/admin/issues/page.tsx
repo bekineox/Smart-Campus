@@ -215,7 +215,7 @@ function IssuesPageContent() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredIssues && filteredIssues.length > 0 ? (
             filteredIssues.map((issue) => (
-              <IssueCard key={issue.id} issue={issue} onClick={() => { /* TODO: Link to issue detail page */ }} />
+              <IssueCard key={issue.id} issue={issue} onClick={() => router.push(`/admin/issues/${issue.id}`)} />
             ))
           ) : (
             <Card className="col-span-full py-10 text-center text-muted-foreground">
