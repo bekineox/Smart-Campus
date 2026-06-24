@@ -20,6 +20,7 @@ import {
   CheckCircle2,
   Clock,
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export type CommentItem = {
   id: string;
@@ -115,9 +116,11 @@ function renderMentions(text: string) {
 export default function IssueComments({
   issueId,
   systemEvents = [],
+  className,
 }: {
   issueId: string;
   systemEvents?: SystemEvent[];
+  className?: string;
 }) {
   const token = useAuthToken();
   const userId = useMemo(() => getUserIdFromToken(token), [token]);
@@ -292,27 +295,16 @@ export default function IssueComments({
       // Return context to rollback if needed
       return { previousComments };
     },
-    onError: (err, newComment, context) => {
+    onError: (_err, _newComment, context) => {
       // Rollback to the previous state on error
       if (context?.previousComments) {
         queryClient.setQueryData(['issue-comments', issueId], context.previousComments);
       }
     },
-    onSuccess: (serverComment) => {
-      // Replace optimistic comment with the real server data (idempotent)
-      queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
-        if (!old) return [serverComment];
-        // If WebSocket already added this comment, just remove leftover optimistic entries
-        const alreadyExists = old.some((c) => c.id === serverComment.id);
-        if (alreadyExists) {
-          return old.filter((c) => !c.isOptimistic);
-        }
-        // Otherwise replace the optimistic entry with the real one
-        const cleaned = old.filter((c) => !c.isOptimistic);
-        return [...cleaned, serverComment];
-      });
-      setInput('');
-      setPendingImageUrl(null);
+    onSuccess: () => {
+      // Don't touch the cache here — the WebSocket "new-comment" handler
+      // is the single source of truth for replacing the optimistic comment.
+      // Just clean up typing indicator state.
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
         typingTimeoutRef.current = null;
@@ -321,6 +313,13 @@ export default function IssueComments({
         isTypingRef.current = false;
         socket?.emit('typing-stop', { issueId, userId });
       }
+    },
+    onSettled: () => {
+      // Safety net: if WebSocket is slow or missed the event,
+      // refetch after a short delay to ensure consistency.
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
+      }, 2000);
     },
   });
 
@@ -425,10 +424,13 @@ export default function IssueComments({
     const content = input.trim();
     if (!content && !pendingImageUrl) return;
     sendMutation.mutate({ content: content || '', imageUrl: pendingImageUrl });
+    // Clear input immediately — the optimistic comment is already in the list
+    setInput('');
+    setPendingImageUrl(null);
   };
 
   return (
-    <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+    <section className={cn('rounded-xl border border-border bg-card p-6 shadow-sm', className)}>
       <div className="mb-4 flex items-center gap-2">
         <MessageCircle className="h-5 w-5 text-primary" />
         <h2 className="text-[15px] font-semibold text-foreground">
@@ -439,7 +441,7 @@ export default function IssueComments({
         </span>
       </div>
 
-      <div className="mb-4 max-h-[400px] overflow-y-auto rounded-lg border border-border bg-secondary/20 p-4">
+      <div className="mb-4 max-h-[520px] overflow-y-auto rounded-lg border border-border bg-secondary/20 p-4">
         {isLoading ? (
           <div className="flex justify-center py-8">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />

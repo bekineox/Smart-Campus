@@ -23,8 +23,6 @@ import {
   ProgressBar,
 } from '@/components/issues/progress-bar';
 import { ResolutionETA } from '@/components/issues/resolution-eta';
-import { ActivityFeed, type ActivityEvent } from '@/components/issues/activity-feed';
-import { AttachmentsSection } from '@/components/issues/attachments-section';
 import {
   ArrowLeft,
   MapPin,
@@ -265,53 +263,6 @@ export default function IssueDetailPage() {
     }
   }, [issue?.imageUrl]);
 
-  const activityEvents = useMemo<ActivityEvent[]>(() => {
-    if (!issue) return [];
-    const events: ActivityEvent[] = [];
-
-    events.push({
-      id: 'created',
-      icon: 'circle',
-      title: 'Issue Reported',
-      description: 'Issue was submitted by the student.',
-      timestamp: formatDate(issue.createdAt),
-      actor: issue.author?.name,
-    });
-
-    if (issue.assignedDepartment) {
-      events.push({
-        id: 'assigned-dept',
-        icon: 'building',
-        title: 'Assigned to Department',
-        description: `Routed to ${issue.assignedDepartment.name}.`,
-        timestamp: formatDate(issue.updatedAt),
-      });
-    }
-
-    if (issue.assignedStaff) {
-      events.push({
-        id: 'assigned-staff',
-        icon: 'user',
-        title: 'Technician Assigned',
-        description: `${issue.assignedStaff.name} has been assigned to this issue.`,
-        timestamp: formatDate(issue.updatedAt),
-      });
-    }
-
-    workLogs.forEach((log) => {
-      events.push({
-        id: log.id,
-        icon: 'message',
-        title: 'Department Update',
-        description: log.message,
-        timestamp: formatDate(log.createdAt),
-        actor: log.staff.name,
-      });
-    });
-
-    return events;
-  }, [issue, workLogs]);
-
   const commentSystemEvents = useMemo<SystemEvent[]>(() => {
     if (!issue) return [];
     const events: SystemEvent[] = [];
@@ -433,10 +384,10 @@ export default function IssueDetailPage() {
             <Button onClick={() => router.back()} className="rounded-lg">Go Back</Button>
           </div>
         ) : issue ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
-            {/* Left Column (2/3 width) - Content details & Verification Banner */}
-            <div className="lg:col-span-2 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+
+            {/* Left Column - Content details & Verification Banner */}
+            <div className="space-y-6">
               
               {/* Verification Banner */}
               {issue.status === 'VERIFICATION' && issue.authorId === userId && (
@@ -849,11 +800,11 @@ export default function IssueDetailPage() {
               )}
 
               <AffectedAreasBreakdown items={breakdown} />
-              <IssueComments issueId={params.id as string} systemEvents={commentSystemEvents} />
             </div>
 
-            {/* Right Column (1/3 width) - Status Timeline Widget */}
+            {/* Right Column - Sidebar: Comments first, then metadata */}
             <div className="space-y-6">
+              <IssueComments issueId={params.id as string} systemEvents={commentSystemEvents} />
               <StatusTimeline steps={timelineSteps} events={timelineEvents} />
 
               {issue.assignedDepartment && (
@@ -926,8 +877,6 @@ export default function IssueDetailPage() {
               )}
 
               <ResolutionETA status={issue.status} />
-              <ActivityFeed events={activityEvents} />
-              <AttachmentsSection media={mediaList} />
             </div>
 
           </div>

@@ -9,8 +9,6 @@ import IssueComments, { type SystemEvent } from '@/components/issues/issue-comme
 import { useAuthToken } from '@/lib/use-auth-token';
 import { ProgressBar } from '@/components/issues/progress-bar';
 import { ResolutionETA } from '@/components/issues/resolution-eta';
-import { ActivityFeed, type ActivityEvent } from '@/components/issues/activity-feed';
-import { AttachmentsSection } from '@/components/issues/attachments-section';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -25,9 +23,6 @@ import {
   Upload,
   User,
   Video,
-  Building2,
-  Phone,
-  Mail,
 } from 'lucide-react';
 import type { ImpactLevel } from '@smart-campus/shared';
 
@@ -244,7 +239,7 @@ function EvidenceCard({ media, index }: { media: EvidenceMedia; index: number })
   );
 }
 
-export default function DepartmentIssueDetailPage() {
+export default function AdminIssueDetailPage() {
   const router = useRouter();
   const params = useParams();
   const queryClient = useQueryClient();
@@ -440,53 +435,6 @@ export default function DepartmentIssueDetailPage() {
     },
   });
 
-  const activityEvents = useMemo<ActivityEvent[]>(() => {
-    if (!issue) return [];
-    const events: ActivityEvent[] = [];
-
-    events.push({
-      id: 'created',
-      icon: 'circle',
-      title: 'Issue Reported',
-      description: 'Issue was submitted by the student.',
-      timestamp: formatDateTime(issue.createdAt),
-      actor: issue.author?.name ?? 'Student',
-    });
-
-    if (issue.assignedDepartment) {
-      events.push({
-        id: 'assigned-dept',
-        icon: 'building',
-        title: 'Assigned to Department',
-        description: `Routed to ${issue.assignedDepartment.name}.`,
-        timestamp: formatDateTime(issue.updatedAt),
-      });
-    }
-
-    if (issue.assignedStaff) {
-      events.push({
-        id: 'assigned-staff',
-        icon: 'user',
-        title: 'Technician Assigned',
-        description: `${issue.assignedStaff.name} has been assigned to this issue.`,
-        timestamp: formatDateTime(issue.updatedAt),
-      });
-    }
-
-    workLogs.forEach((log) => {
-      events.push({
-        id: log.id,
-        icon: 'message',
-        title: 'Department Update',
-        description: log.message,
-        timestamp: formatDateTime(log.createdAt),
-        actor: log.staff.name,
-      });
-    });
-
-    return events;
-  }, [issue, workLogs]);
-
   const commentSystemEvents = useMemo<SystemEvent[]>(() => {
     if (!issue) return [];
     const events: SystemEvent[] = [];
@@ -593,7 +541,7 @@ export default function DepartmentIssueDetailPage() {
 
   return (
     <main className="min-h-screen bg-background p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto max-w-7xl space-y-6">
         <Button
           variant="ghost"
           onClick={() => router.push('/admin/issues')}
@@ -603,123 +551,104 @@ export default function DepartmentIssueDetailPage() {
           Back to issues
         </Button>
 
-        <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <p className="mb-2 text-[12px] font-semibold uppercase text-muted-foreground">
-                Issue Information
-              </p>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">{issue.title}</h1>
-              <p className="mt-2 flex items-center gap-2 text-[13px] text-muted-foreground">
-                <MapPin className="h-4 w-4" />
-                {issue.location}
-              </p>
-            </div>
-            <ImpactLevelBadge impactLevel={issue.impactLevel} />
-          </div>
-
-          <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-6">
-            <div>
-              <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Category</dt>
-              <dd className="mt-1 text-[14px] font-semibold capitalize text-foreground">
-                {formatCategory(issue.category)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Reported By</dt>
-              <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
-                <User className="h-4 w-4 text-muted-foreground" />
-                {issue.author?.name ?? 'Student'}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Assigned To</dt>
-              <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
-                <User className="h-4 w-4 text-muted-foreground" />
-                {issue.assignedStaff?.name ?? 'Unassigned'}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-semibold uppercase text-muted-foreground">
-                Affected Students
-              </dt>
-              <dd className="mt-1 text-[22px] font-bold text-primary">
-                {issue.affectedStudentsCount}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Impact</dt>
-              <dd className="mt-1 text-[14px] font-semibold capitalize text-foreground">
-                {issue.impactLevel.toLowerCase()}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Reported</dt>
-              <dd className="mt-1 text-[13px] font-medium text-foreground">
-                {formatDateTime(issue.createdAt)}
-              </dd>
-            </div>
-          </dl>
-
-          <div className="mt-5">
-            <ProgressBar status={issue.status} />
-          </div>
-
-          <div className="mt-5 rounded-lg bg-secondary/30 p-4">
-            <p className="text-[13px] leading-relaxed text-foreground whitespace-pre-wrap">
-              {issue.description}
-            </p>
-          </div>
-
-          {issue.status === 'RESOLVED' && (issue.rating || issue.resolutionFeedback) && (
-            <div className="mt-5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="text-[12px] font-bold text-emerald-800 uppercase tracking-wider">Student Resolution Feedback</span>
-                <span className="flex gap-0.5 text-amber-500">
-                  {issue.rating && [1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      className="h-3.5 w-3.5"
-                      fill={issue.rating! >= star ? 'currentColor' : 'none'}
-                    />
-                  ))}
-                </span>
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          {/* Left Column — Main Content */}
+          <div className="space-y-6">
+            {/* Issue Info */}
+            <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
+              <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0">
+                  <p className="mb-2 text-[12px] font-semibold uppercase text-muted-foreground">
+                    Issue Information
+                  </p>
+                  <h1 className="text-2xl font-bold tracking-tight text-foreground">{issue.title}</h1>
+                  <p className="mt-2 flex items-center gap-2 text-[13px] text-muted-foreground">
+                    <MapPin className="h-4 w-4" />
+                    {issue.location}
+                  </p>
+                </div>
+                <ImpactLevelBadge impactLevel={issue.impactLevel} />
               </div>
-              {issue.resolutionFeedback ? (
-                <p className="text-[13px] italic font-semibold text-emerald-900 leading-relaxed">
-                  &ldquo;{issue.resolutionFeedback}&rdquo;
+
+              <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-6">
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Category</dt>
+                  <dd className="mt-1 text-[14px] font-semibold capitalize text-foreground">
+                    {formatCategory(issue.category)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Reported By</dt>
+                  <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
+                    <User className="h-4 w-4 text-muted-foreground" />
+                    {issue.author?.name ?? 'Student'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Assigned To</dt>
+                  <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
+                    <User className="h-4 w-4 text-muted-foreground" />
+                    {issue.assignedStaff?.name ?? 'Unassigned'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase text-muted-foreground">
+                    Affected Students
+                  </dt>
+                  <dd className="mt-1 text-[22px] font-bold text-primary">
+                    {issue.affectedStudentsCount}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Impact</dt>
+                  <dd className="mt-1 text-[14px] font-semibold capitalize text-foreground">
+                    {issue.impactLevel.toLowerCase()}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Reported</dt>
+                  <dd className="mt-1 text-[13px] font-medium text-foreground">
+                    {formatDateTime(issue.createdAt)}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-5">
+                <ProgressBar status={issue.status} />
+              </div>
+
+              <div className="mt-5 rounded-lg bg-secondary/30 p-4">
+                <p className="text-[13px] leading-relaxed text-foreground whitespace-pre-wrap">
+                  {issue.description}
                 </p>
-              ) : (
-                <p className="text-[12px] text-emerald-700 italic">No feedback comment provided.</p>
+              </div>
+
+              {issue.status === 'RESOLVED' && (issue.rating || issue.resolutionFeedback) && (
+                <div className="mt-5 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[12px] font-bold text-emerald-800 uppercase tracking-wider">Student Resolution Feedback</span>
+                    <span className="flex gap-0.5 text-amber-500">
+                      {issue.rating && [1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          className="h-3.5 w-3.5"
+                          fill={issue.rating! >= star ? 'currentColor' : 'none'}
+                        />
+                      ))}
+                    </span>
+                  </div>
+                  {issue.resolutionFeedback ? (
+                    <p className="text-[13px] italic font-semibold text-emerald-900 leading-relaxed">
+                      &ldquo;{issue.resolutionFeedback}&rdquo;
+                    </p>
+                  ) : (
+                    <p className="text-[12px] text-emerald-700 italic">No feedback comment provided.</p>
+                  )}
+                </div>
               )}
-            </div>
-          )}
-        </section>
+            </section>
 
-        <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-          <div className="space-y-6">
-            <IssueTimeline
-              status={issue.status}
-              isUpdating={updateStatusMutation.isPending}
-              hasPhoto={!!issue.afterImageUrl}
-              onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
-            />
-
-            <ActivityFeed events={activityEvents} />
-            <ResolutionETA status={issue.status} />
-            <AttachmentsSection media={evidence} />
-
-            {isManager && (
-              <AssignTechnicianCard
-                currentAssignedStaffId={issue.assignedStaffId}
-                staffMembers={staffMembers}
-                isUpdating={assignTechnicianMutation.isPending}
-                onAssign={(staffId) => assignTechnicianMutation.mutate(staffId)}
-              />
-            )}
-          </div>
-
-          <div className="space-y-6">
+            {/* Evidence */}
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -786,6 +715,7 @@ export default function DepartmentIssueDetailPage() {
               </div>
             </section>
 
+            {/* Internal Notes */}
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 bg-amber-500/10 rounded-md text-amber-600">
@@ -834,6 +764,7 @@ export default function DepartmentIssueDetailPage() {
               </div>
             </section>
 
+            {/* Work Log */}
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <div className="mb-4">
                 <h2 className="text-[15px] font-semibold text-foreground">Work Log</h2>
@@ -895,7 +826,26 @@ export default function DepartmentIssueDetailPage() {
                 </ol>
               )}
             </section>
+          </div>
+
+          {/* Right Column — Sidebar */}
+          <div className="space-y-6">
             <IssueComments issueId={issueId} systemEvents={commentSystemEvents} />
+            <IssueTimeline
+              status={issue.status}
+              isUpdating={updateStatusMutation.isPending}
+              hasPhoto={!!issue.afterImageUrl}
+              onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
+            />
+            {isManager && (
+              <AssignTechnicianCard
+                currentAssignedStaffId={issue.assignedStaffId}
+                staffMembers={staffMembers}
+                isUpdating={assignTechnicianMutation.isPending}
+                onAssign={(staffId) => assignTechnicianMutation.mutate(staffId)}
+              />
+            )}
+            <ResolutionETA status={issue.status} />
           </div>
         </div>
       </div>
