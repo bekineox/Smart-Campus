@@ -311,9 +311,8 @@ export class IssuesController {
 
   @Patch(':id')
   @Roles(Role.ADMIN, Role.STAFF)
-  @UsePipes(new ZodValidationPipe(UpdateIssueSchema))
   @ApiOperation({ summary: 'Update an issue' })
-  update(@Param('id') id: string, @Body() updateIssueDto: UpdateIssueDto) {
+  update(@Param('id') id: string, @Body(new ZodValidationPipe(UpdateIssueSchema)) updateIssueDto: UpdateIssueDto) {
     return this.issuesService.update(id, updateIssueDto);
   }
 
