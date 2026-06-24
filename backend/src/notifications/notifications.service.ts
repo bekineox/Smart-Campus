@@ -64,7 +64,11 @@ export class NotificationsService {
     }
   }
 
-  async notifyDepartmentManagers(departmentId: string, message: string, issueId?: string) {
+  async notifyDepartmentManagers(
+    departmentId: string,
+    message: string,
+    issueId?: string,
+  ) {
     const managers = await this.prisma.user.findMany({
       where: {
         role: 'STAFF',

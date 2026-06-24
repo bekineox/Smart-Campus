@@ -12,14 +12,21 @@ import {
   UploadedFiles,
   Query,
   BadRequestException,
+  UsePipes,
 } from '@nestjs/common';
+import type { AuthenticatedRequest } from '../common/types/auth.types';
 import { IssuesService } from './issues.service';
 import type {
   CreateIssueDto,
   UpdateIssueDto,
   MarkAffectedDto,
 } from '@smart-campus/shared';
-import { MarkAffectedSchema } from '@smart-campus/shared';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import {
+  CreateIssueSchema,
+  UpdateIssueSchema,
+  MarkAffectedSchema,
+} from '@smart-campus/shared';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -68,8 +75,9 @@ export class IssuesController {
 
   @Post()
   @Roles(Role.STUDENT, Role.STAFF)
+  @UsePipes(new ZodValidationPipe(CreateIssueSchema))
   @ApiOperation({ summary: 'Create a new issue' })
-  create(@Body() createIssueDto: CreateIssueDto, @Request() req: any) {
+  create(@Body() createIssueDto: CreateIssueDto, @Request() req: AuthenticatedRequest) {
     return this.issuesService.create(createIssueDto, req.user.id);
   }
 
@@ -87,7 +95,7 @@ export class IssuesController {
   })
   @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'] })
   findAll(
-    @Request() req: any,
+    @Request() req: AuthenticatedRequest,
     @Query('sortBy') sortBy?: string,
     @Query('sortOrder') sortOrder?: string,
   ) {
@@ -117,22 +125,22 @@ export class IssuesController {
       },
     },
   })
-  getDepartmentStats(@Request() req: any) {
+  getDepartmentStats(@Request() req: AuthenticatedRequest) {
     return this.issuesService.getDepartmentStats(
       req.user.id,
       req.user.departmentId,
-      req.user.isManager,
+      req.user.isManager ?? false,
     );
   }
 
   @Get('department/analytics')
   @Roles(Role.STAFF, Role.ADMIN)
   @ApiOperation({ summary: 'Get department analytics' })
-  getDepartmentAnalytics(@Request() req: any) {
+  getDepartmentAnalytics(@Request() req: AuthenticatedRequest) {
     return this.issuesService.getDepartmentAnalytics(
       req.user.departmentId,
       req.user.id,
-      req.user.isManager,
+      req.user.isManager ?? false,
     );
   }
 
@@ -148,12 +156,17 @@ export class IssuesController {
   addWorkLog(
     @Param('id') id: string,
     @Body() body: { message: string },
-    @Request() req: any,
+    @Request() req: AuthenticatedRequest,
   ) {
     if (!body.message || body.message.trim().length === 0) {
       throw new BadRequestException('Message cannot be empty');
     }
-    return this.issuesService.addWorkLog(id, req.user.id, body.message, req.user.isManager);
+    return this.issuesService.addWorkLog(
+      id,
+      req.user.id,
+      body.message,
+      req.user.isManager,
+    );
   }
 
   @Patch(':id/status')
@@ -170,9 +183,14 @@ export class IssuesController {
   updateStatus(
     @Param('id') id: string,
     @Body() body: { status: string },
-    @Request() req: any,
+    @Request() req: AuthenticatedRequest,
   ) {
-    return this.issuesService.updateStatus(id, body.status, req.user.id, req.user.isManager);
+    return this.issuesService.updateStatus(
+      id,
+      body.status,
+      req.user.id,
+      req.user.isManager,
+    );
   }
 
   @Post(':id/after-photo')
@@ -192,7 +210,11 @@ export class IssuesController {
     }),
   )
   @ApiOperation({ summary: 'Upload after/completion photo for an issue' })
-  async uploadAfterPhoto(@Param('id') id: string, @UploadedFiles() files: Array<any>, @Request() req: any) {
+  async uploadAfterPhoto(
+    @Param('id') id: string,
+    @UploadedFiles() files: Array<any>,
+    @Request() req: AuthenticatedRequest,
+  ) {
     if (!files || files.length === 0) {
       throw new BadRequestException('No file uploaded');
     }
@@ -200,12 +222,17 @@ export class IssuesController {
     const file = files[0];
     const imageUrl = `http://localhost:3001/uploads/${file.filename}`;
 
-    return this.issuesService.uploadAfterPhoto(id, imageUrl, req.user.id, req.user.isManager);
+    return this.issuesService.uploadAfterPhoto(
+      id,
+      imageUrl,
+      req.user.id,
+      req.user.isManager,
+    );
   }
 
   @Get(':id/impact')
   @ApiOperation({ summary: 'Get impact summary for an issue' })
-  getImpact(@Param('id') id: string, @Request() req: any) {
+  getImpact(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.issuesService.getImpactSummary(id, req.user.id);
   }
 
@@ -217,37 +244,32 @@ export class IssuesController {
 
   @Post(':id/affected')
   @Roles(Role.STUDENT)
+  @UsePipes(new ZodValidationPipe(MarkAffectedSchema))
   @ApiOperation({ summary: 'Mark current student as affected by this issue' })
   markAffected(
     @Param('id') id: string,
     @Body() body: MarkAffectedDto,
-    @Request() req: any,
+    @Request() req: AuthenticatedRequest,
   ) {
-    const parsed = MarkAffectedSchema.safeParse(body);
-    if (!parsed.success) {
-      throw new BadRequestException(
-        parsed.error.errors[0]?.message ?? 'Invalid request body',
-      );
-    }
-    return this.issuesService.markAffected(id, req.user.id, parsed.data);
+    return this.issuesService.markAffected(id, req.user.id, body);
   }
 
   @Delete(':id/affected')
   @Roles(Role.STUDENT)
   @ApiOperation({ summary: 'Remove affected status for current student' })
-  removeAffected(@Param('id') id: string, @Request() req: any) {
+  removeAffected(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.issuesService.removeAffected(id, req.user.id);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get an issue by id' })
-  findOne(@Param('id') id: string, @Request() req: any) {
+  findOne(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.issuesService.findOne(id, req.user.id, req.user.role);
   }
 
   @Post(':id/upvote')
   @ApiOperation({ summary: 'Toggle upvote for an issue' })
-  toggleUpvote(@Param('id') id: string, @Request() req: any) {
+  toggleUpvote(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.issuesService.toggleUpvote(id, req.user.id);
   }
 
@@ -256,8 +278,14 @@ export class IssuesController {
   @ApiOperation({ summary: 'Verify issue resolution' })
   verify(
     @Param('id') id: string,
-    @Body() body: { resolved: boolean; reason?: string; rating?: number; feedback?: string },
-    @Request() req: any,
+    @Body()
+    body: {
+      resolved: boolean;
+      reason?: string;
+      rating?: number;
+      feedback?: string;
+    },
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.issuesService.verify(
       id,
@@ -271,6 +299,7 @@ export class IssuesController {
 
   @Patch(':id')
   @Roles(Role.ADMIN, Role.STAFF)
+  @UsePipes(new ZodValidationPipe(UpdateIssueSchema))
   @ApiOperation({ summary: 'Update an issue' })
   update(@Param('id') id: string, @Body() updateIssueDto: UpdateIssueDto) {
     return this.issuesService.update(id, updateIssueDto);

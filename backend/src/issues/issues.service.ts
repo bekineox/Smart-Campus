@@ -50,14 +50,16 @@ export class IssuesService {
     };
 
     const targetDeptNames = categoryToDeptName[createIssueDto.category] || [];
-    
+
     if (targetDeptNames.length > 0) {
       const departments = await this.prisma.department.findMany({
         where: { isOperational: true },
       });
-      
-      const match = departments.find(d => 
-        targetDeptNames.some(name => d.name.toLowerCase() === name.toLowerCase())
+
+      const match = departments.find((d) =>
+        targetDeptNames.some(
+          (name) => d.name.toLowerCase() === name.toLowerCase(),
+        ),
       );
 
       if (match) {
@@ -385,7 +387,14 @@ export class IssuesService {
     }
   }
 
-  async verify(id: string, resolved: boolean, userId: string, reason?: string, rating?: number, feedback?: string) {
+  async verify(
+    id: string,
+    resolved: boolean,
+    userId: string,
+    reason?: string,
+    rating?: number,
+    feedback?: string,
+  ) {
     const issue = await this.prisma.issue.findUnique({
       where: { id },
       include: { author: true },
@@ -446,7 +455,11 @@ export class IssuesService {
     }
   }
 
-  async getDepartmentStats(userId: string, departmentId: string | null | undefined, isManager: boolean) {
+  async getDepartmentStats(
+    userId: string,
+    departmentId: string | null | undefined,
+    isManager: boolean,
+  ) {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -455,34 +468,35 @@ export class IssuesService {
       ? { assignedDepartmentId: departmentId || undefined }
       : { assignedStaffId: userId };
 
-    const [assigned, inProgress, overdue, resolvedThisMonth] = await Promise.all([
-      this.prisma.issue.count({
-        where: {
-          ...where,
-          status: { not: 'REPORTED' },
-        },
-      }),
-      this.prisma.issue.count({
-        where: {
-          ...where,
-          status: 'IN_PROGRESS',
-        },
-      }),
-      this.prisma.issue.count({
-        where: {
-          ...where,
-          status: 'IN_PROGRESS',
-          updatedAt: { lt: sevenDaysAgo },
-        },
-      }),
-      this.prisma.issue.count({
-        where: {
-          ...where,
-          status: 'RESOLVED',
-          updatedAt: { gte: monthStart },
-        },
-      }),
-    ]);
+    const [assigned, inProgress, overdue, resolvedThisMonth] =
+      await Promise.all([
+        this.prisma.issue.count({
+          where: {
+            ...where,
+            status: { not: 'REPORTED' },
+          },
+        }),
+        this.prisma.issue.count({
+          where: {
+            ...where,
+            status: 'IN_PROGRESS',
+          },
+        }),
+        this.prisma.issue.count({
+          where: {
+            ...where,
+            status: 'IN_PROGRESS',
+            updatedAt: { lt: sevenDaysAgo },
+          },
+        }),
+        this.prisma.issue.count({
+          where: {
+            ...where,
+            status: 'RESOLVED',
+            updatedAt: { gte: monthStart },
+          },
+        }),
+      ]);
 
     return {
       assigned,
@@ -492,7 +506,11 @@ export class IssuesService {
     };
   }
 
-  async getDepartmentAnalytics(departmentId: string | null | undefined, userId: string, isManager: boolean) {
+  async getDepartmentAnalytics(
+    departmentId: string | null | undefined,
+    userId: string,
+    isManager: boolean,
+  ) {
     const where: Prisma.IssueWhereInput = {};
     if (departmentId) {
       where.assignedDepartmentId = departmentId;
@@ -515,13 +533,17 @@ export class IssuesService {
       (issue) => !['RESOLVED', 'REJECTED'].includes(issue.status),
     ).length;
 
-    const resolvedIssuesList = issues.filter((issue) => issue.status === 'RESOLVED');
+    const resolvedIssuesList = issues.filter(
+      (issue) => issue.status === 'RESOLVED',
+    );
     const resolvedIssues = resolvedIssuesList.length;
 
     let averageResolutionTimeMs = 0;
     if (resolvedIssues > 0) {
       const totalMs = resolvedIssuesList.reduce((sum, issue) => {
-        const duration = new Date(issue.updatedAt).getTime() - new Date(issue.createdAt).getTime();
+        const duration =
+          new Date(issue.updatedAt).getTime() -
+          new Date(issue.createdAt).getTime();
         return sum + Math.max(0, duration);
       }, 0);
       averageResolutionTimeMs = totalMs / resolvedIssues;
@@ -534,11 +556,16 @@ export class IssuesService {
         new Date(issue.updatedAt) < sevenDaysAgo,
     ).length;
 
-    const issuesWithRating = resolvedIssuesList.filter((issue) => issue.rating !== null && issue.rating !== undefined);
+    const issuesWithRating = resolvedIssuesList.filter(
+      (issue) => issue.rating !== null && issue.rating !== undefined,
+    );
     let studentSatisfaction = 0;
     let averageRating = 0;
     if (issuesWithRating.length > 0) {
-      const sumRating = issuesWithRating.reduce((sum, issue) => sum + (issue.rating ?? 0), 0);
+      const sumRating = issuesWithRating.reduce(
+        (sum, issue) => sum + (issue.rating ?? 0),
+        0,
+      );
       averageRating = sumRating / issuesWithRating.length;
       studentSatisfaction = Math.round((averageRating / 5) * 100);
     }
@@ -571,7 +598,10 @@ export class IssuesService {
         );
         let averageRating = 0;
         if (ratedIssues.length > 0) {
-          const sumRating = ratedIssues.reduce((sum, issue) => sum + (issue.rating ?? 0), 0);
+          const sumRating = ratedIssues.reduce(
+            (sum, issue) => sum + (issue.rating ?? 0),
+            0,
+          );
           averageRating = Number((sumRating / ratedIssues.length).toFixed(1));
         }
 
@@ -617,14 +647,23 @@ export class IssuesService {
     });
   }
 
-  async addWorkLog(issueId: string, staffId: string, message: string, isManager: boolean = false) {
-    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+  async addWorkLog(
+    issueId: string,
+    staffId: string,
+    message: string,
+    isManager: boolean = false,
+  ) {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+    });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
 
     if (!isManager && issue.assignedStaffId !== staffId) {
-      throw new ForbiddenException('You can only add work logs to issues assigned to you.');
+      throw new ForbiddenException(
+        'You can only add work logs to issues assigned to you.',
+      );
     }
 
     return this.prisma.workLog.create({
@@ -643,7 +682,14 @@ export class IssuesService {
   }
 
   validateStatusTransition(currentStatus: string, newStatus: string) {
-    const validStatuses = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED', 'REJECTED'];
+    const validStatuses = [
+      'REPORTED',
+      'ASSIGNED',
+      'IN_PROGRESS',
+      'VERIFICATION',
+      'RESOLVED',
+      'REJECTED',
+    ];
     if (!validStatuses.includes(newStatus)) {
       throw new BadRequestException(`Invalid status: ${newStatus}`);
     }
@@ -661,7 +707,7 @@ export class IssuesService {
     if (!allowedNextStatuses.includes(newStatus)) {
       throw new BadRequestException(
         `Cannot change status from ${currentStatus} to ${newStatus}. ` +
-        `Allowed statuses: ${allowedNextStatuses.join(', ') || 'none (final state)'}`,
+          `Allowed statuses: ${allowedNextStatuses.join(', ') || 'none (final state)'}`,
       );
     }
   }
@@ -672,17 +718,23 @@ export class IssuesService {
     userId: string,
     isManager: boolean = false,
   ): Promise<any> {
-    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+    });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
 
     if (!isManager && issue.assignedStaffId !== userId) {
-      throw new ForbiddenException('You can only update the status of issues assigned to you.');
+      throw new ForbiddenException(
+        'You can only update the status of issues assigned to you.',
+      );
     }
 
     if (newStatus === 'VERIFICATION' && !issue.afterImageUrl) {
-      throw new BadRequestException('A completion photo must be uploaded before submitting for verification.');
+      throw new BadRequestException(
+        'A completion photo must be uploaded before submitting for verification.',
+      );
     }
 
     this.validateStatusTransition(issue.status, newStatus);
@@ -709,14 +761,23 @@ export class IssuesService {
     return updated;
   }
 
-  async uploadAfterPhoto(issueId: string, imageUrl: string, userId: string, isManager: boolean = false) {
-    const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
+  async uploadAfterPhoto(
+    issueId: string,
+    imageUrl: string,
+    userId: string,
+    isManager: boolean = false,
+  ) {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+    });
     if (!issue) {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
 
     if (!isManager && issue.assignedStaffId !== userId) {
-      throw new ForbiddenException('You can only upload photos for issues assigned to you.');
+      throw new ForbiddenException(
+        'You can only upload photos for issues assigned to you.',
+      );
     }
 
     return this.prisma.issue.update({

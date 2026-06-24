@@ -2,31 +2,35 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { User, Prisma } from '@prisma/client';
 
+const userInclude = {
+  department: true,
+} as const satisfies Prisma.UserInclude;
+
+type UserWithDepartment = Prisma.UserGetPayload<{
+  include: typeof userInclude;
+}>;
+
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
   async user(
     userWhereUniqueInput: Prisma.UserWhereUniqueInput,
-  ): Promise<any | null> {
+  ): Promise<UserWithDepartment | null> {
     return this.prisma.user.findUnique({
       where: userWhereUniqueInput,
-      include: {
-        department: true,
-      },
+      include: userInclude,
     });
   }
 
   async updateUser(params: {
     where: Prisma.UserWhereUniqueInput;
     data: Prisma.UserUpdateInput;
-  }): Promise<any> {
+  }): Promise<UserWithDepartment> {
     return this.prisma.user.update({
       where: params.where,
       data: params.data,
-      include: {
-        department: true,
-      },
+      include: userInclude,
     });
   }
 
@@ -94,49 +98,73 @@ export class UsersService {
     ] = await Promise.all([
       this.prisma.issue.count(),
       this.prisma.issue.count({ where: { status: 'RESOLVED' } }),
-      this.prisma.issue.count({ where: { status: { in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] } } }),
-      this.prisma.issue.count({ where: { priority: { in: ['HIGH', 'CRITICAL'] } } }),
+      this.prisma.issue.count({
+        where: {
+          status: {
+            in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'],
+          },
+        },
+      }),
+      this.prisma.issue.count({
+        where: { priority: { in: ['HIGH', 'CRITICAL'] } },
+      }),
       this.prisma.department.count({ where: { isOperational: true } }),
       this.prisma.user.count({ where: { role: { in: ['STAFF', 'ADMIN'] } } }),
       this.prisma.department.findMany({
         where: { isOperational: true },
         include: {
           _count: {
-            select: { issues: { where: { status: { in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] } } } }
+            select: {
+              issues: {
+                where: {
+                  status: {
+                    in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'],
+                  },
+                },
+              },
+            },
           },
           issues: {
             where: { status: 'RESOLVED' },
-            select: { createdAt: true, updatedAt: true }
-          }
+            select: { createdAt: true, updatedAt: true },
+          },
         },
-        orderBy: { name: 'asc' }
+        orderBy: { name: 'asc' },
       }),
       this.prisma.issue.findMany({
         where: { status: 'RESOLVED' },
-        select: { createdAt: true, updatedAt: true, rating: true }
+        select: { createdAt: true, updatedAt: true, rating: true },
       }),
       // Count unique announcements by filtering out standard system notifications
-      this.prisma.notification.groupBy({
-        by: ['message', 'createdAt'],
-        where: { 
-          issueId: null,
-          NOT: {
-            OR: [
-              { message: { startsWith: 'Your report' } },
-              { message: { startsWith: 'You have been assigned' } },
-              { message: { startsWith: 'New issue assigned' } }
-            ]
-          }
-        }
-      }).then(res => res.length),
+      this.prisma.notification
+        .groupBy({
+          by: ['message', 'createdAt'],
+          where: {
+            issueId: null,
+            NOT: {
+              OR: [
+                { message: { startsWith: 'Your report' } },
+                { message: { startsWith: 'You have been assigned' } },
+                { message: { startsWith: 'New issue assigned' } },
+              ],
+            },
+          },
+        })
+        .then((res) => res.length),
       this.prisma.issue.findMany({
         orderBy: { createdAt: 'desc' },
         take: 5,
-        select: { id: true, title: true, createdAt: true, category: true, status: true }
-      })
+        select: {
+          id: true,
+          title: true,
+          createdAt: true,
+          category: true,
+          status: true,
+        },
+      }),
     ]);
 
-    const mappedDepartments = departments.map(dept => {
+    const mappedDepartments = departments.map((dept) => {
       let icon = '🏢';
       const name = dept.name.toLowerCase();
       if (name.includes('water')) icon = '🚰';
@@ -151,7 +179,11 @@ export class UsersService {
       // Compute exact average resolution for this department
       let avgResHours = 'N/A';
       if (dept.issues.length > 0) {
-        const totalMs = dept.issues.reduce((acc, issue) => acc + (issue.updatedAt.getTime() - issue.createdAt.getTime()), 0);
+        const totalMs = dept.issues.reduce(
+          (acc, issue) =>
+            acc + (issue.updatedAt.getTime() - issue.createdAt.getTime()),
+          0,
+        );
         const avgMs = totalMs / dept.issues.length;
         avgResHours = Math.round(avgMs / (1000 * 60 * 60)) + 'h';
       }
@@ -168,25 +200,32 @@ export class UsersService {
     // Compute global average resolution
     let globalAvgRes = 'N/A';
     if (resolvedIssuesList.length > 0) {
-      const totalMs = resolvedIssuesList.reduce((acc, issue) => acc + (issue.updatedAt.getTime() - issue.createdAt.getTime()), 0);
+      const totalMs = resolvedIssuesList.reduce(
+        (acc, issue) =>
+          acc + (issue.updatedAt.getTime() - issue.createdAt.getTime()),
+        0,
+      );
       const avgMs = totalMs / resolvedIssuesList.length;
       globalAvgRes = Math.round(avgMs / (1000 * 60 * 60)) + 'h';
     }
 
     // Compute student satisfaction (assuming ratings are 1-5)
     let studentSatisfaction = 'N/A';
-    const ratedIssues = resolvedIssuesList.filter(i => i.rating !== null);
+    const ratedIssues = resolvedIssuesList.filter((i) => i.rating !== null);
     if (ratedIssues.length > 0) {
-      const totalRating = ratedIssues.reduce((acc, issue) => acc + (issue.rating || 0), 0);
+      const totalRating = ratedIssues.reduce(
+        (acc, issue) => acc + (issue.rating || 0),
+        0,
+      );
       const maxPossible = ratedIssues.length * 5;
       studentSatisfaction = Math.round((totalRating / maxPossible) * 100) + '%';
     }
 
     // Map recent activity
-    const recentActivity = recentIssues.map(issue => ({
+    const recentActivity = recentIssues.map((issue) => ({
       text: `Issue ${issue.status}: ${issue.title}`,
       time: issue.createdAt,
-      category: issue.category
+      category: issue.category,
     }));
 
     return {

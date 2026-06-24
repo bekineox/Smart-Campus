@@ -37,6 +37,8 @@ Smart Campus allows university students and staff to:
 - **Vote** on issues to prioritize what matters most
 - **Receive** notifications when issue statuses change
 - **Manage** issues through an admin dashboard
+- **Verify** resolutions and provide feedback ratings
+- **Analyze** department performance with KPIs and analytics
 
 The platform communicates four core values through its design:
 - 🟦 **Trust** — Official university system feel
@@ -59,6 +61,7 @@ The platform communicates four core values through its design:
 | **Database** | PostgreSQL (Neon — cloud hosted)    |
 | **Validation** | Zod (shared schemas)              |
 | **Monorepo** | pnpm workspaces                     |
+| **Security** | bcrypt, JWT token versioning, rate limiting, XSS sanitization |
 
 ---
 
@@ -68,65 +71,70 @@ The platform communicates four core values through its design:
 Smart Campus/
 ├── package.json              # Root workspace config & scripts
 ├── pnpm-workspace.yaml       # pnpm workspace definition
-├── docker-compose.yml        # (optional) Docker config
+├── docker-compose.yml        # Local PostgreSQL via Docker
 │
 ├── shared/                   # 📦 Shared package (@smart-campus/shared)
 │   ├── package.json
 │   └── src/
-│       └── index.ts          # Zod schemas, DTOs, enums
+│       └── index.ts          # Zod schemas, DTOs, enums, utilities
 │
 ├── backend/                  # 🔧 NestJS API server (port 3001)
 │   ├── package.json
-│   ├── .env                  # Environment variables
+│   ├── .env / .env.example   # Environment variables
 │   ├── prisma/
-│   │   └── schema.prisma     # Database schema
+│   │   ├── schema.prisma     # Database schema
+│   │   └── seed.ts           # Dev seed data
 │   └── src/
-│       ├── main.ts           # App entry point + Swagger
-│       ├── app.module.ts     # Root module
+│       ├── main.ts           # App entry point + Swagger + global guards/pipes
+│       ├── app.module.ts     # Root module + ThrottlerModule + bootstrap seeding
+│       ├── common/pipes/
+│       │   └── sanitize-html.pipe.ts  # XSS protection
 │       ├── prisma/           # Prisma service
-│       ├── auth/             # Authentication module
+│       ├── auth/             # Authentication module (JWT, rate limiting)
 │       │   ├── auth.module.ts
 │       │   ├── auth.controller.ts
 │       │   ├── auth.service.ts
-│       │   ├── jwt.strategy.ts
-│       │   └── jwt-auth.guard.ts
-│       ├── users/            # Users module
+│       │   ├── jwt.strategy.ts        # Token version validation
+│       │   ├── jwt-auth.guard.ts
+│       │   ├── roles.decorator.ts
+│       │   └── roles.guard.ts
+│       ├── users/            # Users module (admin stats, departments)
 │       │   ├── users.module.ts
+│       │   ├── users.controller.ts
 │       │   └── users.service.ts
-│       └── issues/           # Issues module
-│           ├── issues.module.ts
-│           ├── issues.controller.ts
-│           └── issues.service.ts
+│       ├── issues/           # Issues module (full lifecycle)
+│       │   ├── issues.module.ts
+│       │   ├── issues.controller.ts
+│       │   ├── issues.service.ts
+│       │   └── impact.utils.ts
+│       └── notifications/    # Notifications module
+│           ├── notifications.module.ts
+│           ├── notifications.controller.ts
+│           └── notifications.service.ts
 │
 └── frontend/                 # 🎨 Next.js client (port 3000)
     ├── package.json
     └── src/
-        ├── app/
-        │   ├── layout.tsx          # Root layout (Inter font, dark mode)
-        │   ├── globals.css         # Design system tokens
-        │   ├── page.tsx            # Landing page
-        │   ├── login/page.tsx      # Login page
-        │   ├── register/page.tsx   # Register page
-        │   ├── dashboard/
-        │   │   ├── layout.tsx      # Dashboard layout (sidebar)
-        │   │   └── page.tsx        # Dashboard with KPIs + issue list
-        │   └── issues/
-        │       └── new/page.tsx    # Report issue form
+        ├── app/              # App Router (role-based layouts)
+        │   ├── layout.tsx
+        │   ├── globals.css
+        │   ├── page.tsx      # Landing page
+        │   ├── login/
+        │   ├── register/
+        │   ├── student/      # Student dashboard, issues, reports, notifications
+        │   ├── department/   # Staff dashboard, assigned issues, analytics
+        │   └── admin/        # Admin dashboard, users, departments, analytics
         ├── components/
-        │   ├── providers.tsx       # React Query provider
-        │   ├── layout/
-        │   │   ├── sidebar.tsx     # Sidebar navigation
-        │   │   └── topbar.tsx      # Top bar (search + notifications)
-        │   └── ui/                 # shadcn/ui components
-        │       ├── button.tsx
-        │       ├── card.tsx
-        │       ├── input.tsx
-        │       ├── label.tsx
-        │       ├── badge.tsx
-        │       ├── select.tsx
-        │       └── textarea.tsx
+        │   ├── providers.tsx
+        │   ├── auth/
+        │   ├── dashboard/
+        │   ├── issues/
+        │   ├── layout/       # Role-based sidebars + topbar
+        │   └── ui/           # shadcn/ui components
         └── lib/
-            └── utils.ts            # cn() utility
+            ├── utils.ts
+            ├── design-system.ts
+            └── use-auth-token.ts
 ```
 
 ---
@@ -137,7 +145,7 @@ Smart Campus/
 
 - **Node.js** ≥ 18
 - **pnpm** ≥ 9 (`npm install -g pnpm`)
-- A **PostgreSQL** database (we use [Neon](https://neon.tech) for cloud hosting)
+- A **PostgreSQL** database (we use [Neon](https://neon.tech) for cloud hosting, or Docker locally)
 
 ### Installation
 
@@ -160,9 +168,12 @@ cp backend/.env.example backend/.env
 cd backend
 npx prisma db push
 npx prisma generate
+
+# 6. Seed dev data (optional)
+npx prisma db seed
 cd ..
 
-# 6. Start development servers (frontend + backend)
+# 7. Start development servers (frontend + backend)
 pnpm run dev
 ```
 
@@ -178,17 +189,20 @@ The app will be available at:
 Create a `backend/.env` file:
 
 ```env
-# Database (Neon PostgreSQL)
+# Database (Neon PostgreSQL or local Docker)
 DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
 
 # Server
 PORT=3001
 
-# Authentication
+# Authentication (change this in production!)
 JWT_SECRET="your-secret-key-here"
+
+# Frontend URL for CORS (optional, defaults to allow-all in dev)
+FRONTEND_URL="http://localhost:3000"
 ```
 
-> ⚠️ **Never commit `.env` to version control.** Add it to `.gitignore`.
+> ⚠️ **Never commit `.env` to version control.** It is already in `.gitignore`.
 
 ---
 
@@ -206,24 +220,40 @@ The Prisma schema defines the following models:
 │ email        │     │ title        │     │ name         │
 │ password     │     │ description  │     └──────────────┘
 │ name         │     │ category     │
-│ role         │     │ status       │
-│ createdAt    │     │ priority     │
-│ updatedAt    │     │ location     │
-└──────┬───────┘     │ imageUrl?    │
-       │             │ authorId     │
-       │             │ createdAt    │
-       ▼             │ updatedAt    │
-┌──────────────┐     └──────┬───────┘
-│   Upvote     │◀───────────┘
+│ role         │     │ status       │     ┌──────────────┐
+│ departmentId │     │ priority     │     │  WorkLog     │
+│ isManager    │     │ location     │     │              │
+│ tokenVersion │     │ imageUrl?    │     │ message      │
+│ 2FA enabled  │     │ afterImageUrl│     │ staffId      │
+│ createdAt    │     │ internalNotes│     │ issueId      │
+│ updatedAt    │     │ rating       │     └──────────────┘
+└──────┬───────┘     │ resolutionFeedback     ┌──────────────┐
+       │             │ affectedStudentsCount  │ Notification │
+       │             │ supportVotesCount      │              │
+       ▼             │ impactLevel            │ userId       │
+┌──────────────┐     │ authorId               │ message      │
+│ LoginHistory │     │ assignedDeptId         │ issueId?     │
+│              │     │ assignedStaffId        │ read         │
+│ ipAddress    │     │ createdAt              │ createdAt    │
+│ userAgent    │     │ updatedAt              └──────────────┘
+└──────────────┘     └──────┬───────┘
+       │                   │
+       │             ┌──────────────┐
+       │             │  Upvote      │
+       │             │              │
+       │             │ userId       │
+       │             │ issueId      │
+       │             └──────────────┘
+       │
+       ▼
+┌──────────────┐
+│ IssueImpact  │
 │              │
-│ userId       │     ┌──────────────┐
-│ issueId      │     │ Notification │
-└──────────────┘     │              │
-                     │ userId       │
-                     │ message      │
-                     │ read         │
-                     │ createdAt    │
-                     └──────────────┘
+│ studentId    │
+│ issueId      │
+│ building     │
+│ floor        │
+└──────────────┘
 ```
 
 ### Enums
@@ -232,8 +262,9 @@ The Prisma schema defines the following models:
 | --------------- | ------------------------------------------------------------------- |
 | `Role`          | `STUDENT`, `ADMIN`, `STAFF`                                         |
 | `Priority`      | `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`                                 |
+| `ImpactLevel`   | `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`                               |
 | `IssueCategory` | `DORMITORY`, `WATER`, `ELECTRICITY`, `CLASSROOM`, `CAFETERIA`, `ENVIRONMENT`, `SECURITY` |
-| `IssueStatus`   | `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`                         |
+| `IssueStatus`   | `REPORTED`, `ASSIGNED`, `IN_PROGRESS`, `VERIFICATION`, `RESOLVED`, `REJECTED` |
 
 ---
 
@@ -241,102 +272,63 @@ The Prisma schema defines the following models:
 
 Base URL: `http://localhost:3001`
 
+All authenticated endpoints require `Authorization: Bearer <token>`.
+
 ### Authentication
 
-| Method | Endpoint              | Auth   | Description              |
-| ------ | --------------------- | ------ | ------------------------ |
-| POST   | `/api/auth/register`  | ❌ No  | Register a new user      |
-| POST   | `/api/auth/login`     | ❌ No  | Login and get JWT token  |
-| GET    | `/api/auth/profile`   | ✅ JWT | Get current user profile |
-
-#### POST `/api/auth/register`
-
-```json
-// Request
-{
-  "name": "John Doe",
-  "email": "john@university.edu",
-  "password": "securepassword123"
-}
-
-// Response 201
-{
-  "access_token": "eyJhbGciOiJIUzI1NiIs...",
-  "user": {
-    "id": "uuid",
-    "email": "john@university.edu",
-    "name": "John Doe",
-    "role": "STUDENT"
-  }
-}
-```
-
-#### POST `/api/auth/login`
-
-```json
-// Request
-{
-  "email": "john@university.edu",
-  "password": "securepassword123"
-}
-
-// Response 200
-{
-  "access_token": "eyJhbGciOiJIUzI1NiIs...",
-  "user": { "id": "uuid", "email": "...", "name": "...", "role": "STUDENT" }
-}
-```
+| Method | Endpoint                | Auth   | Rate Limit | Description              |
+| ------ | ----------------------- | ------ | ---------- | ------------------------ |
+| POST   | `/api/auth/register`    | ❌ No  | 5/min      | Register a new user      |
+| POST   | `/api/auth/login`       | ❌ No  | 5/min      | Login and get JWT token  |
+| GET    | `/api/auth/profile`     | ✅ JWT | —          | Get current user profile |
+| PATCH  | `/api/auth/profile`     | ✅ JWT | —          | Update profile           |
+| POST   | `/api/auth/change-password` | ✅ JWT | —      | Change password          |
+| GET    | `/api/auth/security-info`   | ✅ JWT | —      | Security audit (login history, 2FA, active sessions) |
+| POST   | `/api/auth/toggle-2fa`      | ✅ JWT | —      | Toggle 2FA               |
+| POST   | `/api/auth/logout-all-devices` | ✅ JWT | —   | Invalidate all sessions  |
+| GET    | `/api/auth/departments`     | ✅ JWT | —      | List all departments     |
 
 ### Issues
 
-All issue endpoints require a valid JWT token in the `Authorization: Bearer <token>` header.
+| Method | Endpoint                          | Auth   | Role        | Description                          |
+| ------ | --------------------------------- | ------ | ----------- | ------------------------------------ |
+| POST   | `/api/issues`                     | ✅ JWT | Student/Staff | Create a new issue               |
+| POST   | `/api/issues/upload`              | ✅ JWT | Student/Staff | Upload evidence photos/videos      |
+| GET    | `/api/issues`                     | ✅ JWT | Any         | List all issues (role-filtered)      |
+| GET    | `/api/issues/:id`                 | ✅ JWT | Any         | Get issue details                    |
+| GET    | `/api/issues/:id/impact`          | ✅ JWT | Any         | Impact summary (affected count, votes) |
+| GET    | `/api/issues/:id/affected-breakdown` | ✅ JWT | Any      | Location breakdown of affected students |
+| POST   | `/api/issues/:id/affected`        | ✅ JWT | Student     | Mark self as affected                |
+| DELETE | `/api/issues/:id/affected`        | ✅ JWT | Student     | Remove affected status               |
+| POST   | `/api/issues/:id/upvote`          | ✅ JWT | Any         | Toggle upvote                        |
+| POST   | `/api/issues/:id/verify`          | ✅ JWT | Student     | Verify resolution (approve/reject)   |
+| PATCH  | `/api/issues/:id`               | ✅ JWT | Admin/Staff | Update issue (assign, priority, etc.) |
+| PATCH  | `/api/issues/:id/status`          | ✅ JWT | Staff       | Update status with validation        |
+| POST   | `/api/issues/:id/work-logs`       | ✅ JWT | Staff       | Add work log entry                   |
+| GET    | `/api/issues/:id/work-logs`       | ✅ JWT | Any         | Get work logs for an issue           |
+| POST   | `/api/issues/:id/after-photo`     | ✅ JWT | Staff       | Upload completion photo              |
+| GET    | `/api/issues/department/stats`      | ✅ JWT | Staff       | Department KPI statistics            |
+| GET    | `/api/issues/department/analytics`  | ✅ JWT | Staff/Admin | Department analytics + scoreboard  |
+| DELETE | `/api/issues/:id`                 | ✅ JWT | Admin       | Delete an issue                      |
 
-| Method | Endpoint            | Auth   | Description             |
-| ------ | ------------------- | ------ | ----------------------- |
-| POST   | `/api/issues`       | ✅ JWT | Create a new issue      |
-| GET    | `/api/issues`       | ✅ JWT | Get all issues          |
-| GET    | `/api/issues/:id`   | ✅ JWT | Get issue by ID         |
-| PATCH  | `/api/issues/:id`   | ✅ JWT | Update issue            |
-| DELETE | `/api/issues/:id`   | ✅ JWT | Delete issue            |
+### Users (Admin)
 
-#### POST `/api/issues`
+| Method | Endpoint                | Auth   | Role  | Description                    |
+| ------ | ----------------------- | ------ | ----- | ------------------------------ |
+| GET    | `/api/users`            | ✅ JWT | Admin | List all users                 |
+| PATCH  | `/api/users/:id`        | ✅ JWT | Admin | Update user role/department    |
+| GET    | `/api/users/admin/stats`| ✅ JWT | Admin | Platform-wide statistics       |
+| GET    | `/api/users/department-staff` | ✅ JWT | Staff | List staff in department  |
+| POST   | `/api/users/departments` | ✅ JWT | Admin | Create department             |
+| DELETE | `/api/users/departments/:id` | ✅ JWT | Admin | Delete department         |
 
-```json
-// Request
-{
-  "title": "Broken AC in Library Room 3",
-  "description": "The air conditioning unit has been making loud noises and not cooling.",
-  "category": "CLASSROOM",
-  "priority": "HIGH",
-  "location": "Main Library, 3rd Floor, Room 301",
-  "imageUrl": "https://example.com/photo.jpg"  // optional
-}
+### Notifications
 
-// Response 201
-{
-  "id": "uuid",
-  "title": "Broken AC in Library Room 3",
-  "description": "...",
-  "category": "CLASSROOM",
-  "status": "OPEN",
-  "priority": "HIGH",
-  "location": "Main Library, 3rd Floor, Room 301",
-  "authorId": "uuid",
-  "author": { "name": "John Doe", "email": "john@university.edu" },
-  "createdAt": "2026-06-15T12:00:00.000Z",
-  "updatedAt": "2026-06-15T12:00:00.000Z"
-}
-```
-
-#### PATCH `/api/issues/:id`
-
-```json
-// Request (any combination)
-{
-  "status": "IN_PROGRESS",
-  "priority": "CRITICAL"
-}
-```
+| Method | Endpoint                       | Auth   | Role  | Description              |
+| ------ | ------------------------------ | ------ | ----- | ------------------------ |
+| GET    | `/api/notifications`           | ✅ JWT | Any   | Get my notifications     |
+| POST   | `/api/notifications/:id/read`    | ✅ JWT | Any   | Mark as read             |
+| POST   | `/api/notifications/announcement`| ✅ JWT | Admin | Send global announcement |
 
 ---
 
@@ -361,10 +353,12 @@ All issue endpoints require a valid JWT token in the `Authorization: Bearer <tok
 
 | Status        | Style               |
 | ------------- | -------------------- |
-| 🔵 Open       | Blue pill            |
-| 🟡 In Progress | Amber pill          |
+| 🔵 Reported   | Blue pill            |
+| 🟡 Assigned     | Amber pill          |
+| 🟠 In Progress | Orange pill          |
+| 🟣 Verification | Purple pill         |
 | 🟢 Resolved   | Green pill           |
-| ⚫ Closed      | Gray pill            |
+| ⚫ Rejected    | Gray pill            |
 
 ### Priority Badges
 
@@ -377,37 +371,62 @@ All issue endpoints require a valid JWT token in the `Authorization: Bearer <tok
 
 ### Typography
 
-- **Font**: Inter (loaded via `next/font/google`)
+- **Font**: Inter + JetBrains Mono (via `next/font/google`)
 - **H1**: 28–32px, font-weight 800
 - **H2**: 20–24px, font-weight 700
 - **Body**: 14–16px, font-weight 400
 - **Small/Muted**: 12–13px, font-weight 500
 
-### Components
-
-All UI components are from [shadcn/ui](https://ui.shadcn.com/):
-- `Button`, `Card`, `Input`, `Label`, `Badge`, `Select`, `Textarea`
-
-Layout components:
-- `Sidebar` — Fixed left navigation (240px, collapsible)
-- `Topbar` — Sticky top bar with search, notifications, profile
-
 ---
 
 ## Pages & Routes
 
-| Route                 | Page                    | Auth   | Description                        |
-| --------------------- | ----------------------- | ------ | ---------------------------------- |
-| `/`                   | Landing Page            | ❌ No  | Public marketing page              |
-| `/login`              | Login                   | ❌ No  | Email + password sign in           |
-| `/register`           | Register                | ❌ No  | Create a new account               |
-| `/dashboard`          | Dashboard               | ✅ Yes | KPI cards + issue list             |
-| `/dashboard/my-reports` | My Reports            | ✅ Yes | Issues created by current user     |
-| `/dashboard/all-issues` | All Issues            | ✅ Yes | Filterable list of all issues      |
-| `/dashboard/notifications` | Notifications      | ✅ Yes | Real-time status update alerts     |
-| `/dashboard/admin`    | Admin Panel             | ✅ Admin | Manage users, departments, issues |
-| `/dashboard/settings` | Settings                | ✅ Yes | Account settings                   |
-| `/issues/new`         | Report Issue            | ✅ Yes | Create a new issue report          |
+### Public
+
+| Route       | Page              | Auth   | Description                        |
+| ----------- | ----------------- | ------ | ---------------------------------- |
+| `/`         | Landing Page      | ❌ No  | Public marketing page              |
+| `/login`    | Login             | ❌ No  | Email + password sign in           |
+| `/register` | Register          | ❌ No  | Create a new account               |
+
+### Student
+
+| Route                        | Page                  | Auth   | Description                        |
+| ---------------------------- | --------------------- | ------ | ---------------------------------- |
+| `/student/dashboard`         | Dashboard             | ✅ Yes | KPI cards + issue list             |
+| `/student/issues`            | All Issues            | ✅ Yes | Filterable list of all issues      |
+| `/student/issues/:id`        | Issue Detail          | ✅ Yes | View issue, upvote, mark affected  |
+| `/student/my-reports`        | My Reports            | ✅ Yes | Issues created by current user     |
+| `/student/notifications`     | Notifications         | ✅ Yes | Status update alerts               |
+| `/student/report-issue`      | Report Issue          | ✅ Yes | Create a new issue report          |
+| `/student/profile`           | Profile               | ✅ Yes | Account settings                   |
+
+### Staff / Department
+
+| Route                              | Page              | Auth   | Description                        |
+| ---------------------------------- | ----------------- | ------ | ---------------------------------- |
+| `/department/dashboard`            | Dashboard         | ✅ Yes | Staff KPIs + assigned issues       |
+| `/department/assigned-issues`      | Assigned Issues   | ✅ Yes | Manage assigned issues             |
+| `/department/issues/:id`           | Issue Detail      | ✅ Yes | Update status, add work logs       |
+| `/department/analytics`            | Analytics         | ✅ Yes | Department performance metrics     |
+| `/department/notifications`        | Notifications     | ✅ Yes | Department alerts                |
+| `/department/profile`              | Profile           | ✅ Yes | Account settings                   |
+
+### Admin
+
+| Route                              | Page              | Auth   | Description                        |
+| ---------------------------------- | ----------------- | ------ | ---------------------------------- |
+| `/admin/dashboard`                 | Admin Dashboard   | ✅ Admin | Platform stats, recent activity  |
+| `/admin/analytics`                 | Analytics         | ✅ Admin | Global KPIs + department scoreboard |
+| `/admin/announcements`             | Announcements     | ✅ Admin | Send global notifications          |
+| `/admin/assignments`               | Assignments       | ✅ Admin | Route issues to departments/staff  |
+| `/admin/departments`               | Departments       | ✅ Admin | Manage departments                 |
+| `/admin/departments/:id`           | Department Detail | ✅ Admin | View department staff & issues     |
+| `/admin/issues`                    | All Issues        | ✅ Admin | Full issue list                    |
+| `/admin/users`                     | Users             | ✅ Admin | Manage users, roles, departments   |
+| `/admin/settings`                  | Settings          | ✅ Admin | System settings                    |
+| `/admin/notifications`             | Notifications     | ✅ Admin | Admin alerts                     |
+| `/admin/profile`                   | Profile           | ✅ Admin | Account settings                 |
 
 ---
 
@@ -417,32 +436,46 @@ Layout components:
 
 - [x] User registration & login with JWT
 - [x] Password hashing with bcrypt
-- [x] Issue CRUD (Create, Read, Update, Delete)
+- [x] JWT token versioning (invalidate all sessions via `logoutAllDevices`)
+- [x] Role-based access control (Student / Staff / Admin)
+- [x] Issue CRUD with full lifecycle (Reported → Assigned → In Progress → Verification → Resolved / Rejected)
+- [x] Automatic department routing based on issue category
+- [x] Status transition validation (no skipping stages)
 - [x] Issue categorization (7 categories)
 - [x] Priority levels (Low → Critical)
-- [x] Status tracking (Open → In Progress → Resolved → Closed)
-- [x] Location tagging
-- [x] Image URL support
-- [x] KPI dashboard (Total, Pending, In Progress, Resolved)
+- [x] Impact level calculation based on affected students
+- [x] Location tagging with building/floor breakdown
+- [x] Image upload + after/completion photo upload
+- [x] Upvoting system with toggle support
+- [x] Mark-as-affected system (students report impact)
+- [x] Work logs (staff audit trail)
+- [x] Verification flow (students verify resolution + rating/feedback)
+- [x] KPI dashboard (Total, Pending, In Progress, Resolved, Critical)
+- [x] Department analytics (resolution time, satisfaction score, staff scoreboard)
+- [x] Admin platform statistics (department oversight, health metrics, recent activity)
+- [x] Notifications system (status updates, department routing, global announcements)
+- [x] Login history tracking (IP, user agent, active sessions)
+- [x] 2FA toggle support (infrastructure ready)
 - [x] Dark mode (default for students)
-- [x] Sidebar dashboard layout
+- [x] Role-based sidebar layouts (Student / Staff / Admin)
 - [x] Responsive design
 - [x] Swagger API documentation
 - [x] Shared Zod validation schemas
 - [x] pnpm monorepo with single `pnpm run dev` command
+- [x] Rate limiting (5 req/min on auth, 20 req/10s default)
+- [x] XSS input sanitization on all body inputs
+- [x] Database seeding script for dev data
 
 ### 🔜 Planned
 
-- [ ] Upvoting system (👍 thumbs up with count)
 - [ ] Real-time notifications (WebSocket / SSE)
-- [ ] Filtering by category, priority, status, building
-- [ ] My Reports page (user's own issues)
-- [ ] Admin panel (manage users, assign departments)
-- [ ] Image upload (drag & drop with file storage)
-- [ ] Email notifications
-- [ ] Role-based access control (Student vs Admin vs Staff)
+- [ ] Email notifications (SendGrid / Resend)
 - [ ] Issue comments & discussion threads
-- [ ] Analytics dashboard for administrators
+- [ ] Analytics dashboard charts (visual graphs)
+- [ ] File attachment previews
+- [ ] Bulk issue operations
+- [ ] Advanced search & filtering
+- [ ] Mobile app (React Native / Expo)
 
 ---
 
@@ -468,6 +501,7 @@ Run from the `backend/` directory:
 | `npx prisma generate`         | Regenerate the Prisma Client         |
 | `npx prisma studio`           | Open Prisma Studio (DB browser)      |
 | `npx prisma migrate dev`      | Create a migration                   |
+| `npx prisma db seed`          | Run dev seed script                  |
 
 ---
 
@@ -495,7 +529,23 @@ pnpm --filter backend start:prod
 
 ### Database
 
-The project uses [Neon](https://neon.tech) for serverless PostgreSQL. No database server management required.
+The project uses [Neon](https://neon.tech) for serverless PostgreSQL. No database server management required. For local development, Docker Compose is included:
+
+```bash
+docker-compose up -d
+# Then set DATABASE_URL=postgresql://admin:password@localhost:5432/smart_campus
+```
+
+---
+
+## Security Notes
+
+- **JWT Secret**: Use a strong random secret in production (`openssl rand -base64 32`)
+- **Token Versioning**: `logoutAllDevices` bumps `tokenVersion` in the DB; existing JWTs are immediately invalidated
+- **Rate Limiting**: Auth endpoints are limited to 5 requests/minute; all others to 20/10s
+- **XSS Protection**: All string inputs are HTML-escaped before reaching the database
+- **CORS**: In production, set `FRONTEND_URL` to restrict CORS origins
+- **Passwords**: Hashed with bcrypt (cost factor 10)
 
 ---
 

@@ -8,6 +8,8 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { RegisterDto, LoginDto } from '@smart-campus/shared';
 import { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '@prisma/client';
+import type { AuthenticatedUser } from '../common/types/auth.types';
 
 @Injectable()
 export class AuthService {
@@ -17,10 +19,14 @@ export class AuthService {
     private prisma: PrismaService,
   ) {}
 
-  async validateUser(email: string, pass: string): Promise<any> {
+  async validateUser(
+    email: string,
+    pass: string,
+  ): Promise<Omit<AuthenticatedUser, never> | null> {
     const user = await this.usersService.user({ email });
     if (user && (await bcrypt.compare(pass, user.password))) {
-      const { password, ...result } = user;
+      const { password: _pw, ...result } = user;
+      void _pw;
       return result;
     }
     return null;
@@ -41,7 +47,12 @@ export class AuthService {
       },
     });
 
-    const payload = { email: user.email, sub: user.id, role: user.role };
+    const payload = {
+      email: user.email,
+      sub: user.id,
+      role: user.role,
+      tokenVersion: user.tokenVersion ?? 0,
+    };
     return {
       access_token: this.jwtService.sign(payload),
       user: {
@@ -69,7 +80,12 @@ export class AuthService {
       name: registerDto.name,
     });
 
-    const payload = { email: user.email, sub: user.id, role: user.role };
+    const payload = {
+      email: user.email,
+      sub: user.id,
+      role: user.role,
+      tokenVersion: user.tokenVersion ?? 0,
+    };
     return {
       access_token: this.jwtService.sign(payload),
       user: {
@@ -83,12 +99,16 @@ export class AuthService {
 
   async updateProfile(
     userId: string,
-    data: { name?: string; departmentId?: string },
+    data: { name?: string; departmentId?: string | null },
   ) {
-    const updateData: any = {};
+    const updateData: Prisma.UserUpdateInput = {};
     if (data.name !== undefined) updateData.name = data.name;
     if (data.departmentId !== undefined) {
-      updateData.departmentId = data.departmentId || null;
+      if (data.departmentId === null || data.departmentId === '') {
+        updateData.department = { disconnect: true };
+      } else {
+        updateData.department = { connect: { id: data.departmentId } };
+      }
     }
 
     const user = await this.usersService.updateUser({
@@ -97,11 +117,16 @@ export class AuthService {
     });
 
     // Return updated user profile info omitting password
-    const { password, ...result } = user;
+    const { password: _pw, ...result } = user;
+    void _pw;
     return result;
   }
 
-  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
     const user = await this.usersService.user({ id: userId });
     if (!user) {
       throw new UnauthorizedException('User not found');

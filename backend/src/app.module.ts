@@ -1,5 +1,6 @@
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config'; // Import ConfigModule
+import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
@@ -12,7 +13,16 @@ import * as bcrypt from 'bcrypt';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }), // Add ConfigModule here
+    ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          name: 'default',
+          limit: 20,
+          ttl: 10_000, // 20 requests per 10 seconds
+        },
+      ],
+    }),
     PrismaModule,
     UsersModule,
     AuthModule,
@@ -42,7 +52,6 @@ export class AppModule implements OnApplicationBootstrap {
       const password = 'AdminPassword123';
       const name = 'System Admin';
 
-      // Check if the user email already exists as a student or staff
       const existing = await this.prisma.user.findUnique({
         where: { email },
       });
@@ -98,7 +107,6 @@ export class AppModule implements OnApplicationBootstrap {
         });
         console.log(`✅ Seeded department: ${name}`);
       } else {
-        // Ensure they are marked as operational
         await this.prisma.department.update({
           where: { id: existingDept.id },
           data: { isOperational: true },
