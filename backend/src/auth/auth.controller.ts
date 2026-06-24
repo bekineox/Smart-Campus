@@ -8,7 +8,6 @@ import {
   Request,
   Req,
   BadRequestException,
-  UsePipes,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import type { RegisterDto, LoginDto } from '@smart-campus/shared';
@@ -32,21 +31,24 @@ export class AuthController {
 
   @Post('register')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @UsePipes(new ZodValidationPipe(RegisterSchema))
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({ status: 201, description: 'User successfully registered.' })
   @ApiResponse({ status: 400, description: 'Bad Request.' })
-  async register(@Body() registerDto: RegisterDto) {
+  async register(
+    @Body(new ZodValidationPipe(RegisterSchema)) registerDto: RegisterDto,
+  ) {
     return this.authService.register(registerDto);
   }
 
   @Post('login')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @UsePipes(new ZodValidationPipe(LoginSchema))
   @ApiOperation({ summary: 'Log in a user' })
   @ApiResponse({ status: 200, description: 'User successfully logged in.' })
   @ApiResponse({ status: 401, description: 'Unauthorized.' })
-  async login(@Body() loginDto: LoginDto, @Req() req: ExpressRequest) {
+  async login(
+    @Body(new ZodValidationPipe(LoginSchema)) loginDto: LoginDto,
+    @Req() req: ExpressRequest,
+  ) {
     const rawIp = req.headers['x-forwarded-for'];
     const ip =
       (Array.isArray(rawIp) ? rawIp[0] : rawIp) ||
