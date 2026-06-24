@@ -26,7 +26,9 @@ export class UsersController {
 
   @Get('department-staff')
   @Roles(Role.STAFF)
-  @ApiOperation({ summary: 'Get staff members of the current user\'s department' })
+  @ApiOperation({
+    summary: "Get staff members of the current user's department",
+  })
   findDeptStaff(@Request() req: any) {
     if (!req.user.departmentId) {
       return [];
@@ -35,7 +37,9 @@ export class UsersController {
   }
 
   @Get('admin/stats')
-  @ApiOperation({ summary: 'Get overall platform statistics for admin dashboard' })
+  @ApiOperation({
+    summary: 'Get overall platform statistics for admin dashboard',
+  })
   getAdminStats() {
     return this.usersService.getAdminStats();
   }
@@ -50,7 +54,8 @@ export class UsersController {
   @ApiOperation({ summary: 'Update user role/department' })
   update(
     @Param('id') id: string,
-    @Body() body: { role?: Role; departmentId?: string | null; isManager?: boolean },
+    @Body()
+    body: { role?: Role; departmentId?: string | null; isManager?: boolean },
   ) {
     const updateData: any = {};
     if (body.role !== undefined) updateData.role = body.role;

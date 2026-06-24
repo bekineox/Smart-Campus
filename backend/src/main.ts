@@ -4,9 +4,13 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import * as express from 'express';
 import { join } from 'path';
 import * as fs from 'fs';
+import { SanitizeHtmlPipe } from './common/pipes/sanitize-html.pipe';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Apply global pipes: XSS sanitization
+  app.useGlobalPipes(new SanitizeHtmlPipe());
 
   // Ensure uploads directory exists and serve it
   const uploadDir = join(process.cwd(), 'uploads');
@@ -26,14 +30,16 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 
-  // Enable CORS for frontend
+  // Enable CORS for frontend (restrict to dev/prod origins in production)
   app.enableCors({
-    origin: true, // Allow all origins
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Allow all common methods
-    credentials: true, // Allow cookies and authorization headers to be sent
-    allowedHeaders: 'Content-Type, Accept, Authorization', // Explicitly allow necessary headers
+    origin: process.env.FRONTEND_URL || true,
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+    allowedHeaders: 'Content-Type, Accept, Authorization',
   });
 
   await app.listen(process.env.PORT ?? 3001);
 }
+
+// eslint-disable-next-line @typescript-eslint/no-floating-promises
 bootstrap();

@@ -131,8 +131,8 @@ model Upvote {
   id      String @id @default(uuid())
   userId  String
   issueId String
-  user    User   @relation(fields: [userId], references: [id])
-  issue   Issue  @relation(fields: [issueId], references: [id])
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  issue   Issue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
 
   @@unique([userId, issueId])
 }
@@ -140,7 +140,7 @@ model Upvote {
 model Notification {
   id        String   @id @default(uuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   message   String
   issueId   String?
   read      Boolean  @default(false)
@@ -152,7 +152,7 @@ model WorkLog {
   issueId   String
   issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
   staffId   String
-  staff     User     @relation(fields: [staffId], references: [id])
+  staff     User     @relation(fields: [staffId], references: [id], onDelete: Cascade)
   message   String
   createdAt DateTime @default(now())
 }
