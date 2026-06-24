@@ -28,3 +28,14 @@ export function getUserIdFromToken(token: string | null | undefined) {
     return null;
   }
 }
+
+export function getUserRoleFromToken(token: string | null | undefined) {
+  if (!token) return null;
+
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1])) as { role?: string };
+    return payload.role ?? null;
+  } catch {
+    return null;
+  }
+}

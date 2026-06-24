@@ -27,6 +27,18 @@ model User {
   upvotes          Upvote[]
   department       Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
   workLogs         WorkLog[]
+  comments         Comment[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  issueId   String
+  authorId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
 }
 
 model LoginHistory {
@@ -73,6 +85,7 @@ model Issue {
   impacts               IssueImpact[]
   upvotes               Upvote[]
   workLogs              WorkLog[]
+  comments              Comment[]
 }
 
 model IssueImpact {

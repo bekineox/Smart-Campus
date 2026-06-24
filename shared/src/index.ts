@@ -98,3 +98,9 @@ export const IMPACT_LEVEL_RANK: Record<ImpactLevel, number> = {
   HIGH: 3,
   CRITICAL: 4,
 };
+
+// Comment Schemas
+export const CreateCommentSchema = z.object({
+  content: z.string().min(1, 'Comment cannot be empty').max(2000, 'Comment is too long'),
+});
+export type CreateCommentDto = z.infer<typeof CreateCommentSchema>;

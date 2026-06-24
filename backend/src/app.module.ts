@@ -9,6 +9,7 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { IssuesModule } from './issues/issues.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { CommentsModule } from './comments/comments.module';
 import { PrismaService } from './prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 
@@ -29,6 +30,7 @@ import * as bcrypt from 'bcrypt';
     AuthModule,
     IssuesModule,
     NotificationsModule,
+    CommentsModule,
   ],
   controllers: [AppController],
   providers: [

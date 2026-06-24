@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
+import IssueComments from '@/components/issues/issue-comments';
 import { useAuthToken } from '@/lib/use-auth-token';
 import {
   ArrowLeft,
@@ -751,6 +752,7 @@ export default function DepartmentIssueDetailPage() {
                 </ol>
               )}
             </section>
+            <IssueComments issueId={issueId} />
           </div>
         </div>
       </div>

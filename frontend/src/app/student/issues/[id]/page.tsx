@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ImpactIndicator } from '@/components/issues/impact-indicator';
 import { AffectedAreasBreakdown } from '@/components/issues/affected-areas-breakdown';
+import IssueComments from '@/components/issues/issue-comments';
 import {
   StatusTimeline,
   buildIssueTimelineSteps,
@@ -704,6 +705,7 @@ export default function IssueDetailPage() {
               )}
 
               <AffectedAreasBreakdown items={breakdown} />
+              <IssueComments issueId={params.id as string} />
             </div>
 
             {/* Right Column (1/3 width) - Status Timeline Widget */}
