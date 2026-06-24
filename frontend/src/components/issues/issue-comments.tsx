@@ -11,6 +11,8 @@ import {
   MessageCircle,
   Trash2,
   Paperclip,
+  Image,
+  X,
   FileText,
   ArrowRight,
   Building2,
@@ -23,6 +25,7 @@ import {
 export type CommentItem = {
   id: string;
   content: string;
+  imageUrl: string | null;
   createdAt: string;
   updatedAt: string;
   authorId: string;
@@ -121,6 +124,9 @@ export default function IssueComments({
   const userRole = useMemo(() => getUserRoleFromToken(token), [token]);
   const queryClient = useQueryClient();
   const [input, setInput] = useState('');
+  const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [typingUsers, setTypingUsers] = useState<{ userId: string; userName: string }[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -232,7 +238,7 @@ export default function IssueComments({
   }, [mergedTimeline.length]);
 
   const sendMutation = useMutation({
-    mutationFn: async (content: string) => {
+    mutationFn: async ({ content, imageUrl }: { content: string; imageUrl?: string | null }) => {
       const response = await fetch(
         `http://localhost:3001/api/issues/${issueId}/comments`,
         {
@@ -241,7 +247,7 @@ export default function IssueComments({
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ content }),
+          body: JSON.stringify({ content, imageUrl }),
         }
       );
       if (!response.ok) {
@@ -252,6 +258,7 @@ export default function IssueComments({
     },
     onSuccess: () => {
       setInput('');
+      setPendingImageUrl(null);
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
         typingTimeoutRef.current = null;
@@ -315,6 +322,55 @@ export default function IssueComments({
       isTypingRef.current = false;
       socket.emit('typing-stop', { issueId, userId });
     }, 2000);
+  };
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Only allow images for comments
+    if (!file.type.startsWith('image/')) {
+      alert('Only image files are allowed for comment attachments.');
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('http://localhost:3001/api/issues/upload', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to upload image');
+      }
+
+      const data = await response.json();
+      if (Array.isArray(data) && data.length > 0 && data[0].url) {
+        setPendingImageUrl(data[0].url);
+      } else {
+        throw new Error('Invalid upload response');
+      }
+    } catch (err) {
+      alert((err as Error).message || 'Upload failed');
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleSend = () => {
+    const content = input.trim();
+    if (!content && !pendingImageUrl) return;
+    sendMutation.mutate({ content: content || '', imageUrl: pendingImageUrl });
   };
 
   return (
@@ -415,7 +471,21 @@ export default function IssueComments({
                       <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
                         {renderMentions(comment.content)}
                       </p>
-                      {hasUrl && (
+                      {comment.imageUrl && (
+                        <a
+                          href={comment.imageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 block"
+                        >
+                          <img
+                            src={comment.imageUrl}
+                            alt="Attachment"
+                            className="max-h-[200px] max-w-full rounded-lg object-cover border border-border/50"
+                          />
+                        </a>
+                      )}
+                      {hasUrl && !comment.imageUrl && (
                         <div className="flex items-center gap-1 text-[11px] opacity-70">
                           <Paperclip className="h-3 w-3" />
                           <span>Contains attachment link</span>
@@ -434,34 +504,75 @@ export default function IssueComments({
       <TypingIndicator names={typingUsers.map((u) => u.userName)} />
 
       <div className="flex gap-2">
-        <textarea
-          value={input}
-          onChange={(e) => handleInputChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              if (input.trim() && !sendMutation.isPending) {
-                sendMutation.mutate(input.trim());
-              }
-            }
-          }}
-          placeholder="Type a message... (Shift+Enter for new line)"
-          rows={2}
-          className="flex-1 resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
-        />
-        <Button
-          onClick={() => {
-            if (input.trim()) sendMutation.mutate(input.trim());
-          }}
-          disabled={!input.trim() || sendMutation.isPending}
-          className="h-auto px-4"
-        >
-          {sendMutation.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Send className="h-4 w-4" />
+        <div className="flex flex-1 flex-col gap-2">
+          {pendingImageUrl && (
+            <div className="relative inline-block w-fit">
+              <img
+                src={pendingImageUrl}
+                alt="Pending upload"
+                className="h-20 w-20 rounded-lg object-cover border border-border"
+              />
+              <button
+                onClick={() => setPendingImageUrl(null)}
+                className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm"
+                title="Remove image"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
           )}
-        </Button>
+          <div className="flex gap-2">
+            <textarea
+              value={input}
+              onChange={(e) => handleInputChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  if ((input.trim() || pendingImageUrl) && !sendMutation.isPending && !isUploading) {
+                    handleSend();
+                  }
+                }
+              }}
+              placeholder="Type a message... (Shift+Enter for new line)"
+              rows={2}
+              className="flex-1 resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
+            />
+            <div className="flex flex-col gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading || sendMutation.isPending}
+                className="h-10 w-10"
+                title="Attach image"
+              >
+                {isUploading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Image className="h-4 w-4" />
+                )}
+              </Button>
+              <Button
+                onClick={handleSend}
+                disabled={(!input.trim() && !pendingImageUrl) || sendMutation.isPending || isUploading}
+                className="h-10 w-10 px-0"
+              >
+                {sendMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
       {sendMutation.isError && (
         <p className="mt-2 text-[12px] text-destructive">
