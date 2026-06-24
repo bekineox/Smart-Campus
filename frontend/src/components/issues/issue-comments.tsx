@@ -175,8 +175,11 @@ export default function IssueComments({
         ['issue-comments', issueId],
         (old) => {
           if (!old) return [comment];
+          // If this comment already exists (by real ID), skip
           if (old.some((c) => c.id === comment.id)) return old;
-          return [...old, comment];
+          // Remove any optimistic comments and add the real one
+          const withoutOptimistic = old.filter((c) => !c.isOptimistic);
+          return [...withoutOptimistic, comment];
         }
       );
     });
@@ -295,7 +298,12 @@ export default function IssueComments({
         queryClient.setQueryData(['issue-comments', issueId], context.previousComments);
       }
     },
-    onSuccess: () => {
+    onSuccess: (serverComment) => {
+      // Replace the optimistic comment with the real server data
+      queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
+        if (!old) return [serverComment];
+        return old.map((c) => (c.isOptimistic ? serverComment : c));
+      });
       setInput('');
       setPendingImageUrl(null);
       if (typingTimeoutRef.current) {
