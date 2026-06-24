@@ -25,16 +25,17 @@ import {
 export type CommentItem = {
   id: string;
   content: string;
-  imageUrl: string | null;
+  imageUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   authorId: string;
+  isOptimistic?: boolean;
   author: {
     id: string;
     name: string;
     email: string;
     role: string;
-    department?: string;
+    department?: string | null;
   };
 };
 
@@ -256,6 +257,45 @@ export default function IssueComments({
       }
       return response.json();
     },
+    onMutate: async ({ content, imageUrl }) => {
+      // Cancel any outgoing refetches to avoid overwriting our optimistic update
+      await queryClient.cancelQueries({ queryKey: ['issue-comments', issueId] });
+
+      // Snapshot the previous value
+      const previousComments = queryClient.getQueryData<CommentItem[]>(['issue-comments', issueId]);
+
+      // Optimistically add the new comment
+      if (profile && userId) {
+        const optimisticComment: CommentItem = {
+          id: `temp-${Date.now()}`,
+          content,
+          imageUrl: imageUrl || undefined,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          authorId: userId,
+          isOptimistic: true,
+          author: {
+            id: userId,
+            name: profile.name,
+            email: '',
+            role: userRole || 'STUDENT',
+          },
+        };
+
+        queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
+          return old ? [...old, optimisticComment] : [optimisticComment];
+        });
+      }
+
+      // Return context to rollback if needed
+      return { previousComments };
+    },
+    onError: (err, newComment, context) => {
+      // Rollback to the previous state on error
+      if (context?.previousComments) {
+        queryClient.setQueryData(['issue-comments', issueId], context.previousComments);
+      }
+    },
     onSuccess: () => {
       setInput('');
       setPendingImageUrl(null);
@@ -431,7 +471,7 @@ export default function IssueComments({
                       isOwnComment(comment)
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-card border border-border hover:border-primary/20'
-                    }`}
+                    } ${comment.isOptimistic ? 'opacity-60' : ''}`}
                   >
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                       <span className="text-[12px] font-semibold">
