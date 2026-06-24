@@ -252,7 +252,7 @@ function ImpactWidget({ issues }: { issues: Issue[] }) {
           impacted.map((issue) => (
             <div
               key={issue.id}
-              onClick={() => router.push(`/student/issues/${issue.id}`)}
+              onClick={() => router.push(`/admin/issues/${issue.id}`)}
               className="border-b border-border pb-3 last:border-b-0 last:pb-0 cursor-pointer p-2 -mx-2 hover:bg-secondary/40 rounded-lg transition-colors group"
             >
               <div className="flex items-start justify-between gap-2">
@@ -709,7 +709,7 @@ export default function AdminDashboardPage() {
                   recentReports.map((report) => (
                     <div
                       key={report.id}
-                      onClick={() => router.push(`/student/issues/${report.id}`)}
+                      onClick={() => router.push(`/admin/issues/${report.id}`)}
                       className="flex items-center justify-between py-3 cursor-pointer group hover:bg-secondary/20 p-2 -mx-2 rounded-lg transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
