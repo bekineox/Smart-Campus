@@ -3,6 +3,7 @@
 import { CheckCircle2, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { STATUS_CONFIG, type IssueStatus } from '@/lib/design-system';
+import { ProgressBar } from '@/components/issues/progress-bar';
 
 export type TimelineStep = {
   key: string;
@@ -37,11 +38,15 @@ type StatusTimelineProps = {
 };
 
 export function StatusTimeline({ steps, events = [], className }: StatusTimelineProps) {
+  const activeStep = [...steps].reverse().find((s) => s.active);
+  const currentStatus = activeStep ? (STEP_STATUS[activeStep.label] ?? 'REPORTED') : 'REPORTED';
+
   return (
     <section
       className={cn('rounded-xl border border-border bg-card p-5 shadow-card', className)}
       aria-labelledby="status-timeline-heading"
     >
+      <ProgressBar status={currentStatus} className="mb-6" />
       <h3
         id="status-timeline-heading"
         className="mb-6 flex items-center gap-2 text-[16px] font-bold text-foreground"
