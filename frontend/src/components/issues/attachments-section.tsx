@@ -55,7 +55,7 @@ export function AttachmentsSection({ media, className }: { media: MediaItem[]; c
             rel="noopener noreferrer"
             className="flex items-center gap-3 rounded-lg border border-border bg-secondary/30 p-3 transition-colors hover:bg-secondary/50"
           >
-            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               {getFileIcon(item.type)}
             </div>
             <div className="min-w-0 flex-1">
