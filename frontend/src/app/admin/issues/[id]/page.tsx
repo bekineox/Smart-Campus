@@ -572,27 +572,27 @@ export default function AdminIssueDetailPage() {
               </div>
 
               <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-6">
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Category</dt>
                   <dd className="mt-1 text-[14px] font-semibold capitalize text-foreground">
                     {formatCategory(issue.category)}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Reported By</dt>
                   <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
-                    <User className="h-4 w-4 text-muted-foreground" />
-                    {issue.author?.name ?? 'Student'}
+                    <User className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{issue.author?.name ?? 'Student'}</span>
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Assigned To</dt>
                   <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
-                    <User className="h-4 w-4 text-muted-foreground" />
-                    {issue.assignedStaff?.name ?? 'Unassigned'}
+                    <User className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{issue.assignedStaff?.name ?? 'Unassigned'}</span>
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[11px] font-semibold uppercase text-muted-foreground">
                     Affected Students
                   </dt>
@@ -600,13 +600,13 @@ export default function AdminIssueDetailPage() {
                     {issue.affectedStudentsCount}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Impact</dt>
                   <dd className="mt-1 text-[14px] font-semibold capitalize text-foreground">
                     {issue.impactLevel.toLowerCase()}
                   </dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Reported</dt>
                   <dd className="mt-1 text-[13px] font-medium text-foreground">
                     {formatDateTime(issue.createdAt)}
