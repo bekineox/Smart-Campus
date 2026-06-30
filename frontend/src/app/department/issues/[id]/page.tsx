@@ -588,7 +588,23 @@ export default function DepartmentIssueDetailPage() {
                   <dt className="text-[11px] font-semibold uppercase text-muted-foreground">Assigned To</dt>
                   <dd className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-foreground">
                     <User className="h-4 w-4 text-muted-foreground" />
-                    {issue.assignedStaff?.name ?? 'Unassigned'}
+                    {isManager ? (
+                      <select
+                        className="rounded border border-input bg-background px-2 py-1 text-[13px] outline-none focus:ring-1 focus:ring-ring"
+                        value={issue.assignedStaff?.id || ''}
+                        onChange={(e) => assignTechnicianMutation.mutate(e.target.value)}
+                        disabled={assignTechnicianMutation.isPending}
+                      >
+                        <option value="">Unassigned</option>
+                        {staffMembers.map((staff) => (
+                          <option key={staff.id} value={staff.id}>
+                            {staff.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      issue.assignedStaff?.name ?? 'Unassigned'
+                    )}
                   </dd>
                 </div>
                 <div>
