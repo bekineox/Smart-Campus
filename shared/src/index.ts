@@ -101,8 +101,16 @@ export const IMPACT_LEVEL_RANK: Record<ImpactLevel, number> = {
 
 // Comment Schemas
 export const CreateCommentSchema = z.object({
-  content: z.string().min(1, 'Comment cannot be empty').max(2000, 'Comment is too long'),
+  content: z.string().max(2000, 'Comment is too long').default(''),
   imageUrl: z.string().nullable().optional(),
   isInternal: z.boolean().optional(),
+}).superRefine((data, ctx) => {
+  if (!data.content.trim() && !data.imageUrl) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'A comment must have text or an image',
+      path: ['content'],
+    });
+  }
 });
 export type CreateCommentDto = z.infer<typeof CreateCommentSchema>;

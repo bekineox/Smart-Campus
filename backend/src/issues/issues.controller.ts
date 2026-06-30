@@ -155,7 +155,7 @@ export class IssuesController {
 
 
   @Patch(':id/status')
-  @Roles(Role.STAFF)
+  @Roles(Role.STAFF, Role.ADMIN)
   @ApiOperation({ summary: 'Update issue status with validation' })
   @ApiResponse({
     status: 200,
@@ -174,7 +174,7 @@ export class IssuesController {
       id,
       body.status,
       req.user.id,
-      req.user.isManager,
+      req.user.isManager || req.user.role === Role.ADMIN,
     );
   }
 

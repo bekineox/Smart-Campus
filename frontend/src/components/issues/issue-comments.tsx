@@ -136,8 +136,10 @@ export default function IssueComments({
   const [socket, setSocket] = useState<Socket | null>(null);
   const [typingUsers, setTypingUsers] = useState<{ userId: string; userName: string }[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isTypingRef = useRef(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   const { data: profile } = useQuery({
     queryKey: ['profile'],
@@ -256,7 +258,10 @@ export default function IssueComments({
   }, [comments, systemEvents]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const container = chatContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
   }, [mergedTimeline.length]);
 
   const sendMutation = useMutation({
@@ -334,11 +339,8 @@ export default function IssueComments({
       }
     },
     onSettled: () => {
-      // Safety net: if WebSocket is slow or missed the event,
-      // refetch after a short delay to ensure consistency.
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
-      }, 2000);
+      // No-op: WebSocket 'new-comment' handler is the single source of truth.
+      // Avoid invalidating the query here as it causes a jarring full re-render.
     },
   });
 
@@ -449,8 +451,9 @@ export default function IssueComments({
   };
 
   return (
-    <section className={cn('rounded-xl border border-border bg-card p-6 shadow-sm', className)}>
-      <div className="mb-4 flex items-center gap-2">
+    <section className={cn('flex flex-col rounded-xl border border-border bg-card shadow-sm h-[600px] overflow-hidden', className)}>
+      {/* Header */}
+      <div className="flex items-center gap-2 px-5 py-3 border-b border-border bg-card shrink-0">
         <MessageCircle className="h-5 w-5 text-primary" />
         <h2 className="text-[15px] font-semibold text-foreground">
           Comments & Activity
@@ -460,7 +463,8 @@ export default function IssueComments({
         </span>
       </div>
 
-      <div className="mb-4 max-h-[520px] overflow-y-auto rounded-lg border border-border bg-secondary/20 p-4">
+      {/* Chat area */}
+      <div ref={chatContainerRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4" style={{ backgroundColor: 'color-mix(in srgb, var(--secondary) 40%, transparent)' }}>
         {isLoading ? (
           <div className="flex justify-center py-8">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -478,7 +482,7 @@ export default function IssueComments({
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-2">
             {mergedTimeline.map((item) => {
               if (item.kind === 'system') {
                 return (
@@ -487,97 +491,86 @@ export default function IssueComments({
               }
 
               const comment = item.data;
+              const own = isOwnComment(comment);
               const hasUrl = /https?:\/\/\S+/i.test(comment.content);
 
               return (
                 <div
                   key={comment.id}
-                  className={`flex gap-3 ${
-                    isOwnComment(comment) ? 'flex-row-reverse' : 'flex-row'
-                  }`}
+                  className={`flex ${own ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
-                      isAdmin(comment)
-                        ? 'bg-rose-500'
-                        : comment.author.role === 'STAFF'
-                        ? 'bg-amber-500'
-                        : 'bg-primary'
-                    }`}
-                  >
-                    {comment.author.name.charAt(0).toUpperCase()}
-                  </div>
-                  <div
-                    className={`max-w-[80%] rounded-xl px-4 py-2.5 transition-shadow hover:shadow-sm ${
+                    className={`relative max-w-[75%] rounded-2xl px-3.5 py-2 shadow-sm ${
                       comment.isInternal
-                        ? 'bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-100'
-                        : isOwnComment(comment)
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-card border border-border hover:border-primary/20'
+                        ? 'bg-amber-500/15 border border-amber-500/30'
+                        : own
+                        ? 'bg-primary text-primary-foreground rounded-br-md'
+                        : 'bg-card border border-border rounded-bl-md'
                     } ${comment.isOptimistic ? 'opacity-60' : ''}`}
                   >
-                    <div className="mb-1 flex flex-wrap items-center gap-2">
-                      <span className="text-[12px] font-semibold">
-                        {comment.author.name}
-                      </span>
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                          isAdmin(comment)
-                            ? 'bg-rose-500/20 text-rose-600'
-                            : comment.author.role === 'STAFF'
-                            ? 'bg-amber-500/20 text-amber-600'
-                            : 'bg-primary/20 text-primary'
-                        }`}
+                    {/* Sender name (only for others' messages) */}
+                    {!own && (
+                      <div className="flex items-center gap-1.5 mb-0.5">
+                        <span className={`text-[12px] font-semibold ${
+                          isAdmin(comment) ? 'text-rose-500' : comment.author.role === 'STAFF' ? 'text-amber-600 dark:text-amber-400' : 'text-primary'
+                        }`}>
+                          {comment.author.name}
+                        </span>
+                        {comment.isInternal && (
+                          <Lock className="h-2.5 w-2.5 text-amber-600" />
+                        )}
+                      </div>
+                    )}
+
+                    {/* Own internal note indicator */}
+                    {own && comment.isInternal && (
+                      <div className="flex items-center gap-1 mb-0.5">
+                        <Lock className="h-2.5 w-2.5" />
+                        <span className="text-[10px] font-semibold uppercase tracking-wider opacity-80">Internal</span>
+                      </div>
+                    )}
+
+                    {/* Message content */}
+                    {comment.content && (
+                      <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
+                        {renderMentions(comment.content)}
+                      </p>
+                    )}
+
+                    {/* Image attachment */}
+                    {comment.imageUrl && (
+                      <button
+                        onClick={() => setLightboxUrl(comment.imageUrl!)}
+                        className="mt-1.5 block cursor-pointer"
                       >
-                        {comment.author.role.toLowerCase()}
-                      </span>
-                      {(comment.author.department || comment.author.role === 'STAFF') && (
-                        <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600">
-                          {comment.author.department || 'Staff'}
-                        </span>
-                      )}
-                      {comment.isInternal && (
-                        <span className="flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-800 dark:text-amber-400 uppercase tracking-wider">
-                          <Lock className="h-2.5 w-2.5" /> Internal
-                        </span>
-                      )}
-                      <span className="text-[10px] opacity-70">
+                        <img
+                          src={comment.imageUrl}
+                          alt="Attachment"
+                          className="max-h-[180px] max-w-full rounded-lg object-cover hover:opacity-90 transition-opacity"
+                        />
+                      </button>
+                    )}
+                    {hasUrl && !comment.imageUrl && (
+                      <div className="flex items-center gap-1 text-[11px] opacity-70 mt-1">
+                        <Paperclip className="h-3 w-3" />
+                        <span>Contains link</span>
+                      </div>
+                    )}
+
+                    {/* Time + delete row */}
+                    <div className={`flex items-center gap-1.5 mt-1 ${own ? 'justify-end' : 'justify-between'}`}>
+                      <span className={`text-[10px] ${own ? 'opacity-70' : 'text-muted-foreground'}`}>
                         {formatTime(comment.createdAt)}
                       </span>
                       {canDelete(comment) && (
                         <button
                           onClick={() => deleteMutation.mutate(comment.id)}
                           disabled={deleteMutation.isPending}
-                          className="ml-auto opacity-60 hover:opacity-100 transition-opacity"
+                          className="opacity-0 group-hover:opacity-100 hover:!opacity-100 transition-opacity ml-1"
                           title="Delete comment"
                         >
-                          <Trash2 className="h-3 w-3" />
+                          <Trash2 className={`h-3 w-3 ${own ? 'opacity-60 hover:opacity-100' : 'text-muted-foreground hover:text-destructive'}`} />
                         </button>
-                      )}
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-[13px] leading-relaxed whitespace-pre-wrap">
-                        {renderMentions(comment.content)}
-                      </p>
-                      {comment.imageUrl && (
-                        <a
-                          href={comment.imageUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-1 block"
-                        >
-                          <img
-                            src={comment.imageUrl}
-                            alt="Attachment"
-                            className="max-h-[200px] max-w-full rounded-lg object-cover border border-border/50"
-                          />
-                        </a>
-                      )}
-                      {hasUrl && !comment.imageUrl && (
-                        <div className="flex items-center gap-1 text-[11px] opacity-70">
-                          <Paperclip className="h-3 w-3" />
-                          <span>Contains attachment link</span>
-                        </div>
                       )}
                     </div>
                   </div>
@@ -589,98 +582,140 @@ export default function IssueComments({
         )}
       </div>
 
-      {(userRole === 'STAFF' || userRole === 'ADMIN') && (
-        <div className="mb-2 flex items-center gap-2">
-          <label className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={isInternal}
-              onChange={(e) => setIsInternal(e.target.checked)}
-              className="h-3.5 w-3.5 rounded border-input bg-background text-primary focus:ring-1 focus:ring-ring"
-            />
-            <Lock className="h-3.5 w-3.5 text-amber-500" />
-            <span>Internal Note (Staff only)</span>
-          </label>
+      {/* Typing indicator */}
+      {typingUsers.length > 0 && (
+        <div className="px-4 shrink-0">
+          <TypingIndicator names={typingUsers.map((u) => u.userName)} />
         </div>
       )}
 
-      <TypingIndicator names={typingUsers.map((u) => u.userName)} />
-
-      <div className="flex gap-2">
-        <div className="flex flex-1 flex-col gap-2">
-          {pendingImageUrl && (
-            <div className="relative inline-block w-fit">
-              <img
-                src={pendingImageUrl}
-                alt="Pending upload"
-                className="h-20 w-20 rounded-lg object-cover border border-border"
-              />
-              <button
-                onClick={() => setPendingImageUrl(null)}
-                className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm"
-                title="Remove image"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </div>
-          )}
-          <div className="flex gap-2">
-            <textarea
-              value={input}
-              onChange={(e) => handleInputChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  if ((input.trim() || pendingImageUrl) && !sendMutation.isPending && !isUploading) {
-                    handleSend();
-                  }
-                }
-              }}
-              placeholder="Type a message... (Shift+Enter for new line)"
-              rows={2}
-              className="flex-1 resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
+      {/* Pending image preview */}
+      {pendingImageUrl && (
+        <div className="px-4 pt-2 shrink-0">
+          <div className="relative inline-block w-fit">
+            <img
+              src={pendingImageUrl}
+              alt="Pending upload"
+              className="h-16 w-16 rounded-lg object-cover border border-border"
             />
-            <div className="flex flex-col gap-2">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleFileSelect}
-              />
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading || sendMutation.isPending}
-                className="h-10 w-10"
-                title="Attach image"
-              >
-                {isUploading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Paperclip className="h-4 w-4" />
-                )}
-              </Button>
-              <Button
-                onClick={handleSend}
-                disabled={(!input.trim() && !pendingImageUrl) || sendMutation.isPending || isUploading}
-                className="h-10 w-10 px-0"
-              >
-                {sendMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
+            <button
+              onClick={() => setPendingImageUrl(null)}
+              className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm"
+              title="Remove image"
+            >
+              <X className="h-3 w-3" />
+            </button>
           </div>
         </div>
+      )}
+
+      {/* Input bar */}
+      <div className="shrink-0 border-t border-border bg-card px-3 py-2.5">
+        {/* Internal note toggle for staff/admin */}
+        {(userRole === 'STAFF' || userRole === 'ADMIN') && (
+          <div className="mb-2">
+            <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors">
+              <input
+                type="checkbox"
+                checked={isInternal}
+                onChange={(e) => setIsInternal(e.target.checked)}
+                className="h-3 w-3 rounded border-input bg-background text-primary"
+              />
+              <Lock className="h-3 w-3 text-amber-500" />
+              Internal Note
+            </label>
+          </div>
+        )}
+
+        <div className="flex items-end gap-2">
+          {/* Attachment button */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleFileSelect}
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading || sendMutation.isPending}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors disabled:opacity-40"
+            title="Attach image"
+          >
+            {isUploading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Paperclip className="h-5 w-5" />
+            )}
+          </button>
+
+          {/* Message input */}
+          <textarea
+            value={input}
+            onChange={(e) => handleInputChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if ((input.trim() || pendingImageUrl) && !sendMutation.isPending && !isUploading) {
+                  handleSend();
+                }
+              }
+            }}
+            placeholder="Message"
+            rows={1}
+            className="flex-1 resize-none rounded-full border border-input bg-background px-4 py-2.5 text-[13px] outline-none focus:ring-1 focus:ring-ring max-h-[100px] overflow-y-auto"
+            style={{ minHeight: '40px' }}
+            onInput={(e) => {
+              const target = e.target as HTMLTextAreaElement;
+              target.style.height = 'auto';
+              target.style.height = Math.min(target.scrollHeight, 100) + 'px';
+            }}
+          />
+
+          {/* Send button */}
+          <button
+            onClick={handleSend}
+            disabled={(!input.trim() && !pendingImageUrl) || sendMutation.isPending || isUploading}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:hover:bg-primary"
+            title="Send"
+          >
+            {sendMutation.isPending ? (
+              <Loader2 className="h-4.5 w-4.5 animate-spin" />
+            ) : (
+              <Send className="h-4.5 w-4.5" />
+            )}
+          </button>
+        </div>
       </div>
+
       {sendMutation.isError && (
-        <p className="mt-2 text-[12px] text-destructive">
+        <p className="px-4 pb-2 text-[12px] text-destructive shrink-0">
           {(sendMutation.error as Error).message}
         </p>
+      )}
+
+      {/* Lightbox overlay */}
+      {lightboxUrl && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm cursor-pointer"
+          onClick={() => setLightboxUrl(null)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setLightboxUrl(null); }}
+          role="button"
+          tabIndex={0}
+        >
+          <button
+            onClick={() => setLightboxUrl(null)}
+            className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <img
+            src={lightboxUrl}
+            alt="Full size"
+            className="max-h-[85vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
       )}
     </section>
   );

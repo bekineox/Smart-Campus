@@ -684,7 +684,7 @@ export class IssuesService {
       throw new NotFoundException(`Issue with ID ${issueId} not found`);
     }
 
-    if (!isManager && issue.assignedStaffId !== userId) {
+    if (!isManager && issue.assignedStaffId !== userId && issue.assignedStaffId !== null) {
       throw new ForbiddenException(
         'You can only update the status of issues assigned to you.',
       );
@@ -698,9 +698,16 @@ export class IssuesService {
 
     this.validateStatusTransition(issue.status, newStatus);
 
+    const updateData: any = { status: newStatus };
+    
+    // Auto-assign if an unassigned issue is moved to IN_PROGRESS by a staff member
+    if (!isManager && issue.assignedStaffId === null && newStatus === 'IN_PROGRESS') {
+      updateData.assignedStaffId = userId;
+    }
+
     const updated = await this.prisma.issue.update({
       where: { id: issueId },
-      data: { status: newStatus as any },
+      data: updateData,
     });
 
     if (newStatus === 'VERIFICATION') {
