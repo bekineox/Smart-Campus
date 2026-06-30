@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
 import IssueComments, { type SystemEvent } from '@/components/issues/issue-comments';
 import { useAuthToken } from '@/lib/use-auth-token';
-import { ProgressBar } from '@/components/issues/progress-bar';
-import { ResolutionETA } from '@/components/issues/resolution-eta';
+
+
 import {
   ArrowLeft,
   CheckCircle2,
@@ -614,9 +614,7 @@ export default function AdminIssueDetailPage() {
                 </div>
               </dl>
 
-              <div className="mt-5">
-                <ProgressBar status={issue.status} />
-              </div>
+
 
               <div className="mt-5 rounded-lg bg-secondary/30 p-4">
                 <p className="text-[13px] leading-relaxed text-foreground whitespace-pre-wrap">
@@ -716,117 +714,6 @@ export default function AdminIssueDetailPage() {
               </div>
             </section>
 
-            {/* Internal Notes */}
-            <section className="rounded-lg border border-border bg-card p-6 shadow-sm space-y-4">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-amber-500/10 rounded-md text-amber-600">
-                  <Lock className="h-4 w-4" />
-                </span>
-                <div>
-                  <h2 className="text-[15px] font-semibold text-foreground">Internal Notes</h2>
-                  <p className="mt-0.5 text-[12px] text-muted-foreground">
-                    Private records only visible to staff and managers.
-                  </p>
-                </div>
-              </div>
-
-              <div className="rounded-md bg-amber-500/5 border border-amber-500/10 p-3 flex items-start gap-2">
-                <span className="text-[11px] text-amber-800 leading-normal font-medium">
-                  🔒 Private: These notes are never shown to student reporters or on public dashboards.
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <textarea
-                  value={internalNotes}
-                  onChange={(event) => setInternalNotes(event.target.value)}
-                  placeholder="Enter private internal details (e.g. supplier contacted, replacement parts ordered)..."
-                  rows={4}
-                  className="w-full resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
-                />
-                <div className="flex items-center gap-3">
-                  <Button
-                    size="sm"
-                    onClick={() => updateNotesMutation.mutate(internalNotes)}
-                    disabled={updateNotesMutation.isPending}
-                    className="gap-2 font-semibold text-[12px] cursor-pointer"
-                  >
-                    {updateNotesMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : null}
-                    Save Notes
-                  </Button>
-                  {saveSuccess && (
-                    <span className="text-[12px] font-semibold text-emerald-600 animate-fade-in">
-                      ✓ Saved successfully
-                    </span>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            {/* Work Log */}
-            <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
-              <div className="mb-4">
-                <h2 className="text-[15px] font-semibold text-foreground">Work Log</h2>
-                <p className="mt-1 text-[12px] text-muted-foreground">
-                  Updates posted here are visible in the student timeline.
-                </p>
-              </div>
-
-              <div className="mb-5 space-y-3">
-                <textarea
-                  value={workLogMessage}
-                  onChange={(event) => setWorkLogMessage(event.target.value)}
-                  placeholder="Add an update, e.g. Leak detected"
-                  rows={3}
-                  className="w-full resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
-                />
-                <Button
-                  size="sm"
-                  onClick={() => addWorkLogMutation.mutate(workLogMessage)}
-                  disabled={!workLogMessage.trim() || addWorkLogMutation.isPending}
-                  className="gap-2"
-                >
-                  {addWorkLogMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Send className="h-4 w-4" />
-                  )}
-                  Add Update
-                </Button>
-              </div>
-
-              {logsLoading ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                </div>
-              ) : workLogs.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border bg-secondary/30 px-4 py-8 text-center">
-                  <p className="text-[13px] font-semibold text-foreground">No work log entries yet</p>
-                </div>
-              ) : (
-                <ol className="relative ml-3 space-y-5 border-l border-border pl-5">
-                  {workLogs.map((log) => (
-                    <li key={log.id} className="relative">
-                      <span className="absolute -left-[27px] top-1 flex h-3.5 w-3.5 rounded-full bg-primary ring-4 ring-card" />
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
-                          <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                          {formatTime(log.createdAt)}
-                        </p>
-                        <p className="text-[11px] font-medium text-muted-foreground">
-                          {log.staff.name}
-                        </p>
-                      </div>
-                      <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                        {log.message}
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
           </div>
 
           {/* Right Column — Sidebar */}
@@ -844,7 +731,7 @@ export default function AdminIssueDetailPage() {
               isUpdating={routeDepartmentMutation.isPending}
               onRoute={(deptId) => routeDepartmentMutation.mutate(deptId)}
             />
-            <ResolutionETA status={issue.status} />
+
           </div>
         </div>
       </div>

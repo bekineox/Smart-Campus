@@ -10,7 +10,8 @@ import {
   Bell,
   GraduationCap,
   LogOut,
-  ChevronLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   User,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -65,16 +66,30 @@ export default function StudentSidebar() {
         borderColor: 'var(--sidebar-border)',
       }}
     >
-      <div className="flex items-center gap-3 px-4 h-16 border-b" style={{ borderColor: 'var(--sidebar-border)' }}>
-        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
-          <GraduationCap className="w-5 h-5 text-white" />
-        </div>
+      <div className={`flex items-center h-16 border-b ${collapsed ? 'justify-center' : 'justify-between px-4'}`} style={{ borderColor: 'var(--sidebar-border)' }}>
         {!collapsed && (
-          <div className="min-w-0">
-            <span className="block truncate text-[15px] font-bold text-foreground">Smart Campus</span>
-            <span className="block text-[11px] font-medium text-muted-foreground">Student Portal</span>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
+              <GraduationCap className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <span className="block truncate text-[15px] font-bold text-foreground">Smart Campus</span>
+              <span className="block text-[11px] font-medium text-muted-foreground">Student Portal</span>
+            </div>
           </div>
         )}
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className={`flex flex-shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--sidebar-item-hover)] ${collapsed ? 'w-10 h-10' : 'w-8 h-8'}`}
+          style={{ color: 'var(--sidebar-text)' }}
+          title={collapsed ? 'Expand' : 'Collapse'}
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="w-[18px] h-[18px]" />
+          ) : (
+            <PanelLeftClose className="w-[18px] h-[18px]" />
+          )}
+        </button>
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
@@ -119,14 +134,6 @@ export default function StudentSidebar() {
         >
           <LogOut className="w-[18px] h-[18px] flex-shrink-0" />
           {!collapsed && <span>Sign Out</span>}
-        </button>
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium w-full transition-colors hover:bg-[var(--sidebar-item-hover)] mt-1"
-          style={{ color: 'var(--sidebar-text)' }}
-        >
-          <ChevronLeft className={`w-[18px] h-[18px] flex-shrink-0 transition-transform ${collapsed ? 'rotate-180' : ''}`} />
-          {!collapsed && <span className="text-[13px]">Collapse</span>}
         </button>
       </div>
     </aside>

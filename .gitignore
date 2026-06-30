@@ -37,3 +37,6 @@ pnpm-debug.log*
 .gemini/
 AGENTS.md
 CLAUDE.md
+
+# Uploads
+backend/uploads/

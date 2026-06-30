@@ -3,7 +3,6 @@
 import { CheckCircle2, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { STATUS_CONFIG, type IssueStatus } from '@/lib/design-system';
-import { ProgressBar } from '@/components/issues/progress-bar';
 
 export type TimelineStep = {
   key: string;
@@ -46,7 +45,6 @@ export function StatusTimeline({ steps, events = [], className }: StatusTimeline
       className={cn('rounded-xl border border-border bg-card p-6 shadow-sm', className)}
       aria-labelledby="status-timeline-heading"
     >
-      <ProgressBar status={currentStatus} className="mb-6" />
       <h3
         id="status-timeline-heading"
         className="mb-6 flex items-center gap-2 text-[16px] font-bold text-foreground"

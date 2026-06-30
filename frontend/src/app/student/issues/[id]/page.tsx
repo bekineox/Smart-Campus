@@ -19,10 +19,8 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { formatIssueTicketId, ISSUE_CATEGORY_EMOJI } from '@/lib/design-system';
 import { getUserIdFromToken, useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@smart-campus/shared';
-import {
-  ProgressBar,
-} from '@/components/issues/progress-bar';
-import { ResolutionETA } from '@/components/issues/resolution-eta';
+
+
 import {
   ArrowLeft,
   MapPin,
@@ -554,9 +552,7 @@ export default function IssueDetailPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4">
-                    <ProgressBar status={issue.status} />
-                  </div>
+
                 </div>
 
                 {/* Description Area */}
@@ -876,7 +872,7 @@ export default function IssueDetailPage() {
                 </div>
               )}
 
-              <ResolutionETA status={issue.status} />
+
             </div>
 
           </div>
