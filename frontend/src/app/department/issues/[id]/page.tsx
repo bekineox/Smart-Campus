@@ -5,12 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
-<<<<<<< HEAD
-import IssueComments from '@/components/issues/issue-comments';
-import { StatusTimeline, buildIssueTimelineSteps } from '@/components/issues/status-timeline';
-=======
 import IssueComments, { type SystemEvent } from '@/components/issues/issue-comments';
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
 import { useAuthToken } from '@/lib/use-auth-token';
 import { ProgressBar } from '@/components/issues/progress-bar';
 import { ResolutionETA } from '@/components/issues/resolution-eta';
@@ -61,13 +56,25 @@ type Issue = {
   rating?: number | null;
 };
 
+type WorkLog = {
+  id: string;
+  message: string;
+  createdAt: string;
+  staff: { id: string; name: string };
+};
 
 type EvidenceMedia = {
   url: string;
   type: 'image' | 'video';
 };
 
-
+const TIMELINE_STEPS: Array<{ status: IssueStatus; label: string }> = [
+  { status: 'REPORTED', label: 'Reported' },
+  { status: 'ASSIGNED', label: 'Assigned' },
+  { status: 'IN_PROGRESS', label: 'In Progress' },
+  { status: 'VERIFICATION', label: 'Verification' },
+  { status: 'RESOLVED', label: 'Resolved' },
+];
 
 const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
   REPORTED: ['ASSIGNED', 'REJECTED'],
@@ -130,7 +137,7 @@ function formatDateTime(dateString: string) {
   });
 }
 
-function IssueTransitionCard({
+function IssueTimeline({
   status,
   isUpdating,
   hasPhoto,
@@ -141,37 +148,71 @@ function IssueTransitionCard({
   hasPhoto?: boolean;
   onStatusChange: (status: IssueStatus) => void;
 }) {
+  const currentIndex = TIMELINE_STEPS.findIndex((step) => step.status === status);
   const nextStatuses = STATUS_TRANSITIONS[status] ?? [];
 
-  if (nextStatuses.length === 0) return null;
-
   return (
-    <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
-      <p className="mb-3 text-[12px] font-bold uppercase tracking-wider text-muted-foreground">
-        Update Issue Status
-      </p>
-      <div className="flex flex-col gap-3">
-        {nextStatuses.map((nextStatus) => {
-          const needsPhoto = nextStatus === 'VERIFICATION' && !hasPhoto;
+    <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-[15px] font-semibold text-foreground">Timeline</h2>
+        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+          {status.replaceAll('_', ' ').toLowerCase()}
+        </span>
+      </div>
+
+      <ol className="space-y-4">
+        {TIMELINE_STEPS.map((step, index) => {
+          const isCompleted = currentIndex >= index;
+          const isCurrent = status === step.status;
+
           return (
-            <div key={nextStatus} className="flex flex-col gap-1 w-full">
-              <Button
-                variant={nextStatus === 'REJECTED' ? 'outline' : 'default'}
-                size="sm"
-                onClick={() => onStatusChange(nextStatus)}
-                disabled={isUpdating || needsPhoto}
-                className="justify-center text-[12px] font-semibold w-full h-9"
-              >
-                {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
-                Mark as {nextStatus.replaceAll('_', ' ').toLowerCase()}
-              </Button>
-              {needsPhoto && (
-                <p className="text-[11px] text-amber-600 font-medium">⚠️ Completion photo required</p>
+            <li key={step.status} className="flex items-center gap-3">
+              {isCompleted ? (
+                <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-emerald-600" />
+              ) : (
+                <Circle className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
               )}
-            </div>
+              <span
+                className={`text-[14px] font-medium ${
+                  isCurrent || isCompleted ? 'text-foreground' : 'text-muted-foreground'
+                }`}
+              >
+                {step.label}
+              </span>
+            </li>
           );
         })}
-      </div>
+      </ol>
+
+      {nextStatuses.length > 0 && (
+        <div className="mt-5 border-t border-border pt-4">
+          <p className="mb-2 text-[11px] font-semibold uppercase text-muted-foreground">
+            Next Action
+          </p>
+          <div className="flex flex-col gap-2">
+            {nextStatuses.map((nextStatus) => {
+              const needsPhoto = nextStatus === 'VERIFICATION' && !hasPhoto;
+              return (
+                <div key={nextStatus} className="flex flex-col gap-1 w-full">
+                  <Button
+                    variant={nextStatus === 'REJECTED' ? 'outline' : 'default'}
+                    size="sm"
+                    onClick={() => onStatusChange(nextStatus)}
+                    disabled={isUpdating || needsPhoto}
+                    className="justify-start text-[12px] font-semibold w-full"
+                  >
+                    {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
+                    Mark as {nextStatus.replaceAll('_', ' ').toLowerCase()}
+                  </Button>
+                  {needsPhoto && (
+                    <p className="text-[10px] text-amber-600 font-medium">⚠️ Completion photo required</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -204,7 +245,9 @@ export default function DepartmentIssueDetailPage() {
   const queryClient = useQueryClient();
   const token = useAuthToken();
   const issueId = typeof params.id === 'string' ? params.id : '';
-
+  const [workLogMessage, setWorkLogMessage] = useState('');
+  const [internalNotes, setInternalNotes] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
     if (token === null) {
@@ -276,7 +319,44 @@ export default function DepartmentIssueDetailPage() {
     enabled: Boolean(token && issueId),
   });
 
+  const { data: workLogs = [], isLoading: logsLoading } = useQuery<WorkLog[]>({
+    queryKey: ['work-logs', issueId],
+    queryFn: async () => {
+      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/work-logs`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
+      if (!response.ok) {
+        throw new Error('Failed to fetch work logs');
+      }
+
+      return response.json();
+    },
+    enabled: Boolean(token && issueId),
+  });
+
+  const addWorkLogMutation = useMutation({
+    mutationFn: async (message: string) => {
+      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/work-logs`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ message: message.trim() }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to add work log');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      setWorkLogMessage('');
+      queryClient.invalidateQueries({ queryKey: ['work-logs', issueId] });
+    },
+  });
 
   const updateStatusMutation = useMutation({
     mutationFn: async (nextStatus: IssueStatus) => {
@@ -325,6 +405,35 @@ export default function DepartmentIssueDetailPage() {
 
   const evidence = useMemo(() => parseEvidenceMedia(issue?.imageUrl), [issue?.imageUrl]);
 
+  useEffect(() => {
+    if (issue) {
+      setInternalNotes(issue.internalNotes ?? '');
+    }
+  }, [issue]);
+
+  const updateNotesMutation = useMutation({
+    mutationFn: async (notes: string) => {
+      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ internalNotes: notes || null }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update internal notes');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    },
+  });
 
   const commentSystemEvents = useMemo<SystemEvent[]>(() => {
     if (!issue) return [];
@@ -539,34 +648,7 @@ export default function DepartmentIssueDetailPage() {
               )}
             </section>
 
-<<<<<<< HEAD
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="space-y-6 lg:order-last">
-            <IssueComments issueId={issueId} />
-            
-            <IssueTransitionCard
-              status={issue.status}
-              isUpdating={updateStatusMutation.isPending}
-              hasPhoto={!!issue.afterImageUrl}
-              onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
-            />
-            
-            <StatusTimeline steps={buildIssueTimelineSteps(issue)} />
-
-            {isManager && (
-              <AssignTechnicianCard
-                currentAssignedStaffId={issue.assignedStaffId}
-                staffMembers={staffMembers}
-                isUpdating={assignTechnicianMutation.isPending}
-                onAssign={(staffId) => assignTechnicianMutation.mutate(staffId)}
-              />
-            )}
-          </div>
-
-          <div className="space-y-6">
-=======
             {/* Evidence */}
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -633,9 +715,6 @@ export default function DepartmentIssueDetailPage() {
               </div>
             </section>
 
-<<<<<<< HEAD
-
-=======
             {/* Internal Notes */}
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-2">
@@ -767,7 +846,6 @@ export default function DepartmentIssueDetailPage() {
               />
             )}
             <ResolutionETA status={issue.status} />
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
           </div>
         </div>
       </div>

@@ -103,9 +103,6 @@ export const IMPACT_LEVEL_RANK: Record<ImpactLevel, number> = {
 export const CreateCommentSchema = z.object({
   content: z.string().min(1, 'Comment cannot be empty').max(2000, 'Comment is too long'),
   imageUrl: z.string().nullable().optional(),
-<<<<<<< HEAD
   isInternal: z.boolean().optional(),
-=======
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
 });
 export type CreateCommentDto = z.infer<typeof CreateCommentSchema>;

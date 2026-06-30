@@ -48,6 +48,12 @@ const priorityConfig: Record<string, { label: string; class: string }> = {
   LOW: { label: 'Low', class: 'badge-low' },
 };
 
+type WorkLog = {
+  id: string;
+  message: string;
+  createdAt: string;
+  staff: { id: string; name: string };
+};
 
 export default function IssueDetailPage() {
   const router = useRouter();
@@ -129,7 +135,21 @@ export default function IssueDetailPage() {
     enabled: !!token && !!params.id,
   });
 
+  const { data: workLogs = [] } = useQuery<WorkLog[]>({
+    queryKey: ['work-logs', params.id],
+    queryFn: async () => {
+      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/work-logs`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
+      if (!response.ok) {
+        throw new Error('Failed to fetch department updates');
+      }
+
+      return response.json();
+    },
+    enabled: !!token && !!params.id,
+  });
 
   const invalidateImpactQueries = () => {
     queryClient.invalidateQueries({ queryKey: ['issue', params.id] });
@@ -329,6 +349,12 @@ export default function IssueDetailPage() {
   const hasUpvoted = issue?.upvotes?.some((u: { userId: string }) => u.userId === userId);
 
   const timelineSteps = issue ? buildIssueTimelineSteps(issue) : [];
+  const timelineEvents: TimelineEvent[] = workLogs.map((log) => ({
+    id: log.id,
+    message: log.message,
+    timestamp: formatDate(log.createdAt),
+    actor: log.staff.name,
+  }));
 
   return (
     <div className="min-h-screen bg-background pb-12">
@@ -358,17 +384,10 @@ export default function IssueDetailPage() {
             <Button onClick={() => router.back()} className="rounded-lg">Go Back</Button>
           </div>
         ) : issue ? (
-<<<<<<< HEAD
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Left Column (2/3 width) - Content details & Verification Banner */}
-              <div className="lg:col-span-2 space-y-6">
-=======
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
 
             {/* Left Column - Content details & Verification Banner */}
             <div className="space-y-6">
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
               
               {/* Verification Banner */}
               {issue.status === 'VERIFICATION' && issue.authorId === userId && (
@@ -785,14 +804,8 @@ export default function IssueDetailPage() {
 
             {/* Right Column - Sidebar: Comments first, then metadata */}
             <div className="space-y-6">
-<<<<<<< HEAD
-              <IssueComments issueId={params.id as string} />
-              
-              <StatusTimeline steps={timelineSteps} />
-=======
               <IssueComments issueId={params.id as string} systemEvents={commentSystemEvents} />
               <StatusTimeline steps={timelineSteps} events={timelineEvents} />
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
 
               {issue.assignedDepartment && (
                 <div className="rounded-xl border border-border bg-card p-5 shadow-card">
@@ -865,7 +878,7 @@ export default function IssueDetailPage() {
 
               <ResolutionETA status={issue.status} />
             </div>
-          </div>
+
           </div>
         ) : null}
       </div>

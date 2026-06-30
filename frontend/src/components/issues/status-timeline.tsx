@@ -37,29 +37,21 @@ type StatusTimelineProps = {
   className?: string;
 };
 
-<<<<<<< HEAD
-export function StatusTimeline({ steps, className }: StatusTimelineProps) {
-=======
 export function StatusTimeline({ steps, events = [], className }: StatusTimelineProps) {
   const activeStep = [...steps].reverse().find((s) => s.active);
   const currentStatus = activeStep ? (STEP_STATUS[activeStep.label] ?? 'REPORTED') : 'REPORTED';
 
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
   return (
     <section
       className={cn('rounded-xl border border-border bg-card p-6 shadow-sm', className)}
       aria-labelledby="status-timeline-heading"
     >
-<<<<<<< HEAD
-      <h3 id="status-timeline-heading" className="sr-only">
-=======
       <ProgressBar status={currentStatus} className="mb-6" />
       <h3
         id="status-timeline-heading"
         className="mb-6 flex items-center gap-2 text-[16px] font-bold text-foreground"
       >
         <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
         Status Timeline
       </h3>
 

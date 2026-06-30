@@ -5,14 +5,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { io, Socket } from 'socket.io-client';
 import { useAuthToken, getUserIdFromToken, getUserRoleFromToken } from '@/lib/use-auth-token';
 import { Button } from '@/components/ui/button';
-<<<<<<< HEAD
-import { Loader2, Send, MessageCircle, Trash2, Lock } from 'lucide-react';
-=======
 import {
   Loader2,
   Send,
   MessageCircle,
   Trash2,
+  Lock,
   Paperclip,
   X,
   FileText,
@@ -24,7 +22,6 @@ import {
   Clock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
 
 export type CommentItem = {
   id: string;
@@ -33,11 +30,8 @@ export type CommentItem = {
   createdAt: string;
   updatedAt: string;
   authorId: string;
-<<<<<<< HEAD
   isInternal?: boolean;
-=======
   isOptimistic?: boolean;
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
   author: {
     id: string;
     name: string;
@@ -135,13 +129,10 @@ export default function IssueComments({
   const userRole = useMemo(() => getUserRoleFromToken(token), [token]);
   const queryClient = useQueryClient();
   const [input, setInput] = useState('');
-<<<<<<< HEAD
   const [isInternal, setIsInternal] = useState(false);
-=======
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
   const [socket, setSocket] = useState<Socket | null>(null);
   const [typingUsers, setTypingUsers] = useState<{ userId: string; userName: string }[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -203,18 +194,11 @@ export default function IssueComments({
         ['issue-comments', issueId],
         (old) => {
           if (!old) return [comment];
-<<<<<<< HEAD
-          if (old.some((c) => c.id === comment.id)) return old;
-          // Filter out temporary optimistic comments when actual websocket event comes
-          const filtered = old.filter((c) => !c.id.startsWith('temp-'));
-          return [...filtered, comment];
-=======
           // Remove any optimistic entries AND any duplicate with same real ID, then append
           const cleaned = old.filter(
             (c) => !c.isOptimistic && c.id !== comment.id
           );
           return [...cleaned, comment];
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
         }
       );
     });
@@ -243,14 +227,10 @@ export default function IssueComments({
     setSocket(newSocket);
 
     return () => {
-<<<<<<< HEAD
-      newSocket.emit('leave-issue-room', { issueId, role: userRole });
-=======
       if (isTypingRef.current) {
         newSocket.emit('typing-stop', { issueId, userId });
       }
-      newSocket.emit('leave-issue-room', issueId);
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
+      newSocket.emit('leave-issue-room', { issueId, role: userRole });
       newSocket.disconnect();
     };
   }, [token, issueId, userRole, queryClient]);
@@ -280,11 +260,7 @@ export default function IssueComments({
   }, [mergedTimeline.length]);
 
   const sendMutation = useMutation({
-<<<<<<< HEAD
-    mutationFn: async ({ content, isInternal }: { content: string; isInternal: boolean }) => {
-=======
-    mutationFn: async ({ content, imageUrl }: { content: string; imageUrl?: string | null }) => {
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
+    mutationFn: async ({ content, imageUrl, isInternal }: { content: string; imageUrl?: string | null; isInternal?: boolean }) => {
       const response = await fetch(
         `http://localhost:3001/api/issues/${issueId}/comments`,
         {
@@ -293,11 +269,7 @@ export default function IssueComments({
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-<<<<<<< HEAD
-          body: JSON.stringify({ content, isInternal }),
-=======
-          body: JSON.stringify({ content, imageUrl }),
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
+          body: JSON.stringify({ content, imageUrl, isInternal }),
         }
       );
       if (!response.ok) {
@@ -306,38 +278,7 @@ export default function IssueComments({
       }
       return response.json();
     },
-<<<<<<< HEAD
-    onMutate: async ({ content, isInternal }) => {
-      await queryClient.cancelQueries({ queryKey: ['issue-comments', issueId] });
-      const previousComments = queryClient.getQueryData<CommentItem[]>(['issue-comments', issueId]);
-
-      const tempId = `temp-${Date.now()}`;
-      const tempComment = {
-        id: tempId,
-        content,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        authorId: userId || '',
-        isInternal,
-        author: {
-          id: userId || '',
-          name: userProfile?.name || 'Me',
-          email: '',
-          role: userRole || 'STUDENT',
-        },
-        sending: true,
-      };
-
-      queryClient.setQueryData<CommentItem[]>(
-        ['issue-comments', issueId],
-        (old) => (old ? [...old, tempComment as any] : [tempComment as any])
-      );
-
-      return { previousComments, tempId };
-    },
-    onError: (err, newComment, context) => {
-=======
-    onMutate: async ({ content, imageUrl }) => {
+    onMutate: async ({ content, imageUrl, isInternal }) => {
       // Cancel any outgoing refetches to avoid overwriting our optimistic update
       await queryClient.cancelQueries({ queryKey: ['issue-comments', issueId] });
 
@@ -346,14 +287,16 @@ export default function IssueComments({
 
       // Optimistically add the new comment
       if (profile && userId) {
+        const tempId = `temp-${Date.now()}`;
         const optimisticComment: CommentItem = {
-          id: `temp-${Date.now()}`,
+          id: tempId,
           content,
           imageUrl: imageUrl || undefined,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
           authorId: userId,
           isOptimistic: true,
+          isInternal,
           author: {
             id: userId,
             name: profile.name,
@@ -365,6 +308,7 @@ export default function IssueComments({
         queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
           return old ? [...old, optimisticComment] : [optimisticComment];
         });
+        return { previousComments, tempId };
       }
 
       // Return context to rollback if needed
@@ -372,22 +316,10 @@ export default function IssueComments({
     },
     onError: (_err, _newComment, context) => {
       // Rollback to the previous state on error
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
       if (context?.previousComments) {
         queryClient.setQueryData(['issue-comments', issueId], context.previousComments);
       }
     },
-<<<<<<< HEAD
-    onSuccess: (data, variables, context) => {
-      queryClient.setQueryData<CommentItem[]>(
-        ['issue-comments', issueId],
-        (old) => {
-          if (!old) return [data];
-          return old.map((c) => (c.id === context?.tempId ? data : c));
-        }
-      );
-      setInput('');
-=======
     onSuccess: () => {
       // Don't touch the cache here — the WebSocket "new-comment" handler
       // is the single source of truth for replacing the optimistic comment.
@@ -407,10 +339,6 @@ export default function IssueComments({
       setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
       }, 2000);
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
     },
   });
 
@@ -514,7 +442,7 @@ export default function IssueComments({
   const handleSend = () => {
     const content = input.trim();
     if (!content && !pendingImageUrl) return;
-    sendMutation.mutate({ content: content || '', imageUrl: pendingImageUrl });
+    sendMutation.mutate({ content: content || '', imageUrl: pendingImageUrl, isInternal });
     // Clear input immediately — the optimistic comment is already in the list
     setInput('');
     setPendingImageUrl(null);
@@ -551,15 +479,6 @@ export default function IssueComments({
           </div>
         ) : (
           <div className="space-y-4">
-<<<<<<< HEAD
-            {comments.map((comment) => (
-              <div
-                key={comment.id}
-                className={`flex gap-3 transition-opacity duration-200 ${
-                  isOwnComment(comment) ? 'flex-row-reverse' : 'flex-row'
-                } ${(comment as any).sending ? 'opacity-60' : ''}`}
-              >
-=======
             {mergedTimeline.map((item) => {
               if (item.kind === 'system') {
                 return (
@@ -571,59 +490,12 @@ export default function IssueComments({
               const hasUrl = /https?:\/\/\S+/i.test(comment.content);
 
               return (
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
                 <div
                   key={comment.id}
                   className={`flex gap-3 ${
                     isOwnComment(comment) ? 'flex-row-reverse' : 'flex-row'
                   }`}
                 >
-<<<<<<< HEAD
-                  {comment.author.name.charAt(0).toUpperCase()}
-                </div>
-                <div
-                  className={`max-w-[80%] rounded-xl px-4 py-2.5 ${
-                    comment.isInternal
-                      ? 'bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-100'
-                      : isOwnComment(comment)
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-card border border-border'
-                  }`}
-                >
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <span className="text-[12px] font-semibold">
-                      {comment.author.name}
-                    </span>
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                        isAdmin(comment)
-                          ? 'bg-rose-500/20 text-rose-600'
-                          : comment.author.role === 'STAFF'
-                          ? 'bg-amber-500/20 text-amber-600'
-                          : 'bg-primary/20 text-primary'
-                      }`}
-                    >
-                      {comment.author.role.toLowerCase()}
-                    </span>
-                    {comment.isInternal && (
-                      <span className="flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-800 dark:text-amber-400 uppercase tracking-wider">
-                        <Lock className="h-2.5 w-2.5" /> Internal
-                      </span>
-                    )}
-                    <span className="text-[10px] opacity-70">
-                      {formatTime(comment.createdAt)}
-                    </span>
-                    {canDelete(comment) && (
-                      <button
-                        onClick={() => deleteMutation.mutate(comment.id)}
-                        disabled={deleteMutation.isPending}
-                        className="ml-auto opacity-60 hover:opacity-100 transition-opacity"
-                        title="Delete comment"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    )}
-=======
                   <div
                     className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
                       isAdmin(comment)
@@ -637,7 +509,9 @@ export default function IssueComments({
                   </div>
                   <div
                     className={`max-w-[80%] rounded-xl px-4 py-2.5 transition-shadow hover:shadow-sm ${
-                      isOwnComment(comment)
+                      comment.isInternal
+                        ? 'bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-100'
+                        : isOwnComment(comment)
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-card border border-border hover:border-primary/20'
                     } ${comment.isOptimistic ? 'opacity-60' : ''}`}
@@ -660,6 +534,11 @@ export default function IssueComments({
                       {(comment.author.department || comment.author.role === 'STAFF') && (
                         <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600">
                           {comment.author.department || 'Staff'}
+                        </span>
+                      )}
+                      {comment.isInternal && (
+                        <span className="flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-800 dark:text-amber-400 uppercase tracking-wider">
+                          <Lock className="h-2.5 w-2.5" /> Internal
                         </span>
                       )}
                       <span className="text-[10px] opacity-70">
@@ -701,7 +580,6 @@ export default function IssueComments({
                         </div>
                       )}
                     </div>
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
                   </div>
                 </div>
               );
@@ -711,7 +589,6 @@ export default function IssueComments({
         )}
       </div>
 
-<<<<<<< HEAD
       {(userRole === 'STAFF' || userRole === 'ADMIN') && (
         <div className="mb-2 flex items-center gap-2">
           <label className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground cursor-pointer select-none">
@@ -727,34 +604,6 @@ export default function IssueComments({
         </div>
       )}
 
-      <div className="flex gap-2">
-        <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              if (input.trim() && !sendMutation.isPending) {
-                sendMutation.mutate({ content: input.trim(), isInternal });
-              }
-            }
-          }}
-          placeholder="Type a message... (Shift+Enter for new line)"
-          rows={2}
-          className="flex-1 resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
-        />
-        <Button
-          onClick={() => {
-            if (input.trim()) sendMutation.mutate({ content: input.trim(), isInternal });
-          }}
-          disabled={!input.trim() || sendMutation.isPending}
-          className="h-auto px-4"
-        >
-          {sendMutation.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Send className="h-4 w-4" />
-=======
       <TypingIndicator names={typingUsers.map((u) => u.userName)} />
 
       <div className="flex gap-2">
@@ -774,7 +623,6 @@ export default function IssueComments({
                 <X className="h-3 w-3" />
               </button>
             </div>
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
           )}
           <div className="flex gap-2">
             <textarea

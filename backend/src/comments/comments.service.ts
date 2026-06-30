@@ -27,11 +27,7 @@ export class CommentsService {
     });
   }
 
-<<<<<<< HEAD
-  async create(issueId: string, authorId: string, content: string, isInternal: boolean = false) {
-=======
-  async create(issueId: string, authorId: string, content: string, imageUrl?: string) {
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
+  async create(issueId: string, authorId: string, content: string, isInternal: boolean = false, imageUrl?: string) {
     // Verify the issue exists
     const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
     if (!issue) {
@@ -43,11 +39,8 @@ export class CommentsService {
         issueId,
         authorId,
         content,
-<<<<<<< HEAD
         isInternal,
-=======
         imageUrl,
->>>>>>> 883eb5db2722af7262f5399a7ec86128a9f05b3b
       },
       include: {
         author: { select: { id: true, name: true, email: true, role: true } },
