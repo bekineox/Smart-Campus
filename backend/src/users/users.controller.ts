@@ -61,11 +61,7 @@ export class UsersController {
     if (body.role !== undefined) updateData.role = body.role;
     if (body.isManager !== undefined) updateData.isManager = body.isManager;
     if (body.departmentId !== undefined) {
-      if (body.departmentId === null) {
-        updateData.department = { disconnect: true };
-      } else {
-        updateData.department = { connect: { id: body.departmentId } };
-      }
+      updateData.departmentId = body.departmentId;
     }
 
     return this.usersService.updateUser({
