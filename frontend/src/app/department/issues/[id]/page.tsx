@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
 import IssueComments from '@/components/issues/issue-comments';
+import { StatusTimeline, buildIssueTimelineSteps } from '@/components/issues/status-timeline';
 import { useAuthToken } from '@/lib/use-auth-token';
 import {
   ArrowLeft,
@@ -54,25 +55,13 @@ type Issue = {
   rating?: number | null;
 };
 
-type WorkLog = {
-  id: string;
-  message: string;
-  createdAt: string;
-  staff: { id: string; name: string };
-};
 
 type EvidenceMedia = {
   url: string;
   type: 'image' | 'video';
 };
 
-const TIMELINE_STEPS: Array<{ status: IssueStatus; label: string }> = [
-  { status: 'REPORTED', label: 'Reported' },
-  { status: 'ASSIGNED', label: 'Assigned' },
-  { status: 'IN_PROGRESS', label: 'In Progress' },
-  { status: 'VERIFICATION', label: 'Verification' },
-  { status: 'RESOLVED', label: 'Resolved' },
-];
+
 
 const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
   REPORTED: ['ASSIGNED', 'REJECTED'],
@@ -135,7 +124,7 @@ function formatDateTime(dateString: string) {
   });
 }
 
-function IssueTimeline({
+function IssueTransitionCard({
   status,
   isUpdating,
   hasPhoto,
@@ -146,71 +135,37 @@ function IssueTimeline({
   hasPhoto?: boolean;
   onStatusChange: (status: IssueStatus) => void;
 }) {
-  const currentIndex = TIMELINE_STEPS.findIndex((step) => step.status === status);
   const nextStatuses = STATUS_TRANSITIONS[status] ?? [];
 
+  if (nextStatuses.length === 0) return null;
+
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold text-foreground">Timeline</h2>
-        <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-          {status.replaceAll('_', ' ').toLowerCase()}
-        </span>
-      </div>
-
-      <ol className="space-y-4">
-        {TIMELINE_STEPS.map((step, index) => {
-          const isCompleted = currentIndex >= index;
-          const isCurrent = status === step.status;
-
+    <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <p className="mb-3 text-[12px] font-bold uppercase tracking-wider text-muted-foreground">
+        Update Issue Status
+      </p>
+      <div className="flex flex-col gap-3">
+        {nextStatuses.map((nextStatus) => {
+          const needsPhoto = nextStatus === 'VERIFICATION' && !hasPhoto;
           return (
-            <li key={step.status} className="flex items-center gap-3">
-              {isCompleted ? (
-                <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-emerald-600" />
-              ) : (
-                <Circle className="h-5 w-5 flex-shrink-0 text-muted-foreground" />
-              )}
-              <span
-                className={`text-[14px] font-medium ${
-                  isCurrent || isCompleted ? 'text-foreground' : 'text-muted-foreground'
-                }`}
+            <div key={nextStatus} className="flex flex-col gap-1 w-full">
+              <Button
+                variant={nextStatus === 'REJECTED' ? 'outline' : 'default'}
+                size="sm"
+                onClick={() => onStatusChange(nextStatus)}
+                disabled={isUpdating || needsPhoto}
+                className="justify-center text-[12px] font-semibold w-full h-9"
               >
-                {step.label}
-              </span>
-            </li>
+                {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
+                Mark as {nextStatus.replaceAll('_', ' ').toLowerCase()}
+              </Button>
+              {needsPhoto && (
+                <p className="text-[11px] text-amber-600 font-medium">⚠️ Completion photo required</p>
+              )}
+            </div>
           );
         })}
-      </ol>
-
-      {nextStatuses.length > 0 && (
-        <div className="mt-5 border-t border-border pt-4">
-          <p className="mb-2 text-[11px] font-semibold uppercase text-muted-foreground">
-            Next Action
-          </p>
-          <div className="flex flex-col gap-2">
-            {nextStatuses.map((nextStatus) => {
-              const needsPhoto = nextStatus === 'VERIFICATION' && !hasPhoto;
-              return (
-                <div key={nextStatus} className="flex flex-col gap-1 w-full">
-                  <Button
-                    variant={nextStatus === 'REJECTED' ? 'outline' : 'default'}
-                    size="sm"
-                    onClick={() => onStatusChange(nextStatus)}
-                    disabled={isUpdating || needsPhoto}
-                    className="justify-start text-[12px] font-semibold w-full"
-                  >
-                    {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
-                    Mark as {nextStatus.replaceAll('_', ' ').toLowerCase()}
-                  </Button>
-                  {needsPhoto && (
-                    <p className="text-[10px] text-amber-600 font-medium">⚠️ Completion photo required</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      </div>
     </section>
   );
 }
@@ -243,9 +198,7 @@ export default function DepartmentIssueDetailPage() {
   const queryClient = useQueryClient();
   const token = useAuthToken();
   const issueId = typeof params.id === 'string' ? params.id : '';
-  const [workLogMessage, setWorkLogMessage] = useState('');
-  const [internalNotes, setInternalNotes] = useState('');
-  const [saveSuccess, setSaveSuccess] = useState(false);
+
 
   useEffect(() => {
     if (token === null) {
@@ -317,44 +270,7 @@ export default function DepartmentIssueDetailPage() {
     enabled: Boolean(token && issueId),
   });
 
-  const { data: workLogs = [], isLoading: logsLoading } = useQuery<WorkLog[]>({
-    queryKey: ['work-logs', issueId],
-    queryFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/work-logs`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch work logs');
-      }
-
-      return response.json();
-    },
-    enabled: Boolean(token && issueId),
-  });
-
-  const addWorkLogMutation = useMutation({
-    mutationFn: async (message: string) => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/work-logs`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ message: message.trim() }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to add work log');
-      }
-
-      return response.json();
-    },
-    onSuccess: () => {
-      setWorkLogMessage('');
-      queryClient.invalidateQueries({ queryKey: ['work-logs', issueId] });
-    },
-  });
 
   const updateStatusMutation = useMutation({
     mutationFn: async (nextStatus: IssueStatus) => {
@@ -403,35 +319,6 @@ export default function DepartmentIssueDetailPage() {
 
   const evidence = useMemo(() => parseEvidenceMedia(issue?.imageUrl), [issue?.imageUrl]);
 
-  useEffect(() => {
-    if (issue) {
-      setInternalNotes(issue.internalNotes ?? '');
-    }
-  }, [issue]);
-
-  const updateNotesMutation = useMutation({
-    mutationFn: async (notes: string) => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ internalNotes: notes || null }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update internal notes');
-      }
-
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
-    },
-  });
 
   if (!token) return null;
 
@@ -557,14 +444,18 @@ export default function DepartmentIssueDetailPage() {
           )}
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-          <div className="space-y-6">
-            <IssueTimeline
+        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+          <div className="space-y-6 lg:order-last">
+            <IssueComments issueId={issueId} />
+            
+            <IssueTransitionCard
               status={issue.status}
               isUpdating={updateStatusMutation.isPending}
               hasPhoto={!!issue.afterImageUrl}
               onStatusChange={(nextStatus) => updateStatusMutation.mutate(nextStatus)}
             />
+            
+            <StatusTimeline steps={buildIssueTimelineSteps(issue)} />
 
             {isManager && (
               <AssignTechnicianCard
@@ -643,116 +534,7 @@ export default function DepartmentIssueDetailPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-border bg-card p-6 shadow-sm space-y-4">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 bg-amber-500/10 rounded-md text-amber-600">
-                  <Lock className="h-4 w-4" />
-                </span>
-                <div>
-                  <h2 className="text-[15px] font-semibold text-foreground">Internal Notes</h2>
-                  <p className="mt-0.5 text-[12px] text-muted-foreground">
-                    Private records only visible to staff and managers.
-                  </p>
-                </div>
-              </div>
 
-              <div className="rounded-md bg-amber-500/5 border border-amber-500/10 p-3 flex items-start gap-2">
-                <span className="text-[11px] text-amber-800 leading-normal font-medium">
-                  🔒 Private: These notes are never shown to student reporters or on public dashboards.
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <textarea
-                  value={internalNotes}
-                  onChange={(event) => setInternalNotes(event.target.value)}
-                  placeholder="Enter private internal details (e.g. supplier contacted, replacement parts ordered)..."
-                  rows={4}
-                  className="w-full resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
-                />
-                <div className="flex items-center gap-3">
-                  <Button
-                    size="sm"
-                    onClick={() => updateNotesMutation.mutate(internalNotes)}
-                    disabled={updateNotesMutation.isPending}
-                    className="gap-2 font-semibold text-[12px] cursor-pointer"
-                  >
-                    {updateNotesMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : null}
-                    Save Notes
-                  </Button>
-                  {saveSuccess && (
-                    <span className="text-[12px] font-semibold text-emerald-600 animate-fade-in">
-                      ✓ Saved successfully
-                    </span>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
-              <div className="mb-4">
-                <h2 className="text-[15px] font-semibold text-foreground">Work Log</h2>
-                <p className="mt-1 text-[12px] text-muted-foreground">
-                  Updates posted here are visible in the student timeline.
-                </p>
-              </div>
-
-              <div className="mb-5 space-y-3">
-                <textarea
-                  value={workLogMessage}
-                  onChange={(event) => setWorkLogMessage(event.target.value)}
-                  placeholder="Add an update, e.g. Leak detected"
-                  rows={3}
-                  className="w-full resize-none rounded-lg border border-input bg-background p-3 text-[13px] outline-none focus:ring-1 focus:ring-ring"
-                />
-                <Button
-                  size="sm"
-                  onClick={() => addWorkLogMutation.mutate(workLogMessage)}
-                  disabled={!workLogMessage.trim() || addWorkLogMutation.isPending}
-                  className="gap-2"
-                >
-                  {addWorkLogMutation.isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Send className="h-4 w-4" />
-                  )}
-                  Add Update
-                </Button>
-              </div>
-
-              {logsLoading ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                </div>
-              ) : workLogs.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-border bg-secondary/30 px-4 py-8 text-center">
-                  <p className="text-[13px] font-semibold text-foreground">No work log entries yet</p>
-                </div>
-              ) : (
-                <ol className="relative ml-3 space-y-5 border-l border-border pl-5">
-                  {workLogs.map((log) => (
-                    <li key={log.id} className="relative">
-                      <span className="absolute -left-[27px] top-1 flex h-3.5 w-3.5 rounded-full bg-primary ring-4 ring-card" />
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
-                          <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                          {formatTime(log.createdAt)}
-                        </p>
-                        <p className="text-[11px] font-medium text-muted-foreground">
-                          {log.staff.name}
-                        </p>
-                      </div>
-                      <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                        {log.message}
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </section>
-            <IssueComments issueId={issueId} />
           </div>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { io, Socket } from 'socket.io-client';
 import { useAuthToken, getUserIdFromToken, getUserRoleFromToken } from '@/lib/use-auth-token';
 import { Button } from '@/components/ui/button';
-import { Loader2, Send, MessageCircle, Trash2 } from 'lucide-react';
+import { Loader2, Send, MessageCircle, Trash2, Lock } from 'lucide-react';
 
 export type CommentItem = {
   id: string;
@@ -13,6 +13,7 @@ export type CommentItem = {
   createdAt: string;
   updatedAt: string;
   authorId: string;
+  isInternal?: boolean;
   author: {
     id: string;
     name: string;
@@ -27,8 +28,22 @@ export default function IssueComments({ issueId }: { issueId: string }) {
   const userRole = useMemo(() => getUserRoleFromToken(token), [token]);
   const queryClient = useQueryClient();
   const [input, setInput] = useState('');
+  const [isInternal, setIsInternal] = useState(false);
   const [socket, setSocket] = useState<Socket | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Fetch current user profile to use name in optimistic updates
+  const { data: userProfile } = useQuery({
+    queryKey: ['user-profile', token],
+    queryFn: async () => {
+      const response = await fetch('http://localhost:3001/api/auth/profile', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch profile');
+      return response.json();
+    },
+    enabled: !!token,
+  });
 
   const { data: comments = [], isLoading } = useQuery<CommentItem[]>({
     queryKey: ['issue-comments', issueId],
@@ -52,7 +67,7 @@ export default function IssueComments({ issueId }: { issueId: string }) {
     });
 
     newSocket.on('connect', () => {
-      newSocket.emit('join-issue-room', issueId);
+      newSocket.emit('join-issue-room', { issueId, role: userRole });
     });
 
     newSocket.on('new-comment', (comment: CommentItem) => {
@@ -61,7 +76,9 @@ export default function IssueComments({ issueId }: { issueId: string }) {
         (old) => {
           if (!old) return [comment];
           if (old.some((c) => c.id === comment.id)) return old;
-          return [...old, comment];
+          // Filter out temporary optimistic comments when actual websocket event comes
+          const filtered = old.filter((c) => !c.id.startsWith('temp-'));
+          return [...filtered, comment];
         }
       );
     });
@@ -79,10 +96,10 @@ export default function IssueComments({ issueId }: { issueId: string }) {
     setSocket(newSocket);
 
     return () => {
-      newSocket.emit('leave-issue-room', issueId);
+      newSocket.emit('leave-issue-room', { issueId, role: userRole });
       newSocket.disconnect();
     };
-  }, [token, issueId, queryClient]);
+  }, [token, issueId, userRole, queryClient]);
 
   // Auto-scroll to bottom when comments change
   useEffect(() => {
@@ -90,7 +107,7 @@ export default function IssueComments({ issueId }: { issueId: string }) {
   }, [comments.length]);
 
   const sendMutation = useMutation({
-    mutationFn: async (content: string) => {
+    mutationFn: async ({ content, isInternal }: { content: string; isInternal: boolean }) => {
       const response = await fetch(
         `http://localhost:3001/api/issues/${issueId}/comments`,
         {
@@ -99,7 +116,7 @@ export default function IssueComments({ issueId }: { issueId: string }) {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ content }),
+          body: JSON.stringify({ content, isInternal }),
         }
       );
       if (!response.ok) {
@@ -108,8 +125,51 @@ export default function IssueComments({ issueId }: { issueId: string }) {
       }
       return response.json();
     },
-    onSuccess: () => {
+    onMutate: async ({ content, isInternal }) => {
+      await queryClient.cancelQueries({ queryKey: ['issue-comments', issueId] });
+      const previousComments = queryClient.getQueryData<CommentItem[]>(['issue-comments', issueId]);
+
+      const tempId = `temp-${Date.now()}`;
+      const tempComment = {
+        id: tempId,
+        content,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        authorId: userId || '',
+        isInternal,
+        author: {
+          id: userId || '',
+          name: userProfile?.name || 'Me',
+          email: '',
+          role: userRole || 'STUDENT',
+        },
+        sending: true,
+      };
+
+      queryClient.setQueryData<CommentItem[]>(
+        ['issue-comments', issueId],
+        (old) => (old ? [...old, tempComment as any] : [tempComment as any])
+      );
+
+      return { previousComments, tempId };
+    },
+    onError: (err, newComment, context) => {
+      if (context?.previousComments) {
+        queryClient.setQueryData(['issue-comments', issueId], context.previousComments);
+      }
+    },
+    onSuccess: (data, variables, context) => {
+      queryClient.setQueryData<CommentItem[]>(
+        ['issue-comments', issueId],
+        (old) => {
+          if (!old) return [data];
+          return old.map((c) => (c.id === context?.tempId ? data : c));
+        }
+      );
       setInput('');
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
     },
   });
 
@@ -142,7 +202,6 @@ export default function IssueComments({ issueId }: { issueId: string }) {
   const isAdmin = (comment: CommentItem) => comment.author.role === 'ADMIN';
 
   const canDelete = (comment: CommentItem) => {
-    // Authors can delete their own comments; admins can delete any comment
     return isOwnComment(comment) || userRole === 'ADMIN';
   };
 
@@ -172,9 +231,9 @@ export default function IssueComments({ issueId }: { issueId: string }) {
             {comments.map((comment) => (
               <div
                 key={comment.id}
-                className={`flex gap-3 ${
+                className={`flex gap-3 transition-opacity duration-200 ${
                   isOwnComment(comment) ? 'flex-row-reverse' : 'flex-row'
-                }`}
+                } ${(comment as any).sending ? 'opacity-60' : ''}`}
               >
                 <div
                   className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
@@ -189,12 +248,14 @@ export default function IssueComments({ issueId }: { issueId: string }) {
                 </div>
                 <div
                   className={`max-w-[80%] rounded-xl px-4 py-2.5 ${
-                    isOwnComment(comment)
+                    comment.isInternal
+                      ? 'bg-amber-500/10 border border-amber-500/20 text-amber-900 dark:text-amber-100'
+                      : isOwnComment(comment)
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-card border border-border'
                   }`}
                 >
-                  <div className="mb-1 flex items-center gap-2">
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
                     <span className="text-[12px] font-semibold">
                       {comment.author.name}
                     </span>
@@ -209,6 +270,11 @@ export default function IssueComments({ issueId }: { issueId: string }) {
                     >
                       {comment.author.role.toLowerCase()}
                     </span>
+                    {comment.isInternal && (
+                      <span className="flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-800 dark:text-amber-400 uppercase tracking-wider">
+                        <Lock className="h-2.5 w-2.5" /> Internal
+                      </span>
+                    )}
                     <span className="text-[10px] opacity-70">
                       {formatTime(comment.createdAt)}
                     </span>
@@ -234,6 +300,21 @@ export default function IssueComments({ issueId }: { issueId: string }) {
         )}
       </div>
 
+      {(userRole === 'STAFF' || userRole === 'ADMIN') && (
+        <div className="mb-2 flex items-center gap-2">
+          <label className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={isInternal}
+              onChange={(e) => setIsInternal(e.target.checked)}
+              className="h-3.5 w-3.5 rounded border-input bg-background text-primary focus:ring-1 focus:ring-ring"
+            />
+            <Lock className="h-3.5 w-3.5 text-amber-500" />
+            <span>Internal Note (Staff only)</span>
+          </label>
+        </div>
+      )}
+
       <div className="flex gap-2">
         <textarea
           value={input}
@@ -242,7 +323,7 @@ export default function IssueComments({ issueId }: { issueId: string }) {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
               if (input.trim() && !sendMutation.isPending) {
-                sendMutation.mutate(input.trim());
+                sendMutation.mutate({ content: input.trim(), isInternal });
               }
             }
           }}
@@ -252,7 +333,7 @@ export default function IssueComments({ issueId }: { issueId: string }) {
         />
         <Button
           onClick={() => {
-            if (input.trim()) sendMutation.mutate(input.trim());
+            if (input.trim()) sendMutation.mutate({ content: input.trim(), isInternal });
           }}
           disabled={!input.trim() || sendMutation.isPending}
           className="h-auto px-4"

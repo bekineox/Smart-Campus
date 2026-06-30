@@ -236,22 +236,32 @@ async function main() {
   });
   console.log(`  ✅ Issue impacts seeded`);
 
-  // ─── 6. Seed work logs ───
-  await prisma.workLog.create({
+  // ─── 6. Seed comments ───
+  await prisma.comment.create({
     data: {
       issueId: issue3.id,
-      staffId: staffElectricity.id,
-      message: 'Diagnosed the issue — compressor needs replacement. Ordered part.',
+      authorId: staffElectricity.id,
+      content: 'Diagnosed the issue — compressor needs replacement. Ordered part.',
+      isInternal: false,
     },
   });
-  await prisma.workLog.create({
+  await prisma.comment.create({
     data: {
       issueId: issue3.id,
-      staffId: staffElectricity.id,
-      message: 'Compressor replaced. Unit is cooling properly now.',
+      authorId: staffElectricity.id,
+      content: 'Internal note: Contractor quote is $400. Approved by manager.',
+      isInternal: true,
     },
   });
-  console.log(`  ✅ Work logs seeded`);
+  await prisma.comment.create({
+    data: {
+      issueId: issue3.id,
+      authorId: staffElectricity.id,
+      content: 'Compressor replaced. Unit is cooling properly now.',
+      isInternal: false,
+    },
+  });
+  console.log(`  ✅ Comments seeded`);
 
   // ─── 7. Seed notifications ───
   await prisma.notification.createMany({

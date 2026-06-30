@@ -13,6 +13,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       router.push('/login');
       return;
     }
+    
+    // Check if user is actually an admin
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      if (payload.role !== 'ADMIN') {
+        router.push('/login'); // Or a 'Not Authorized' page
+        return;
+      }
+    } catch (e) {
+      router.push('/login');
+    }
   }, [router]);
 
   return (

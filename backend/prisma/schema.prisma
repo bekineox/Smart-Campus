@@ -26,7 +26,6 @@ model User {
   notifications    Notification[]
   upvotes          Upvote[]
   department       Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
-  workLogs         WorkLog[]
   comments         Comment[]
 }
 
@@ -35,10 +34,11 @@ model Comment {
   content   String
   issueId   String
   authorId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  isInternal Boolean  @default(false)
+  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
 }
 
 model LoginHistory {
@@ -76,7 +76,6 @@ model Issue {
   impactLevel           ImpactLevel   @default(LOW)
   supportVotesCount     Int           @default(0)
   afterImageUrl         String?
-  internalNotes         String?
   rating                Int?
   resolutionFeedback    String?
   assignedDepartment    Department?   @relation(fields: [assignedDepartmentId], references: [id])
@@ -84,7 +83,6 @@ model Issue {
   author                User          @relation("IssueAuthor", fields: [authorId], references: [id])
   impacts               IssueImpact[]
   upvotes               Upvote[]
-  workLogs              WorkLog[]
   comments              Comment[]
 }
 
@@ -121,15 +119,6 @@ model Notification {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model WorkLog {
-  id        String   @id @default(uuid())
-  issueId   String
-  staffId   String
-  message   String
-  createdAt DateTime @default(now())
-  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
-  staff     User     @relation(fields: [staffId], references: [id], onDelete: Cascade)
-}
 
 enum Role {
   STUDENT

@@ -32,27 +32,43 @@ export class CommentsGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   @SubscribeMessage('join-issue-room')
   handleJoinRoom(
-    @MessageBody() issueId: string,
+    @MessageBody() payload: any,
     @ConnectedSocket() client: Socket,
   ) {
+    // payload can be string (legacy) or object { issueId, role }
+    const issueId = typeof payload === 'string' ? payload : payload.issueId;
+    const role = typeof payload === 'string' ? 'STUDENT' : payload.role;
+
     client.join(`issue-${issueId}`);
-    this.logger.log(`Client ${client.id} joined room issue-${issueId}`);
+    if (role === 'STAFF' || role === 'ADMIN') {
+      client.join(`issue-${issueId}-internal`);
+    }
+    
+    this.logger.log(`Client ${client.id} joined room issue-${issueId} (role: ${role})`);
   }
 
   @SubscribeMessage('leave-issue-room')
   handleLeaveRoom(
-    @MessageBody() issueId: string,
+    @MessageBody() payload: any,
     @ConnectedSocket() client: Socket,
   ) {
+    const issueId = typeof payload === 'string' ? payload : payload.issueId;
     client.leave(`issue-${issueId}`);
+    client.leave(`issue-${issueId}-internal`);
     this.logger.log(`Client ${client.id} left room issue-${issueId}`);
   }
 
   broadcastNewComment(issueId: string, comment: any) {
-    this.server.to(`issue-${issueId}`).emit('new-comment', comment);
+    if (comment.isInternal) {
+      this.server.to(`issue-${issueId}-internal`).emit('new-comment', comment);
+    } else {
+      this.server.to(`issue-${issueId}`).emit('new-comment', comment);
+    }
   }
 
   broadcastDeletedComment(issueId: string, commentId: string) {
+    // Delete event should go to everyone since we filter out internal comments on fetch anyway
+    // but just in case, we can emit to both rooms (or the main room which everyone is in)
     this.server.to(`issue-${issueId}`).emit('delete-comment', { commentId });
   }
 }

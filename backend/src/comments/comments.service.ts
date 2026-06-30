@@ -27,7 +27,7 @@ export class CommentsService {
     });
   }
 
-  async create(issueId: string, authorId: string, content: string) {
+  async create(issueId: string, authorId: string, content: string, isInternal: boolean = false) {
     // Verify the issue exists
     const issue = await this.prisma.issue.findUnique({ where: { id: issueId } });
     if (!issue) {
@@ -39,6 +39,7 @@ export class CommentsService {
         issueId,
         authorId,
         content,
+        isInternal,
       },
       include: {
         author: { select: { id: true, name: true, email: true, role: true } },

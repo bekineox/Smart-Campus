@@ -57,7 +57,6 @@ export default function ProfilePage() {
   // Profile Edit states
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
-  const [editDeptId, setEditDeptId] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [copied, setCopied] = useState(false);
@@ -82,25 +81,11 @@ export default function ProfilePage() {
       const data = await res.json();
       // Initialize edit form values
       setEditName(data.name || '');
-      setEditDeptId(data.departmentId || '');
       return data;
     },
     enabled: !!token,
   });
 
-  // Fetch all departments for select dropdown
-  const { data: departments, isLoading: isDeptsLoading } = useQuery({
-    queryKey: ['departments'],
-    queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/departments', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error('Failed to fetch departments');
-      const allDepts = await res.json();
-      return allDepts.filter((dept: any) => !dept.isOperational);
-    },
-    enabled: !!token && isEditing,
-  });
 
   // Fetch all issues to compute user stats & recent activity list
   const { data: issues, isLoading: isIssuesLoading } = useQuery({
@@ -117,7 +102,7 @@ export default function ProfilePage() {
 
   // Mutation to update profile details
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: { name: string; departmentId: string }) => {
+    mutationFn: async (data: { name: string }) => {
       const res = await fetch('http://localhost:3001/api/auth/profile', {
         method: 'PATCH',
         headers: {
@@ -162,7 +147,6 @@ export default function ProfilePage() {
     }
     updateProfileMutation.mutate({
       name: editName.trim(),
-      departmentId: editDeptId,
     });
   };
 
@@ -231,7 +215,6 @@ export default function ProfilePage() {
                           variant="outline"
                           onClick={() => {
                             setEditName(profile?.name || '');
-                            setEditDeptId(profile?.departmentId || '');
                             setIsEditing(true);
                           }}
                           className="h-9 rounded-lg px-3.5 text-[13px] font-semibold border-border hover:bg-secondary flex items-center gap-1.5"
@@ -257,28 +240,6 @@ export default function ProfilePage() {
                           />
                         </div>
 
-                        <div className="space-y-1.5">
-                          <Label htmlFor="department" className="text-[13px] font-semibold text-muted-foreground">Department</Label>
-                          {isDeptsLoading ? (
-                            <div className="flex items-center gap-2 text-[13px] text-muted-foreground py-2">
-                              <Loader2 className="w-4 h-4 animate-spin text-primary" /> Loading departments list...
-                            </div>
-                          ) : (
-                            <select
-                              id="department"
-                              value={editDeptId}
-                              onChange={(e) => setEditDeptId(e.target.value)}
-                              className="flex h-10 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
-                            >
-                              <option value="">-- Select Department --</option>
-                              {departments?.map((dept: any) => (
-                                <option key={dept.id} value={dept.id}>
-                                  {dept.name}
-                                </option>
-                              ))}
-                            </select>
-                          )}
-                        </div>
 
                         <div className="flex gap-2 pt-2">
                           <Button
@@ -347,18 +308,6 @@ export default function ProfilePage() {
                           </div>
                         </div>
 
-                        {/* Department */}
-                        <div className="flex items-start gap-3">
-                          <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground flex-shrink-0">
-                            <Building2 className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Department</span>
-                            <span className={`text-[14px] font-bold mt-0.5 block ${profile?.department?.name ? 'text-foreground' : 'text-amber-500'}`}>
-                              {profile?.department?.name || 'Not Selected (Please set)'}
-                            </span>
-                          </div>
-                        </div>
                       </div>
                     )}
                   </CardContent>

@@ -36,105 +36,60 @@ type StatusTimelineProps = {
   className?: string;
 };
 
-export function StatusTimeline({ steps, events = [], className }: StatusTimelineProps) {
+export function StatusTimeline({ steps, className }: StatusTimelineProps) {
   return (
     <section
-      className={cn('rounded-xl border border-border bg-card p-5 shadow-card', className)}
+      className={cn('rounded-xl border border-border bg-card p-6 shadow-sm', className)}
       aria-labelledby="status-timeline-heading"
     >
-      <h3
-        id="status-timeline-heading"
-        className="mb-6 flex items-center gap-2 text-[16px] font-bold text-foreground"
-      >
-        <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
+      <h3 id="status-timeline-heading" className="sr-only">
         Status Timeline
       </h3>
 
-      <ol className="relative ml-3 space-y-8 border-l-2 border-border py-2 pl-6">
-        {steps.map((step) => {
+      <div className="space-y-6 relative ml-3 border-l-2 border-border pb-2 pl-6 mt-4">
+        {steps.map((step, index) => {
           const statusKey = STEP_STATUS[step.label] ?? 'REPORTED';
           const colors = STATUS_CONFIG[statusKey];
 
           return (
-            <li key={step.key} className="relative">
-              <span
+            <div key={step.key} className="relative w-full">
+              {/* Indicator Dot */}
+              <div
                 className={cn(
-                  'absolute -left-[31px] top-1 flex h-4 w-4 rounded-full ring-4 ring-card',
-                  step.completed ? colors.dot : step.active ? 'border-2 border-primary bg-card' : 'border-2 border-border bg-card'
+                  'absolute -left-[39px] top-0 flex h-7 w-7 items-center justify-center rounded-full font-bold text-[12px] transition-all duration-300 ring-4 ring-card',
+                  step.completed
+                    ? 'bg-emerald-600 text-white'
+                    : step.active
+                    ? 'border-2 border-primary bg-primary text-primary-foreground'
+                    : 'border-2 border-border bg-card text-muted-foreground'
                 )}
-                aria-hidden="true"
-              />
+              >
+                {step.completed ? '✓' : index + 1}
+              </div>
 
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p
-                    className={cn(
-                      'text-[14px] font-bold',
-                      step.active || step.completed ? 'text-foreground' : 'text-muted-foreground'
-                    )}
-                  >
-                    {step.label}
-                  </p>
-                  {step.timestamp && (
-                    <time
-                      dateTime={step.timestamp}
-                      className="font-mono text-[10px] font-medium text-muted-foreground"
-                    >
-                      {step.timestamp}
-                    </time>
-                  )}
-                </div>
-
+              {/* Label & Details */}
+              <div className="space-y-1 pt-0.5">
                 <p
                   className={cn(
-                    'text-[12px] leading-relaxed',
-                    step.active || step.completed ? 'text-secondary-foreground' : 'text-muted-foreground'
+                    'text-[13px] font-bold',
+                    step.active || step.completed ? 'text-foreground' : 'text-muted-foreground'
                   )}
                 >
+                  {step.label}
+                </p>
+                <p className="text-[12px] text-muted-foreground leading-snug max-w-[220px]">
                   {step.description}
                 </p>
-
-                {step.department && (
-                  <p className="text-[11px] font-medium text-muted-foreground">
-                    Department: {step.department}
+                {step.timestamp && (
+                  <p className="text-[11px] font-medium text-muted-foreground font-mono mt-1">
+                    {step.timestamp}
                   </p>
                 )}
               </div>
-            </li>
+            </div>
           );
         })}
-      </ol>
-
-      {events.length > 0 && (
-        <div className="mt-6 border-t border-border pt-5">
-          <h4 className="mb-4 flex items-center gap-2 text-[13px] font-bold text-foreground">
-            <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            Department Updates
-          </h4>
-          <ol className="space-y-4">
-            {events.map((event) => (
-              <li key={event.id} className="rounded-lg bg-secondary/30 p-3">
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                  <time
-                    dateTime={event.timestamp}
-                    className="font-mono text-[10px] font-medium text-muted-foreground"
-                  >
-                    {event.timestamp}
-                  </time>
-                  {event.actor && (
-                    <span className="text-[10px] font-semibold text-muted-foreground">
-                      {event.actor}
-                    </span>
-                  )}
-                </div>
-                <p className="text-[12px] leading-relaxed text-secondary-foreground">
-                  {event.message}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
+      </div>
     </section>
   );
 }

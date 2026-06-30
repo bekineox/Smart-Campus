@@ -153,30 +153,6 @@ export class IssuesController {
     );
   }
 
-  @Get(':id/work-logs')
-  @ApiOperation({ summary: 'Get work logs for an issue' })
-  getWorkLogs(@Param('id') id: string) {
-    return this.issuesService.getWorkLogs(id);
-  }
-
-  @Post(':id/work-logs')
-  @Roles(Role.STAFF)
-  @ApiOperation({ summary: 'Add a work log entry' })
-  addWorkLog(
-    @Param('id') id: string,
-    @Body() body: { message: string },
-    @Request() req: AuthenticatedRequest,
-  ) {
-    if (!body.message || body.message.trim().length === 0) {
-      throw new BadRequestException('Message cannot be empty');
-    }
-    return this.issuesService.addWorkLog(
-      id,
-      req.user.id,
-      body.message,
-      req.user.isManager,
-    );
-  }
 
   @Patch(':id/status')
   @Roles(Role.STAFF)

@@ -133,9 +133,6 @@ export class IssuesService {
         return order === 'asc' ? diff : -diff;
       });
 
-      if (role !== 'STAFF' && role !== 'ADMIN') {
-        return sorted.map(({ internalNotes, ...rest }: any) => rest);
-      }
       return sorted;
     }
 
@@ -149,9 +146,6 @@ export class IssuesService {
       include: issueInclude,
     });
 
-    if (role !== 'STAFF' && role !== 'ADMIN') {
-      return issues.map(({ internalNotes, ...rest }: any) => rest);
-    }
     return issues;
   }
 
@@ -164,6 +158,7 @@ export class IssuesService {
           ? { where: { studentId: userId }, select: { id: true } }
           : false,
         comments: {
+          where: role !== 'STAFF' && role !== 'ADMIN' ? { isInternal: false } : undefined,
           include: {
             author: { select: { id: true, name: true, email: true, role: true } },
           },
@@ -183,9 +178,6 @@ export class IssuesService {
       isAffected: userId ? (impacts?.length ?? 0) > 0 : undefined,
     };
 
-    if (role !== 'STAFF' && role !== 'ADMIN') {
-      delete (result as any).internalNotes;
-    }
 
     return result;
   }
@@ -647,52 +639,6 @@ export class IssuesService {
     };
   }
 
-  async getWorkLogs(issueId: string) {
-    return this.prisma.workLog.findMany({
-      where: { issueId },
-      select: {
-        id: true,
-        message: true,
-        createdAt: true,
-        staff: { select: { id: true, name: true } },
-      },
-      orderBy: { createdAt: 'asc' },
-    });
-  }
-
-  async addWorkLog(
-    issueId: string,
-    staffId: string,
-    message: string,
-    isManager: boolean = false,
-  ) {
-    const issue = await this.prisma.issue.findUnique({
-      where: { id: issueId },
-    });
-    if (!issue) {
-      throw new NotFoundException(`Issue with ID ${issueId} not found`);
-    }
-
-    if (!isManager && issue.assignedStaffId !== staffId) {
-      throw new ForbiddenException(
-        'You can only add work logs to issues assigned to you.',
-      );
-    }
-
-    return this.prisma.workLog.create({
-      data: {
-        issueId,
-        staffId,
-        message,
-      },
-      select: {
-        id: true,
-        message: true,
-        createdAt: true,
-        staff: { select: { id: true, name: true } },
-      },
-    });
-  }
 
   validateStatusTransition(currentStatus: string, newStatus: string) {
     const validStatuses = [

@@ -52,10 +52,15 @@ export class CommentsController {
     @Body(new ZodValidationPipe(CreateCommentSchema)) createCommentDto: CreateCommentDto,
     @Request() req: AuthenticatedRequest,
   ) {
+    const isInternal =
+      (req.user.role === 'STAFF' || req.user.role === 'ADMIN') &&
+      createCommentDto.isInternal === true;
+
     const comment = await this.commentsService.create(
       issueId,
       req.user.id,
       createCommentDto.content,
+      isInternal,
     );
 
     // Broadcast the new comment to all clients in the issue room
