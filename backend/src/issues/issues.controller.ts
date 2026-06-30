@@ -56,7 +56,7 @@ export class IssuesController {
   constructor(private readonly issuesService: IssuesService) {}
 
   @Post('upload')
-  @Roles(Role.STUDENT, Role.STAFF)
+  @Roles(Role.STUDENT, Role.STAFF, Role.ADMIN)
   @UseInterceptors(
     AnyFilesInterceptor({
       storage: diskStorage({

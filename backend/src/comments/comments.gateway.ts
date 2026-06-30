@@ -58,6 +58,27 @@ export class CommentsGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.logger.log(`Client ${client.id} left room issue-${issueId}`);
   }
 
+  @SubscribeMessage('typing-start')
+  handleTypingStart(
+    @MessageBody() data: { issueId: string; userId: string; userName: string },
+    @ConnectedSocket() client: Socket,
+  ) {
+    client.to(`issue-${data.issueId}`).emit('typing-start', {
+      userId: data.userId,
+      userName: data.userName,
+    });
+  }
+
+  @SubscribeMessage('typing-stop')
+  handleTypingStop(
+    @MessageBody() data: { issueId: string; userId: string },
+    @ConnectedSocket() client: Socket,
+  ) {
+    client.to(`issue-${data.issueId}`).emit('typing-stop', {
+      userId: data.userId,
+    });
+  }
+
   broadcastNewComment(issueId: string, comment: any) {
     if (comment.isInternal) {
       this.server.to(`issue-${issueId}-internal`).emit('new-comment', comment);
