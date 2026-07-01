@@ -138,6 +138,7 @@ export default function DepartmentDashboardPage() {
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('token');
+          localStorage.removeItem('refreshToken');
           router.push('/login');
         }
         throw new Error('Failed to fetch stats');

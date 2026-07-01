@@ -22,7 +22,7 @@ import { Throttle, SkipThrottle } from '@nestjs/throttler';
 import type { Request as ExpressRequest } from 'express';
 import type { AuthenticatedRequest } from '../common/types/auth.types';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
-import { RegisterSchema, LoginSchema } from '@smart-campus/shared';
+import { RegisterSchema, LoginSchema, RefreshTokenSchema, LogoutSchema } from '@smart-campus/shared';
 
 @ApiTags('auth')
 @Controller('api/auth')
@@ -56,6 +56,34 @@ export class AuthController {
       'unknown';
     const ua = req.headers['user-agent'];
     return this.authService.login(loginDto, ip, ua);
+  }
+
+  @Post('refresh')
+  @SkipThrottle()
+  @ApiOperation({ summary: 'Refresh access token using a refresh token' })
+  @ApiResponse({ status: 200, description: 'New token pair issued.' })
+  @ApiResponse({ status: 401, description: 'Invalid or expired refresh token.' })
+  async refresh(
+    @Body(new ZodValidationPipe(RefreshTokenSchema)) body: { refreshToken: string },
+    @Req() req: ExpressRequest,
+  ) {
+    const rawIp = req.headers['x-forwarded-for'];
+    const ip =
+      (Array.isArray(rawIp) ? rawIp[0] : rawIp) ||
+      req.socket?.remoteAddress ||
+      'unknown';
+    const ua = req.headers['user-agent'];
+    return this.authService.refreshTokens(body.refreshToken, ip, ua);
+  }
+
+  @Post('logout')
+  @SkipThrottle()
+  @ApiOperation({ summary: 'Log out the current session' })
+  @ApiResponse({ status: 200, description: 'Session logged out.' })
+  async logout(
+    @Body(new ZodValidationPipe(LogoutSchema)) body: { refreshToken: string },
+  ) {
+    return this.authService.logout(body.refreshToken);
   }
 
   @SkipThrottle()

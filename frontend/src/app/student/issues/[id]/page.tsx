@@ -84,6 +84,7 @@ export default function IssueDetailPage() {
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('token');
+          localStorage.removeItem('refreshToken');
           router.push('/login');
         }
         if (response.status === 404) {

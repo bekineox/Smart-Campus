@@ -31,7 +31,14 @@ export default function RegisterPage() {
       }
       return response.json();
     },
-    onSuccess: () => router.push('/login'),
+    onSuccess: (data) => {
+      localStorage.setItem('token', data.accessToken);
+      localStorage.setItem('refreshToken', data.refreshToken);
+      const role = data.user.role;
+      if (role === 'ADMIN') router.push('/admin/dashboard');
+      else if (role === 'STAFF') router.push('/department/dashboard');
+      else router.push('/student/dashboard');
+    },
     onError: (err: Error) => setError(err.message),
   });
 

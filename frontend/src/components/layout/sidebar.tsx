@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { logout } from '@/lib/api';
 
 const navItems = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -55,9 +56,8 @@ export default function Sidebar() {
 
   const unreadCount = notifications?.filter((n: any) => !n.read).length ?? 0;
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    router.push('/login');
+  const handleLogout = async () => {
+    await logout();
   };
 
   return (

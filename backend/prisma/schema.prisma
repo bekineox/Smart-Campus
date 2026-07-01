@@ -27,6 +27,7 @@ model User {
   upvotes          Upvote[]
   department       Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
   comments         Comment[]
+  refreshTokens    RefreshToken[]
 }
 
 model Comment {
@@ -130,6 +131,22 @@ model Notification {
   createdAt DateTime @default(now())
   issueId   String?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid())
+  tokenHash         String    @unique
+  userId            String
+  expiresAt         DateTime
+  createdAt         DateTime  @default(now())
+  revokedAt         DateTime?
+  replacedByTokenId String?
+  ipAddress         String?
+  userAgent         String?
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
 }
 
 

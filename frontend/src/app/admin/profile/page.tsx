@@ -15,6 +15,7 @@ import {
   Clock, Activity, Key, Lock, Server, Zap, CheckCircle, Shield, Smartphone,
   Globe, Monitor, LogOut, ToggleLeft, ToggleRight
 } from 'lucide-react';
+import { clearAuth } from '@/lib/api';
 
 export default function AdminProfilePage() {
   const router = useRouter();
@@ -178,8 +179,11 @@ export default function AdminProfilePage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['securityInfo'] });
-      setSuccessMsg('All other sessions have been invalidated.');
-      setTimeout(() => setSuccessMsg(''), 3000);
+      setSuccessMsg('All sessions have been invalidated. You will need to sign in again.');
+      setTimeout(() => {
+        setSuccessMsg('');
+        clearAuth();
+      }, 2000);
     },
     onError: (err: any) => {
       setErrorMsg(err.message);

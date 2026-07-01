@@ -39,6 +39,16 @@ export const LoginSchema = z.object({
 });
 export type LoginDto = z.infer<typeof LoginSchema>;
 
+export const RefreshTokenSchema = z.object({
+  refreshToken: z.string().min(1, 'Refresh token is required'),
+});
+export type RefreshTokenDto = z.infer<typeof RefreshTokenSchema>;
+
+export const LogoutSchema = z.object({
+  refreshToken: z.string().min(1, 'Refresh token is required'),
+});
+export type LogoutDto = z.infer<typeof LogoutSchema>;
+
 // Issue Schemas
 export const CreateIssueSchema = z.object({
   title: z.string().min(5).max(100),

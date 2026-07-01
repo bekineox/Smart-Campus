@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { logout } from '@/lib/api';
 
 export default function DepartmentSidebar() {
   const pathname = usePathname();
@@ -56,9 +57,8 @@ export default function DepartmentSidebar() {
     { label: 'Profile', href: '/department/profile', icon: User },
   ];
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    router.push('/login');
+  const handleLogout = async () => {
+    await logout();
   };
 
   return (

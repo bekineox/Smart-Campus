@@ -96,6 +96,7 @@ function AllIssuesPageContent() {
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('token');
+          localStorage.removeItem('refreshToken');
           router.push('/login');
         }
         const errorBody = await response.json().catch(() => response.text());

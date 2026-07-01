@@ -18,6 +18,7 @@ import {
   User,
 } from 'lucide-react';
 import { useState } from 'react';
+import { logout } from '@/lib/api';
 
 const navItems = [
   { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
@@ -37,9 +38,8 @@ export default function AdminSidebar() {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    router.push('/login');
+  const handleLogout = async () => {
+    await logout();
   };
 
   return (

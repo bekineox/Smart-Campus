@@ -15,7 +15,11 @@ All protected endpoints require a JWT token in the `Authorization` header:
 Authorization: Bearer <your-jwt-token>
 ```
 
-Tokens are returned by the `/api/auth/login` and `/api/auth/register` endpoints.
+Tokens are returned by the `/api/auth/login` and `/api/auth/register` endpoints as an **access token** (`accessToken`) and a **refresh token** (`refreshToken`).
+
+- **Access tokens** are short-lived (15 minutes) and used for all authenticated requests.
+- **Refresh tokens** are long-lived (7 days) and used to obtain new access tokens when they expire.
+- If a refresh token is reused after being revoked, **all sessions for that user are immediately invalidated** as a security measure.
 
 ---
 
@@ -51,7 +55,8 @@ Register a new user account.
 
 ```json
 {
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refreshToken": "a1b2c3d4e5f6...",
   "user": {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "email": "jane@university.edu",
@@ -72,7 +77,7 @@ Register a new user account.
 
 #### `POST /api/auth/login`
 
-Authenticate and receive a JWT token.
+Authenticate and receive a token pair.
 
 **Request Body:**
 
@@ -85,7 +90,8 @@ Authenticate and receive a JWT token.
 
 ```json
 {
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "refreshToken": "a1b2c3d4e5f6...",
   "user": {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "email": "jane@university.edu",
@@ -100,6 +106,76 @@ Authenticate and receive a JWT token.
 | Status | Description        |
 | ------ | ------------------ |
 | 401    | Invalid credentials |
+
+---
+
+#### `POST /api/auth/refresh`
+
+Exchange a valid refresh token for a new access token + refresh token pair. The old refresh token is revoked as part of rotation.
+
+**Request Body:**
+
+| Field          | Type   | Required | Description               |
+| -------------- | ------ | -------- | ------------------------- |
+| `refreshToken` | string | ✅       | The refresh token string  |
+
+**Example Request:**
+
+```json
+{
+  "refreshToken": "a1b2c3d4e5f6..."
+}
+```
+
+**Success Response (200):**
+
+```json
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
+  "refreshToken": "f6e5d4c3b2a1...",
+  "user": {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "email": "jane@university.edu",
+    "name": "Jane Student",
+    "role": "STUDENT"
+  }
+}
+```
+
+**Error Responses:**
+
+| Status | Description                              |
+| ------ | ---------------------------------------- |
+| 401    | Invalid, expired, or revoked refresh token |
+| 401    | Token reuse detected (all sessions revoked) |
+
+---
+
+#### `POST /api/auth/logout`
+
+Revoke the current refresh token, logging out the current session.
+
+**Request Body:**
+
+| Field          | Type   | Required | Description               |
+| -------------- | ------ | -------- | ------------------------- |
+| `refreshToken` | string | ✅       | The refresh token to revoke |
+
+**Example Request:**
+
+```json
+{
+  "refreshToken": "a1b2c3d4e5f6..."
+}
+```
+
+**Success Response (200):**
+
+```json
+{
+  "success": true
+}
+```
 
 ---
 
@@ -255,11 +331,13 @@ Delete an issue by its UUID.
 
 All request validation is done using [Zod](https://zod.dev/) schemas defined in `@smart-campus/shared`:
 
-| Schema              | Used By                  |
-| ------------------- | ------------------------ |
-| `RegisterSchema`    | POST /api/auth/register  |
-| `LoginSchema`       | POST /api/auth/login     |
-| `CreateIssueSchema` | POST /api/issues         |
-| `UpdateIssueSchema` | PATCH /api/issues/:id    |
+| Schema                | Used By                      |
+| --------------------- | ---------------------------- |
+| `RegisterSchema`      | POST /api/auth/register      |
+| `LoginSchema`         | POST /api/auth/login         |
+| `RefreshTokenSchema`  | POST /api/auth/refresh       |
+| `LogoutSchema`        | POST /api/auth/logout        |
+| `CreateIssueSchema`   | POST /api/issues             |
+| `UpdateIssueSchema`   | PATCH /api/issues/:id        |
 
 These schemas are shared between the frontend (client-side validation) and backend (server-side validation), ensuring consistent validation rules across the entire stack.

@@ -31,7 +31,8 @@ export default function LoginPage() {
       return response.json();
     },
     onSuccess: (data) => {
-      localStorage.setItem('token', data.access_token);
+      localStorage.setItem('token', data.accessToken);
+      localStorage.setItem('refreshToken', data.refreshToken);
       const role = data.user.role;
       if (role === 'ADMIN') router.push('/admin/dashboard');
       else if (role === 'STAFF') router.push('/department/dashboard');
