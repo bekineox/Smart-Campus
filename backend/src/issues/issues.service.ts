@@ -1,9 +1,5 @@
 import {
   Injectable,
-  NotFoundException,
-  ForbiddenException,
-  BadRequestException,
-  ConflictException,
   Inject,
 } from '@nestjs/common';
 import { ImpactLevel, Prisma } from '@prisma/client';
@@ -17,6 +13,14 @@ import { NotificationsService } from '../notifications/notifications.service';
 import {
   IImageStorage,
   IMAGE_STORAGE_TOKEN,
+  IssueNotFoundException,
+  InvalidStatusTransitionException,
+  AlreadyAffectedException,
+  NotAffectedException,
+  VerificationNotAllowedException,
+  InvalidVerificationStatusException,
+  MissingAfterPhotoException,
+  AssignmentForbiddenException,
 } from '../domain';
 import {
   buildAffectedBreakdown,
@@ -211,7 +215,7 @@ export class IssuesService {
     });
 
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${id} not found`);
+      throw new IssueNotFoundException(id);
     }
 
     const { impacts, ...rest } = issue;
@@ -239,7 +243,7 @@ export class IssuesService {
     });
 
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${id} not found`);
+      throw new IssueNotFoundException(id);
     }
 
     const { impacts, ...summary } = issue as typeof issue & {
@@ -255,7 +259,7 @@ export class IssuesService {
   async getAffectedBreakdown(id: string) {
     const issue = await this.prisma.issue.findUnique({ where: { id } });
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${id} not found`);
+      throw new IssueNotFoundException(id);
     }
 
     const impacts = await this.prisma.issueImpact.findMany({
@@ -271,7 +275,7 @@ export class IssuesService {
       where: { id: issueId },
     });
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+      throw new IssueNotFoundException(issueId);
     }
 
     const existing = await this.prisma.issueImpact.findUnique({
@@ -279,9 +283,7 @@ export class IssuesService {
     });
 
     if (existing) {
-      throw new ConflictException(
-        'You have already marked yourself as affected for this issue',
-      );
+      throw new AlreadyAffectedException();
     }
 
     await this.prisma.issueImpact.create({
@@ -302,9 +304,7 @@ export class IssuesService {
     });
 
     if (!existing) {
-      throw new NotFoundException(
-        'You have not marked yourself as affected for this issue',
-      );
+      throw new NotAffectedException();
     }
 
     await this.prisma.issueImpact.delete({ where: { id: existing.id } });
@@ -341,7 +341,7 @@ export class IssuesService {
       where: { id: issueId },
     });
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+      throw new IssueNotFoundException(issueId);
     }
 
     const existingUpvote = await this.prisma.upvote.findUnique({
@@ -415,7 +415,7 @@ export class IssuesService {
       if (updateIssueDto.status) {
         const issue = await this.prisma.issue.findUnique({ where: { id } });
         if (!issue) {
-          throw new NotFoundException(`Issue with ID ${id} not found`);
+          throw new IssueNotFoundException(id);
         }
         // Skip validation if the status isn't actually changing (e.g. re-assigning to a different department)
         if (issue.status !== updateIssueDto.status) {
@@ -468,11 +468,11 @@ export class IssuesService {
 
       return updatedIssue;
     } catch (e) {
-      // Re-throw known HTTP exceptions (validation errors, not-found, etc.)
-      if (e instanceof NotFoundException || e instanceof BadRequestException || e instanceof ForbiddenException) {
+      // Re-throw known domain exceptions
+      if (e instanceof IssueNotFoundException || e instanceof InvalidStatusTransitionException || e instanceof AssignmentForbiddenException) {
         throw e;
       }
-      throw new NotFoundException(`Issue with ID ${id} not found`);
+      throw new IssueNotFoundException(id);
     }
   }
 
@@ -490,17 +490,15 @@ export class IssuesService {
     });
 
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${id} not found`);
+      throw new IssueNotFoundException(id);
     }
 
     if (issue.authorId !== userId) {
-      throw new ForbiddenException(
-        'Only the author of this issue can verify resolution',
-      );
+      throw new VerificationNotAllowedException();
     }
 
     if (issue.status !== 'VERIFICATION') {
-      throw new BadRequestException('Issue is not in verification status');
+      throw new InvalidVerificationStatusException();
     }
 
     if (resolved) {
@@ -543,7 +541,7 @@ export class IssuesService {
     });
 
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${id} not found`);
+      throw new IssueNotFoundException(id);
     }
 
     // Delete all images from storage
@@ -757,7 +755,11 @@ export class IssuesService {
       'REJECTED',
     ];
     if (!validStatuses.includes(newStatus)) {
-      throw new BadRequestException(`Invalid status: ${newStatus}`);
+      throw new InvalidStatusTransitionException(
+      currentStatus,
+      newStatus,
+      validStatuses,
+    );
     }
 
     const statusProgression: Record<string, string[]> = {
@@ -771,10 +773,11 @@ export class IssuesService {
 
     const allowedNextStatuses = statusProgression[currentStatus] || [];
     if (!allowedNextStatuses.includes(newStatus)) {
-      throw new BadRequestException(
-        `Cannot change status from ${currentStatus} to ${newStatus}. ` +
-          `Allowed statuses: ${allowedNextStatuses.join(', ') || 'none (final state)'}`,
-      );
+      throw new InvalidStatusTransitionException(
+      currentStatus,
+      newStatus,
+      allowedNextStatuses,
+    );
     }
   }
 
@@ -788,19 +791,15 @@ export class IssuesService {
       where: { id: issueId },
     });
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+      throw new IssueNotFoundException(issueId);
     }
 
     if (!isManager && issue.assignedStaffId !== userId && issue.assignedStaffId !== null) {
-      throw new ForbiddenException(
-        'You can only update the status of issues assigned to you.',
-      );
+      throw new AssignmentForbiddenException();
     }
 
     if (newStatus === 'VERIFICATION' && !issue.afterImageUrl) {
-      throw new BadRequestException(
-        'A completion photo must be uploaded before submitting for verification.',
-      );
+      throw new MissingAfterPhotoException();
     }
 
     this.validateStatusTransition(issue.status, newStatus);
@@ -844,13 +843,11 @@ export class IssuesService {
       where: { id: issueId },
     });
     if (!issue) {
-      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+      throw new IssueNotFoundException(issueId);
     }
 
     if (!isManager && issue.assignedStaffId !== userId) {
-      throw new ForbiddenException(
-        'You can only upload photos for issues assigned to you.',
-      );
+      throw new AssignmentForbiddenException();
     }
 
     // Delete old after-photo from storage if present
