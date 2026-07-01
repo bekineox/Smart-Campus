@@ -10,23 +10,21 @@ import {
   Request,
   UseInterceptors,
   UploadedFiles,
+  UploadedFile,
   Query,
   BadRequestException,
   UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 import type { AuthenticatedRequest } from '../common/types/auth.types';
 import { IssuesService } from './issues.service';
-import type {
+import {
   CreateIssueDto,
   UpdateIssueDto,
   MarkAffectedDto,
-} from '@smart-campus/shared';
-import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
-import {
-  CreateIssueSchema,
-  UpdateIssueSchema,
-  MarkAffectedSchema,
-} from '@smart-campus/shared';
+  VerifyIssueDto,
+  UpdateStatusDto,
+} from './dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -37,16 +35,10 @@ import {
   ApiOperation,
   ApiResponse,
   ApiQuery,
+  ApiConsumes,
+  ApiBody,
 } from '@nestjs/swagger';
-import { AnyFilesInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
-
-interface UploadedFile {
-  filename: string;
-  mimetype: string;
-  originalname: string;
-}
+import { FilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
 
 @ApiTags('issues')
 @ApiBearerAuth()
@@ -55,39 +47,52 @@ interface UploadedFile {
 export class IssuesController {
   constructor(private readonly issuesService: IssuesService) {}
 
-  @Post('upload')
-  @Roles(Role.STUDENT, Role.STAFF, Role.ADMIN)
-  @UseInterceptors(
-    AnyFilesInterceptor({
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (req, file, cb) => {
-          const randomName = Array(32)
-            .fill(null)
-            .map(() => Math.round(Math.random() * 16).toString(16))
-            .join('');
-          cb(null, `${randomName}${extname(file.originalname)}`);
-        },
-      }),
-    }),
-  )
-  @ApiOperation({ summary: 'Upload file evidence (photos/videos)' })
-  uploadFiles(@UploadedFiles() files: UploadedFile[]) {
-    return files.map((file) => ({
-      url: `http://localhost:3001/uploads/${file.filename}`,
-      type: file.mimetype.startsWith('video/') ? 'video' : 'image',
-    }));
-  }
-
   @Post()
   @Roles(Role.STUDENT, Role.STAFF)
-  @UsePipes(new ZodValidationPipe(CreateIssueSchema))
-  @ApiOperation({ summary: 'Create a new issue' })
+  @UseInterceptors(
+    FilesInterceptor('images', 10, {
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (allowedMimes.includes(file.mimetype)) {
+          cb(null, true);
+        } else {
+          cb(
+            new BadRequestException(
+              'Only JPEG, PNG, and WEBP images are allowed',
+            ),
+            false,
+          );
+        }
+      },
+    }),
+  )
+  @UsePipes(new ValidationPipe())
+  @ApiOperation({ summary: 'Create a new issue with optional images' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', example: 'Broken AC in Library Room 3' },
+        description: { type: 'string', example: 'The air conditioner is not working...' },
+        category: { type: 'string', enum: ['DORMITORY', 'WATER', 'ELECTRICITY', 'CLASSROOM', 'CAFETERIA', 'ENVIRONMENT', 'SECURITY'] },
+        priority: { type: 'string', enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] },
+        location: { type: 'string', example: 'Dorm A, Block B, Room 203' },
+        images: {
+          type: 'array',
+          items: { type: 'string', format: 'binary' },
+          description: 'Issue images (JPEG, PNG, WEBP, max 5MB each, up to 10)',
+        },
+      },
+    },
+  })
   create(
     @Body() createIssueDto: CreateIssueDto,
+    @UploadedFiles() files: Express.Multer.File[],
     @Request() req: AuthenticatedRequest,
   ) {
-    return this.issuesService.create(createIssueDto, req.user.id);
+    return this.issuesService.create(createIssueDto, req.user.id, files);
   }
 
   @Get()
@@ -153,7 +158,6 @@ export class IssuesController {
     );
   }
 
-
   @Patch(':id/status')
   @Roles(Role.STAFF, Role.ADMIN)
   @ApiOperation({ summary: 'Update issue status with validation' })
@@ -167,7 +171,7 @@ export class IssuesController {
   })
   updateStatus(
     @Param('id') id: string,
-    @Body() body: { status: string },
+    @Body() body: UpdateStatusDto,
     @Request() req: AuthenticatedRequest,
   ) {
     return this.issuesService.updateStatus(
@@ -181,35 +185,37 @@ export class IssuesController {
   @Post(':id/after-photo')
   @Roles(Role.STAFF)
   @UseInterceptors(
-    AnyFilesInterceptor({
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (req, file, cb) => {
-          const randomName = Array(32)
-            .fill(null)
-            .map(() => Math.round(Math.random() * 16).toString(16))
-            .join('');
-          cb(null, `${randomName}${extname(file.originalname)}`);
-        },
-      }),
+    FileInterceptor('image', {
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (allowedMimes.includes(file.mimetype)) {
+          cb(null, true);
+        } else {
+          cb(
+            new BadRequestException(
+              'Only JPEG, PNG, and WEBP images are allowed',
+            ),
+            false,
+          );
+        }
+      },
     }),
   )
   @ApiOperation({ summary: 'Upload after/completion photo for an issue' })
+  @ApiConsumes('multipart/form-data')
   async uploadAfterPhoto(
     @Param('id') id: string,
-    @UploadedFiles() files: UploadedFile[],
+    @UploadedFile() file: Express.Multer.File,
     @Request() req: AuthenticatedRequest,
   ) {
-    if (!files || files.length === 0) {
+    if (!file) {
       throw new BadRequestException('No file uploaded');
     }
 
-    const file = files[0];
-    const imageUrl = `http://localhost:3001/uploads/${file.filename}`;
-
     return this.issuesService.uploadAfterPhoto(
       id,
-      imageUrl,
+      file,
       req.user.id,
       req.user.isManager ?? false,
     );
@@ -232,7 +238,7 @@ export class IssuesController {
   @ApiOperation({ summary: 'Mark current student as affected by this issue' })
   markAffected(
     @Param('id') id: string,
-    @Body(new ZodValidationPipe(MarkAffectedSchema)) body: MarkAffectedDto,
+    @Body() body: MarkAffectedDto,
     @Request() req: AuthenticatedRequest,
   ) {
     return this.issuesService.markAffected(id, req.user.id, body);
@@ -265,13 +271,7 @@ export class IssuesController {
   @ApiOperation({ summary: 'Verify issue resolution' })
   verify(
     @Param('id') id: string,
-    @Body()
-    body: {
-      resolved: boolean;
-      reason?: string;
-      rating?: number;
-      feedback?: string;
-    },
+    @Body() body: VerifyIssueDto,
     @Request() req: AuthenticatedRequest,
   ) {
     return this.issuesService.verify(
@@ -286,9 +286,49 @@ export class IssuesController {
 
   @Patch(':id')
   @Roles(Role.ADMIN, Role.STAFF)
-  @ApiOperation({ summary: 'Update an issue' })
-  update(@Param('id') id: string, @Body(new ZodValidationPipe(UpdateIssueSchema)) updateIssueDto: UpdateIssueDto) {
-    return this.issuesService.update(id, updateIssueDto);
+  @UseInterceptors(
+    FilesInterceptor('images', 10, {
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (allowedMimes.includes(file.mimetype)) {
+          cb(null, true);
+        } else {
+          cb(
+            new BadRequestException(
+              'Only JPEG, PNG, and WEBP images are allowed',
+            ),
+            false,
+          );
+        }
+      },
+    }),
+  )
+  @UsePipes(new ValidationPipe())
+  @ApiOperation({ summary: 'Update an issue (optional image replacement)' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', enum: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED', 'REJECTED'] },
+        priority: { type: 'string', enum: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] },
+        assignedDepartmentId: { type: 'string', format: 'uuid' },
+        assignedStaffId: { type: 'string', format: 'uuid' },
+        images: {
+          type: 'array',
+          items: { type: 'string', format: 'binary' },
+          description: 'Replace all existing images (optional)',
+        },
+      },
+    },
+  })
+  update(
+    @Param('id') id: string,
+    @Body() updateIssueDto: UpdateIssueDto,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
+    return this.issuesService.update(id, updateIssueDto, files);
   }
 
   @Delete(':id')

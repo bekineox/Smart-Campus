@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   BadRequestException,
   ConflictException,
+  Inject,
 } from '@nestjs/common';
 import { ImpactLevel, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -11,10 +12,12 @@ import {
   CreateIssueDto,
   UpdateIssueDto,
   MarkAffectedDto,
-  IssueSortByEnum,
-  SortOrderEnum,
-} from '@smart-campus/shared';
+} from './dto';
 import { NotificationsService } from '../notifications/notifications.service';
+import {
+  IImageStorage,
+  IMAGE_STORAGE_TOKEN,
+} from '../domain';
 import {
   buildAffectedBreakdown,
   calculateImpactLevel,
@@ -26,6 +29,7 @@ const issueInclude = {
   assignedDepartment: true,
   assignedStaff: { select: { id: true, name: true, email: true } },
   upvotes: true,
+  images: true,
 } satisfies Prisma.IssueInclude;
 
 @Injectable()
@@ -33,9 +37,10 @@ export class IssuesService {
   constructor(
     private prisma: PrismaService,
     private notificationsService: NotificationsService,
+    @Inject(IMAGE_STORAGE_TOKEN) private imageStorage: IImageStorage,
   ) {}
 
-  async create(createIssueDto: CreateIssueDto, userId: string) {
+  async create(createIssueDto: CreateIssueDto, userId: string, files?: Express.Multer.File[]) {
     let assignedDepartmentId = undefined;
     let initialStatus = 'REPORTED';
 
@@ -75,9 +80,36 @@ export class IssuesService {
         affectedStudentsCount: 0,
         supportVotesCount: 0,
         impactLevel: ImpactLevel.LOW,
-        status: initialStatus as any,
+        status: initialStatus,
         assignedDepartmentId,
-      },
+      } as any,
+      include: issueInclude,
+    });
+
+    // Upload images to storage if provided
+    if (files && files.length > 0) {
+      const uploadResults = await Promise.all(
+        files.map((file) =>
+          this.imageStorage.uploadImage(this.toImageFile(file), 'smart-campus/issues'),
+        ),
+      );
+
+      await Promise.all(
+        uploadResults.map((result) =>
+          this.prisma.issueImage.create({
+            data: {
+              secure_url: result.url,
+              public_id: result.publicId,
+              issueId: newIssue.id,
+            },
+          }),
+        ),
+      );
+    }
+
+    // Refetch to include newly created images
+    const issueWithImages = await this.prisma.issue.findUnique({
+      where: { id: newIssue.id },
       include: issueInclude,
     });
 
@@ -96,7 +128,7 @@ export class IssuesService {
       );
     }
 
-    return newIssue;
+    return issueWithImages;
   }
 
   async findAll(
@@ -107,9 +139,20 @@ export class IssuesService {
     sortBy?: string,
     sortOrder?: string,
   ) {
-    const parsedSortBy = IssueSortByEnum.safeParse(sortBy);
-    const parsedSortOrder = SortOrderEnum.safeParse(sortOrder);
-    const order = parsedSortOrder.success ? parsedSortOrder.data : 'desc';
+    const validSortBy = [
+      'impactLevel',
+      'affectedStudentsCount',
+      'supportVotesCount',
+      'createdAt',
+    ] as const;
+    const validSortOrder = ['asc', 'desc'] as const;
+
+    const isValidSortBy = (v: string | undefined): v is typeof validSortBy[number] =>
+      v !== undefined && validSortBy.includes(v as typeof validSortBy[number]);
+    const isValidSortOrder = (v: string | undefined): v is typeof validSortOrder[number] =>
+      v !== undefined && validSortOrder.includes(v as typeof validSortOrder[number]);
+
+    const order: typeof validSortOrder[number] = isValidSortOrder(sortOrder) ? sortOrder : 'desc';
 
     const where: Prisma.IssueWhereInput = {};
     if (role === 'STAFF') {
@@ -120,7 +163,7 @@ export class IssuesService {
       }
     }
 
-    if (parsedSortBy.success && parsedSortBy.data === 'impactLevel') {
+    if (isValidSortBy(sortBy) && sortBy === 'impactLevel') {
       const issues = await this.prisma.issue.findMany({
         where,
         include: issueInclude,
@@ -136,8 +179,8 @@ export class IssuesService {
       return sorted;
     }
 
-    const orderBy: Prisma.IssueOrderByWithRelationInput = parsedSortBy.success
-      ? { [parsedSortBy.data]: order }
+    const orderBy: Prisma.IssueOrderByWithRelationInput = isValidSortBy(sortBy)
+      ? { [sortBy]: order }
       : { createdAt: 'desc' };
 
     const issues = await this.prisma.issue.findMany({
@@ -326,8 +369,49 @@ export class IssuesService {
     return { message: 'Upvote added', status: 'added' };
   }
 
-  async update(id: string, updateIssueDto: UpdateIssueDto) {
+  async update(id: string, updateIssueDto: UpdateIssueDto, files?: Express.Multer.File[]) {
     try {
+      // Handle image replacement if new files are provided
+      if (files && files.length > 0) {
+        const existingImages = await this.prisma.issueImage.findMany({
+          where: { issueId: id },
+        });
+
+        // Delete old images from storage
+        await Promise.all(
+          existingImages.map((img) =>
+            this.imageStorage.deleteImage(img.public_id).catch(() => {
+              // Swallow — image may already be deleted
+            }),
+          ),
+        );
+
+        // Delete old image records from DB
+        await this.prisma.issueImage.deleteMany({
+          where: { issueId: id },
+        });
+
+        // Upload new images to storage
+        const uploadResults = await Promise.all(
+          files.map((file) =>
+            this.imageStorage.uploadImage(this.toImageFile(file), 'smart-campus/issues'),
+          ),
+        );
+
+        // Create new image records
+        await Promise.all(
+          uploadResults.map((result) =>
+            this.prisma.issueImage.create({
+              data: {
+                secure_url: result.url,
+                public_id: result.publicId,
+                issueId: id,
+              },
+            }),
+          ),
+        );
+      }
+
       if (updateIssueDto.status) {
         const issue = await this.prisma.issue.findUnique({ where: { id } });
         if (!issue) {
@@ -341,7 +425,7 @@ export class IssuesService {
 
       const updatedIssue = await this.prisma.issue.update({
         where: { id },
-        data: updateIssueDto,
+        data: updateIssueDto as any,
         include: issueInclude,
       });
 
@@ -453,11 +537,34 @@ export class IssuesService {
   }
 
   async remove(id: string) {
-    try {
-      return await this.prisma.issue.delete({ where: { id } });
-    } catch {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id },
+      include: { images: true },
+    });
+
+    if (!issue) {
       throw new NotFoundException(`Issue with ID ${id} not found`);
     }
+
+    // Delete all images from storage
+    await Promise.all(
+      issue.images.map((img) =>
+        this.imageStorage.deleteImage(img.public_id).catch(() => {
+          // Swallow errors — don't block deletion if image is already gone
+        }),
+      ),
+    );
+
+    // Delete after-image from storage if present
+    if (issue.afterImagePublicId) {
+      await this.imageStorage
+        .deleteImage(issue.afterImagePublicId)
+        .catch(() => {
+          /* swallow */
+        });
+    }
+
+    return this.prisma.issue.delete({ where: { id } });
   }
 
   async getDepartmentStats(
@@ -729,7 +836,7 @@ export class IssuesService {
 
   async uploadAfterPhoto(
     issueId: string,
-    imageUrl: string,
+    file: Express.Multer.File,
     userId: string,
     isManager: boolean = false,
   ) {
@@ -746,9 +853,35 @@ export class IssuesService {
       );
     }
 
+    // Delete old after-photo from storage if present
+    if (issue.afterImagePublicId) {
+      await this.imageStorage
+        .deleteImage(issue.afterImagePublicId)
+        .catch(() => {
+          /* swallow */
+        });
+    }
+
+    // Upload new after-photo to storage
+    const result = await this.imageStorage.uploadImage(
+      this.toImageFile(file),
+      'smart-campus/issues',
+    );
+
     return this.prisma.issue.update({
       where: { id: issueId },
-      data: { afterImageUrl: imageUrl },
+      data: {
+        afterImageUrl: result.url,
+        afterImagePublicId: result.publicId,
+      },
     });
+  }
+
+  private toImageFile(file: Express.Multer.File): import('../domain').ImageFile {
+    return {
+      buffer: file.buffer,
+      originalName: file.originalname,
+      mimeType: file.mimetype,
+    };
   }
 }

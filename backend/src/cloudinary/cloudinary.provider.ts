@@ -1,0 +1,18 @@
+import { ConfigService } from '@nestjs/config';
+import { v2 as cloudinary } from 'cloudinary';
+
+/**
+ * Factory provider that configures the Cloudinary v2 SDK singleton
+ * using environment variables from NestJS ConfigModule.
+ */
+export const CloudinaryProvider = {
+  provide: 'CLOUDINARY',
+  useFactory: (configService: ConfigService) => {
+    return cloudinary.config({
+      cloud_name: configService.getOrThrow<string>('CLOUDINARY_CLOUD_NAME'),
+      api_key: configService.getOrThrow<string>('CLOUDINARY_API_KEY'),
+      api_secret: configService.getOrThrow<string>('CLOUDINARY_API_SECRET'),
+    });
+  },
+  inject: [ConfigService],
+};

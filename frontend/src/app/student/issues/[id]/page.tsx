@@ -250,16 +250,16 @@ export default function IssueDetailPage() {
     });
 
   const mediaList = useMemo(() => {
-    if (!issue?.imageUrl) return [];
-    try {
-      if (issue.imageUrl.startsWith('[') || issue.imageUrl.startsWith('{')) {
-        return JSON.parse(issue.imageUrl) as Array<{ url: string; type: 'image' | 'video' }>;
-      }
-      return [{ url: issue.imageUrl, type: 'image' as const }];
-    } catch {
-      return [{ url: issue.imageUrl, type: 'image' as const }];
-    }
-  }, [issue?.imageUrl]);
+    if (!issue?.images || issue.images.length === 0) return [];
+    return issue.images.map((img: { secure_url: string }) => ({
+      url: img.secure_url,
+      type: 'image' as const,
+    }));
+  }, [issue?.images]);
+
+  const beforeImage = useMemo(() => {
+    return issue?.images?.[0]?.secure_url ?? '';
+  }, [issue?.images]);
 
   const commentSystemEvents = useMemo<SystemEvent[]>(() => {
     if (!issue) return [];
@@ -564,75 +564,36 @@ export default function IssueDetailPage() {
                 </div>
 
                 {/* Evidence Gallery */}
-                {issue.imageUrl && (() => {
-                  let mediaList: Array<{ url: string; type: 'image' | 'video' }> = [];
-                  try {
-                    if (issue.imageUrl.startsWith('[') || issue.imageUrl.startsWith('{')) {
-                      mediaList = JSON.parse(issue.imageUrl);
-                    } else {
-                      mediaList = [{ url: issue.imageUrl, type: 'image' }];
-                    }
-                  } catch {
-                    mediaList = [{ url: issue.imageUrl, type: 'image' }];
-                  }
-
-                  if (mediaList.length === 0) return null;
-
-                  return (
-                    <div className="p-6 pt-0 border-t border-border mt-6">
-                      <h3 className="text-[15px] font-semibold text-foreground mb-4 pt-6">Evidence Gallery</h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {mediaList.map((media, index) => (
-                          <div key={index} className="rounded-lg overflow-hidden border border-border bg-black/5 relative flex items-center justify-center min-h-[250px] max-h-[400px]">
-                            {media.type === 'video' ? (
-                              <video 
-                                src={media.url} 
-                                controls 
-                                className="w-full h-full max-h-[400px] object-contain"
-                              />
-                            ) : (
-                              <>
-                                <img 
-                                  src={media.url} 
-                                  alt={`Evidence ${index + 1}`} 
-                                  className="w-full h-full max-h-[400px] object-contain"
-                                  onError={(e) => {
-                                    const target = e.target as HTMLImageElement;
-                                    target.style.display = 'none';
-                                    if (target.nextElementSibling) {
-                                      target.nextElementSibling.classList.remove('hidden');
-                                    }
-                                  }}
-                                />
-                                <div className="hidden absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-secondary/50">
-                                  <ImageIcon className="w-8 h-8 mb-1 opacity-50" />
-                                  <p className="text-[12px] font-medium">Failed to load media</p>
-                                </div>
-                              </>
-                            )}
+                {mediaList.length > 0 && (
+                  <div className="p-6 pt-0 border-t border-border mt-6">
+                    <h3 className="text-[15px] font-semibold text-foreground mb-4 pt-6">Evidence Gallery</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {mediaList.map((media, index) => (
+                        <div key={index} className="rounded-lg overflow-hidden border border-border bg-black/5 relative flex items-center justify-center min-h-[250px] max-h-[400px]">
+                          <img 
+                            src={media.url} 
+                            alt={`Evidence ${index + 1}`} 
+                            className="w-full h-full max-h-[400px] object-contain"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                              if (target.nextElementSibling) {
+                                target.nextElementSibling.classList.remove('hidden');
+                              }
+                            }}
+                          />
+                          <div className="hidden absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-secondary/50">
+                            <ImageIcon className="w-8 h-8 mb-1 opacity-50" />
+                            <p className="text-[12px] font-medium">Failed to load media</p>
                           </div>
-                        ))}
-                      </div>
+                        </div>
+                      ))}
                     </div>
-                  );
-                })()}
+                  </div>
+                )}
 
                 {/* Before & After Comparison */}
                 {issue.afterImageUrl && (() => {
-                  let beforeImage = '';
-                  try {
-                    if (issue.imageUrl) {
-                      if (issue.imageUrl.startsWith('[') || issue.imageUrl.startsWith('{')) {
-                        const mediaList = JSON.parse(issue.imageUrl);
-                        beforeImage = mediaList.find((m: any) => m.type === 'image')?.url || '';
-                      } else {
-                        beforeImage = issue.imageUrl;
-                      }
-                    }
-                  } catch {
-                    beforeImage = issue.imageUrl || '';
-                  }
-
                   return (
                     <div className="p-6 pt-0 border-t border-border mt-6">
                       <h3 className="text-[15px] font-semibold text-foreground mb-4 pt-6 flex items-center gap-2">

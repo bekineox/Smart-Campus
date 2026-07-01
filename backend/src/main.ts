@@ -1,16 +1,29 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, HttpAdapterHost } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import * as express from 'express';
 import { join } from 'path';
 import * as fs from 'fs';
 import { SanitizeHtmlPipe } from './common/pipes/sanitize-html.pipe';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // Apply global pipes: XSS sanitization
-  app.useGlobalPipes(new SanitizeHtmlPipe());
+  // Apply global pipes: validation + XSS sanitization
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    }),
+    new SanitizeHtmlPipe(),
+  );
+
+  // Apply global exception filter — maps domain and unknown errors to consistent HTTP responses
+  const httpAdapterHost = app.get(HttpAdapterHost);
+  app.useGlobalFilters(new AllExceptionsFilter(httpAdapterHost));
 
   // Ensure uploads directory exists and serve it
   const uploadDir = join(process.cwd(), 'uploads');

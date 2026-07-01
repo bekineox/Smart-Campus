@@ -49,7 +49,7 @@ type Issue = {
   assignedDepartment?: { name?: string } | null;
   assignedStaffId?: string | null;
   assignedStaff?: { id: string; name: string; email: string } | null;
-  imageUrl?: string | null;
+  images?: { secure_url: string; public_id: string }[];
   afterImageUrl?: string | null;
   internalNotes?: string | null;
   resolutionFeedback?: string | null;
@@ -84,37 +84,6 @@ const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
   RESOLVED: [],
   REJECTED: [],
 };
-
-function parseEvidenceMedia(value?: string | null): EvidenceMedia[] {
-  if (!value) return [];
-
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    const entries = Array.isArray(parsed) ? parsed : [parsed];
-
-    return entries
-      .map((entry): EvidenceMedia | null => {
-        if (typeof entry === 'string') {
-          return { url: entry, type: 'image' };
-        }
-
-        if (
-          entry &&
-          typeof entry === 'object' &&
-          'url' in entry &&
-          typeof entry.url === 'string'
-        ) {
-          const type = 'type' in entry && entry.type === 'video' ? 'video' : 'image';
-          return { url: entry.url, type };
-        }
-
-        return null;
-      })
-      .filter((entry): entry is EvidenceMedia => Boolean(entry));
-  } catch {
-    return [{ url: value, type: 'image' }];
-  }
-}
 
 function formatCategory(category: string) {
   return category.replaceAll('_', ' ').toLowerCase();
@@ -403,7 +372,9 @@ export default function DepartmentIssueDetailPage() {
     },
   });
 
-  const evidence = useMemo(() => parseEvidenceMedia(issue?.imageUrl), [issue?.imageUrl]);
+  const evidence = useMemo(() => {
+    return issue?.images?.map((img) => ({ url: img.secure_url, type: 'image' as const })) ?? [];
+  }, [issue?.images]);
 
   useEffect(() => {
     if (issue) {

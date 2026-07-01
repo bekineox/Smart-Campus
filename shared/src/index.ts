@@ -46,7 +46,6 @@ export const CreateIssueSchema = z.object({
   category: IssueCategoryEnum,
   priority: PriorityEnum.optional().default('MEDIUM'),
   location: z.string().min(2),
-  imageUrl: z.string().optional(),
 });
 export type CreateIssueDto = z.infer<typeof CreateIssueSchema>;
 

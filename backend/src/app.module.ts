@@ -10,6 +10,8 @@ import { AuthModule } from './auth/auth.module';
 import { IssuesModule } from './issues/issues.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { CommentsModule } from './comments/comments.module';
+import { CloudinaryModule } from './cloudinary/cloudinary.module';
+import { UploadsModule } from './uploads/uploads.module';
 import { PrismaService } from './prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 
@@ -31,6 +33,8 @@ import * as bcrypt from 'bcrypt';
     IssuesModule,
     NotificationsModule,
     CommentsModule,
+    CloudinaryModule,
+    UploadsModule,
   ],
   controllers: [AppController],
   providers: [

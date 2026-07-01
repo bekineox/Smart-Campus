@@ -67,7 +67,6 @@ model Issue {
   status                IssueStatus   @default(REPORTED)
   priority              Priority      @default(MEDIUM)
   location              String
-  imageUrl              String?
   authorId              String
   assignedDepartmentId  String?
   assignedStaffId       String?
@@ -77,6 +76,7 @@ model Issue {
   impactLevel           ImpactLevel   @default(LOW)
   supportVotesCount     Int           @default(0)
   afterImageUrl         String?
+  afterImagePublicId    String?
   rating                Int?
   resolutionFeedback    String?
   assignedDepartment    Department?   @relation(fields: [assignedDepartmentId], references: [id])
@@ -85,6 +85,18 @@ model Issue {
   impacts               IssueImpact[]
   upvotes               Upvote[]
   comments              Comment[]
+  images                IssueImage[]
+}
+
+model IssueImage {
+  id         String   @id @default(uuid())
+  secure_url String
+  public_id  String
+  issueId    String
+  createdAt  DateTime @default(now())
+  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
 }
 
 model IssueImpact {

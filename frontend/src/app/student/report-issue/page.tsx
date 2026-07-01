@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
-import { CreateIssueSchema } from '@smart-campus/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,17 +47,16 @@ export default function CreateIssuePage() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Mutation to create the issue in DB
+  // Mutation to create the issue with multipart form data
   const createMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (formData: FormData) => {
       const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:3001/api/issues', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(data),
+        body: formData,
       });
       if (!response.ok) {
         if (response.status === 401) router.push('/login');
@@ -130,49 +128,18 @@ export default function CreateIssuePage() {
     setIsSubmitting(true);
 
     try {
-      let uploadedUrlsString = '';
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('description', description);
+      formData.append('category', category);
+      formData.append('priority', priority);
+      formData.append('location', location);
 
-      if (selectedFiles.length > 0) {
-        const formData = new FormData();
-        selectedFiles.forEach((f) => {
-          formData.append('files', f.file);
-        });
+      selectedFiles.forEach((f) => {
+        formData.append('images', f.file);
+      });
 
-        const token = localStorage.getItem('token');
-        const uploadRes = await fetch('http://localhost:3001/api/issues/upload', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          body: formData,
-        });
-
-        if (!uploadRes.ok) {
-          throw new Error('Failed to upload evidence files');
-        }
-
-        const uploadedFilesData = await uploadRes.json();
-        // Serialize the array of file objects to save multiple files
-        uploadedUrlsString = JSON.stringify(uploadedFilesData);
-      }
-
-      const payload = {
-        title,
-        description,
-        category,
-        priority,
-        location,
-        imageUrl: uploadedUrlsString || undefined,
-      };
-
-      const result = CreateIssueSchema.safeParse(payload);
-      if (!result.success) {
-        setError(result.error.errors[0].message);
-        setIsSubmitting(false);
-        return;
-      }
-
-      createMutation.mutate(result.data);
+      createMutation.mutate(formData);
     } catch (err: any) {
       setError(err.message || 'An error occurred during submission');
       setIsSubmitting(false);
