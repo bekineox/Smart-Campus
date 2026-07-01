@@ -19,6 +19,7 @@ model User {
   isManager        Boolean        @default(false)
   tokenVersion     Int            @default(0)
   twoFactorEnabled Boolean        @default(false)
+  comments         Comment[]
   assignedIssues   Issue[]        @relation("AssignedStaff")
   issues           Issue[]        @relation("IssueAuthor")
   issueImpacts     IssueImpact[]
@@ -26,21 +27,19 @@ model User {
   notifications    Notification[]
   upvotes          Upvote[]
   department       Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
-  comments         Comment[]
-  refreshTokens    RefreshToken[]
 }
 
 model Comment {
-  id        String   @id @default(uuid())
-  content   String
-  imageUrl  String?
-  issueId   String
-  authorId  String
+  id         String   @id @default(uuid())
+  content    String
+  issueId    String
+  authorId   String
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   isInternal Boolean  @default(false)
-  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  imageUrl   String?
   author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
 }
 
 model LoginHistory {
@@ -77,16 +76,16 @@ model Issue {
   impactLevel           ImpactLevel   @default(LOW)
   supportVotesCount     Int           @default(0)
   afterImageUrl         String?
-  afterImagePublicId    String?
   rating                Int?
   resolutionFeedback    String?
+  afterImagePublicId    String?
+  comments              Comment[]
   assignedDepartment    Department?   @relation(fields: [assignedDepartmentId], references: [id])
   assignedStaff         User?         @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
   author                User          @relation("IssueAuthor", fields: [authorId], references: [id])
+  images                IssueImage[]
   impacts               IssueImpact[]
   upvotes               Upvote[]
-  comments              Comment[]
-  images                IssueImage[]
 }
 
 model IssueImage {
@@ -132,23 +131,6 @@ model Notification {
   issueId   String?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
-
-model RefreshToken {
-  id                String    @id @default(uuid())
-  tokenHash         String    @unique
-  userId            String
-  expiresAt         DateTime
-  createdAt         DateTime  @default(now())
-  revokedAt         DateTime?
-  replacedByTokenId String?
-  ipAddress         String?
-  userAgent         String?
-  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([tokenHash])
-}
-
 
 enum Role {
   STUDENT
