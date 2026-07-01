@@ -568,7 +568,7 @@ export default function IssueDetailPage() {
                   <div className="p-6 pt-0 border-t border-border mt-6">
                     <h3 className="text-[15px] font-semibold text-foreground mb-4 pt-6">Evidence Gallery</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {mediaList.map((media, index) => (
+                      {mediaList.map((media: { url: string; type: 'image' }, index: number) => (
                         <div key={index} className="rounded-lg overflow-hidden border border-border bg-black/5 relative flex items-center justify-center min-h-[250px] max-h-[400px]">
                           <img 
                             src={media.url} 
