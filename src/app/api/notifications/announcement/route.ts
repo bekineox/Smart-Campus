@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { createNotification } from '@/lib/notifications';
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
@@ -15,16 +16,11 @@ export async function POST(req: Request) {
     }
 
     const users = await prisma.user.findMany({ select: { id: true } });
-    const notifications = users.map((u) => ({
-      userId: u.id,
-      message: body.message,
-    }));
+    const result = await Promise.all(
+      users.map((u) => createNotification(u.id, body.message))
+    );
 
-    const result = await prisma.notification.createMany({
-      data: notifications,
-    });
-
-    return NextResponse.json(result, { status: 201 });
+    return NextResponse.json({ count: result.length }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ message: error.message || 'Failed to create announcement' }, { status: 500 });
   }

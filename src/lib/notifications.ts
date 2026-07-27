@@ -1,13 +1,16 @@
 import { prisma } from './prisma';
+import { notificationEmitter } from './events';
 
 export async function createNotification(userId: string, message: string, issueId?: string) {
-  return prisma.notification.create({
+  const notification = await prisma.notification.create({
     data: {
       userId,
       message,
       issueId,
     },
   });
+  notificationEmitter.emit('notification:created', notification);
+  return notification;
 }
 
 export async function notifyAdmins(message: string, issueId?: string) {
@@ -15,13 +18,11 @@ export async function notifyAdmins(message: string, issueId?: string) {
     where: { role: 'ADMIN' },
     select: { id: true },
   });
-  const notifications = admins.map((admin) => ({
-    userId: admin.id,
-    message,
-    issueId,
-  }));
-  if (notifications.length > 0) {
-    return prisma.notification.createMany({ data: notifications });
+  if (admins.length > 0) {
+    const created = await Promise.all(
+      admins.map((admin) => createNotification(admin.id, message, issueId))
+    );
+    return created;
   }
 }
 
@@ -38,12 +39,11 @@ export async function notifyDepartmentManagers(
     },
     select: { id: true },
   });
-  const notifications = managers.map((manager) => ({
-    userId: manager.id,
-    message,
-    issueId,
-  }));
-  if (notifications.length > 0) {
-    return prisma.notification.createMany({ data: notifications });
+  if (managers.length > 0) {
+    const created = await Promise.all(
+      managers.map((manager) => createNotification(manager.id, message, issueId))
+    );
+    return created;
   }
 }
+
