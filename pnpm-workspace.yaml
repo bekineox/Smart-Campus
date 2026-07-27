@@ -1,7 +1,0 @@
-packages:
-  - 'frontend'
-  - 'shared'
-allowBuilds:
-  '@prisma/engines': true
-  bcrypt: true
-  prisma: true
