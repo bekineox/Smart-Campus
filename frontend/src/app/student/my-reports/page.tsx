@@ -26,7 +26,7 @@ export default function MyReportsPage() {
   const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
     queryKey: ['issues'],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/issues', {
+      const response = await fetch('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -45,7 +45,7 @@ export default function MyReportsPage() {
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');

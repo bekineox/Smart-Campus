@@ -131,7 +131,7 @@ export default function DepartmentDashboardPage() {
   const { data: stats, isLoading } = useQuery<KPIStats>({
     queryKey: ['department-stats', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/issues/department/stats', {
+      const response = await fetch('/api/issues/department/stats', {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -152,7 +152,7 @@ export default function DepartmentDashboardPage() {
   const { data: issues = [], isLoading: issuesLoading } = useQuery<Issue[]>({
     queryKey: ['department-issues', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/issues', {
+      const response = await fetch('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
 

@@ -30,7 +30,7 @@ export default function AnalyticsPage() {
   const { data: issues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['admin-analytics-issues'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/issues', {
+      const res = await fetch('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');

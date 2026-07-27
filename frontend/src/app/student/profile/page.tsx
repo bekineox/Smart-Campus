@@ -74,7 +74,7 @@ export default function ProfilePage() {
   const { data: profile, isLoading: isProfileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -91,7 +91,7 @@ export default function ProfilePage() {
   const { data: issues, isLoading: isIssuesLoading } = useQuery({
     queryKey: ['issues'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/issues', {
+      const res = await fetch('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
@@ -103,7 +103,7 @@ export default function ProfilePage() {
   // Mutation to update profile details
   const updateProfileMutation = useMutation({
     mutationFn: async (data: { name: string }) => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

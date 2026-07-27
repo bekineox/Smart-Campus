@@ -21,7 +21,7 @@ type FilterStatus = IssueStatus | 'ALL' | 'ACTIVE';
 
 async function fetchIssues(): Promise<IssueLike[]> {
   const token = localStorage.getItem('token');
-  const res = await fetch('http://localhost:3001/api/issues', {
+  const res = await fetch('/api/issues', {
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,

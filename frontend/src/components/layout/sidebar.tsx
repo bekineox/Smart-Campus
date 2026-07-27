@@ -44,7 +44,7 @@ export default function Sidebar() {
   const { data: notifications } = useQuery({
     queryKey: ['notifications'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/notifications', {
+      const res = await fetch('/api/notifications', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch notifications');

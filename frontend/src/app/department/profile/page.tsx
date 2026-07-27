@@ -73,7 +73,7 @@ export default function StaffProfilePage() {
   const { data: profile, isLoading: isProfileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -90,7 +90,7 @@ export default function StaffProfilePage() {
   const { data: departments, isLoading: isDeptsLoading } = useQuery({
     queryKey: ['departments'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/departments', {
+      const res = await fetch('/api/auth/departments', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
@@ -104,7 +104,7 @@ export default function StaffProfilePage() {
   const { data: issues, isLoading: isIssuesLoading } = useQuery({
     queryKey: ['staff-issues'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/issues', {
+      const res = await fetch('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
@@ -116,7 +116,7 @@ export default function StaffProfilePage() {
   // Mutation to update profile details
   const updateProfileMutation = useMutation({
     mutationFn: async (data: { name: string; departmentId: string }) => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

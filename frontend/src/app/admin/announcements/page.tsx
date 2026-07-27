@@ -28,7 +28,7 @@ export default function AnnouncementsPage() {
 
   const dispatchMutation = useMutation({
     mutationFn: async (announcementMessage: string) => {
-      const res = await fetch('http://localhost:3001/api/notifications/announcement', {
+      const res = await fetch('/api/notifications/announcement', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

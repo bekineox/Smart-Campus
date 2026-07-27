@@ -33,7 +33,7 @@ export default function DepartmentAssignedIssuesPage() {
   const { data: userProfile } = useQuery({
     queryKey: ['user-profile', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/auth/profile', {
+      const response = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
@@ -48,7 +48,7 @@ export default function DepartmentAssignedIssuesPage() {
     queryKey: ['department-issues', token, sortBy],
     queryFn: async () => {
       const response = await fetch(
-        `http://localhost:3001/api/issues?sortBy=${sortBy}&sortOrder=desc`,
+        `/api/issues?sortBy=${sortBy}&sortOrder=desc`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       if (!response.ok) throw new Error('Failed to fetch issues');

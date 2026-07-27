@@ -47,7 +47,7 @@ export default function UsersAdminPage() {
   const { data: users = [], isLoading: isUsersLoading } = useQuery<User[]>({
     queryKey: ['admin-users-list'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/users', {
+      const res = await fetch('/api/users', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch users');
@@ -59,7 +59,7 @@ export default function UsersAdminPage() {
   const { data: departments = [], isLoading: isDeptsLoading } = useQuery<Department[]>({
     queryKey: ['admin-depts-dropdown'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/departments', {
+      const res = await fetch('/api/auth/departments', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
@@ -71,7 +71,7 @@ export default function UsersAdminPage() {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, role, departmentId, isManager }: { userId: string; role: string; departmentId: string | null; isManager: boolean }) => {
-      const res = await fetch(`http://localhost:3001/api/users/${userId}`, {
+      const res = await fetch(`/api/users/${userId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

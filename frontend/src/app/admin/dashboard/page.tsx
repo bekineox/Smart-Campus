@@ -444,7 +444,7 @@ export default function AdminDashboardPage() {
     queryKey: ['admin-dashboard-issues', token, impactSortBy],
     queryFn: async () => {
       const response = await fetch(
-        `http://localhost:3001/api/issues?sortBy=${impactSortBy}&sortOrder=desc`,
+        `/api/issues?sortBy=${impactSortBy}&sortOrder=desc`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }

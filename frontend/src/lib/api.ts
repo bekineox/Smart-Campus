@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:3001';
+const API_BASE_URL = '';
 
 /**
  * Centralized API client for Smart Campus frontend.

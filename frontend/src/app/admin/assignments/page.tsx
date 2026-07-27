@@ -46,7 +46,7 @@ export default function AssignmentsPage() {
   const { data: issues = [], isLoading: isIssuesLoading, refetch: refetchIssues, isFetching } = useQuery<Issue[]>({
     queryKey: ['admin-issues-assignments'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/issues', {
+      const res = await fetch('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
@@ -58,7 +58,7 @@ export default function AssignmentsPage() {
   const { data: departments = [], isLoading: isDeptsLoading } = useQuery<Department[]>({
     queryKey: ['admin-departments'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/departments', {
+      const res = await fetch('/api/auth/departments', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
@@ -70,7 +70,7 @@ export default function AssignmentsPage() {
 
   const assignMutation = useMutation({
     mutationFn: async ({ issueId, departmentId }: { issueId: string; departmentId: string }) => {
-      const res = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+      const res = await fetch(`/api/issues/${issueId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

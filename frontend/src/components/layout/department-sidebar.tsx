@@ -31,7 +31,7 @@ export default function DepartmentSidebar() {
   const { data: userProfile } = useQuery({
     queryKey: ['user-profile', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/auth/profile', {
+      const response = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');

@@ -227,7 +227,7 @@ export default function DepartmentIssueDetailPage() {
   const { data: userProfile } = useQuery({
     queryKey: ['user-profile', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/auth/profile', {
+      const response = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
@@ -241,7 +241,7 @@ export default function DepartmentIssueDetailPage() {
   const { data: staffMembers = [] } = useQuery<Array<{ id: string; name: string }>>({
     queryKey: ['department-staff', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/users/department-staff', {
+      const response = await fetch('/api/users/department-staff', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch department staff');
@@ -252,7 +252,7 @@ export default function DepartmentIssueDetailPage() {
 
   const assignTechnicianMutation = useMutation({
     mutationFn: async (staffId: string) => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+      const response = await fetch(`/api/issues/${issueId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -275,7 +275,7 @@ export default function DepartmentIssueDetailPage() {
   const { data: issue, isLoading: issueLoading } = useQuery<Issue>({
     queryKey: ['department-issue', issueId],
     queryFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+      const response = await fetch(`/api/issues/${issueId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -291,7 +291,7 @@ export default function DepartmentIssueDetailPage() {
   const { data: workLogs = [], isLoading: logsLoading } = useQuery<WorkLog[]>({
     queryKey: ['work-logs', issueId],
     queryFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/work-logs`, {
+      const response = await fetch(`/api/issues/${issueId}/work-logs`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -306,7 +306,7 @@ export default function DepartmentIssueDetailPage() {
 
   const addWorkLogMutation = useMutation({
     mutationFn: async (message: string) => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/work-logs`, {
+      const response = await fetch(`/api/issues/${issueId}/work-logs`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -329,7 +329,7 @@ export default function DepartmentIssueDetailPage() {
 
   const updateStatusMutation = useMutation({
     mutationFn: async (nextStatus: IssueStatus) => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/status`, {
+      const response = await fetch(`/api/issues/${issueId}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -355,7 +355,7 @@ export default function DepartmentIssueDetailPage() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/after-photo`, {
+      const response = await fetch(`/api/issues/${issueId}/after-photo`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
@@ -384,7 +384,7 @@ export default function DepartmentIssueDetailPage() {
 
   const updateNotesMutation = useMutation({
     mutationFn: async (notes: string) => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}`, {
+      const response = await fetch(`/api/issues/${issueId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

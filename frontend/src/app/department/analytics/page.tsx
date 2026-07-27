@@ -59,7 +59,7 @@ export default function DepartmentAnalyticsPage() {
   const { data: userProfile } = useQuery({
     queryKey: ['user-profile', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/auth/profile', {
+      const response = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
@@ -73,7 +73,7 @@ export default function DepartmentAnalyticsPage() {
   const { data, isLoading, error } = useQuery<AnalyticsData>({
     queryKey: ['department-analytics', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/issues/department/analytics', {
+      const response = await fetch('/api/issues/department/analytics', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {

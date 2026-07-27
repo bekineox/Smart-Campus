@@ -144,7 +144,7 @@ export default function IssueComments({
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -157,7 +157,7 @@ export default function IssueComments({
   const { data: userProfile } = useQuery({
     queryKey: ['user-profile', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/auth/profile', {
+      const response = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
@@ -170,7 +170,7 @@ export default function IssueComments({
     queryKey: ['issue-comments', issueId],
     queryFn: async () => {
       const response = await fetch(
-        `http://localhost:3001/api/issues/${issueId}/comments`,
+        `/api/issues/${issueId}/comments`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       if (!response.ok) throw new Error('Failed to fetch comments');
@@ -183,7 +183,7 @@ export default function IssueComments({
   useEffect(() => {
     if (!token || !issueId) return;
 
-    const newSocket = io('http://localhost:3001/comments', {
+    const newSocket = io('/comments', {
       transports: ['websocket'],
     });
 
@@ -267,7 +267,7 @@ export default function IssueComments({
   const sendMutation = useMutation({
     mutationFn: async ({ content, imageUrl, isInternal }: { content: string; imageUrl?: string | null; isInternal?: boolean }) => {
       const response = await fetch(
-        `http://localhost:3001/api/issues/${issueId}/comments`,
+        `/api/issues/${issueId}/comments`,
         {
           method: 'POST',
           headers: {
@@ -347,7 +347,7 @@ export default function IssueComments({
   const deleteMutation = useMutation({
     mutationFn: async (commentId: string) => {
       const response = await fetch(
-        `http://localhost:3001/api/issues/${issueId}/comments/${commentId}`,
+        `/api/issues/${issueId}/comments/${commentId}`,
         {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${token}` },
@@ -413,7 +413,7 @@ export default function IssueComments({
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch('http://localhost:3001/api/issues/upload', {
+      const response = await fetch('/api/issues/upload', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,

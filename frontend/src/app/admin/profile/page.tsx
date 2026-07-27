@@ -50,7 +50,7 @@ export default function AdminProfilePage() {
   const { data: profile, isLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -65,7 +65,7 @@ export default function AdminProfilePage() {
   const { data: adminStats, isLoading: isStatsLoading } = useQuery({
     queryKey: ['adminStats'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/users/admin/stats', {
+      const res = await fetch('/api/users/admin/stats', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch admin stats');
@@ -77,7 +77,7 @@ export default function AdminProfilePage() {
   // Mutation to update profile details
   const updateProfileMutation = useMutation({
     mutationFn: async (data: { name: string }) => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -105,7 +105,7 @@ export default function AdminProfilePage() {
 
   const changePasswordMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/change-password', {
+      const res = await fetch('/api/auth/change-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -137,7 +137,7 @@ export default function AdminProfilePage() {
   const { data: securityInfo, isLoading: isSecurityLoading } = useQuery({
     queryKey: ['securityInfo'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/security-info', {
+      const res = await fetch('/api/auth/security-info', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch security info');
@@ -149,7 +149,7 @@ export default function AdminProfilePage() {
   // Toggle 2FA mutation
   const toggle2FAMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/toggle-2fa', {
+      const res = await fetch('/api/auth/toggle-2fa', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -170,7 +170,7 @@ export default function AdminProfilePage() {
   // Logout all devices mutation
   const logoutAllMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/logout-all-devices', {
+      const res = await fetch('/api/auth/logout-all-devices', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });

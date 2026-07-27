@@ -46,7 +46,7 @@ export default function DepartmentIssuesPage() {
   const { data: allIssues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['department-all-issues', token],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/issues', {
+      const response = await fetch('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch issues');

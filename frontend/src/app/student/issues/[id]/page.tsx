@@ -78,7 +78,7 @@ export default function IssueDetailPage() {
   const { data: issue, isLoading, error } = useQuery({
     queryKey: ['issue', params.id],
     queryFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${params.id}`, {
+      const response = await fetch(`/api/issues/${params.id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -100,7 +100,7 @@ export default function IssueDetailPage() {
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -112,7 +112,7 @@ export default function IssueDetailPage() {
   const { data: impact } = useQuery({
     queryKey: ['issue-impact', params.id],
     queryFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/impact`, {
+      const response = await fetch(`/api/issues/${params.id}/impact`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch impact data');
@@ -125,7 +125,7 @@ export default function IssueDetailPage() {
     queryKey: ['issue-breakdown', params.id],
     queryFn: async () => {
       const response = await fetch(
-        `http://localhost:3001/api/issues/${params.id}/affected-breakdown`,
+        `/api/issues/${params.id}/affected-breakdown`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       if (!response.ok) throw new Error('Failed to fetch breakdown');
@@ -137,7 +137,7 @@ export default function IssueDetailPage() {
   const { data: workLogs = [] } = useQuery<WorkLog[]>({
     queryKey: ['work-logs', params.id],
     queryFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/work-logs`, {
+      const response = await fetch(`/api/issues/${params.id}/work-logs`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -159,7 +159,7 @@ export default function IssueDetailPage() {
 
   const upvoteMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/upvote`, {
+      const response = await fetch(`/api/issues/${params.id}/upvote`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -173,7 +173,7 @@ export default function IssueDetailPage() {
 
   const markAffectedMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/affected`, {
+      const response = await fetch(`/api/issues/${params.id}/affected`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -200,7 +200,7 @@ export default function IssueDetailPage() {
 
   const removeAffectedMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/affected`, {
+      const response = await fetch(`/api/issues/${params.id}/affected`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -217,7 +217,7 @@ export default function IssueDetailPage() {
 
   const verifyMutation = useMutation({
     mutationFn: async (data: { resolved: boolean; reason?: string; rating?: number; feedback?: string }) => {
-      const response = await fetch(`http://localhost:3001/api/issues/${params.id}/verify`, {
+      const response = await fetch(`/api/issues/${params.id}/verify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

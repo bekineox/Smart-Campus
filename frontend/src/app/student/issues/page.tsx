@@ -75,7 +75,7 @@ function AllIssuesPageContent() {
 
   const upvoteMutation = useMutation({
     mutationFn: async (issueId: string) => {
-      const response = await fetch(`http://localhost:3001/api/issues/${issueId}/upvote`, {
+      const response = await fetch(`/api/issues/${issueId}/upvote`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -90,7 +90,7 @@ function AllIssuesPageContent() {
   const { data: issues, isLoading } = useQuery({
     queryKey: ['issues'],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/issues', {
+      const response = await fetch('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -111,7 +111,7 @@ function AllIssuesPageContent() {
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/profile', {
+      const res = await fetch('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');

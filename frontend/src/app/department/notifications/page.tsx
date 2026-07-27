@@ -39,7 +39,7 @@ export default function NotificationsPage() {
   const { data: notifications, isLoading } = useQuery<NotificationItem[]>({
     queryKey: ['notifications'],
     queryFn: async () => {
-      const response = await fetch('http://localhost:3001/api/notifications', {
+      const response = await fetch('/api/notifications', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -58,7 +58,7 @@ export default function NotificationsPage() {
   // Mutation to mark notification as read
   const readMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`http://localhost:3001/api/notifications/${id}/read`, {
+      const response = await fetch(`/api/notifications/${id}/read`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -78,7 +78,7 @@ export default function NotificationsPage() {
     // Fire read mutations in parallel
     await Promise.all(
       unread.map((n) =>
-        fetch(`http://localhost:3001/api/notifications/${n.id}/read`, {
+        fetch(`/api/notifications/${n.id}/read`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
         })

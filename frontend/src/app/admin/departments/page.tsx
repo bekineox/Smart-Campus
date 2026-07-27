@@ -34,7 +34,7 @@ export default function DepartmentsAdminPage() {
   const { data: departments = [], isLoading } = useQuery<Department[]>({
     queryKey: ['admin-departments-list'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:3001/api/auth/departments', {
+      const res = await fetch('/api/auth/departments', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
@@ -46,7 +46,7 @@ export default function DepartmentsAdminPage() {
 
   const createDeptMutation = useMutation({
     mutationFn: async (name: string) => {
-      const res = await fetch('http://localhost:3001/api/users/departments', {
+      const res = await fetch('/api/users/departments', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -74,7 +74,7 @@ export default function DepartmentsAdminPage() {
 
   const deleteDeptMutation = useMutation({
     mutationFn: async (deptId: string) => {
-      const res = await fetch(`http://localhost:3001/api/users/departments/${deptId}`, {
+      const res = await fetch(`/api/users/departments/${deptId}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,

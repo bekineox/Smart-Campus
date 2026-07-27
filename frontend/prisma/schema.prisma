@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String         @id @default(uuid())
+  email            String         @unique
+  password         String
+  role             Role           @default(STUDENT)
+  name             String
+  departmentId     String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  isManager        Boolean        @default(false)
+  tokenVersion     Int            @default(0)
+  twoFactorEnabled Boolean        @default(false)
+  comments         Comment[]
+  assignedIssues   Issue[]        @relation("AssignedStaff")
+  issues           Issue[]        @relation("IssueAuthor")
+  issueImpacts     IssueImpact[]
+  loginHistory     LoginHistory[]
+  notifications    Notification[]
+  upvotes          Upvote[]
+  department       Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
+  refreshTokens    RefreshToken[]
+}
+
+model Comment {
+  id         String   @id @default(uuid())
+  content    String
+  issueId    String
+  authorId   String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  isInternal Boolean  @default(false)
+  imageUrl   String?
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+}
+
+model LoginHistory {
+  id        String   @id @default(uuid())
+  userId    String
+  ipAddress String
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Department {
+  id            String  @id @default(uuid())
+  name          String  @unique
+  isOperational Boolean @default(false)
+  issues        Issue[]
+  staff         User[]  @relation("StaffDepartment")
+}
+
+model Issue {
+  id                    String        @id @default(uuid())
+  title                 String
+  description           String
+  category              IssueCategory
+  status                IssueStatus   @default(REPORTED)
+  priority              Priority      @default(MEDIUM)
+  location              String
+  authorId              String
+  assignedDepartmentId  String?
+  assignedStaffId       String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  affectedStudentsCount Int           @default(0)
+  impactLevel           ImpactLevel   @default(LOW)
+  supportVotesCount     Int           @default(0)
+  afterImageUrl         String?
+  rating                Int?
+  resolutionFeedback    String?
+  afterImagePublicId    String?
+  comments              Comment[]
+  assignedDepartment    Department?   @relation(fields: [assignedDepartmentId], references: [id])
+  assignedStaff         User?         @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
+  author                User          @relation("IssueAuthor", fields: [authorId], references: [id])
+  images                IssueImage[]
+  impacts               IssueImpact[]
+  upvotes               Upvote[]
+}
+
+model IssueImage {
+  id         String   @id @default(uuid())
+  secure_url String
+  public_id  String
+  issueId    String
+  createdAt  DateTime @default(now())
+  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId])
+}
+
+model IssueImpact {
+  id        String   @id @default(uuid())
+  issueId   String
+  studentId String
+  building  String?
+  floor     String?
+  createdAt DateTime @default(now())
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, issueId])
+}
+
+model Upvote {
+  id      String @id @default(uuid())
+  userId  String
+  issueId String
+  issue   Issue  @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, issueId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  issueId   String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid())
+  tokenHash         String    @unique
+  userId            String
+  expiresAt         DateTime
+  createdAt         DateTime  @default(now())
+  revokedAt         DateTime?
+  replacedByTokenId String?
+  ipAddress         String?
+  userAgent         String?
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+  STAFF
+}
+
+enum ImpactLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IssueCategory {
+  DORMITORY
+  WATER
+  ELECTRICITY
+  CLASSROOM
+  CAFETERIA
+  ENVIRONMENT
+  SECURITY
+}
+
+enum IssueStatus {
+  REPORTED
+  ASSIGNED
+  IN_PROGRESS
+  VERIFICATION
+  RESOLVED
+  REJECTED
+}
