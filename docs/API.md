@@ -2,8 +2,7 @@
 
 Detailed API reference for the Smart Campus backend.
 
-**Base URL**: `http://localhost:3001`  
-**Swagger UI**: `http://localhost:3001/api/docs`
+**Base URL**: `/api` (Integrated Next.js App Router API Routes)
 
 ---
 
