@@ -43,6 +43,11 @@ export async function POST(req: Request) {
     if (error?.name === 'ZodError') {
       return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
     }
-    return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
+    console.error('Register Route Error:', error);
+    return NextResponse.json(
+      { message: 'Registration service unavailable. Please check server configuration or try again later.' },
+      { status: 500 }
+    );
   }
 }
+
