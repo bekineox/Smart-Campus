@@ -111,6 +111,11 @@ export default function Sidebar() {
                 )}
               </div>
               {!collapsed && <span>{item.label}</span>}
+              {!collapsed && item.label === 'Notifications' && unreadCount > 0 && (
+                <span className="ml-auto min-w-[18px] h-[18px] flex items-center justify-center bg-destructive text-[10px] font-bold text-white rounded-full px-1.5 leading-none">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
             </Link>
           );
         })}
