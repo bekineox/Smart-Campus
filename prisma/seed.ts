@@ -33,7 +33,7 @@ async function main() {
 
   const admin = await prisma.user.upsert({
     where: { email: 'admin@university.edu' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       email: 'admin@university.edu',
       password: hashedPassword,
@@ -45,7 +45,7 @@ async function main() {
 
   const staffWater = await prisma.user.upsert({
     where: { email: 'staff.water@university.edu' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       email: 'staff.water@university.edu',
       password: hashedPassword,
@@ -59,7 +59,7 @@ async function main() {
 
   const staffElectricity = await prisma.user.upsert({
     where: { email: 'staff.electricity@university.edu' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       email: 'staff.electricity@university.edu',
       password: hashedPassword,
@@ -73,7 +73,7 @@ async function main() {
 
   const student1 = await prisma.user.upsert({
     where: { email: 'alice@student.edu' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       email: 'alice@student.edu',
       password: hashedPassword,
@@ -85,7 +85,7 @@ async function main() {
 
   const student2 = await prisma.user.upsert({
     where: { email: 'bob@student.edu' },
-    update: {},
+    update: { password: hashedPassword },
     create: {
       email: 'bob@student.edu',
       password: hashedPassword,
