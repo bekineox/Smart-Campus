@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -443,7 +444,7 @@ export default function AdminDashboardPage() {
   const { data: issues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['admin-dashboard-issues', token, impactSortBy],
     queryFn: async () => {
-      const response = await fetch(
+      const response = await fetchWithAuth(
         `/api/issues?sortBy=${impactSortBy}&sortOrder=desc`,
         {
           headers: { Authorization: `Bearer ${token}` },

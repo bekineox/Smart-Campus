@@ -3,27 +3,33 @@
 import AdminSidebar from '@/components/layout/admin-sidebar';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { markAuthenticated, fetchWithAuth } from '@/lib/api';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      router.push('/login');
-      return;
-    }
-    
-    // Check if user is actually an admin
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      if (payload.role !== 'ADMIN') {
-        router.push('/login'); // Or a 'Not Authorized' page
+    let cancelled = false;
+
+    async function verifySession() {
+      const response = await fetchWithAuth('/api/auth/profile', { credentials: 'include' });
+      if (!response.ok) {
+        router.push('/login');
         return;
       }
-    } catch (e) {
-      router.push('/login');
+      const profile = await response.json();
+      if (cancelled) return;
+      if (profile.role !== 'ADMIN') {
+        router.push('/login');
+        return;
+      }
+      markAuthenticated(profile);
     }
+
+    verifySession().catch(() => router.push('/login'));
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   return (

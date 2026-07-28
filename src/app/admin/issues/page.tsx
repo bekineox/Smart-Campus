@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -21,7 +22,7 @@ type FilterStatus = IssueStatus | 'ALL' | 'ACTIVE';
 
 async function fetchIssues(): Promise<IssueLike[]> {
   const token = localStorage.getItem('token');
-  const res = await fetch('/api/issues', {
+  const res = await fetchWithAuth('/api/issues', {
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,

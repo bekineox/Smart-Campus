@@ -8,17 +8,15 @@ Detailed API reference for the Smart Campus backend.
 
 ## Authentication
 
-All protected endpoints require a JWT token in the `Authorization` header:
+All protected endpoints require the secure same-origin auth cookies set at login. Legacy `Authorization: Bearer <token>` is still accepted during migration, but new frontend code should rely on cookies.
 
-```
-Authorization: Bearer <your-jwt-token>
-```
+Authentication uses secure, same-origin cookies set by `/api/auth/login`, `/api/auth/register`, and `/api/auth/refresh`.
 
-Tokens are returned by the `/api/auth/login` and `/api/auth/register` endpoints as an **access token** (`accessToken`) and a **refresh token** (`refreshToken`).
-
-- **Access tokens** are short-lived (15 minutes) and used for all authenticated requests.
-- **Refresh tokens** are long-lived (7 days) and used to obtain new access tokens when they expire.
+- **Access token cookie**: HttpOnly, short-lived (15 minutes), used for authenticated requests.
+- **Refresh token cookie**: HttpOnly, long-lived (7 days), used to obtain new access tokens when the access token expires.
+- Frontend code should call protected endpoints with same-origin credentials and should not store token secrets in `localStorage`.
 - If a refresh token is reused after being revoked, **all sessions for that user are immediately invalidated** as a security measure.
+- `JWT_SECRET` is required in production; the development fallback is rejected when `NODE_ENV=production`.
 
 ---
 
@@ -54,8 +52,6 @@ Register a new user account.
 
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "a1b2c3d4e5f6...",
   "user": {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "email": "jane@university.edu",
@@ -76,7 +72,7 @@ Register a new user account.
 
 #### `POST /api/auth/login`
 
-Authenticate and receive a token pair.
+Authenticate and receive HttpOnly session cookies.
 
 **Request Body:**
 
@@ -89,8 +85,6 @@ Authenticate and receive a token pair.
 
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "a1b2c3d4e5f6...",
   "user": {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "email": "jane@university.edu",
@@ -110,28 +104,14 @@ Authenticate and receive a token pair.
 
 #### `POST /api/auth/refresh`
 
-Exchange a valid refresh token for a new access token + refresh token pair. The old refresh token is revoked as part of rotation.
+Exchange the valid HttpOnly refresh cookie for a new access cookie and rotated refresh cookie. The old refresh token is revoked as part of rotation.
 
-**Request Body:**
-
-| Field          | Type   | Required | Description               |
-| -------------- | ------ | -------- | ------------------------- |
-| `refreshToken` | string | ✅       | The refresh token string  |
-
-**Example Request:**
-
-```json
-{
-  "refreshToken": "a1b2c3d4e5f6..."
-}
-```
+**Request Body:** none when using cookies. A legacy `refreshToken` body is still accepted during migration.
 
 **Success Response (200):**
 
 ```json
 {
-  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
-  "refreshToken": "f6e5d4c3b2a1...",
   "user": {
     "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
     "email": "jane@university.edu",
@@ -154,19 +134,7 @@ Exchange a valid refresh token for a new access token + refresh token pair. The 
 
 Revoke the current refresh token, logging out the current session.
 
-**Request Body:**
-
-| Field          | Type   | Required | Description               |
-| -------------- | ------ | -------- | ------------------------- |
-| `refreshToken` | string | ✅       | The refresh token to revoke |
-
-**Example Request:**
-
-```json
-{
-  "refreshToken": "a1b2c3d4e5f6..."
-}
-```
+**Request Body:** none when using cookies. A legacy `refreshToken` body is still accepted during migration.
 
 **Success Response (200):**
 
@@ -182,7 +150,7 @@ Revoke the current refresh token, logging out the current session.
 
 Get the currently authenticated user's profile.
 
-**Headers:** `Authorization: Bearer <token>`
+**Auth:** same-origin cookies
 
 **Success Response (200):**
 
@@ -197,9 +165,52 @@ Get the currently authenticated user's profile.
 
 ---
 
+### Notifications / Realtime
+
+Server-Sent Events are available at `/api/notifications/stream`. The stream sends local in-process notifications immediately and also polls the database for newly-created notifications, so deployments with multiple app instances still deliver events without requiring sticky sessions.
+
+---
+
+### Admin Audit Logs
+
+---
+
+#### `GET /api/audit-logs`
+
+Retrieve recent administrative audit events. Admin only.
+
+**Auth:** same-origin cookies
+
+**Query Parameters:**
+
+| Field | Type | Required | Description |
+| ----- | ---- | -------- | ----------- |
+| `take` | number | ❌ | Number of logs to return, 1–100. Default: 50 |
+
+Logged actions include admin user-scope changes, department create/delete, announcements, issue updates, and issue deletion.
+
+---
+
 ### Issues
 
 All issue endpoints require authentication.
+
+**Issue status values:**
+
+| Status | Meaning |
+| ------ | ------- |
+| `REPORTED` | Student submitted the issue and it is waiting for routing/triage. |
+| `ASSIGNED` | Issue has been assigned to an operational department or staff queue. |
+| `IN_PROGRESS` | Staff are actively working on the issue. |
+| `VERIFICATION` | Staff marked the issue fixed and the student reporter must confirm. |
+| `RESOLVED` | Student/admin confirmed the issue is resolved. |
+| `REJECTED` | Issue was rejected/closed without resolution. |
+
+Department/staff write permissions are enforced server-side:
+
+- Admins can update any issue.
+- Department managers can update issues assigned to their own department.
+- Non-manager staff can update only issues assigned directly to them.
 
 ---
 
@@ -207,7 +218,7 @@ All issue endpoints require authentication.
 
 Create a new issue report.
 
-**Headers:** `Authorization: Bearer <token>`
+**Auth:** same-origin cookies
 
 **Request Body:**
 
@@ -218,7 +229,11 @@ Create a new issue report.
 | `category`  | enum   | ✅       | See IssueCategory enum      |
 | `priority`  | enum   | ❌       | Default: `MEDIUM`           |
 | `location`  | string | ✅       | Min 2 characters            |
+| `latitude`  | number | ❌       | Optional map pin latitude (-90 to 90) |
+| `longitude` | number | ❌       | Optional map pin longitude (-180 to 180) |
 | `imageUrl`  | string | ❌       | Valid URL                   |
+
+Uploads are limited to JPEG, PNG, WebP, or GIF images. Issue reports can include up to 5 images, 5MB each.
 
 **Category Values:** `DORMITORY`, `WATER`, `ELECTRICITY`, `CLASSROOM`, `CAFETERIA`, `ENVIRONMENT`, `SECURITY`
 
@@ -245,7 +260,7 @@ Create a new issue report.
   "title": "Water leak in Dorm A bathroom",
   "description": "There is a persistent water leak...",
   "category": "WATER",
-  "status": "OPEN",
+  "status": "REPORTED",
   "priority": "HIGH",
   "location": "Dormitory A, 2nd Floor, Room 205",
   "imageUrl": "https://example.com/leak-photo.jpg",
@@ -265,7 +280,7 @@ Create a new issue report.
 
 Retrieve all issues, sorted by newest first.
 
-**Headers:** `Authorization: Bearer <token>`
+**Auth:** same-origin cookies
 
 **Success Response (200):**
 
@@ -276,7 +291,7 @@ Retrieve all issues, sorted by newest first.
     "title": "...",
     "description": "...",
     "category": "WATER",
-    "status": "OPEN",
+    "status": "REPORTED",
     "priority": "HIGH",
     "location": "...",
     "author": { "name": "...", "email": "..." },
@@ -286,6 +301,18 @@ Retrieve all issues, sorted by newest first.
   }
 ]
 ```
+
+---
+
+#### `GET /api/issues/duplicates`
+
+Find similar active reports before a student submits a new issue.
+
+**Auth:** same-origin cookies
+
+**Query parameters:** `title`, `description`, `category`, `location`, optional `latitude`, optional `longitude`
+
+**Success Response (200):** Array of likely duplicate issue objects with `duplicateScore`, `duplicateReasons`, and optional `distanceMeters`.
 
 ---
 
@@ -312,7 +339,7 @@ Update an issue's status, priority, or assignment.
 | `assignedDepartmentId`  | string | UUID of department      |
 | `assignedStaffId`       | string | UUID of assigned staff  |
 
-**Status Values:** `OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`
+**Status Values:** `REPORTED`, `ASSIGNED`, `IN_PROGRESS`, `VERIFICATION`, `RESOLVED`, `REJECTED`
 
 ---
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -33,7 +34,7 @@ export default function DepartmentAssignedIssuesPage() {
   const { data: userProfile } = useQuery({
     queryKey: ['user-profile', token],
     queryFn: async () => {
-      const response = await fetch('/api/auth/profile', {
+      const response = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
@@ -47,7 +48,7 @@ export default function DepartmentAssignedIssuesPage() {
   const { data: issues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['department-issues', token, sortBy],
     queryFn: async () => {
-      const response = await fetch(
+      const response = await fetchWithAuth(
         `/api/issues?sortBy=${sortBy}&sortOrder=desc`,
         { headers: { Authorization: `Bearer ${token}` } }
       );

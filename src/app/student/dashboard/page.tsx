@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -34,7 +35,7 @@ export default function DashboardPage() {
 
   const upvoteMutation = useMutation({
     mutationFn: async (issueId: string) => {
-      const response = await fetch(`/api/issues/${issueId}/upvote`, {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -47,7 +48,7 @@ export default function DashboardPage() {
   const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
     queryKey: ['issues'],
     queryFn: async () => {
-      const response = await fetch('/api/issues', {
+      const response = await fetchWithAuth('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -66,7 +67,7 @@ export default function DashboardPage() {
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');

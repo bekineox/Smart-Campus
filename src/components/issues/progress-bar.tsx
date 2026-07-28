@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { STATUS_CONFIG, type IssueStatus } from '@/lib/design-system';
+import type { IssueStatus } from '@/lib/design-system';
 
 const STATUS_PROGRESS: Record<string, number> = {
   REPORTED: 0,

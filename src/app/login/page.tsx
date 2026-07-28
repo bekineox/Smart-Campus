@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { LoginSchema, LoginDto } from '@/shared';
+import { markAuthenticated } from '@/lib/api';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,8 +32,7 @@ export default function LoginPage() {
       return response.json();
     },
     onSuccess: (data) => {
-      localStorage.setItem('token', data.accessToken);
-      localStorage.setItem('refreshToken', data.refreshToken);
+      markAuthenticated(data.user);
       const role = data.user.role;
       if (role === 'ADMIN') router.push('/admin/dashboard');
       else if (role === 'STAFF') router.push('/department/dashboard');

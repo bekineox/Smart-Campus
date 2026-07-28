@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
 
 export async function DELETE(
   req: Request,
@@ -11,13 +12,21 @@ export async function DELETE(
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  const { commentId } = await params;
+  const { id: issueId, commentId } = await params;
+
+  const issue = await prisma.issue.findUnique({ where: { id: issueId } });
+  if (!issue) {
+    return NextResponse.json({ message: `Issue with ID ${issueId} not found` }, { status: 404 });
+  }
+  if (!canViewIssue(user, issue)) {
+    return NextResponse.json({ message: 'You do not have access to this issue.' }, { status: 403 });
+  }
 
   const comment = await prisma.comment.findUnique({
     where: { id: commentId },
   });
 
-  if (!comment) {
+  if (!comment || comment.issueId !== issueId) {
     return NextResponse.json({ message: `Comment with ID ${commentId} not found` }, { status: 404 });
   }
 
@@ -26,6 +35,10 @@ export async function DELETE(
 
   if (!isAdmin && !isAuthor) {
     return NextResponse.json({ message: 'You can only delete your own comments' }, { status: 403 });
+  }
+
+  if (user.role === 'STAFF' && !canUpdateIssue(user, issue)) {
+    return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
   }
 
   await prisma.comment.delete({ where: { id: commentId } });

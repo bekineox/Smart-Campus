@@ -1,51 +1,64 @@
 const API_BASE_URL = '';
+const COOKIE_AUTH_TOKEN_MARKER = '__smart_campus_cookie_auth__';
 
 /**
  * Centralized API client for Smart Campus frontend.
- * Automatically attaches Bearer tokens, refreshes on 401, and handles logout.
+ * Uses HttpOnly auth cookies, refreshes on 401, and handles logout.
  */
 
 let isRefreshing = false;
-let refreshPromise: Promise<string | null> | null = null;
+let refreshPromise: Promise<boolean> | null = null;
+
+export type ClientSessionUser = {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  departmentId?: string | null;
+  isManager?: boolean;
+};
+
+export function markAuthenticated(user?: ClientSessionUser): void {
+  localStorage.setItem('token', COOKIE_AUTH_TOKEN_MARKER);
+  localStorage.removeItem('refreshToken');
+  if (user) {
+    localStorage.setItem('smartCampusUser', JSON.stringify(user));
+  }
+  window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
+}
 
 /**
- * Attempt to refresh the access token using the stored refresh token.
- * Returns the new access token, or null if refresh failed.
+ * Attempt to refresh the cookie-backed access token using the HttpOnly refresh cookie.
  */
-async function doRefresh(): Promise<string | null> {
-  const refreshToken = localStorage.getItem('refreshToken');
-  if (!refreshToken) return null;
-
+async function doRefresh(): Promise<boolean> {
   try {
     const res = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
+      credentials: 'include',
     });
 
     if (!res.ok) {
-      // Refresh failed — token may be expired, revoked, or reused
-      return null;
+      return false;
     }
 
-    const data = await res.json();
-    if (data.accessToken && data.refreshToken) {
-      localStorage.setItem('token', data.accessToken);
-      localStorage.setItem('refreshToken', data.refreshToken);
-      // Dispatch storage event so useAuthToken hook picks up the change
+    const data = await res.json().catch(() => ({}));
+    if (data.user) {
+      markAuthenticated(data.user);
+    } else {
+      localStorage.setItem('token', COOKIE_AUTH_TOKEN_MARKER);
+      localStorage.removeItem('refreshToken');
       window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
-      return data.accessToken;
     }
-    return null;
+    return true;
   } catch {
-    return null;
+    return false;
   }
 }
 
 /**
  * Coordinated refresh to prevent multiple simultaneous refresh attempts.
  */
-function coordinatedRefresh(): Promise<string | null> {
+function coordinatedRefresh(): Promise<boolean> {
   if (isRefreshing && refreshPromise) {
     return refreshPromise;
   }
@@ -58,39 +71,32 @@ function coordinatedRefresh(): Promise<string | null> {
 }
 
 /**
- * Fetch wrapper that automatically attaches the access token and refreshes on 401.
+ * Fetch wrapper that uses same-origin HttpOnly cookies and refreshes on 401.
  */
 export async function fetchWithAuth(
   input: string | URL | globalThis.Request,
   init?: RequestInit,
 ): Promise<Response> {
-  const token = localStorage.getItem('token');
-
   const headers = new Headers(init?.headers);
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
   if (!headers.has('Content-Type') && init?.body && typeof init.body === 'string') {
     headers.set('Content-Type', 'application/json');
   }
 
   const response = await fetch(input, {
     ...init,
+    credentials: init?.credentials ?? 'include',
     headers,
   });
 
-  // If we got 401, try to refresh and retry once
-  if (response.status === 401 && token) {
-    const newToken = await coordinatedRefresh();
-    if (newToken) {
-      const retryHeaders = new Headers(init?.headers);
-      retryHeaders.set('Authorization', `Bearer ${newToken}`);
+  if (response.status === 401) {
+    const refreshed = await coordinatedRefresh();
+    if (refreshed) {
       return fetch(input, {
         ...init,
-        headers: retryHeaders,
+        credentials: init?.credentials ?? 'include',
+        headers,
       });
     }
-    // Refresh failed — clear auth and let caller handle it
     clearAuth();
   }
 
@@ -102,17 +108,13 @@ export async function fetchWithAuth(
  * then clear all auth state from the client.
  */
 export async function logout(): Promise<void> {
-  const refreshToken = localStorage.getItem('refreshToken');
-  if (refreshToken) {
-    try {
-      await fetch(`${API_BASE_URL}/api/auth/logout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken }),
-      });
-    } catch {
-      // Best-effort: even if the network request fails, we still clear local state
-    }
+  try {
+    await fetch(`${API_BASE_URL}/api/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+  } catch {
+    // Best-effort: even if the network request fails, we still clear local state
   }
   clearAuth();
 }
@@ -124,6 +126,7 @@ export async function logout(): Promise<void> {
 export function clearAuth(): void {
   localStorage.removeItem('token');
   localStorage.removeItem('refreshToken');
+  localStorage.removeItem('smartCampusUser');
   window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
   if (typeof window !== 'undefined') {
     window.location.href = '/login';
@@ -141,5 +144,5 @@ export async function fetchPublic(
   if (!headers.has('Content-Type') && init?.body && typeof init.body === 'string') {
     headers.set('Content-Type', 'application/json');
   }
-  return fetch(input, { ...init, headers });
+  return fetch(input, { ...init, credentials: init?.credentials ?? 'include', headers });
 }

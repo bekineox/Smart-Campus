@@ -1,28 +1,46 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
-import { generateTokenPair, getClientIp } from '@/lib/auth';
+import {
+  clearAuthCookies,
+  generateTokenPair,
+  getClientIp,
+  getCookieValue,
+  REFRESH_TOKEN_COOKIE,
+  setAuthCookies,
+} from '@/lib/auth';
 import { RefreshTokenSchema } from '@/shared';
 
-const REFRESH_TOKEN_BCRYPT_ROUNDS = 8;
+async function readRefreshToken(req: Request): Promise<string | null> {
+  const cookieToken = getCookieValue(req, REFRESH_TOKEN_COOKIE);
+  if (cookieToken) return cookieToken;
+
+  try {
+    const body = await req.json();
+    const validated = RefreshTokenSchema.safeParse(body);
+    return validated.success ? validated.data.refreshToken : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const validated = RefreshTokenSchema.parse(body);
+    const refreshToken = await readRefreshToken(req);
+    if (!refreshToken) {
+      const response = NextResponse.json({ message: 'Refresh token is required' }, { status: 401 });
+      clearAuthCookies(response);
+      return response;
+    }
 
-    const tokenHash = await bcrypt.hash(validated.refreshToken, REFRESH_TOKEN_BCRYPT_ROUNDS);
-
-    // In Prisma, we compare token hash or look up all tokens for the user
-    // Since bcrypt hashes with salt, we look up stored active refresh tokens for candidate verification
     const activeTokens = await prisma.refreshToken.findMany({
       where: { revokedAt: null },
       include: { user: true },
     });
 
-    let matchedToken = null;
+    let matchedToken: any = null;
     for (const t of activeTokens) {
-      const match = await bcrypt.compare(validated.refreshToken, t.tokenHash);
+      const match = await bcrypt.compare(refreshToken, t.tokenHash);
       if (match) {
         matchedToken = t;
         break;
@@ -30,22 +48,24 @@ export async function POST(req: Request) {
     }
 
     if (!matchedToken) {
-      // Check if it was revoked (reuse detection)
-      const allTokens = await prisma.refreshToken.findMany({
+      const allRevokedTokens = await prisma.refreshToken.findMany({
         where: { NOT: { revokedAt: null } },
       });
-      for (const t of allTokens) {
-        const match = await bcrypt.compare(validated.refreshToken, t.tokenHash);
+      for (const t of allRevokedTokens) {
+        const match = await bcrypt.compare(refreshToken, t.tokenHash);
         if (match) {
-          // Revoke all tokens for this user
           await prisma.refreshToken.updateMany({
             where: { userId: t.userId, revokedAt: null },
             data: { revokedAt: new Date() },
           });
-          return NextResponse.json({ message: 'Token reuse detected. All sessions revoked.' }, { status: 401 });
+          const response = NextResponse.json({ message: 'Token reuse detected. All sessions revoked.' }, { status: 401 });
+          clearAuthCookies(response);
+          return response;
         }
       }
-      return NextResponse.json({ message: 'Invalid refresh token' }, { status: 401 });
+      const response = NextResponse.json({ message: 'Invalid refresh token' }, { status: 401 });
+      clearAuthCookies(response);
+      return response;
     }
 
     if (new Date() > matchedToken.expiresAt) {
@@ -53,12 +73,16 @@ export async function POST(req: Request) {
         where: { id: matchedToken.id },
         data: { revokedAt: new Date() },
       });
-      return NextResponse.json({ message: 'Refresh token expired' }, { status: 401 });
+      const response = NextResponse.json({ message: 'Refresh token expired' }, { status: 401 });
+      clearAuthCookies(response);
+      return response;
     }
 
     const user = matchedToken.user;
     if (!user) {
-      return NextResponse.json({ message: 'User not found' }, { status: 401 });
+      const response = NextResponse.json({ message: 'User not found' }, { status: 401 });
+      clearAuthCookies(response);
+      return response;
     }
 
     const ipAddress = getClientIp(req);
@@ -74,20 +98,19 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({
-      accessToken: newTokenPair.accessToken,
-      refreshToken: newTokenPair.refreshToken,
+    const response = NextResponse.json({
       user: {
         id: user.id,
         email: user.email,
         name: user.name,
         role: user.role,
+        departmentId: user.departmentId,
+        isManager: user.isManager,
       },
     });
+    setAuthCookies(response, newTokenPair);
+    return response;
   } catch (error: any) {
-    if (error?.name === 'ZodError') {
-      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
-    }
     return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
   }
 }

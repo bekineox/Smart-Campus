@@ -3,16 +3,33 @@
 import DepartmentSidebar from '@/components/layout/department-sidebar';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { markAuthenticated, fetchWithAuth } from '@/lib/api';
 
 export default function DepartmentLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      router.push('/login');
-      return;
+    let cancelled = false;
+
+    async function verifySession() {
+      const response = await fetchWithAuth('/api/auth/profile', { credentials: 'include' });
+      if (!response.ok) {
+        router.push('/login');
+        return;
+      }
+      const profile = await response.json();
+      if (cancelled) return;
+      if (profile.role !== 'STAFF') {
+        router.push('/login');
+        return;
+      }
+      markAuthenticated(profile);
     }
+
+    verifySession().catch(() => router.push('/login'));
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   return (

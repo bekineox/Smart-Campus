@@ -30,11 +30,10 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     removeToast(toast.id);
     if (toast.issueId) {
       // Determine user role or route directly
-      const token = localStorage.getItem('token');
-      if (token) {
+      const storedUser = localStorage.getItem('smartCampusUser');
+      if (storedUser) {
         try {
-          const payload = JSON.parse(atob(token.split('.')[1]));
-          const role = payload.role;
+          const role = JSON.parse(storedUser).role;
           const roleBasePath = role === 'STAFF' ? '/department' : role === 'ADMIN' ? '/admin' : '/student';
           router.push(`${roleBasePath}/issues/${toast.issueId}`);
           return;

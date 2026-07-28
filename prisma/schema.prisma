@@ -18,8 +18,8 @@ model User {
   updatedAt        DateTime       @updatedAt
   isManager        Boolean        @default(false)
   tokenVersion     Int            @default(0)
-  twoFactorEnabled Boolean        @default(false)
   comments         Comment[]
+  auditLogs        AuditLog[]     @relation("AuditActor")
   assignedIssues   Issue[]        @relation("AssignedStaff")
   issues           Issue[]        @relation("IssueAuthor")
   issueImpacts     IssueImpact[]
@@ -68,6 +68,8 @@ model Issue {
   status                IssueStatus   @default(REPORTED)
   priority              Priority      @default(MEDIUM)
   location              String
+  latitude              Float?
+  longitude             Float?
   authorId              String
   assignedDepartmentId  String?
   assignedStaffId       String?
@@ -147,6 +149,24 @@ model RefreshToken {
 
   @@index([userId])
   @@index([tokenHash])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([action])
+  @@index([targetType, targetId])
+  @@index([createdAt])
 }
 
 enum Role {

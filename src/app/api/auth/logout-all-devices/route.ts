@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getAuthUser } from '@/lib/auth';
+import { clearAuthCookies, getAuthUser } from '@/lib/auth';
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
@@ -20,5 +20,7 @@ export async function POST(req: Request) {
 
   await prisma.loginHistory.deleteMany({ where: { userId: user.id } });
 
-  return NextResponse.json({ success: true });
+  const response = NextResponse.json({ success: true });
+  clearAuthCookies(response);
+  return response;
 }
