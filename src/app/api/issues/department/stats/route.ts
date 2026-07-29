@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import type { Prisma } from '@prisma/client';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
@@ -13,7 +12,7 @@ export async function GET(req: Request) {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-  const where: Prisma.IssueWhereInput = user.isManager
+  const where: Record<string, unknown> = user.isManager
     ? { assignedDepartmentId: user.departmentId || undefined }
     : { assignedStaffId: user.id };
 

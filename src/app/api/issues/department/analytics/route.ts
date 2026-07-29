@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import type { Prisma } from '@prisma/client';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
@@ -12,7 +11,7 @@ export async function GET(req: Request) {
   const departmentId = user.departmentId;
   const isManager = user.isManager ?? false;
 
-  const where: Prisma.IssueWhereInput = {};
+  const where: Record<string, unknown> = {};
   if (departmentId) {
     where.assignedDepartmentId = departmentId;
   } else {
@@ -68,7 +67,7 @@ export async function GET(req: Request) {
     studentSatisfaction = Math.round((averageRating / 5) * 100);
   }
 
-  let scoreboard: any[] | null = null;
+  let scoreboard: any[] = [];
   if (isManager && departmentId) {
     const staffMembers = await prisma.user.findMany({
       where: {

@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useEffect, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -131,7 +132,7 @@ export default function DepartmentDashboardPage() {
   const { data: stats, isLoading } = useQuery<KPIStats>({
     queryKey: ['department-stats', token],
     queryFn: async () => {
-      const response = await fetch('/api/issues/department/stats', {
+      const response = await fetchWithAuth('/api/issues/department/stats', {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -152,7 +153,7 @@ export default function DepartmentDashboardPage() {
   const { data: issues = [], isLoading: issuesLoading } = useQuery<Issue[]>({
     queryKey: ['department-issues', token],
     queryFn: async () => {
-      const response = await fetch('/api/issues', {
+      const response = await fetchWithAuth('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
 

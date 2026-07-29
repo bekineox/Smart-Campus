@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -39,7 +40,7 @@ export default function NotificationsPage() {
   const { data: notifications, isLoading } = useQuery<NotificationItem[]>({
     queryKey: ['notifications'],
     queryFn: async () => {
-      const response = await fetch('/api/notifications', {
+      const response = await fetchWithAuth('/api/notifications', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -58,7 +59,7 @@ export default function NotificationsPage() {
   // Mutation to mark notification as read
   const readMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`/api/notifications/${id}/read`, {
+      const response = await fetchWithAuth(`/api/notifications/${id}/read`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -78,7 +79,7 @@ export default function NotificationsPage() {
     // Fire read mutations in parallel
     await Promise.all(
       unread.map((n) =>
-        fetch(`/api/notifications/${n.id}/read`, {
+        fetchWithAuth(`/api/notifications/${n.id}/read`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
         })

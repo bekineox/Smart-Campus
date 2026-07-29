@@ -1,36 +1,546 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Campus
 
-## Getting Started
+Smart Campus is a full-stack campus facilities issue-reporting platform built with **Next.js**, **PostgreSQL**, **Prisma**, **Cloudinary**, and **Server-Sent Events**. It lets students report campus problems, helps department staff resolve them, and gives administrators tools to manage departments, users, assignments, announcements, analytics, audit logs, and platform security.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Project overview
+
+Universities often receive maintenance issues through informal channels, making reports hard to prioritize and track. Smart Campus centralizes the workflow:
+
+1. Students report issues with location details, optional GPS pins, and image evidence.
+2. Issues are routed to operational departments.
+3. Department managers assign staff and track work.
+4. Staff upload completion photos and move issues to verification.
+5. Students verify whether the issue is resolved and can leave ratings/feedback.
+6. Admins monitor platform health, assignments, users, departments, announcements, and audit history.
+
+The application is organized around three portals:
+
+- **Student Portal** — report, support, track, and verify issues.
+- **Department/Staff Portal** — manage assigned work and department-level operations.
+- **Admin Portal** — manage the entire platform.
+
+---
+
+## Tech stack
+
+- **Framework:** Next.js App Router
+- **UI:** React, Tailwind CSS, custom UI components
+- **Database:** PostgreSQL
+- **ORM:** Prisma
+- **Authentication:** JWT access/refresh flow with HttpOnly cookies
+- **Uploads:** Cloudinary
+- **Realtime:** Server-Sent Events with database polling fallback
+- **Validation:** Zod
+- **Package manager:** pnpm
+
+---
+
+## Roles and dashboards
+
+### Student
+
+Student users can:
+
+- View a student dashboard with personal/campus issue summaries.
+- Report issues with category, priority, location, optional GPS pin, and images.
+- See duplicate-report suggestions before submitting.
+- Browse all campus issues.
+- View their own reports.
+- Open detailed issue pages.
+- Upvote/support issues.
+- Mark themselves as affected by an issue.
+- Provide affected building/floor context.
+- Comment on issues with optional images.
+- Verify completed work.
+- Rate resolution quality and submit feedback.
+- Receive notifications.
+- Manage profile information.
+
+Main routes:
+
+- `/student/dashboard`
+- `/student/report-issue`
+- `/student/issues`
+- `/student/issues/[id]`
+- `/student/my-reports`
+- `/student/notifications`
+- `/student/profile`
+
+### Department staff
+
+Department users can:
+
+- View department dashboard statistics.
+- See assigned tasks or department issues depending on manager status.
+- Update issue status within permission scope.
+- Upload completion/after photos.
+- Add public or internal comments.
+- View department analytics.
+- Receive notifications.
+- Manage their profile.
+
+Permission model:
+
+- Normal staff can update only issues assigned directly to them.
+- Department managers can update issues assigned to their department.
+- Admins can update all issues.
+
+Main routes:
+
+- `/department/dashboard`
+- `/department/assigned-issues`
+- `/department/issues`
+- `/department/issues/[id]`
+- `/department/analytics`
+- `/department/notifications`
+- `/department/profile`
+
+### Admin
+
+Admins can:
+
+- View platform dashboard metrics.
+- View and manage all issues.
+- Assign issues to departments.
+- Manage departments.
+- Manage user roles, department assignments, and manager status.
+- View analytics.
+- Send campus-wide announcements.
+- View notifications.
+- Manage profile/security settings.
+- View recent audit logs.
+
+Main routes:
+
+- `/admin/dashboard`
+- `/admin/issues`
+- `/admin/issues/[id]`
+- `/admin/assignments`
+- `/admin/departments`
+- `/admin/users`
+- `/admin/analytics`
+- `/admin/announcements`
+- `/admin/notifications`
+- `/admin/profile`
+- `/admin/settings`
+
+---
+
+## Main features
+
+### Issue lifecycle
+
+Smart Campus uses the following statuses:
+
+- `REPORTED`
+- `ASSIGNED`
+- `IN_PROGRESS`
+- `VERIFICATION`
+- `RESOLVED`
+- `REJECTED`
+
+Typical flow:
+
+```text
+Student reports issue
+  → issue is routed/assigned
+  → staff starts work
+  → staff uploads after photo
+  → issue moves to verification
+  → student confirms resolution
+  → issue is resolved and rated
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Prioritization and impact
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Issues support:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- priority levels: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`
+- support votes
+- affected-student counts
+- building/floor affected breakdown
+- impact levels: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`
+- SLA/ETA display based on priority
 
-## Learn More
+### Realtime notifications
 
-To learn more about Next.js, take a look at the following resources:
+Notifications are delivered through Server-Sent Events:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- immediate in-process notification events for single-instance deployments
+- database polling fallback for multi-instance deployments
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This avoids losing notifications when the app scales beyond one Node process. For very high-scale production, Redis pub/sub, Pusher, Ably, or Supabase Realtime can still be introduced later.
 
-## Deploy on Vercel
+### Upload safety
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Image uploads are validated before Cloudinary upload:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- allowed types: JPEG, PNG, WebP, GIF
+- maximum size: 5 MB per image
+- maximum issue report images: 5
+
+---
+
+## Environment variables
+
+Create a `.env` file from `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Required variables:
+
+| Variable | Required | Description |
+| -------- | -------- | ----------- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma. |
+| `JWT_SECRET` | Yes in production | Secret used to sign access tokens. Use a long random value. |
+| `CLOUDINARY_CLOUD_NAME` | Required for uploads | Cloudinary cloud name. |
+| `CLOUDINARY_API_KEY` | Required for uploads | Cloudinary API key. |
+| `CLOUDINARY_API_SECRET` | Required for uploads | Cloudinary API secret. |
+
+Example:
+
+```env
+DATABASE_URL="postgresql://admin:password@localhost:5432/smart_campus?schema=public"
+JWT_SECRET="replace-with-a-long-random-secret"
+CLOUDINARY_CLOUD_NAME="your-cloud-name"
+CLOUDINARY_API_KEY="your-api-key"
+CLOUDINARY_API_SECRET="your-api-secret"
+```
+
+Generate a strong JWT secret with:
+
+```bash
+openssl rand -base64 32
+```
+
+---
+
+## Local setup
+
+### 1. Install dependencies
+
+```bash
+pnpm install
+```
+
+If `pnpm` is not installed directly, use Corepack:
+
+```bash
+corepack enable
+corepack pnpm install
+```
+
+### 2. Start PostgreSQL
+
+The repository includes a Docker Compose file for local PostgreSQL:
+
+```bash
+docker compose up -d
+```
+
+This starts a database using:
+
+- user: `admin`
+- password: `password`
+- database: `smart_campus`
+- port: `5432`
+
+### 3. Configure environment
+
+```bash
+cp .env.example .env
+```
+
+Update Cloudinary and JWT values as needed.
+
+### 4. Generate Prisma Client
+
+```bash
+pnpm prisma:generate
+```
+
+### 5. Apply migrations
+
+```bash
+npx prisma migrate deploy
+```
+
+For local development, you can also use:
+
+```bash
+npx prisma migrate dev
+```
+
+### 6. Seed demo data
+
+```bash
+pnpm db:seed
+```
+
+### 7. Run the development server
+
+```bash
+pnpm dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## Seed credentials
+
+All seeded users use:
+
+```text
+password123
+```
+
+Seeded accounts:
+
+| Role | Email | Notes |
+| ---- | ----- | ----- |
+| Admin | `admin@university.edu` | Full platform access. |
+| Staff manager | `staff.water@university.edu` | Water department manager. |
+| Staff | `staff.electricity@university.edu` | Electricity department staff. |
+| Student | `alice@student.edu` | Demo student. |
+| Student | `bob@student.edu` | Demo student. |
+
+---
+
+## Useful scripts
+
+```bash
+pnpm dev              # Start local dev server
+pnpm build            # Build production bundle
+pnpm start            # Start production server
+pnpm lint             # Run ESLint
+pnpm prisma:generate  # Generate Prisma Client
+pnpm db:seed          # Seed demo data
+```
+
+---
+
+## API summary
+
+Full details are available in [`docs/API.md`](docs/API.md).
+
+High-level endpoint groups:
+
+### Auth
+
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/refresh`
+- `POST /api/auth/logout`
+- `POST /api/auth/logout-all-devices`
+- `GET /api/auth/profile`
+- `PATCH /api/auth/profile`
+- `POST /api/auth/change-password`
+- `GET /api/auth/security-info`
+- `GET /api/auth/departments`
+
+### Issues
+
+- `GET /api/issues`
+- `POST /api/issues`
+- `GET /api/issues/:id`
+- `PATCH /api/issues/:id`
+- `DELETE /api/issues/:id`
+- `GET /api/issues/duplicates`
+- `POST /api/issues/:id/upvote`
+- `GET /api/issues/:id/impact`
+- `POST /api/issues/:id/affected`
+- `DELETE /api/issues/:id/affected`
+- `GET /api/issues/:id/affected-breakdown`
+- `PATCH /api/issues/:id/status`
+- `POST /api/issues/:id/after-photo`
+- `POST /api/issues/:id/verify`
+- `GET /api/issues/:id/comments`
+- `POST /api/issues/:id/comments`
+- `DELETE /api/issues/:id/comments/:commentId`
+- `POST /api/issues/upload`
+- `GET /api/issues/department/stats`
+- `GET /api/issues/department/analytics`
+
+### Notifications
+
+- `GET /api/notifications`
+- `POST /api/notifications/:id/read`
+- `POST /api/notifications/announcement`
+- `GET /api/notifications/stream`
+
+### Users/departments/admin
+
+- `GET /api/users`
+- `PATCH /api/users/:id`
+- `GET /api/users/admin/stats`
+- `GET /api/users/department-staff`
+- `POST /api/users/departments`
+- `DELETE /api/users/departments/:id`
+- `GET /api/audit-logs`
+
+---
+
+## Demo flow
+
+Use this flow to test the system end-to-end.
+
+### 1. Student reports an issue
+
+1. Login as `alice@student.edu`.
+2. Go to `/student/report-issue`.
+3. Enter issue details.
+4. Add location text and optional GPS pin.
+5. Review duplicate suggestions.
+6. Upload image evidence.
+7. Submit the report.
+
+### 2. Admin assigns/reroutes
+
+1. Login as `admin@university.edu`.
+2. Go to `/admin/assignments` or `/admin/issues`.
+3. Assign an unassigned issue to an operational department.
+4. Check `/admin/settings` to see audit logs for admin actions.
+
+### 3. Department manager assigns staff
+
+1. Login as `staff.water@university.edu`.
+2. Go to `/department/issues`.
+3. Open an issue assigned to the Water department.
+4. Assign a staff member if needed.
+
+### 4. Staff resolves issue
+
+1. Login as assigned staff.
+2. Open `/department/assigned-issues`.
+3. Move issue to `IN_PROGRESS`.
+4. Upload a completion photo.
+5. Move issue to `VERIFICATION`.
+
+### 5. Student verifies resolution
+
+1. Login as the original student reporter.
+2. Open the issue detail page.
+3. Confirm the issue is resolved or reject with a reason.
+4. Leave rating/feedback.
+
+---
+
+## Screenshots
+
+Screenshots are not committed in this repository yet. Suggested screenshots for project documentation:
+
+1. Landing page
+2. Student dashboard
+3. Student report issue form
+4. Issue detail with SLA/map pin/comments
+5. Department assigned issues view
+6. Department issue resolution with after photo
+7. Admin dashboard
+8. Admin user management
+9. Admin audit logs in settings
+
+Recommended location if screenshots are added later:
+
+```text
+public/screenshots/
+```
+
+Then embed them in this README like:
+
+```md
+![Student Dashboard](public/screenshots/student-dashboard.png)
+```
+
+---
+
+## Deployment notes
+
+### Database
+
+Use a managed PostgreSQL database in production and set:
+
+```env
+DATABASE_URL="postgresql://..."
+```
+
+Run migrations during deployment:
+
+```bash
+npx prisma migrate deploy
+```
+
+### Secrets
+
+Set a strong production `JWT_SECRET`:
+
+```bash
+openssl rand -base64 32
+```
+
+Never reuse the development placeholder in production.
+
+### Cloudinary
+
+Set the Cloudinary variables in the production environment:
+
+```env
+CLOUDINARY_CLOUD_NAME="..."
+CLOUDINARY_API_KEY="..."
+CLOUDINARY_API_SECRET="..."
+```
+
+### Build
+
+Production build command:
+
+```bash
+pnpm build
+```
+
+Start command:
+
+```bash
+pnpm start
+```
+
+### Vercel/Node hosting
+
+For Vercel or another Node hosting provider:
+
+1. Configure environment variables.
+2. Ensure migrations run before serving traffic.
+3. Use a persistent PostgreSQL database.
+4. Use Cloudinary for image storage.
+5. Keep Server-Sent Events support enabled. If your host limits long-lived connections, consider replacing SSE with Redis/Pusher/Ably/Supabase Realtime.
+
+---
+
+## CI checks
+
+The following commands should pass before merging/deploying:
+
+```bash
+pnpm lint
+npx tsc --noEmit --pretty false
+pnpm build
+```
+
+---
+
+## Security notes
+
+- Auth uses HttpOnly cookies for access and refresh tokens.
+- Access token lifetime is 15 minutes.
+- Refresh tokens rotate and are revoked on logout/password change/logout-all-devices.
+- Server-side role checks protect admin, staff, manager, and student actions.
+- Admin actions are audited.
+- Uploads are type/count/size validated before Cloudinary upload.

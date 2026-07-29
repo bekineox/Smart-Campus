@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { createNotification } from '@/lib/notifications';
+import { createAuditLog } from '@/lib/audit';
+
+const AnnouncementSchema = z.object({
+  message: z.string().trim().min(5, 'Announcement message is too short').max(500),
+}).strict();
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
@@ -11,17 +17,32 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    if (!body.message) {
-      return NextResponse.json({ message: 'Announcement message is required' }, { status: 400 });
+    const parsed = AnnouncementSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ message: 'Validation failed', errors: parsed.error.errors }, { status: 400 });
     }
 
-    const users = await prisma.user.findMany({ select: { id: true } });
+    const users: Array<{ id: string }> = await prisma.user.findMany({ select: { id: true } });
     const result = await Promise.all(
-      users.map((u) => createNotification(u.id, body.message))
+      users.map((recipient) => createNotification(recipient.id, parsed.data.message))
     );
 
+    await createAuditLog({
+      req,
+      actor: user,
+      action: 'admin.announcement.create',
+      targetType: 'Announcement',
+      metadata: {
+        recipients: result.length,
+        messagePreview: parsed.data.message.slice(0, 120),
+      },
+    });
+
     return NextResponse.json({ count: result.length }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Failed to create announcement' }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json(
+      { message: error instanceof Error ? error.message : 'Failed to create announcement' },
+      { status: 500 }
+    );
   }
 }

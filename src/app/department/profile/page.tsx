@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -14,7 +15,6 @@ import {
   Building2,
   Hash,
   Briefcase,
-  CheckCircle2,
   Loader2,
   Edit2,
   Copy,
@@ -73,7 +73,7 @@ export default function StaffProfilePage() {
   const { data: profile, isLoading: isProfileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -90,7 +90,7 @@ export default function StaffProfilePage() {
   const { data: departments, isLoading: isDeptsLoading } = useQuery({
     queryKey: ['departments'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/departments', {
+      const res = await fetchWithAuth('/api/auth/departments', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
@@ -104,7 +104,7 @@ export default function StaffProfilePage() {
   const { data: issues, isLoading: isIssuesLoading } = useQuery({
     queryKey: ['staff-issues'],
     queryFn: async () => {
-      const res = await fetch('/api/issues', {
+      const res = await fetchWithAuth('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
@@ -115,8 +115,8 @@ export default function StaffProfilePage() {
 
   // Mutation to update profile details
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: { name: string; departmentId: string }) => {
-      const res = await fetch('/api/auth/profile', {
+    mutationFn: async (data: { name: string }) => {
+      const res = await fetchWithAuth('/api/auth/profile', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -160,7 +160,6 @@ export default function StaffProfilePage() {
     }
     updateProfileMutation.mutate({
       name: editName.trim(),
-      departmentId: editDeptId,
     });
   };
 

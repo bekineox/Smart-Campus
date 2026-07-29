@@ -1,9 +1,10 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Users, Loader2, Check, AlertCircle, Edit2, ShieldAlert } from 'lucide-react';
+import { Loader2, Check, AlertCircle, Edit2, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
@@ -47,7 +48,7 @@ export default function UsersAdminPage() {
   const { data: users = [], isLoading: isUsersLoading } = useQuery<User[]>({
     queryKey: ['admin-users-list'],
     queryFn: async () => {
-      const res = await fetch('/api/users', {
+      const res = await fetchWithAuth('/api/users', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch users');
@@ -59,7 +60,7 @@ export default function UsersAdminPage() {
   const { data: departments = [], isLoading: isDeptsLoading } = useQuery<Department[]>({
     queryKey: ['admin-depts-dropdown'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/departments', {
+      const res = await fetchWithAuth('/api/auth/departments', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
@@ -71,7 +72,7 @@ export default function UsersAdminPage() {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, role, departmentId, isManager }: { userId: string; role: string; departmentId: string | null; isManager: boolean }) => {
-      const res = await fetch(`/api/users/${userId}`, {
+      const res = await fetchWithAuth(`/api/users/${userId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -79,7 +80,10 @@ export default function UsersAdminPage() {
         },
         body: JSON.stringify({ role, departmentId, isManager }),
       });
-      if (!res.ok) throw new Error('Failed to update user scope');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update user scope');
+      }
       return res.json();
     },
     onSuccess: () => {

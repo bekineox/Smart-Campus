@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -34,7 +35,7 @@ export default function DepartmentsAdminPage() {
   const { data: departments = [], isLoading } = useQuery<Department[]>({
     queryKey: ['admin-departments-list'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/departments', {
+      const res = await fetchWithAuth('/api/auth/departments', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
@@ -46,7 +47,7 @@ export default function DepartmentsAdminPage() {
 
   const createDeptMutation = useMutation({
     mutationFn: async (name: string) => {
-      const res = await fetch('/api/users/departments', {
+      const res = await fetchWithAuth('/api/users/departments', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -74,7 +75,7 @@ export default function DepartmentsAdminPage() {
 
   const deleteDeptMutation = useMutation({
     mutationFn: async (deptId: string) => {
-      const res = await fetch(`/api/users/departments/${deptId}`, {
+      const res = await fetchWithAuth(`/api/users/departments/${deptId}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,

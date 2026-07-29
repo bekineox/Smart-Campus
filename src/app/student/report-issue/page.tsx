@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
@@ -9,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
-import { ArrowLeft, Loader2, Upload, Trash2, FileImage, FileVideo, Check, Play } from 'lucide-react';
+import { ArrowLeft, Loader2, Upload, Trash2, FileImage, FileVideo, Check, Play, MapPinned, Navigation, AlertTriangle, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 
 const CATEGORIES = [
@@ -35,6 +36,16 @@ interface UploadedFile {
   type: 'image' | 'video';
 }
 
+type DuplicateCandidate = {
+  id: string;
+  title: string;
+  status: string;
+  location: string;
+  duplicateScore: number;
+  duplicateReasons?: string[];
+  distanceMeters?: number | null;
+};
+
 export default function CreateIssuePage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -43,15 +54,20 @@ export default function CreateIssuePage() {
   const [category, setCategory] = useState('DORMITORY');
   const [priority, setPriority] = useState('MEDIUM');
   const [location, setLocation] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
   const [selectedFiles, setSelectedFiles] = useState<UploadedFile[]>([]);
+  const [duplicateCandidates, setDuplicateCandidates] = useState<DuplicateCandidate[]>([]);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+  const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
 
   // Mutation to create the issue with multipart form data
   const createMutation = useMutation({
     mutationFn: async (formData: FormData) => {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/issues', {
+      const response = await fetchWithAuth('/api/issues', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -66,7 +82,7 @@ export default function CreateIssuePage() {
       return response.json();
     },
     onSuccess: () => router.push('/student/dashboard'),
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setError(err.message);
       setIsSubmitting(false);
     },
@@ -97,7 +113,54 @@ export default function CreateIssuePage() {
     });
   };
 
-  const nextStep = () => {
+  const useCurrentLocation = () => {
+    setError('');
+    if (!navigator.geolocation) {
+      setError('Your browser does not support location capture. You can enter coordinates manually.');
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLatitude(position.coords.latitude.toFixed(6));
+        setLongitude(position.coords.longitude.toFixed(6));
+        setIsLocating(false);
+      },
+      () => {
+        setError('Could not access your location. Please allow location access or enter the pin manually.');
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const checkDuplicates = async () => {
+    setIsCheckingDuplicates(true);
+    try {
+      const params = new URLSearchParams({
+        title,
+        description,
+        category,
+        location,
+      });
+      if (latitude) params.set('latitude', latitude);
+      if (longitude) params.set('longitude', longitude);
+
+      const response = await fetchWithAuth(`/api/issues/duplicates?${params.toString()}`);
+      if (response.ok) {
+        setDuplicateCandidates(await response.json());
+      } else {
+        setDuplicateCandidates([]);
+      }
+    } catch {
+      setDuplicateCandidates([]);
+    } finally {
+      setIsCheckingDuplicates(false);
+    }
+  };
+
+  const nextStep = async () => {
     setError('');
     if (step === 1) {
       if (title.trim().length < 5) {
@@ -113,6 +176,19 @@ export default function CreateIssuePage() {
         setError('Location must be at least 2 characters');
         return;
       }
+      if ((latitude && !longitude) || (!latitude && longitude)) {
+        setError('Please provide both latitude and longitude for the map pin, or leave both blank.');
+        return;
+      }
+      if (latitude && (Number.isNaN(Number(latitude)) || Number(latitude) < -90 || Number(latitude) > 90)) {
+        setError('Latitude must be a number between -90 and 90.');
+        return;
+      }
+      if (longitude && (Number.isNaN(Number(longitude)) || Number(longitude) < -180 || Number(longitude) > 180)) {
+        setError('Longitude must be a number between -180 and 180.');
+        return;
+      }
+      await checkDuplicates();
     }
     setStep((prev) => prev + 1);
   };
@@ -134,14 +210,18 @@ export default function CreateIssuePage() {
       formData.append('category', category);
       formData.append('priority', priority);
       formData.append('location', location);
+      if (latitude && longitude) {
+        formData.append('latitude', latitude);
+        formData.append('longitude', longitude);
+      }
 
       selectedFiles.forEach((f) => {
         formData.append('images', f.file);
       });
 
       createMutation.mutate(formData);
-    } catch (err: any) {
-      setError(err.message || 'An error occurred during submission');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred during submission');
       setIsSubmitting(false);
     }
   };
@@ -260,6 +340,70 @@ export default function CreateIssuePage() {
                     />
                   </div>
 
+                  <div className="rounded-xl border border-border bg-secondary/10 p-4 space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <Label className="text-[13px] font-medium flex items-center gap-2">
+                          <MapPinned className="w-4 h-4 text-primary" /> Optional Map Pin
+                        </Label>
+                        <p className="mt-1 text-[12px] text-muted-foreground">
+                          Add a GPS pin so staff can locate outdoor, road, security, or building-zone issues faster.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-9 shrink-0 text-[12px]"
+                        onClick={useCurrentLocation}
+                        disabled={isLocating}
+                      >
+                        {isLocating ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Navigation className="mr-1.5 h-3.5 w-3.5" />}
+                        Use My Location
+                      </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1.5">
+                        <Label className="text-[12px] text-muted-foreground">Latitude</Label>
+                        <Input
+                          inputMode="decimal"
+                          placeholder="e.g. 9.030127"
+                          value={latitude}
+                          onChange={(e) => setLatitude(e.target.value)}
+                          className="h-9"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[12px] text-muted-foreground">Longitude</Label>
+                        <Input
+                          inputMode="decimal"
+                          placeholder="e.g. 38.765214"
+                          value={longitude}
+                          onChange={(e) => setLongitude(e.target.value)}
+                          className="h-9"
+                        />
+                      </div>
+                    </div>
+
+                    {latitude && longitude && !Number.isNaN(Number(latitude)) && !Number.isNaN(Number(longitude)) && (
+                      <div className="relative overflow-hidden rounded-lg border border-primary/20 bg-[linear-gradient(135deg,rgba(27,79,216,0.12)_25%,transparent_25%),linear-gradient(225deg,rgba(27,79,216,0.12)_25%,transparent_25%),linear-gradient(45deg,rgba(27,79,216,0.12)_25%,transparent_25%),linear-gradient(315deg,rgba(27,79,216,0.12)_25%,#fff_25%)] bg-[length:24px_24px] p-4">
+                        <div className="flex items-center justify-between gap-3 rounded-lg bg-background/90 p-3 backdrop-blur-sm">
+                          <div className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
+                            <MapPinned className="h-4 w-4 text-primary" /> Pin set at {Number(latitude).toFixed(5)}, {Number(longitude).toFixed(5)}
+                          </div>
+                          <a
+                            href={`https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
+                          >
+                            Open map <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   <div className="space-y-2">
                     <Label className="text-[13px] font-medium">Priority</Label>
                     <select
@@ -278,6 +422,52 @@ export default function CreateIssuePage() {
               {/* Step 3 Content */}
               {step === 3 && (
                 <div className="space-y-5">
+                  {isCheckingDuplicates && (
+                    <div className="rounded-lg border border-border bg-secondary/20 p-3 text-[13px] text-muted-foreground">
+                      Checking for similar active reports...
+                    </div>
+                  )}
+
+                  {duplicateCandidates.length > 0 && (
+                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-3">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 text-amber-600" />
+                        <div>
+                          <p className="text-[13px] font-bold text-foreground">Possible duplicate reports found</p>
+                          <p className="text-[12px] text-muted-foreground">
+                            If one of these is the same issue, open it and support/mark affected instead of creating another report.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        {duplicateCandidates.map((candidate) => (
+                          <Link
+                            key={candidate.id}
+                            href={`/student/issues/${candidate.id}`}
+                            className="block rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/40"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="truncate text-[13px] font-semibold text-foreground">{candidate.title}</p>
+                                <p className="mt-1 text-[12px] text-muted-foreground">{candidate.location}</p>
+                                <p className="mt-1 text-[11px] font-medium text-muted-foreground">
+                                  {(candidate.duplicateReasons ?? []).join(' • ')}
+                                  {candidate.distanceMeters != null ? ` • ${candidate.distanceMeters}m away` : ''}
+                                </p>
+                              </div>
+                              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+                                {candidate.duplicateScore}% match
+                              </span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Not the same issue? Continue and submit your new report below.
+                      </p>
+                    </div>
+                  )}
+
                   <div className="space-y-2">
                     <Label className="text-[13px] font-medium">Select Media Files</Label>
                     
@@ -285,15 +475,15 @@ export default function CreateIssuePage() {
                       <input
                         type="file"
                         multiple
-                        accept="image/*,video/*"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
                         onChange={handleFileChange}
                         className="absolute inset-0 opacity-0 cursor-pointer"
                       />
                       <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                         <Upload className="w-6 h-6 text-primary" />
                       </div>
-                      <p className="text-[14px] font-semibold text-foreground">Click to upload photos or videos</p>
-                      <p className="text-[12px] text-muted-foreground mt-1">Accepts images and videos (optional)</p>
+                      <p className="text-[14px] font-semibold text-foreground">Click to upload photos</p>
+                      <p className="text-[12px] text-muted-foreground mt-1">JPEG, PNG, WebP, or GIF · max 5 images · 5MB each</p>
                     </div>
                   </div>
 
@@ -369,8 +559,9 @@ export default function CreateIssuePage() {
                     type="button"
                     className="h-10 rounded-lg text-[13px] font-semibold px-6 ml-auto"
                     onClick={nextStep}
+                    disabled={isCheckingDuplicates}
                   >
-                    Next
+                    {isCheckingDuplicates ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Checking...</> : 'Next'}
                   </Button>
                 ) : (
                   <Button

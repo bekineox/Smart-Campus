@@ -10,6 +10,9 @@ export async function POST(
   if (!user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
+  if (user.role !== 'STUDENT') {
+    return NextResponse.json({ message: 'Only students can support issues.' }, { status: 403 });
+  }
 
   const { id: issueId } = await params;
 

@@ -1,13 +1,23 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Settings, Loader2, Check, AlertCircle, Shield } from 'lucide-react';
+import { Settings, Loader2, Check, AlertCircle, Shield, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+type AuditLog = {
+  id: string;
+  action: string;
+  targetType: string;
+  targetId?: string | null;
+  createdAt: string;
+  actor?: { name?: string | null; email?: string | null } | null;
+};
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -27,10 +37,22 @@ export default function SettingsPage() {
     }
   }, [router]);
 
+  const { data: auditLogs = [] } = useQuery<AuditLog[]>({
+    queryKey: ['admin-audit-logs'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/audit-logs?take=8', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to fetch audit logs');
+      return res.json();
+    },
+    enabled: !!token,
+  });
+
   const { isLoading } = useQuery({
     queryKey: ['admin-profile'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -44,7 +66,7 @@ export default function SettingsPage() {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (updatedName: string) => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -177,7 +199,42 @@ export default function SettingsPage() {
           </div>
 
           {/* Right Column - Status/Diagnostics Card */}
-          <div>
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base font-bold flex items-center gap-1.5">
+                  <Activity className="w-4.5 h-4.5 text-primary" /> Recent Audit Logs
+                </CardTitle>
+                <CardDescription>Recent administrative changes recorded by the platform.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {auditLogs.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No audit events recorded yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {auditLogs.map((log) => (
+                      <div key={log.id} className="rounded-lg border bg-secondary/20 p-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-[12px] font-bold text-foreground">{log.action}</p>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              {log.targetType}{log.targetId ? ` · ${log.targetId.slice(0, 8)}` : ''}
+                            </p>
+                            <p className="mt-1 text-[11px] text-muted-foreground">
+                              by {log.actor?.name || log.actor?.email || 'Unknown admin'}
+                            </p>
+                          </div>
+                          <span className="shrink-0 text-[10px] font-semibold text-muted-foreground">
+                            {new Date(log.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             <Card className="h-full min-h-[300px]">
               <CardHeader>
                 <CardTitle className="text-base font-bold flex items-center gap-1.5">

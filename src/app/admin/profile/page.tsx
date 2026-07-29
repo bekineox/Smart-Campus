@@ -10,12 +10,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
-  User, Mail, Loader2, Edit2, Check, X, ShieldAlert, ShieldCheck,
+  Loader2, Edit2, Check, X, ShieldAlert, ShieldCheck,
   BarChart3, Users, Building, Megaphone, CheckCircle2,
-  Clock, Activity, Key, Lock, Server, Zap, CheckCircle, Shield, Smartphone,
-  Globe, Monitor, LogOut, ToggleLeft, ToggleRight
+  Clock, Activity, Key, Lock, Server, Zap, CheckCircle, Shield,
+  Globe, Monitor, LogOut
 } from 'lucide-react';
-import { clearAuth } from '@/lib/api';
+import { clearAuth, fetchWithAuth } from '@/lib/api';
 
 export default function AdminProfilePage() {
   const router = useRouter();
@@ -50,7 +50,7 @@ export default function AdminProfilePage() {
   const { data: profile, isLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -65,7 +65,7 @@ export default function AdminProfilePage() {
   const { data: adminStats, isLoading: isStatsLoading } = useQuery({
     queryKey: ['adminStats'],
     queryFn: async () => {
-      const res = await fetch('/api/users/admin/stats', {
+      const res = await fetchWithAuth('/api/users/admin/stats', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch admin stats');
@@ -77,7 +77,7 @@ export default function AdminProfilePage() {
   // Mutation to update profile details
   const updateProfileMutation = useMutation({
     mutationFn: async (data: { name: string }) => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -105,7 +105,7 @@ export default function AdminProfilePage() {
 
   const changePasswordMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch('/api/auth/change-password', {
+      const res = await fetchWithAuth('/api/auth/change-password', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -124,8 +124,11 @@ export default function AdminProfilePage() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setSuccessMsg('Password successfully changed!');
-      setTimeout(() => setSuccessMsg(''), 3000);
+      setSuccessMsg('Password successfully changed. Please sign in again.');
+      setTimeout(() => {
+        setSuccessMsg('');
+        clearAuth();
+      }, 2000);
     },
     onError: (err: any) => {
       setErrorMsg(err.message);
@@ -137,7 +140,7 @@ export default function AdminProfilePage() {
   const { data: securityInfo, isLoading: isSecurityLoading } = useQuery({
     queryKey: ['securityInfo'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/security-info', {
+      const res = await fetchWithAuth('/api/auth/security-info', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch security info');
@@ -146,31 +149,10 @@ export default function AdminProfilePage() {
     enabled: !!token && isSecurityOpen,
   });
 
-  // Toggle 2FA mutation
-  const toggle2FAMutation = useMutation({
-    mutationFn: async () => {
-      const res = await fetch('/api/auth/toggle-2fa', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error('Failed to toggle 2FA');
-      return res.json();
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['securityInfo'] });
-      setSuccessMsg(data.twoFactorEnabled ? '2FA has been enabled!' : '2FA has been disabled.');
-      setTimeout(() => setSuccessMsg(''), 3000);
-    },
-    onError: (err: any) => {
-      setErrorMsg(err.message);
-      setTimeout(() => setErrorMsg(''), 5000);
-    },
-  });
-
   // Logout all devices mutation
   const logoutAllMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch('/api/auth/logout-all-devices', {
+      const res = await fetchWithAuth('/api/auth/logout-all-devices', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -382,7 +364,7 @@ export default function AdminProfilePage() {
                     <Card className="shadow-lg border-primary/50 relative z-10 animate-in slide-in-from-top-4">
                       <CardHeader className="bg-primary/5 border-b border-border pb-4">
                         <CardTitle className="text-lg flex items-center gap-2"><Shield className="w-5 h-5 text-primary" /> Security Audit Panel</CardTitle>
-                        <CardDescription>Monitor login activity, manage 2FA, and control active sessions.</CardDescription>
+                        <CardDescription>Monitor login activity and control active sessions.</CardDescription>
                       </CardHeader>
                       <CardContent className="pt-6 space-y-6">
                         {isSecurityLoading ? (
@@ -435,30 +417,8 @@ export default function AdminProfilePage() {
                               )}
                             </div>
 
-                            {/* 2FA Toggle + Logout All */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div className="border border-border rounded-xl p-5 flex items-center justify-between">
-                                <div>
-                                  <p className="font-bold text-sm mb-1">Two-Factor Authentication</p>
-                                  <p className="text-xs text-muted-foreground">{securityInfo?.twoFactorEnabled ? 'Currently enabled' : 'Currently disabled'}</p>
-                                </div>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="h-10 w-14"
-                                  onClick={() => toggle2FAMutation.mutate()}
-                                  disabled={toggle2FAMutation.isPending}
-                                >
-                                  {toggle2FAMutation.isPending ? (
-                                    <Loader2 className="w-5 h-5 animate-spin" />
-                                  ) : securityInfo?.twoFactorEnabled ? (
-                                    <ToggleRight className="w-8 h-8 text-emerald-500" />
-                                  ) : (
-                                    <ToggleLeft className="w-8 h-8 text-muted-foreground" />
-                                  )}
-                                </Button>
-                              </div>
-
+                            {/* Logout All */}
+                            <div className="grid grid-cols-1 gap-4">
                               <div className="border border-rose-500/20 bg-rose-500/5 rounded-xl p-5 flex items-center justify-between">
                                 <div>
                                   <p className="font-bold text-sm mb-1 text-rose-700 dark:text-rose-400">Log Out All Devices</p>
@@ -638,13 +598,6 @@ export default function AdminProfilePage() {
                         <p className="font-semibold text-sm">JWT + Refresh Tokens</p>
                       </div>
                       <Key className="w-4 h-4 text-muted-foreground" />
-                    </div>
-                    <div className="flex justify-between items-center border-b border-border/50 pb-4">
-                      <div>
-                        <p className="text-xs font-bold uppercase text-muted-foreground mb-1">2FA Status</p>
-                        <p className="font-semibold text-sm text-emerald-600">Enabled</p>
-                      </div>
-                      <Smartphone className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex justify-between items-center border-b border-border/50 pb-4">
                       <div>

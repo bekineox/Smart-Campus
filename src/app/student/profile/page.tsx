@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -22,7 +23,6 @@ import {
   Check,
   X,
   MapPin,
-  Calendar,
   ThumbsUp,
   ChevronRight,
   TrendingUp,
@@ -74,7 +74,7 @@ export default function ProfilePage() {
   const { data: profile, isLoading: isProfileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -91,7 +91,7 @@ export default function ProfilePage() {
   const { data: issues, isLoading: isIssuesLoading } = useQuery({
     queryKey: ['issues'],
     queryFn: async () => {
-      const res = await fetch('/api/issues', {
+      const res = await fetchWithAuth('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
@@ -103,7 +103,7 @@ export default function ProfilePage() {
   // Mutation to update profile details
   const updateProfileMutation = useMutation({
     mutationFn: async (data: { name: string }) => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

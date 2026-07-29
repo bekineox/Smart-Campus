@@ -11,7 +11,6 @@ export async function GET(req: Request) {
   const userData = await prisma.user.findUnique({
     where: { id: user.id },
     select: {
-      twoFactorEnabled: true,
       tokenVersion: true,
       updatedAt: true,
       createdAt: true,
@@ -34,7 +33,6 @@ export async function GET(req: Request) {
   });
 
   return NextResponse.json({
-    twoFactorEnabled: userData?.twoFactorEnabled || false,
     accountCreated: userData?.createdAt,
     lastPasswordChange: userData?.updatedAt,
     activeSessions,

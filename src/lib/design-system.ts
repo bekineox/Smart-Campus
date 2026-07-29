@@ -79,6 +79,8 @@ export type IssueLike = {
   category: string;
   status: IssueStatus;
   location: string;
+  latitude?: number | null;
+  longitude?: number | null;
   description: string;
   createdAt: string;
   updatedAt: string;

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
-import { getAuthUser } from '@/lib/auth';
+import { clearAuthCookies, getAuthUser } from '@/lib/auth';
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
@@ -28,7 +28,10 @@ export async function POST(req: Request) {
     const hashedPassword = await bcrypt.hash(body.newPassword, 10);
     await prisma.user.update({
       where: { id: user.id },
-      data: { password: hashedPassword },
+      data: {
+        password: hashedPassword,
+        tokenVersion: { increment: 1 },
+      },
     });
 
     // Revoke all refresh tokens for security
@@ -37,7 +40,9 @@ export async function POST(req: Request) {
       data: { revokedAt: new Date() },
     });
 
-    return NextResponse.json({ success: true });
+    const response = NextResponse.json({ success: true });
+    clearAuthCookies(response);
+    return response;
   } catch (error: any) {
     return NextResponse.json({ message: error.message || 'Failed to change password' }, { status: 500 });
   }

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { createNotification } from '@/lib/notifications';
+import { createAuditLog } from '@/lib/audit';
+import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
 
 export async function PATCH(
   req: Request,
@@ -23,16 +25,15 @@ export async function PATCH(
       return NextResponse.json({ message: `Issue with ID ${id} not found` }, { status: 404 });
     }
 
+    if (!canUpdateIssue(user, issue)) {
+      return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
+    }
+
     if (newStatus === 'VERIFICATION' && !issue.afterImageUrl) {
       return NextResponse.json({ message: 'An after photo is required before marking issue for verification.' }, { status: 400 });
     }
 
     const updateData: any = { status: newStatus };
-
-    // Auto-assign if unassigned issue is moved to IN_PROGRESS by staff
-    if (!user.isManager && user.role !== 'ADMIN' && issue.assignedStaffId === null && newStatus === 'IN_PROGRESS') {
-      updateData.assignedStaffId = user.id;
-    }
 
     const updated = await prisma.issue.update({
       where: { id },
@@ -51,6 +52,17 @@ export async function PATCH(
         'Your report is now in progress.',
         id
       );
+    }
+
+    if (user.role === 'ADMIN') {
+      await createAuditLog({
+        req,
+        actor: user,
+        action: 'admin.issue.update_status',
+        targetType: 'Issue',
+        targetId: id,
+        metadata: { before: { status: issue.status }, after: { status: updated.status } },
+      });
     }
 
     return NextResponse.json(updated);

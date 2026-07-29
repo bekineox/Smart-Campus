@@ -1,11 +1,11 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Topbar from '@/components/layout/topbar';
-import { IssueCard } from '@/components/issues/issue-card';
 import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
 import { StatusBadge } from '@/components/ui/status-badge';
 import type { ImpactLevel } from '@/shared';
@@ -26,7 +26,7 @@ export default function MyReportsPage() {
   const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
     queryKey: ['issues'],
     queryFn: async () => {
-      const response = await fetch('/api/issues', {
+      const response = await fetchWithAuth('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -45,7 +45,7 @@ export default function MyReportsPage() {
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');

@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
@@ -46,7 +47,7 @@ export default function DepartmentIssuesPage() {
   const { data: allIssues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['department-all-issues', token],
     queryFn: async () => {
-      const response = await fetch('/api/issues', {
+      const response = await fetchWithAuth('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch issues');

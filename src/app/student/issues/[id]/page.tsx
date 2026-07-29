@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -7,8 +8,8 @@ import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ImpactIndicator } from '@/components/issues/impact-indicator';
 import { AffectedAreasBreakdown } from '@/components/issues/affected-areas-breakdown';
+import { ResolutionETA } from '@/components/issues/resolution-eta';
 import IssueComments, { type SystemEvent } from '@/components/issues/issue-comments';
 import {
   StatusTimeline,
@@ -18,7 +19,6 @@ import {
 import { StatusBadge } from '@/components/ui/status-badge';
 import { formatIssueTicketId, ISSUE_CATEGORY_EMOJI } from '@/lib/design-system';
 import { getUserIdFromToken, useAuthToken } from '@/lib/use-auth-token';
-import type { ImpactLevel } from '@/shared';
 
 
 import {
@@ -36,7 +36,6 @@ import {
   Users,
   Mail,
   Phone,
-  Clock,
 } from 'lucide-react';
 
 const priorityConfig: Record<string, { label: string; class: string }> = {
@@ -78,7 +77,7 @@ export default function IssueDetailPage() {
   const { data: issue, isLoading, error } = useQuery({
     queryKey: ['issue', params.id],
     queryFn: async () => {
-      const response = await fetch(`/api/issues/${params.id}`, {
+      const response = await fetchWithAuth(`/api/issues/${params.id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -100,7 +99,7 @@ export default function IssueDetailPage() {
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -112,7 +111,7 @@ export default function IssueDetailPage() {
   const { data: impact } = useQuery({
     queryKey: ['issue-impact', params.id],
     queryFn: async () => {
-      const response = await fetch(`/api/issues/${params.id}/impact`, {
+      const response = await fetchWithAuth(`/api/issues/${params.id}/impact`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch impact data');
@@ -124,7 +123,7 @@ export default function IssueDetailPage() {
   const { data: breakdown = [] } = useQuery({
     queryKey: ['issue-breakdown', params.id],
     queryFn: async () => {
-      const response = await fetch(
+      const response = await fetchWithAuth(
         `/api/issues/${params.id}/affected-breakdown`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -137,7 +136,7 @@ export default function IssueDetailPage() {
   const { data: workLogs = [] } = useQuery<WorkLog[]>({
     queryKey: ['work-logs', params.id],
     queryFn: async () => {
-      const response = await fetch(`/api/issues/${params.id}/work-logs`, {
+      const response = await fetchWithAuth(`/api/issues/${params.id}/work-logs`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -159,7 +158,7 @@ export default function IssueDetailPage() {
 
   const upvoteMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch(`/api/issues/${params.id}/upvote`, {
+      const response = await fetchWithAuth(`/api/issues/${params.id}/upvote`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -173,7 +172,7 @@ export default function IssueDetailPage() {
 
   const markAffectedMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch(`/api/issues/${params.id}/affected`, {
+      const response = await fetchWithAuth(`/api/issues/${params.id}/affected`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -200,7 +199,7 @@ export default function IssueDetailPage() {
 
   const removeAffectedMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch(`/api/issues/${params.id}/affected`, {
+      const response = await fetchWithAuth(`/api/issues/${params.id}/affected`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -217,7 +216,7 @@ export default function IssueDetailPage() {
 
   const verifyMutation = useMutation({
     mutationFn: async (data: { resolved: boolean; reason?: string; rating?: number; feedback?: string }) => {
-      const response = await fetch(`/api/issues/${params.id}/verify`, {
+      const response = await fetchWithAuth(`/api/issues/${params.id}/verify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -256,11 +255,11 @@ export default function IssueDetailPage() {
       url: img.secure_url,
       type: 'image' as const,
     }));
-  }, [issue?.images]);
+  }, [issue]);
 
   const beforeImage = useMemo(() => {
     return issue?.images?.[0]?.secure_url ?? '';
-  }, [issue?.images]);
+  }, [issue]);
 
   const commentSystemEvents = useMemo<SystemEvent[]>(() => {
     if (!issue) return [];
@@ -344,7 +343,6 @@ export default function IssueDetailPage() {
   const isAffected = impact?.isAffected ?? issue?.isAffected ?? false;
   const affectedStudentsCount = impact?.affectedStudentsCount ?? issue?.affectedStudentsCount ?? 0;
   const supportVotesCount = impact?.supportVotesCount ?? issue?.supportVotesCount ?? issue?.upvotes?.length ?? 0;
-  const impactLevel = (impact?.impactLevel ?? issue?.impactLevel ?? 'LOW') as ImpactLevel;
   const hasUpvoted = issue?.upvotes?.some((u: { userId: string }) => u.userId === userId);
 
   const timelineSteps = issue ? buildIssueTimelineSteps(issue) : [];
@@ -764,6 +762,30 @@ export default function IssueDetailPage() {
             <div className="space-y-6">
               <IssueComments issueId={params.id as string} systemEvents={commentSystemEvents} />
               <StatusTimeline steps={timelineSteps} events={timelineEvents} />
+              <ResolutionETA status={issue.status} priority={issue.priority} createdAt={issue.createdAt} />
+
+              {(issue.latitude != null && issue.longitude != null) && (
+                <div className="rounded-xl border border-border bg-card p-5 shadow-card">
+                  <div className="mb-4 flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-primary" />
+                    <h3 className="text-[16px] font-bold text-foreground">Map Pin</h3>
+                  </div>
+                  <div className="relative overflow-hidden rounded-lg border border-primary/20 bg-[radial-gradient(circle_at_center,rgba(27,79,216,0.16)_0,rgba(27,79,216,0.16)_2px,transparent_2px)] bg-[length:20px_20px] p-4">
+                    <div className="rounded-lg bg-background/90 p-3 backdrop-blur-sm">
+                      <p className="text-[13px] font-semibold text-foreground">{Number(issue.latitude).toFixed(5)}, {Number(issue.longitude).toFixed(5)}</p>
+                      <p className="mt-1 text-[12px] text-muted-foreground">Use this pin with the written location: {issue.location}</p>
+                      <a
+                        href={`https://www.google.com/maps?q=${encodeURIComponent(`${issue.latitude},${issue.longitude}`)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-3 inline-flex items-center text-[12px] font-semibold text-primary hover:underline"
+                      >
+                        Open in Google Maps
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {issue.assignedDepartment && (
                 <div className="rounded-xl border border-border bg-card p-5 shadow-card">
@@ -813,23 +835,7 @@ export default function IssueDetailPage() {
                         </div>
                       </div>
                     )}
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
-                        <Clock className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <p className="text-[12px] text-muted-foreground">Estimated Resolution</p>
-                        <p className="text-[14px] font-semibold text-foreground">
-                          {issue.status === 'REPORTED' || issue.status === 'ASSIGNED'
-                            ? 'No ETA available'
-                            : issue.status === 'IN_PROGRESS'
-                            ? 'Today 5:00 PM'
-                            : issue.status === 'VERIFICATION'
-                            ? 'Awaiting confirmation'
-                            : 'Resolved'}
-                        </p>
-                      </div>
-                    </div>
+
                   </div>
                 </div>
               )}
