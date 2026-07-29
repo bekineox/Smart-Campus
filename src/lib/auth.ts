@@ -1,12 +1,15 @@
 import jwt from 'jsonwebtoken';
-import bcrypt from 'bcrypt';
-import { randomBytes } from 'crypto';
+import { randomBytes, createHmac } from 'crypto';
 import { prisma } from './prisma';
 import { Role } from '@prisma/client';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-for-development-only';
-const REFRESH_TOKEN_BCRYPT_ROUNDS = 8;
+const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || JWT_SECRET;
 const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function hashRefreshToken(token: string): string {
+  return createHmac('sha256', REFRESH_TOKEN_SECRET).update(token).digest('hex');
+}
 
 export interface JwtPayload {
   email: string;
@@ -45,7 +48,7 @@ export async function generateTokenPair(
   const accessToken = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
 
   const refreshTokenPlain = randomBytes(32).toString('hex');
-  const refreshTokenHash = await bcrypt.hash(refreshTokenPlain, REFRESH_TOKEN_BCRYPT_ROUNDS);
+  const refreshTokenHash = hashRefreshToken(refreshTokenPlain);
   const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
 
   const stored = await prisma.refreshToken.create({

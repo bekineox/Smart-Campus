@@ -1,0 +1,7 @@
+{
+  "users": [
+    { "email": "admin@test.edu", "role": "ADMIN" },
+    { "email": "staff@test.edu", "role": "STAFF" },
+    { "email": "student@test.edu", "role": "STUDENT" }
+  ]
+}
