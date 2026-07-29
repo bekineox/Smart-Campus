@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
 import { uploadImageBuffer } from '@/lib/cloudinary';
+import { validateImageFile } from '@/lib/upload-validation';
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
@@ -13,6 +14,10 @@ export async function POST(req: Request) {
     const file = formData.get('file') as File;
     if (!file || file.size === 0) {
       return NextResponse.json({ message: 'No file uploaded' }, { status: 400 });
+    }
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      return NextResponse.json({ message: validation.error }, { status: 400 });
     }
 
     const bytes = await file.arrayBuffer();

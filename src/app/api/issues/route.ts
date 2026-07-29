@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { uploadImageBuffer } from '@/lib/cloudinary';
+import { validateImageFile, validateImageCount, MAX_IMAGE_COUNT } from '@/lib/upload-validation';
 import { notifyAdmins, notifyDepartmentManagers } from '@/lib/notifications';
 import { IMPACT_LEVEL_RANK } from '@/lib/impact-utils';
 import { ImpactLevel, Prisma } from '@prisma/client';
@@ -142,10 +143,17 @@ export async function POST(req: Request) {
       include: issueInclude,
     });
 
+    const countValidation = validateImageCount(imageFiles);
+    if (!countValidation.valid) {
+      return NextResponse.json({ message: countValidation.error }, { status: 400 });
+    }
+
     if (imageFiles.length > 0) {
       const uploadPromises = imageFiles
         .filter((file) => file && file.size > 0)
         .map(async (file) => {
+          const v = validateImageFile(file);
+          if (!v.valid) throw new Error(v.error);
           const bytes = await file.arrayBuffer();
           const buffer = Buffer.from(bytes);
           return uploadImageBuffer(buffer, 'smart-campus/issues');

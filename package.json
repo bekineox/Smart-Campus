@@ -6,9 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:axe": "playwright test tests/e2e/accessibility.spec.ts",
+    "test:coverage": "vitest run --coverage",
+    "lighthouse": "lhci healthcheck --config=lighthouserc.json",
     "prisma:generate": "prisma generate",
-    "db:seed": "ts-node prisma/seed.ts"
+    "db:seed": "ts-node prisma/seed.ts",
+    "analyze": "ANALYZE=true next build"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
@@ -32,7 +37,8 @@
     "tailwind-merge": "^3.6.0",
     "tailwindcss-animate": "^1.0.7",
     "tw-animate-css": "^1.4.0",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "msw": "^2.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
