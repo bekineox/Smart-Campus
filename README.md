@@ -33,7 +33,31 @@ The application is organized around three portals:
 - **Uploads:** Cloudinary
 - **Realtime:** Server-Sent Events with database polling fallback
 - **Validation:** Zod
+- **Testing:** Vitest + Testing Library + MSW (unit/API mocks), Playwright + axe-core (e2e)
 - **Package manager:** pnpm
+
+---
+
+## Testing
+
+The full test stack lives in `tests/`:
+
+| Layer  | Tooling                                   | Location              |
+| ------ | ----------------------------------------- | --------------------- |
+| Unit   | Vitest + Testing Library (jsdom)          | `tests/unit/`         |
+| Lib    | Vitest (auth HMAC, upload validation)     | `tests/auth/`, `tests/unit/lib/` |
+| API mocks | MSW (`tests/mocks/`, wired in `tests/setup.ts`) | shared by unit tests |
+| E2E    | Playwright (chromium)                     | `tests/e2e/`          |
+| A11y   | axe-core via `@axe-core/playwright`       | `tests/e2e/accessibility.spec.ts` |
+
+```bash
+pnpm test            # unit + lib suite (Vitest, MSW-backed)
+pnpm test:coverage   # Vitest with v8 coverage thresholds
+pnpm test:e2e        # Playwright (auto-starts `next dev`; set PLAYWRIGHT_BASE_URL to skip)
+pnpm test:axe        # accessibility spec only
+```
+
+E2E specs navigate relative paths against `baseURL` (default `http://127.0.0.1:3000`); the visual snapshot spec needs its baseline generated on first run (`pnpm exec playwright test --update-snapshots`).
 
 ---
 

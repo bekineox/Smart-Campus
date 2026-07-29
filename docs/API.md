@@ -106,6 +106,8 @@ Authenticate and receive HttpOnly session cookies.
 
 Exchange the valid HttpOnly refresh cookie for a new access cookie and rotated refresh cookie. The old refresh token is revoked as part of rotation.
 
+Refresh tokens are stored in the database only as **HMAC-SHA256 digests** (keyed by `REFRESH_TOKEN_SECRET`), so a database leak does not expose usable tokens, and lookup is a single indexed query on `tokenHash`. Rotation links each revoked token to its successor via `replacedByTokenId`, and presenting an already-rotated token triggers reuse detection that revokes the user's entire token family.
+
 **Request Body:** none when using cookies. A legacy `refreshToken` body is still accepted during migration.
 
 **Success Response (200):**

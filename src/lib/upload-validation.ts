@@ -171,7 +171,7 @@ export function getImageDimensions(
 
 function getJpegDimensions(bytes: Uint8Array): { width: number; height: number } | null {
   let offset = 2; // skip SOI (FF D8)
-  while (offset + 9 < bytes.length) {
+  while (offset + 9 <= bytes.length) {
     if (bytes[offset] !== 0xff) {
       offset += 1;
       continue;
@@ -188,7 +188,6 @@ function getJpegDimensions(bytes: Uint8Array): { width: number; height: number }
     const isStartOfFrame =
       marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
     if (isStartOfFrame) {
-      if (offset + 9 > bytes.length) return null;
       const height = (bytes[offset + 5] << 8) | bytes[offset + 6];
       const width = (bytes[offset + 7] << 8) | bytes[offset + 8];
       return { width, height };
