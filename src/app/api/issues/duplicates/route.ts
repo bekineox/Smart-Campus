@@ -1,0 +1,146 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { getAuthUser } from '@/lib/auth';
+
+const ACTIVE_STATUSES = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] as const;
+
+type CandidateIssue = {
+  id: string;
+  title: string;
+  description: string;
+  location: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  [key: string]: unknown;
+};
+
+type ScoredDuplicate = {
+  issue: CandidateIssue;
+  score: number;
+  distanceMeters: number | null;
+  reasons: string[];
+};
+
+function normalizeText(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function tokens(value: string) {
+  const stopWords = new Set(['the', 'and', 'for', 'with', 'from', 'room', 'floor', 'block', 'building', 'in', 'at', 'a', 'an']);
+  return normalizeText(value)
+    .split(' ')
+    .filter((token) => token.length >= 2 && !stopWords.has(token));
+}
+
+function overlapScore(left: string, right: string) {
+  const leftTokens = new Set(tokens(left));
+  const rightTokens = new Set(tokens(right));
+  if (leftTokens.size === 0 || rightTokens.size === 0) return 0;
+
+  let matches = 0;
+  for (const token of leftTokens) {
+    if (rightTokens.has(token)) matches += 1;
+  }
+  return matches / Math.max(leftTokens.size, rightTokens.size);
+}
+
+function distanceMeters(
+  lat1?: number | null,
+  lon1?: number | null,
+  lat2?: number | null,
+  lon2?: number | null,
+) {
+  if ([lat1, lon1, lat2, lon2].some((value) => typeof value !== 'number')) return null;
+  const toRad = (value: number) => (value * Math.PI) / 180;
+  const earthRadius = 6_371_000;
+  const dLat = toRad((lat2 as number) - (lat1 as number));
+  const dLon = toRad((lon2 as number) - (lon1 as number));
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1 as number)) * Math.cos(toRad(lat2 as number)) * Math.sin(dLon / 2) ** 2;
+  return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function parseCoordinate(value: string | null) {
+  if (!value) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+export async function GET(req: Request) {
+  const user = await getAuthUser(req);
+  if (!user) {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+  }
+  if (user.role !== 'STUDENT') {
+    return NextResponse.json({ message: 'Only students can check duplicate reports.' }, { status: 403 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const title = searchParams.get('title') ?? '';
+  const description = searchParams.get('description') ?? '';
+  const category = searchParams.get('category') ?? undefined;
+  const location = searchParams.get('location') ?? '';
+  const latitude = parseCoordinate(searchParams.get('latitude'));
+  const longitude = parseCoordinate(searchParams.get('longitude'));
+
+  if (!title.trim() && !location.trim() && !description.trim()) {
+    return NextResponse.json([]);
+  }
+
+  const where: Record<string, unknown> = {
+    status: { in: ACTIVE_STATUSES },
+  };
+  if (category) where.category = category;
+
+  const query = {
+    where,
+    include: {
+      author: { select: { name: true, email: true } },
+      assignedDepartment: true,
+      upvotes: true,
+      images: true,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+  };
+
+  const candidates = (await prisma.issue.findMany(query as never)) as CandidateIssue[];
+
+  const scored = candidates
+    .map<ScoredDuplicate>((issue) => {
+      const titleScore = overlapScore(title, issue.title);
+      const locationScore = overlapScore(location, issue.location);
+      const descriptionScore = overlapScore(description, issue.description);
+      const distance = distanceMeters(latitude, longitude, issue.latitude, issue.longitude);
+      const coordinateScore = distance === null ? 0 : distance <= 40 ? 1 : distance <= 100 ? 0.75 : distance <= 250 ? 0.45 : 0;
+      const score = titleScore * 0.45 + locationScore * 0.3 + descriptionScore * 0.15 + coordinateScore * 0.1;
+
+      return {
+        issue,
+        score,
+        distanceMeters: distance === null ? null : Math.round(distance),
+        reasons: [
+          titleScore >= 0.35 ? 'similar title' : null,
+          locationScore >= 0.35 ? 'similar location' : null,
+          descriptionScore >= 0.35 ? 'similar description' : null,
+          coordinateScore >= 0.45 ? 'nearby map pin' : null,
+        ].filter((reason): reason is string => Boolean(reason)),
+      };
+    })
+    .filter((item) => item.score >= 0.28 || item.reasons.length >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map((item) => ({
+      ...item.issue,
+      duplicateScore: Math.round(item.score * 100),
+      duplicateReasons: item.reasons,
+      distanceMeters: item.distanceMeters,
+    }));
+
+  return NextResponse.json(scored);
+}

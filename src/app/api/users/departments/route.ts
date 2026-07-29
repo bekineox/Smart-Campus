@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { createAuditLog } from '@/lib/audit';
+
+const CreateDepartmentSchema = z.object({
+  name: z.string().trim().min(2, 'Department name is required').max(80),
+}).strict();
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
@@ -10,16 +16,37 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    if (!body.name) {
-      return NextResponse.json({ message: 'Department name is required' }, { status: 400 });
+    const parsed = CreateDepartmentSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ message: 'Validation failed', errors: parsed.error.errors }, { status: 400 });
+    }
+
+    const existing = await prisma.department.findFirst({
+      where: { name: { equals: parsed.data.name, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (existing) {
+      return NextResponse.json({ message: 'A department with this name already exists' }, { status: 400 });
     }
 
     const dept = await prisma.department.create({
-      data: { name: body.name, isOperational: true },
+      data: { name: parsed.data.name, isOperational: true },
+    });
+
+    await createAuditLog({
+      req,
+      actor: user,
+      action: 'admin.department.create',
+      targetType: 'Department',
+      targetId: dept.id,
+      metadata: { name: dept.name, isOperational: dept.isOperational },
     });
 
     return NextResponse.json(dept, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Failed to create department' }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json(
+      { message: error instanceof Error ? error.message : 'Failed to create department' },
+      { status: 500 }
+    );
   }
 }

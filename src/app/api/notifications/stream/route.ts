@@ -1,54 +1,14 @@
-import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import jwt from 'jsonwebtoken';
-import { JwtPayload, AuthenticatedUser } from '@/lib/auth';
+import { getAuthUser } from '@/lib/auth';
 import { notificationEmitter, NotificationPayload } from '@/lib/events';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-for-development-only';
 
 export const dynamic = 'force-dynamic';
 
-async function authenticateStreamRequest(req: Request): Promise<AuthenticatedUser | null> {
-  const url = new URL(req.url);
-  const tokenParam = url.searchParams.get('token');
-  const authHeader = req.headers.get('authorization');
-
-  let token: string | null = null;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    token = authHeader.substring(7);
-  } else if (tokenParam) {
-    token = tokenParam;
-  }
-
-  if (!token) return null;
-
-  try {
-    const payload = jwt.verify(token, JWT_SECRET) as JwtPayload;
-    const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        departmentId: true,
-        isManager: true,
-        tokenVersion: true,
-      },
-    });
-
-    if (!user || user.tokenVersion !== (payload.tokenVersion ?? 0)) {
-      return null;
-    }
-
-    return user;
-  } catch {
-    return null;
-  }
-}
+const DB_POLL_INTERVAL_MS = 5000;
+const PING_INTERVAL_MS = 15000;
 
 export async function GET(req: Request) {
-  const user = await authenticateStreamRequest(req);
+  const user = await getAuthUser(req);
   if (!user) {
     return new Response('Unauthorized', { status: 401 });
   }
@@ -57,38 +17,70 @@ export async function GET(req: Request) {
 
   const stream = new ReadableStream({
     start(controller) {
-      // Send initial connection ACK
-      controller.enqueue(
-        encoder.encode(`event: connected\ndata: ${JSON.stringify({ userId: user.id })}\n\n`)
-      );
+      let isClosed = false;
+      let lastSeenAt = new Date();
+      const deliveredIds = new Set<string>();
 
-      // Periodic ping interval to keep connection alive
-      const pingInterval = setInterval(() => {
+      const enqueue = (chunk: string) => {
+        if (isClosed) return;
         try {
-          controller.enqueue(encoder.encode(': ping\n\n'));
+          controller.enqueue(encoder.encode(chunk));
         } catch {
-          clearInterval(pingInterval);
+          isClosed = true;
         }
-      }, 15000);
+      };
 
-      // Notification listener callback
-      const onNotification = (payload: NotificationPayload) => {
-        if (payload.userId === user.id) {
-          try {
-            controller.enqueue(
-              encoder.encode(`event: notification\ndata: ${JSON.stringify(payload)}\n\n`)
-            );
-          } catch {
-            // Controller closed
-          }
+      const sendNotification = (payload: NotificationPayload) => {
+        if (payload.userId !== user.id || deliveredIds.has(payload.id)) return;
+        deliveredIds.add(payload.id);
+        const createdAt = payload.createdAt ? new Date(payload.createdAt) : null;
+        if (createdAt && !Number.isNaN(createdAt.getTime()) && createdAt > lastSeenAt) {
+          lastSeenAt = createdAt;
         }
+        enqueue(`event: notification\ndata: ${JSON.stringify(payload)}\n\n`);
+      };
+
+      enqueue(`event: connected\ndata: ${JSON.stringify({ userId: user.id })}\n\n`);
+
+      const pollForCrossInstanceNotifications = async () => {
+        if (isClosed) return;
+        try {
+          const pollSince = new Date(lastSeenAt.getTime() - 2000);
+          const notifications = await prisma.notification.findMany({
+            where: {
+              userId: user.id,
+              createdAt: { gt: pollSince },
+            },
+            orderBy: { createdAt: 'asc' },
+            take: 25,
+          });
+
+          for (const notification of notifications) {
+            sendNotification(notification);
+          }
+        } catch {
+          // Keep SSE alive even if a single database poll fails.
+        }
+      };
+
+      const pingInterval = setInterval(() => {
+        enqueue(': ping\n\n');
+      }, PING_INTERVAL_MS);
+
+      const pollInterval = setInterval(() => {
+        void pollForCrossInstanceNotifications();
+      }, DB_POLL_INTERVAL_MS);
+
+      const onNotification = (payload: NotificationPayload) => {
+        sendNotification(payload);
       };
 
       notificationEmitter.on('notification:created', onNotification);
 
-      // Clean up when client disconnects
       req.signal.addEventListener('abort', () => {
+        isClosed = true;
         clearInterval(pingInterval);
+        clearInterval(pollInterval);
         notificationEmitter.off('notification:created', onNotification);
       });
     },

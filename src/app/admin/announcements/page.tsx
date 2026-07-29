@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -28,7 +29,7 @@ export default function AnnouncementsPage() {
 
   const dispatchMutation = useMutation({
     mutationFn: async (announcementMessage: string) => {
-      const res = await fetch('/api/notifications/announcement', {
+      const res = await fetchWithAuth('/api/notifications/announcement', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -3,18 +3,33 @@
 import StudentSidebar from '@/components/layout/student-sidebar';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { markAuthenticated, fetchWithAuth } from '@/lib/api';
 
 export default function StudentLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      router.push('/login');
-      return;
+    let cancelled = false;
+
+    async function verifySession() {
+      const response = await fetchWithAuth('/api/auth/profile', { credentials: 'include' });
+      if (!response.ok) {
+        router.push('/login');
+        return;
+      }
+      const profile = await response.json();
+      if (cancelled) return;
+      if (profile.role !== 'STUDENT') {
+        router.push('/login');
+        return;
+      }
+      markAuthenticated(profile);
     }
-    // We should ideally decode JWT to ensure they are a student
-    // For now, if they don't have a token, kick them out
+
+    verifySession().catch(() => router.push('/login'));
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   return (

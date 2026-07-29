@@ -1,12 +1,12 @@
-import { ImpactLevel } from '@prisma/client';
+type ImpactLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 export function calculateImpactLevel(
   affectedStudentsCount: number,
 ): ImpactLevel {
-  if (affectedStudentsCount >= 151) return ImpactLevel.CRITICAL;
-  if (affectedStudentsCount >= 51) return ImpactLevel.HIGH;
-  if (affectedStudentsCount >= 11) return ImpactLevel.MEDIUM;
-  return ImpactLevel.LOW;
+  if (affectedStudentsCount >= 151) return 'CRITICAL';
+  if (affectedStudentsCount >= 51) return 'HIGH';
+  if (affectedStudentsCount >= 11) return 'MEDIUM';
+  return 'LOW';
 }
 
 export const IMPACT_LEVEL_RANK: Record<ImpactLevel, number> = {

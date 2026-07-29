@@ -1,5 +1,6 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -13,12 +14,9 @@ import {
   ArrowLeft,
   CheckCircle2,
   Circle,
-  Clock,
   Image as ImageIcon,
   Loader2,
-  Lock,
   MapPin,
-  Send,
   Star,
   Upload,
   User,
@@ -89,12 +87,6 @@ function formatCategory(category: string) {
   return category.replaceAll('_', ' ').toLowerCase();
 }
 
-function formatTime(dateString: string) {
-  return new Date(dateString).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
 
 function formatDateTime(dateString: string) {
   return new Date(dateString).toLocaleString('en-US', {
@@ -214,9 +206,6 @@ export default function DepartmentIssueDetailPage() {
   const queryClient = useQueryClient();
   const token = useAuthToken();
   const issueId = typeof params.id === 'string' ? params.id : '';
-  const [workLogMessage, setWorkLogMessage] = useState('');
-  const [internalNotes, setInternalNotes] = useState('');
-  const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
     if (token === null) {
@@ -227,7 +216,7 @@ export default function DepartmentIssueDetailPage() {
   const { data: userProfile } = useQuery({
     queryKey: ['user-profile', token],
     queryFn: async () => {
-      const response = await fetch('/api/auth/profile', {
+      const response = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
@@ -241,7 +230,7 @@ export default function DepartmentIssueDetailPage() {
   const { data: staffMembers = [] } = useQuery<Array<{ id: string; name: string }>>({
     queryKey: ['department-staff', token],
     queryFn: async () => {
-      const response = await fetch('/api/users/department-staff', {
+      const response = await fetchWithAuth('/api/users/department-staff', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch department staff');
@@ -252,7 +241,7 @@ export default function DepartmentIssueDetailPage() {
 
   const assignTechnicianMutation = useMutation({
     mutationFn: async (staffId: string) => {
-      const response = await fetch(`/api/issues/${issueId}`, {
+      const response = await fetchWithAuth(`/api/issues/${issueId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -275,7 +264,7 @@ export default function DepartmentIssueDetailPage() {
   const { data: issue, isLoading: issueLoading } = useQuery<Issue>({
     queryKey: ['department-issue', issueId],
     queryFn: async () => {
-      const response = await fetch(`/api/issues/${issueId}`, {
+      const response = await fetchWithAuth(`/api/issues/${issueId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -288,10 +277,10 @@ export default function DepartmentIssueDetailPage() {
     enabled: Boolean(token && issueId),
   });
 
-  const { data: workLogs = [], isLoading: logsLoading } = useQuery<WorkLog[]>({
+  const { data: workLogs = [] } = useQuery<WorkLog[]>({
     queryKey: ['work-logs', issueId],
     queryFn: async () => {
-      const response = await fetch(`/api/issues/${issueId}/work-logs`, {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/work-logs`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -304,32 +293,10 @@ export default function DepartmentIssueDetailPage() {
     enabled: Boolean(token && issueId),
   });
 
-  const addWorkLogMutation = useMutation({
-    mutationFn: async (message: string) => {
-      const response = await fetch(`/api/issues/${issueId}/work-logs`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ message: message.trim() }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to add work log');
-      }
-
-      return response.json();
-    },
-    onSuccess: () => {
-      setWorkLogMessage('');
-      queryClient.invalidateQueries({ queryKey: ['work-logs', issueId] });
-    },
-  });
 
   const updateStatusMutation = useMutation({
     mutationFn: async (nextStatus: IssueStatus) => {
-      const response = await fetch(`/api/issues/${issueId}/status`, {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -355,7 +322,7 @@ export default function DepartmentIssueDetailPage() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch(`/api/issues/${issueId}/after-photo`, {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/after-photo`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
@@ -376,35 +343,6 @@ export default function DepartmentIssueDetailPage() {
     return issue?.images?.map((img) => ({ url: img.secure_url, type: 'image' as const })) ?? [];
   }, [issue?.images]);
 
-  useEffect(() => {
-    if (issue) {
-      setInternalNotes(issue.internalNotes ?? '');
-    }
-  }, [issue]);
-
-  const updateNotesMutation = useMutation({
-    mutationFn: async (notes: string) => {
-      const response = await fetch(`/api/issues/${issueId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ internalNotes: notes || null }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update internal notes');
-      }
-
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
-    },
-  });
 
   const commentSystemEvents = useMemo<SystemEvent[]>(() => {
     if (!issue) return [];

@@ -1,9 +1,7 @@
 'use client';
 
-import { CheckCircle2, Clock } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { STATUS_CONFIG, type IssueStatus } from '@/lib/design-system';
-
 export type TimelineStep = {
   key: string;
   label: string;
@@ -21,25 +19,13 @@ export type TimelineEvent = {
   actor?: string;
 };
 
-const STEP_STATUS: Record<string, IssueStatus> = {
-  Reported: 'REPORTED',
-  Assigned: 'ASSIGNED',
-  'In Progress': 'IN_PROGRESS',
-  Verification: 'VERIFICATION',
-  Resolved: 'RESOLVED',
-  Rejected: 'REJECTED',
-};
-
 type StatusTimelineProps = {
   steps: TimelineStep[];
   events?: TimelineEvent[];
   className?: string;
 };
 
-export function StatusTimeline({ steps, events = [], className }: StatusTimelineProps) {
-  const activeStep = [...steps].reverse().find((s) => s.active);
-  const currentStatus = activeStep ? (STEP_STATUS[activeStep.label] ?? 'REPORTED') : 'REPORTED';
-
+export function StatusTimeline({ steps, className }: StatusTimelineProps) {
   return (
     <section
       className={cn('rounded-xl border border-border bg-card p-6 shadow-sm', className)}
@@ -55,9 +41,6 @@ export function StatusTimeline({ steps, events = [], className }: StatusTimeline
 
       <div className="space-y-6 relative ml-3 border-l-2 border-border pb-2 pl-6 mt-4">
         {steps.map((step, index) => {
-          const statusKey = STEP_STATUS[step.label] ?? 'REPORTED';
-          const colors = STATUS_CONFIG[statusKey];
-
           return (
             <div key={step.key} className="relative w-full">
               {/* Indicator Dot */}

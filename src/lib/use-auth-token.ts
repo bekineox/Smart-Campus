@@ -2,12 +2,20 @@
 
 import { useSyncExternalStore } from 'react';
 
+const COOKIE_AUTH_TOKEN_MARKER = '__smart_campus_cookie_auth__';
+
 const subscribeToAuthToken = (onStoreChange: () => void) => {
   window.addEventListener('storage', onStoreChange);
   return () => window.removeEventListener('storage', onStoreChange);
 };
 
-const getAuthTokenSnapshot = (): string | null | undefined => localStorage.getItem('token');
+function hasAuthCookieMarker(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.cookie.split(';').some((cookie) => cookie.trim().startsWith('sc_auth_present='));
+}
+
+const getAuthTokenSnapshot = (): string | null | undefined =>
+  localStorage.getItem('token') || (hasAuthCookieMarker() ? COOKIE_AUTH_TOKEN_MARKER : null);
 const getServerAuthTokenSnapshot = (): string | null | undefined => undefined;
 
 export function useAuthToken() {
@@ -18,24 +26,41 @@ export function useAuthToken() {
   );
 }
 
+function getStoredUser(): { id?: string; role?: string } | null {
+  try {
+    const raw = localStorage.getItem('smartCampusUser');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function getUserIdFromToken(token: string | null | undefined) {
   if (!token) return null;
+
+  if (token === COOKIE_AUTH_TOKEN_MARKER) {
+    return getStoredUser()?.id ?? null;
+  }
 
   try {
     const payload = JSON.parse(atob(token.split('.')[1])) as { sub?: string };
     return payload.sub ?? null;
   } catch {
-    return null;
+    return getStoredUser()?.id ?? null;
   }
 }
 
 export function getUserRoleFromToken(token: string | null | undefined) {
   if (!token) return null;
 
+  if (token === COOKIE_AUTH_TOKEN_MARKER) {
+    return getStoredUser()?.role ?? null;
+  }
+
   try {
     const payload = JSON.parse(atob(token.split('.')[1])) as { role?: string };
     return payload.role ?? null;
   } catch {
-    return null;
+    return getStoredUser()?.role ?? null;
   }
 }

@@ -1,12 +1,12 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ShieldAlert, Loader2, Check, AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { badgeVariants } from '@/components/ui/badge';
 
 type Issue = {
   id: string;
@@ -46,7 +46,7 @@ export default function AssignmentsPage() {
   const { data: issues = [], isLoading: isIssuesLoading, refetch: refetchIssues, isFetching } = useQuery<Issue[]>({
     queryKey: ['admin-issues-assignments'],
     queryFn: async () => {
-      const res = await fetch('/api/issues', {
+      const res = await fetchWithAuth('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
@@ -58,7 +58,7 @@ export default function AssignmentsPage() {
   const { data: departments = [], isLoading: isDeptsLoading } = useQuery<Department[]>({
     queryKey: ['admin-departments'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/departments', {
+      const res = await fetchWithAuth('/api/auth/departments', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
@@ -70,7 +70,7 @@ export default function AssignmentsPage() {
 
   const assignMutation = useMutation({
     mutationFn: async ({ issueId, departmentId }: { issueId: string; departmentId: string }) => {
-      const res = await fetch(`/api/issues/${issueId}`, {
+      const res = await fetchWithAuth(`/api/issues/${issueId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

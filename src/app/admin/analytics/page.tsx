@@ -1,9 +1,10 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo } from 'react';
-import { BarChart3, Loader2, TrendingUp, HelpCircle, Activity, Sparkles } from 'lucide-react';
+import { BarChart3, Loader2, TrendingUp, Activity, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 type Issue = {
@@ -30,7 +31,7 @@ export default function AnalyticsPage() {
   const { data: issues = [], isLoading } = useQuery<Issue[]>({
     queryKey: ['admin-analytics-issues'],
     queryFn: async () => {
-      const res = await fetch('/api/issues', {
+      const res = await fetchWithAuth('/api/issues', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');

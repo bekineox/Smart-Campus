@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { CreateCommentSchema } from '@/shared';
+import { canViewInternalIssueData, canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
 
 export async function GET(
   req: Request,
@@ -14,10 +15,21 @@ export async function GET(
 
   const { id: issueId } = await params;
 
+  const issue = await prisma.issue.findUnique({ where: { id: issueId } });
+  if (!issue) {
+    return NextResponse.json({ message: `Issue with ID ${issueId} not found` }, { status: 404 });
+  }
+
+  if (!canViewIssue(user, issue)) {
+    return NextResponse.json({ message: 'You do not have access to this issue.' }, { status: 403 });
+  }
+
+  const canViewInternal = canViewInternalIssueData(user, issue);
+
   const comments = await prisma.comment.findMany({
     where: {
       issueId,
-      ...(user.role !== 'STAFF' && user.role !== 'ADMIN' ? { isInternal: false } : {}),
+      ...(!canViewInternal ? { isInternal: false } : {}),
     },
     include: {
       author: { select: { id: true, name: true, email: true, role: true } },
@@ -43,10 +55,17 @@ export async function POST(
   if (!issue) {
     return NextResponse.json({ message: `Issue with ID ${issueId} not found` }, { status: 404 });
   }
+  if (!canViewIssue(user, issue)) {
+    return NextResponse.json({ message: 'You do not have access to this issue.' }, { status: 403 });
+  }
 
   try {
     const body = await req.json();
     const validated = CreateCommentSchema.parse(body);
+
+    if ((user.role === 'STAFF' || user.role === 'ADMIN') && !canUpdateIssue(user, issue)) {
+      return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
+    }
 
     const isInternal =
       (user.role === 'STAFF' || user.role === 'ADMIN') &&

@@ -8,6 +8,7 @@ import {
   type IssueLike,
 } from '@/lib/design-system';
 import type { ImpactLevel } from '@/shared';
+import { getSlaInfo } from '@/lib/sla';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Building2, MapPin, ThumbsUp, ChevronRight } from 'lucide-react';
 
@@ -34,6 +35,7 @@ export function IssueCard({
   const votes = issue.supportVotesCount ?? issue.upvotes?.length ?? 0;
   const dept = issue.assignedDepartment?.name ?? 'Not Assigned';
   const ticketId = formatIssueTicketId(issue.id, issue.category);
+  const sla = getSlaInfo({ status: issue.status, priority: issue.priority, createdAt: issue.createdAt });
 
   return (
     <article
@@ -76,7 +78,7 @@ export function IssueCard({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-secondary-foreground">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              {issue.location}
+              {issue.location}{issue.latitude != null && issue.longitude != null ? ' · pinned' : ''}
             </span>
             <span className="inline-flex items-center gap-1">
               <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -87,6 +89,18 @@ export function IssueCard({
                 month: 'short',
                 day: 'numeric',
               })}
+            </span>
+            <span className={cn(
+              'rounded-full px-2 py-0.5 text-[11px] font-semibold',
+              sla.state === 'overdue'
+                ? 'bg-destructive/10 text-destructive'
+                : sla.state === 'due-soon'
+                  ? 'bg-amber-500/10 text-amber-700'
+                  : sla.state === 'resolved'
+                    ? 'bg-emerald-500/10 text-emerald-700'
+                    : 'bg-primary/10 text-primary'
+            )}>
+              SLA: {sla.statusText}
             </span>
           </div>
 

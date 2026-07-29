@@ -4,8 +4,8 @@ import { getAuthUser } from '@/lib/auth';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'STAFF') {
-    return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+  if (!user || user.role !== 'STAFF' || !user.isManager) {
+    return NextResponse.json({ message: 'Only department managers can list department staff.' }, { status: 403 });
   }
 
   if (!user.departmentId) {

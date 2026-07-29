@@ -2,11 +2,14 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { uploadImageBuffer } from '@/lib/cloudinary';
-import { validateImageFile, validateImageCount, MAX_IMAGE_COUNT } from '@/lib/upload-validation';
 import { notifyAdmins, notifyDepartmentManagers } from '@/lib/notifications';
 import { IMPACT_LEVEL_RANK } from '@/lib/impact-utils';
-import { ImpactLevel, Prisma } from '@prisma/client';
 import { CreateIssueSchema } from '@/shared';
+import {
+  UploadValidationError,
+  validateImageBuffer,
+  validateIssueImageFiles,
+} from '@/lib/upload-validation';
 
 const issueInclude = {
   author: { select: { name: true, email: true } },
@@ -14,7 +17,7 @@ const issueInclude = {
   assignedStaff: { select: { id: true, name: true, email: true } },
   upvotes: true,
   images: true,
-} satisfies Prisma.IssueInclude;
+};
 
 const categoryToDeptName: Record<string, string[]> = {
   DORMITORY: ['Dormitory', 'Housing', 'Dorm Maintenance'],
@@ -42,7 +45,7 @@ export async function GET(req: Request) {
 
   const order = sortOrder === 'asc' ? 'asc' : 'desc';
 
-  const where: Prisma.IssueWhereInput = {};
+  const where: Record<string, unknown> = {};
   if (user.role === 'STAFF') {
     if (user.isManager) {
       where.assignedDepartmentId = user.departmentId || undefined;
@@ -65,7 +68,7 @@ export async function GET(req: Request) {
     return NextResponse.json(sorted);
   }
 
-  const orderBy: Prisma.IssueOrderByWithRelationInput = isValidSortBy(sortBy)
+  const orderBy = isValidSortBy(sortBy)
     ? { [sortBy]: order }
     : { createdAt: 'desc' };
 
@@ -83,11 +86,16 @@ export async function POST(req: Request) {
   if (!user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
+  if (user.role !== 'STUDENT') {
+    return NextResponse.json({ message: 'Only students can report new issues.' }, { status: 403 });
+  }
 
   try {
     const contentType = req.headers.get('content-type') || '';
 
     let title: string, description: string, category: string, location: string, priority: string | undefined;
+    let latitude: string | number | undefined;
+    let longitude: string | number | undefined;
     let imageFiles: File[] = [];
 
     if (contentType.includes('multipart/form-data')) {
@@ -97,6 +105,8 @@ export async function POST(req: Request) {
       category = formData.get('category') as string;
       location = formData.get('location') as string;
       priority = (formData.get('priority') as string) || undefined;
+      latitude = (formData.get('latitude') as string) || undefined;
+      longitude = (formData.get('longitude') as string) || undefined;
       imageFiles = formData.getAll('images') as File[];
     } else {
       const body = await req.json();
@@ -105,9 +115,11 @@ export async function POST(req: Request) {
       category = body.category;
       location = body.location;
       priority = body.priority;
+      latitude = body.latitude;
+      longitude = body.longitude;
     }
 
-    const validated = CreateIssueSchema.parse({ title, description, category, location, priority });
+    const validated = CreateIssueSchema.parse({ title, description, category, location, priority, latitude, longitude });
 
     let assignedDepartmentId: string | undefined = undefined;
     let initialStatus = 'REPORTED';
@@ -132,30 +144,31 @@ export async function POST(req: Request) {
         description: validated.description,
         category: validated.category as any,
         location: validated.location,
+        latitude: validated.latitude,
+        longitude: validated.longitude,
         priority: (validated.priority || 'MEDIUM') as any,
         authorId: user.id,
         affectedStudentsCount: 0,
         supportVotesCount: 0,
-        impactLevel: ImpactLevel.LOW,
+        impactLevel: 'LOW' as const,
         status: initialStatus as any,
         assignedDepartmentId,
       },
       include: issueInclude,
     });
 
-    const countValidation = validateImageCount(imageFiles);
-    if (!countValidation.valid) {
-      return NextResponse.json({ message: countValidation.error }, { status: 400 });
-    }
-
     if (imageFiles.length > 0) {
-      const uploadPromises = imageFiles
-        .filter((file) => file && file.size > 0)
-        .map(async (file) => {
-          const v = validateImageFile(file);
-          if (!v.valid) throw new Error(v.error);
+      // Validates count, per-file MIME/size, then content is verified below.
+      const validImageFiles = validateIssueImageFiles(imageFiles);
+      const uploadPromises = validImageFiles
+        .map(async (file, index) => {
           const bytes = await file.arrayBuffer();
           const buffer = Buffer.from(bytes);
+          // Content sniffing: bytes must be a real image matching the declared type.
+          validateImageBuffer(buffer, {
+            declaredMimeType: file.type,
+            fieldName: `Image ${index + 1}`,
+          });
           return uploadImageBuffer(buffer, 'smart-campus/issues');
         });
 
@@ -191,6 +204,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json(issueWithImages, { status: 201 });
   } catch (error: any) {
+    if (error instanceof UploadValidationError) {
+      return NextResponse.json({ message: error.message }, { status: error.status });
+    }
     if (error?.name === 'ZodError') {
       return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
     }

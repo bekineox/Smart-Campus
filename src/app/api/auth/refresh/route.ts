@@ -1,79 +1,116 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { generateTokenPair, getClientIp, hashRefreshToken } from '@/lib/auth';
+import {
+  clearAuthCookies,
+  generateTokenPair,
+  getClientIp,
+  getCookieValue,
+  hashRefreshToken,
+  REFRESH_TOKEN_COOKIE,
+  setAuthCookies,
+} from '@/lib/auth';
 import { RefreshTokenSchema } from '@/shared';
+
+/**
+ * Read the refresh token from the HttpOnly cookie, falling back to the
+ * JSON body for legacy Bearer-style clients while the UI migrates.
+ */
+async function readRefreshToken(req: Request): Promise<string | null> {
+  const cookieToken = getCookieValue(req, REFRESH_TOKEN_COOKIE);
+  if (cookieToken) return cookieToken;
+
+  try {
+    const body = await req.json();
+    const validated = RefreshTokenSchema.safeParse(body);
+    return validated.success ? validated.data.refreshToken : null;
+  } catch {
+    return null;
+  }
+}
+
+function unauthorized(message: string) {
+  const response = NextResponse.json({ message }, { status: 401 });
+  clearAuthCookies(response);
+  return response;
+}
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const validated = RefreshTokenSchema.parse(body);
+    const refreshToken = await readRefreshToken(req);
+    if (!refreshToken) {
+      return unauthorized('Refresh token is required');
+    }
 
-    const tokenHash = hashRefreshToken(validated.refreshToken);
+    // Refresh tokens are stored as deterministic HMAC-SHA256 digests, so we
+    // can look the presented token up directly via the indexed tokenHash
+    // column instead of scanning and comparing every active token.
+    const tokenHash = hashRefreshToken(refreshToken);
 
-    // Indexed lookup for active token
     const matchedToken = await prisma.refreshToken.findFirst({
       where: { tokenHash, revokedAt: null },
       include: { user: true },
     });
 
-    if (matchedToken) {
-      if (new Date() > matchedToken.expiresAt) {
-        await prisma.refreshToken.update({
-          where: { id: matchedToken.id },
+    if (!matchedToken) {
+      // Reuse detection: a token that was already rotated/revoked is being
+      // presented again — treat it as compromise and revoke the whole family.
+      const revokedToken = await prisma.refreshToken.findFirst({
+        where: { tokenHash, revokedAt: { not: null } },
+      });
+
+      if (revokedToken) {
+        await prisma.refreshToken.updateMany({
+          where: { userId: revokedToken.userId, revokedAt: null },
           data: { revokedAt: new Date() },
         });
-        return NextResponse.json({ message: 'Refresh token expired' }, { status: 401 });
+        return unauthorized('Token reuse detected. All sessions revoked.');
       }
 
-      const user = matchedToken.user;
-      if (!user) {
-        return NextResponse.json({ message: 'User not found' }, { status: 401 });
-      }
+      return unauthorized('Invalid refresh token');
+    }
 
-      const ipAddress = getClientIp(req);
-      const userAgent = req.headers.get('user-agent') || undefined;
-
-      const newTokenPair = await generateTokenPair(user, ipAddress, userAgent);
-
+    if (new Date() > matchedToken.expiresAt) {
       await prisma.refreshToken.update({
         where: { id: matchedToken.id },
-        data: {
-          revokedAt: new Date(),
-          replacedByTokenId: newTokenPair.refreshTokenId,
-        },
-      });
-
-      return NextResponse.json({
-        accessToken: newTokenPair.accessToken,
-        refreshToken: newTokenPair.refreshToken,
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        },
-      });
-    }
-
-    // Reuse detection: check revoked tokens by hash
-    const revokedToken = await prisma.refreshToken.findFirst({
-      where: { tokenHash, revokedAt: { not: null } },
-    });
-
-    if (revokedToken) {
-      // Revoke all active tokens for this user
-      await prisma.refreshToken.updateMany({
-        where: { userId: revokedToken.userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      return NextResponse.json({ message: 'Token reuse detected. All sessions revoked.' }, { status: 401 });
+      return unauthorized('Refresh token expired');
     }
 
-    return NextResponse.json({ message: 'Invalid refresh token' }, { status: 401 });
-  } catch (error: any) {
-    if (error?.name === 'ZodError') {
-      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
+    const user = matchedToken.user;
+    if (!user) {
+      return unauthorized('User not found');
     }
+
+    const ipAddress = getClientIp(req);
+    const userAgent = req.headers.get('user-agent') || undefined;
+
+    const newTokenPair = await generateTokenPair(user, ipAddress, userAgent);
+
+    // Rotate: revoke the presented token and link it to its replacement.
+    await prisma.refreshToken.update({
+      where: { id: matchedToken.id },
+      data: {
+        revokedAt: new Date(),
+        replacedByTokenId: newTokenPair.refreshTokenId,
+      },
+    });
+
+    const response = NextResponse.json({
+      accessToken: newTokenPair.accessToken,
+      refreshToken: newTokenPair.refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        departmentId: user.departmentId,
+        isManager: user.isManager,
+      },
+    });
+    setAuthCookies(response, newTokenPair);
+    return response;
+  } catch (error: any) {
     return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
   }
 }

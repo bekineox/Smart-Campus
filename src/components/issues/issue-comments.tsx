@@ -1,10 +1,10 @@
 'use client';
 
+import { fetchWithAuth } from '@/lib/api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { io, Socket } from 'socket.io-client';
 import { useAuthToken, getUserIdFromToken, getUserRoleFromToken } from '@/lib/use-auth-token';
-import { Button } from '@/components/ui/button';
 import {
   Loader2,
   Send,
@@ -144,7 +144,7 @@ export default function IssueComments({
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetch('/api/auth/profile', {
+      const res = await fetchWithAuth('/api/auth/profile', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
@@ -153,23 +153,10 @@ export default function IssueComments({
     enabled: !!token,
   });
 
-  // Fetch current user profile to use name in optimistic updates
-  const { data: userProfile } = useQuery({
-    queryKey: ['user-profile', token],
-    queryFn: async () => {
-      const response = await fetch('/api/auth/profile', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) throw new Error('Failed to fetch profile');
-      return response.json();
-    },
-    enabled: !!token,
-  });
-
   const { data: comments = [], isLoading } = useQuery<CommentItem[]>({
     queryKey: ['issue-comments', issueId],
     queryFn: async () => {
-      const response = await fetch(
+      const response = await fetchWithAuth(
         `/api/issues/${issueId}/comments`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -266,7 +253,7 @@ export default function IssueComments({
 
   const sendMutation = useMutation({
     mutationFn: async ({ content, imageUrl, isInternal }: { content: string; imageUrl?: string | null; isInternal?: boolean }) => {
-      const response = await fetch(
+      const response = await fetchWithAuth(
         `/api/issues/${issueId}/comments`,
         {
           method: 'POST',
@@ -346,7 +333,7 @@ export default function IssueComments({
 
   const deleteMutation = useMutation({
     mutationFn: async (commentId: string) => {
-      const response = await fetch(
+      const response = await fetchWithAuth(
         `/api/issues/${issueId}/comments/${commentId}`,
         {
           method: 'DELETE',
@@ -413,7 +400,7 @@ export default function IssueComments({
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch('/api/issues/upload', {
+      const response = await fetchWithAuth('/api/issues/upload', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,

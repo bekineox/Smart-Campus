@@ -12,26 +12,29 @@ export interface RealtimeNotification {
   createdAt: string;
 }
 
+function hasAuthCookieMarker(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.cookie.split(';').some((cookie) => cookie.trim().startsWith('sc_auth_present='));
+}
+
 export function useNotificationStream(onNewNotification?: (notification: RealtimeNotification) => void) {
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<string | null>(null);
+  const [hasSession, setHasSession] = useState(false);
 
   useEffect(() => {
-    // Sync token from localStorage
-    const updateToken = () => {
-      const stored = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      setToken(stored);
+    const updateSessionState = () => {
+      const marker = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      setHasSession(Boolean(marker || hasAuthCookieMarker()));
     };
 
-    updateToken();
+    updateSessionState();
 
-    // Listen for storage events (e.g. login/logout in other tabs)
-    window.addEventListener('storage', updateToken);
-    return () => window.removeEventListener('storage', updateToken);
+    window.addEventListener('storage', updateSessionState);
+    return () => window.removeEventListener('storage', updateSessionState);
   }, []);
 
   useEffect(() => {
-    if (!token) return;
+    if (!hasSession) return;
 
     let eventSource: EventSource | null = null;
     let retryTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -40,25 +43,20 @@ export function useNotificationStream(onNewNotification?: (notification: Realtim
     const connect = () => {
       if (isCancelled) return;
 
-      const streamUrl = `/api/notifications/stream?token=${encodeURIComponent(token)}`;
-      eventSource = new EventSource(streamUrl);
+      eventSource = new EventSource('/api/notifications/stream', { withCredentials: true });
 
       eventSource.addEventListener('notification', (event: MessageEvent) => {
         try {
           const notification: RealtimeNotification = JSON.parse(event.data);
 
-          // Update React Query cache immediately
           queryClient.setQueryData<RealtimeNotification[]>(['notifications'], (oldData?: RealtimeNotification[]) => {
             if (!oldData) return [notification];
-            // Avoid duplicate additions
             if (oldData.some((n: RealtimeNotification) => n.id === notification.id)) return oldData;
             return [notification, ...oldData];
           });
 
-          // Invalidate to ensure consistency
           queryClient.invalidateQueries({ queryKey: ['notifications'] });
 
-          // Fire toast callback if provided
           if (onNewNotification) {
             onNewNotification(notification);
           }
@@ -68,7 +66,6 @@ export function useNotificationStream(onNewNotification?: (notification: Realtim
       });
 
       eventSource.onerror = () => {
-        // EventSource will automatically attempt reconnection, but if closed, retry manually
         if (eventSource?.readyState === EventSource.CLOSED && !isCancelled) {
           eventSource.close();
           retryTimeout = setTimeout(connect, 5000);
@@ -85,5 +82,5 @@ export function useNotificationStream(onNewNotification?: (notification: Realtim
         eventSource.close();
       }
     };
-  }, [token, queryClient, onNewNotification]);
+  }, [hasSession, queryClient, onNewNotification]);
 }

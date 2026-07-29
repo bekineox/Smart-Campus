@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
-import { generateTokenPair } from '@/lib/auth';
+import { generateTokenPair, getClientIp, setAuthCookies } from '@/lib/auth';
 import { RegisterSchema } from '@/shared';
 
 export async function POST(req: Request) {
@@ -27,11 +27,11 @@ export async function POST(req: Request) {
       },
     });
 
-    const tokens = await generateTokenPair(user);
+    const ipAddress = getClientIp(req);
+    const userAgent = req.headers.get('user-agent') || undefined;
+    const tokens = await generateTokenPair(user, ipAddress, userAgent);
 
-    return NextResponse.json({
-      accessToken: tokens.accessToken,
-      refreshToken: tokens.refreshToken,
+    const response = NextResponse.json({
       user: {
         id: user.id,
         email: user.email,
@@ -39,6 +39,8 @@ export async function POST(req: Request) {
         role: user.role,
       },
     }, { status: 201 });
+    setAuthCookies(response, tokens);
+    return response;
   } catch (error: any) {
     if (error?.name === 'ZodError') {
       return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
