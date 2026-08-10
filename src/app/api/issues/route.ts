@@ -3,7 +3,6 @@ import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { uploadImageBuffer } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers } from '@/lib/notifications';
-import { IMPACT_LEVEL_RANK } from '@/lib/impact-utils';
 import { CreateIssueSchema } from '@/shared';
 import {
   UploadValidationError,
@@ -52,20 +51,6 @@ export async function GET(req: Request) {
     } else {
       where.assignedStaffId = user.id;
     }
-  }
-
-  if (isValidSortBy(sortBy) && sortBy === 'impactLevel') {
-    const issues = await prisma.issue.findMany({
-      where,
-      include: issueInclude,
-    });
-    const sorted = issues.sort((a, b) => {
-      const rankA = IMPACT_LEVEL_RANK[a.impactLevel] ?? 0;
-      const rankB = IMPACT_LEVEL_RANK[b.impactLevel] ?? 0;
-      const diff = rankA - rankB;
-      return order === 'asc' ? diff : -diff;
-    });
-    return NextResponse.json(sorted);
   }
 
   const orderBy = isValidSortBy(sortBy)
