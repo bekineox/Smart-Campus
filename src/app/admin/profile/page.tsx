@@ -7,17 +7,20 @@ import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Loader2, Check, X, ShieldAlert,
-  Key, Monitor, LogOut, Globe
+  Key, Monitor, LogOut, Globe, User
 } from 'lucide-react';
 import { clearAuth, fetchWithAuth } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 export default function AdminProfilePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [token, setToken] = useState<string | null>(null);
+  
+  // Navigation State
+  const [activeTab, setActiveTab] = useState<'general' | 'security' | 'sessions'>('general');
 
   // Profile Edit states
   const [editName, setEditName] = useState('');
@@ -123,7 +126,7 @@ export default function AdminProfilePage() {
       if (!res.ok) throw new Error('Failed to fetch security info');
       return res.json();
     },
-    enabled: !!token,
+    enabled: !!token && activeTab === 'sessions',
   });
 
   // Logout all devices mutation
@@ -185,113 +188,186 @@ export default function AdminProfilePage() {
 
   const adminId = profile?.id ? `ADM-${profile.id.slice(0, 8).toUpperCase()}` : 'ADM-00000000';
 
-  return (
-    <div className="min-h-screen bg-background pb-12">
-      <Topbar title="Profile Settings" subtitle="Manage your account details and security" />
+  // Helper for Settings Cards
+  const SettingsCard = ({ title, description, children, footer, onSubmit }: any) => (
+    <form onSubmit={onSubmit} className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+      <div className="p-6 md:p-8 space-y-6">
+        <div>
+          <h3 className="text-lg font-semibold tracking-tight text-foreground">{title}</h3>
+          {description && <p className="text-[14px] text-muted-foreground mt-1">{description}</p>}
+        </div>
+        {children}
+      </div>
+      {footer && (
+        <div className="px-6 md:px-8 py-3 bg-secondary/30 border-t border-border/60 flex items-center justify-between">
+          <p className="text-[13px] text-muted-foreground">Please use 32 characters at maximum.</p>
+          {footer}
+        </div>
+      )}
+    </form>
+  );
 
-      <div className="w-full">
+  return (
+    <div className="min-h-screen bg-background">
+      <Topbar title="Settings" subtitle="Manage your account settings and preferences" />
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        {/* Top Notification Alerts */}
+        {successMsg && (
+          <div className="mb-8 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
+            <Check className="w-4 h-4" /> {successMsg}
+          </div>
+        )}
+        {errorMsg && (
+          <div className="mb-8 bg-rose-500/10 text-rose-600 border border-rose-500/20 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
+            <X className="w-4 h-4" /> {errorMsg}
+          </div>
+        )}
+
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
             <Loader2 className="w-8 h-8 animate-spin mb-3" />
-            <p className="text-[14px] font-medium">Loading profile...</p>
+            <p className="text-[14px] font-medium">Loading settings...</p>
           </div>
         ) : (
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+          <div className="flex flex-col md:flex-row gap-10">
             
-            {/* Top Notification Alerts */}
-            {successMsg && (
-              <div className="mb-6 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-4 py-3 rounded-lg text-sm font-bold flex items-center gap-2">
-                <Check className="w-4 h-4" /> {successMsg}
-              </div>
-            )}
-            {errorMsg && (
-              <div className="mb-6 bg-rose-500/10 text-rose-600 border border-rose-500/20 px-4 py-3 rounded-lg text-sm font-bold flex items-center gap-2">
-                <X className="w-4 h-4" /> {errorMsg}
-              </div>
-            )}
+            {/* LEFT SIDEBAR NAVIGATION */}
+            <aside className="w-full md:w-64 shrink-0">
+              <nav className="flex md:flex-col gap-1 overflow-x-auto pb-4 md:pb-0">
+                <button
+                  onClick={() => setActiveTab('general')}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-md transition-colors whitespace-nowrap",
+                    activeTab === 'general' ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  )}
+                >
+                  <User className="w-4 h-4" /> General
+                </button>
+                <button
+                  onClick={() => setActiveTab('security')}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-md transition-colors whitespace-nowrap",
+                    activeTab === 'security' ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  )}
+                >
+                  <Key className="w-4 h-4" /> Security
+                </button>
+                <button
+                  onClick={() => setActiveTab('sessions')}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-md transition-colors whitespace-nowrap",
+                    activeTab === 'sessions' ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                  )}
+                >
+                  <Monitor className="w-4 h-4" /> Active Sessions
+                </button>
+              </nav>
+            </aside>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* RIGHT CONTENT AREA */}
+            <main className="flex-1 max-w-3xl min-w-0">
               
-              {/* LEFT COLUMN: Identity Profile Card */}
-              <div className="lg:col-span-4 space-y-6">
-                <Card className="shadow-sm border-border">
-                  <CardContent className="pt-8 pb-6 flex flex-col items-center text-center">
-                    <div className="w-24 h-24 rounded-full bg-secondary border border-border flex items-center justify-center mb-4">
-                      <div className="w-full h-full rounded-full bg-primary flex items-center justify-center text-3xl font-extrabold text-primary-foreground">
-                        {profile?.name?.charAt(0).toUpperCase() || 'A'}
-                      </div>
+              {activeTab === 'general' && (
+                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  
+                  {/* Display Name Setting */}
+                  <SettingsCard
+                    title="Display Name"
+                    description="This is your official name on the Smart Campus platform."
+                    onSubmit={handleSaveProfile}
+                    footer={
+                      <Button type="submit" size="sm" disabled={updateProfileMutation.isPending}>
+                        {updateProfileMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Save
+                      </Button>
+                    }
+                  >
+                    <div className="max-w-md">
+                      <Input 
+                        id="name" 
+                        value={editName} 
+                        onChange={(e) => setEditName(e.target.value)} 
+                        className="max-w-md"
+                      />
                     </div>
-                    
-                    <h2 className="text-xl font-bold text-foreground tracking-tight mb-1">{profile?.name}</h2>
-                    <p className="text-sm text-muted-foreground mb-4">{profile?.email}</p>
-                    
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-3 py-1 rounded-full mb-6">
-                      <ShieldAlert className="w-3 h-3" /> SYSTEM ADMINISTRATOR
-                    </div>
+                  </SettingsCard>
 
-                    <div className="w-full space-y-3 pt-6 border-t border-border">
-                      <div className="flex justify-between items-center text-sm">
-                        <span className="text-muted-foreground">Admin ID</span>
-                        <span className="font-mono font-medium text-foreground">{adminId}</span>
+                  {/* Email Setting (Read-only) */}
+                  <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+                    <div className="p-6 md:p-8 space-y-6">
+                      <div>
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground">Email Address</h3>
+                        <p className="text-[14px] text-muted-foreground mt-1">The primary email associated with your account.</p>
                       </div>
-                      <div className="flex justify-between items-center text-sm">
-                        <span className="text-muted-foreground">Status</span>
-                        <span className="flex items-center gap-1.5 font-medium text-emerald-600">
-                          <div className="w-2 h-2 rounded-full bg-emerald-500"></div> Active
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center text-sm">
-                        <span className="text-muted-foreground">Member Since</span>
-                        <span className="font-medium text-foreground">Oct 12, 2025</span>
+                      <div className="max-w-md">
+                        <Input 
+                          id="email" 
+                          value={profile?.email || ''} 
+                          disabled 
+                          className="bg-secondary/50 text-muted-foreground cursor-not-allowed"
+                        />
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              </div>
+                    <div className="px-6 md:px-8 py-3 bg-secondary/30 border-t border-border/60 flex items-center justify-between">
+                      <p className="text-[13px] text-muted-foreground">To change your email, contact IT Support.</p>
+                    </div>
+                  </div>
 
-              {/* RIGHT COLUMN: Settings Panels */}
-              <div className="lg:col-span-8 space-y-6">
-                
-                {/* Personal Information */}
-                <Card className="shadow-sm border-border">
-                  <CardHeader className="pb-4">
-                    <CardTitle className="text-lg">Personal Information</CardTitle>
-                    <CardDescription>Update your official name used across the platform.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={handleSaveProfile} className="space-y-4">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="name">Full Name</Label>
-                          <Input id="name" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                  {/* Account Overview (Modernized) */}
+                  <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+                    <div className="p-6 md:p-8 space-y-6">
+                      <div>
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground">Account Overview</h3>
+                        <p className="text-[14px] text-muted-foreground mt-1">Read-only details about your administrator profile.</p>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-8">
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Avatar</p>
+                          <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-lg shadow-sm">
+                            {profile?.name?.charAt(0).toUpperCase() || 'A'}
+                          </div>
                         </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="email">Email Address</Label>
-                          <Input id="email" value={profile?.email || ''} disabled className="bg-secondary/50 text-muted-foreground" />
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Role</p>
+                          <div className="flex items-center gap-1.5 text-[13px] font-medium">
+                            <ShieldAlert className="w-4 h-4 text-primary" /> System Administrator
+                          </div>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Admin ID</p>
+                          <p className="text-[14px] font-mono font-medium">{adminId}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">Status</p>
+                          <div className="flex items-center gap-2 text-[14px] font-medium text-emerald-600">
+                            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div> Active
+                          </div>
                         </div>
                       </div>
-                      <div className="flex justify-end pt-2">
-                        <Button type="submit" disabled={updateProfileMutation.isPending}>
-                          {updateProfileMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Save Changes
-                        </Button>
-                      </div>
-                    </form>
-                  </CardContent>
-                </Card>
+                    </div>
+                  </div>
 
-                {/* Password Change */}
-                <Card className="shadow-sm border-border">
-                  <CardHeader className="pb-4">
-                    <CardTitle className="text-lg flex items-center gap-2"><Key className="w-5 h-5 text-muted-foreground" /> Password</CardTitle>
-                    <CardDescription>Ensure your account is using a long, random password to stay secure.</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <form onSubmit={handlePasswordChange} className="space-y-4">
-                      <div className="space-y-2 max-w-md">
-                        <Label htmlFor="currentPassword">Current Password</Label>
-                        <Input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+                </div>
+              )}
+
+              {activeTab === 'security' && (
+                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  
+                  {/* Password Change Setting */}
+                  <form onSubmit={handlePasswordChange} className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+                    <div className="p-6 md:p-8 space-y-6">
+                      <div>
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground">Change Password</h3>
+                        <p className="text-[14px] text-muted-foreground mt-1">Ensure your account is using a long, random password to stay secure.</p>
                       </div>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      
+                      <div className="space-y-4 max-w-md">
+                        <div className="space-y-2">
+                          <Label htmlFor="currentPassword">Current Password</Label>
+                          <Input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+                        </div>
                         <div className="space-y-2">
                           <Label htmlFor="newPassword">New Password</Label>
                           <Input id="newPassword" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
@@ -301,91 +377,100 @@ export default function AdminProfilePage() {
                           <Input id="confirmPassword" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
                         </div>
                       </div>
-                      <div className="flex justify-end pt-2">
-                        <Button type="submit" disabled={changePasswordMutation.isPending} variant="secondary">
-                          {changePasswordMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Update Password
-                        </Button>
-                      </div>
-                    </form>
-                  </CardContent>
-                </Card>
+                    </div>
+                    
+                    <div className="px-6 md:px-8 py-3 bg-secondary/30 border-t border-border/60 flex items-center justify-between">
+                      <p className="text-[13px] text-muted-foreground">Passwords must be at least 6 characters.</p>
+                      <Button type="submit" size="sm" disabled={changePasswordMutation.isPending}>
+                        {changePasswordMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />} Update Password
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              )}
 
-                {/* Active Sessions */}
-                <Card className="shadow-sm border-border">
-                  <CardHeader className="pb-4">
-                    <CardTitle className="text-lg flex items-center gap-2"><Monitor className="w-5 h-5 text-muted-foreground" /> Active Sessions</CardTitle>
-                    <CardDescription>Manage and log out your active sessions on other browsers and devices.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {isSecurityLoading ? (
-                      <div className="flex items-center justify-center py-8">
-                        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+              {activeTab === 'sessions' && (
+                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  
+                  <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+                    <div className="p-6 md:p-8 space-y-6">
+                      <div>
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground">Active Sessions</h3>
+                        <p className="text-[14px] text-muted-foreground mt-1">Devices that have logged into your account. If you recognize a device, you don't need to do anything.</p>
                       </div>
-                    ) : (
-                      <>
-                        <div className="border border-border rounded-lg overflow-hidden">
+
+                      {isSecurityLoading ? (
+                        <div className="flex items-center justify-center py-8">
+                          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+                        </div>
+                      ) : (
+                        <div className="border border-border/60 rounded-lg overflow-hidden">
                           {securityInfo?.loginHistory?.length > 0 ? (
                             <table className="w-full text-sm">
                               <thead>
-                                <tr className="bg-secondary/30 border-b border-border">
-                                  <th className="text-left p-3 font-medium text-muted-foreground text-xs uppercase tracking-wider">Timestamp</th>
+                                <tr className="bg-secondary/40 border-b border-border/60">
+                                  <th className="text-left p-3 font-medium text-muted-foreground text-xs uppercase tracking-wider">Device</th>
                                   <th className="text-left p-3 font-medium text-muted-foreground text-xs uppercase tracking-wider">IP Address</th>
-                                  <th className="text-left p-3 font-medium text-muted-foreground text-xs uppercase tracking-wider hidden md:table-cell">Device</th>
+                                  <th className="text-right p-3 font-medium text-muted-foreground text-xs uppercase tracking-wider">Last Active</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-border">
+                              <tbody className="divide-y divide-border/60">
                                 {securityInfo.loginHistory.map((entry: any) => {
                                   const date = new Date(entry.timestamp);
-                                  const timeStr = date.toLocaleDateString() + ', ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                                  const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                                   const deviceStr = entry.userAgent
-                                    ? (entry.userAgent.includes('Windows') ? 'Windows' : entry.userAgent.includes('Mac') ? 'macOS' : entry.userAgent.includes('Linux') ? 'Linux' : entry.userAgent.includes('Android') ? 'Android' : entry.userAgent.includes('iPhone') ? 'iPhone' : 'Unknown')
-                                    : 'Unknown';
+                                    ? (entry.userAgent.includes('Windows') ? 'Windows' : entry.userAgent.includes('Mac') ? 'macOS' : entry.userAgent.includes('Linux') ? 'Linux' : entry.userAgent.includes('Android') ? 'Android' : entry.userAgent.includes('iPhone') ? 'iPhone' : 'Unknown Device')
+                                    : 'Unknown Device';
+                                  
                                   return (
                                     <tr key={entry.id} className="hover:bg-secondary/20 transition-colors">
-                                      <td className="p-3 whitespace-nowrap">{timeStr}</td>
-                                      <td className="p-3 font-mono text-xs whitespace-nowrap">{entry.ipAddress}</td>
-                                      <td className="p-3 hidden md:table-cell whitespace-nowrap">
-                                        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                          <Globe className="w-3 h-3" /> {deviceStr}
-                                        </span>
+                                      <td className="p-4">
+                                        <div className="flex items-center gap-3">
+                                          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground">
+                                            <Globe className="w-4 h-4" />
+                                          </div>
+                                          <div>
+                                            <p className="font-medium text-[14px]">{deviceStr}</p>
+                                          </div>
+                                        </div>
                                       </td>
+                                      <td className="p-4 font-mono text-xs text-muted-foreground">{entry.ipAddress}</td>
+                                      <td className="p-4 text-right text-[13px] text-muted-foreground">{timeStr}</td>
                                     </tr>
                                   );
                                 })}
                               </tbody>
                             </table>
                           ) : (
-                            <div className="p-6 text-center text-sm text-muted-foreground">
+                            <div className="p-8 text-center text-[14px] text-muted-foreground">
                               No recent sessions recorded.
                             </div>
                           )}
                         </div>
-                        
-                        <div className="flex items-center justify-between pt-4 border-t border-border">
-                          <div>
-                            <p className="font-medium text-sm text-foreground">Log out of all devices</p>
-                            <p className="text-xs text-muted-foreground">You will be logged out of all other active sessions.</p>
-                          </div>
-                          <Button
-                            variant="destructive"
-                            onClick={() => logoutAllMutation.mutate()}
-                            disabled={logoutAllMutation.isPending}
-                          >
-                            {logoutAllMutation.isPending ? (
-                              <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                            ) : (
-                              <LogOut className="w-4 h-4 mr-2" />
-                            )}
-                            Log out all
-                          </Button>
-                        </div>
-                      </>
-                    )}
-                  </CardContent>
-                </Card>
+                      )}
+                    </div>
+                    
+                    <div className="px-6 md:px-8 py-3 bg-rose-500/5 border-t border-rose-500/10 flex items-center justify-between">
+                      <p className="text-[13px] text-rose-600/80">Log out of all other active sessions.</p>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => logoutAllMutation.mutate()}
+                        disabled={logoutAllMutation.isPending}
+                      >
+                        {logoutAllMutation.isPending ? (
+                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        ) : (
+                          <LogOut className="w-4 h-4 mr-2" />
+                        )}
+                        Log out all
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-              </div>
-            </div>
+            </main>
           </div>
         )}
       </div>
