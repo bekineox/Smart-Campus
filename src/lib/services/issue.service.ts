@@ -6,7 +6,6 @@ import {
   validateImageBuffer,
   validateIssueImageFiles,
 } from '@/lib/upload-validation';
-import { User } from '@prisma/client';
 
 export const issueInclude = {
   author: { select: { name: true, email: true } },

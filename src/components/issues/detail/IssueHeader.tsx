@@ -1,6 +1,5 @@
 import { ArrowLeft, MapPin } from 'lucide-react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
 import type { IssueDetailData } from './types';
 

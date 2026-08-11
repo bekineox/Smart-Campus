@@ -200,7 +200,7 @@ export default function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-4 custom-scrollbar">
-        {visibleGroups.map((group, groupIndex) => (
+        {visibleGroups.map((group) => (
           <div key={group.title} className={cn("mb-6", collapsed ? "px-2" : "px-3")}>
             {!collapsed && (
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70 mb-2 px-3">

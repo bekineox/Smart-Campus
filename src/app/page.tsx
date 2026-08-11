@@ -2,16 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import {
-  GraduationCap,
-  ArrowRight,
-  Zap,
-  BarChart3,
-  ShieldCheck,
-  MapPin,
-  ThumbsUp,
-  Bell,
-} from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 
 export default function Home() {
   return (

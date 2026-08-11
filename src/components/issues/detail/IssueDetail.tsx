@@ -1,6 +1,5 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
 import { IssueHeader } from './IssueHeader';
 import { IssueMetadata } from './IssueMetadata';
 import { IssueImageGallery } from './IssueImageGallery';
