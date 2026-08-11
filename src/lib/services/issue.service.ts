@@ -11,7 +11,7 @@ export const issueInclude = {
   author: { select: { name: true, email: true } },
   assignedDepartment: true,
   assignedStaff: { select: { id: true, name: true, email: true } },
-  upvotes: true,
+  _count: { select: { upvotes: true } },
   images: true,
 };
 

@@ -107,7 +107,8 @@ export default function IssueDetailPage() {
         }
         throw new Error('Failed to fetch issue details');
       }
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     enabled: !!token && !!params.id,
   });
@@ -131,7 +132,8 @@ export default function IssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch impact data');
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     enabled: !!token && !!params.id,
   });
@@ -160,7 +162,8 @@ export default function IssueDetailPage() {
         throw new Error('Failed to fetch department updates');
       }
 
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     enabled: !!token && !!params.id,
   });
@@ -179,7 +182,8 @@ export default function IssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     onSuccess: () => {
       invalidateImpactQueries();
@@ -223,7 +227,8 @@ export default function IssueDetailPage() {
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to remove affected status');
       }
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     onSuccess: () => {
       invalidateImpactQueries();
@@ -244,7 +249,8 @@ export default function IssueDetailPage() {
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to verify issue');
       }
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issue', params.id] });

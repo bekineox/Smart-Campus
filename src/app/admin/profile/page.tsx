@@ -91,7 +91,8 @@ export default function AdminProfilePage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to update profile');
       }
-      return res.json();
+      const json = await res.json();
+      return json.data ?? json;
     },
     onSuccess: (data) => {
       queryClient.setQueryData(['profile'], data);
@@ -118,7 +119,8 @@ export default function AdminProfilePage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to change password');
       }
-      return res.json();
+      const json = await res.json();
+      return json.data ?? json;
     },
     onSuccess: () => {
       setCurrentPassword('');
@@ -144,7 +146,8 @@ export default function AdminProfilePage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch security info');
-      return res.json();
+      const json = await res.json();
+      return json.data ?? json;
     },
     enabled: !!token && activeTab === 'sessions',
   });
@@ -157,7 +160,8 @@ export default function AdminProfilePage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to logout all devices');
-      return res.json();
+      const json = await res.json();
+      return json.data ?? json;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['securityInfo'] });

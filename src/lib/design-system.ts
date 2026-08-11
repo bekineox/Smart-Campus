@@ -90,15 +90,15 @@ export type IssueLike = {
   impactLevel?: ImpactLevel;
   priority: string;
   assignedDepartment?: { name?: string } | null;
-  upvotes?: Array<{ userId: string }>;
+  _count?: { upvotes: number };
+  hasUpvoted?: boolean;
   author?: { name?: string };
 };
 
-/** Rank issues for Campus Pulse: impact → affected → votes → recency */
 export function computeTrendingScore(issue: IssueLike): number {
   const impact = IMPACT_LEVEL_RANK[issue.impactLevel ?? 'LOW'] ?? 1;
   const affected = issue.affectedStudentsCount ?? 0;
-  const votes = issue.supportVotesCount ?? issue.upvotes?.length ?? 0;
+  const votes = issue.supportVotesCount ?? issue._count?.upvotes ?? 0;
   const recency = new Date(issue.updatedAt).getTime() / 1_000_000_000;
   return impact * 1_000_000 + affected * 1_000 + votes * 10 + recency;
 }

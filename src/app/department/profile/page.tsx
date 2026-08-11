@@ -108,7 +108,8 @@ export default function StaffProfilePage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
-      return res.json();
+      const json = await res.json();
+      return json.data ?? json;
     },
     enabled: !!token,
   });
@@ -128,7 +129,8 @@ export default function StaffProfilePage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to update profile');
       }
-      return res.json();
+      const json = await res.json();
+      return json.data ?? json;
     },
     onSuccess: (data) => {
       queryClient.setQueryData(['profile'], data);

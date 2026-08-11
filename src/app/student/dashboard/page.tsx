@@ -40,7 +40,8 @@ export default function DashboardPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['issues'] }),
   });
@@ -71,7 +72,8 @@ export default function DashboardPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
-      return res.json();
+      const json = await res.json();
+      return json.data ?? json;
     },
     enabled: !!token,
   });
@@ -83,7 +85,7 @@ export default function DashboardPage() {
   const openIssues = issues.filter((i) => OPEN_STATUSES.includes(i.status)).length;
   const resolvedIssues = issues.filter((i) => i.status === 'RESOLVED').length;
   const votesContributed = issues.filter((i) =>
-    i.upvotes?.some((u) => u.userId === userId)
+    i.hasUpvoted
   ).length;
 
   const kpis = [
@@ -214,7 +216,7 @@ export default function DashboardPage() {
                       e.stopPropagation();
                       upvoteMutation.mutate(issue.id);
                     }}
-                    hasUpvoted={issue.upvotes?.some((u) => u.userId === userId)}
+                    hasUpvoted={issue.hasUpvoted}
                   />
                 ))}
               </div>

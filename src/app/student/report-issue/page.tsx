@@ -79,7 +79,8 @@ export default function CreateIssuePage() {
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to create issue');
       }
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     onSuccess: () => router.push('/student/dashboard'),
     onError: (err: Error) => {

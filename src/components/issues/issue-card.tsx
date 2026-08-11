@@ -32,7 +32,7 @@ export function IssueCard({
   const emoji = ISSUE_CATEGORY_EMOJI[issue.category] ?? '📋';
   const impact = IMPACT_LEVEL_STYLES[(issue.impactLevel ?? 'LOW') as ImpactLevel];
   const affected = issue.affectedStudentsCount ?? 0;
-  const votes = issue.supportVotesCount ?? issue.upvotes?.length ?? 0;
+  const votes = issue.supportVotesCount ?? issue._count?.upvotes ?? 0;
   const dept = issue.assignedDepartment?.name ?? 'Not Assigned';
   const ticketId = formatIssueTicketId(issue.id, issue.category);
   const sla = getSlaInfo({ status: issue.status, priority: issue.priority, createdAt: issue.createdAt });

@@ -38,7 +38,8 @@ function AllIssuesPageContent() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issues'] });
@@ -71,7 +72,8 @@ function AllIssuesPageContent() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
-      return res.json();
+      const json = await res.json();
+      return json.data ?? json;
     },
     enabled: !!token,
   });
@@ -96,7 +98,7 @@ function AllIssuesPageContent() {
   const finalFilteredIssues = useMemo(() => {
     let result = filteredIssues;
     if (votedOnly && userId) {
-      result = result.filter((issue: any) => issue.upvotes?.some((u: { userId: string }) => u.userId === userId));
+      result = result.filter((issue: any) => issue.hasUpvoted);
     }
     return result;
   }, [filteredIssues, votedOnly, userId]);
@@ -153,7 +155,7 @@ function AllIssuesPageContent() {
                   e.stopPropagation();
                   upvoteMutation.mutate(issue.id);
                 }}
-                hasUpvoted={issue.upvotes?.some((u) => u.userId === userId)}
+                hasUpvoted={issue.hasUpvoted}
               />
             ))}
           </div>

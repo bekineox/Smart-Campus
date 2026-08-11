@@ -13,6 +13,9 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const sortBy = searchParams.get('sortBy') || undefined;
   const sortOrder = searchParams.get('sortOrder') || 'desc';
+  const limit = parseInt(searchParams.get('limit') || '50', 10);
+  const page = parseInt(searchParams.get('page') || '1', 10);
+  const skip = (page - 1) * limit;
 
   const validSortBy = ['impactLevel', 'affectedStudentsCount', 'supportVotesCount', 'createdAt'] as const;
   const isValidSortBy = (v: string | undefined): v is typeof validSortBy[number] =>
@@ -33,13 +36,39 @@ export async function GET(req: Request) {
     ? { [sortBy]: order }
     : { createdAt: 'desc' };
 
-  const issues = await prisma.issue.findMany({
-    where,
-    orderBy,
-    include: issueInclude,
-  });
+  const [total, issues] = await Promise.all([
+    prisma.issue.count({ where }),
+    prisma.issue.findMany({
+      where,
+      orderBy,
+      take: limit,
+      skip,
+      include: issueInclude,
+    }),
+  ]);
 
-  return NextResponse.json(issues);
+  const userUpvotes = await prisma.upvote.findMany({
+    where: { userId: user.id, issueId: { in: issues.map(i => i.id) } },
+    select: { issueId: true }
+  });
+  
+  const upvotedSet = new Set(userUpvotes.map(u => u.issueId));
+  const data = issues.map(issue => ({
+    ...issue,
+    hasUpvoted: upvotedSet.has(issue.id)
+  }));
+
+  const totalPages = total > 0 ? Math.ceil(total / limit) : 0;
+
+  return NextResponse.json({
+    data,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages,
+    }
+  });
 }
 
 export async function POST(req: Request) {

@@ -51,7 +51,8 @@ export default function NotificationsPage() {
         }
         throw new Error('Failed to fetch notifications');
       }
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     enabled: !!token,
   });

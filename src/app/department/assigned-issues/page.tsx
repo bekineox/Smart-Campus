@@ -38,7 +38,8 @@ export default function DepartmentAssignedIssuesPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     enabled: !!token,
   });
@@ -53,7 +54,8 @@ export default function DepartmentAssignedIssuesPage() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       if (!response.ok) throw new Error('Failed to fetch issues');
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     enabled: !!token,
   });

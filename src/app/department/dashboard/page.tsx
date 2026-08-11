@@ -60,7 +60,8 @@ export default function DepartmentDashboardPage() {
         throw new Error('Failed to fetch stats');
       }
 
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     enabled: !!token,
   });
@@ -76,7 +77,8 @@ export default function DepartmentDashboardPage() {
         throw new Error('Failed to fetch issues');
       }
 
-      return response.json();
+      const json = await response.json();
+      return json.data ?? json;
     },
     enabled: !!token,
   });
