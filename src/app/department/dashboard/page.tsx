@@ -44,10 +44,10 @@ export default function DepartmentDashboardPage() {
     }
   }, [router, token]);
 
-  const { data: stats, isLoading } = useQuery<KPIStats>({
-    queryKey: ['department-stats', token],
+  const { data: dashboardData, isLoading } = useQuery({
+    queryKey: ['department-dashboard', token],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/issues/department/stats', {
+      const response = await fetchWithAuth('/api/dashboard/department', {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -65,22 +65,10 @@ export default function DepartmentDashboardPage() {
     enabled: !!token,
   });
 
-  const { data: issues = [], isLoading: issuesLoading } = useQuery<IssueLike[]>({
-    queryKey: ['department-issues', token],
-    queryFn: async () => {
-      const response = await fetchWithAuth('/api/issues', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+  const stats = dashboardData || {};
+  const activeIssues = dashboardData?.activeIssues || [];
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch issues');
-      }
 
-      const { data } = await response.json();
-      return data;
-    },
-    enabled: !!token,
-  });
 
   const kpiCards: DashboardMetric[] = [
     {
@@ -121,14 +109,7 @@ export default function DepartmentDashboardPage() {
     },
   ];
 
-  const activeIssues = issues
-    .filter(
-      (issue) =>
-        (issue.status === 'ASSIGNED' || issue.status === 'IN_PROGRESS') &&
-        (issue.affectedStudentsCount ?? 0) > 0
-    )
-    .sort((a, b) => (b.affectedStudentsCount ?? 0) - (a.affectedStudentsCount ?? 0))
-    .slice(0, 5);
+
 
   if (!token) return null;
 
@@ -143,7 +124,7 @@ export default function DepartmentDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1">
-          {issuesLoading ? (
+          {isLoading ? (
             <div className="rounded-lg border border-border bg-card p-6 shadow-sm flex items-center justify-center py-8">
               <div className="animate-spin text-muted-foreground h-5 w-5 border-2 border-current border-t-transparent rounded-full" />
             </div>

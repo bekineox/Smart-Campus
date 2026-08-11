@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Topbar from '@/components/layout/topbar';
-import type { IssueLike } from '@/lib/design-system';
 
 import { OverviewMetricProgressCard } from '@/components/dashboard/OverviewMetricProgressCard';
 import { TrendChart } from '@/components/dashboard/TrendChart';
@@ -26,7 +25,6 @@ import { CalendarWidget } from '@/components/dashboard/CalendarWidget';
 import { ImpactWidget } from '@/components/dashboard/ImpactWidget';
 import { RecentIssues } from '@/components/dashboard/RecentIssues';
 
-const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short' });
 
 function subscribeToTokenChange(callback: () => void) {
   if (typeof window === 'undefined') return () => {};
@@ -57,15 +55,12 @@ export default function AdminDashboardPage() {
     }
   }, [router]);
 
-  const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
-    queryKey: ['admin-dashboard-issues', token, impactSortBy],
+  const { data: dashboardData, isLoading } = useQuery({
+    queryKey: ['admin-dashboard', token, impactSortBy],
     queryFn: async () => {
-      const response = await fetchWithAuth(
-        `/api/issues?sortBy=${impactSortBy}&sortOrder=desc`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const response = await fetchWithAuth('/api/dashboard/admin', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       if (!response.ok) {
         if (response.status === 401) {
@@ -73,148 +68,78 @@ export default function AdminDashboardPage() {
           localStorage.removeItem('refreshToken');
           router.push('/login');
         }
-        throw new Error('Failed to fetch issues');
+        throw new Error('Failed to fetch dashboard data');
       }
 
-      const { data } = await response.json();
-      return data;
+      const json = await response.json();
+      return json.dashboard;
     },
     enabled: !!token,
   });
 
-  const dashboard = useMemo(() => {
-    const total = issues.length;
-    const reported = issues.filter((issue) => issue.status === 'REPORTED').length;
-    const assigned = issues.filter((issue) => issue.status === 'ASSIGNED').length;
-    const inProgress = issues.filter((issue) => issue.status === 'IN_PROGRESS').length;
-    const verification = issues.filter((issue) => issue.status === 'VERIFICATION').length;
-    const resolved = issues.filter((issue) => issue.status === 'RESOLVED').length;
-    const rejected = issues.filter((issue) => issue.status === 'REJECTED').length;
-    const active = reported + assigned + inProgress + verification;
-    const assignedOrBeyond = assigned + inProgress + verification + resolved;
-    const critical = issues.filter((issue) => issue.priority === 'CRITICAL').length;
-    const totalVotes = issues.reduce((sum, issue) => sum + (issue._count?.upvotes ?? 0), 0);
-    const resolutionRate = total ? Math.round((resolved / total) * 100) : 0;
-    const assignmentRate = total ? Math.round((assignedOrBeyond / total) * 100) : 0;
-    const escalationRate = total ? Math.round((critical / total) * 100) : 0;
-    const engagementRate = total ? Math.min(100, Math.round((totalVotes / Math.max(total, 1)) * 25)) : 0;
+  const dashboard = dashboardData || {
+    total: 0, reported: 0, assigned: 0, inProgress: 0, verification: 0, resolved: 0, rejected: 0,
+    active: 0, assignedOrBeyond: 0, critical: 0, totalVotes: 0, resolutionRate: 0, assignmentRate: 0, escalationRate: 0, engagementRate: 0,
+    trend: [], departmentRows: [], recentReports: [], activityLevels: {},
+    issuesByImpactLevel: [], issuesByAffectedCount: []
+  };
 
-    const overviewCards = [
-      {
-        label: 'All Issues',
-        value: String(total),
-        denominator: String(Math.max(total + active, 1)),
-        caption: `${active} active cases need admin visibility`,
-        progress: total ? Math.round((total / Math.max(total + active, 1)) * 100) : 0,
-        color: '#38BDF8',
-        bg: 'bg-sky-500/5',
-        icon: ListChecks,
-        href: '/admin/issues',
-      },
-      {
-        label: 'Assigned Flow',
-        value: String(assignedOrBeyond),
-        denominator: String(Math.max(total, 1)),
-        caption: `${assignmentRate}% of reports have an owner`,
-        progress: assignmentRate,
-        color: '#2DD4BF',
-        bg: 'bg-teal-500/5',
-        icon: ShieldCheck,
-        href: '/admin/issues?status=ASSIGNED',
-      },
-      {
-        label: 'Resolved',
-        value: String(resolved),
-        denominator: String(Math.max(total, 1)),
-        caption: `${resolutionRate}% of campus reports are resolved`,
-        progress: resolutionRate,
-        color: '#22C55E',
-        bg: 'bg-emerald-500/5',
-        icon: CheckCircle2,
-        href: '/admin/issues?status=RESOLVED',
-      },
-      {
-        label: 'Critical',
-        value: String(critical),
-        denominator: String(Math.max(total, 1)),
-        caption: `${escalationRate}% currently marked critical priority`,
-        progress: escalationRate,
-        color: '#F43F5E',
-        bg: 'bg-rose-500/5',
-        icon: AlertTriangle,
-        href: '/admin/issues?priority=CRITICAL',
-      },
-    ];
-
-    const now = new Date();
-    const trend = Array.from({ length: 8 }, (_, index) => {
-      const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
-      const month = date.getMonth();
-      const year = date.getFullYear();
-      const opened = issues.filter((issue) => {
-        const created = new Date(issue.createdAt);
-        return created.getMonth() === month && created.getFullYear() === year;
-      }).length;
-      const resolvedForMonth = issues.filter((issue) => {
-        const updated = new Date(issue.updatedAt);
-        return issue.status === 'RESOLVED' && updated.getMonth() === month && updated.getFullYear() === year;
-      }).length;
-
-      return {
-        label: monthFormatter.format(date),
-        opened,
-        resolved: resolvedForMonth,
-        total: opened + resolvedForMonth,
-      };
-    });
-
-    const departmentRows = Object.entries(
-      issues.reduce<Record<string, { total: number; active: number; resolved: number }>>((acc, issue) => {
-        const key = issue.assignedDepartment?.name ?? 'Unassigned';
-        acc[key] ??= { total: 0, active: 0, resolved: 0 };
-        acc[key].total += 1;
-        if (issue.status === 'RESOLVED') acc[key].resolved += 1;
-        if (issue.status !== 'RESOLVED' && issue.status !== 'REJECTED') acc[key].active += 1;
-        return acc;
-      }, {})
-    )
-      .sort((a, b) => b[1].total - a[1].total)
-      .slice(0, 5);
-
-    return {
-      total,
-      active,
-      reported,
-      assigned,
-      inProgress,
-      verification,
-      resolved,
-      rejected,
-      totalVotes,
-      resolutionRate,
-      assignmentRate,
-      engagementRate,
-      overviewCards,
-      trend,
-      departmentRows,
-    };
-  }, [issues]);
-
-  const recentReports = useMemo(() => {
-    return [...issues]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5);
-  }, [issues]);
+  const overviewCards = useMemo(() => [
+    {
+      label: 'All Issues',
+      value: String(dashboard.total),
+      denominator: String(Math.max(dashboard.total + dashboard.active, 1)),
+      caption: `${dashboard.active} active cases need admin visibility`,
+      progress: dashboard.total ? Math.round((dashboard.total / Math.max(dashboard.total + dashboard.active, 1)) * 100) : 0,
+      color: '#38BDF8',
+      bg: 'bg-sky-500/5',
+      icon: ListChecks,
+      href: '/admin/issues',
+    },
+    {
+      label: 'Assigned Flow',
+      value: String(dashboard.assignedOrBeyond),
+      denominator: String(Math.max(dashboard.total, 1)),
+      caption: `${dashboard.assignmentRate}% of reports have an owner`,
+      progress: dashboard.assignmentRate,
+      color: '#2DD4BF',
+      bg: 'bg-teal-500/5',
+      icon: ShieldCheck,
+      href: '/admin/issues?status=ASSIGNED',
+    },
+    {
+      label: 'Resolved',
+      value: String(dashboard.resolved),
+      denominator: String(Math.max(dashboard.total, 1)),
+      caption: `${dashboard.resolutionRate}% of campus reports are resolved`,
+      progress: dashboard.resolutionRate,
+      color: '#22C55E',
+      bg: 'bg-emerald-500/5',
+      icon: CheckCircle2,
+      href: '/admin/issues?status=RESOLVED',
+    },
+    {
+      label: 'Critical',
+      value: String(dashboard.critical),
+      denominator: String(Math.max(dashboard.total, 1)),
+      caption: `${dashboard.escalationRate}% currently marked critical priority`,
+      progress: dashboard.escalationRate,
+      color: '#F43F5E',
+      bg: 'bg-rose-500/5',
+      icon: AlertTriangle,
+      href: '/admin/issues?priority=CRITICAL',
+    },
+  ], [dashboard]);
 
   const activityLevels = useMemo(() => {
     const levels = new Map<string, number>();
-    issues.forEach((issue) => {
-      const created = new Date(issue.createdAt);
-      const key = `${created.getFullYear()}-${created.getMonth()}-${created.getDate()}`;
-      levels.set(key, (levels.get(key) ?? 0) + 1);
+    Object.entries(dashboard.activityLevels).forEach(([key, val]) => {
+      levels.set(key, val as number);
     });
     return levels;
-  }, [issues]);
+  }, [dashboard.activityLevels]);
+
+  const sortedIssues = impactSortBy === 'impactLevel' ? dashboard.issuesByImpactLevel : dashboard.issuesByAffectedCount;
 
   if (!token) return null;
 
@@ -253,7 +178,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {dashboard.overviewCards.map((card) => (
+          {overviewCards.map((card) => (
             <OverviewMetricProgressCard key={card.label} metric={card} isLoading={isLoading} />
           ))}
         </div>
@@ -326,7 +251,7 @@ export default function AdminDashboardPage() {
             <RecentIssues
               title="Live Reports Feed"
               subtitle="Recent issues reported by students"
-              issues={recentReports}
+              issues={dashboard.recentReports}
               onIssueClick={(id) => router.push(`/admin/issues/${id}`)}
               showDepartment={false}
             />
@@ -437,7 +362,7 @@ export default function AdminDashboardPage() {
               </select>
             </div>
 
-            <ImpactWidget issues={issues} />
+            <ImpactWidget issues={sortedIssues} />
           </div>
         </div>
       </div>

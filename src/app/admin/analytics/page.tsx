@@ -3,7 +3,7 @@
 import { fetchWithAuth } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import {
   BarChart3,
   Loader2,
@@ -19,26 +19,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-type Issue = {
-  id: string;
-  category:
-    | "DORMITORY"
-    | "WATER"
-    | "ELECTRICITY"
-    | "CLASSROOM"
-    | "CAFETERIA"
-    | "ENVIRONMENT"
-    | "SECURITY";
-  status:
-    | "REPORTED"
-    | "ASSIGNED"
-    | "IN_PROGRESS"
-    | "VERIFICATION"
-    | "RESOLVED"
-    | "REJECTED";
-  priority: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
-  createdAt: string;
-};
 
 export default function AnalyticsPage() {
   const router = useRouter();
@@ -53,66 +33,29 @@ export default function AnalyticsPage() {
     }
   }, [router]);
 
-  const { data: issues = [], isLoading } = useQuery<Issue[]>({
-    queryKey: ["admin-analytics-issues"],
+  const { data: analyticsData, isLoading } = useQuery({
+    queryKey: ["admin-analytics"],
     queryFn: async () => {
-      const res = await fetchWithAuth("/api/issues", {
+      const res = await fetchWithAuth("/api/dashboard/admin", {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error("Failed to fetch issues");
-      const { data } = await res.json();
-      return data;
+      if (!res.ok) throw new Error("Failed to fetch analytics");
+      const json = await res.json();
+      return json.analytics;
     },
     enabled: !!token,
   });
 
-  const stats = useMemo(() => {
-    const total = issues.length;
-    const byStatus = {
-      REPORTED: 0,
-      ASSIGNED: 0,
-      IN_PROGRESS: 0,
-      VERIFICATION: 0,
-      RESOLVED: 0,
-      REJECTED: 0,
-    };
-    const byCategory = {
-      DORMITORY: 0,
-      WATER: 0,
-      ELECTRICITY: 0,
-      CLASSROOM: 0,
-      CAFETERIA: 0,
-      ENVIRONMENT: 0,
-      SECURITY: 0,
-    };
-    const byPriority = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
+  const stats = analyticsData || {
+    total: 0,
+    byStatus: { REPORTED: 0, ASSIGNED: 0, IN_PROGRESS: 0, VERIFICATION: 0, RESOLVED: 0, REJECTED: 0 },
+    byCategory: { DORMITORY: 0, WATER: 0, ELECTRICITY: 0, CLASSROOM: 0, CAFETERIA: 0, ENVIRONMENT: 0, SECURITY: 0 },
+    byPriority: { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 },
+    resolutionRate: 0,
+    activeQueue: 0,
+  };
 
-    issues.forEach((issue) => {
-      if (byStatus[issue.status] !== undefined) byStatus[issue.status]++;
-      if (byCategory[issue.category] !== undefined)
-        byCategory[issue.category]++;
-      if (byPriority[issue.priority] !== undefined)
-        byPriority[issue.priority]++;
-    });
 
-    const resolutionRate = total
-      ? Math.round((byStatus.RESOLVED / total) * 100)
-      : 0;
-    const activeQueue =
-      byStatus.REPORTED +
-      byStatus.ASSIGNED +
-      byStatus.IN_PROGRESS +
-      byStatus.VERIFICATION;
-
-    return {
-      total,
-      byStatus,
-      byCategory,
-      byPriority,
-      resolutionRate,
-      activeQueue,
-    };
-  }, [issues]);
 
   if (!token) return null;
 
@@ -246,7 +189,7 @@ export default function AnalyticsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
-                {Object.entries(stats.byStatus).map(([status, count]) => {
+                {Object.entries(stats.byStatus).map(([status, count]: [string, any]) => {
                   const percent = stats.total
                     ? Math.round((count / stats.total) * 100)
                     : 0;
@@ -299,7 +242,7 @@ export default function AnalyticsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
-                {Object.entries(stats.byCategory).map(([category, count]) => {
+                {Object.entries(stats.byCategory).map(([category, count]: [string, any]) => {
                   const percent = stats.total
                     ? Math.round((count / stats.total) * 100)
                     : 0;
@@ -348,7 +291,7 @@ export default function AnalyticsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex items-center justify-around flex-wrap gap-6 py-6">
-                {Object.entries(stats.byPriority).map(([priority, count]) => {
+                {Object.entries(stats.byPriority).map(([priority, count]: [string, any]) => {
                   const percent = stats.total
                     ? Math.round((count / stats.total) * 100)
                     : 0;

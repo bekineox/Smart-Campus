@@ -45,10 +45,10 @@ export default function DashboardPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['issues'] }),
   });
 
-  const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
-    queryKey: ['issues'],
+  const { data: dashboardData, isLoading } = useQuery({
+    queryKey: ['student-dashboard'],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/issues', {
+      const response = await fetchWithAuth('/api/dashboard/student', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
@@ -57,10 +57,9 @@ export default function DashboardPage() {
           localStorage.removeItem('refreshToken');
           router.push('/login');
         }
-        throw new Error('Failed to fetch');
+        throw new Error('Failed to fetch dashboard data');
       }
-      const { data } = await response.json();
-      return data;
+      return response.json();
     },
     enabled: !!token,
   });
@@ -79,12 +78,12 @@ export default function DashboardPage() {
 
   if (!token) return null;
 
-  const myReports = issues.filter((i) => i.authorId === profile?.id).length;
-  const openIssues = issues.filter((i) => OPEN_STATUSES.includes(i.status)).length;
-  const resolvedIssues = issues.filter((i) => i.status === 'RESOLVED').length;
-  const votesContributed = issues.filter((i) =>
-    i.hasUpvoted
-  ).length;
+  const { stats, recentIssues = [], recentUpdates = [], trendingIssues = [] } = dashboardData || { stats: {} };
+
+  const myReports = stats.myReports || 0;
+  const openIssues = stats.openIssues || 0;
+  const resolvedIssues = stats.resolvedIssues || 0;
+  const votesContributed = stats.votesContributed || 0;
 
   const kpis = [
     {
@@ -129,14 +128,8 @@ export default function DashboardPage() {
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const firstName = profile?.name?.split(' ')[0] ?? 'Student';
 
-  const recentIssues = [...issues]
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 5);
-
-  const recentUpdates = [...issues]
-    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    .slice(0, 4)
-    .map((issue) => {
+  const mappedRecentUpdates = recentUpdates
+    .map((issue: any) => {
       let text = 'Recently reported';
       if (issue.status === 'RESOLVED') text = 'Marked as resolved';
       else if (issue.status === 'IN_PROGRESS') text = 'Status changed to in progress';
@@ -223,15 +216,15 @@ export default function DashboardPage() {
 
           {/* Sidebar widgets */}
           <div className="space-y-6">
-            <CampusPulse issues={issues} />
+            <CampusPulse trendingIssues={trendingIssues} />
 
             <section className="rounded-lg border border-border bg-card p-5 shadow-card">
               <h2 className="text-[18px] font-bold text-foreground tracking-tight">Recent Updates</h2>
-              {recentUpdates.length === 0 ? (
+              {mappedRecentUpdates.length === 0 ? (
                 <p className="py-6 text-center text-[13px] text-muted-foreground">No recent updates.</p>
               ) : (
                 <ul className="mt-4 space-y-1">
-                  {recentUpdates.map((update) => (
+                  {mappedRecentUpdates.map((update: any) => (
                     <li key={update.id}>
                       <Link
                         href={`/student/issues/${update.id}`}

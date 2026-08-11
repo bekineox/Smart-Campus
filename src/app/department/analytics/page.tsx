@@ -74,13 +74,14 @@ export default function DepartmentAnalyticsPage() {
   const { data, isLoading, error } = useQuery<AnalyticsData>({
     queryKey: ['department-analytics', token],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/issues/department/analytics', {
+      const response = await fetchWithAuth('/api/dashboard/department', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
         throw new Error('Failed to fetch analytics data');
       }
-      return response.json();
+      const json = await response.json();
+      return json.analytics;
     },
     enabled: !!token,
   });

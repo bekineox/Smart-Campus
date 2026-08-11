@@ -13,12 +13,10 @@ import type { ImpactLevel } from '@/shared';
 import { StatusBadge } from '@/components/ui/status-badge';
 
 type CampusPulseProps = {
-  issues: IssueLike[];
-  limit?: number;
+  trendingIssues: IssueLike[];
 };
 
-export function CampusPulse({ issues, limit = 5 }: CampusPulseProps) {
-  const trending = getTrendingIssues(issues, limit);
+export function CampusPulse({ trendingIssues }: CampusPulseProps) {
 
   return (
     <section className="rounded-xl border border-border bg-card p-5 shadow-card" aria-labelledby="campus-pulse-heading">
@@ -36,13 +34,13 @@ export function CampusPulse({ issues, limit = 5 }: CampusPulseProps) {
         </div>
       </div>
 
-      {trending.length === 0 ? (
+      {trendingIssues.length === 0 ? (
         <p className="py-6 text-center text-[13px] text-muted-foreground">
           No active campus issues right now.
         </p>
       ) : (
         <ol className="space-y-3">
-          {trending.map((issue, index) => {
+          {trendingIssues.map((issue, index) => {
             const emoji = ISSUE_CATEGORY_EMOJI[issue.category] ?? '📋';
             const impact = IMPACT_LEVEL_STYLES[(issue.impactLevel ?? 'LOW') as ImpactLevel];
 
