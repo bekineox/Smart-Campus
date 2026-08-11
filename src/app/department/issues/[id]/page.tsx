@@ -33,8 +33,7 @@ export default function DepartmentIssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token,
   });
@@ -68,8 +67,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error('Failed to assign technician');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
@@ -87,8 +85,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error('Failed to fetch issue');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: Boolean(token && issueId),
   });
@@ -104,8 +101,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error('Failed to fetch work logs');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: Boolean(token && issueId),
   });
@@ -126,8 +122,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error(errorBody.message ?? 'Failed to update status');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
@@ -149,8 +144,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error('Failed to upload completion photo');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });

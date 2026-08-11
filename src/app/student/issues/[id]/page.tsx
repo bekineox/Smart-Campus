@@ -107,8 +107,7 @@ export default function IssueDetailPage() {
         }
         throw new Error('Failed to fetch issue details');
       }
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token && !!params.id,
   });
@@ -132,8 +131,7 @@ export default function IssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch impact data');
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token && !!params.id,
   });
@@ -162,8 +160,7 @@ export default function IssueDetailPage() {
         throw new Error('Failed to fetch department updates');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token && !!params.id,
   });
@@ -182,8 +179,7 @@ export default function IssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       invalidateImpactQueries();
@@ -227,8 +223,7 @@ export default function IssueDetailPage() {
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to remove affected status');
       }
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       invalidateImpactQueries();
@@ -249,8 +244,7 @@ export default function IssueDetailPage() {
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to verify issue');
       }
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issue', params.id] });

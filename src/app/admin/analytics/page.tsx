@@ -35,8 +35,7 @@ export default function AnalyticsPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
-      const json = await res.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token,
   });

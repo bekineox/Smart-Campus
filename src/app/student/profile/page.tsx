@@ -95,8 +95,7 @@ export default function ProfilePage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
-      const json = await res.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token,
   });
@@ -116,8 +115,7 @@ export default function ProfilePage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to update profile');
       }
-      const json = await res.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: (data) => {
       queryClient.setQueryData(['profile'], data);

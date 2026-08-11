@@ -33,8 +33,7 @@ export default function AdminIssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch departments');
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: Boolean(token),
   });
@@ -72,8 +71,7 @@ export default function AdminIssueDetailPage() {
         throw new Error('Failed to fetch issue');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: Boolean(token && issueId),
   });
@@ -89,8 +87,7 @@ export default function AdminIssueDetailPage() {
         throw new Error('Failed to fetch work logs');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: Boolean(token && issueId),
   });
@@ -111,8 +108,7 @@ export default function AdminIssueDetailPage() {
         throw new Error(errorBody.message ?? 'Failed to update status');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
@@ -134,8 +130,7 @@ export default function AdminIssueDetailPage() {
         throw new Error('Failed to upload completion photo');
       }
 
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
@@ -149,8 +144,7 @@ export default function AdminIssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
-      const json = await res.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token,
   });

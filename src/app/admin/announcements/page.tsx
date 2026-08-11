@@ -41,8 +41,7 @@ export default function AnnouncementsPage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to dispatch announcement');
       }
-      const json = await res.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: (_, variables) => {
       setSentAnnouncements((prev) => [

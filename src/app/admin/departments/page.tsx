@@ -59,8 +59,7 @@ export default function DepartmentsAdminPage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to create department');
       }
-      const json = await res.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
@@ -86,8 +85,7 @@ export default function DepartmentsAdminPage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to delete department');
       }
-      const json = await res.json();
-      return json.data ?? json;
+      return .json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });

@@ -23,8 +23,7 @@ async function fetchIssues(): Promise<IssueLike[]> {
   if (!res.ok) {
     throw new Error('Failed to fetch issues');
   }
-  const json = await res.json();
-      return json.data ?? json;
+  return .json();
 }
 
 function IssuesPageContent() {

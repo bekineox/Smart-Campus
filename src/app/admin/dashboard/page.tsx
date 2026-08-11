@@ -73,8 +73,7 @@ export default function AdminDashboardPage() {
         }
         throw new Error('Failed to fetch stats');
       }
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token,
   });
@@ -98,8 +97,7 @@ export default function AdminDashboardPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch impact issues');
-      const json = await response.json();
-      return json.data ?? json;
+      return .json();
     },
     enabled: !!token,
   });
