@@ -38,7 +38,7 @@ function AllIssuesPageContent() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
-      return .json();
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issues'] });
@@ -59,7 +59,8 @@ function AllIssuesPageContent() {
         }
         throw new Error('Failed to fetch issues');
       }
-      return response.json();
+      const { data } = await response.json();
+      return data;
     },
     enabled: !!token,
   });
@@ -71,7 +72,7 @@ function AllIssuesPageContent() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
-      return .json();
+      return res.json();
     },
     enabled: !!token,
   });
@@ -96,7 +97,7 @@ function AllIssuesPageContent() {
   const finalFilteredIssues = useMemo(() => {
     let result = filteredIssues;
     if (votedOnly && userId) {
-      result = result.filter((issue: any) => issue.hasUpvoted);
+      result = result.filter((issue: any) => issue.upvotes?.some((u: { userId: string }) => u.userId === userId));
     }
     return result;
   }, [filteredIssues, votedOnly, userId]);

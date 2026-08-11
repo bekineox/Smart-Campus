@@ -50,7 +50,8 @@ export default function AssignmentsPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch issues');
-      return .json();
+      const { data } = await res.json();
+      return data;
     },
     enabled: !!token,
   });
@@ -82,7 +83,7 @@ export default function AssignmentsPage() {
         }),
       });
       if (!res.ok) throw new Error('Failed to assign issue');
-      return .json();
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-issues-assignments'] });

@@ -40,7 +40,7 @@ export default function DashboardPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
-      return .json();
+      return response.json();
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['issues'] }),
   });
@@ -59,7 +59,8 @@ export default function DashboardPage() {
         }
         throw new Error('Failed to fetch');
       }
-      return response.json();
+      const { data } = await response.json();
+      return data;
     },
     enabled: !!token,
   });
@@ -71,14 +72,13 @@ export default function DashboardPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
-      return .json();
+      return res.json();
     },
     enabled: !!token,
   });
 
   if (!token) return null;
 
-  const userId = profile?.id;
   const myReports = issues.filter((i) => i.authorId === profile?.id).length;
   const openIssues = issues.filter((i) => OPEN_STATUSES.includes(i.status)).length;
   const resolvedIssues = issues.filter((i) => i.status === 'RESOLVED').length;

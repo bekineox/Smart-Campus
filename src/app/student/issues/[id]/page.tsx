@@ -107,7 +107,7 @@ export default function IssueDetailPage() {
         }
         throw new Error('Failed to fetch issue details');
       }
-      return .json();
+      return response.json();
     },
     enabled: !!token && !!params.id,
   });
@@ -131,7 +131,7 @@ export default function IssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch impact data');
-      return .json();
+      return response.json();
     },
     enabled: !!token && !!params.id,
   });
@@ -160,7 +160,7 @@ export default function IssueDetailPage() {
         throw new Error('Failed to fetch department updates');
       }
 
-      return .json();
+      return response.json();
     },
     enabled: !!token && !!params.id,
   });
@@ -179,7 +179,7 @@ export default function IssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
-      return .json();
+      return response.json();
     },
     onSuccess: () => {
       invalidateImpactQueries();
@@ -223,7 +223,7 @@ export default function IssueDetailPage() {
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to remove affected status');
       }
-      return .json();
+      return response.json();
     },
     onSuccess: () => {
       invalidateImpactQueries();
@@ -244,7 +244,7 @@ export default function IssueDetailPage() {
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to verify issue');
       }
-      return .json();
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issue', params.id] });

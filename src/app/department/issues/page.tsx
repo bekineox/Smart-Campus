@@ -49,7 +49,8 @@ function DepartmentIssuesContent() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch issues');
-      return .json();
+      const { data } = await response.json();
+      return data;
     },
     enabled: !!token,
   });

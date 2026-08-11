@@ -33,7 +33,7 @@ export default function DepartmentIssueDetailPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
-      return .json();
+      return response.json();
     },
     enabled: !!token,
   });
@@ -67,7 +67,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error('Failed to assign technician');
       }
 
-      return .json();
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
@@ -85,7 +85,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error('Failed to fetch issue');
       }
 
-      return .json();
+      return response.json();
     },
     enabled: Boolean(token && issueId),
   });
@@ -101,7 +101,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error('Failed to fetch work logs');
       }
 
-      return .json();
+      return response.json();
     },
     enabled: Boolean(token && issueId),
   });
@@ -122,7 +122,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error(errorBody.message ?? 'Failed to update status');
       }
 
-      return .json();
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
@@ -144,7 +144,7 @@ export default function DepartmentIssueDetailPage() {
         throw new Error('Failed to upload completion photo');
       }
 
-      return .json();
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });

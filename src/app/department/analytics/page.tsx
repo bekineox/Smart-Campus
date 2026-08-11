@@ -64,7 +64,7 @@ export default function DepartmentAnalyticsPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch profile');
-      return .json();
+      return response.json();
     },
     enabled: !!token,
   });

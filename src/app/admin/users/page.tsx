@@ -52,7 +52,7 @@ export default function UsersAdminPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch users');
-      return .json();
+      return res.json();
     },
     enabled: !!token,
   });
@@ -84,7 +84,7 @@ export default function UsersAdminPage() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to update user scope');
       }
-      return .json();
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });

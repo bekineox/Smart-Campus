@@ -37,7 +37,8 @@ export default function MyReportsPage() {
         }
         throw new Error('Failed to fetch');
       }
-      return .json();
+      const { data } = await response.json();
+      return data;
     },
     enabled: !!token,
   });
@@ -49,7 +50,7 @@ export default function MyReportsPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
-      return .json();
+      return res.json();
     },
     enabled: !!token,
   });

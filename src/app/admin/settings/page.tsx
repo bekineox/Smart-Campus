@@ -44,7 +44,7 @@ export default function SettingsPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch audit logs');
-      return .json();
+      return res.json();
     },
     enabled: !!token,
   });
@@ -75,7 +75,7 @@ export default function SettingsPage() {
         body: JSON.stringify({ name: updatedName }),
       });
       if (!res.ok) throw new Error('Failed to update profile');
-      return .json();
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-profile'] });
