@@ -13,8 +13,9 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const sortBy = searchParams.get('sortBy') || undefined;
   const sortOrder = searchParams.get('sortOrder') || 'desc';
-  const limit = parseInt(searchParams.get('limit') || '50', 10);
-  const page = parseInt(searchParams.get('page') || '1', 10);
+  const MAX_LIMIT = 100;
+  const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '50', 10), 1), MAX_LIMIT);
+  const page = Math.max(parseInt(searchParams.get('page') || '1', 10), 1);
   const skip = (page - 1) * limit;
 
   const validSortBy = ['impactLevel', 'affectedStudentsCount', 'supportVotesCount', 'createdAt'] as const;
