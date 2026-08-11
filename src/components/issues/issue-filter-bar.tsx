@@ -1,0 +1,215 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Search, X } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { FilterParams, SortParams } from '@/lib/issue-filtering';
+
+export const STATUS_OPTIONS = [
+  { value: 'ALL', label: 'All Statuses' },
+  { value: 'ACTIVE', label: 'Active Queue' },
+  { value: 'REPORTED', label: 'Reported' },
+  { value: 'ASSIGNED', label: 'Assigned' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'VERIFICATION', label: 'Verification' },
+  { value: 'RESOLVED', label: 'Resolved' },
+  { value: 'REJECTED', label: 'Rejected' },
+];
+
+export const CATEGORY_OPTIONS = [
+  { value: 'ALL', label: 'All Categories' },
+  { value: 'DORMITORY', label: 'Dormitory' },
+  { value: 'WATER', label: 'Water' },
+  { value: 'ELECTRICITY', label: 'Electricity' },
+  { value: 'CLASSROOM', label: 'Classroom' },
+  { value: 'CAFETERIA', label: 'Cafeteria' },
+  { value: 'ENVIRONMENT', label: 'Environment' },
+  { value: 'SECURITY', label: 'Security' },
+];
+
+export const PRIORITY_OPTIONS = [
+  { value: 'ALL', label: 'All Priorities' },
+  { value: 'LOW', label: 'Low' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'HIGH', label: 'High' },
+  { value: 'CRITICAL', label: 'Critical' },
+];
+
+interface IssueFilterBarProps {
+  filterParams: FilterParams;
+  sortParams?: SortParams;
+  hasActiveFilters: boolean;
+  updateFilters: (updates: Partial<FilterParams & SortParams>) => void;
+  clearFilters: () => void;
+  showAssignmentFilter?: boolean;
+  showSortFilter?: boolean;
+  buildings?: string[];
+}
+
+export function IssueFilterBar({
+  filterParams,
+  sortParams,
+  hasActiveFilters,
+  updateFilters,
+  clearFilters,
+  showAssignmentFilter = false,
+  showSortFilter = false,
+  buildings,
+}: IssueFilterBarProps) {
+  const [searchVal, setSearchVal] = useState(filterParams.search || '');
+
+  useEffect(() => {
+    setSearchVal(filterParams.search || '');
+  }, [filterParams.search]);
+
+  // Use a debounce or simple onBlur/Enter for search, or just onChange
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchVal(e.target.value);
+    updateFilters({ search: e.target.value });
+  };
+
+  return (
+    <div className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm">
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder="Search issues by title or location..."
+          className="w-full pl-9"
+          value={searchVal}
+          onChange={handleSearchChange}
+        />
+        {searchVal && (
+          <button
+            onClick={() => {
+              setSearchVal('');
+              updateFilters({ search: '' });
+            }}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-1 flex-wrap gap-3">
+          
+          {showAssignmentFilter && (
+            <div className="flex rounded-lg bg-secondary/50 p-1 border border-border/50">
+              <button
+                onClick={() => updateFilters({ assignment: 'all' })}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${(!filterParams.assignment || filterParams.assignment === 'all') ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              >All</button>
+              <button
+                onClick={() => updateFilters({ assignment: 'unassigned' })}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${filterParams.assignment === 'unassigned' ? 'bg-background shadow-sm text-amber-600' : 'text-muted-foreground hover:text-foreground'}`}
+              >Unassigned</button>
+              <button
+                onClick={() => updateFilters({ assignment: 'assigned' })}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${filterParams.assignment === 'assigned' ? 'bg-background shadow-sm text-emerald-600' : 'text-muted-foreground hover:text-foreground'}`}
+              >Assigned</button>
+            </div>
+          )}
+
+          <Select 
+            value={filterParams.status || 'ALL'} 
+            onValueChange={(value) => updateFilters({ status: value })}
+          >
+            <SelectTrigger className="w-[180px] cursor-pointer">
+              <SelectValue placeholder="Filter by Status" />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUS_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select 
+            value={filterParams.category || 'ALL'} 
+            onValueChange={(value) => updateFilters({ category: value })}
+          >
+            <SelectTrigger className="w-[180px] cursor-pointer">
+              <SelectValue placeholder="Filter by Category" />
+            </SelectTrigger>
+            <SelectContent>
+              {CATEGORY_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select 
+            value={filterParams.priority || 'ALL'} 
+            onValueChange={(value) => updateFilters({ priority: value })}
+          >
+            <SelectTrigger className="w-[180px] cursor-pointer">
+              <SelectValue placeholder="Filter by Priority" />
+            </SelectTrigger>
+            <SelectContent>
+              {PRIORITY_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {buildings && buildings.length > 0 && (
+            <Select 
+              value={filterParams.building || 'ALL'} 
+              onValueChange={(value) => updateFilters({ building: value })}
+            >
+              <SelectTrigger className="w-[180px] cursor-pointer">
+                <SelectValue placeholder="Filter by Building" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Buildings</SelectItem>
+                {buildings.map((b) => (
+                  <SelectItem key={b} value={b}>{b}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
+          {showSortFilter && sortParams && (
+            <Select 
+              value={sortParams.sortBy || 'impactLevel'} 
+              onValueChange={(value) => updateFilters({ sortBy: value as SortParams['sortBy'] })}
+            >
+              <SelectTrigger className="w-[180px] cursor-pointer">
+                <SelectValue placeholder="Sort By" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="impactLevel">Sort by Impact</SelectItem>
+                <SelectItem value="affectedStudentsCount">Sort by Affected</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              onClick={clearFilters}
+              className="text-xs text-muted-foreground hover:text-foreground cursor-pointer h-10"
+            >
+              Clear Filters
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

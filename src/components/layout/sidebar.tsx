@@ -16,79 +16,28 @@ import {
   Building2,
   Megaphone,
   BarChart3,
+  Wrench,
+  CheckCircle2,
+  ClipboardList,
+  Bell,
+  User,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { logout, fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
-// --- Navigation Architecture (Phase 1) ---
-
 type NavItem = {
   label: string;
   href: string;
   icon: any;
-  roles?: string[];
   exact?: boolean;
 };
 
 type NavGroup = {
   title: string;
   items: NavItem[];
-  roles?: string[];
 };
-
-const navigationConfig: NavGroup[] = [
-  // Student & Staff Navigation
-  {
-    title: 'Menu',
-    roles: ['STUDENT', 'STAFF'],
-    items: [
-      { label: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
-      { label: 'Report Issue', href: '/student/issues/new', icon: PlusCircle },
-      { label: 'My Reports', href: '/student/issues/my-reports', icon: FileText },
-      { label: 'All Issues', href: '/student/issues', icon: List },
-    ],
-  },
-  
-  // Administrator Navigation
-  {
-    title: 'Overview',
-    roles: ['ADMIN'],
-    items: [
-      { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, exact: true },
-    ],
-  },
-  {
-    title: 'Operations',
-    roles: ['ADMIN'],
-    items: [
-      { label: 'Issues', href: '/admin/issues', icon: List },
-      { label: 'Departments', href: '/admin/departments', icon: Building2 },
-    ],
-  },
-  {
-    title: 'People',
-    roles: ['ADMIN'],
-    items: [
-      { label: 'Users', href: '/admin/users', icon: Users },
-    ],
-  },
-  {
-    title: 'Communication',
-    roles: ['ADMIN'],
-    items: [
-      { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
-    ],
-  },
-  {
-    title: 'Insights',
-    roles: ['ADMIN'],
-    items: [
-      { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-    ],
-  },
-];
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -97,8 +46,6 @@ export default function Sidebar() {
 
   useEffect(() => {
     setToken(localStorage.getItem('token'));
-    
-    // Load persisted collapsed state
     const savedState = localStorage.getItem('sidebar-collapsed');
     if (savedState !== null) {
       setCollapsed(JSON.parse(savedState));
@@ -111,7 +58,6 @@ export default function Sidebar() {
     localStorage.setItem('sidebar-collapsed', JSON.stringify(newState));
   };
 
-  // Phase 3: Use existing session/auth context (fetching profile)
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
@@ -124,31 +70,111 @@ export default function Sidebar() {
     enabled: !!token,
   });
 
-  const userRole = profile?.role || 'STUDENT'; // Fallback
+  const { data: notifications } = useQuery({
+    queryKey: ['notifications'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/notifications', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('Failed to fetch notifications');
+      return res.json();
+    },
+    enabled: !!token,
+    refetchInterval: 30000,
+  });
+
+  const userRole = profile?.role || 'STUDENT';
+  const isManager = profile?.isManager ?? false;
+  const unreadCount = notifications?.filter((n: any) => !n.read).length ?? 0;
 
   const handleLogout = async () => {
     await logout();
   };
 
-  // Phase 2: Route matching logic
   const isRouteActive = (href: string, exact?: boolean) => {
-    if (exact) {
-      return pathname === href;
-    }
-    // Prefix matching for nested routes (e.g. /admin/issues/123 highlights /admin/issues)
+    if (exact) return pathname === href;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  // Filter navigation groups based on role
-  const visibleGroups = navigationConfig.filter(group => {
-    if (!group.roles) return true;
-    return group.roles.includes(userRole);
-  }).map(group => ({
-    ...group,
-    items: group.items.filter(item => !item.roles || item.roles.includes(userRole))
-  }));
+  // Construct dynamic navigation based on role
+  let visibleGroups: NavGroup[] = [];
+  let logoIcon = GraduationCap;
+  let logoText = 'Smart Campus';
+  let settingsHref = '/student/profile';
 
-  const settingsHref = userRole === 'ADMIN' ? '/admin/settings' : '/student/profile';
+  if (userRole === 'ADMIN') {
+    logoIcon = Shield;
+    logoText = 'Admin Portal';
+    settingsHref = '/admin/settings';
+    visibleGroups = [
+      {
+        title: 'Overview',
+        items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, exact: true }],
+      },
+      {
+        title: 'Operations',
+        items: [
+          { label: 'All Issues', href: '/admin/issues', icon: List },
+          { label: 'Assign Issues', href: '/admin/assignments', icon: Shield },
+          { label: 'Departments', href: '/admin/departments', icon: Building2 },
+        ],
+      },
+      {
+        title: 'People',
+        items: [{ label: 'Users', href: '/admin/users', icon: Users }],
+      },
+      {
+        title: 'Communication',
+        items: [
+          { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
+          { label: 'Notifications', href: '/admin/notifications', icon: Bell },
+        ],
+      },
+      {
+        title: 'Insights',
+        items: [{ label: 'Analytics', href: '/admin/analytics', icon: BarChart3 }],
+      },
+    ];
+  } else if (userRole === 'STAFF') {
+    logoIcon = Wrench;
+    logoText = 'Staff Portal';
+    settingsHref = '/department/profile';
+    visibleGroups = [
+      {
+        title: 'Department',
+        items: [
+          { label: 'Dashboard', href: '/department/dashboard', icon: LayoutDashboard },
+          ...(isManager
+            ? [
+                { label: 'Assigned Issues', href: '/department/assigned-issues', icon: CheckCircle2 },
+                { label: 'All Issues', href: '/department/issues', icon: ClipboardList },
+              ]
+            : [{ label: 'My Tasks', href: '/department/assigned-issues', icon: CheckCircle2 }]),
+          { label: 'Analytics', href: '/department/analytics', icon: BarChart3 },
+          { label: 'Notifications', href: '/department/notifications', icon: Bell },
+        ],
+      },
+    ];
+  } else {
+    // STUDENT
+    logoIcon = GraduationCap;
+    logoText = 'Student Portal';
+    settingsHref = '/student/profile';
+    visibleGroups = [
+      {
+        title: 'Menu',
+        items: [
+          { label: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
+          { label: 'Report Issue', href: '/student/report-issue', icon: PlusCircle },
+          { label: 'My Reports', href: '/student/my-reports', icon: FileText },
+          { label: 'All Issues', href: '/student/issues', icon: List },
+          { label: 'Notifications', href: '/student/notifications', icon: Bell },
+        ],
+      },
+    ];
+  }
+
+  const LogoIcon = logoIcon;
 
   return (
     <aside
@@ -158,18 +184,21 @@ export default function Sidebar() {
       )}
     >
       {/* Logo */}
-      <div className="flex items-center gap-3 px-4 h-16 border-b border-border/60 shrink-0">
-        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0 shadow-sm">
-          <GraduationCap className="w-5 h-5 text-primary-foreground" />
+      <div className={cn("flex items-center h-16 border-b border-border/60 shrink-0", collapsed ? "justify-center" : "px-4 gap-3")}>
+        <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-sm", 
+            userRole === 'ADMIN' ? 'bg-red-600' : 
+            userRole === 'STAFF' ? 'bg-orange-500' : 'bg-primary'
+          )}>
+          <LogoIcon className="w-5 h-5 text-white" />
         </div>
         {!collapsed && (
           <span className="font-bold text-[15px] text-foreground tracking-tight whitespace-nowrap animate-in fade-in duration-300">
-            Smart Campus
+            {logoText}
           </span>
         )}
       </div>
 
-      {/* Navigation (Phase 2 & Phase 4 Polish) */}
+      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto py-4 custom-scrollbar">
         {visibleGroups.map((group, groupIndex) => (
           <div key={group.title} className={cn("mb-6", collapsed ? "px-2" : "px-3")}>
@@ -194,16 +223,29 @@ export default function Sidebar() {
                         : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground font-medium"
                     )}
                   >
-                    <item.icon className={cn(
-                      "w-[18px] h-[18px] shrink-0 transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                    )} />
+                    <div className="relative flex items-center justify-center">
+                      <item.icon className={cn(
+                        "w-[18px] h-[18px] shrink-0 transition-colors",
+                        isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                      )} />
+                      {item.label === 'Notifications' && unreadCount > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 min-w-[14px] h-[14px] flex items-center justify-center bg-destructive text-[9px] font-bold text-white rounded-full px-1 ring-2 ring-[var(--sidebar-bg)] group-hover:ring-[var(--sidebar-item-hover)]">
+                          {unreadCount > 9 ? '9+' : unreadCount}
+                        </span>
+                      )}
+                    </div>
                     
                     {!collapsed && (
                       <span className="text-[13px]">{item.label}</span>
                     )}
 
-                    {/* Tooltip for collapsed state (Phase 4) */}
+                    {!collapsed && item.label === 'Notifications' && unreadCount > 0 && (
+                      <span className="ml-auto min-w-[18px] h-[18px] flex items-center justify-center bg-destructive text-[10px] font-bold text-white rounded-full px-1.5 leading-none">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+
+                    {/* Tooltip for collapsed state */}
                     {collapsed && (
                       <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs font-semibold rounded-md shadow-md opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50">
                         {item.label}
@@ -217,11 +259,11 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Footer Navigation (Settings & Logout) */}
+      {/* Footer Navigation */}
       <div className="p-3 border-t border-border/60 shrink-0 space-y-1">
         <Link
           href={settingsHref}
-          title={collapsed ? "Settings" : undefined}
+          title={collapsed ? "Settings/Profile" : undefined}
           className={cn(
             "flex items-center gap-3 py-2 rounded-md transition-colors relative group",
             collapsed ? "justify-center px-0" : "px-3",
@@ -230,14 +272,15 @@ export default function Sidebar() {
               : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground font-medium"
           )}
         >
-          <Settings className={cn(
-            "w-[18px] h-[18px] shrink-0 transition-colors",
-            isRouteActive(settingsHref) ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-          )} />
-          {!collapsed && <span className="text-[13px]">Settings</span>}
+          {userRole === 'ADMIN' ? (
+            <Settings className={cn("w-[18px] h-[18px] shrink-0 transition-colors", isRouteActive(settingsHref) ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+          ) : (
+            <User className={cn("w-[18px] h-[18px] shrink-0 transition-colors", isRouteActive(settingsHref) ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
+          )}
+          {!collapsed && <span className="text-[13px]">{userRole === 'ADMIN' ? 'Settings' : 'Profile'}</span>}
           {collapsed && (
             <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs font-semibold rounded-md shadow-md opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50">
-              Settings
+              {userRole === 'ADMIN' ? 'Settings' : 'Profile'}
             </div>
           )}
         </Link>

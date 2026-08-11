@@ -1,6 +1,6 @@
 'use client';
 
-import DepartmentSidebar from '@/components/layout/department-sidebar';
+import Sidebar from '@/components/layout/sidebar';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { markAuthenticated, fetchWithAuth } from '@/lib/api';
@@ -34,7 +34,7 @@ export default function DepartmentLayout({ children }: { children: React.ReactNo
 
   return (
     <div className="flex min-h-screen bg-background">
-      <DepartmentSidebar />
+      <Sidebar />
       <main className="flex-1 ml-[240px] transition-all duration-300">
         {children}
       </main>

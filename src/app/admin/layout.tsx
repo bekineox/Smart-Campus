@@ -1,6 +1,6 @@
 'use client';
 
-import AdminSidebar from '@/components/layout/admin-sidebar';
+import Sidebar from '@/components/layout/sidebar';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { markAuthenticated, fetchWithAuth } from '@/lib/api';
@@ -34,7 +34,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex min-h-screen bg-background">
-      <AdminSidebar />
+      <Sidebar />
       <main className="flex-1 ml-[240px] transition-all duration-300">
         {children}
       </main>
