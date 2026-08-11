@@ -13,6 +13,7 @@
     "test:coverage": "vitest run --config vitest.coverage.config.mts --coverage",
     "lighthouse": "lhci healthcheck --config=lighthouserc.json",
     "prisma:generate": "prisma generate",
+    "postinstall": "prisma generate",
     "db:seed": "ts-node prisma/seed.ts",
     "analyze": "ANALYZE=true next build"
   },
