@@ -13,6 +13,26 @@ import {
 } from 'lucide-react';
 import { clearAuth, fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { formatIssueTicketId } from '@/lib/design-system';
+
+// Helper for Settings Cards
+const SettingsCard = ({ title, description, children, footer, onSubmit }: any) => (
+  <form onSubmit={onSubmit} className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+    <div className="p-6 md:p-8 space-y-6">
+      <div>
+        <h3 className="text-lg font-semibold tracking-tight text-foreground">{title}</h3>
+        {description && <p className="text-[14px] text-muted-foreground mt-1">{description}</p>}
+      </div>
+      {children}
+    </div>
+    {footer && (
+      <div className="px-6 md:px-8 py-3 bg-secondary/30 border-t border-border/60 flex items-center justify-between">
+        <p className="text-[13px] text-muted-foreground">Please use 32 characters at maximum.</p>
+        {footer}
+      </div>
+    )}
+  </form>
+);
 
 export default function AdminProfilePage() {
   const router = useRouter();
@@ -187,25 +207,6 @@ export default function AdminProfilePage() {
   };
 
   const adminId = profile?.id ? `ADM-${profile.id.slice(0, 8).toUpperCase()}` : 'ADM-00000000';
-
-  // Helper for Settings Cards
-  const SettingsCard = ({ title, description, children, footer, onSubmit }: any) => (
-    <form onSubmit={onSubmit} className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
-      <div className="p-6 md:p-8 space-y-6">
-        <div>
-          <h3 className="text-lg font-semibold tracking-tight text-foreground">{title}</h3>
-          {description && <p className="text-[14px] text-muted-foreground mt-1">{description}</p>}
-        </div>
-        {children}
-      </div>
-      {footer && (
-        <div className="px-6 md:px-8 py-3 bg-secondary/30 border-t border-border/60 flex items-center justify-between">
-          <p className="text-[13px] text-muted-foreground">Please use 32 characters at maximum.</p>
-          {footer}
-        </div>
-      )}
-    </form>
-  );
 
   return (
     <div className="min-h-screen bg-background">

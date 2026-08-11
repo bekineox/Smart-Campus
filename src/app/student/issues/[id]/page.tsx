@@ -10,7 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AffectedAreasBreakdown } from '@/components/issues/affected-areas-breakdown';
 import { ResolutionETA } from '@/components/issues/resolution-eta';
-import IssueComments, { type SystemEvent } from '@/components/issues/issue-comments';
+import { IssueComments } from '@/components/issues/detail/IssueComments';
+import type { SystemEvent } from '@/components/issues/detail/types';
+import { useIssueComments } from '@/lib/hooks/use-issue-comments';
 import {
   StatusTimeline,
   buildIssueTimelineSteps,
@@ -67,6 +69,20 @@ export default function IssueDetailPage() {
   const [building, setBuilding] = useState('');
   const [floor, setFloor] = useState('');
   const [showAffectedForm, setShowAffectedForm] = useState(false);
+
+  const {
+    comments,
+    sendMutation,
+    deleteMutation,
+    typingUsers,
+    notifyTyping,
+  } = useIssueComments({
+    issueId: typeof params.id === 'string' ? params.id : '',
+    token,
+    userId: userId ?? '',
+    userRole: 'STUDENT',
+    userName: 'Student', // Profile data takes a moment, but this is fine or we can pass profile?.name ?? 'Student'
+  });
 
   useEffect(() => {
     if (token === null) {
@@ -760,7 +776,35 @@ export default function IssueDetailPage() {
 
             {/* Right Column - Sidebar: Comments first, then metadata */}
             <div className="space-y-6">
-              <IssueComments issueId={params.id as string} systemEvents={commentSystemEvents} />
+              <IssueComments
+                comments={comments}
+                systemEvents={commentSystemEvents}
+                permissions={{ canComment: true, canViewInternalNotes: false }}
+                currentUserId={userId ?? ''}
+                typingUsers={typingUsers}
+                isSending={sendMutation.isPending}
+                isDeleting={deleteMutation.isPending}
+                onSendComment={(content, imageUrl, isInternal) =>
+                  sendMutation.mutate({ content, imageUrl, isInternal })
+                }
+                onDeleteComment={(commentId) => deleteMutation.mutate(commentId)}
+                onTyping={notifyTyping}
+                onUploadImage={async (file) => {
+                  const formData = new FormData();
+                  formData.append('file', file);
+                  const response = await fetchWithAuth('/api/issues/upload', {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: formData,
+                  });
+                  if (!response.ok) throw new Error('Failed to upload image');
+                  const data = await response.json();
+                  if (Array.isArray(data) && data.length > 0 && data[0].url) {
+                    return data[0].url;
+                  }
+                  throw new Error('Invalid upload response');
+                }}
+              />
               <StatusTimeline steps={timelineSteps} events={timelineEvents} />
               <ResolutionETA status={issue.status} priority={issue.priority} createdAt={issue.createdAt} />
 

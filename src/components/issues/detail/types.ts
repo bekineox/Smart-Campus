@@ -1,0 +1,82 @@
+import type { ImpactLevel } from '@/shared';
+
+export type CommentItem = {
+  id: string;
+  content: string;
+  imageUrl?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  authorId: string;
+  isInternal?: boolean;
+  isOptimistic?: boolean;
+  author: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    department?: string | null;
+  };
+};
+
+export type SystemEvent = {
+  id: string;
+  createdAt: string;
+  icon: 'create' | 'status' | 'assign-dept' | 'assign-staff' | 'worklog' | 'resolve' | 'verify';
+  message: string;
+  subtext?: string;
+};
+
+export type IssueStatus =
+  | 'REPORTED'
+  | 'ASSIGNED'
+  | 'IN_PROGRESS'
+  | 'VERIFICATION'
+  | 'RESOLVED'
+  | 'REJECTED';
+
+export type IssueDetailPermissions = {
+  canEdit: boolean;
+  canAssignDepartment: boolean;
+  canAssignStaff: boolean;
+  canChangeStatus: boolean;
+  canComment: boolean;
+  canViewInternalNotes: boolean;
+  canUploadAfterPhoto: boolean;
+};
+
+
+export type IssueDetailData = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  status: IssueStatus;
+  location: string;
+  affectedStudentsCount: number;
+  impactLevel: ImpactLevel;
+  createdAt: string;
+  updatedAt: string;
+  author: { name?: string; email?: string } | null;
+  assignedDepartment?: { id?: string; name?: string } | null;
+  assignedDepartmentId?: string | null;
+  assignedStaffId?: string | null;
+  assignedStaff?: { id: string; name: string; email: string } | null;
+  images?: { secure_url: string; public_id: string }[];
+  afterImageUrl?: string | null;
+  internalNotes?: string | null;
+  resolutionFeedback?: string | null;
+  rating?: number | null;
+  hasUpvoted?: boolean;
+};
+
+export type WorkLog = {
+  id: string;
+  message: string;
+  createdAt: string;
+  staff: { id: string; name: string };
+};
+
+export type EvidenceMedia = {
+  url: string;
+  type: 'image' | 'video';
+};
