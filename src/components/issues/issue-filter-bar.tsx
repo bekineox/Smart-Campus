@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/select';
 import { FilterParams, SortParams } from '@/lib/issue-filtering';
 
-export const STATUS_OPTIONS = [
+const STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Statuses' },
   { value: 'ACTIVE', label: 'Active Queue' },
   { value: 'REPORTED', label: 'Reported' },
@@ -24,7 +24,7 @@ export const STATUS_OPTIONS = [
   { value: 'REJECTED', label: 'Rejected' },
 ];
 
-export const CATEGORY_OPTIONS = [
+const CATEGORY_OPTIONS = [
   { value: 'ALL', label: 'All Categories' },
   { value: 'DORMITORY', label: 'Dormitory' },
   { value: 'WATER', label: 'Water' },
@@ -35,7 +35,7 @@ export const CATEGORY_OPTIONS = [
   { value: 'SECURITY', label: 'Security' },
 ];
 
-export const PRIORITY_OPTIONS = [
+const PRIORITY_OPTIONS = [
   { value: 'ALL', label: 'All Priorities' },
   { value: 'LOW', label: 'Low' },
   { value: 'MEDIUM', label: 'Medium' },
