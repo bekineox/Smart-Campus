@@ -1,0 +1,107 @@
+import { ChevronRight } from 'lucide-react';
+import { cn, formatRelativeTime } from '@/lib/utils';
+import type { IssueLike } from '@/lib/design-system';
+import { ISSUE_CATEGORY_EMOJI, STATUS_CONFIG } from '@/lib/design-system';
+
+const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
+  LOW: { color: 'text-blue-500', label: 'Low' },
+  MEDIUM: { color: 'text-amber-500', label: 'Medium' },
+  HIGH: { color: 'text-orange-500', label: 'High' },
+  CRITICAL: { color: 'text-red-500', label: 'Critical' },
+};
+
+export function RecentIssueRow({
+  issue,
+  onClick,
+  showDepartment = false,
+}: {
+  issue: IssueLike;
+  onClick?: () => void;
+  showDepartment?: boolean;
+}) {
+  const emoji = ISSUE_CATEGORY_EMOJI[issue.category] ?? '📌';
+  const priority = PRIORITY_CONFIG[issue.priority] ?? { color: 'text-muted-foreground', label: issue.priority };
+  const status = STATUS_CONFIG[issue.status] ?? { text: 'text-muted-foreground', label: issue.status };
+
+  return (
+    <div
+      onClick={onClick}
+      className={cn(
+        'group flex items-start gap-3 rounded-lg p-3 transition-colors',
+        onClick && 'cursor-pointer hover:bg-secondary/40'
+      )}
+    >
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl">
+        {emoji}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors">
+            {issue.title}
+          </p>
+          <span className="shrink-0 text-[11px] text-muted-foreground whitespace-nowrap">
+            {formatRelativeTime(issue.createdAt)}
+          </span>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+          <span className={cn('font-semibold', priority.color)}>{priority.label}</span>
+          <span className="text-muted-foreground/40">•</span>
+          <span className="truncate text-muted-foreground">{issue.location}</span>
+          <span className="text-muted-foreground/40">•</span>
+          <span className={cn('font-medium', status.text)}>{status.label}</span>
+          {showDepartment && issue.assignedDepartment?.name && (
+            <>
+              <span className="text-muted-foreground/40">•</span>
+              <span className="truncate text-muted-foreground">{issue.assignedDepartment.name}</span>
+            </>
+          )}
+        </div>
+      </div>
+      {onClick && (
+        <ChevronRight className="ml-2 mt-2 h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+      )}
+    </div>
+  );
+}
+
+export function RecentIssues({
+  title,
+  subtitle,
+  emptyMessage = 'No recent issues found.',
+  issues,
+  onIssueClick,
+  showDepartment = false,
+}: {
+  title: string;
+  subtitle?: string;
+  emptyMessage?: string;
+  issues: IssueLike[];
+  onIssueClick?: (issueId: string) => void;
+  showDepartment?: boolean;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+      <div className="mb-4">
+        <h2 className="text-[14px] font-bold text-foreground">{title}</h2>
+        {subtitle && <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>}
+      </div>
+
+      {issues.length === 0 ? (
+        <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 py-8 text-center">
+          <p className="text-[12px] font-semibold text-foreground">{emptyMessage}</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1">
+          {issues.map((issue) => (
+            <RecentIssueRow
+              key={issue.id}
+              issue={issue}
+              onClick={onIssueClick ? () => onIssueClick(issue.id) : undefined}
+              showDepartment={showDepartment}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

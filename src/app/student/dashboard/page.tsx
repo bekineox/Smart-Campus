@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { IssueCard } from '@/components/issues/issue-card';
 import { CampusPulse } from '@/components/dashboard/campus-pulse';
+import { OverviewMetricCard } from '@/components/dashboard/OverviewMetricCard';
 import { ISSUE_CATEGORY_EMOJI, type IssueLike } from '@/lib/design-system';
 import {
   PlusCircle,
@@ -17,7 +18,6 @@ import {
   BarChart3,
   ThumbsUp,
   Loader2,
-  ChevronRight,
 } from 'lucide-react';
 
 const OPEN_STATUSES = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
@@ -170,29 +170,7 @@ export default function DashboardPage() {
         {/* Statistics */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {kpis.map((kpi) => (
-            <Link
-              key={kpi.label}
-              href={kpi.href}
-              className="group flex flex-col justify-between rounded-lg border border-border bg-card p-5 shadow-card transition-all hover:border-primary/25 hover:shadow-card-hover"
-            >
-              <div className="mb-4 flex items-start justify-between">
-                <p className="text-[13px] font-semibold text-secondary-foreground group-hover:text-foreground">
-                  {kpi.label}
-                </p>
-                <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${kpi.bg}`}>
-                  <kpi.icon className={`h-4 w-4 ${kpi.color}`} />
-                </div>
-              </div>
-              <div>
-                <p className="text-3xl font-bold text-foreground group-hover:text-primary">
-                  {isLoading ? '—' : kpi.value}
-                </p>
-                <div className="mt-1 flex items-center justify-between">
-                  <p className="text-[12px] text-muted-foreground">{kpi.subtitle}</p>
-                  <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100" />
-                </div>
-              </div>
-            </Link>
+            <OverviewMetricCard key={kpi.label} metric={kpi} isLoading={isLoading} />
           ))}
         </div>
 
