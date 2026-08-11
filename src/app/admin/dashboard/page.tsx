@@ -466,17 +466,70 @@ export default function AdminDashboardPage() {
   });
 
   const dashboard = useMemo(() => {
+    let reported = 0, assigned = 0, inProgress = 0, verification = 0, resolved = 0, rejected = 0;
+    let critical = 0;
+    let totalVotes = 0;
+
+    // Performance optimization: Using a single pass O(n) loop to aggregate all data
+    // instead of creating multiple intermediate arrays with 20+ .filter() calls.
+    const deptStats: Record<string, { total: number; active: number; resolved: number }> = {};
+    const trendMonths: Record<string, { opened: number; resolved: number }> = {};
+
+    const now = new Date();
+    // Pre-calculate 8 months range for trend
+    for (let i = 0; i < 8; i++) {
+      const date = new Date(now.getFullYear(), now.getMonth() - (7 - i), 1);
+      const key = `${date.getFullYear()}-${date.getMonth()}`;
+      trendMonths[key] = { opened: 0, resolved: 0 };
+    }
+
+    for (const issue of issues) {
+      // 1. Status counts
+      switch (issue.status) {
+        case 'REPORTED': reported++; break;
+        case 'ASSIGNED': assigned++; break;
+        case 'IN_PROGRESS': inProgress++; break;
+        case 'VERIFICATION': verification++; break;
+        case 'RESOLVED': resolved++; break;
+        case 'REJECTED': rejected++; break;
+      }
+
+      // 2. Priority
+      if (issue.priority === 'CRITICAL') {
+        critical++;
+      }
+
+      // 3. Upvotes
+      totalVotes += issue.upvotes?.length ?? 0;
+
+      // 4. Trend counts (Month grouping)
+      const created = new Date(issue.createdAt);
+      const createdKey = `${created.getFullYear()}-${created.getMonth()}`;
+      if (trendMonths[createdKey]) {
+        trendMonths[createdKey].opened++;
+      }
+
+      if (issue.status === 'RESOLVED') {
+        const updated = new Date(issue.updatedAt);
+        const updatedKey = `${updated.getFullYear()}-${updated.getMonth()}`;
+        if (trendMonths[updatedKey]) {
+          trendMonths[updatedKey].resolved++;
+        }
+      }
+
+      // 5. Department rows
+      const deptKey = issue.assignedDepartment?.name ?? 'Unassigned';
+      if (!deptStats[deptKey]) {
+        deptStats[deptKey] = { total: 0, active: 0, resolved: 0 };
+      }
+      deptStats[deptKey].total++;
+      if (issue.status === 'RESOLVED') deptStats[deptKey].resolved++;
+      if (issue.status !== 'RESOLVED' && issue.status !== 'REJECTED') deptStats[deptKey].active++;
+    }
+
     const total = issues.length;
-    const reported = issues.filter((issue) => issue.status === 'REPORTED').length;
-    const assigned = issues.filter((issue) => issue.status === 'ASSIGNED').length;
-    const inProgress = issues.filter((issue) => issue.status === 'IN_PROGRESS').length;
-    const verification = issues.filter((issue) => issue.status === 'VERIFICATION').length;
-    const resolved = issues.filter((issue) => issue.status === 'RESOLVED').length;
-    const rejected = issues.filter((issue) => issue.status === 'REJECTED').length;
     const active = reported + assigned + inProgress + verification;
     const assignedOrBeyond = assigned + inProgress + verification + resolved;
-    const critical = issues.filter((issue) => issue.priority === 'CRITICAL').length;
-    const totalVotes = issues.reduce((sum, issue) => sum + (issue.upvotes?.length ?? 0), 0);
     const resolutionRate = total ? Math.round((resolved / total) * 100) : 0;
     const assignmentRate = total ? Math.round((assignedOrBeyond / total) * 100) : 0;
     const escalationRate = total ? Math.round((critical / total) * 100) : 0;
@@ -529,38 +582,20 @@ export default function AdminDashboardPage() {
       },
     ];
 
-    const now = new Date();
     const trend = Array.from({ length: 8 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
-      const month = date.getMonth();
-      const year = date.getFullYear();
-      const opened = issues.filter((issue) => {
-        const created = new Date(issue.createdAt);
-        return created.getMonth() === month && created.getFullYear() === year;
-      }).length;
-      const resolvedForMonth = issues.filter((issue) => {
-        const updated = new Date(issue.updatedAt);
-        return issue.status === 'RESOLVED' && updated.getMonth() === month && updated.getFullYear() === year;
-      }).length;
+      const key = `${date.getFullYear()}-${date.getMonth()}`;
+      const data = trendMonths[key] || { opened: 0, resolved: 0 };
 
       return {
         label: monthFormatter.format(date),
-        opened,
-        resolved: resolvedForMonth,
-        total: opened + resolvedForMonth,
+        opened: data.opened,
+        resolved: data.resolved,
+        total: data.opened + data.resolved,
       };
     });
 
-    const departmentRows = Object.entries(
-      issues.reduce<Record<string, { total: number; active: number; resolved: number }>>((acc, issue) => {
-        const key = issue.assignedDepartment?.name ?? 'Unassigned';
-        acc[key] ??= { total: 0, active: 0, resolved: 0 };
-        acc[key].total += 1;
-        if (issue.status === 'RESOLVED') acc[key].resolved += 1;
-        if (issue.status !== 'RESOLVED' && issue.status !== 'REJECTED') acc[key].active += 1;
-        return acc;
-      }, {})
-    )
+    const departmentRows = Object.entries(deptStats)
       .sort((a, b) => b[1].total - a[1].total)
       .slice(0, 5);
 
