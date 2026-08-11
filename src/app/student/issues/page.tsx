@@ -45,7 +45,7 @@ function AllIssuesPageContent() {
     },
   });
 
-  const { data: issues = [], isLoading } = useQuery({
+  const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
     queryKey: ['issues'],
     queryFn: async () => {
       const response = await fetchWithAuth('/api/issues', {

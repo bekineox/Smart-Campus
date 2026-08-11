@@ -121,7 +121,7 @@ export function IssueFilterBar({
 
           <Select 
             value={filterParams.status || 'ALL'} 
-            onValueChange={(value) => updateFilters({ status: value })}
+            onValueChange={(value) => updateFilters({ status: value || undefined })}
           >
             <SelectTrigger className="w-[180px] cursor-pointer">
               <SelectValue placeholder="Filter by Status" />
@@ -137,7 +137,7 @@ export function IssueFilterBar({
 
           <Select 
             value={filterParams.category || 'ALL'} 
-            onValueChange={(value) => updateFilters({ category: value })}
+            onValueChange={(value) => updateFilters({ category: value || undefined })}
           >
             <SelectTrigger className="w-[180px] cursor-pointer">
               <SelectValue placeholder="Filter by Category" />
@@ -153,7 +153,7 @@ export function IssueFilterBar({
 
           <Select 
             value={filterParams.priority || 'ALL'} 
-            onValueChange={(value) => updateFilters({ priority: value })}
+            onValueChange={(value) => updateFilters({ priority: value || undefined })}
           >
             <SelectTrigger className="w-[180px] cursor-pointer">
               <SelectValue placeholder="Filter by Priority" />
@@ -170,7 +170,7 @@ export function IssueFilterBar({
           {buildings && buildings.length > 0 && (
             <Select 
               value={filterParams.building || 'ALL'} 
-              onValueChange={(value) => updateFilters({ building: value })}
+              onValueChange={(value) => updateFilters({ building: value || undefined })}
             >
               <SelectTrigger className="w-[180px] cursor-pointer">
                 <SelectValue placeholder="Filter by Building" />
@@ -187,7 +187,7 @@ export function IssueFilterBar({
           {showSortFilter && sortParams && (
             <Select 
               value={sortParams.sortBy || 'impactLevel'} 
-              onValueChange={(value) => updateFilters({ sortBy: value as SortParams['sortBy'] })}
+              onValueChange={(value) => updateFilters({ sortBy: (value as SortParams['sortBy']) || undefined })}
             >
               <SelectTrigger className="w-[180px] cursor-pointer">
                 <SelectValue placeholder="Sort By" />
