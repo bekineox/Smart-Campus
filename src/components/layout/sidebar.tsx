@@ -1,318 +1,412 @@
 'use client';
 
+/**
+ * Sidebar — Production-grade SaaS navigation component.
+ *
+ * Architecture:
+ *  - Config-driven: Navigation defined in `navigation.config.ts`, rendered generically
+ *  - Session context: User/role data from `useSession()`, no independent fetches
+ *  - Sidebar context: Collapsed/mobile state from `useSidebar()`, synced with layouts
+ *  - Permission-ready: Items can be filtered by permission (future RBAC)
+ *  - Collapsible: Desktop icon-only mode with tooltips, persisted to localStorage
+ *  - Responsive: Mobile overlay drawer with backdrop
+ *
+ * Visual style: Vercel's restraint + Linear's hierarchy + Stripe's clarity.
+ */
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard,
-  PlusCircle,
-  FileText,
-  List,
-  Shield,
-  Settings,
-  GraduationCap,
-  LogOut,
   ChevronLeft,
-  Users,
-  Building2,
-  Megaphone,
-  BarChart3,
-  Wrench,
-  CheckCircle2,
-  ClipboardList,
-  Bell,
+  LogOut,
   User,
+  ChevronDown,
+  Menu,
+  X,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { logout, fetchWithAuth } from '@/lib/api';
+import { useState, useRef, useEffect } from 'react';
+import { logout } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { useSession } from '@/components/providers/session-provider';
+import {
+  useSidebar,
+  SIDEBAR_WIDTH,
+  SIDEBAR_COLLAPSED_WIDTH,
+} from '@/components/layout/sidebar-context';
+import {
+  getNavigationForRole,
+  isRouteActive,
+  SettingsIcon,
+  type NavItem,
+  type NavGroup,
+} from '@/lib/navigation.config';
 
-type NavItem = {
-  label: string;
-  href: string;
-  icon: any;
-  exact?: boolean;
-};
-
-type NavGroup = {
-  title: string;
-  items: NavItem[];
-};
+// ─── Sidebar Component ───────────────────────────────────────────────────────
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
-  const [token, setToken] = useState<string | null>(null);
+  const { user, role, isManager } = useSession();
+  const { collapsed, toggleCollapsed, isMobile, mobileOpen, setMobileOpen } = useSidebar();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
+  // Get the navigation config for the current role
+  const config = getNavigationForRole(role, { isManager });
+
+  // Close user menu on outside click
   useEffect(() => {
-    setToken(localStorage.getItem('token'));
-    const savedState = localStorage.getItem('sidebar-collapsed');
-    if (savedState !== null) {
-      setCollapsed(JSON.parse(savedState));
+    function handleClickOutside(event: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
     }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const toggleCollapse = () => {
-    const newState = !collapsed;
-    setCollapsed(newState);
-    localStorage.setItem('sidebar-collapsed', JSON.stringify(newState));
-  };
-
-  const { data: profile } = useQuery({
-    queryKey: ['profile'],
-    queryFn: async () => {
-      const res = await fetchWithAuth('/api/auth/profile', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error('Failed to fetch profile');
-      return res.json();
-    },
-    enabled: !!token,
-  });
-
-  const { data: notifications } = useQuery({
-    queryKey: ['notifications'],
-    queryFn: async () => {
-      const res = await fetchWithAuth('/api/notifications', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error('Failed to fetch notifications');
-      return res.json();
-    },
-    enabled: !!token,
-    refetchInterval: 30000,
-  });
-
-  const userRole = profile?.role || 'STUDENT';
-  const isManager = profile?.isManager ?? false;
-  const unreadCount = notifications?.filter((n: any) => !n.read).length ?? 0;
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname, setMobileOpen]);
 
   const handleLogout = async () => {
+    setUserMenuOpen(false);
     await logout();
   };
 
-  const isRouteActive = (href: string, exact?: boolean) => {
-    if (exact) return pathname === href;
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const LogoIcon = config.logoIcon;
 
-  // Construct dynamic navigation based on role
-  let visibleGroups: NavGroup[] = [];
-  let logoIcon = GraduationCap;
-  let logoText = 'Smart Campus';
-  let settingsHref = '/student/profile';
+  // ─── Sidebar Content (shared between desktop & mobile) ───────────────────
 
-  if (userRole === 'ADMIN') {
-    logoIcon = Shield;
-    logoText = 'Admin Portal';
-    settingsHref = '/admin/settings';
-    visibleGroups = [
-      {
-        title: 'Overview',
-        items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, exact: true }],
-      },
-      {
-        title: 'Operations',
-        items: [
-          { label: 'All Issues', href: '/admin/issues', icon: List },
-          { label: 'Assign Issues', href: '/admin/assignments', icon: Shield },
-          { label: 'Departments', href: '/admin/departments', icon: Building2 },
-        ],
-      },
-      {
-        title: 'People',
-        items: [{ label: 'Users', href: '/admin/users', icon: Users }],
-      },
-      {
-        title: 'Communication',
-        items: [
-          { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
-          { label: 'Notifications', href: '/admin/notifications', icon: Bell },
-        ],
-      },
-      {
-        title: 'Insights',
-        items: [{ label: 'Analytics', href: '/admin/analytics', icon: BarChart3 }],
-      },
-    ];
-  } else if (userRole === 'STAFF') {
-    logoIcon = Wrench;
-    logoText = 'Staff Portal';
-    settingsHref = '/department/profile';
-    visibleGroups = [
-      {
-        title: 'Department',
-        items: [
-          { label: 'Dashboard', href: '/department/dashboard', icon: LayoutDashboard },
-          ...(isManager
-            ? [
-                { label: 'Assigned Issues', href: '/department/assigned-issues', icon: CheckCircle2 },
-                { label: 'All Issues', href: '/department/issues', icon: ClipboardList },
-              ]
-            : [{ label: 'My Tasks', href: '/department/assigned-issues', icon: CheckCircle2 }]),
-          { label: 'Analytics', href: '/department/analytics', icon: BarChart3 },
-          { label: 'Notifications', href: '/department/notifications', icon: Bell },
-        ],
-      },
-    ];
-  } else {
-    // STUDENT
-    logoIcon = GraduationCap;
-    logoText = 'Student Portal';
-    settingsHref = '/student/profile';
-    visibleGroups = [
-      {
-        title: 'Menu',
-        items: [
-          { label: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
-          { label: 'Report Issue', href: '/student/report-issue', icon: PlusCircle },
-          { label: 'My Reports', href: '/student/my-reports', icon: FileText },
-          { label: 'All Issues', href: '/student/issues', icon: List },
-          { label: 'Notifications', href: '/student/notifications', icon: Bell },
-        ],
-      },
-    ];
-  }
-
-  const LogoIcon = logoIcon;
-
-  return (
-    <aside
-      className={cn(
-        "fixed left-0 top-0 h-screen flex flex-col z-40 border-r transition-all duration-300 bg-card border-border",
-        collapsed ? "w-[68px]" : "w-[240px]"
-      )}
-    >
-      {/* Logo */}
-      <div className={cn("flex items-center h-16 border-b border-border/60 shrink-0", collapsed ? "justify-center" : "px-4 gap-3")}>
-        <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-sm", 
-            userRole === 'ADMIN' ? 'bg-red-600' : 
-            userRole === 'STAFF' ? 'bg-orange-500' : 'bg-primary'
-          )}>
-          <LogoIcon className="w-5 h-5 text-white" />
+  const sidebarContent = (
+    <>
+      {/* Logo Header */}
+      <div
+        className={cn(
+          'flex items-center h-14 border-b border-border/50 shrink-0',
+          collapsed && !isMobile ? 'justify-center' : 'px-4 gap-3',
+        )}
+      >
+        <div
+          className={cn(
+            'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
+            role === 'ADMIN'
+              ? 'bg-foreground text-background'
+              : role === 'STAFF'
+                ? 'bg-foreground text-background'
+                : 'bg-foreground text-background',
+          )}
+        >
+          <LogoIcon className="w-4 h-4" />
         </div>
-        {!collapsed && (
-          <span className="font-bold text-[15px] text-foreground tracking-tight whitespace-nowrap animate-in fade-in duration-300">
-            {logoText}
+        {(!collapsed || isMobile) && (
+          <span className="font-semibold text-[14px] text-foreground tracking-tight whitespace-nowrap">
+            {config.logoText}
           </span>
+        )}
+        {/* Collapse toggle — desktop only, inside header */}
+        {!isMobile && (!collapsed ? (
+          <button
+            onClick={toggleCollapsed}
+            className="ml-auto w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        ) : null)}
+        {/* Close button — mobile only */}
+        {isMobile && (
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="ml-auto w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Close sidebar"
+          >
+            <X className="w-4 h-4" />
+          </button>
         )}
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-4 custom-scrollbar">
-        {visibleGroups.map((group) => (
-          <div key={group.title} className={cn("mb-6", collapsed ? "px-2" : "px-3")}>
-            {!collapsed && (
-              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70 mb-2 px-3">
-                {group.title}
-              </p>
-            )}
-            <div className="space-y-1">
-              {group.items.map((item) => {
-                const isActive = isRouteActive(item.href, item.exact);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    title={collapsed ? item.label : undefined}
-                    className={cn(
-                      "flex items-center gap-3 py-2 rounded-md transition-colors relative group",
-                      collapsed ? "justify-center px-0" : "px-3",
-                      isActive 
-                        ? "bg-primary/10 text-primary font-semibold" 
-                        : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground font-medium"
-                    )}
-                  >
-                    <div className="relative flex items-center justify-center">
-                      <item.icon className={cn(
-                        "w-[18px] h-[18px] shrink-0 transition-colors",
-                        isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                      )} />
-                      {item.label === 'Notifications' && unreadCount > 0 && (
-                        <span className="absolute -top-1.5 -right-1.5 min-w-[14px] h-[14px] flex items-center justify-center bg-destructive text-[9px] font-bold text-white rounded-full px-1 ring-2 ring-[var(--sidebar-bg)] group-hover:ring-[var(--sidebar-item-hover)]">
-                          {unreadCount > 9 ? '9+' : unreadCount}
-                        </span>
-                      )}
-                    </div>
-                    
-                    {!collapsed && (
-                      <span className="text-[13px]">{item.label}</span>
-                    )}
-
-                    {!collapsed && item.label === 'Notifications' && unreadCount > 0 && (
-                      <span className="ml-auto min-w-[18px] h-[18px] flex items-center justify-center bg-destructive text-[10px] font-bold text-white rounded-full px-1.5 leading-none">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </span>
-                    )}
-
-                    {/* Tooltip for collapsed state */}
-                    {collapsed && (
-                      <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs font-semibold rounded-md shadow-md opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50">
-                        {item.label}
-                      </div>
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
+      {/* Navigation Groups */}
+      <nav className="flex-1 overflow-y-auto py-3" role="navigation" aria-label="Main navigation">
+        {config.groups.map((group) => (
+          <NavGroupSection
+            key={group.label}
+            group={group}
+            pathname={pathname}
+            collapsed={collapsed && !isMobile}
+          />
         ))}
       </nav>
 
-      {/* Footer Navigation */}
-      <div className="p-3 border-t border-border/60 shrink-0 space-y-1">
-        <Link
-          href={settingsHref}
-          title={collapsed ? "Settings/Profile" : undefined}
-          className={cn(
-            "flex items-center gap-3 py-2 rounded-md transition-colors relative group",
-            collapsed ? "justify-center px-0" : "px-3",
-            isRouteActive(settingsHref)
-              ? "bg-primary/10 text-primary font-semibold"
-              : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground font-medium"
-          )}
+      {/* Footer */}
+      <div className="border-t border-border/50 shrink-0">
+        {/* Settings Link */}
+        <div className={cn('pt-2', collapsed && !isMobile ? 'px-2' : 'px-3')}>
+          <NavLink
+            item={{
+              label: 'Settings',
+              href: config.settingsHref,
+              icon: SettingsIcon,
+            }}
+            pathname={pathname}
+            collapsed={collapsed && !isMobile}
+          />
+        </div>
+
+        {/* User Menu */}
+        <div
+          className={cn('px-3 pb-3 pt-2', collapsed && !isMobile && 'px-2')}
+          ref={userMenuRef}
         >
-          {userRole === 'ADMIN' ? (
-            <Settings className={cn("w-[18px] h-[18px] shrink-0 transition-colors", isRouteActive(settingsHref) ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-          ) : (
-            <User className={cn("w-[18px] h-[18px] shrink-0 transition-colors", isRouteActive(settingsHref) ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-          )}
-          {!collapsed && <span className="text-[13px]">{userRole === 'ADMIN' ? 'Settings' : 'Profile'}</span>}
-          {collapsed && (
-            <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs font-semibold rounded-md shadow-md opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50">
-              {userRole === 'ADMIN' ? 'Settings' : 'Profile'}
-            </div>
-          )}
-        </Link>
-        
-        <button
-          onClick={handleLogout}
-          title={collapsed ? "Sign Out" : undefined}
-          className={cn(
-            "flex items-center gap-3 py-2 rounded-md transition-colors relative group w-full text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 font-medium",
-            collapsed ? "justify-center px-0" : "px-3"
-          )}
-        >
-          <LogOut className="w-[18px] h-[18px] shrink-0" />
-          {!collapsed && <span className="text-[13px]">Sign Out</span>}
-          {collapsed && (
-            <div className="absolute left-full ml-2 px-2 py-1 bg-popover text-popover-foreground text-xs font-semibold rounded-md shadow-md opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50">
-              Sign Out
-            </div>
-          )}
-        </button>
-        
-        <button
-          onClick={toggleCollapse}
-          className={cn(
-            "flex items-center gap-3 py-2 rounded-md transition-colors relative group w-full text-muted-foreground hover:bg-secondary/60 hover:text-foreground font-medium mt-1",
-            collapsed ? "justify-center px-0" : "px-3"
-          )}
-        >
-          <ChevronLeft className={cn("w-[18px] h-[18px] shrink-0 transition-transform duration-300", collapsed ? "rotate-180" : "")} />
-          {!collapsed && <span className="text-[13px]">Collapse</span>}
-        </button>
+          <div className="relative">
+            <button
+              onClick={() => setUserMenuOpen(!userMenuOpen)}
+              className={cn(
+                'flex items-center gap-3 w-full rounded-md py-2 transition-colors',
+                'text-foreground hover:bg-secondary/60',
+                collapsed && !isMobile ? 'justify-center px-0' : 'px-3',
+              )}
+              title={collapsed && !isMobile ? user?.name ?? 'User' : undefined}
+              aria-label="User menu"
+              aria-expanded={userMenuOpen}
+            >
+              <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-[12px] font-semibold text-foreground shrink-0">
+                {user?.name?.charAt(0).toUpperCase() ?? 'U'}
+              </div>
+              {(!collapsed || isMobile) && (
+                <>
+                  <div className="flex-1 text-left min-w-0">
+                    <p className="text-[13px] font-medium text-foreground truncate leading-tight">
+                      {user?.name ?? 'Loading...'}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate leading-tight">
+                      {role === 'ADMIN' ? 'Administrator' : role === 'STAFF' ? 'Staff' : 'Student'}
+                    </p>
+                  </div>
+                  <ChevronDown
+                    className={cn(
+                      'w-3.5 h-3.5 text-muted-foreground shrink-0 transition-transform duration-200',
+                      userMenuOpen && 'rotate-180',
+                    )}
+                  />
+                </>
+              )}
+
+              {/* Tooltip for collapsed */}
+              {collapsed && !isMobile && (
+                <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-popover text-popover-foreground text-xs font-medium rounded-md shadow-md border border-border/60 opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 transition-opacity">
+                  {user?.name ?? 'User'}
+                </div>
+              )}
+            </button>
+
+            {/* User Menu Dropdown */}
+            {userMenuOpen && (
+              <div className={cn(
+                'absolute z-50 w-52 rounded-md shadow-lg bg-popover border border-border/60 py-1',
+                collapsed && !isMobile
+                  ? 'left-full bottom-0 ml-2'
+                  : 'bottom-full left-0 mb-1',
+              )}>
+                <div className="px-3 py-2 border-b border-border/40">
+                  <p className="text-[13px] font-medium text-foreground truncate">{user?.name}</p>
+                  <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+                </div>
+                <div className="py-1">
+                  <Link
+                    href={config.profileHref}
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
+                  >
+                    <User className="w-4 h-4 text-muted-foreground" /> Profile
+                  </Link>
+                  <Link
+                    href={config.settingsHref}
+                    onClick={() => setUserMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
+                  >
+                    <SettingsIcon className="w-4 h-4 text-muted-foreground" /> Settings
+                  </Link>
+                </div>
+                <div className="py-1 border-t border-border/40">
+                  <button
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-rose-600 hover:bg-rose-500/10 transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" /> Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Expand button — collapsed desktop only */}
+        {collapsed && !isMobile && (
+          <div className="px-2 pb-2">
+            <button
+              onClick={toggleCollapsed}
+              className="flex items-center justify-center w-full py-1.5 rounded-md text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-colors"
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+            >
+              <ChevronLeft className="w-4 h-4 rotate-180" />
+            </button>
+          </div>
+        )}
       </div>
-    </aside>
+    </>
+  );
+
+  // ─── Desktop Sidebar ─────────────────────────────────────────────────────
+
+  if (!isMobile) {
+    return (
+      <aside
+        className={cn(
+          'fixed left-0 top-0 h-screen flex flex-col z-40 border-r border-border/60 bg-card transition-[width] duration-200 ease-out',
+        )}
+        style={{ width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH }}
+        role="complementary"
+        aria-label="Sidebar"
+      >
+        {sidebarContent}
+      </aside>
+    );
+  }
+
+  // ─── Mobile Drawer ───────────────────────────────────────────────────────
+
+  return (
+    <>
+      {/* Backdrop */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Drawer */}
+      <aside
+        className={cn(
+          'fixed left-0 top-0 h-screen flex flex-col z-50 bg-card border-r border-border/60 transition-transform duration-200 ease-out',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full',
+        )}
+        style={{ width: SIDEBAR_WIDTH }}
+        role="complementary"
+        aria-label="Sidebar"
+      >
+        {sidebarContent}
+      </aside>
+    </>
+  );
+}
+
+// ─── NavGroupSection ─────────────────────────────────────────────────────────
+
+function NavGroupSection({
+  group,
+  pathname,
+  collapsed,
+}: {
+  group: NavGroup;
+  pathname: string;
+  collapsed: boolean;
+}) {
+  return (
+    <div className={cn('mb-5', collapsed ? 'px-2' : 'px-3')}>
+      {/* Section header — muted, lightweight, Vercel-style */}
+      {!collapsed && (
+        <p
+          className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground mb-1.5 px-3"
+          role="presentation"
+        >
+          {group.label}
+        </p>
+      )}
+      {/* Thin separator for collapsed mode instead of text headers */}
+      {collapsed && (
+        <div className="h-px bg-border/40 mx-1 mb-2" role="presentation" />
+      )}
+      <div className="space-y-0.5">
+        {group.items.map((item) => (
+          <NavLink
+            key={item.href}
+            item={item}
+            pathname={pathname}
+            collapsed={collapsed}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── NavLink ─────────────────────────────────────────────────────────────────
+
+function NavLink({
+  item,
+  pathname,
+  collapsed,
+}: {
+  item: NavItem;
+  pathname: string;
+  collapsed: boolean;
+}) {
+  const active = isRouteActive(pathname, item.href, item.exact);
+  const Icon = item.icon;
+
+  return (
+    <Link
+      href={item.href}
+      title={collapsed ? item.label : undefined}
+      className={cn(
+        'flex items-center gap-3 py-[7px] rounded-md transition-colors relative group',
+        collapsed ? 'justify-center px-0' : 'px-3',
+        active
+          ? 'bg-secondary/70 text-foreground font-medium'
+          : 'text-muted-foreground hover:bg-secondary/40 hover:text-foreground',
+      )}
+      aria-current={active ? 'page' : undefined}
+    >
+      <Icon
+        className={cn(
+          'w-[18px] h-[18px] shrink-0 transition-colors',
+          active ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
+        )}
+      />
+
+      {!collapsed && (
+        <span className="text-[13px] leading-none">{item.label}</span>
+      )}
+
+      {/* Tooltip for collapsed state */}
+      {collapsed && (
+        <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-popover text-popover-foreground text-xs font-medium rounded-md shadow-md border border-border/60 opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 transition-opacity">
+          {item.label}
+        </div>
+      )}
+    </Link>
+  );
+}
+
+// ─── Mobile Trigger (exported for use in topbar) ─────────────────────────────
+
+export function MobileMenuTrigger() {
+  const { isMobile, setMobileOpen } = useSidebar();
+
+  if (!isMobile) return null;
+
+  return (
+    <button
+      onClick={() => setMobileOpen(true)}
+      className="w-9 h-9 rounded-md flex items-center justify-center hover:bg-secondary transition-colors md:hidden"
+      aria-label="Open navigation menu"
+    >
+      <Menu className="w-5 h-5 text-foreground" />
+    </button>
   );
 }

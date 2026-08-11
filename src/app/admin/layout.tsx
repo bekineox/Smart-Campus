@@ -4,9 +4,11 @@ import Sidebar from '@/components/layout/sidebar';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { markAuthenticated, fetchWithAuth } from '@/lib/api';
+import { useSidebar, SIDEBAR_WIDTH, SIDEBAR_COLLAPSED_WIDTH } from '@/components/layout/sidebar-context';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const { collapsed, isMobile } = useSidebar();
 
   useEffect(() => {
     let cancelled = false;
@@ -32,10 +34,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     };
   }, [router]);
 
+  const marginLeft = isMobile ? 0 : collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH;
+
   return (
     <div className="flex min-h-screen bg-background">
       <Sidebar />
-      <main className="flex-1 ml-[240px] transition-all duration-300">
+      <main
+        className="flex-1 transition-[margin-left] duration-200 ease-out"
+        style={{ marginLeft }}
+      >
         {children}
       </main>
     </div>

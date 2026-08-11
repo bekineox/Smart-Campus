@@ -2,6 +2,8 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
+import { SessionProvider } from '@/components/providers/session-provider';
+import { SidebarProvider } from '@/components/layout/sidebar-context';
 import { NotificationProvider } from '@/components/providers/notification-provider';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
@@ -9,9 +11,13 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <NotificationProvider>
-        {children}
-      </NotificationProvider>
+      <SessionProvider>
+        <SidebarProvider>
+          <NotificationProvider>
+            {children}
+          </NotificationProvider>
+        </SidebarProvider>
+      </SessionProvider>
     </QueryClientProvider>
   );
 }
