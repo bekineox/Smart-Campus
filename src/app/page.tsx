@@ -17,22 +17,22 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* ── Navbar ── */}
-      <nav className="fixed top-0 w-full z-50 border-b border-border bg-card/80 backdrop-blur-sm">
+      <nav className="fixed top-0 w-full z-50 border-b border-border bg-card">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-white" />
+            <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
+              <GraduationCap className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="font-bold text-[16px] text-foreground">Smart Campus</span>
+            <span className="font-semibold text-lg text-foreground tracking-tight">Smart Campus</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <Link href="/login">
-              <Button variant="ghost" className="text-[14px] font-medium h-9">
+              <Button variant="ghost" className="text-sm font-medium">
                 Sign In
               </Button>
             </Link>
             <Link href="/register">
-              <Button className="text-[14px] font-medium h-9 rounded-lg">
+              <Button className="text-sm font-medium">
                 Get Started
               </Button>
             </Link>
@@ -41,29 +41,25 @@ export default function Home() {
       </nav>
 
       {/* ── Hero ── */}
-      <section className="pt-32 pb-20 px-6">
-        <div className="max-w-6xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[13px] font-medium mb-6">
-            <Zap className="w-3.5 h-3.5" />
-            Now live for all campus students & staff
-          </div>
-          <h1 className="text-[40px] md:text-[56px] font-extrabold tracking-tight text-foreground leading-[1.1] max-w-3xl mx-auto">
+      <section className="pt-32 pb-24 px-6 border-b border-border">
+        <div className="max-w-4xl mx-auto text-center">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground leading-[1.1] mx-auto">
             Report Campus Issues.
             <br />
-            <span className="text-primary">Get Them Resolved.</span>
+            <span className="text-muted-foreground">Get Them Resolved.</span>
           </h1>
-          <p className="text-[17px] text-muted-foreground max-w-xl mx-auto mt-6 leading-relaxed">
+          <p className="text-lg text-muted-foreground max-w-xl mx-auto mt-6 leading-relaxed">
             The official platform for reporting facility issues across campus.
             Track progress in real-time and vote on what matters most.
           </p>
-          <div className="flex items-center justify-center gap-4 mt-10">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
             <Link href="/register">
-              <Button size="lg" className="h-12 px-8 rounded-lg text-[15px] font-semibold shadow-lg shadow-primary/25">
-                Report an Issue <ArrowRight className="ml-2 w-4 h-4" />
+              <Button size="lg" className="w-full sm:w-auto text-base">
+                Report an Issue
               </Button>
             </Link>
             <Link href="/login">
-              <Button size="lg" variant="outline" className="h-12 px-8 rounded-lg text-[15px] font-semibold">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto text-base">
                 Sign In
               </Button>
             </Link>
@@ -72,27 +68,24 @@ export default function Home() {
       </section>
 
       {/* ── Feature Grid ── */}
-      <section className="py-20 px-6 bg-secondary/50">
+      <section className="py-24 px-6 bg-background">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <h2 className="text-[28px] font-bold text-foreground">Why Smart Campus?</h2>
-            <p className="text-muted-foreground mt-3 text-[15px]">Built for transparency, speed, and accountability.</p>
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground">Built for transparency</h2>
+            <p className="text-muted-foreground mt-4 text-lg">Report, track, and resolve with speed and accountability.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
             {[
-              { icon: Zap, title: 'Lightning Fast', desc: 'Report issues in under 30 seconds with our streamlined forms.' },
-              { icon: BarChart3, title: 'Real-time Tracking', desc: 'Watch your reported issues move through the pipeline live.' },
-              { icon: ShieldCheck, title: 'Verified & Secure', desc: 'University-grade authentication keeps your data safe.' },
-              { icon: MapPin, title: 'Location Tagging', desc: 'Pin exact locations — dorms, classrooms, blocks, floors.' },
-              { icon: ThumbsUp, title: 'Community Voting', desc: 'Upvote issues that affect you to prioritize what matters.' },
-              { icon: Bell, title: 'Instant Alerts', desc: 'Get notified the moment your issue status changes.' },
+              { title: 'Lightning Fast', desc: 'Report issues in under 30 seconds with our streamlined forms.' },
+              { title: 'Real-time Tracking', desc: 'Watch your reported issues move through the pipeline live.' },
+              { title: 'Verified & Secure', desc: 'University-grade authentication keeps your data safe.' },
+              { title: 'Location Tagging', desc: 'Pin exact locations — dorms, classrooms, blocks, floors.' },
+              { title: 'Community Voting', desc: 'Upvote issues that affect you to prioritize what matters.' },
+              { title: 'Instant Alerts', desc: 'Get notified the moment your issue status changes.' },
             ].map((f, i) => (
-              <div key={i} className="bg-card border border-border rounded-xl p-6 hover:shadow-md hover:-translate-y-0.5 transition-all group">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                  <f.icon className="w-5 h-5 text-primary" />
-                </div>
-                <h3 className="text-[16px] font-semibold text-foreground mb-2">{f.title}</h3>
-                <p className="text-[14px] text-muted-foreground leading-relaxed">{f.desc}</p>
+              <div key={i} className="flex flex-col border-t border-border pt-6">
+                <h3 className="text-lg font-semibold text-foreground mb-2 tracking-tight">{f.title}</h3>
+                <p className="text-base text-muted-foreground leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -100,13 +93,13 @@ export default function Home() {
       </section>
 
       {/* ── CTA ── */}
-      <section className="py-20 px-6">
+      <section className="py-24 px-6 border-t border-border bg-secondary/30">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-[28px] font-bold text-foreground mb-4">Ready to make a difference?</h2>
-          <p className="text-muted-foreground text-[15px] mb-8">Join hundreds of students and staff already using Smart Campus to keep our facilities in top shape.</p>
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground mb-4">Ready to make a difference?</h2>
+          <p className="text-muted-foreground text-lg mb-8">Join hundreds of students and staff already using Smart Campus to keep our facilities in top shape.</p>
           <Link href="/register">
-            <Button size="lg" className="h-12 px-10 rounded-lg text-[15px] font-semibold shadow-lg shadow-primary/25">
-              Create Your Account <ArrowRight className="ml-2 w-4 h-4" />
+            <Button size="lg" className="text-base px-8">
+              Create Your Account
             </Button>
           </Link>
         </div>

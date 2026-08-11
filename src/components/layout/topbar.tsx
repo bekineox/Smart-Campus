@@ -66,7 +66,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search issues..."
-              className="pl-9 w-64 h-9 text-[13px] bg-secondary border-border rounded-lg"
+              className="pl-9 w-64 h-10 text-[13px] bg-secondary border-border rounded-md"
               value={searchQuery || ''}
               onChange={(e) => onSearchQueryChange(e.target.value)}
             />
@@ -76,7 +76,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         {/* Interactive Notification Bell */}
         <Link 
           href={`${roleBasePath}/notifications`}
-          className="relative w-9 h-9 rounded-lg flex items-center justify-center hover:bg-secondary transition-colors"
+          className="relative w-10 h-10 rounded-md flex items-center justify-center hover:bg-secondary transition-colors"
           title="Notifications"
         >
           <Bell className="w-[18px] h-[18px] text-muted-foreground" />
@@ -90,7 +90,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         {/* Interactive Profile Avatar */}
         <Link 
           href={`${roleBasePath}/profile`}
-          className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[13px] font-bold text-white hover:opacity-90 hover:shadow-sm transition-all"
+          className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-[13px] font-bold text-primary-foreground hover:opacity-90 hover:shadow-sm transition-all"
           title="My Profile"
         >
           {avatarInitial}

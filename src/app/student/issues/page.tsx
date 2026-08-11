@@ -173,7 +173,7 @@ function AllIssuesPageContent() {
       <div className="p-6 max-w-5xl mx-auto space-y-6">
         
         {/* ── Search & Filter Panel ── */}
-        <div className="rounded-xl border border-border bg-card p-5 shadow-card space-y-4">
+        <div className="rounded-lg border border-border bg-card p-5 shadow-card space-y-4">
           <div className="flex flex-col md:flex-row md:items-center gap-4">
             
             {/* Search Input */}
@@ -181,7 +181,7 @@ function AllIssuesPageContent() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search issues by title, description or location..."
-                className="h-10 pl-9 w-full rounded-lg"
+                className="h-10 pl-9 w-full rounded-md"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -214,7 +214,7 @@ function AllIssuesPageContent() {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="flex h-10 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+                className="flex h-10 w-full rounded-md border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
@@ -230,7 +230,7 @@ function AllIssuesPageContent() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="flex h-10 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+                className="flex h-10 w-full rounded-md border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
               >
                 {STATUSES.map((s) => (
                   <option key={s.value} value={s.value}>{s.label}</option>
@@ -246,7 +246,7 @@ function AllIssuesPageContent() {
               <select
                 value={buildingFilter}
                 onChange={(e) => setBuildingFilter(e.target.value)}
-                className="flex h-10 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+                className="flex h-10 w-full rounded-md border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
               >
                 <option value="ALL">All Buildings</option>
                 {buildings.map((b) => (
@@ -264,7 +264,7 @@ function AllIssuesPageContent() {
             <p className="text-[14px] font-medium">Loading campus issues...</p>
           </div>
         ) : !filteredIssues || filteredIssues.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center bg-card border border-border rounded-xl">
+          <div className="flex flex-col items-center justify-center py-24 text-center bg-card border border-border rounded-lg">
             <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-4">
               <AlertTriangle className="w-8 h-8 text-muted-foreground opacity-60" />
             </div>

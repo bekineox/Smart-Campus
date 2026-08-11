@@ -159,8 +159,8 @@ export default function DashboardPage() {
 
       <div className="space-y-6 p-6">
         {/* Welcome */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-card">
-          <h2 className="text-xl font-bold text-foreground">Welcome to Smart Campus</h2>
+        <section className="rounded-lg border border-border bg-card p-6 shadow-card">
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Welcome to Smart Campus</h2>
           <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-secondary-foreground">
             Empowering students to report, track, and monitor campus issues with transparency
             and accountability. Your participation helps resolve problems faster.
@@ -173,7 +173,7 @@ export default function DashboardPage() {
             <Link
               key={kpi.label}
               href={kpi.href}
-              className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-card transition-all hover:border-primary/25 hover:shadow-card-hover"
+              className="group flex flex-col justify-between rounded-lg border border-border bg-card p-5 shadow-card transition-all hover:border-primary/25 hover:shadow-card-hover"
             >
               <div className="mb-4 flex items-start justify-between">
                 <p className="text-[13px] font-semibold text-secondary-foreground group-hover:text-foreground">
@@ -209,12 +209,12 @@ export default function DashboardPage() {
             </div>
 
             {isLoading ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card py-24 text-muted-foreground shadow-card">
+              <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card py-24 text-muted-foreground shadow-card">
                 <Loader2 className="mb-3 h-8 w-8 animate-spin" />
                 <p className="text-[14px] font-medium">Loading issues...</p>
               </div>
             ) : recentIssues.length === 0 ? (
-              <div className="flex flex-col items-center rounded-xl border border-border bg-card py-24 text-center shadow-card">
+              <div className="flex flex-col items-center rounded-lg border border-border bg-card py-24 text-center shadow-card">
                 <CheckCircle2 className="mb-4 h-10 w-10 text-[#16A34A]" />
                 <h3 className="text-[18px] font-bold text-foreground">All clear</h3>
                 <p className="mt-2 max-w-xs text-[14px] text-muted-foreground">
@@ -247,8 +247,8 @@ export default function DashboardPage() {
           <div className="space-y-6">
             <CampusPulse issues={issues} />
 
-            <section className="rounded-xl border border-border bg-card p-5 shadow-card">
-              <h2 className="text-[18px] font-bold text-foreground">Recent Updates</h2>
+            <section className="rounded-lg border border-border bg-card p-5 shadow-card">
+              <h2 className="text-[18px] font-bold text-foreground tracking-tight">Recent Updates</h2>
               {recentUpdates.length === 0 ? (
                 <p className="py-6 text-center text-[13px] text-muted-foreground">No recent updates.</p>
               ) : (

@@ -28,12 +28,12 @@ export const STATUS_CONFIG: Record<
   IssueStatus,
   { label: string; bg: string; text: string; dot: string }
 > = {
-  REPORTED: { label: 'Open', bg: 'bg-status-open', text: 'text-status-open-fg', dot: 'bg-[#1D4ED8]' },
-  ASSIGNED: { label: 'Assigned', bg: 'bg-status-assigned', text: 'text-status-assigned-fg', dot: 'bg-[#0369A1]' },
-  IN_PROGRESS: { label: 'In Progress', bg: 'bg-status-progress', text: 'text-status-progress-fg', dot: 'bg-[#B45309]' },
-  VERIFICATION: { label: 'Verification', bg: 'bg-status-verification', text: 'text-status-verification-fg', dot: 'bg-[#6D28D9]' },
-  RESOLVED: { label: 'Resolved', bg: 'bg-status-resolved', text: 'text-status-resolved-fg', dot: 'bg-[#15803D]' },
-  REJECTED: { label: 'Rejected', bg: 'bg-status-critical', text: 'text-status-critical-fg', dot: 'bg-[#B91C1C]' },
+  REPORTED: { label: 'Open', bg: 'bg-[var(--color-status-open)]', text: 'text-[var(--color-status-open-fg)]', dot: 'bg-[var(--color-status-open-fg)]' },
+  ASSIGNED: { label: 'Assigned', bg: 'bg-[var(--color-status-assigned)]', text: 'text-[var(--color-status-assigned-fg)]', dot: 'bg-[var(--color-status-assigned-fg)]' },
+  IN_PROGRESS: { label: 'In Progress', bg: 'bg-[var(--color-status-progress)]', text: 'text-[var(--color-status-progress-fg)]', dot: 'bg-[var(--color-status-progress-fg)]' },
+  VERIFICATION: { label: 'Verification', bg: 'bg-[var(--color-status-verification)]', text: 'text-[var(--color-status-verification-fg)]', dot: 'bg-[var(--color-status-verification-fg)]' },
+  RESOLVED: { label: 'Resolved', bg: 'bg-[var(--color-status-resolved)]', text: 'text-[var(--color-status-resolved-fg)]', dot: 'bg-[var(--color-status-resolved-fg)]' },
+  REJECTED: { label: 'Rejected', bg: 'bg-[var(--color-status-critical)]', text: 'text-[var(--color-status-critical-fg)]', dot: 'bg-[var(--color-status-critical-fg)]' },
 };
 
 export const ISSUE_CATEGORY_EMOJI: Record<string, string> = {
@@ -50,10 +50,10 @@ export const IMPACT_LEVEL_STYLES: Record<
   ImpactLevel,
   { label: string; bg: string; text: string; border: string }
 > = {
-  LOW: { label: 'Low Impact', bg: 'bg-[#DCFCE7]', text: 'text-[#15803D]', border: 'border-[#BBF7D0]' },
-  MEDIUM: { label: 'Medium Impact', bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]', border: 'border-[#FDE68A]' },
+  LOW: { label: 'Low Impact', bg: 'bg-[var(--color-status-resolved)]', text: 'text-[var(--color-status-resolved-fg)]', border: 'border-[var(--color-status-resolved-fg)]/20' },
+  MEDIUM: { label: 'Medium Impact', bg: 'bg-[var(--color-status-progress)]', text: 'text-[var(--color-status-progress-fg)]', border: 'border-[var(--color-status-progress-fg)]/20' },
   HIGH: { label: 'High Impact', bg: 'bg-[#FFEDD5]', text: 'text-[#C2410C]', border: 'border-[#FED7AA]' },
-  CRITICAL: { label: 'Critical Impact', bg: 'bg-[#FEE2E2]', text: 'text-[#B91C1C]', border: 'border-[#FECACA]' },
+  CRITICAL: { label: 'Critical Impact', bg: 'bg-[var(--color-status-critical)]', text: 'text-[var(--color-status-critical-fg)]', border: 'border-[var(--color-status-critical-fg)]/20' },
 };
 
 const CATEGORY_PREFIX: Record<string, string> = {

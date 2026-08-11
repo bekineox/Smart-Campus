@@ -71,8 +71,8 @@ export default function Sidebar() {
     >
       {/* Logo */}
       <div className="flex items-center gap-3 px-4 h-16 border-b" style={{ borderColor: 'var(--sidebar-border)' }}>
-        <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
-          <GraduationCap className="w-5 h-5 text-white" />
+        <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center flex-shrink-0">
+          <GraduationCap className="w-5 h-5 text-primary-foreground" />
         </div>
         {!collapsed && (
           <span className="font-bold text-[15px] text-foreground whitespace-nowrap">Smart Campus</span>
@@ -90,7 +90,7 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium transition-colors group ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-[14px] font-medium transition-colors group ${
                 isActive
                   ? 'text-primary'
                   : 'hover:bg-[var(--sidebar-item-hover)]'
@@ -130,7 +130,7 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium transition-colors group ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-[14px] font-medium transition-colors group ${
                 isActive
                   ? 'text-primary'
                   : 'hover:bg-[var(--sidebar-item-hover)]'
@@ -152,7 +152,7 @@ export default function Sidebar() {
       <div className="px-3 py-3 border-t" style={{ borderColor: 'var(--sidebar-border)' }}>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] font-medium w-full transition-colors hover:bg-[var(--sidebar-item-hover)]"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-md text-[14px] font-medium w-full transition-colors hover:bg-[var(--sidebar-item-hover)]"
           style={{ color: 'var(--sidebar-text)' }}
           title={collapsed ? 'Sign Out' : undefined}
         >
@@ -161,7 +161,7 @@ export default function Sidebar() {
         </button>
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium w-full transition-colors hover:bg-[var(--sidebar-item-hover)] mt-1"
+          className="flex items-center gap-3 px-3 py-2 rounded-md text-[14px] font-medium w-full transition-colors hover:bg-[var(--sidebar-item-hover)] mt-1"
           style={{ color: 'var(--sidebar-text)' }}
         >
           <ChevronLeft className={`w-[18px] h-[18px] flex-shrink-0 transition-transform ${collapsed ? 'rotate-180' : ''}`} />
