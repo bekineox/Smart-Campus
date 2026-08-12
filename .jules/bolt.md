@@ -1,3 +1,7 @@
 ## 2023-10-25 - [Optimize Enum Sorting in Prisma]
 **Learning:** In Prisma with PostgreSQL, enum types can be natively sorted using the `orderBy` query parameter. Previously, the `impactLevel` enum was sorted by fetching all entries matching a filter into Node.js application memory and using an in-memory `Array.prototype.sort()` to order the `issues` array. This in-memory sort caused unnecessary memory consumption, N+1 risk (since it bypasses typical pagination and limits), and CPU overhead.
 **Action:** When handling sort options via query params, avoid filtering or branching application logic to perform in-memory sorts for enums if Prisma supports sorting them. Prisma handles PostgreSQL enum sorting natively, preserving memory and preventing data serialization bottlenecks. Always check if a sort can be translated to Prisma's `orderBy`.
+
+## 2024-05-18 - [Optimize Analytics Aggregation]
+**Learning:** Found a performance bottleneck where multiple O(N) array methods (`.filter`, `.map`, `.reduce`) and repeated `new Date(issue.createdAt)` calls were executed on a potentially large database result set in `getAdminOverview()`. This creates significant event loop blocking and memory pressure in Node.js.
+**Action:** Always compute derived analytics in a single `for...of` loop with inline accumulation, and ensure expensive data transforms (like `new Date` string parsing) are only done once per item in data-heavy backend logic.
