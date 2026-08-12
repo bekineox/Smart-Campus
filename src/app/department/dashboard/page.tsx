@@ -1,7 +1,6 @@
 'use client';
 
 import { fetchWithAuth } from '@/lib/api';
-import { useEffect, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import Topbar from '@/components/layout/topbar';
@@ -12,49 +11,20 @@ import { OverviewMetricCard } from '@/components/dashboard/OverviewMetricCard';
 import { RecentIssues } from '@/components/dashboard/RecentIssues';
 import type { DashboardMetric } from '@/components/dashboard/types';
 
-type KPIStats = {
-  assigned: number;
-  inProgress: number;
-  overdue: number;
-  resolvedThisMonth: number;
-};
-
-const subscribeToAuthToken = (onStoreChange: () => void) => {
-  window.addEventListener('storage', onStoreChange);
-  return () => window.removeEventListener('storage', onStoreChange);
-};
-
-const getAuthTokenSnapshot = () => {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem('token');
-};
-const getServerAuthTokenSnapshot = () => null;
-
 export default function DepartmentDashboardPage() {
   const router = useRouter();
-  const token = useSyncExternalStore(
-    subscribeToAuthToken,
-    getAuthTokenSnapshot,
-    getServerAuthTokenSnapshot
-  );
 
-  useEffect(() => {
-    if (typeof window !== 'undefined' && !token) {
-      router.push('/login');
-    }
-  }, [router, token]);
+  // Auth is handled by the department layout's verifySession.
+  // No need to check localStorage here — doing so caused a race condition
+  // that redirected to /login before the cookie-based session was verified.
 
   const { data: dashboardData, isLoading } = useQuery({
-    queryKey: ['department-dashboard', token],
+    queryKey: ['department-dashboard'],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/dashboard/department', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetchWithAuth('/api/dashboard/department');
 
       if (!response.ok) {
         if (response.status === 401) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('refreshToken');
           router.push('/login');
         }
         throw new Error('Failed to fetch stats');
@@ -62,7 +32,6 @@ export default function DepartmentDashboardPage() {
 
       return response.json();
     },
-    enabled: !!token,
   });
 
   const stats = dashboardData || {};
@@ -110,8 +79,6 @@ export default function DepartmentDashboardPage() {
   ];
 
 
-
-  if (!token) return null;
 
   return (
     <>

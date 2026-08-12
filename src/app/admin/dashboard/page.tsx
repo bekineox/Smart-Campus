@@ -3,7 +3,7 @@
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
@@ -26,21 +26,8 @@ import { ImpactWidget } from '@/components/dashboard/ImpactWidget';
 import { RecentIssues } from '@/components/dashboard/RecentIssues';
 
 
-function subscribeToTokenChange(callback: () => void) {
-  if (typeof window === 'undefined') return () => {};
-
-  window.addEventListener('storage', callback);
-  return () => window.removeEventListener('storage', callback);
-}
-
-function getTokenSnapshot() {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem('token');
-}
-
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const token = useSyncExternalStore(subscribeToTokenChange, getTokenSnapshot, () => null);
   const [visibleMonth, setVisibleMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -49,23 +36,17 @@ export default function AdminDashboardPage() {
     'affectedStudentsCount'
   );
 
-  useEffect(() => {
-    if (typeof window !== 'undefined' && !localStorage.getItem('token')) {
-      router.push('/login');
-    }
-  }, [router]);
+  // Auth is handled by the admin layout's verifySession.
+  // No need to check localStorage here — doing so caused a race condition
+  // that redirected to /login before the cookie-based session was verified.
 
   const { data: dashboardData, isLoading } = useQuery({
-    queryKey: ['admin-dashboard', token, impactSortBy],
+    queryKey: ['admin-dashboard', impactSortBy],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/dashboard/admin', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetchWithAuth('/api/dashboard/admin');
 
       if (!response.ok) {
         if (response.status === 401) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('refreshToken');
           router.push('/login');
         }
         throw new Error('Failed to fetch dashboard data');
@@ -74,7 +55,6 @@ export default function AdminDashboardPage() {
       const json = await response.json();
       return json.dashboard;
     },
-    enabled: !!token,
   });
 
   const dashboard = dashboardData || {
@@ -140,8 +120,6 @@ export default function AdminDashboardPage() {
   }, [dashboard.activityLevels]);
 
   const sortedIssues = impactSortBy === 'impactLevel' ? dashboard.issuesByImpactLevel : dashboard.issuesByAffectedCount;
-
-  if (!token) return null;
 
   return (
     <div className="min-h-screen bg-background">

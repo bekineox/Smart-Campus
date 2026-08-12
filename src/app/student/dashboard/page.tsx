@@ -25,19 +25,11 @@ const OPEN_STATUSES = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
 export default function DashboardPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    const t = localStorage.getItem('token');
-    if (!t) router.push('/login');
-    else setToken(t);
-  }, [router]);
 
   const upvoteMutation = useMutation({
     mutationFn: async (issueId: string) => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
       return response.json();
@@ -48,35 +40,25 @@ export default function DashboardPage() {
   const { data: dashboardData, isLoading } = useQuery({
     queryKey: ['student-dashboard'],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/dashboard/student', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetchWithAuth('/api/dashboard/student');
       if (!response.ok) {
         if (response.status === 401) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('refreshToken');
           router.push('/login');
         }
         throw new Error('Failed to fetch dashboard data');
       }
       return response.json();
     },
-    enabled: !!token,
   });
 
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
-      const res = await fetchWithAuth('/api/auth/profile', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetchWithAuth('/api/auth/profile');
       if (!res.ok) throw new Error('Failed to fetch profile');
       return res.json();
     },
-    enabled: !!token,
   });
-
-  if (!token) return null;
 
   const { stats, recentIssues = [], recentUpdates = [], trendingIssues = [] } = dashboardData || { stats: {} };
 
