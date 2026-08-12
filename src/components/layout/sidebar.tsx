@@ -145,7 +145,7 @@ export default function Sidebar() {
         <div className={cn('pt-2', collapsed && !isMobile ? 'px-2' : 'px-3')}>
           <NavLink
             item={{
-              label: 'Settings',
+              label: role === 'ADMIN' ? 'Settings' : 'Profile & Settings',
               href: config.settingsHref,
               icon: SettingsIcon,
             }}

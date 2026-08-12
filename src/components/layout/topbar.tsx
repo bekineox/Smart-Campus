@@ -303,20 +303,32 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                 <p className="text-[11px] text-muted-foreground truncate">{user?.email || 'Loading...'}</p>
               </div>
               <div className="py-1">
-                <Link
-                  href={`${roleBasePath}/profile`}
-                  onClick={() => setIsUserMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
-                >
-                  <User className="w-4 h-4 text-muted-foreground" /> Profile
-                </Link>
-                <Link
-                  href={settingsPath}
-                  onClick={() => setIsUserMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
-                >
-                  <Settings className="w-4 h-4 text-muted-foreground" /> Settings
-                </Link>
+                {role === 'ADMIN' ? (
+                  <>
+                    <Link
+                      href="/admin/profile"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
+                    >
+                      <User className="w-4 h-4 text-muted-foreground" /> Profile
+                    </Link>
+                    <Link
+                      href="/admin/settings"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
+                    >
+                      <Settings className="w-4 h-4 text-muted-foreground" /> Settings
+                    </Link>
+                  </>
+                ) : (
+                  <Link
+                    href={`${roleBasePath}/profile`}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
+                  >
+                    <User className="w-4 h-4 text-muted-foreground" /> Profile & Settings
+                  </Link>
+                )}
               </div>
               <div className="py-1 border-t border-border/40">
                 <button
