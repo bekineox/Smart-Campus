@@ -61,12 +61,23 @@ const SessionContext = createContext<SessionContextValue>({
 
 // ─── LocalStorage reader ─────────────────────────────────────────────────────
 
+let cachedRaw: string | null = null;
+let cachedParsed: SessionUser | null = null;
+
 function getSessionSnapshot(): SessionUser | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem('smartCampusUser');
     if (!raw) return null;
-    return JSON.parse(raw) as SessionUser;
+    
+    // Only parse if the raw string changed, to avoid returning a new object reference every time
+    // which causes useSyncExternalStore to trigger an infinite re-render loop (React Error #185)
+    if (raw !== cachedRaw) {
+      cachedRaw = raw;
+      cachedParsed = JSON.parse(raw) as SessionUser;
+    }
+    
+    return cachedParsed;
   } catch {
     return null;
   }
