@@ -62,6 +62,7 @@ const SessionContext = createContext<SessionContextValue>({
 // ─── LocalStorage reader ─────────────────────────────────────────────────────
 
 function getSessionSnapshot(): SessionUser | null {
+  if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem('smartCampusUser');
     if (!raw) return null;

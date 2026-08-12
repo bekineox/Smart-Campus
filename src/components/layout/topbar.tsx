@@ -84,8 +84,8 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     labelMap.set(navConfig.settingsHref, 'Settings');
     labelMap.set(navConfig.profileHref, 'Profile');
 
-    // Parse the pathname into segments
-    const segments = pathname.split('/').filter(Boolean);
+    // Construct breadcrumbs from the pathname and navigation config
+    const segments = (pathname || '').split('/').filter(Boolean);
     const crumbs: { label: string; href: string }[] = [];
 
     // First crumb: portal name
