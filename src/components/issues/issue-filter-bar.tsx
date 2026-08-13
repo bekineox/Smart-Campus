@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
+import { useDebounce } from '@/hooks/use-debounce';
 import { Button } from '@/components/ui/button';
 import { Search, X } from 'lucide-react';
 import {
@@ -65,15 +66,29 @@ export function IssueFilterBar({
   buildings,
 }: IssueFilterBarProps) {
   const [searchVal, setSearchVal] = useState(filterParams.search || '');
+  const debouncedSearch = useDebounce(searchVal, 300);
 
   useEffect(() => {
     setSearchVal(filterParams.search || '');
   }, [filterParams.search]);
 
-  // Use a debounce or simple onBlur/Enter for search, or just onChange
+  const lastSubmittedSearch = React.useRef(filterParams.search || '');
+
+  // ⚡ Bolt Optimization: Debounce the search input to reduce the number of URL
+  // updates and re-renders while the user is actively typing.
+  useEffect(() => {
+    // Only call updateFilters when the *debounced* search value changes.
+    // By using a ref for lastSubmittedSearch, we avoid a race condition
+    // where external updates (like "Clear Filters") immediately trigger a
+    // re-render and cause the old debounced value to overwrite the new state.
+    if (debouncedSearch !== lastSubmittedSearch.current) {
+      lastSubmittedSearch.current = debouncedSearch;
+      updateFilters({ search: debouncedSearch });
+    }
+  }, [debouncedSearch, updateFilters]);
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchVal(e.target.value);
-    updateFilters({ search: e.target.value });
   };
 
   return (
