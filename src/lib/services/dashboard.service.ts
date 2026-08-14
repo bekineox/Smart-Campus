@@ -11,22 +11,84 @@ export class DashboardService {
         assignedDepartment: { select: { name: true } },
         _count: { select: { upvotes: true } },
       },
+      // ⚡ Bolt: Native DB sorting for recent reports avoids O(N log N) JS sorts
+      orderBy: { createdAt: 'desc' },
     });
 
     const monthFormatter = new Intl.DateTimeFormat('en-US', { month: 'short' });
     const now = new Date();
 
     const total = issues.length;
-    const reported = issues.filter((issue) => issue.status === 'REPORTED').length;
-    const assigned = issues.filter((issue) => issue.status === 'ASSIGNED').length;
-    const inProgress = issues.filter((issue) => issue.status === 'IN_PROGRESS').length;
-    const verification = issues.filter((issue) => issue.status === 'VERIFICATION').length;
-    const resolved = issues.filter((issue) => issue.status === 'RESOLVED').length;
-    const rejected = issues.filter((issue) => issue.status === 'REJECTED').length;
+
+    // ⚡ Bolt: Single pass O(N) array iteration instead of 27 separate filter/reduce passes
+    let reported = 0, assigned = 0, inProgress = 0, verification = 0, resolved = 0, rejected = 0;
+    let critical = 0;
+    let totalVotes = 0;
+    const byCategory = { DORMITORY: 0, WATER: 0, ELECTRICITY: 0, CLASSROOM: 0, CAFETERIA: 0, ENVIRONMENT: 0, SECURITY: 0 };
+    const byPriority = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
+    const deptStats: Record<string, { total: number; active: number; resolved: number }> = {};
+    const activityLevelsRecord: Record<string, number> = {};
+
+    // Prepare trend tracking setup
+    const trendMap = new Map<string, { opened: number; resolved: number }>();
+    for (let index = 0; index < 8; index++) {
+      const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
+      trendMap.set(`${date.getFullYear()}-${date.getMonth()}`, { opened: 0, resolved: 0 });
+    }
+
+    for (let i = 0; i < total; i++) {
+      const issue = issues[i];
+      const status = issue.status;
+
+      // Status counts
+      if (status === 'REPORTED') reported++;
+      else if (status === 'ASSIGNED') assigned++;
+      else if (status === 'IN_PROGRESS') inProgress++;
+      else if (status === 'VERIFICATION') verification++;
+      else if (status === 'RESOLVED') resolved++;
+      else if (status === 'REJECTED') rejected++;
+
+      // Priority counts
+      if (issue.priority === 'CRITICAL') critical++;
+      if (byPriority[issue.priority as keyof typeof byPriority] !== undefined) {
+        byPriority[issue.priority as keyof typeof byPriority]++;
+      }
+
+      // Category counts
+      if (byCategory[issue.category as keyof typeof byCategory] !== undefined) {
+        byCategory[issue.category as keyof typeof byCategory]++;
+      }
+
+      // Votes
+      totalVotes += (issue._count?.upvotes ?? 0);
+
+      // Department stats
+      const deptKey = issue.assignedDepartment?.name ?? 'Unassigned';
+      if (!deptStats[deptKey]) deptStats[deptKey] = { total: 0, active: 0, resolved: 0 };
+      deptStats[deptKey].total += 1;
+      if (status === 'RESOLVED') deptStats[deptKey].resolved += 1;
+      else if (status !== 'REJECTED') deptStats[deptKey].active += 1;
+
+      // Activity levels & trends
+      // Native Date objects avoid instantiating new Date(issue.createdAt)
+      const createdDate = issue.createdAt;
+      const createdKey = `${createdDate.getFullYear()}-${createdDate.getMonth()}-${createdDate.getDate()}`;
+      activityLevelsRecord[createdKey] = (activityLevelsRecord[createdKey] ?? 0) + 1;
+
+      const createdTrendKey = `${createdDate.getFullYear()}-${createdDate.getMonth()}`;
+      const trendData = trendMap.get(createdTrendKey);
+      if (trendData) trendData.opened++;
+
+      if (status === 'RESOLVED') {
+        const updatedDate = issue.updatedAt;
+        const updatedTrendKey = `${updatedDate.getFullYear()}-${updatedDate.getMonth()}`;
+        const updatedTrendData = trendMap.get(updatedTrendKey);
+        if (updatedTrendData) updatedTrendData.resolved++;
+      }
+    }
+
     const active = reported + assigned + inProgress + verification;
     const assignedOrBeyond = assigned + inProgress + verification + resolved;
-    const critical = issues.filter((issue) => issue.priority === 'CRITICAL').length;
-    const totalVotes = issues.reduce((sum, issue) => sum + (issue._count?.upvotes ?? 0), 0);
     const resolutionRate = total ? Math.round((resolved / total) * 100) : 0;
     const assignmentRate = total ? Math.round((assignedOrBeyond / total) * 100) : 0;
     const escalationRate = total ? Math.round((critical / total) * 100) : 0;
@@ -34,56 +96,35 @@ export class DashboardService {
 
     const trend = Array.from({ length: 8 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
-      const month = date.getMonth();
-      const year = date.getFullYear();
-      const opened = issues.filter((issue) => {
-        const created = new Date(issue.createdAt);
-        return created.getMonth() === month && created.getFullYear() === year;
-      }).length;
-      const resolvedForMonth = issues.filter((issue) => {
-        const updated = new Date(issue.updatedAt);
-        return issue.status === 'RESOLVED' && updated.getMonth() === month && updated.getFullYear() === year;
-      }).length;
-
+      const key = `${date.getFullYear()}-${date.getMonth()}`;
+      const stats = trendMap.get(key) || { opened: 0, resolved: 0 };
       return {
         label: monthFormatter.format(date),
-        opened,
-        resolved: resolvedForMonth,
-        total: opened + resolvedForMonth,
+        opened: stats.opened,
+        resolved: stats.resolved,
+        total: stats.opened + stats.resolved,
       };
     });
 
-    const departmentRows = Object.entries(
-      issues.reduce((acc: Record<string, { total: number; active: number; resolved: number }>, issue) => {
-        const key = issue.assignedDepartment?.name ?? 'Unassigned';
-        acc[key] ??= { total: 0, active: 0, resolved: 0 };
-        acc[key].total += 1;
-        if (issue.status === 'RESOLVED') acc[key].resolved += 1;
-        if (issue.status !== 'RESOLVED' && issue.status !== 'REJECTED') acc[key].active += 1;
-        return acc;
-      }, {} as Record<string, { total: number; active: number; resolved: number }>)
-    )
-      .sort((a: [string, any], b: [string, any]) => b[1].total - a[1].total)
+    const departmentRows = Object.entries(deptStats)
+      .sort((a, b) => b[1].total - a[1].total)
       .slice(0, 5);
 
-    const recentReports = [...issues]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5);
+    // Array is already sorted by createdAt desc from Prisma
+    const recentReports = issues.slice(0, 5);
 
-    const activityLevelsRecord: Record<string, number> = {};
-    issues.forEach((issue) => {
-      const created = new Date(issue.createdAt);
-      const key = `${created.getFullYear()}-${created.getMonth()}-${created.getDate()}`;
-      activityLevelsRecord[key] = (activityLevelsRecord[key] ?? 0) + 1;
-    });
-
-    const issuesByImpactLevel = [...issues].sort((a, b) => {
+    // ⚡ Bolt: Compute sorts for impact and affected without copying array if possible
+    // Note: slice() creates the copy we sort
+    const issuesByImpactLevel = issues.slice().sort((a, b) => {
       const levels = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
       const aVal = levels[a.impactLevel as keyof typeof levels] || 1;
       const bVal = levels[b.impactLevel as keyof typeof levels] || 1;
       return bVal - aVal;
     }).slice(0, 10);
-    const issuesByAffectedCount = [...issues].sort((a, b) => (b.affectedStudentsCount ?? 0) - (a.affectedStudentsCount ?? 0)).slice(0, 10);
+
+    const issuesByAffectedCount = issues.slice().sort((a, b) =>
+      (b.affectedStudentsCount ?? 0) - (a.affectedStudentsCount ?? 0)
+    ).slice(0, 10);
 
     const byStatus = {
       REPORTED: reported,
@@ -93,15 +134,6 @@ export class DashboardService {
       RESOLVED: resolved,
       REJECTED: rejected,
     };
-    const byCategory = { DORMITORY: 0, WATER: 0, ELECTRICITY: 0, CLASSROOM: 0, CAFETERIA: 0, ENVIRONMENT: 0, SECURITY: 0 };
-    const byPriority = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
-    
-    issues.forEach((issue) => {
-      if (byCategory[issue.category as keyof typeof byCategory] !== undefined)
-        byCategory[issue.category as keyof typeof byCategory]++;
-      if (byPriority[issue.priority as keyof typeof byPriority] !== undefined)
-        byPriority[issue.priority as keyof typeof byPriority]++;
-    });
 
     const activeQueue = reported + assigned + inProgress + verification;
 
