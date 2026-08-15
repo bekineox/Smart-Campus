@@ -17,39 +17,63 @@ export class DashboardService {
     const now = new Date();
 
     const total = issues.length;
-    const reported = issues.filter((issue) => issue.status === 'REPORTED').length;
-    const assigned = issues.filter((issue) => issue.status === 'ASSIGNED').length;
-    const inProgress = issues.filter((issue) => issue.status === 'IN_PROGRESS').length;
-    const verification = issues.filter((issue) => issue.status === 'VERIFICATION').length;
-    const resolved = issues.filter((issue) => issue.status === 'RESOLVED').length;
-    const rejected = issues.filter((issue) => issue.status === 'REJECTED').length;
+    let reported = 0, assigned = 0, inProgress = 0, verification = 0, resolved = 0, rejected = 0;
+    let critical = 0;
+    let totalVotes = 0;
+
+    // Pre-initialize trend map for the last 8 months to ensure all months are present
+    const trendMap = new Map<string, { opened: number, resolved: number, label: string }>();
+    const trendKeys: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - (7 - i), 1);
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      trendMap.set(key, { opened: 0, resolved: 0, label: monthFormatter.format(d) });
+      trendKeys.push(key);
+    }
+
+    // ⚡ Bolt: Single pass computation for dashboard metrics to avoid O(N*M) sequential array iterations.
+    // This replaces multiple sequential .filter() and .reduce() loops with one pass.
+    for (const issue of issues) {
+      if (issue.status === 'REPORTED') reported++;
+      else if (issue.status === 'ASSIGNED') assigned++;
+      else if (issue.status === 'IN_PROGRESS') inProgress++;
+      else if (issue.status === 'VERIFICATION') verification++;
+      else if (issue.status === 'RESOLVED') resolved++;
+      else if (issue.status === 'REJECTED') rejected++;
+
+      if (issue.priority === 'CRITICAL') critical++;
+      totalVotes += (issue._count?.upvotes ?? 0);
+
+      // Trend accumulation
+      const createdDate = new Date(issue.createdAt);
+      const createdKey = `${createdDate.getFullYear()}-${createdDate.getMonth()}`;
+      if (trendMap.has(createdKey)) {
+        trendMap.get(createdKey)!.opened++;
+      }
+
+      if (issue.status === 'RESOLVED') {
+        const updatedDate = new Date(issue.updatedAt);
+        const updatedKey = `${updatedDate.getFullYear()}-${updatedDate.getMonth()}`;
+        if (trendMap.has(updatedKey)) {
+          trendMap.get(updatedKey)!.resolved++;
+        }
+      }
+    }
+
     const active = reported + assigned + inProgress + verification;
     const assignedOrBeyond = assigned + inProgress + verification + resolved;
-    const critical = issues.filter((issue) => issue.priority === 'CRITICAL').length;
-    const totalVotes = issues.reduce((sum, issue) => sum + (issue._count?.upvotes ?? 0), 0);
     const resolutionRate = total ? Math.round((resolved / total) * 100) : 0;
     const assignmentRate = total ? Math.round((assignedOrBeyond / total) * 100) : 0;
     const escalationRate = total ? Math.round((critical / total) * 100) : 0;
     const engagementRate = total ? Math.min(100, Math.round((totalVotes / Math.max(total, 1)) * 25)) : 0;
 
-    const trend = Array.from({ length: 8 }, (_, index) => {
-      const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
-      const month = date.getMonth();
-      const year = date.getFullYear();
-      const opened = issues.filter((issue) => {
-        const created = new Date(issue.createdAt);
-        return created.getMonth() === month && created.getFullYear() === year;
-      }).length;
-      const resolvedForMonth = issues.filter((issue) => {
-        const updated = new Date(issue.updatedAt);
-        return issue.status === 'RESOLVED' && updated.getMonth() === month && updated.getFullYear() === year;
-      }).length;
-
+    const trend = trendKeys.map(key => {
+      const data = trendMap.get(key)!;
       return {
-        label: monthFormatter.format(date),
-        opened,
-        resolved: resolvedForMonth,
-        total: opened + resolvedForMonth,
+        label: data.label,
+        opened: data.opened,
+        resolved: data.resolved,
+        total: data.opened + data.resolved,
       };
     });
 
