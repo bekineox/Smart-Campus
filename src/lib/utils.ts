@@ -5,6 +5,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+const defaultDateFormatter = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+
 /** Format a date for display, e.g. "Jan 1, 2026". Returns "" for invalid input. */
 export function formatDate(
   date: Date | string | number,
@@ -12,10 +18,12 @@ export function formatDate(
 ): string {
   const parsed = new Date(date)
   if (Number.isNaN(parsed.getTime())) return ""
-  return parsed.toLocaleDateString(
-    "en-US",
-    options ?? { year: "numeric", month: "short", day: "numeric" },
-  )
+
+  if (!options) {
+    return defaultDateFormatter.format(parsed);
+  }
+
+  return parsed.toLocaleDateString("en-US", options);
 }
 
 export function formatRelativeTime(dateString: string | Date | number) {

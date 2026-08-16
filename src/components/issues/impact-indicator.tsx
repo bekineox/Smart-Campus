@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils';
 import { IMPACT_LEVEL_STYLES } from '@/lib/design-system';
 import type { ImpactLevel } from '@/shared';
 
+const numberFormatter = new Intl.NumberFormat(undefined);
 
 export function ImpactLevelBadge({
   impactLevel,
@@ -52,7 +53,7 @@ export function ImpactSummaryBadge({
         className
       )}
     >
-      🙋 {affectedStudentsCount.toLocaleString()} affected
+      🙋 {numberFormatter.format(affectedStudentsCount)} affected
     </span>
   );
 }

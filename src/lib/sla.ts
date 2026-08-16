@@ -17,13 +17,15 @@ export type SlaInfo = {
   progressPercent: number;
 };
 
+const dueLabelFormatter = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 function formatDueLabel(date: Date) {
-  return date.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return dueLabelFormatter.format(date);
 }
 
 function formatDuration(hours: number) {

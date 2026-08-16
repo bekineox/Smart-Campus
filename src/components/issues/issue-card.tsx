@@ -12,6 +12,13 @@ import { getSlaInfo } from '@/lib/sla';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Building2, MapPin, ThumbsUp, ChevronRight } from 'lucide-react';
 
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+});
+
+const numberFormatter = new Intl.NumberFormat(undefined);
+
 type IssueCardProps = {
   issue: IssueLike;
   onClick?: () => void;
@@ -85,10 +92,7 @@ export function IssueCard({
               {dept}
             </span>
             <span className="text-muted-foreground">
-              {new Date(issue.createdAt).toLocaleDateString(undefined, {
-                month: 'short',
-                day: 'numeric',
-              })}
+              {dateFormatter.format(new Date(issue.createdAt))}
             </span>
             <span className={cn(
               'rounded-full px-2 py-0.5 text-[11px] font-semibold',
@@ -107,11 +111,11 @@ export function IssueCard({
           <div className="flex flex-wrap items-center gap-3 text-[12px] font-medium text-foreground">
             {affected > 0 && (
               <span aria-label={`${affected} students affected`}>
-                🙋 {affected.toLocaleString()} Students Affected
+                🙋 {numberFormatter.format(affected)} Students Affected
               </span>
             )}
             <span aria-label={`${votes} support votes`}>
-              👍 {votes.toLocaleString()} Support Votes
+              👍 {numberFormatter.format(votes)} Support Votes
             </span>
           </div>
         </div>
@@ -131,7 +135,7 @@ export function IssueCard({
               )}
             >
               <ThumbsUp className={cn('h-3.5 w-3.5', hasUpvoted && 'fill-current')} />
-              {votes}
+              {votes > 0 ? numberFormatter.format(votes) : 0}
             </button>
           )}
           <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
