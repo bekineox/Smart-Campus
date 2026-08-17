@@ -275,6 +275,7 @@ export function IssueComments({
                         disabled={isDeleting}
                         className="absolute -left-8 top-1/2 -translate-y-1/2 p-1.5 text-destructive opacity-0 transition-opacity hover:bg-destructive/10 rounded-md group-hover:opacity-100 disabled:opacity-50"
                         title="Delete comment"
+                        aria-label="Delete comment"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -304,6 +305,8 @@ export function IssueComments({
                   type="button"
                   onClick={() => setPendingImageUrl(null)}
                   className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow-sm hover:bg-destructive/90"
+                  title="Remove attachment"
+                  aria-label="Remove attachment"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -327,6 +330,7 @@ export function IssueComments({
                 disabled={isUploading || isSending}
                 onClick={() => fileInputRef.current?.click()}
                 title="Attach photo"
+                aria-label="Attach photo"
               >
                 {isUploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -344,6 +348,7 @@ export function IssueComments({
                   className="min-h-[40px] w-full resize-none rounded-xl border border-input bg-background px-4 py-2.5 text-[13px] outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50"
                   rows={1}
                   disabled={isUploading || isSending}
+                  aria-label="Type a message"
                 />
               </div>
 
@@ -352,6 +357,8 @@ export function IssueComments({
                 size="icon"
                 disabled={(!input.trim() && !pendingImageUrl) || isUploading || isSending}
                 className="shrink-0 rounded-xl"
+                title="Send message"
+                aria-label="Send message"
               >
                 {isSending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
