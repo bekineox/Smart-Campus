@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { FilterParams, SortParams } from '@/lib/issue-filtering';
+import { useDebounce } from '@/hooks/use-debounce';
 
 const STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Statuses' },
@@ -66,14 +67,25 @@ export function IssueFilterBar({
 }: IssueFilterBarProps) {
   const [searchVal, setSearchVal] = useState(filterParams.search || '');
 
+  // Debounce the search input to prevent excessive router.push calls and server-side re-renders on every keystroke.
+  // This solves a specific performance bottleneck in Next.js App Router where updating URL parameters is expensive.
+  const debouncedSearchVal = useDebounce(searchVal, 300);
+
   useEffect(() => {
     setSearchVal(filterParams.search || '');
   }, [filterParams.search]);
 
-  // Use a debounce or simple onBlur/Enter for search, or just onChange
+  useEffect(() => {
+    // Only update filters if the debounced value is different from the current filterParams.search,
+    // accounting for undefined and empty string being effectively the same here.
+    const currentSearch = filterParams.search || '';
+    if (debouncedSearchVal !== currentSearch) {
+      updateFilters({ search: debouncedSearchVal });
+    }
+  }, [debouncedSearchVal, filterParams.search, updateFilters]);
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchVal(e.target.value);
-    updateFilters({ search: e.target.value });
   };
 
   return (
