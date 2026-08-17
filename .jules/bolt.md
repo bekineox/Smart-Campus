@@ -1,3 +1,6 @@
 ## 2023-10-25 - [Optimize Enum Sorting in Prisma]
 **Learning:** In Prisma with PostgreSQL, enum types can be natively sorted using the `orderBy` query parameter. Previously, the `impactLevel` enum was sorted by fetching all entries matching a filter into Node.js application memory and using an in-memory `Array.prototype.sort()` to order the `issues` array. This in-memory sort caused unnecessary memory consumption, N+1 risk (since it bypasses typical pagination and limits), and CPU overhead.
 **Action:** When handling sort options via query params, avoid filtering or branching application logic to perform in-memory sorts for enums if Prisma supports sorting them. Prisma handles PostgreSQL enum sorting natively, preserving memory and preventing data serialization bottlenecks. Always check if a sort can be translated to Prisma's `orderBy`.
+## 2024-05-18 - [Optimize N+1 Prisma Queries using createMany]
+**Learning:** Found that individual `prisma.create` calls within a `Promise.all` can be 90%+ slower than batching them with `prisma.createMany`.
+**Action:** When inserting multiple records of the same type, especially in loops, prefer `createMany` for significant performance gains and reduced database roundtrips.

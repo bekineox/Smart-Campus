@@ -154,17 +154,14 @@ export class IssueService {
 
       const uploadResults = await Promise.all(uploadPromises);
 
-      await Promise.all(
-        uploadResults.map((result) =>
-          prisma.issueImage.create({
-            data: {
-              secure_url: result.url,
-              public_id: result.publicId,
-              issueId: newIssue.id,
-            },
-          })
-        )
-      );
+      // Batch insert images for performance
+      await prisma.issueImage.createMany({
+        data: uploadResults.map((result) => ({
+          secure_url: result.url,
+          public_id: result.publicId,
+          issueId: newIssue.id,
+        })),
+      });
     }
 
     const issueWithImages = await prisma.issue.findUnique({
@@ -476,15 +473,14 @@ export class IssueService {
       // Replace image set atomically if new images were uploaded
       if (uploadedImages.length > 0) {
         await tx.issueImage.deleteMany({ where: { issueId: id } });
-        for (const img of uploadedImages) {
-          await tx.issueImage.create({
-            data: {
-              secure_url: img.url,
-              public_id: img.publicId,
-              issueId: id,
-            },
-          });
-        }
+        // Batch insert new images for performance
+        await tx.issueImage.createMany({
+          data: uploadedImages.map((img) => ({
+            secure_url: img.url,
+            public_id: img.publicId,
+            issueId: id,
+          })),
+        });
       }
 
       // Update the issue
