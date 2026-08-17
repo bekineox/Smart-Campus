@@ -70,10 +70,18 @@ export function IssueFilterBar({
     setSearchVal(filterParams.search || '');
   }, [filterParams.search]);
 
-  // Use a debounce or simple onBlur/Enter for search, or just onChange
+  // ⚡ Bolt: Debounce search input to prevent expensive Next.js router.push transitions on every keystroke
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchVal !== (filterParams.search || '')) {
+        updateFilters({ search: searchVal });
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchVal, filterParams.search, updateFilters]);
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchVal(e.target.value);
-    updateFilters({ search: e.target.value });
   };
 
   return (
