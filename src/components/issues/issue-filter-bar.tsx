@@ -70,10 +70,35 @@ export function IssueFilterBar({
     setSearchVal(filterParams.search || '');
   }, [filterParams.search]);
 
-  // Use a debounce or simple onBlur/Enter for search, or just onChange
+  const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const updateFiltersRef = React.useRef(updateFilters);
+
+  useEffect(() => {
+    updateFiltersRef.current = updateFilters;
+  }, [updateFilters]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  // Use a local ref-based timeout to debounce the router.push call
+  // without triggering effect loops or global state pollution.
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchVal(e.target.value);
-    updateFilters({ search: e.target.value });
+    const value = e.target.value;
+    setSearchVal(value);
+
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    timeoutRef.current = setTimeout(() => {
+      updateFiltersRef.current({ search: value });
+    }, 300);
   };
 
   return (

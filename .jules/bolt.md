@@ -1,3 +1,7 @@
 ## 2023-10-25 - [Optimize Enum Sorting in Prisma]
 **Learning:** In Prisma with PostgreSQL, enum types can be natively sorted using the `orderBy` query parameter. Previously, the `impactLevel` enum was sorted by fetching all entries matching a filter into Node.js application memory and using an in-memory `Array.prototype.sort()` to order the `issues` array. This in-memory sort caused unnecessary memory consumption, N+1 risk (since it bypasses typical pagination and limits), and CPU overhead.
 **Action:** When handling sort options via query params, avoid filtering or branching application logic to perform in-memory sorts for enums if Prisma supports sorting them. Prisma handles PostgreSQL enum sorting natively, preserving memory and preventing data serialization bottlenecks. Always check if a sort can be translated to Prisma's `orderBy`.
+
+## 2023-10-25 - [Debounce Input Changes for router.push in Next.js App Router]
+**Learning:** In the Next.js App Router, updating search parameters via `router.push` can cause expensive server-side re-renders and excessive CPU usage/UI lag. If an input field updates URL parameters on every keystroke, it creates a performance bottleneck.
+**Action:** Always throttle or debounce input changes that trigger `router.push` (e.g., search filters) using a custom hook like `useDebounce` to wait until the user stops typing before committing the route change.
