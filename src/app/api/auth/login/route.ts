@@ -3,11 +3,22 @@ import bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
 import { generateTokenPair, getClientIp, setAuthCookies } from '@/lib/auth';
 import { LoginSchema } from '@/shared';
+import { RateLimiter } from '@/lib/rate-limit';
+
+// Limit to 5 login attempts per minute per IP
+const loginRateLimiter = new RateLimiter({ maxRequests: 5, windowMs: 60 * 1000 });
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const validated = LoginSchema.parse(body);
+
+    const ipAddress = getClientIp(req);
+
+    // Apply rate limiting before hitting the database
+    if (loginRateLimiter.isRateLimited(ipAddress)) {
+      return NextResponse.json({ message: 'Too many login attempts. Please try again later.' }, { status: 429 });
+    }
 
     const user = await prisma.user.findUnique({
       where: { email: validated.email },
@@ -18,7 +29,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Invalid credentials' }, { status: 401 });
     }
 
-    const ipAddress = getClientIp(req);
     const userAgent = req.headers.get('user-agent') || undefined;
 
     await prisma.loginHistory.create({
