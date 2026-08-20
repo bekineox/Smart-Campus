@@ -476,15 +476,13 @@ export class IssueService {
       // Replace image set atomically if new images were uploaded
       if (uploadedImages.length > 0) {
         await tx.issueImage.deleteMany({ where: { issueId: id } });
-        for (const img of uploadedImages) {
-          await tx.issueImage.create({
-            data: {
-              secure_url: img.url,
-              public_id: img.publicId,
-              issueId: id,
-            },
-          });
-        }
+        await tx.issueImage.createMany({
+          data: uploadedImages.map((img) => ({
+            secure_url: img.url,
+            public_id: img.publicId,
+            issueId: id,
+          })),
+        });
       }
 
       // Update the issue

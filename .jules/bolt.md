@@ -5,3 +5,6 @@
 ## 2023-10-25 - [Debounce Input Changes for router.push in Next.js App Router]
 **Learning:** In the Next.js App Router, updating search parameters via `router.push` can cause expensive server-side re-renders and excessive CPU usage/UI lag. If an input field updates URL parameters on every keystroke, it creates a performance bottleneck.
 **Action:** Always throttle or debounce input changes that trigger `router.push` (e.g., search filters) using a custom hook like `useDebounce` to wait until the user stops typing before committing the route change.
+## 2026-08-20 - N+1 Query Fix with createMany
+**Learning:** Using Prisma's `createMany` instead of sequential `create` in a loop dramatically reduces DB overhead and transaction time by resolving N+1 query patterns.
+**Action:** When inserting multiple rows into the same table inside a transaction, always prefer bulk insertion strategies like `createMany` rather than iterating over an array and inserting sequentially.
