@@ -98,7 +98,7 @@ export default function AdminProfilePage() {
       setSuccessMsg('Profile updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -130,7 +130,7 @@ export default function AdminProfilePage() {
         clearAuth();
       }, 2000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -167,7 +167,7 @@ export default function AdminProfilePage() {
         clearAuth();
       }, 2000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
