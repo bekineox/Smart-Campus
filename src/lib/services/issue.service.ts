@@ -97,9 +97,7 @@ export class IssueService {
     imageFiles: File[] = []
   ) {
     if (user.role !== 'STUDENT') {
-      const error = new Error('Only students can report new issues.');
-      (error as any).status = 403;
-      throw error;
+      throw new IssueServiceError('Only students can report new issues.', 403);
     }
 
     const validated = CreateIssueSchema.parse(payload);
