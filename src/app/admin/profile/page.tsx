@@ -15,8 +15,16 @@ import { clearAuth, fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { formatIssueTicketId } from '@/lib/design-system';
 
+interface SettingsCardProps {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  onSubmit?: React.FormEventHandler<HTMLFormElement>;
+}
+
 // Helper for Settings Cards
-const SettingsCard = ({ title, description, children, footer, onSubmit }: any) => (
+const SettingsCard = ({ title, description, children, footer, onSubmit }: SettingsCardProps) => (
   <form onSubmit={onSubmit} className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
     <div className="p-6 md:p-8 space-y-6">
       <div>
