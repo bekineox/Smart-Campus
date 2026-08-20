@@ -8,6 +8,9 @@
 ## 2026-08-20 - N+1 Query Fix with createMany
 **Learning:** Using Prisma's `createMany` instead of sequential `create` in a loop dramatically reduces DB overhead and transaction time by resolving N+1 query patterns.
 **Action:** When inserting multiple rows into the same table inside a transaction, always prefer bulk insertion strategies like `createMany` rather than iterating over an array and inserting sequentially.
+## 2024-11-20 - N+1 Query Optimization with Prisma createManyAndReturn
+**Learning:** In Prisma v6, `createManyAndReturn` is highly useful for replacing N+1 inserts where we also need the returned records to trigger subsequent side-effects (like emitting events). This eliminates massive database bottlenecks caused by `Promise.all` `.create` loops.
+**Action:** When finding `Promise.all` mapping over individual database inserts, immediately look for opportunities to convert it into a `createManyAndReturn` batch operation, ensuring that any business logic side effects are looped over locally after the database responds.
 ## 2026-08-20 - Parallelize I/O bounds with Promise.allSettled
 **Learning:** Sequential await calls in loops for network or external API operations cause high latency due to sequential round-tripping.
 **Action:** Always prefer concurrent processing for independent async tasks, for example `Promise.allSettled` over sequential `await` in loops.
@@ -15,3 +18,7 @@
 ## 2026-08-20 - Optimize Database Inserts with createManyAndReturn
 **Learning:** In Prisma >= 5.14.0, bulk insert loops executing independent `.create` queries can be refactored with `createManyAndReturn` to solve N+1 query patterns while retaining the ability to process post-insert side effects (like event emissions) using the returned objects.
 **Action:** Always check if a loop containing `.create` queries inside `Promise.all` can be optimized with `createManyAndReturn`, especially when subsequent logic requires the generated database records.
+## 2024-05-30 - Network Wait Performance Optimization
+
+**Learning:** Converting sequential `for...of` loops performing network operations (like deleting images from Cloudinary) into parallel operations via `Promise.allSettled(items.map(...))` drastically improves runtime efficiency from O(N) wait time to O(1) wait time, heavily minimizing external latency.
+**Action:** When performing bulk I/O or network requests (like batch image deletion) that do not explicitly depend on one another, always map array elements into independent promises and await them collectively (e.g., via `Promise.allSettled` or `Promise.all`).

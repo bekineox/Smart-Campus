@@ -85,10 +85,13 @@ export async function POST(
     });
 
     return NextResponse.json(comment, { status: 201 });
-  } catch (error: any) {
-    if (error?.name === 'ZodError') {
-      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.name === 'ZodError') {
+        return NextResponse.json({ message: 'Validation failed', errors: (error as any).errors }, { status: 400 });
+      }
+      return NextResponse.json({ message: error.message || 'Failed to create comment' }, { status: 500 });
     }
-    return NextResponse.json({ message: error.message || 'Failed to create comment' }, { status: 500 });
+    return NextResponse.json({ message: 'Failed to create comment' }, { status: 500 });
   }
 }
