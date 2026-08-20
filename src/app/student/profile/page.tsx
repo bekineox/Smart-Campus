@@ -34,6 +34,14 @@ import {
   Settings,
 } from 'lucide-react';
 import Link from 'next/link';
+import { Issue } from '@prisma/client';
+
+type ProfileIssue = Issue & {
+  assignedDepartment?: { name: string } | null;
+  upvotes?: any[]; // The component expects an array here
+  hasUpvoted?: boolean;
+  _count?: { upvotes: number };
+};
 
 // Status config mapping for issues list
 const statusConfig: Record<string, { label: string; class: string; dot: string }> = {
@@ -97,7 +105,7 @@ export default function StudentProfilePage() {
   });
 
   // Fetch all issues to compute user stats & recent activity list
-  const { data: issues, isLoading: isIssuesLoading } = useQuery({
+  const { data: issues, isLoading: isIssuesLoading } = useQuery<ProfileIssue[]>({
     queryKey: ['issues'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/issues');
@@ -231,10 +239,10 @@ export default function StudentProfilePage() {
   };
 
   // Computations
-  const myIssues = issues?.filter((i: any) => i.authorId === profile?.id) || [];
+  const myIssues = issues?.filter((i) => i.authorId === profile?.id) || [];
   const reportsSubmitted = myIssues.length;
-  const reportsResolved = myIssues.filter((i: any) => i.status === 'RESOLVED').length;
-  const upvotesReceived = myIssues.reduce((sum: number, issue: any) => sum + (issue.upvotes?.length || 0), 0);
+  const reportsResolved = myIssues.filter((i) => i.status === 'RESOLVED').length;
+  const upvotesReceived = myIssues.reduce((sum, issue) => sum + (issue.upvotes?.length || 0), 0);
   const reputationPoints = (upvotesReceived * 10) + (reportsResolved * 50);
   const studentId = profile?.id ? `STU-${profile.id.slice(0, 8).toUpperCase()}` : 'STU-00000000';
 
@@ -496,7 +504,7 @@ export default function StudentProfilePage() {
                     </div>
                   ) : (
                     <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-                      {myIssues.slice(0, 5).map((issue: any, index: number) => {
+                      {myIssues.slice(0, 5).map((issue, index) => {
                         const status = statusConfig[issue.status] || { label: 'Reported', class: 'text-blue-500 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' };
                         const emoji = categoryEmoji[issue.category] || '📋';
                         const deptName = issue.assignedDepartment?.name || 'Not Assigned';
