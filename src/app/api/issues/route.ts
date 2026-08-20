@@ -105,16 +105,19 @@ export async function POST(req: Request) {
     const issueWithImages = await IssueService.createIssue(payload, user, imageFiles);
 
     return NextResponse.json(issueWithImages, { status: 201 });
-  } catch (error: any) {
+  } catch (error) {
     if (error instanceof UploadValidationError) {
       return NextResponse.json({ message: error.message }, { status: error.status });
     }
-    if (error?.name === 'ZodError') {
-      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
+    if (error instanceof Error) {
+      if (error.name === 'ZodError') {
+        return NextResponse.json({ message: 'Validation failed', errors: (error as any).errors }, { status: 400 });
+      }
+      if ((error as any).status === 403) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      return NextResponse.json({ message: error.message || 'Failed to create issue' }, { status: 500 });
     }
-    if (error?.status === 403) {
-      return NextResponse.json({ message: error.message }, { status: 403 });
-    }
-    return NextResponse.json({ message: error.message || 'Failed to create issue' }, { status: 500 });
+    return NextResponse.json({ message: 'Failed to create issue' }, { status: 500 });
   }
 }

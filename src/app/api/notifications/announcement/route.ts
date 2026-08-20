@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { createNotification } from '@/lib/notifications';
 import { createAuditLog } from '@/lib/audit';
+import { notificationEmitter } from '@/lib/events';
 
 const AnnouncementSchema = z.object({
   message: z.string().trim().min(5, 'Announcement message is too short').max(500),
@@ -23,9 +23,19 @@ export async function POST(req: Request) {
     }
 
     const users: Array<{ id: string }> = await prisma.user.findMany({ select: { id: true } });
-    const result = await Promise.all(
-      users.map((recipient) => createNotification(recipient.id, parsed.data.message))
-    );
+
+    // Performance optimization: Bulk insert notifications instead of N+1 queries
+    const result = await prisma.notification.createManyAndReturn({
+      data: users.map((recipient) => ({
+        userId: recipient.id,
+        message: parsed.data.message,
+      })),
+    });
+
+    // Emit events sequentially to preserve existing behavior without N+1 queries
+    for (const notification of result) {
+      notificationEmitter.emit('notification:created', notification);
+    }
 
     await createAuditLog({
       req,

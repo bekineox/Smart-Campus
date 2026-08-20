@@ -97,9 +97,7 @@ export class IssueService {
     imageFiles: File[] = []
   ) {
     if (user.role !== 'STUDENT') {
-      const error = new Error('Only students can report new issues.');
-      (error as any).status = 403;
-      throw error;
+      throw new IssueServiceError('Only students can report new issues.', 403);
     }
 
     const validated = CreateIssueSchema.parse(payload);
@@ -559,13 +557,16 @@ export class IssueService {
   private static async cleanupUploadedImages(
     uploaded: CloudinaryUploadResult[],
   ) {
-    for (const img of uploaded) {
-      try {
-        await deleteImage(img.publicId);
-      } catch (err) {
-        console.error(`Failed to cleanup uploaded Cloudinary image ${img.publicId}:`, err);
-      }
-    }
+    // ⚡ Bolt: Optimized to delete uploaded images concurrently to avoid sequential networking delay
+    await Promise.allSettled(
+      uploaded.map(async (img) => {
+        try {
+          await deleteImage(img.publicId);
+        } catch (err) {
+          console.error(`Failed to cleanup uploaded Cloudinary image ${img.publicId}:`, err);
+        }
+      })
+    );
   }
 
   /**
