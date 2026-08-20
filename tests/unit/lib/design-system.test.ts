@@ -50,12 +50,81 @@ describe('design-system utils', () => {
       priority: 'MEDIUM',
     };
 
+    it('calculates score with default fallbacks when fields are missing', () => {
+      const issue = {
+        updatedAt: '2024-01-01T00:00:00Z',
+      } as IssueLike;
+
+      const score = computeTrendingScore(issue);
+      const expectedRecency =
+        new Date('2024-01-01T00:00:00Z').getTime() / 1_000_000_000;
+
+      expect(score).toBe(1_000_000 + expectedRecency);
+    });
+
+    it('calculates score with provided fields', () => {
+      const issue = {
+        impactLevel: 'HIGH',
+        affectedStudentsCount: 5,
+        supportVotesCount: 10,
+        updatedAt: '2024-01-01T00:00:00Z',
+      } as IssueLike;
+
+      const score = computeTrendingScore(issue);
+      const expectedRecency =
+        new Date('2024-01-01T00:00:00Z').getTime() / 1_000_000_000;
+
+      expect(score).toBe(
+        3 * 1_000_000 + 5 * 1_000 + 10 * 10 + expectedRecency,
+      );
+    });
+
+    it('prioritizes supportVotesCount over _count.upvotes', () => {
+      const issue = {
+        impactLevel: 'LOW',
+        supportVotesCount: 15,
+        _count: { upvotes: 5 },
+        updatedAt: '2024-01-01T00:00:00Z',
+      } as unknown as IssueLike;
+
+      const score = computeTrendingScore(issue);
+      const expectedRecency =
+        new Date('2024-01-01T00:00:00Z').getTime() / 1_000_000_000;
+
+      expect(score).toBe(1_000_000 + 15 * 10 + expectedRecency);
+    });
+
+    it('uses _count.upvotes if supportVotesCount is not provided', () => {
+      const issue = {
+        impactLevel: 'LOW',
+        _count: { upvotes: 20 },
+        updatedAt: '2024-01-01T00:00:00Z',
+      } as unknown as IssueLike;
+
+      const score = computeTrendingScore(issue);
+      const expectedRecency =
+        new Date('2024-01-01T00:00:00Z').getTime() / 1_000_000_000;
+
+      expect(score).toBe(1_000_000 + 20 * 10 + expectedRecency);
+    });
+
     it('computes score correctly based on impact level', () => {
-      // Assuming IMPACT_LEVEL_RANK: LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4
-      const scoreLow = computeTrendingScore({ ...baseIssue, impactLevel: 'LOW' });
-      const scoreMedium = computeTrendingScore({ ...baseIssue, impactLevel: 'MEDIUM' });
-      const scoreHigh = computeTrendingScore({ ...baseIssue, impactLevel: 'HIGH' });
-      const scoreCritical = computeTrendingScore({ ...baseIssue, impactLevel: 'CRITICAL' });
+      const scoreLow = computeTrendingScore({
+        ...baseIssue,
+        impactLevel: 'LOW',
+      });
+      const scoreMedium = computeTrendingScore({
+        ...baseIssue,
+        impactLevel: 'MEDIUM',
+      });
+      const scoreHigh = computeTrendingScore({
+        ...baseIssue,
+        impactLevel: 'HIGH',
+      });
+      const scoreCritical = computeTrendingScore({
+        ...baseIssue,
+        impactLevel: 'CRITICAL',
+      });
 
       expect(scoreCritical).toBeGreaterThan(scoreHigh);
       expect(scoreHigh).toBeGreaterThan(scoreMedium);
@@ -63,44 +132,77 @@ describe('design-system utils', () => {
     });
 
     it('defaults to LOW impact level if not provided', () => {
-      const scoreLow = computeTrendingScore({ ...baseIssue, impactLevel: 'LOW' });
+      const scoreLow = computeTrendingScore({
+        ...baseIssue,
+        impactLevel: 'LOW',
+      });
       const scoreUndefined = computeTrendingScore(baseIssue);
+
       expect(scoreUndefined).toBe(scoreLow);
     });
 
     it('factors in affected students count', () => {
-      const scoreZero = computeTrendingScore({ ...baseIssue, affectedStudentsCount: 0 });
-      const scoreTen = computeTrendingScore({ ...baseIssue, affectedStudentsCount: 10 });
+      const scoreZero = computeTrendingScore({
+        ...baseIssue,
+        affectedStudentsCount: 0,
+      });
+      const scoreTen = computeTrendingScore({
+        ...baseIssue,
+        affectedStudentsCount: 10,
+      });
+
       expect(scoreTen).toBeGreaterThan(scoreZero);
-      // 10 students * 1_000 = 10_000 diff
       expect(scoreTen - scoreZero).toBe(10_000);
     });
 
     it('factors in support votes count', () => {
-      const scoreZero = computeTrendingScore({ ...baseIssue, supportVotesCount: 0 });
-      const scoreTen = computeTrendingScore({ ...baseIssue, supportVotesCount: 10 });
+      const scoreZero = computeTrendingScore({
+        ...baseIssue,
+        supportVotesCount: 0,
+      });
+      const scoreTen = computeTrendingScore({
+        ...baseIssue,
+        supportVotesCount: 10,
+      });
+
       expect(scoreTen).toBeGreaterThan(scoreZero);
-      // 10 votes * 10 = 100 diff
       expect(scoreTen - scoreZero).toBe(100);
     });
 
     it('falls back to _count.upvotes if supportVotesCount is not provided', () => {
-      const scoreFromSupport = computeTrendingScore({ ...baseIssue, supportVotesCount: 10 });
-      const scoreFromCount = computeTrendingScore({ ...baseIssue, _count: { upvotes: 10 } });
+      const scoreFromSupport = computeTrendingScore({
+        ...baseIssue,
+        supportVotesCount: 10,
+      });
+      const scoreFromCount = computeTrendingScore({
+        ...baseIssue,
+        _count: { upvotes: 10 },
+      });
+
       expect(scoreFromSupport).toBe(scoreFromCount);
     });
 
     it('factors in recency (updatedAt)', () => {
       const olderDate = new Date('2024-01-01T00:00:00Z');
       const newerDate = new Date('2024-01-02T00:00:00Z');
-      const olderIssue = { ...baseIssue, updatedAt: olderDate.toISOString() };
-      const newerIssue = { ...baseIssue, updatedAt: newerDate.toISOString() };
+
+      const olderIssue = {
+        ...baseIssue,
+        updatedAt: olderDate.toISOString(),
+      };
+      const newerIssue = {
+        ...baseIssue,
+        updatedAt: newerDate.toISOString(),
+      };
 
       const olderScore = computeTrendingScore(olderIssue);
       const newerScore = computeTrendingScore(newerIssue);
 
       expect(newerScore).toBeGreaterThan(olderScore);
-      expect(newerScore - olderScore).toBeCloseTo((newerDate.getTime() - olderDate.getTime()) / 1_000_000_000, 5);
+      expect(newerScore - olderScore).toBeCloseTo(
+        (newerDate.getTime() - olderDate.getTime()) / 1_000_000_000,
+        5,
+      );
     });
   });
 
@@ -117,47 +219,144 @@ describe('design-system utils', () => {
       priority: 'MEDIUM',
     };
 
-    const activeHigh = { ...baseIssue, id: '1', impactLevel: 'CRITICAL' } as IssueLike;
-    const activeMedium = { ...baseIssue, id: '2', impactLevel: 'HIGH' } as IssueLike;
-    const activeLow = { ...baseIssue, id: '3', impactLevel: 'LOW' } as IssueLike;
-    const resolvedIssue = { ...baseIssue, id: '4', impactLevel: 'CRITICAL', status: 'RESOLVED' } as IssueLike;
-    const rejectedIssue = { ...baseIssue, id: '5', impactLevel: 'CRITICAL', status: 'REJECTED' } as IssueLike;
+    const baseDate = '2024-01-01T00:00:00Z';
+
+    const issues: IssueLike[] = [
+      {
+        id: '1',
+        status: 'REPORTED',
+        impactLevel: 'LOW',
+        supportVotesCount: 5,
+        updatedAt: baseDate,
+      } as IssueLike,
+      {
+        id: '2',
+        status: 'RESOLVED',
+        impactLevel: 'CRITICAL',
+        supportVotesCount: 100,
+        updatedAt: baseDate,
+      } as IssueLike,
+      {
+        id: '3',
+        status: 'IN_PROGRESS',
+        impactLevel: 'HIGH',
+        supportVotesCount: 50,
+        updatedAt: baseDate,
+      } as IssueLike,
+      {
+        id: '4',
+        status: 'REJECTED',
+        impactLevel: 'CRITICAL',
+        supportVotesCount: 200,
+        updatedAt: baseDate,
+      } as IssueLike,
+      {
+        id: '5',
+        status: 'ASSIGNED',
+        impactLevel: 'MEDIUM',
+        supportVotesCount: 20,
+        updatedAt: baseDate,
+      } as IssueLike,
+    ];
+
+    it('filters out RESOLVED and REJECTED issues and sorts by score descending', () => {
+      const trending = getTrendingIssues(issues);
+
+      expect(trending).toHaveLength(3);
+      expect(trending[0].id).toBe('3');
+      expect(trending[1].id).toBe('5');
+      expect(trending[2].id).toBe('1');
+    });
+
+    it('limits the number of returned issues', () => {
+      const trending = getTrendingIssues(issues, 2);
+
+      expect(trending).toHaveLength(2);
+      expect(trending[0].id).toBe('3');
+      expect(trending[1].id).toBe('5');
+    });
 
     it('filters out RESOLVED and REJECTED issues', () => {
-      const issues = [activeHigh, resolvedIssue, rejectedIssue];
-      const trending = getTrendingIssues(issues);
+      const activeHigh = {
+        ...baseIssue,
+        id: '1',
+        impactLevel: 'CRITICAL',
+      } as IssueLike;
+      const resolvedIssue = {
+        ...baseIssue,
+        id: '4',
+        impactLevel: 'CRITICAL',
+        status: 'RESOLVED',
+      } as IssueLike;
+      const rejectedIssue = {
+        ...baseIssue,
+        id: '5',
+        impactLevel: 'CRITICAL',
+        status: 'REJECTED',
+      } as IssueLike;
+
+      const trending = getTrendingIssues([
+        activeHigh,
+        resolvedIssue,
+        rejectedIssue,
+      ]);
+
       expect(trending).toHaveLength(1);
       expect(trending[0].id).toBe('1');
     });
 
     it('sorts active issues by trending score in descending order', () => {
-      const issues = [activeLow, activeHigh, activeMedium];
-      const trending = getTrendingIssues(issues);
+      const activeHigh = {
+        ...baseIssue,
+        id: '1',
+        impactLevel: 'CRITICAL',
+      } as IssueLike;
+      const activeMedium = {
+        ...baseIssue,
+        id: '2',
+        impactLevel: 'HIGH',
+      } as IssueLike;
+      const activeLow = {
+        ...baseIssue,
+        id: '3',
+        impactLevel: 'LOW',
+      } as IssueLike;
+
+      const trending = getTrendingIssues([
+        activeLow,
+        activeHigh,
+        activeMedium,
+      ]);
+
       expect(trending).toHaveLength(3);
-      expect(trending[0].id).toBe('1'); // CRITICAL
-      expect(trending[1].id).toBe('2'); // HIGH
-      expect(trending[2].id).toBe('3'); // LOW
+      expect(trending[0].id).toBe('1');
+      expect(trending[1].id).toBe('2');
+      expect(trending[2].id).toBe('3');
     });
 
     it('limits the number of returned issues to 5 by default', () => {
-      const issues = Array.from({ length: 10 }, (_, i) => ({
+      const testIssues = Array.from({ length: 10 }, (_, i) => ({
         ...baseIssue,
         id: String(i),
-        affectedStudentsCount: i, // Higher index means higher score
+        affectedStudentsCount: i,
       }));
-      const trending = getTrendingIssues(issues);
+
+      const trending = getTrendingIssues(testIssues);
+
       expect(trending).toHaveLength(5);
       expect(trending[0].id).toBe('9');
       expect(trending[4].id).toBe('5');
     });
 
     it('respects a custom limit', () => {
-      const issues = Array.from({ length: 10 }, (_, i) => ({
+      const testIssues = Array.from({ length: 10 }, (_, i) => ({
         ...baseIssue,
         id: String(i),
         affectedStudentsCount: i,
       }));
-      const trending = getTrendingIssues(issues, 3);
+
+      const trending = getTrendingIssues(testIssues, 3);
+
       expect(trending).toHaveLength(3);
       expect(trending[0].id).toBe('9');
       expect(trending[2].id).toBe('7');
