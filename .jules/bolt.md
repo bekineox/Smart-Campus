@@ -11,3 +11,6 @@
 ## 2024-11-20 - N+1 Query Optimization with Prisma createManyAndReturn
 **Learning:** In Prisma v6, `createManyAndReturn` is highly useful for replacing N+1 inserts where we also need the returned records to trigger subsequent side-effects (like emitting events). This eliminates massive database bottlenecks caused by `Promise.all` `.create` loops.
 **Action:** When finding `Promise.all` mapping over individual database inserts, immediately look for opportunities to convert it into a `createManyAndReturn` batch operation, ensuring that any business logic side effects are looped over locally after the database responds.
+## 2026-08-20 - Parallelize I/O bounds with Promise.allSettled
+**Learning:** Sequential await calls in loops for network or external API operations cause high latency due to sequential round-tripping.
+**Action:** Always prefer concurrent processing for independent async tasks, for example `Promise.allSettled` over sequential `await` in loops.
