@@ -559,13 +559,16 @@ export class IssueService {
   private static async cleanupUploadedImages(
     uploaded: CloudinaryUploadResult[],
   ) {
-    for (const img of uploaded) {
-      try {
-        await deleteImage(img.publicId);
-      } catch (err) {
-        console.error(`Failed to cleanup uploaded Cloudinary image ${img.publicId}:`, err);
-      }
-    }
+    // ⚡ Bolt: Optimized to delete uploaded images concurrently to avoid sequential networking delay
+    await Promise.allSettled(
+      uploaded.map(async (img) => {
+        try {
+          await deleteImage(img.publicId);
+        } catch (err) {
+          console.error(`Failed to cleanup uploaded Cloudinary image ${img.publicId}:`, err);
+        }
+      })
+    );
   }
 
   /**
