@@ -16,10 +16,13 @@ export async function GET(req: Request) {
   try {
     const data = await DashboardService.getDepartmentOverview(user);
     return NextResponse.json(data);
-  } catch (error: any) {
-    if (error.message === 'Forbidden') {
-      return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.message === 'Forbidden') {
+        return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+      }
+      return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
     }
-    return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
+    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }
 }

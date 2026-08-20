@@ -102,14 +102,17 @@ export async function PATCH(
     // Delegate to service
     const updatedIssue = await IssueService.updateIssue(id, updateData, newFiles, user, req);
     return NextResponse.json(updatedIssue);
-  } catch (error: any) {
+  } catch (error) {
     if (error instanceof UploadValidationError) {
       return NextResponse.json({ message: error.message }, { status: error.status });
     }
     if (error instanceof IssueServiceError) {
       return NextResponse.json({ message: error.message }, { status: error.status });
     }
-    return NextResponse.json({ message: error.message || 'Failed to update issue' }, { status: 500 });
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message || 'Failed to update issue' }, { status: 500 });
+    }
+    return NextResponse.json({ message: 'Failed to update issue' }, { status: 500 });
   }
 }
 

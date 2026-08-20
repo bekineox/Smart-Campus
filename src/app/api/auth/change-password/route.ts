@@ -43,7 +43,10 @@ export async function POST(req: Request) {
     const response = NextResponse.json({ success: true });
     clearAuthCookies(response);
     return response;
-  } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Failed to change password' }, { status: 500 });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message || 'Failed to change password' }, { status: 500 });
+    }
+    return NextResponse.json({ message: 'Failed to change password' }, { status: 500 });
   }
 }
