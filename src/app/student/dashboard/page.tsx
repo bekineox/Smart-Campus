@@ -111,7 +111,7 @@ export default function DashboardPage() {
   const firstName = profile?.name?.split(' ')[0] ?? 'Student';
 
   const mappedRecentUpdates = recentUpdates
-    .map((issue: any) => {
+    .map((issue: IssueLike) => {
       let text = 'Recently reported';
       if (issue.status === 'RESOLVED') text = 'Marked as resolved';
       else if (issue.status === 'IN_PROGRESS') text = 'Status changed to in progress';
@@ -206,7 +206,7 @@ export default function DashboardPage() {
                 <p className="py-6 text-center text-[13px] text-muted-foreground">No recent updates.</p>
               ) : (
                 <ul className="mt-4 space-y-1">
-                  {mappedRecentUpdates.map((update: any) => (
+                  {mappedRecentUpdates.map((update) => (
                     <li key={update.id}>
                       <Link
                         href={`/student/issues/${update.id}`}
