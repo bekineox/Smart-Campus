@@ -8,6 +8,7 @@ export default defineConfig({
     },
   },
   test: {
+    env: { JWT_SECRET: 'test-jwt-secret' },
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],

@@ -5,7 +5,6 @@ import { prisma } from './prisma';
 
 type Role = 'STUDENT' | 'ADMIN' | 'STAFF';
 
-const DEV_JWT_SECRET = 'super-secret-key-for-development-only';
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
 const REFRESH_TOKEN_TTL_MS = REFRESH_TOKEN_TTL_SECONDS * 1000;
@@ -16,13 +15,10 @@ export const AUTH_PRESENT_COOKIE = 'sc_auth_present';
 export const COOKIE_AUTH_TOKEN_MARKER = '__smart_campus_cookie_auth__';
 
 function getJwtSecret(): string {
-  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
-
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET must be configured in production.');
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET must be configured.');
   }
-
-  return DEV_JWT_SECRET;
+  return process.env.JWT_SECRET;
 }
 
 /**

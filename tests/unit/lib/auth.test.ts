@@ -27,12 +27,15 @@ describe('hashRefreshToken', () => {
   it('falls back to JWT_SECRET when REFRESH_TOKEN_SECRET is not set', () => {
     process.env.JWT_SECRET = 'jwt-unit-secret';
     delete process.env.REFRESH_TOKEN_SECRET;
-
     const expected = createHmac('sha256', 'jwt-unit-secret')
       .update('token-123')
       .digest('hex');
-
     expect(hashRefreshToken('token-123')).toBe(expected);
+  });
+  it('throws if JWT_SECRET is not set and REFRESH_TOKEN_SECRET is not set', () => {
+    delete process.env.JWT_SECRET;
+    delete process.env.REFRESH_TOKEN_SECRET;
+    expect(() => hashRefreshToken('token-123')).toThrow('JWT_SECRET must be configured.');
   });
 
   it('prefers REFRESH_TOKEN_SECRET over JWT_SECRET', () => {
