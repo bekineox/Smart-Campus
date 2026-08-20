@@ -110,7 +110,10 @@ export async function POST(req: Request) {
     });
     setAuthCookies(response, newTokenPair);
     return response;
-  } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
+    }
+    return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }
 }

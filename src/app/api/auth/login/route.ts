@@ -53,9 +53,11 @@ export async function POST(req: Request) {
     });
     setAuthCookies(response, tokens);
     return response;
-  } catch (error: any) {
-    if (error?.name === 'ZodError') {
-      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.name === 'ZodError') {
+        return NextResponse.json({ message: 'Validation failed', errors: (error as any).errors }, { status: 400 });
+      }
     }
     console.error('Login Route Error:', error);
     return NextResponse.json(
