@@ -19,9 +19,18 @@ export async function notifyAdmins(message: string, issueId?: string) {
     select: { id: true },
   });
   if (admins.length > 0) {
-    const created = await Promise.all(
-      admins.map((admin) => createNotification(admin.id, message, issueId))
-    );
+    // ⚡ Bolt: Bulk insert notifications instead of N+1 independent queries
+    const created = await prisma.notification.createManyAndReturn({
+      data: admins.map((admin) => ({
+        userId: admin.id,
+        message,
+        issueId,
+      })),
+    });
+    // Emit events exactly like createNotification did
+    created.forEach((notification) => {
+      notificationEmitter.emit('notification:created', notification);
+    });
     return created;
   }
 }
@@ -40,9 +49,18 @@ export async function notifyDepartmentManagers(
     select: { id: true },
   });
   if (managers.length > 0) {
-    const created = await Promise.all(
-      managers.map((manager) => createNotification(manager.id, message, issueId))
-    );
+    // ⚡ Bolt: Bulk insert notifications instead of N+1 independent queries
+    const created = await prisma.notification.createManyAndReturn({
+      data: managers.map((manager) => ({
+        userId: manager.id,
+        message,
+        issueId,
+      })),
+    });
+    // Emit events exactly like createNotification did
+    created.forEach((notification) => {
+      notificationEmitter.emit('notification:created', notification);
+    });
     return created;
   }
 }
