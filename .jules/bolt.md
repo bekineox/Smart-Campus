@@ -8,3 +8,6 @@
 ## 2026-08-20 - N+1 Query Fix with createMany
 **Learning:** Using Prisma's `createMany` instead of sequential `create` in a loop dramatically reduces DB overhead and transaction time by resolving N+1 query patterns.
 **Action:** When inserting multiple rows into the same table inside a transaction, always prefer bulk insertion strategies like `createMany` rather than iterating over an array and inserting sequentially.
+## 2026-08-20 - Parallelize I/O bounds with Promise.allSettled
+**Learning:** Sequential await calls in loops for network or external API operations cause high latency due to sequential round-tripping.
+**Action:** Always prefer concurrent processing for independent async tasks, for example `Promise.allSettled` over sequential `await` in loops.

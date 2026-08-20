@@ -540,13 +540,16 @@ export class IssueService {
   private static async cleanupOldImages(
     oldImages: Array<{ public_id: string }>,
   ) {
-    for (const img of oldImages) {
-      try {
-        await deleteImage(img.public_id);
-      } catch (err) {
-        console.error(`Failed to delete old Cloudinary image ${img.public_id}:`, err);
-      }
-    }
+    // Optimized to delete multiple old images concurrently to avoid sequential networking delay
+    await Promise.allSettled(
+      oldImages.map(async (img) => {
+        try {
+          await deleteImage(img.public_id);
+        } catch (err) {
+          console.error(`Failed to delete old Cloudinary image ${img.public_id}:`, err);
+        }
+      })
+    );
   }
 
   /**
