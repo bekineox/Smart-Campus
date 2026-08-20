@@ -15,6 +15,9 @@
 **Learning:** Sequential await calls in loops for network or external API operations cause high latency due to sequential round-tripping.
 **Action:** Always prefer concurrent processing for independent async tasks, for example `Promise.allSettled` over sequential `await` in loops.
 
+## 2026-08-20 - Optimize Database Inserts with createManyAndReturn
+**Learning:** In Prisma >= 5.14.0, bulk insert loops executing independent `.create` queries can be refactored with `createManyAndReturn` to solve N+1 query patterns while retaining the ability to process post-insert side effects (like event emissions) using the returned objects.
+**Action:** Always check if a loop containing `.create` queries inside `Promise.all` can be optimized with `createManyAndReturn`, especially when subsequent logic requires the generated database records.
 ## 2024-05-30 - Network Wait Performance Optimization
 
 **Learning:** Converting sequential `for...of` loops performing network operations (like deleting images from Cloudinary) into parallel operations via `Promise.allSettled(items.map(...))` drastically improves runtime efficiency from O(N) wait time to O(1) wait time, heavily minimizing external latency.
