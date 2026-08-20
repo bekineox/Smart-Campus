@@ -19,9 +19,20 @@ export async function notifyAdmins(message: string, issueId?: string) {
     select: { id: true },
   });
   if (admins.length > 0) {
-    const created = await Promise.all(
-      admins.map((admin) => createNotification(admin.id, message, issueId))
-    );
+    // ⚡ Bolt: Replaced N+1 `createNotification` calls with a batched `createManyAndReturn`
+    // This reduces the database roundtrips from O(N) to O(1) for high performance.
+    const created = await prisma.notification.createManyAndReturn({
+      data: admins.map((admin) => ({
+        userId: admin.id,
+        message,
+        issueId,
+      })),
+    });
+
+    for (const notification of created) {
+      notificationEmitter.emit('notification:created', notification);
+    }
+
     return created;
   }
 }
@@ -40,9 +51,20 @@ export async function notifyDepartmentManagers(
     select: { id: true },
   });
   if (managers.length > 0) {
-    const created = await Promise.all(
-      managers.map((manager) => createNotification(manager.id, message, issueId))
-    );
+    // ⚡ Bolt: Replaced N+1 `createNotification` calls with a batched `createManyAndReturn`
+    // This significantly cuts down I/O overhead and speeds up notifications broadcast.
+    const created = await prisma.notification.createManyAndReturn({
+      data: managers.map((manager) => ({
+        userId: manager.id,
+        message,
+        issueId,
+      })),
+    });
+
+    for (const notification of created) {
+      notificationEmitter.emit('notification:created', notification);
+    }
+
     return created;
   }
 }
