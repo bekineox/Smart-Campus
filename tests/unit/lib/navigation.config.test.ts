@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { isRouteActive, getNavigationForRole } from '@/lib/navigation.config';
+import { isRouteActive, getNavigationForRole, injectManagerExtras, type PortalConfig, type NavItem } from '@/lib/navigation.config';
+import { LayoutDashboard } from 'lucide-react';
 
 describe('navigation.config', () => {
   describe('isRouteActive', () => {
@@ -20,7 +21,6 @@ describe('navigation.config', () => {
     });
 
     it('prevents false positive prefix matches', () => {
-      // /admin/users-settings should not match /admin/users
       expect(isRouteActive('/admin/users-settings', '/admin/users')).toBe(false);
       expect(isRouteActive('/admin/users_metrics', '/admin/users')).toBe(false);
     });
@@ -68,6 +68,54 @@ describe('navigation.config', () => {
       const assignedIndex = items!.indexOf('Assigned Issues');
       const allIndex = items!.indexOf('All Issues');
       expect(allIndex).toBe(assignedIndex + 1);
+    });
+  });
+
+  describe('injectManagerExtras logic coverage', () => {
+    const dummyIcon = LayoutDashboard;
+    const mockExtras: NavItem[] = [{ label: 'Extra', href: '/extra', icon: dummyIcon }];
+
+    it('preserves groups that are not labeled "Department"', () => {
+      const baseConfig: PortalConfig = {
+        logoIcon: dummyIcon,
+        logoText: 'Test Portal',
+        settingsHref: '/settings',
+        profileHref: '/profile',
+        groups: [
+          {
+            label: 'Other Group',
+            items: [{ label: 'Other Item', href: '/other', icon: dummyIcon }]
+          }
+        ]
+      };
+
+      const result = injectManagerExtras(baseConfig, mockExtras);
+      expect(result.groups.length).toBe(1);
+      expect(result.groups[0].label).toBe('Other Group');
+      expect(result.groups[0].items.length).toBe(1);
+      expect(result.groups[0].items[0].label).toBe('Other Item');
+    });
+
+    it('inserts extras at the end if "Assigned Issues" is not found in the Department group', () => {
+      const baseConfig: PortalConfig = {
+        logoIcon: dummyIcon,
+        logoText: 'Test Portal',
+        settingsHref: '/settings',
+        profileHref: '/profile',
+        groups: [
+          {
+            label: 'Department',
+            items: [{ label: 'Dashboard', href: '/department/dashboard', icon: dummyIcon }]
+          }
+        ]
+      };
+
+      const result = injectManagerExtras(baseConfig, mockExtras);
+      const items = result.groups[0].items;
+
+      expect(items.length).toBe(2);
+      expect(items[0].label).toBe('Dashboard');
+      expect(items[1].label).toBe('Extra'); // Inserted at the end
     });
   });
 });
