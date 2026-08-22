@@ -236,6 +236,31 @@ const studentNavigation: PortalConfig = {
  * For Staff with `isManager: true`, injects the "All Issues" item
  * after "Assigned Issues" in the Department group.
  */
+/**
+ * Injects manager-specific items into a staff navigation configuration.
+ *
+ * It looks for the 'Department' group and inserts `staffManagerExtras`
+ * immediately after the 'Assigned Issues' item (or at the end if not found).
+ * Exported specifically to allow unit testing of this injection logic.
+ */
+export function injectManagerExtras(baseConfig: PortalConfig, extras: NavItem[]): PortalConfig {
+  return {
+    ...baseConfig,
+    groups: baseConfig.groups.map((group) => {
+      if (group.label !== 'Department') return group;
+
+      const assignedIdx = group.items.findIndex(
+        (item) => item.href === '/department/assigned-issues',
+      );
+      const insertAt = assignedIdx >= 0 ? assignedIdx + 1 : group.items.length;
+      const items = [...group.items];
+      items.splice(insertAt, 0, ...extras);
+
+      return { ...group, items };
+    }),
+  };
+}
+
 export function getNavigationForRole(
   role: string | null | undefined,
   options?: { isManager?: boolean },
@@ -248,25 +273,7 @@ export function getNavigationForRole(
 
     case 'STAFF': {
       if (!options?.isManager) return staffNavigation;
-
-      // Deep clone the staff config and inject manager-only items
-      const config: PortalConfig = {
-        ...staffNavigation,
-        groups: staffNavigation.groups.map((group) => {
-          if (group.label !== 'Department') return group;
-
-          // Insert manager extras after "Assigned Issues"
-          const assignedIdx = group.items.findIndex(
-            (item) => item.href === '/department/assigned-issues',
-          );
-          const insertAt = assignedIdx >= 0 ? assignedIdx + 1 : group.items.length;
-          const items = [...group.items];
-          items.splice(insertAt, 0, ...staffManagerExtras);
-
-          return { ...group, items };
-        }),
-      };
-      return config;
+      return injectManagerExtras(staffNavigation, staffManagerExtras);
     }
 
     default:
