@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getSlaInfo } from '@/lib/sla';
 
 describe('getSlaInfo', () => {
@@ -20,9 +20,11 @@ describe('getSlaInfo', () => {
         priority: 'CRITICAL',
         createdAt: MOCK_DATE,
       });
+
       expect(result.targetLabel).toBe('4h');
-      // 12:00 + 4 hours = 16:00
-      expect(result.dueAt.getTime()).toBe(MOCK_DATE.getTime() + 4 * 60 * 60 * 1000);
+      expect(result.dueAt.getTime()).toBe(
+        MOCK_DATE.getTime() + 4 * 60 * 60 * 1000
+      );
     });
 
     it('assigns 24 hours (1 day) for HIGH priority', () => {
@@ -31,8 +33,11 @@ describe('getSlaInfo', () => {
         priority: 'HIGH',
         createdAt: MOCK_DATE,
       });
+
       expect(result.targetLabel).toBe('1 day');
-      expect(result.dueAt.getTime()).toBe(MOCK_DATE.getTime() + 24 * 60 * 60 * 1000);
+      expect(result.dueAt.getTime()).toBe(
+        MOCK_DATE.getTime() + 24 * 60 * 60 * 1000
+      );
     });
 
     it('assigns 72 hours (3 days) for MEDIUM priority', () => {
@@ -41,8 +46,11 @@ describe('getSlaInfo', () => {
         priority: 'MEDIUM',
         createdAt: MOCK_DATE,
       });
+
       expect(result.targetLabel).toBe('3 days');
-      expect(result.dueAt.getTime()).toBe(MOCK_DATE.getTime() + 72 * 60 * 60 * 1000);
+      expect(result.dueAt.getTime()).toBe(
+        MOCK_DATE.getTime() + 72 * 60 * 60 * 1000
+      );
     });
 
     it('assigns 168 hours (7 days) for LOW priority', () => {
@@ -51,8 +59,11 @@ describe('getSlaInfo', () => {
         priority: 'LOW',
         createdAt: MOCK_DATE,
       });
+
       expect(result.targetLabel).toBe('7 days');
-      expect(result.dueAt.getTime()).toBe(MOCK_DATE.getTime() + 168 * 60 * 60 * 1000);
+      expect(result.dueAt.getTime()).toBe(
+        MOCK_DATE.getTime() + 168 * 60 * 60 * 1000
+      );
     });
 
     it('defaults to MEDIUM priority (72 hours) if none provided', () => {
@@ -60,6 +71,7 @@ describe('getSlaInfo', () => {
         status: 'OPEN',
         createdAt: MOCK_DATE,
       });
+
       expect(result.targetLabel).toBe('3 days');
     });
 
@@ -69,6 +81,7 @@ describe('getSlaInfo', () => {
         priority: 'UNKNOWN_PRIORITY',
         createdAt: MOCK_DATE,
       });
+
       expect(result.targetLabel).toBe('3 days');
     });
   });
@@ -80,10 +93,11 @@ describe('getSlaInfo', () => {
         priority: 'HIGH',
         createdAt: MOCK_DATE,
       });
+
       expect(result.state).toBe('resolved');
+      expect(result.progressPercent).toBe(100);
       expect(result.statusText).toBe('Resolved');
       expect(result.detailText).toBe('Target was 1 day from report time.');
-      expect(result.progressPercent).toBe(100);
     });
 
     it('handles REJECTED status correctly', () => {
@@ -91,23 +105,43 @@ describe('getSlaInfo', () => {
         status: 'REJECTED',
         createdAt: MOCK_DATE,
       });
+
       expect(result.state).toBe('rejected');
-      expect(result.statusText).toBe('Closed as rejected');
-      expect(result.detailText).toBe('This report is no longer in the resolution SLA queue.');
       expect(result.progressPercent).toBe(100);
+      expect(result.statusText).toBe('Closed as rejected');
+      expect(result.detailText).toBe(
+        'This report is no longer in the resolution SLA queue.'
+      );
     });
 
-    it('handles VERIFICATION status correctly', () => {
+    it('handles VERIFICATION status for a newly created issue', () => {
       const result = getSlaInfo({
         status: 'VERIFICATION',
         priority: 'CRITICAL',
         createdAt: MOCK_DATE,
       });
+
       expect(result.state).toBe('verification');
       expect(result.statusText).toBe('Awaiting student verification');
-      expect(result.detailText).toContain('Department marked it fixed. Please verify before');
-      // For a new issue at MOCK_DATE, elapsed is 0, total is 4h. progressPercent min is 8
+      expect(result.detailText).toContain(
+        'Department marked it fixed. Please verify before'
+      );
       expect(result.progressPercent).toBe(8);
+    });
+
+    it('handles VERIFICATION status for an issue created 24 hours ago', () => {
+      const createdAt = new Date(
+        MOCK_DATE.getTime() - 24 * 60 * 60 * 1000
+      );
+
+      const result = getSlaInfo({
+        status: 'VERIFICATION',
+        createdAt,
+      });
+
+      expect(result.state).toBe('verification');
+      expect(result.statusText).toBe('Awaiting student verification');
+      expect(result.progressPercent).toBe(Math.round((100 * 24) / 72));
     });
   });
 
@@ -118,34 +152,87 @@ describe('getSlaInfo', () => {
         priority: 'MEDIUM',
         createdAt: MOCK_DATE,
       });
+
       expect(result.state).toBe('on-track');
       expect(result.statusText).toBe('On track');
       expect(result.detailText).toContain('3 days remaining');
     });
 
-    it('calculates due-soon when less than 25% time remains', () => {
-      // 10 hours total SLA
-      const createdAt = new Date(MOCK_DATE.getTime() - 8 * 60 * 60 * 1000); // Created 8 hours ago
-      // But we can only control priority, not target hours directly. Let's use CRITICAL (4 hours)
-      const criticalCreated = new Date(MOCK_DATE.getTime() - 3.5 * 60 * 60 * 1000); // 3.5 hours ago, 0.5 hours remaining
+    it('returns on-track when more than 25% time remains', () => {
+      const createdAt = new Date(
+        MOCK_DATE.getTime() - 10 * 60 * 60 * 1000
+      );
 
       const result = getSlaInfo({
         status: 'OPEN',
-        priority: 'CRITICAL',
-        createdAt: criticalCreated,
+        priority: 'HIGH',
+        createdAt,
+      });
+
+      expect(result.state).toBe('on-track');
+      expect(result.statusText).toBe('On track');
+      expect(result.detailText).toContain('14h remaining');
+      expect(result.progressPercent).toBe(Math.round((100 * 10) / 24));
+    });
+
+    it('returns due-soon when 25% or less time remains', () => {
+      const createdAt = new Date(
+        MOCK_DATE.getTime() - 20 * 60 * 60 * 1000
+      );
+
+      const result = getSlaInfo({
+        status: 'OPEN',
+        priority: 'HIGH',
+        createdAt,
       });
 
       expect(result.state).toBe('due-soon');
       expect(result.statusText).toBe('Due soon');
-      expect(result.progressPercent).toBe(88); // 3.5 / 4 = 87.5 => 88
+      expect(result.detailText).toContain('4h remaining');
+      expect(result.progressPercent).toBe(Math.round((100 * 20) / 24));
     });
 
-    it('marks issue as overdue when time has passed', () => {
-      const created = new Date(MOCK_DATE.getTime() - 5 * 60 * 60 * 1000); // 5 hours ago
+    it('calculates due-soon correctly for CRITICAL priority', () => {
+      const createdAt = new Date(
+        MOCK_DATE.getTime() - 3.5 * 60 * 60 * 1000
+      );
+
       const result = getSlaInfo({
         status: 'OPEN',
-        priority: 'CRITICAL', // 4 hours SLA
-        createdAt: created,
+        priority: 'CRITICAL',
+        createdAt,
+      });
+
+      expect(result.state).toBe('due-soon');
+      expect(result.statusText).toBe('Due soon');
+      expect(result.progressPercent).toBe(88);
+    });
+
+    it('returns overdue when time has expired', () => {
+      const createdAt = new Date(
+        MOCK_DATE.getTime() - 4 * 24 * 60 * 60 * 1000
+      );
+
+      const result = getSlaInfo({
+        status: 'OPEN',
+        createdAt,
+      });
+
+      expect(result.state).toBe('overdue');
+      expect(result.progressPercent).toBe(100);
+      expect(result.statusText).toBe('SLA overdue');
+      expect(result.detailText).toContain('1 day ago');
+    });
+
+    it('marks issue as overdue when priority SLA has passed', () => {
+      const createdAt = new Date(
+        MOCK_DATE.getTime() - 5 * 60 * 60 * 1000
+      );
+
+      const result = getSlaInfo({
+        status: 'OPEN',
+        priority: 'CRITICAL',
+        createdAt,
       });
 
       expect(result.state).toBe('overdue');
@@ -155,34 +242,66 @@ describe('getSlaInfo', () => {
     });
 
     it('calculates progressPercent correctly within bounds', () => {
-      // 50% elapsed
-      const created = new Date(MOCK_DATE.getTime() - 2 * 60 * 60 * 1000); // 2 hours ago
+      const createdAt = new Date(
+        MOCK_DATE.getTime() - 2 * 60 * 60 * 1000
+      );
+
       const result = getSlaInfo({
         status: 'OPEN',
-        priority: 'CRITICAL', // 4 hours SLA
-        createdAt: created,
+        priority: 'CRITICAL',
+        createdAt,
       });
 
       expect(result.progressPercent).toBe(50);
     });
+  });
 
-    it('handles negative elapsed time (createdAt in future) gracefully', () => {
-      const created = new Date(MOCK_DATE.getTime() + 1 * 60 * 60 * 1000); // 1 hour in future
+  describe('Progress Clamping', () => {
+    it('clamps minimum progress to 8%', () => {
+      const result = getSlaInfo({
+        status: 'OPEN',
+        createdAt: MOCK_DATE,
+      });
+
+      expect(result.progressPercent).toBe(8);
+    });
+
+    it('clamps maximum progress to 100% for active statuses', () => {
+      const createdAt = new Date(
+        MOCK_DATE.getTime() - 10 * 24 * 60 * 60 * 1000
+      );
+
+      const result = getSlaInfo({
+        status: 'OPEN',
+        createdAt,
+      });
+
+      expect(result.progressPercent).toBe(100);
+    });
+
+    it('handles negative elapsed time gracefully', () => {
+      const createdAt = new Date(
+        MOCK_DATE.getTime() + 1 * 60 * 60 * 1000
+      );
+
       const result = getSlaInfo({
         status: 'OPEN',
         priority: 'CRITICAL',
-        createdAt: created,
+        createdAt,
       });
 
-      expect(result.progressPercent).toBe(8); // Min bound is 8
+      expect(result.progressPercent).toBe(8);
     });
+  });
 
+  describe('Input Handling', () => {
     it('accepts string dates', () => {
       const result = getSlaInfo({
         status: 'OPEN',
         priority: 'CRITICAL',
         createdAt: MOCK_DATE.toISOString(),
       });
+
       expect(result.state).toBe('on-track');
     });
   });
