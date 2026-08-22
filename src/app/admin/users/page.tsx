@@ -175,7 +175,7 @@ export default function UsersAdminPage() {
                           {isEditing ? (
                             <select
                               value={editRole}
-                              onChange={(e) => setEditRole(e.target.value as any)}
+                              onChange={(e) => setEditRole(e.target.value as User['role'])}
                               className="h-8 rounded-lg border border-input bg-card px-2 text-[12px] focus:outline-none focus:ring-1 focus:ring-ring"
                             >
                               <option value="STUDENT">Student</option>

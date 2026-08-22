@@ -361,5 +361,19 @@ describe('design-system utils', () => {
       expect(trending[0].id).toBe('9');
       expect(trending[2].id).toBe('7');
     });
+
+    it('returns an empty array when provided an empty array', () => {
+      expect(getTrendingIssues([])).toEqual([]);
+    });
+
+    it('returns all active issues if the limit is greater than the number of active issues', () => {
+      const trending = getTrendingIssues(issues, 10);
+      expect(trending).toHaveLength(3);
+    });
+
+    it('returns an empty array when the limit is 0', () => {
+      const trending = getTrendingIssues(issues, 0);
+      expect(trending).toEqual([]);
+    });
   });
 });
