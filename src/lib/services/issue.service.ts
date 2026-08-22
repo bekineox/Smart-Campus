@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
 import { CreateIssueSchema } from '@/shared';
 import { uploadImageBuffer, deleteImage } from '@/lib/cloudinary';
 import { CloudinaryUploadResult } from '@/lib/cloudinary';
@@ -123,16 +124,16 @@ export class IssueService {
       data: {
         title: validated.title,
         description: validated.description,
-        category: validated.category as any,
+        category: validated.category as IssueCategory,
         location: validated.location,
         latitude: validated.latitude,
         longitude: validated.longitude,
-        priority: (validated.priority || 'MEDIUM') as any,
+        priority: (validated.priority || 'MEDIUM') as Priority,
         authorId: user.id,
         affectedStudentsCount: 0,
         supportVotesCount: 0,
         impactLevel: 'LOW' as const,
-        status: initialStatus as any,
+        status: initialStatus as IssueStatus,
         assignedDepartmentId,
       },
       include: issueInclude,
@@ -285,8 +286,8 @@ export class IssueService {
     updateData: Record<string, unknown>,
   ) {
     // General permission check (role + department ownership)
-    if (!canUpdateIssue(user as any, existingIssue)) {
-      throw new IssueServiceError(getIssueUpdateForbiddenMessage(user as any), 403);
+    if (!canUpdateIssue(user as Parameters<typeof canUpdateIssue>[0], existingIssue)) {
+      throw new IssueServiceError(getIssueUpdateForbiddenMessage(user as Parameters<typeof getIssueUpdateForbiddenMessage>[0]), 403);
     }
 
     if (user.role === 'STAFF') {
@@ -486,14 +487,13 @@ export class IssueService {
       // Update the issue
       const issue = await tx.issue.update({
         where: { id },
-        data: sanitizedData as any,
+        data: sanitizedData as Prisma.IssueUpdateInput,
         include: updateIssueInclude,
       });
 
       // Create audit log for admin mutations (inside transaction for atomicity)
       if (user.role === 'ADMIN') {
-        const auditLog = (tx as any).auditLog;
-        await auditLog.create({
+        await tx.auditLog.create({
           data: {
             actorId: user.id,
             action: 'admin.issue.update',
