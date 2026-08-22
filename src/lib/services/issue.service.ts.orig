@@ -1,0 +1,619 @@
+import { prisma } from '@/lib/prisma';
+import { CreateIssueSchema } from '@/shared';
+import { uploadImageBuffer, deleteImage } from '@/lib/cloudinary';
+import { CloudinaryUploadResult } from '@/lib/cloudinary';
+import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/lib/notifications';
+import {
+  validateImageBuffer,
+  validateIssueImageFiles,
+  UploadValidationError,
+} from '@/lib/upload-validation';
+import {
+  canUpdateIssue,
+  getIssueUpdateForbiddenMessage,
+} from '@/lib/issue-permissions';
+import { getClientIp } from '@/lib/auth';
+
+export const issueInclude = {
+  author: { select: { name: true, email: true } },
+  assignedDepartment: true,
+  assignedStaff: { select: { id: true, name: true, email: true } },
+  _count: { select: { upvotes: true } },
+  images: true,
+};
+
+/**
+ * The PATCH route's response shape includes `upvotes: true` (full array),
+ * which differs from the create-path `_count`. Preserve this exact shape
+ * so the API response contract doesn't change.
+ */
+const updateIssueInclude = {
+  author: { select: { name: true, email: true } },
+  assignedDepartment: true,
+  assignedStaff: { select: { id: true, name: true, email: true } },
+  upvotes: true,
+  images: true,
+};
+
+// ── Types ──────────────────────────────────────────────────────────────────
+
+type UpdateUser = {
+  id: string;
+  role: string;
+  departmentId?: string | null;
+  isManager?: boolean;
+};
+
+/** Only these fields may be supplied in a PATCH body. */
+const ALLOWED_UPDATE_FIELDS = [
+  'status',
+  'priority',
+  'assignedDepartmentId',
+  'assignedStaffId',
+] as const;
+
+type AllowedField = (typeof ALLOWED_UPDATE_FIELDS)[number];
+
+const VALID_STATUSES = [
+  'REPORTED',
+  'ASSIGNED',
+  'IN_PROGRESS',
+  'VERIFICATION',
+  'RESOLVED',
+  'REJECTED',
+];
+
+const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+
+// ── Custom error class for service-level failures ──────────────────────────
+
+export class IssueServiceError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'IssueServiceError';
+    this.status = status;
+  }
+}
+
+const categoryToDeptName: Record<string, string[]> = {
+  DORMITORY: ['Dormitory', 'Housing', 'Dorm Maintenance'],
+  WATER: ['Water', 'Plumbing'],
+  ELECTRICITY: ['Electricity', 'Electrical'],
+  CLASSROOM: ['Classroom', 'Facilities', 'Maintenance'],
+  CAFETERIA: ['Cafeteria', 'Dining'],
+  ENVIRONMENT: ['Environment', 'Landscaping', 'Cleaning'],
+  SECURITY: ['Security', 'Campus Safety'],
+};
+
+export class IssueService {
+  /**
+   * Creates a new issue, processes any image uploads, and sends notifications.
+   * Throws ZodError on validation failure, or UploadValidationError on image issues.
+   */
+  static async createIssue(
+    payload: any,
+    user: { id: string; role: string; departmentId?: string | null; isManager?: boolean },
+    imageFiles: File[] = []
+  ) {
+    if (user.role !== 'STUDENT') {
+      throw new IssueServiceError('Only students can report new issues.', 403);
+    }
+
+    const validated = CreateIssueSchema.parse(payload);
+
+    let assignedDepartmentId: string | undefined = undefined;
+    let initialStatus = 'REPORTED';
+
+    const targetDeptNames = categoryToDeptName[validated.category] || [];
+    if (targetDeptNames.length > 0) {
+      const departments = await prisma.department.findMany({
+        where: { isOperational: true },
+      });
+      const match = departments.find((d) =>
+        targetDeptNames.some((name) => d.name.toLowerCase() === name.toLowerCase())
+      );
+      if (match) {
+        assignedDepartmentId = match.id;
+        initialStatus = 'ASSIGNED';
+      }
+    }
+
+    const newIssue = await prisma.issue.create({
+      data: {
+        title: validated.title,
+        description: validated.description,
+        category: validated.category as any,
+        location: validated.location,
+        latitude: validated.latitude,
+        longitude: validated.longitude,
+        priority: (validated.priority || 'MEDIUM') as any,
+        authorId: user.id,
+        affectedStudentsCount: 0,
+        supportVotesCount: 0,
+        impactLevel: 'LOW' as const,
+        status: initialStatus as any,
+        assignedDepartmentId,
+      },
+      include: issueInclude,
+    });
+
+    if (imageFiles.length > 0) {
+      const validImageFiles = validateIssueImageFiles(imageFiles);
+      const uploadPromises = validImageFiles.map(async (file, index) => {
+        const bytes = await file.arrayBuffer();
+        const buffer = Buffer.from(bytes);
+        validateImageBuffer(buffer, {
+          declaredMimeType: file.type,
+          fieldName: `Image ${index + 1}`,
+        });
+        return uploadImageBuffer(buffer, 'smart-campus/issues');
+      });
+
+      const uploadResults = await Promise.all(uploadPromises);
+
+      await Promise.all(
+        uploadResults.map((result) =>
+          prisma.issueImage.create({
+            data: {
+              secure_url: result.url,
+              public_id: result.publicId,
+              issueId: newIssue.id,
+            },
+          })
+        )
+      );
+    }
+
+    const issueWithImages = await prisma.issue.findUnique({
+      where: { id: newIssue.id },
+      include: issueInclude,
+    });
+
+    await notifyAdmins(`A new issue "${newIssue.title}" has been reported.`, newIssue.id);
+
+    if (assignedDepartmentId) {
+      await notifyDepartmentManagers(
+        assignedDepartmentId,
+        `A new issue "${newIssue.title}" has been routed to your department.`,
+        newIssue.id
+      );
+    }
+
+    return issueWithImages;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  //  UPDATE ISSUE — Orchestrator
+  // ════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Updates an existing issue.
+   *
+   * Orchestration flow:
+   *  1. Fetch & verify issue exists
+   *  2. Authorize the caller against the issue
+   *  3. Validate & sanitize the update DTO
+   *  4. Early-return if nothing actually changed (idempotency)
+   *  5. Upload new images (external, before transaction)
+   *  6. Prisma $transaction { issue.update + auditLog.create }
+   *  7. Delete old Cloudinary images (non-fatal)
+   *  8. Dispatch notifications (non-fatal)
+   *
+   * @throws IssueServiceError  for 400/403/404 domain errors
+   * @throws UploadValidationError  for image validation failures
+   */
+  static async updateIssue(
+    id: string,
+    updateData: Record<string, unknown>,
+    newFiles: File[],
+    user: UpdateUser,
+    req: Request,
+  ) {
+    // 1. Fetch existing issue
+    const existingIssue = await this.getExistingIssue(id);
+
+    // 2. Authorize
+    this.authorizeUpdate(user, existingIssue, updateData);
+
+    // 3. Validate & build sanitized DTO
+    const sanitizedData = await this.validateUpdate(existingIssue, updateData);
+
+    // 3b. Validate assignment constraints (requires DB lookups)
+    await this.validateAssignments(user, existingIssue, sanitizedData);
+
+    // 4. Idempotency — skip if nothing changed
+    if (this.isIdenticalUpdate(existingIssue, sanitizedData, newFiles)) {
+      // Return the existing issue in the expected response shape
+      const current = await prisma.issue.findUnique({
+        where: { id },
+        include: updateIssueInclude,
+      });
+      return current;
+    }
+
+    // 5. Upload new images (before transaction; external side-effect)
+    let uploadedImages: CloudinaryUploadResult[] = [];
+    if (newFiles.length > 0) {
+      uploadedImages = await this.handleNewImages(newFiles);
+    }
+
+    // 6. Prisma transaction (issue update + image replacement + audit log)
+    //    Old Cloudinary image cleanup also happens post-commit inside this method.
+    let updatedIssue;
+    try {
+      updatedIssue = await this.updateDatabaseInTransaction(
+        id, sanitizedData, uploadedImages, existingIssue, user, req
+      );
+    } catch (err) {
+      // Transaction failed — clean up any newly uploaded Cloudinary images
+      if (uploadedImages.length > 0) {
+        await this.cleanupUploadedImages(uploadedImages);
+      }
+      throw err;
+    }
+
+    // 7. Dispatch notifications (non-fatal: log and continue)
+    await this.dispatchNotifications(existingIssue, updatedIssue, sanitizedData, id);
+
+    return updatedIssue;
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  //  Private helpers
+  // ════════════════════════════════════════════════════════════════════════
+
+  /** Fetch the issue or throw 404. */
+  private static async getExistingIssue(id: string) {
+    const issue = await prisma.issue.findUnique({
+      where: { id },
+      include: { images: true },
+    });
+    if (!issue) {
+      throw new IssueServiceError(`Issue with ID ${id} not found`, 404);
+    }
+    return issue;
+  }
+
+  /**
+   * Enforce authorization rules — preserves exact existing PATCH behavior.
+   * Throws IssueServiceError (403) when the caller is not permitted.
+   */
+  private static authorizeUpdate(
+    user: UpdateUser,
+    existingIssue: { authorId?: string | null; assignedDepartmentId?: string | null; assignedStaffId?: string | null },
+    updateData: Record<string, unknown>,
+  ) {
+    // General permission check (role + department ownership)
+    if (!canUpdateIssue(user as any, existingIssue)) {
+      throw new IssueServiceError(getIssueUpdateForbiddenMessage(user as any), 403);
+    }
+
+    if (user.role === 'STAFF') {
+      // Staff cannot route issues between departments
+      if (
+        'assignedDepartmentId' in updateData &&
+        updateData.assignedDepartmentId !== existingIssue.assignedDepartmentId
+      ) {
+        throw new IssueServiceError('Only admins can route issues between departments.', 403);
+      }
+
+      // Only managers can assign technicians
+      if ('assignedStaffId' in updateData && !user.isManager) {
+        throw new IssueServiceError('Only department managers can assign technicians.', 403);
+      }
+    }
+  }
+
+  /**
+   * Validate field values and enforce assignment constraints.
+   * Returns a sanitized DTO containing only the fields that should be written.
+   * Preserves exact existing PATCH validation logic.
+   */
+  private static async validateUpdate(
+    existingIssue: any,
+    updateData: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
+    // Whitelist: only pick allowed fields that were explicitly supplied
+    const sanitized: Record<string, unknown> = {};
+    for (const field of ALLOWED_UPDATE_FIELDS) {
+      if (field in updateData) {
+        sanitized[field] = updateData[field];
+      }
+    }
+
+    // Validate enum values
+    if (sanitized.status !== undefined && !VALID_STATUSES.includes(String(sanitized.status))) {
+      throw new IssueServiceError('Invalid issue status.', 400);
+    }
+    if (sanitized.priority !== undefined && !VALID_PRIORITIES.includes(String(sanitized.priority))) {
+      throw new IssueServiceError('Invalid issue priority.', 400);
+    }
+
+    // Strip undefined values (field present but value is undefined → leave unchanged)
+    for (const key of Object.keys(sanitized)) {
+      if (sanitized[key] === undefined) {
+        delete sanitized[key];
+      }
+    }
+
+    return sanitized;
+  }
+
+  /**
+   * Validate assignment constraints that require DB lookups.
+   * Must be called after basic field validation.
+   */
+  private static async validateAssignments(
+    user: UpdateUser,
+    existingIssue: any,
+    sanitized: Record<string, unknown>,
+  ) {
+    if (user.role === 'STAFF') {
+      if ('assignedStaffId' in sanitized) {
+        const assignedStaffId = sanitized.assignedStaffId || null;
+        sanitized.assignedStaffId = assignedStaffId;
+        if (assignedStaffId) {
+          const staff = await prisma.user.findFirst({
+            where: {
+              id: assignedStaffId as string,
+              role: 'STAFF',
+              departmentId: user.departmentId || undefined,
+            },
+            select: { id: true },
+          });
+          if (!staff) {
+            throw new IssueServiceError('Assigned technician must belong to your department.', 403);
+          }
+        }
+      }
+    } else if (user.role === 'ADMIN') {
+      const nextDepartmentId =
+        'assignedDepartmentId' in sanitized
+          ? (sanitized.assignedDepartmentId || null)
+          : existingIssue.assignedDepartmentId;
+      const nextStaffId =
+        'assignedStaffId' in sanitized
+          ? (sanitized.assignedStaffId || null)
+          : existingIssue.assignedStaffId;
+
+      // Normalize the values exactly as the existing route does
+      if ('assignedDepartmentId' in sanitized) {
+        sanitized.assignedDepartmentId = nextDepartmentId;
+      }
+      if ('assignedStaffId' in sanitized) {
+        sanitized.assignedStaffId = nextStaffId;
+      }
+
+      if (nextDepartmentId) {
+        const department = await prisma.department.findFirst({
+          where: { id: nextDepartmentId as string, isOperational: true },
+          select: { id: true },
+        });
+        if (!department) {
+          throw new IssueServiceError('Assigned department must exist and be operational.', 400);
+        }
+      }
+
+      if (nextStaffId) {
+        if (!nextDepartmentId) {
+          throw new IssueServiceError('Assign a department before assigning staff.', 400);
+        }
+        const staff = await prisma.user.findFirst({
+          where: { id: nextStaffId as string, role: 'STAFF', departmentId: nextDepartmentId as string },
+          select: { id: true },
+        });
+        if (!staff) {
+          throw new IssueServiceError('Assigned staff must belong to the assigned department.', 400);
+        }
+      }
+    }
+  }
+
+  /**
+   * Determines if this PATCH would result in no meaningful changes.
+   * Operates on the sanitized DTO (post-validation) to avoid raw-value comparison bugs.
+   */
+  private static isIdenticalUpdate(
+    existingIssue: any,
+    sanitizedData: Record<string, unknown>,
+    newFiles: File[],
+  ): boolean {
+    // New images always constitute a change
+    if (newFiles.length > 0) return false;
+
+    // No fields to update
+    if (Object.keys(sanitizedData).length === 0) return true;
+
+    // Compare each supplied field against the existing value
+    for (const [key, value] of Object.entries(sanitizedData)) {
+      const existingValue = existingIssue[key];
+      // Normalize: treat null and undefined as equivalent for comparison
+      const normalizedNew = value ?? null;
+      const normalizedExisting = existingValue ?? null;
+      if (normalizedNew !== normalizedExisting) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Validate and upload new image files to Cloudinary.
+   * Returns upload results. Throws UploadValidationError on failure.
+   */
+  private static async handleNewImages(files: File[]): Promise<CloudinaryUploadResult[]> {
+    const validFiles = validateIssueImageFiles(files);
+    const uploadPromises = validFiles.map(async (file) => {
+      const bytes = await file.arrayBuffer();
+      return uploadImageBuffer(Buffer.from(bytes), 'smart-campus/issues');
+    });
+    return Promise.all(uploadPromises);
+  }
+
+  /**
+   * Atomic database mutation: updates the issue, replaces image records
+   * (if new images were uploaded), and creates an audit log — all inside
+   * a single Prisma $transaction.
+   *
+   * Returns the authoritative updatedIssue from the committed transaction.
+   */
+  private static async updateDatabaseInTransaction(
+    id: string,
+    sanitizedData: Record<string, unknown>,
+    uploadedImages: CloudinaryUploadResult[],
+    existingIssue: any,
+    user: UpdateUser,
+    req: Request,
+  ) {
+    // Capture old image records for post-transaction Cloudinary cleanup
+    const oldImageRecords = existingIssue.images || [];
+
+    const updatedIssue = await prisma.$transaction(async (tx) => {
+      // Replace image set atomically if new images were uploaded
+      if (uploadedImages.length > 0) {
+        await tx.issueImage.deleteMany({ where: { issueId: id } });
+        await tx.issueImage.createMany({
+          data: uploadedImages.map((img) => ({
+            secure_url: img.url,
+            public_id: img.publicId,
+            issueId: id,
+          })),
+        });
+      }
+
+      // Update the issue
+      const issue = await tx.issue.update({
+        where: { id },
+        data: sanitizedData as any,
+        include: updateIssueInclude,
+      });
+
+      // Create audit log for admin mutations (inside transaction for atomicity)
+      if (user.role === 'ADMIN') {
+        const auditLog = (tx as any).auditLog;
+        await auditLog.create({
+          data: {
+            actorId: user.id,
+            action: 'admin.issue.update',
+            targetType: 'Issue',
+            targetId: id,
+            metadata: JSON.parse(JSON.stringify({
+              changedFields: Object.keys(sanitizedData),
+              before: {
+                status: existingIssue.status,
+                priority: existingIssue.priority,
+                assignedDepartmentId: existingIssue.assignedDepartmentId,
+                assignedStaffId: existingIssue.assignedStaffId,
+              },
+              after: {
+                status: issue.status,
+                priority: issue.priority,
+                assignedDepartmentId: issue.assignedDepartmentId,
+                assignedStaffId: issue.assignedStaffId,
+              },
+            })),
+            ipAddress: getClientIp(req),
+            userAgent: req.headers.get('user-agent'),
+          },
+        });
+      }
+
+      return issue;
+    });
+
+    // Post-transaction: clean up old Cloudinary images (non-fatal)
+    if (uploadedImages.length > 0 && oldImageRecords.length > 0) {
+      await this.cleanupOldImages(oldImageRecords);
+    }
+
+    return updatedIssue;
+  }
+
+  /**
+   * Delete old Cloudinary images. Failures are logged but never
+   * cause a successful issue update to be reported as failed.
+   */
+  private static async cleanupOldImages(
+    oldImages: Array<{ public_id: string }>,
+  ) {
+    // Optimized to delete multiple old images concurrently to avoid sequential networking delay
+    await Promise.allSettled(
+      oldImages.map(async (img) => {
+        try {
+          await deleteImage(img.public_id);
+        } catch (err) {
+          console.error(`Failed to delete old Cloudinary image ${img.public_id}:`, err);
+        }
+      })
+    );
+  }
+
+  /**
+   * Delete newly uploaded images when a transaction fails, to prevent
+   * orphaned Cloudinary assets.
+   */
+  private static async cleanupUploadedImages(
+    uploaded: CloudinaryUploadResult[],
+  ) {
+    // ⚡ Bolt: Optimized to delete uploaded images concurrently to avoid sequential networking delay
+    await Promise.allSettled(
+      uploaded.map(async (img) => {
+        try {
+          await deleteImage(img.publicId);
+        } catch (err) {
+          console.error(`Failed to cleanup uploaded Cloudinary image ${img.publicId}:`, err);
+        }
+      })
+    );
+  }
+
+  /**
+   * Dispatch notifications based on what changed.
+   * Uses the authoritative updatedIssue from the committed transaction.
+   * Failures are logged but never cause a successful update to fail.
+   */
+  private static async dispatchNotifications(
+    existingIssue: any,
+    updatedIssue: any,
+    sanitizedData: Record<string, unknown>,
+    issueId: string,
+  ) {
+    try {
+      // Status change → notify the issue author
+      if (sanitizedData.status && updatedIssue.authorId) {
+        let message = '';
+        if (sanitizedData.status === 'ASSIGNED') message = 'Your report has been assigned.';
+        else if (sanitizedData.status === 'IN_PROGRESS') message = 'Your report is now in progress.';
+        else if (sanitizedData.status === 'RESOLVED') message = 'Your report has been resolved.';
+        else if (sanitizedData.status === 'VERIFICATION') message = 'Your report has been marked as fixed. Please verify.';
+        else if (sanitizedData.status === 'REJECTED') message = 'Your report has been rejected.';
+
+        if (message) {
+          await createNotification(updatedIssue.authorId, message, issueId);
+        }
+      }
+
+      // Staff assignment → notify the assigned technician
+      if (sanitizedData.assignedStaffId) {
+        await createNotification(
+          sanitizedData.assignedStaffId as string,
+          `You have been assigned to the issue: "${updatedIssue.title}"`,
+          issueId
+        );
+      }
+
+      // Department routing → notify department managers
+      if (sanitizedData.assignedDepartmentId) {
+        await notifyDepartmentManagers(
+          sanitizedData.assignedDepartmentId as string,
+          `The issue "${updatedIssue.title}" has been manually routed to your department.`,
+          issueId
+        );
+      }
+    } catch (err) {
+      console.error('Failed to dispatch notifications for issue update:', err);
+    }
+  }
+}
