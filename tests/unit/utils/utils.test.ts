@@ -84,5 +84,15 @@ describe('utils', () => {
       const fiveDaysAgo = new Date('2023-12-27T12:00:00Z');
       expect(formatRelativeTime(fiveDaysAgo)).toBe('5d ago');
     });
+
+    it('returns empty string for invalid dates', () => {
+      expect(formatRelativeTime('invalid-date')).toBe('');
+      expect(formatRelativeTime(NaN)).toBe('');
+    });
+
+    it('returns "Just now" for dates in the future', () => {
+      const fiveMinutesInFuture = new Date('2024-01-01T12:05:00Z');
+      expect(formatRelativeTime(fiveMinutesInFuture)).toBe('Just now');
+    });
   });
 });
