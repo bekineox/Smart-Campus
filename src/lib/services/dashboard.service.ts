@@ -307,37 +307,41 @@ export class DashboardService {
     // score = impact * 1_000_000 + affected * 1_000 + votes * 10 + recency(in seconds)
     // with a deterministic tie-breaker on id DESC
     const rawTrending = await prisma.$queryRaw`
-      SELECT id 
-      FROM "Issue" 
-      WHERE status NOT IN ('RESOLVED', 'REJECTED')
+      SELECT
+        i.*,
+        d.name as "departmentName",
+        (SELECT COUNT(*) FROM "Upvote" u WHERE u."issueId" = i.id)::int as "upvotes"
+      FROM "Issue" i
+      LEFT JOIN "Department" d ON i."assignedDepartmentId" = d.id
+      WHERE i.status NOT IN ('RESOLVED', 'REJECTED')
       ORDER BY (
-        COALESCE(CASE "impactLevel"::text
+        COALESCE(CASE i."impactLevel"::text
           WHEN 'LOW' THEN 1 
           WHEN 'MEDIUM' THEN 2 
           WHEN 'HIGH' THEN 3 
           WHEN 'CRITICAL' THEN 4 
           ELSE 1 
         END, 1) * 1000000 +
-        COALESCE("affectedStudentsCount", 0) * 1000 +
-        COALESCE("supportVotesCount", 0) * 10 +
-        EXTRACT(EPOCH FROM "updatedAt")
+        COALESCE(i."affectedStudentsCount", 0) * 1000 +
+        COALESCE(i."supportVotesCount", 0) * 10 +
+        EXTRACT(EPOCH FROM i."updatedAt")
       ) DESC,
-      id DESC
+      i.id DESC
       LIMIT 5
-    ` as { id: string }[];
+    ` as any[];
 
     if (rawTrending.length === 0) return [];
 
-    const ids = rawTrending.map(r => r.id);
-    const issues = await prisma.issue.findMany({
-      where: { id: { in: ids } },
-      include: {
-        assignedDepartment: { select: { name: true } },
-        _count: { select: { upvotes: true } }
-      }
-    });
+    return rawTrending.map(row => {
+      // Prisma raw query maps date fields as Date objects or strings depending on dialect.
+      // Filter out joined alias fields so the object structure exactly matches Prisma's model + includes.
+      const { departmentName, upvotes, ...issueData } = row;
 
-    // findMany doesn't preserve IN clause order, so we manually re-sort by the ordered IDs
-    return ids.map(id => issues.find(i => i.id === id)!).filter(Boolean);
+      return {
+        ...issueData,
+        assignedDepartment: departmentName ? { name: departmentName } : null,
+        _count: { upvotes: upvotes || 0 }
+      };
+    });
   }
 }

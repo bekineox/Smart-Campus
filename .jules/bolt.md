@@ -22,3 +22,6 @@
 
 **Learning:** Converting sequential `for...of` loops performing network operations (like deleting images from Cloudinary) into parallel operations via `Promise.allSettled(items.map(...))` drastically improves runtime efficiency from O(N) wait time to O(1) wait time, heavily minimizing external latency.
 **Action:** When performing bulk I/O or network requests (like batch image deletion) that do not explicitly depend on one another, always map array elements into independent promises and await them collectively (e.g., via `Promise.allSettled` or `Promise.all`).
+## 2024-05-18 - Single Query Raw Optimization
+**Learning:** For Prisma algorithms that require both sorting based on aggregate logic/raw queries and nested relation inclusions, splitting them into `queryRaw` -> `map IDs` -> `findMany` is an N+1 structural pattern that forces two trips and excessive data transport.
+**Action:** Use a single, comprehensive `queryRaw` that leverages `LEFT JOIN` and correlated subqueries (e.g. `(SELECT COUNT(*)...)`) to return the exact shape in one pass, mapping it cleanly back into JS objects in memory.
