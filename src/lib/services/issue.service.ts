@@ -93,7 +93,7 @@ export class IssueService {
    * Throws ZodError on validation failure, or UploadValidationError on image issues.
    */
   static async createIssue(
-    payload: any,
+    payload: unknown,
     user: { id: string; role: string; departmentId?: string | null; isManager?: boolean },
     imageFiles: File[] = []
   ) {
