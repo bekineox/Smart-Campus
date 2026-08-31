@@ -83,11 +83,11 @@ describe('getCookieValue', () => {
 });
 
 describe('getClientIp', () => {
-  it('uses the first x-forwarded-for entry', () => {
+  it('uses the right-most x-forwarded-for entry to prevent IP spoofing', () => {
     const req = new Request('http://localhost/', {
       headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' },
     });
-    expect(getClientIp(req)).toBe('203.0.113.7');
+    expect(getClientIp(req)).toBe('10.0.0.1');
   });
 
   it('falls back to "unknown" without the header', () => {
