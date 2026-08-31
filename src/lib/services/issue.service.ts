@@ -38,6 +38,9 @@ const updateIssueInclude = {
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
+export type ExistingIssue = Prisma.IssueGetPayload<{ include: { images: true } }>;
+export type UpdatedIssue = Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>;
+
 type UpdateUser = {
   id: string;
   role: string;
@@ -93,7 +96,7 @@ export class IssueService {
    * Throws ZodError on validation failure, or UploadValidationError on image issues.
    */
   static async createIssue(
-    payload: any,
+    payload: unknown,
     user: { id: string; role: string; departmentId?: string | null; isManager?: boolean },
     imageFiles: File[] = []
   ) {
@@ -312,7 +315,7 @@ export class IssueService {
    * Preserves exact existing PATCH validation logic.
    */
   private static async validateUpdate(
-    existingIssue: any,
+    existingIssue: ExistingIssue,
     updateData: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
     // Whitelist: only pick allowed fields that were explicitly supplied
@@ -347,7 +350,7 @@ export class IssueService {
    */
   private static async validateAssignments(
     user: UpdateUser,
-    existingIssue: any,
+    existingIssue: ExistingIssue,
     sanitized: Record<string, unknown>,
   ) {
     if (user.role === 'STAFF') {
@@ -416,7 +419,7 @@ export class IssueService {
    * Operates on the sanitized DTO (post-validation) to avoid raw-value comparison bugs.
    */
   private static isIdenticalUpdate(
-    existingIssue: any,
+    existingIssue: ExistingIssue,
     sanitizedData: Record<string, unknown>,
     newFiles: File[],
   ): boolean {
@@ -464,7 +467,7 @@ export class IssueService {
     id: string,
     sanitizedData: Record<string, unknown>,
     uploadedImages: CloudinaryUploadResult[],
-    existingIssue: any,
+    existingIssue: ExistingIssue,
     user: UpdateUser,
     req: Request,
   ) {
@@ -575,8 +578,8 @@ export class IssueService {
    * Failures are logged but never cause a successful update to fail.
    */
   private static async dispatchNotifications(
-    existingIssue: any,
-    updatedIssue: any,
+    existingIssue: ExistingIssue,
+    updatedIssue: UpdatedIssue,
     sanitizedData: Record<string, unknown>,
     issueId: string,
   ) {
