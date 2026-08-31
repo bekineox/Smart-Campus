@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { IssueService, issueInclude } from '@/lib/services/issue.service';
 import { UploadValidationError } from '@/lib/upload-validation';
+import { Prisma } from '@prisma/client';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
@@ -33,14 +34,14 @@ export async function GET(req: Request) {
     }
   }
 
-  const orderBy = isValidSortBy(sortBy)
+  const orderBy: Prisma.IssueOrderByWithRelationInput = isValidSortBy(sortBy)
     ? { [sortBy]: order }
     : { createdAt: 'desc' };
 
   const [total, issues] = await Promise.all([
-    prisma.issue.count({ where }),
+    prisma.issue.count({ where: where as Prisma.IssueWhereInput }),
     prisma.issue.findMany({
-      where,
+      where: where as Prisma.IssueWhereInput,
       orderBy,
       take: limit,
       skip,

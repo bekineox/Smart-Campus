@@ -1,30 +1,15 @@
-type PrismaClientInstance = { [key: string]: any };
+import { PrismaClient } from '@prisma/client';
 
-const globalForPrisma = global as unknown as { prisma?: PrismaClientInstance };
-
-function createPrismaClient(): PrismaClientInstance {
-  const { PrismaClient } = require('@prisma/client') as {
-    PrismaClient: new (options?: unknown) => PrismaClientInstance;
-  };
-
+const prismaClientSingleton = () => {
   return new PrismaClient({
     log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
   });
-}
+};
 
-function getPrismaClient(): PrismaClientInstance {
-  if (!globalForPrisma.prisma) {
-    globalForPrisma.prisma = createPrismaClient();
-  }
-  return globalForPrisma.prisma;
-}
+declare const globalThis: {
+  prismaGlobal: ReturnType<typeof prismaClientSingleton>;
+} & typeof global;
 
-export const prisma = new Proxy({} as PrismaClientInstance, {
-  get(_target, prop) {
-    return getPrismaClient()[prop as string];
-  },
-  set(_target, prop, value) {
-    getPrismaClient()[prop as string] = value;
-    return true;
-  },
-});
+export const prisma = globalThis.prismaGlobal ?? prismaClientSingleton();
+
+if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = prisma;
