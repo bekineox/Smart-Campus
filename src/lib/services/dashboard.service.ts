@@ -229,7 +229,7 @@ export class DashboardService {
       select: { id: true, status: true, createdAt: true, updatedAt: true, rating: true },
     });
 
-    const openIssues = issues.filter((issue) => !['RESOLVED', 'REJECTED'].includes(issue.status)).length;
+    const openIssues = issues.filter((issue) => issue.status !== 'RESOLVED' && issue.status !== 'REJECTED').length;
     const resolvedIssuesList = issues.filter((issue) => issue.status === 'RESOLVED');
     const resolvedIssues = resolvedIssuesList.length;
 
