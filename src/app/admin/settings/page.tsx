@@ -82,7 +82,7 @@ export default function SettingsPage() {
       setSuccessMsg('Profile settings updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message || 'Error updating profile');
       setTimeout(() => setErrorMsg(''), 5000);
     },
