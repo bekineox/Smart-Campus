@@ -93,7 +93,7 @@ export class IssueService {
    * Throws ZodError on validation failure, or UploadValidationError on image issues.
    */
   static async createIssue(
-    payload: any,
+    payload: unknown,
     user: { id: string; role: string; departmentId?: string | null; isManager?: boolean },
     imageFiles: File[] = []
   ) {
@@ -282,7 +282,7 @@ export class IssueService {
    */
   private static authorizeUpdate(
     user: UpdateUser,
-    existingIssue: { authorId?: string | null; assignedDepartmentId?: string | null; assignedStaffId?: string | null },
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     updateData: Record<string, unknown>,
   ) {
     // General permission check (role + department ownership)
@@ -312,7 +312,7 @@ export class IssueService {
    * Preserves exact existing PATCH validation logic.
    */
   private static async validateUpdate(
-    existingIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     updateData: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
     // Whitelist: only pick allowed fields that were explicitly supplied
@@ -347,7 +347,7 @@ export class IssueService {
    */
   private static async validateAssignments(
     user: UpdateUser,
-    existingIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     sanitized: Record<string, unknown>,
   ) {
     if (user.role === 'STAFF') {
@@ -416,7 +416,7 @@ export class IssueService {
    * Operates on the sanitized DTO (post-validation) to avoid raw-value comparison bugs.
    */
   private static isIdenticalUpdate(
-    existingIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     sanitizedData: Record<string, unknown>,
     newFiles: File[],
   ): boolean {
@@ -428,7 +428,7 @@ export class IssueService {
 
     // Compare each supplied field against the existing value
     for (const [key, value] of Object.entries(sanitizedData)) {
-      const existingValue = existingIssue[key];
+      const existingValue = existingIssue[key as keyof typeof existingIssue];
       // Normalize: treat null and undefined as equivalent for comparison
       const normalizedNew = value ?? null;
       const normalizedExisting = existingValue ?? null;
@@ -464,7 +464,7 @@ export class IssueService {
     id: string,
     sanitizedData: Record<string, unknown>,
     uploadedImages: CloudinaryUploadResult[],
-    existingIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     user: UpdateUser,
     req: Request,
   ) {
@@ -575,8 +575,8 @@ export class IssueService {
    * Failures are logged but never cause a successful update to fail.
    */
   private static async dispatchNotifications(
-    existingIssue: any,
-    updatedIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    updatedIssue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
     sanitizedData: Record<string, unknown>,
     issueId: string,
   ) {
