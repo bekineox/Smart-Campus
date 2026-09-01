@@ -23,6 +23,20 @@ interface SettingsCardProps {
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
 }
 
+interface LoginHistoryEntry {
+  id: string;
+  ipAddress: string;
+  userAgent: string | null;
+  timestamp: string | Date;
+}
+
+interface SecurityInfoResponse {
+  accountCreated?: string | Date;
+  lastPasswordChange?: string | Date;
+  activeSessions: number;
+  loginHistory: LoginHistoryEntry[];
+}
+
 // Helper for Settings Cards
 const SettingsCard = ({ title, description, children, footer, onSubmit }: SettingsCardProps) => (
   <form onSubmit={onSubmit} className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
@@ -145,7 +159,7 @@ export default function AdminProfilePage() {
   });
 
   // Fetch security info
-  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery({
+  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery<SecurityInfoResponse>({
     queryKey: ['securityInfo'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/auth/security-info', {
@@ -414,7 +428,7 @@ export default function AdminProfilePage() {
                         </div>
                       ) : (
                         <div className="border border-border/60 rounded-lg overflow-hidden">
-                          {securityInfo?.loginHistory?.length > 0 ? (
+                          {(securityInfo?.loginHistory?.length ?? 0) > 0 ? (
                             <table className="w-full text-sm">
                               <thead>
                                 <tr className="bg-secondary/40 border-b border-border/60">
@@ -424,7 +438,7 @@ export default function AdminProfilePage() {
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-border/60">
-                                {securityInfo.loginHistory.map((entry: any) => {
+                                {securityInfo?.loginHistory.map((entry) => {
                                   const date = new Date(entry.timestamp);
                                   const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                                   const deviceStr = entry.userAgent
