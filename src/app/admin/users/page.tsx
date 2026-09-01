@@ -92,7 +92,7 @@ export default function UsersAdminPage() {
       setSuccessMsg('User scope updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message || 'Failed to update user');
       setTimeout(() => setErrorMsg(''), 5000);
     },

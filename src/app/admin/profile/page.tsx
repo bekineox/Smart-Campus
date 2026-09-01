@@ -14,6 +14,7 @@ import {
 import { clearAuth, fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { formatIssueTicketId } from '@/lib/design-system';
+import type { SecurityInfo } from '@/lib/types/security';
 
 interface SettingsCardProps {
   title: string;
@@ -145,7 +146,7 @@ export default function AdminProfilePage() {
   });
 
   // Fetch security info
-  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery({
+  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery<SecurityInfo>({
     queryKey: ['securityInfo'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/auth/security-info', {
@@ -414,7 +415,7 @@ export default function AdminProfilePage() {
                         </div>
                       ) : (
                         <div className="border border-border/60 rounded-lg overflow-hidden">
-                          {securityInfo?.loginHistory?.length > 0 ? (
+                          {(securityInfo?.loginHistory?.length ?? 0) > 0 ? (
                             <table className="w-full text-sm">
                               <thead>
                                 <tr className="bg-secondary/40 border-b border-border/60">
@@ -424,7 +425,7 @@ export default function AdminProfilePage() {
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-border/60">
-                                {securityInfo.loginHistory.map((entry: any) => {
+                                {securityInfo?.loginHistory?.map((entry) => {
                                   const date = new Date(entry.timestamp);
                                   const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                                   const deviceStr = entry.userAgent

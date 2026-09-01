@@ -2,6 +2,8 @@
 
 import { fetchWithAuth, clearAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+import type { SecurityInfo } from '@/lib/types/security';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
@@ -109,7 +111,7 @@ export default function StaffProfilePage() {
   });
 
   // Fetch security info for settings tab
-  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery({
+  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery<SecurityInfo>({
     queryKey: ['securityInfo'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/auth/security-info');
@@ -139,7 +141,7 @@ export default function StaffProfilePage() {
       setSuccessMsg('Profile updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -169,7 +171,7 @@ export default function StaffProfilePage() {
         clearAuth();
       }, 2000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -186,7 +188,7 @@ export default function StaffProfilePage() {
       setSuccessMsg('All active sessions signed out. Redirecting to login...');
       setTimeout(() => clearAuth(), 1500);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -628,7 +630,7 @@ export default function StaffProfilePage() {
                           <div className="space-y-3">
                             <h4 className="text-[13px] font-semibold text-foreground">Recent Login Activity</h4>
                             <div className="space-y-2">
-                              {securityInfo.loginHistory.map((history: any) => (
+                              {securityInfo.loginHistory.map((history) => (
                                 <div key={history.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card text-[13px]">
                                   <div className="flex items-center gap-3">
                                     <Monitor className="w-4 h-4 text-muted-foreground" />
