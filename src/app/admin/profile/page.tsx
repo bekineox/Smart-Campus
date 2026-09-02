@@ -19,7 +19,7 @@ import {
   Globe,
   User,
 } from 'lucide-react';
-import { clearAuth, fetchWithAuth } from '@/lib/api';
+import { clearAuth, fetchWithAuth, LoginHistoryEntry } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { formatIssueTicketId } from '@/lib/design-system';
 import type { SecurityInfo } from '@/lib/types/security';
@@ -801,7 +801,7 @@ export default function AdminProfilePage() {
                               </thead>
 
                               <tbody className="divide-y divide-border/60">
-                                {securityInfo?.loginHistory?.map((entry) => {
+                                {securityInfo.loginHistory.map((entry: LoginHistoryEntry) => {
                                   const date = new Date(entry.timestamp);
                                   const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                                   const deviceStr = entry.userAgent

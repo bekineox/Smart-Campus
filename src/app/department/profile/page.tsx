@@ -1,7 +1,7 @@
 ```tsx
 'use client';
 
-import { fetchWithAuth, clearAuth } from '@/lib/api';
+import { fetchWithAuth, clearAuth, LoginHistoryEntry } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { SecurityInfo } from '@/lib/types/security';
@@ -39,6 +39,8 @@ import {
   LogOut,
   Monitor,
 } from 'lucide-react';
+import Link from 'next/link';
+import { Issue } from '@prisma/client';
 
 interface StaffIssue {
   id: string;
@@ -415,25 +417,11 @@ export default function StaffProfilePage() {
    * Derived data
    */
   const isManager = profile?.isManager ?? false;
-
-  const myAssignedIssues = issues.filter(
-    (issue) => issue.assignedStaffId === profile?.id,
-  );
-
+  const myAssignedIssues = issues?.filter((i: Issue) => i.assignedStaffId === profile?.id) || [];
   const tasksAssigned = myAssignedIssues.length;
-
-  const tasksResolved = myAssignedIssues.filter(
-    (issue) => issue.status === 'RESOLVED',
-  ).length;
-
-  const efficiencyScore =
-    tasksAssigned > 0
-      ? Math.round((tasksResolved / tasksAssigned) * 100)
-      : 0;
-
-  const staffId = profile?.id
-    ? `STF-${profile.id.slice(0, 8).toUpperCase()}`
-    : 'STF-00000000';
+  const tasksResolved = myAssignedIssues.filter((i: Issue) => i.status === 'RESOLVED').length;
+  const efficiencyScore = tasksAssigned > 0 ? Math.round((tasksResolved / tasksAssigned) * 100) : 0;
+  const staffId = profile?.id ? `STF-${profile.id.slice(0, 8).toUpperCase()}` : 'STF-00000000';
 
   const isLoading = isProfileLoading || isIssuesLoading;
 
@@ -702,10 +690,30 @@ export default function StaffProfilePage() {
                             <Mail className="w-4 h-4" />
                           </div>
 
-                          <div>
-                            <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                              Email Address
-                            </span>
+                  {tasksAssigned === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-12 text-center bg-card border border-border rounded-xl">
+                      <ClipboardList className="w-8 h-8 text-muted-foreground opacity-40 mb-2" />
+                      <h4 className="text-[14px] font-semibold text-foreground">No tasks assigned</h4>
+                      <p className="text-[13px] text-muted-foreground max-w-xs mt-1">Issues assigned to you will show up here.</p>
+                    </div>
+                  ) : (
+                    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+                      {myAssignedIssues.slice(0, 5).map((issue: Issue, index: number) => {
+                        const status = statusConfig[issue.status] || { label: 'Reported', class: 'text-blue-500 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' };
+                        const emoji = categoryEmoji[issue.category] || '📋';
+
+                        return (
+                          <div
+                            key={issue.id}
+                            onClick={() => router.push(`/department/issues/${issue.id}`)}
+                            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 hover:bg-secondary/40 transition-colors cursor-pointer group ${
+                              index < Math.min(myAssignedIssues.length, 5) - 1 ? 'border-b border-border' : ''
+                            }`}
+                          >
+                            <div className="flex items-start gap-4 min-w-0">
+                              <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center flex-shrink-0 text-[18px]">
+                                {emoji}
+                              </div>
 
                             <span className="text-[14px] font-bold text-foreground mt-0.5 block">
                               {profile.email}
@@ -1034,7 +1042,7 @@ export default function StaffProfilePage() {
                           <div className="space-y-3">
                             <h4 className="text-[13px] font-semibold text-foreground">Recent Login Activity</h4>
                             <div className="space-y-2">
-                              {securityInfo.loginHistory.map((history) => (
+                              {securityInfo.loginHistory.map((history: LoginHistoryEntry) => (
                                 <div key={history.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card text-[13px]">
                                   <div className="flex items-center gap-3">
                                     <Monitor className="w-4 h-4 text-muted-foreground" />
