@@ -1,6 +1,6 @@
 'use client';
 
-import { fetchWithAuth, clearAuth } from '@/lib/api';
+import { fetchWithAuth, clearAuth, LoginHistoryEntry } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -33,6 +33,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import Link from 'next/link';
+import { Issue } from '@prisma/client';
 
 // Status config mapping for issues list
 const statusConfig: Record<string, { label: string; class: string; dot: string }> = {
@@ -139,7 +140,7 @@ export default function StaffProfilePage() {
       setSuccessMsg('Profile updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -169,7 +170,7 @@ export default function StaffProfilePage() {
         clearAuth();
       }, 2000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -186,7 +187,7 @@ export default function StaffProfilePage() {
       setSuccessMsg('All active sessions signed out. Redirecting to login...');
       setTimeout(() => clearAuth(), 1500);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -233,9 +234,9 @@ export default function StaffProfilePage() {
 
   // Computations
   const isManager = profile?.isManager ?? false;
-  const myAssignedIssues = issues?.filter((i: any) => i.assignedStaffId === profile?.id) || [];
+  const myAssignedIssues = issues?.filter((i: Issue) => i.assignedStaffId === profile?.id) || [];
   const tasksAssigned = myAssignedIssues.length;
-  const tasksResolved = myAssignedIssues.filter((i: any) => i.status === 'RESOLVED').length;
+  const tasksResolved = myAssignedIssues.filter((i: Issue) => i.status === 'RESOLVED').length;
   const efficiencyScore = tasksAssigned > 0 ? Math.round((tasksResolved / tasksAssigned) * 100) : 0;
   const staffId = profile?.id ? `STF-${profile.id.slice(0, 8).toUpperCase()}` : 'STF-00000000';
 
@@ -477,7 +478,7 @@ export default function StaffProfilePage() {
                     </div>
                   ) : (
                     <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-                      {myAssignedIssues.slice(0, 5).map((issue: any, index: number) => {
+                      {myAssignedIssues.slice(0, 5).map((issue: Issue, index: number) => {
                         const status = statusConfig[issue.status] || { label: 'Reported', class: 'text-blue-500 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' };
                         const emoji = categoryEmoji[issue.category] || '📋';
 
@@ -628,7 +629,7 @@ export default function StaffProfilePage() {
                           <div className="space-y-3">
                             <h4 className="text-[13px] font-semibold text-foreground">Recent Login Activity</h4>
                             <div className="space-y-2">
-                              {securityInfo.loginHistory.map((history: any) => (
+                              {securityInfo.loginHistory.map((history: LoginHistoryEntry) => (
                                 <div key={history.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card text-[13px]">
                                   <div className="flex items-center gap-3">
                                     <Monitor className="w-4 h-4 text-muted-foreground" />

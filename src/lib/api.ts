@@ -146,3 +146,17 @@ export async function fetchPublic(
   }
   return fetch(input, { ...init, credentials: init?.credentials ?? 'include', headers });
 }
+
+export type LoginHistoryEntry = {
+  id: string;
+  ipAddress: string;
+  userAgent: string | null;
+  timestamp: string | Date;
+};
+
+export type SecurityInfoResponse = {
+  accountCreated?: string | Date;
+  lastPasswordChange?: string | Date;
+  activeSessions: number;
+  loginHistory: LoginHistoryEntry[];
+};
