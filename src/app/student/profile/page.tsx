@@ -146,7 +146,7 @@ export default function StudentProfilePage() {
       setSuccessMsg('Profile updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -176,7 +176,7 @@ export default function StudentProfilePage() {
         clearAuth();
       }, 2000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -193,7 +193,7 @@ export default function StudentProfilePage() {
       setSuccessMsg('All active sessions signed out. Redirecting to login...');
       setTimeout(() => clearAuth(), 1500);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
