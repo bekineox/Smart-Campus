@@ -43,3 +43,12 @@ export async function deleteImage(publicId: string): Promise<void> {
     console.error('Failed to delete image from Cloudinary:', err);
   }
 }
+
+export async function deleteImagesBulk(publicIds: string[]): Promise<void> {
+  if (!publicIds || publicIds.length === 0) return;
+  try {
+    await cloudinary.api.delete_resources(publicIds, { resource_type: 'image' });
+  } catch (err) {
+    console.error('Failed to delete images from Cloudinary in bulk:', err);
+  }
+}
