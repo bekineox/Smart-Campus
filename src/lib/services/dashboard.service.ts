@@ -252,7 +252,13 @@ export class DashboardService {
       studentSatisfaction = Math.round((averageRating / 5) * 100);
     }
 
-    let scoreboard: any[] = [];
+    let scoreboard: Array<{
+      id: string;
+      name: string;
+      resolvedCount: number;
+      averageRating: number | null;
+      ratingsCount: number;
+    }> = [];
     if (isManager && departmentId) {
       const staffMembers = await prisma.user.findMany({
         where: { role: 'STAFF', departmentId: departmentId },
