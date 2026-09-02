@@ -10,12 +10,15 @@ export async function POST(req: Request) {
 
   await prisma.user.update({
     where: { id: user.id },
-    data: { tokenVersion: { increment: 1 } },
-  });
-
-  await prisma.refreshToken.updateMany({
-    where: { userId: user.id, revokedAt: null },
-    data: { revokedAt: new Date() },
+    data: {
+      tokenVersion: { increment: 1 },
+      refreshTokens: {
+        updateMany: {
+          where: { revokedAt: null },
+          data: { revokedAt: new Date() },
+        },
+      },
+    },
   });
 
   await prisma.loginHistory.deleteMany({ where: { userId: user.id } });

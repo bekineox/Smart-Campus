@@ -26,18 +26,19 @@ export async function POST(req: Request) {
     }
 
     const hashedPassword = await bcrypt.hash(body.newPassword, 10);
+    // Update user password and revoke all refresh tokens for security in a single query
     await prisma.user.update({
       where: { id: user.id },
       data: {
         password: hashedPassword,
         tokenVersion: { increment: 1 },
+        refreshTokens: {
+          updateMany: {
+            where: { revokedAt: null },
+            data: { revokedAt: new Date() },
+          },
+        },
       },
-    });
-
-    // Revoke all refresh tokens for security
-    await prisma.refreshToken.updateMany({
-      where: { userId: user.id, revokedAt: null },
-      data: { revokedAt: new Date() },
     });
 
     const response = NextResponse.json({ success: true });
