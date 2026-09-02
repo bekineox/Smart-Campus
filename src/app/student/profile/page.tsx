@@ -38,7 +38,7 @@ import { Issue } from '@prisma/client';
 
 type ProfileIssue = Issue & {
   assignedDepartment?: { name: string } | null;
-  upvotes?: any[]; // The component expects an array here
+  upvotes?: unknown[]; // The component expects an array here
   hasUpvoted?: boolean;
   _count?: { upvotes: number };
 };
@@ -146,7 +146,7 @@ export default function StudentProfilePage() {
       setSuccessMsg('Profile updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -176,7 +176,7 @@ export default function StudentProfilePage() {
         clearAuth();
       }, 2000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -193,7 +193,7 @@ export default function StudentProfilePage() {
       setSuccessMsg('All active sessions signed out. Redirecting to login...');
       setTimeout(() => clearAuth(), 1500);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message);
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -666,7 +666,7 @@ export default function StudentProfilePage() {
                           <div className="space-y-3">
                             <h4 className="text-[13px] font-semibold text-foreground">Recent Login Activity</h4>
                             <div className="space-y-2">
-                              {securityInfo.loginHistory.map((history: any) => (
+                              {securityInfo.loginHistory.map((history: { id: string; ipAddress: string; userAgent: string; timestamp: string }) => (
                                 <div key={history.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card text-[13px]">
                                   <div className="flex items-center gap-3">
                                     <Monitor className="w-4 h-4 text-muted-foreground" />

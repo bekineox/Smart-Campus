@@ -52,7 +52,7 @@ export default function AnnouncementsPage() {
       setSuccessMsg('Global announcement dispatched successfully!');
       setTimeout(() => setSuccessMsg(''), 3500);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message || 'Error dispatching announcement');
       setTimeout(() => setErrorMsg(''), 5000);
     },
