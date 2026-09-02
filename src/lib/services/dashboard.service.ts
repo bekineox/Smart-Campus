@@ -64,7 +64,7 @@ export class DashboardService {
         return acc;
       }, {} as Record<string, { total: number; active: number; resolved: number }>)
     )
-      .sort((a: [string, any], b: [string, any]) => b[1].total - a[1].total)
+      .sort((a: [string, { total: number; active: number; resolved: number }], b: [string, { total: number; active: number; resolved: number }]) => b[1].total - a[1].total)
       .slice(0, 5);
 
     const recentReports = [...issues]
@@ -252,7 +252,7 @@ export class DashboardService {
       studentSatisfaction = Math.round((averageRating / 5) * 100);
     }
 
-    let scoreboard: any[] = [];
+    let scoreboard: Array<{ id: string; name: string | null; resolvedCount: number; averageRating: number | null; ratingsCount: number }> = [];
     if (isManager && departmentId) {
       const staffMembers = await prisma.user.findMany({
         where: { role: 'STAFF', departmentId: departmentId },
@@ -329,7 +329,7 @@ export class DashboardService {
       ) DESC,
       i.id DESC
       LIMIT 5
-    ` as any[];
+    ` as Array<Record<string, unknown>>;
 
     if (rawTrending.length === 0) return [];
 
