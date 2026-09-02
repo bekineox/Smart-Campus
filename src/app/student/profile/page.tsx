@@ -40,7 +40,7 @@ import { Issue } from '@prisma/client';
 
 type ProfileIssue = Issue & {
   assignedDepartment?: { name: string } | null;
-  upvotes?: any[]; // The component expects an array here
+  upvotes?: unknown[]; // The component expects an array here
   hasUpvoted?: boolean;
   _count?: { upvotes: number };
 };

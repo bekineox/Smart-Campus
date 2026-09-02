@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { deleteImage } from '@/lib/cloudinary';
+import { deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { createAuditLog } from '@/lib/audit';
 import { canViewInternalIssueData, canViewIssue } from '@/lib/issue-permissions';
 import { UploadValidationError } from '@/lib/upload-validation';
@@ -136,10 +136,11 @@ export async function DELETE(
     return NextResponse.json({ message: `Issue with ID ${id} not found` }, { status: 404 });
   }
 
-  await Promise.all(issue.images.map((img) => deleteImage(img.public_id)));
+  const publicIdsToDelete = issue.images.map((img) => img.public_id);
   if (issue.afterImagePublicId) {
-    await deleteImage(issue.afterImagePublicId);
+    publicIdsToDelete.push(issue.afterImagePublicId);
   }
+  await deleteImagesBulk(publicIdsToDelete);
 
   await prisma.issue.delete({ where: { id } });
 

@@ -1,3 +1,4 @@
+import { IssueStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 
@@ -163,7 +164,7 @@ export class DashboardService {
    * Generates the Student Dashboard Overview
    */
   static async getStudentOverview(studentId: string) {
-    const OPEN_STATUSES = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
+    const OPEN_STATUSES: IssueStatus[] = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
 
     const [myReports, openIssues, resolvedIssues, votesContributed, recentIssues, recentUpdates, trendingIssues] = await Promise.all([
       prisma.issue.count({ where: { authorId: studentId } }),
@@ -229,7 +230,7 @@ export class DashboardService {
       select: { id: true, status: true, createdAt: true, updatedAt: true, rating: true },
     });
 
-    const openIssues = issues.filter((issue) => !['RESOLVED', 'REJECTED'].includes(issue.status)).length;
+    const openIssues = issues.filter((issue) => issue.status !== 'RESOLVED' && issue.status !== 'REJECTED').length;
     const resolvedIssuesList = issues.filter((issue) => issue.status === 'RESOLVED');
     const resolvedIssues = resolvedIssuesList.length;
 
