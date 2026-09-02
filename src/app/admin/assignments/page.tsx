@@ -90,7 +90,7 @@ export default function AssignmentsPage() {
       setSuccessMsg('Issue assigned successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message || 'Error assigning issue');
       setTimeout(() => setErrorMsg(''), 5000);
     },

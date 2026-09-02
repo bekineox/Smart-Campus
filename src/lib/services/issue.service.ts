@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
-import { CreateIssueSchema } from '@/shared';
+import { CreateIssueSchema, CreateIssueDto } from '@/shared';
 import { uploadImageBuffer, deleteImage } from '@/lib/cloudinary';
 import { CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/lib/notifications';
@@ -37,6 +37,14 @@ const updateIssueInclude = {
 };
 
 // ── Types ──────────────────────────────────────────────────────────────────
+
+export type ExistingIssueType = Prisma.IssueGetPayload<{
+  include: { images: true }
+}>;
+
+export type UpdatedIssueType = Prisma.IssueGetPayload<{
+  include: typeof updateIssueInclude
+}>;
 
 type UpdateUser = {
   id: string;
