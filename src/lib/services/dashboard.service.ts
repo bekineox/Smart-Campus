@@ -304,45 +304,63 @@ export class DashboardService {
   // --- Private Helpers: Trending Algorithm ---
 
   private static async getTrendingIssues() {
+    // Fetch only the lightweight fields needed for ranking computation
+    const minimalIssues = await prisma.issue.findMany({
+      where: {
+        status: { notIn: ['RESOLVED', 'REJECTED'] }
+      },
+      select: {
+        id: true,
+        impactLevel: true,
+        affectedStudentsCount: true,
+        supportVotesCount: true,
+        updatedAt: true,
+      }
+    });
+
+    if (minimalIssues.length === 0) return [];
+
     // Preserves exact JS CampusPulse ranking semantic:
     // score = impact * 1_000_000 + affected * 1_000 + votes * 10 + recency(in seconds)
     // with a deterministic tie-breaker on id DESC
-    const rawTrending = await prisma.$queryRaw`
-      SELECT
-        i.*,
-        d.name as "departmentName",
-        (SELECT COUNT(*) FROM "Upvote" u WHERE u."issueId" = i.id)::int as "upvotes"
-      FROM "Issue" i
-      LEFT JOIN "Department" d ON i."assignedDepartmentId" = d.id
-      WHERE i.status NOT IN ('RESOLVED', 'REJECTED')
-      ORDER BY (
-        COALESCE(CASE i."impactLevel"::text
-          WHEN 'LOW' THEN 1 
-          WHEN 'MEDIUM' THEN 2 
-          WHEN 'HIGH' THEN 3 
-          WHEN 'CRITICAL' THEN 4 
-          ELSE 1 
-        END, 1) * 1000000 +
-        COALESCE(i."affectedStudentsCount", 0) * 1000 +
-        COALESCE(i."supportVotesCount", 0) * 10 +
-        EXTRACT(EPOCH FROM i."updatedAt")
-      ) DESC,
-      i.id DESC
-      LIMIT 5
-    ` as any[];
+    const levels = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
 
-    if (rawTrending.length === 0) return [];
+    const sortedMinimal = minimalIssues.sort((a, b) => {
+      const aImpact = levels[a.impactLevel as keyof typeof levels] || 1;
+      const bImpact = levels[b.impactLevel as keyof typeof levels] || 1;
 
-    return rawTrending.map(row => {
-      // Prisma raw query maps date fields as Date objects or strings depending on dialect.
-      // Filter out joined alias fields so the object structure exactly matches Prisma's model + includes.
-      const { departmentName, upvotes, ...issueData } = row;
+      const aScore = aImpact * 1000000 +
+                     (a.affectedStudentsCount ?? 0) * 1000 +
+                     (a.supportVotesCount ?? 0) * 10 +
+                     (new Date(a.updatedAt).getTime() / 1000);
 
-      return {
-        ...issueData,
-        assignedDepartment: departmentName ? { name: departmentName } : null,
-        _count: { upvotes: upvotes || 0 }
-      };
+      const bScore = bImpact * 1000000 +
+                     (b.affectedStudentsCount ?? 0) * 1000 +
+                     (b.supportVotesCount ?? 0) * 10 +
+                     (new Date(b.updatedAt).getTime() / 1000);
+
+      if (bScore !== aScore) {
+        return bScore - aScore;
+      }
+
+      if (b.id > a.id) return 1;
+      if (b.id < a.id) return -1;
+      return 0;
     });
+
+    const top5Ids = sortedMinimal.slice(0, 5).map(i => i.id);
+
+    // Fetch the full records only for the top 5
+    const top5Issues = await prisma.issue.findMany({
+      where: { id: { in: top5Ids } },
+      include: {
+        assignedDepartment: { select: { name: true } },
+        _count: { select: { upvotes: true } }
+      }
+    });
+
+    // Re-map back to sorted order
+    const issuesMap = new Map(top5Issues.map(issue => [issue.id, issue]));
+    return top5Ids.map(id => issuesMap.get(id)!).filter(Boolean);
   }
 }
