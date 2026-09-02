@@ -23,6 +23,7 @@ type User = {
 type Department = {
   id: string;
   name: string;
+  isOperational: boolean;
 };
 
 export default function UsersAdminPage() {
@@ -64,8 +65,8 @@ export default function UsersAdminPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
-      const allDepts = await res.json();
-      return allDepts.filter((dept: any) => dept.isOperational);
+      const allDepts: Department[] = await res.json();
+      return allDepts.filter((dept) => dept.isOperational);
     },
     enabled: !!token,
   });
@@ -92,7 +93,7 @@ export default function UsersAdminPage() {
       setSuccessMsg('User scope updated successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message || 'Failed to update user');
       setTimeout(() => setErrorMsg(''), 5000);
     },

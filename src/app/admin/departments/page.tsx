@@ -67,7 +67,7 @@ export default function DepartmentsAdminPage() {
       setSuccessMsg('Department created successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message || 'Failed to create department');
       setTimeout(() => setErrorMsg(''), 5000);
     },
@@ -92,7 +92,7 @@ export default function DepartmentsAdminPage() {
       setSuccessMsg('Department deleted successfully!');
       setTimeout(() => setSuccessMsg(''), 3000);
     },
-    onError: (err: any) => {
+    onError: (err: Error) => {
       setErrorMsg(err.message || 'Failed to delete department');
       setTimeout(() => setErrorMsg(''), 5000);
     },
