@@ -3,6 +3,8 @@
 
 import { fetchWithAuth, clearAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+import type { SecurityInfo } from '@/lib/types/security';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -212,15 +214,8 @@ export default function StaffProfilePage() {
     },
   });
 
-  /*
-   * Security information
-   *
-   * Only fetch when the Settings tab is opened.
-   */
-  const {
-    data: securityInfo,
-    isLoading: isSecurityLoading,
-  } = useQuery<SecurityInfo>({
+  // Fetch security info for settings tab
+  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery<SecurityInfo>({
     queryKey: ['securityInfo'],
     queryFn: async () => {
       const response = await fetchWithAuth('/api/auth/security-info');
@@ -268,13 +263,9 @@ export default function StaffProfilePage() {
         setSuccessMsg('');
       }, 3000);
     },
-
-    onError: (error: Error) => {
-      setErrorMsg(error.message);
-
-      window.setTimeout(() => {
-        setErrorMsg('');
-      }, 5000);
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+      setTimeout(() => setErrorMsg(''), 5000);
     },
   });
 
@@ -318,13 +309,9 @@ export default function StaffProfilePage() {
         clearAuth();
       }, 2000);
     },
-
-    onError: (error: Error) => {
-      setErrorMsg(error.message);
-
-      window.setTimeout(() => {
-        setErrorMsg('');
-      }, 5000);
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+      setTimeout(() => setErrorMsg(''), 5000);
     },
   });
 
@@ -356,13 +343,9 @@ export default function StaffProfilePage() {
         clearAuth();
       }, 1500);
     },
-
-    onError: (error: Error) => {
-      setErrorMsg(error.message);
-
-      window.setTimeout(() => {
-        setErrorMsg('');
-      }, 5000);
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+      setTimeout(() => setErrorMsg(''), 5000);
     },
   });
 
@@ -1047,53 +1030,18 @@ export default function StaffProfilePage() {
                           Active Sessions
                         </span>
 
-                        <span className="text-2xl font-bold text-foreground block">
-                          {securityInfo?.activeSessions ?? 1}{' '}
-                          Device(s)
-                        </span>
-                      </div>
-
-                      <div className="p-4 rounded-xl border border-border bg-secondary/20 space-y-1">
-                        <span className="text-[12px] font-semibold text-muted-foreground block">
-                          Account Registered
-                        </span>
-
-                        <span className="text-[14px] font-bold text-foreground block">
-                          {securityInfo?.accountCreated
-                            ? new Date(
-                                securityInfo.accountCreated,
-                              ).toLocaleDateString()
-                            : 'N/A'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {securityInfo?.loginHistory?.length ? (
-                      <div className="space-y-3">
-                        <h4 className="text-[13px] font-semibold text-foreground">
-                          Recent Login Activity
-                        </h4>
-
-                        <div className="space-y-2">
-                          {securityInfo.loginHistory.map(
-                            (history) => (
-                              <div
-                                key={history.id}
-                                className="flex items-center justify-between p-3 rounded-lg border border-border bg-card text-[13px]"
-                              >
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <Monitor className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-
-                                  <div className="min-w-0">
-                                    <span className="font-medium text-foreground block">
-                                      {history.ipAddress ||
-                                        'Unknown IP'}
-                                    </span>
-
-                                    <span className="text-[11px] text-muted-foreground block truncate max-w-xs">
-                                      {history.userAgent ||
-                                        'Web Browser'}
-                                    </span>
+                        {securityInfo?.loginHistory && securityInfo.loginHistory.length > 0 && (
+                          <div className="space-y-3">
+                            <h4 className="text-[13px] font-semibold text-foreground">Recent Login Activity</h4>
+                            <div className="space-y-2">
+                              {securityInfo.loginHistory.map((history) => (
+                                <div key={history.id} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card text-[13px]">
+                                  <div className="flex items-center gap-3">
+                                    <Monitor className="w-4 h-4 text-muted-foreground" />
+                                    <div>
+                                      <span className="font-medium text-foreground block">{history.ipAddress || 'Unknown IP'}</span>
+                                      <span className="text-[11px] text-muted-foreground block truncate max-w-xs">{history.userAgent || 'Web Browser'}</span>
+                                    </div>
                                   </div>
                                 </div>
 

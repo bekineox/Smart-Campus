@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { clearAuth, fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { formatIssueTicketId } from '@/lib/design-system';
+import type { SecurityInfo } from '@/lib/types/security';
 
 interface SettingsCardProps {
   title: string;
@@ -246,15 +248,8 @@ export default function AdminProfilePage() {
     },
   });
 
-  /*
-   * Security information
-   *
-   * Only fetch when the Active Sessions tab is selected.
-   */
-  const {
-    data: securityInfo,
-    isLoading: isSecurityLoading,
-  } = useQuery<SecurityInfoResponse>({
+  // Fetch security info
+  const { data: securityInfo, isLoading: isSecurityLoading } = useQuery<SecurityInfo>({
     queryKey: ['securityInfo'],
     queryFn: async () => {
       const response = await fetchWithAuth(
@@ -780,11 +775,14 @@ export default function AdminProfilePage() {
                       <div className="flex items-center justify-center py-8">
                         <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
                       </div>
-                    ) : (
-                      <div className="border border-border/60 rounded-lg overflow-hidden">
-                        {(securityInfo?.loginHistory?.length ?? 0) >
-                        0 ? (
-                          <div className="overflow-x-auto">
+
+                      {isSecurityLoading ? (
+                        <div className="flex items-center justify-center py-8">
+                          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+                        </div>
+                      ) : (
+                        <div className="border border-border/60 rounded-lg overflow-hidden">
+                          {(securityInfo?.loginHistory?.length ?? 0) > 0 ? (
                             <table className="w-full text-sm">
                               <thead>
                                 <tr className="bg-secondary/40 border-b border-border/60">
@@ -803,39 +801,22 @@ export default function AdminProfilePage() {
                               </thead>
 
                               <tbody className="divide-y divide-border/60">
-                                {securityInfo.loginHistory.map(
-                                  (entry) => {
-                                    const date = new Date(
-                                      entry.timestamp,
-                                    );
-
-                                    const timeStr = `${date.toLocaleDateString()} ${date.toLocaleTimeString(
-                                      [],
-                                      {
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                      },
-                                    )}`;
-
-                                    const deviceStr =
-                                      getDeviceName(
-                                        entry.userAgent,
-                                      );
-
-                                    return (
-                                      <tr
-                                        key={entry.id}
-                                        className="hover:bg-secondary/20 transition-colors"
-                                      >
-                                        <td className="p-4">
-                                          <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground">
-                                              <Globe className="w-4 h-4" />
-                                            </div>
-
-                                            <p className="font-medium text-[14px]">
-                                              {deviceStr}
-                                            </p>
+                                {securityInfo?.loginHistory?.map((entry) => {
+                                  const date = new Date(entry.timestamp);
+                                  const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                                  const deviceStr = entry.userAgent
+                                    ? (entry.userAgent.includes('Windows') ? 'Windows' : entry.userAgent.includes('Mac') ? 'macOS' : entry.userAgent.includes('Linux') ? 'Linux' : entry.userAgent.includes('Android') ? 'Android' : entry.userAgent.includes('iPhone') ? 'iPhone' : 'Unknown Device')
+                                    : 'Unknown Device';
+                                  
+                                  return (
+                                    <tr key={entry.id} className="hover:bg-secondary/20 transition-colors">
+                                      <td className="p-4">
+                                        <div className="flex items-center gap-3">
+                                          <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground">
+                                            <Globe className="w-4 h-4" />
+                                          </div>
+                                          <div>
+                                            <p className="font-medium text-[14px]">{deviceStr}</p>
                                           </div>
                                         </td>
 
