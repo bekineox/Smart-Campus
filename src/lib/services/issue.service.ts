@@ -161,17 +161,14 @@ export class IssueService {
 
       const uploadResults = await Promise.all(uploadPromises);
 
-      await Promise.all(
-        uploadResults.map((result) =>
-          prisma.issueImage.create({
-            data: {
-              secure_url: result.url,
-              public_id: result.publicId,
-              issueId: newIssue.id,
-            },
-          })
-        )
-      );
+      // ⚡ Bolt: Optimized to use createMany to avoid N+1 query overhead for multiple images
+      await prisma.issueImage.createMany({
+        data: uploadResults.map((result) => ({
+          secure_url: result.url,
+          public_id: result.publicId,
+          issueId: newIssue.id,
+        })),
+      });
     }
 
     const issueWithImages = await prisma.issue.findUnique({
