@@ -424,7 +424,7 @@ export default function AdminProfilePage() {
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-border/60">
-                                {securityInfo.loginHistory.map((entry: any) => {
+                                {securityInfo.loginHistory.map((entry: { id: string; ipAddress: string; userAgent: string; timestamp: string }) => {
                                   const date = new Date(entry.timestamp);
                                   const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                                   const deviceStr = entry.userAgent
