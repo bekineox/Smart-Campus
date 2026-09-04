@@ -1,4 +1,3 @@
-```tsx
 'use client';
 
 import { fetchWithAuth, clearAuth, LoginHistoryEntry } from '@/lib/api';
@@ -722,7 +721,6 @@ export default function StaffProfilePage() {
                         </div>
 
                         {/* Department */}
-                        <div className="flex items-start gap-3">
                           <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center text-muted-foreground flex-shrink-0">
                             <Building2 className="w-4 h-4" />
                           </div>
@@ -1095,4 +1093,3 @@ export default function StaffProfilePage() {
     </div>
   );
 }
-```

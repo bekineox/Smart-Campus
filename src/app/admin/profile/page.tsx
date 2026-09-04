@@ -1,4 +1,3 @@
-```tsx
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -771,10 +770,6 @@ export default function AdminProfilePage() {
                       </p>
                     </div>
 
-                    {isSecurityLoading ? (
-                      <div className="flex items-center justify-center py-8">
-                        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                      </div>
 
                       {isSecurityLoading ? (
                         <div className="flex items-center justify-center py-8">
@@ -874,4 +869,3 @@ export default function AdminProfilePage() {
     </div>
   );
 }
-```
