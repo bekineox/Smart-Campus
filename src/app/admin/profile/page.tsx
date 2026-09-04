@@ -813,7 +813,8 @@ export default function AdminProfilePage() {
                                           <div>
                                             <p className="font-medium text-[14px]">{deviceStr}</p>
                                           </div>
-                                        </td>
+                                        </div>
+                                      </td>
 
                                         <td className="p-4 font-mono text-xs text-muted-foreground">
                                           {entry.ipAddress ||
