@@ -84,8 +84,8 @@ export function ReportIssueForm({ onSuccess }: ReportIssueFormProps) {
       formData.set('category', parsed.data.category);
       formData.set('location', parsed.data.location);
       if (parsed.data.priority) formData.set('priority', parsed.data.priority);
-      for (const image of images) {
-        formData.append('images', image);
+      for (let i = 0, len = images.length; i < len; i++) {
+        formData.append('images', images[i]);
       }
 
       const response = await fetch('/api/issues', {
