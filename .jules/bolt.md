@@ -25,3 +25,6 @@
 ## 2024-05-18 - Single Query Raw Optimization
 **Learning:** For Prisma algorithms that require both sorting based on aggregate logic/raw queries and nested relation inclusions, splitting them into `queryRaw` -> `map IDs` -> `findMany` is an N+1 structural pattern that forces two trips and excessive data transport.
 **Action:** Use a single, comprehensive `queryRaw` that leverages `LEFT JOIN` and correlated subqueries (e.g. `(SELECT COUNT(*)...)`) to return the exact shape in one pass, mapping it cleanly back into JS objects in memory.
+## 2026-09-04 - Optimizing Prisma Memory Footprint with Aggregate
+**Learning:** When using Prisma `aggregate` for multiple simultaneous aggregations (e.g., `_avg` and `_count`), passing `_count: true` returns an object of counts for all fields in the result (e.g., `{ _all: X }`), which fails runtime number comparisons.
+**Action:** Always use `_count: { _all: true }` and access it via `result._count._all` to guarantee type safety and correct runtime behavior when combined with other aggregation types like `_avg`.
