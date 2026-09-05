@@ -431,70 +431,61 @@ export class DashboardService {
     isManager: boolean,
     departmentId?: string | null,
   ) {
-    const issues = await prisma.issue.findMany({
-      where,
-      select: {
-        id: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        rating: true,
-      },
-    });
+    const [openIssues, resolvedStats, resolvedDates] = await Promise.all([
+      prisma.issue.count({
+        where: {
+          ...where,
+          status: {
+            notIn: ['RESOLVED', 'REJECTED'],
+          },
+        },
+      }),
+      prisma.issue.aggregate({
+        where: {
+          ...where,
+          status: 'RESOLVED',
+        },
+        _count: {
+          _all: true,
+        },
+        _avg: {
+          rating: true,
+        },
+      }),
+      prisma.issue.findMany({
+        where: {
+          ...where,
+          status: 'RESOLVED',
+        },
+        select: {
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+    ]);
 
-    const openIssues = issues.filter(
-      (issue) =>
-        issue.status !== 'RESOLVED' &&
-        issue.status !== 'REJECTED',
-    ).length;
-
-    const resolvedIssuesList = issues.filter(
-      (issue) => issue.status === 'RESOLVED',
-    );
-
-    const resolvedIssues =
-      resolvedIssuesList.length;
+    const resolvedIssues = resolvedStats._count._all;
 
     let averageResolutionTimeMs = 0;
 
     if (resolvedIssues > 0) {
       const totalResolutionTimeMs =
-        resolvedIssuesList.reduce(
-          (sum, issue) => {
-            const duration =
-              new Date(issue.updatedAt).getTime() -
-              new Date(issue.createdAt).getTime();
+        resolvedDates.reduce((sum, issue) => {
+          const duration =
+            new Date(issue.updatedAt).getTime() -
+            new Date(issue.createdAt).getTime();
 
-            return sum + Math.max(0, duration);
-          },
-          0,
-        );
+          return sum + Math.max(0, duration);
+        }, 0);
 
       averageResolutionTimeMs =
         totalResolutionTimeMs / resolvedIssues;
     }
 
-    const issuesWithRating =
-      resolvedIssuesList.filter(
-        (issue) =>
-          issue.rating !== null &&
-          issue.rating !== undefined,
-      );
-
     let studentSatisfaction = 0;
-    let averageRating = 0;
+    let averageRating = resolvedStats._avg.rating ?? 0;
 
-    if (issuesWithRating.length > 0) {
-      const totalRating =
-        issuesWithRating.reduce(
-          (sum, issue) =>
-            sum + (issue.rating ?? 0),
-          0,
-        );
-
-      averageRating =
-        totalRating / issuesWithRating.length;
-
+    if (averageRating > 0) {
       studentSatisfaction = Math.round(
         (averageRating / 5) * 100,
       );
@@ -620,88 +611,28 @@ export class DashboardService {
      *
      * ID is used as the deterministic tie-breaker.
      */
-    const minimalIssues =
-      await prisma.issue.findMany({
-        where: {
-          status: {
-            notIn: [
-              'RESOLVED',
-              'REJECTED',
-            ],
-          },
-        },
+    const top5Issues = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT id
+      FROM "Issue"
+      WHERE status NOT IN ('RESOLVED', 'REJECTED')
+      ORDER BY
+        (
+          CASE "impactLevel"::text
+            WHEN 'CRITICAL' THEN 4
+            WHEN 'HIGH' THEN 3
+            WHEN 'MEDIUM' THEN 2
+            WHEN 'LOW' THEN 1
+            ELSE 1
+          END * 1000000
+          + COALESCE("affectedStudentsCount", 0) * 1000
+          + COALESCE("supportVotesCount", 0) * 10
+          + EXTRACT(EPOCH FROM "updatedAt")
+        ) DESC,
+        id DESC
+      LIMIT 5;
+    `;
 
-        select: {
-          id: true,
-          impactLevel: true,
-          affectedStudentsCount: true,
-          supportVotesCount: true,
-          updatedAt: true,
-        },
-      });
-
-    if (minimalIssues.length === 0) {
-      return [];
-    }
-
-    const levels = {
-      LOW: 1,
-      MEDIUM: 2,
-      HIGH: 3,
-      CRITICAL: 4,
-    } as const;
-
-    const sortedMinimal =
-      minimalIssues.sort((a, b) => {
-        const aImpact =
-          levels[
-            a.impactLevel as keyof typeof levels
-          ] ?? 1;
-
-        const bImpact =
-          levels[
-            b.impactLevel as keyof typeof levels
-          ] ?? 1;
-
-        const aScore =
-          aImpact * 1_000_000 +
-          (a.affectedStudentsCount ?? 0) *
-            1_000 +
-          (a.supportVotesCount ?? 0) * 10 +
-          new Date(
-            a.updatedAt,
-          ).getTime() /
-            1000;
-
-        const bScore =
-          bImpact * 1_000_000 +
-          (b.affectedStudentsCount ?? 0) *
-            1_000 +
-          (b.supportVotesCount ?? 0) * 10 +
-          new Date(
-            b.updatedAt,
-          ).getTime() /
-            1000;
-
-        if (bScore !== aScore) {
-          return bScore - aScore;
-        }
-
-        if (b.id > a.id) {
-          return 1;
-        }
-
-        if (b.id < a.id) {
-          return -1;
-        }
-
-        return 0;
-      });
-
-    const top5Ids =
-      sortedMinimal
-        .slice(0, 5)
-        .map((issue) => issue.id);
+    const top5Ids = top5Issues.map((issue) => issue.id);
 
     if (top5Ids.length === 0) {
       return [];
@@ -710,7 +641,7 @@ export class DashboardService {
     /**
      * Fetch complete records only for the top 5.
      */
-    const top5Issues =
+    const top5IssuesRecords =
       await prisma.issue.findMany({
         where: {
           id: {
@@ -737,7 +668,7 @@ export class DashboardService {
      * so restore the ranking order explicitly.
      */
     const issuesMap = new Map(
-      top5Issues.map((issue) => [
+      top5IssuesRecords.map((issue) => [
         issue.id,
         issue,
       ]),
