@@ -493,6 +493,7 @@ export default function AdminProfilePage() {
                     ? 'bg-secondary text-foreground'
                     : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
                 )}
+                aria-label="General Settings"
               >
                 <User className="w-4 h-4" />
                 General
@@ -507,6 +508,7 @@ export default function AdminProfilePage() {
                     ? 'bg-secondary text-foreground'
                     : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
                 )}
+                aria-label="Security Settings"
               >
                 <Key className="w-4 h-4" />
                 Security
@@ -521,6 +523,7 @@ export default function AdminProfilePage() {
                     ? 'bg-secondary text-foreground'
                     : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
                 )}
+                aria-label="Active Sessions"
               >
                 <Monitor className="w-4 h-4" />
                 Active Sessions
