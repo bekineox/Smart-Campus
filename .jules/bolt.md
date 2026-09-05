@@ -25,3 +25,7 @@
 ## 2024-05-18 - Single Query Raw Optimization
 **Learning:** For Prisma algorithms that require both sorting based on aggregate logic/raw queries and nested relation inclusions, splitting them into `queryRaw` -> `map IDs` -> `findMany` is an N+1 structural pattern that forces two trips and excessive data transport.
 **Action:** Use a single, comprehensive `queryRaw` that leverages `LEFT JOIN` and correlated subqueries (e.g. `(SELECT COUNT(*)...)`) to return the exact shape in one pass, mapping it cleanly back into JS objects in memory.
+
+## 2024-05-19 - Replacing in-memory loops with Prisma aggregates
+**Learning:** For unbounded queries fetching massive amounts of data for in-memory grouping/counting, rewriting them to use specific `Prisma.aggregate`, `Prisma.groupBy`, and lightweight `findMany` queries drastically reduces payload size, memory usage, and execution time.
+**Action:** When a method relies heavily on Javascript arrays (e.g. `reduce`, `filter`) directly after a `findMany`, check if the operations can be offloaded to Prisma DB operations, and extract the required datasets in focused concurrent queries using `Promise.all`.
