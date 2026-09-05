@@ -71,6 +71,11 @@ export async function GET(req: Request) {
       _sum: { rating: true },
       _count: { rating: true },
     }),
+    prisma.$queryRaw`
+      SELECT AVG(EXTRACT(EPOCH FROM ("updatedAt" - "createdAt"))) as avg_seconds
+      FROM "Issue"
+      WHERE status = 'RESOLVED'
+    `,
     prisma.notification
       .groupBy({
         by: ["message", "createdAt"],

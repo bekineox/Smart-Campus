@@ -7,6 +7,45 @@ export const dynamic = 'force-dynamic';
 const DB_POLL_INTERVAL_MS = 5000;
 const PING_INTERVAL_MS = 15000;
 
+let connectedClients = 0;
+let globalLastSeenAt = new Date();
+let globalPollInterval: NodeJS.Timeout | null = null;
+let isPolling = false;
+
+const startGlobalPolling = () => {
+  if (globalPollInterval) return;
+  globalLastSeenAt = new Date();
+  globalPollInterval = setInterval(async () => {
+    if (connectedClients === 0) {
+      clearInterval(globalPollInterval!);
+      globalPollInterval = null;
+      return;
+    }
+    if (isPolling) return;
+    isPolling = true;
+
+    try {
+      // Use a smaller overlap and larger take to avoid stuck cursors under load
+      const pollSince = new Date(globalLastSeenAt.getTime() - 1000);
+      const notifications = await prisma.notification.findMany({
+        where: { createdAt: { gt: pollSince } },
+        orderBy: { createdAt: 'asc' },
+        take: 2000,
+      });
+      for (const notification of notifications) {
+        if (notification.createdAt > globalLastSeenAt) {
+          globalLastSeenAt = notification.createdAt;
+        }
+        notificationEmitter.emit('notification:created', notification);
+      }
+    } catch {
+      // Ignore
+    } finally {
+      isPolling = false;
+    }
+  }, DB_POLL_INTERVAL_MS);
+};
+
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
   if (!user) {
@@ -20,6 +59,11 @@ export async function GET(req: Request) {
       let isClosed = false;
       let lastSeenAt = new Date();
       const deliveredIds = new Set<string>();
+
+      connectedClients++;
+      if (connectedClients === 1) {
+        startGlobalPolling();
+      }
 
       const enqueue = (chunk: string) => {
         if (isClosed) return;
@@ -42,34 +86,9 @@ export async function GET(req: Request) {
 
       enqueue(`event: connected\ndata: ${JSON.stringify({ userId: user.id })}\n\n`);
 
-      const pollForCrossInstanceNotifications = async () => {
-        if (isClosed) return;
-        try {
-          const pollSince = new Date(lastSeenAt.getTime() - 2000);
-          const notifications = await prisma.notification.findMany({
-            where: {
-              userId: user.id,
-              createdAt: { gt: pollSince },
-            },
-            orderBy: { createdAt: 'asc' },
-            take: 25,
-          });
-
-          for (const notification of notifications) {
-            sendNotification(notification);
-          }
-        } catch {
-          // Keep SSE alive even if a single database poll fails.
-        }
-      };
-
       const pingInterval = setInterval(() => {
         enqueue(': ping\n\n');
       }, PING_INTERVAL_MS);
-
-      const pollInterval = setInterval(() => {
-        void pollForCrossInstanceNotifications();
-      }, DB_POLL_INTERVAL_MS);
 
       const onNotification = (payload: NotificationPayload) => {
         sendNotification(payload);
@@ -80,8 +99,13 @@ export async function GET(req: Request) {
       req.signal.addEventListener('abort', () => {
         isClosed = true;
         clearInterval(pingInterval);
-        clearInterval(pollInterval);
         notificationEmitter.off('notification:created', onNotification);
+
+        connectedClients--;
+        if (connectedClients === 0 && globalPollInterval) {
+          clearInterval(globalPollInterval);
+          globalPollInterval = null;
+        }
       });
     },
   });

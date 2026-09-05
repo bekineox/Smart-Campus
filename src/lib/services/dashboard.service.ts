@@ -14,115 +14,75 @@ export class DashboardService {
    *   reconstruction and then fetches complete records only for the top 5.
    */
   static async getAdminOverview() {
-    const issues = await prisma.issue.findMany({
-      include: {
-        assignedDepartment: {
-          select: {
-            name: true,
-          },
-        },
-        _count: {
-          select: {
-            upvotes: true,
-          },
-        },
-      },
-    });
-
     const now = new Date();
     const monthFormatter = new Intl.DateTimeFormat('en-US', {
       month: 'short',
     });
 
-    const total = issues.length;
+    const listIncludes = {
+      assignedDepartment: { select: { name: true } },
+      _count: { select: { upvotes: true } }
+    };
 
-    const reported = issues.filter(
-      (issue) => issue.status === 'REPORTED',
-    ).length;
+    const [
+      total,
+      totalVotes,
+      statusGroups,
+      priorityGroups,
+      categoryGroups,
+      departmentGroups,
+      departments,
+      dateData,
+      recentReports,
+      issuesByAffectedCount,
+      issuesByImpactLevel
+    ] = await Promise.all([
+      prisma.issue.count(),
+      prisma.upvote.count(),
+      prisma.issue.groupBy({ by: ['status'], _count: { _all: true } }),
+      prisma.issue.groupBy({ by: ['priority'], _count: { _all: true } }),
+      prisma.issue.groupBy({ by: ['category'], _count: { _all: true } }),
+      prisma.issue.groupBy({ by: ['assignedDepartmentId', 'status'], _count: { _all: true } }),
+      prisma.department.findMany({ select: { id: true, name: true } }),
+      prisma.issue.findMany({ select: { createdAt: true, updatedAt: true, status: true } }),
+      prisma.issue.findMany({ orderBy: { createdAt: 'desc' }, take: 5, include: listIncludes }),
+      prisma.issue.findMany({ orderBy: { affectedStudentsCount: 'desc' }, take: 10, include: listIncludes }),
+      prisma.issue.findMany({ orderBy: { impactLevel: 'desc' }, take: 10, include: listIncludes }),
+    ]);
 
-    const assigned = issues.filter(
-      (issue) => issue.status === 'ASSIGNED',
-    ).length;
-
-    const inProgress = issues.filter(
-      (issue) => issue.status === 'IN_PROGRESS',
-    ).length;
-
-    const verification = issues.filter(
-      (issue) => issue.status === 'VERIFICATION',
-    ).length;
-
-    const resolved = issues.filter(
-      (issue) => issue.status === 'RESOLVED',
-    ).length;
-
-    const rejected = issues.filter(
-      (issue) => issue.status === 'REJECTED',
-    ).length;
+    const reported = statusGroups.find(g => g.status === 'REPORTED')?._count._all ?? 0;
+    const assigned = statusGroups.find(g => g.status === 'ASSIGNED')?._count._all ?? 0;
+    const inProgress = statusGroups.find(g => g.status === 'IN_PROGRESS')?._count._all ?? 0;
+    const verification = statusGroups.find(g => g.status === 'VERIFICATION')?._count._all ?? 0;
+    const resolved = statusGroups.find(g => g.status === 'RESOLVED')?._count._all ?? 0;
+    const rejected = statusGroups.find(g => g.status === 'REJECTED')?._count._all ?? 0;
 
     const active = reported + assigned + inProgress + verification;
+    const assignedOrBeyond = assigned + inProgress + verification + resolved;
+    const critical = priorityGroups.find(g => g.priority === 'CRITICAL')?._count._all ?? 0;
 
-    const assignedOrBeyond =
-      assigned + inProgress + verification + resolved;
-
-    const critical = issues.filter(
-      (issue) => issue.priority === 'CRITICAL',
-    ).length;
-
-    const totalVotes = issues.reduce(
-      (sum, issue) => sum + issue._count.upvotes,
-      0,
-    );
-
-    const resolutionRate = total
-      ? Math.round((resolved / total) * 100)
-      : 0;
-
-    const assignmentRate = total
-      ? Math.round((assignedOrBeyond / total) * 100)
-      : 0;
-
-    const escalationRate = total
-      ? Math.round((critical / total) * 100)
-      : 0;
-
-    const engagementRate = total
-      ? Math.min(
-          100,
-          Math.round((totalVotes / total) * 25),
-        )
-      : 0;
+    const resolutionRate = total ? Math.round((resolved / total) * 100) : 0;
+    const assignmentRate = total ? Math.round((assignedOrBeyond / total) * 100) : 0;
+    const escalationRate = total ? Math.round((critical / total) * 100) : 0;
+    const engagementRate = total ? Math.min(100, Math.round((totalVotes / total) * 25)) : 0;
 
     const trend = Array.from({ length: 8 }, (_, index) => {
-      const date = new Date(
-        now.getFullYear(),
-        now.getMonth() - (7 - index),
-        1,
-      );
-
+      const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
       const month = date.getMonth();
       const year = date.getFullYear();
 
       let opened = 0;
       let resolvedForMonth = 0;
 
-      for (const issue of issues) {
-        const createdAt = new Date(issue.createdAt);
-
-        if (
-          createdAt.getMonth() === month &&
-          createdAt.getFullYear() === year
-        ) {
+      for (const item of dateData) {
+        const createdAt = new Date(item.createdAt);
+        if (createdAt.getMonth() === month && createdAt.getFullYear() === year) {
           opened++;
         }
 
-        if (issue.status === 'RESOLVED') {
-          const updatedAt = new Date(issue.updatedAt);
-
-          if (
-            updatedAt.getMonth() === month &&
-            updatedAt.getFullYear() === year
-          ) {
+        if (item.status === 'RESOLVED') {
+          const updatedAt = new Date(item.updatedAt);
+          if (updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
             resolvedForMonth++;
           }
         }
@@ -136,100 +96,35 @@ export class DashboardService {
       };
     });
 
-    const departmentTotals = new Map<
-      string,
-      {
-        total: number;
-        active: number;
-        resolved: number;
+    const deptMap = new Map(departments.map(d => [d.id, d.name]));
+    const departmentTotals = new Map<string, { total: number; active: number; resolved: number }>();
+
+    for (const group of departmentGroups) {
+      const name = group.assignedDepartmentId ? (deptMap.get(group.assignedDepartmentId) ?? 'Unassigned') : 'Unassigned';
+
+      const current = departmentTotals.get(name) ?? { total: 0, active: 0, resolved: 0 };
+
+      current.total += group._count._all;
+      if (group.status === 'RESOLVED') {
+        current.resolved += group._count._all;
       }
-    >();
-
-    for (const issue of issues) {
-      const departmentName =
-        issue.assignedDepartment?.name ?? 'Unassigned';
-
-      const current = departmentTotals.get(departmentName) ?? {
-        total: 0,
-        active: 0,
-        resolved: 0,
-      };
-
-      current.total++;
-
-      if (issue.status === 'RESOLVED') {
-        current.resolved++;
+      if (group.status !== 'RESOLVED' && group.status !== 'REJECTED') {
+        current.active += group._count._all;
       }
 
-      if (
-        issue.status !== 'RESOLVED' &&
-        issue.status !== 'REJECTED'
-      ) {
-        current.active++;
-      }
-
-      departmentTotals.set(departmentName, current);
+      departmentTotals.set(name, current);
     }
 
-    const departmentRows = Array.from(
-      departmentTotals.entries(),
-    )
+    const departmentRows = Array.from(departmentTotals.entries())
       .sort(([, a], [, b]) => b.total - a.total)
       .slice(0, 5);
 
-    const recentReports = [...issues]
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() -
-          new Date(a.createdAt).getTime(),
-      )
-      .slice(0, 5);
-
     const activityLevels: Record<string, number> = {};
-
-    for (const issue of issues) {
-      const createdAt = new Date(issue.createdAt);
-
-      const key = [
-        createdAt.getFullYear(),
-        createdAt.getMonth(),
-        createdAt.getDate(),
-      ].join('-');
-
-      activityLevels[key] =
-        (activityLevels[key] ?? 0) + 1;
+    for (const item of dateData) {
+      const createdAt = new Date(item.createdAt);
+      const key = [createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate()].join('-');
+      activityLevels[key] = (activityLevels[key] ?? 0) + 1;
     }
-
-    const impactLevels = {
-      LOW: 1,
-      MEDIUM: 2,
-      HIGH: 3,
-      CRITICAL: 4,
-    } as const;
-
-    const issuesByImpactLevel = [...issues]
-      .sort((a, b) => {
-        const aValue =
-          impactLevels[
-            a.impactLevel as keyof typeof impactLevels
-          ] ?? 1;
-
-        const bValue =
-          impactLevels[
-            b.impactLevel as keyof typeof impactLevels
-          ] ?? 1;
-
-        return bValue - aValue;
-      })
-      .slice(0, 10);
-
-    const issuesByAffectedCount = [...issues]
-      .sort(
-        (a, b) =>
-          (b.affectedStudentsCount ?? 0) -
-          (a.affectedStudentsCount ?? 0),
-      )
-      .slice(0, 10);
 
     const byStatus = {
       REPORTED: reported,
@@ -241,39 +136,21 @@ export class DashboardService {
     };
 
     const byCategory = {
-      DORMITORY: 0,
-      WATER: 0,
-      ELECTRICITY: 0,
-      CLASSROOM: 0,
-      CAFETERIA: 0,
-      ENVIRONMENT: 0,
-      SECURITY: 0,
+      DORMITORY: categoryGroups.find(g => g.category === 'DORMITORY')?._count._all ?? 0,
+      WATER: categoryGroups.find(g => g.category === 'WATER')?._count._all ?? 0,
+      ELECTRICITY: categoryGroups.find(g => g.category === 'ELECTRICITY')?._count._all ?? 0,
+      CLASSROOM: categoryGroups.find(g => g.category === 'CLASSROOM')?._count._all ?? 0,
+      CAFETERIA: categoryGroups.find(g => g.category === 'CAFETERIA')?._count._all ?? 0,
+      ENVIRONMENT: categoryGroups.find(g => g.category === 'ENVIRONMENT')?._count._all ?? 0,
+      SECURITY: categoryGroups.find(g => g.category === 'SECURITY')?._count._all ?? 0,
     };
 
     const byPriority = {
-      LOW: 0,
-      MEDIUM: 0,
-      HIGH: 0,
-      CRITICAL: 0,
+      LOW: priorityGroups.find(g => g.priority === 'LOW')?._count._all ?? 0,
+      MEDIUM: priorityGroups.find(g => g.priority === 'MEDIUM')?._count._all ?? 0,
+      HIGH: priorityGroups.find(g => g.priority === 'HIGH')?._count._all ?? 0,
+      CRITICAL: critical,
     };
-
-    for (const issue of issues) {
-      if (
-        issue.category in byCategory
-      ) {
-        byCategory[
-          issue.category as keyof typeof byCategory
-        ]++;
-      }
-
-      if (
-        issue.priority in byPriority
-      ) {
-        byPriority[
-          issue.priority as keyof typeof byPriority
-        ]++;
-      }
-    }
 
     const activeQueue = active;
 
@@ -301,7 +178,6 @@ export class DashboardService {
         issuesByImpactLevel,
         issuesByAffectedCount,
       },
-
       analytics: {
         total,
         byStatus,
@@ -555,70 +431,61 @@ export class DashboardService {
     isManager: boolean,
     departmentId?: string | null,
   ) {
-    const issues = await prisma.issue.findMany({
-      where,
-      select: {
-        id: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        rating: true,
-      },
-    });
+    const [openIssues, resolvedStats, resolvedDates] = await Promise.all([
+      prisma.issue.count({
+        where: {
+          ...where,
+          status: {
+            notIn: ['RESOLVED', 'REJECTED'],
+          },
+        },
+      }),
+      prisma.issue.aggregate({
+        where: {
+          ...where,
+          status: 'RESOLVED',
+        },
+        _count: {
+          _all: true,
+        },
+        _avg: {
+          rating: true,
+        },
+      }),
+      prisma.issue.findMany({
+        where: {
+          ...where,
+          status: 'RESOLVED',
+        },
+        select: {
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+    ]);
 
-    const openIssues = issues.filter(
-      (issue) =>
-        issue.status !== 'RESOLVED' &&
-        issue.status !== 'REJECTED',
-    ).length;
-
-    const resolvedIssuesList = issues.filter(
-      (issue) => issue.status === 'RESOLVED',
-    );
-
-    const resolvedIssues =
-      resolvedIssuesList.length;
+    const resolvedIssues = resolvedStats._count._all;
 
     let averageResolutionTimeMs = 0;
 
     if (resolvedIssues > 0) {
       const totalResolutionTimeMs =
-        resolvedIssuesList.reduce(
-          (sum, issue) => {
-            const duration =
-              new Date(issue.updatedAt).getTime() -
-              new Date(issue.createdAt).getTime();
+        resolvedDates.reduce((sum, issue) => {
+          const duration =
+            new Date(issue.updatedAt).getTime() -
+            new Date(issue.createdAt).getTime();
 
-            return sum + Math.max(0, duration);
-          },
-          0,
-        );
+          return sum + Math.max(0, duration);
+        }, 0);
 
       averageResolutionTimeMs =
         totalResolutionTimeMs / resolvedIssues;
     }
 
-    const issuesWithRating =
-      resolvedIssuesList.filter(
-        (issue) =>
-          issue.rating !== null &&
-          issue.rating !== undefined,
-      );
-
     let studentSatisfaction = 0;
-    let averageRating = 0;
+    let averageRating = resolvedStats._avg.rating ?? 0;
 
-    if (issuesWithRating.length > 0) {
-      const totalRating =
-        issuesWithRating.reduce(
-          (sum, issue) =>
-            sum + (issue.rating ?? 0),
-          0,
-        );
-
-      averageRating =
-        totalRating / issuesWithRating.length;
-
+    if (averageRating > 0) {
       studentSatisfaction = Math.round(
         (averageRating / 5) * 100,
       );
@@ -744,88 +611,28 @@ export class DashboardService {
      *
      * ID is used as the deterministic tie-breaker.
      */
-    const minimalIssues =
-      await prisma.issue.findMany({
-        where: {
-          status: {
-            notIn: [
-              'RESOLVED',
-              'REJECTED',
-            ],
-          },
-        },
+    const top5Issues = await prisma.$queryRaw<{ id: string }[]>`
+      SELECT id
+      FROM "Issue"
+      WHERE status NOT IN ('RESOLVED', 'REJECTED')
+      ORDER BY
+        (
+          CASE "impactLevel"::text
+            WHEN 'CRITICAL' THEN 4
+            WHEN 'HIGH' THEN 3
+            WHEN 'MEDIUM' THEN 2
+            WHEN 'LOW' THEN 1
+            ELSE 1
+          END * 1000000
+          + COALESCE("affectedStudentsCount", 0) * 1000
+          + COALESCE("supportVotesCount", 0) * 10
+          + EXTRACT(EPOCH FROM "updatedAt")
+        ) DESC,
+        id DESC
+      LIMIT 5;
+    `;
 
-        select: {
-          id: true,
-          impactLevel: true,
-          affectedStudentsCount: true,
-          supportVotesCount: true,
-          updatedAt: true,
-        },
-      });
-
-    if (minimalIssues.length === 0) {
-      return [];
-    }
-
-    const levels = {
-      LOW: 1,
-      MEDIUM: 2,
-      HIGH: 3,
-      CRITICAL: 4,
-    } as const;
-
-    const sortedMinimal =
-      minimalIssues.sort((a, b) => {
-        const aImpact =
-          levels[
-            a.impactLevel as keyof typeof levels
-          ] ?? 1;
-
-        const bImpact =
-          levels[
-            b.impactLevel as keyof typeof levels
-          ] ?? 1;
-
-        const aScore =
-          aImpact * 1_000_000 +
-          (a.affectedStudentsCount ?? 0) *
-            1_000 +
-          (a.supportVotesCount ?? 0) * 10 +
-          new Date(
-            a.updatedAt,
-          ).getTime() /
-            1000;
-
-        const bScore =
-          bImpact * 1_000_000 +
-          (b.affectedStudentsCount ?? 0) *
-            1_000 +
-          (b.supportVotesCount ?? 0) * 10 +
-          new Date(
-            b.updatedAt,
-          ).getTime() /
-            1000;
-
-        if (bScore !== aScore) {
-          return bScore - aScore;
-        }
-
-        if (b.id > a.id) {
-          return 1;
-        }
-
-        if (b.id < a.id) {
-          return -1;
-        }
-
-        return 0;
-      });
-
-    const top5Ids =
-      sortedMinimal
-        .slice(0, 5)
-        .map((issue) => issue.id);
+    const top5Ids = top5Issues.map((issue) => issue.id);
 
     if (top5Ids.length === 0) {
       return [];
@@ -834,7 +641,7 @@ export class DashboardService {
     /**
      * Fetch complete records only for the top 5.
      */
-    const top5Issues =
+    const top5IssuesRecords =
       await prisma.issue.findMany({
         where: {
           id: {
@@ -861,7 +668,7 @@ export class DashboardService {
      * so restore the ranking order explicitly.
      */
     const issuesMap = new Map(
-      top5Issues.map((issue) => [
+      top5IssuesRecords.map((issue) => [
         issue.id,
         issue,
       ]),
