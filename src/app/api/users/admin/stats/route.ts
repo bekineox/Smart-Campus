@@ -16,7 +16,8 @@ export async function GET(req: Request) {
     departmentsCount,
     activeStaffCount,
     departments,
-    resolvedIssuesList,
+    ratingAgg,
+    timeAgg,
     notificationsCount,
     recentIssues,
   ] = await Promise.all([
@@ -55,10 +56,16 @@ export async function GET(req: Request) {
       },
       orderBy: { name: 'asc' },
     }),
-    prisma.issue.findMany({
-      where: { status: 'RESOLVED' },
-      select: { createdAt: true, updatedAt: true, rating: true },
+    prisma.issue.aggregate({
+      where: { status: 'RESOLVED', rating: { not: null } },
+      _avg: { rating: true },
+      _count: { rating: true },
     }),
+    prisma.$queryRaw`
+      SELECT AVG(EXTRACT(EPOCH FROM ("updatedAt" - "createdAt"))) as avg_seconds
+      FROM "Issue"
+      WHERE status = 'RESOLVED'
+    `,
     prisma.notification
       .groupBy({
         by: ['message', 'createdAt'],
@@ -120,25 +127,15 @@ export async function GET(req: Request) {
   });
 
   let globalAvgRes = 'N/A';
-  if (resolvedIssuesList.length > 0) {
-    const totalMs = resolvedIssuesList.reduce(
-      (acc, issue) =>
-        acc + (issue.updatedAt.getTime() - issue.createdAt.getTime()),
-      0,
-    );
-    const avgMs = totalMs / resolvedIssuesList.length;
-    globalAvgRes = Math.round(avgMs / (1000 * 60 * 60)) + 'h';
+  const timeAggResult = timeAgg as { avg_seconds: number | null }[];
+  if (timeAggResult && timeAggResult[0] && timeAggResult[0].avg_seconds) {
+    const avgSeconds = Number(timeAggResult[0].avg_seconds);
+    globalAvgRes = Math.round(avgSeconds / 3600) + 'h';
   }
 
   let studentSatisfaction = 'N/A';
-  const ratedIssues = resolvedIssuesList.filter((i) => i.rating !== null);
-  if (ratedIssues.length > 0) {
-    const totalRating = ratedIssues.reduce(
-      (acc, issue) => acc + (issue.rating || 0),
-      0,
-    );
-    const maxPossible = ratedIssues.length * 5;
-    studentSatisfaction = Math.round((totalRating / maxPossible) * 100) + '%';
+  if (ratingAgg._count.rating > 0 && ratingAgg._avg.rating !== null) {
+    studentSatisfaction = Math.round((ratingAgg._avg.rating / 5) * 100) + '%';
   }
 
   const recentActivity = recentIssues.map((issue) => ({

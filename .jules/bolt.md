@@ -25,3 +25,6 @@
 ## 2024-05-18 - Single Query Raw Optimization
 **Learning:** For Prisma algorithms that require both sorting based on aggregate logic/raw queries and nested relation inclusions, splitting them into `queryRaw` -> `map IDs` -> `findMany` is an N+1 structural pattern that forces two trips and excessive data transport.
 **Action:** Use a single, comprehensive `queryRaw` that leverages `LEFT JOIN` and correlated subqueries (e.g. `(SELECT COUNT(*)...)`) to return the exact shape in one pass, mapping it cleanly back into JS objects in memory.
+## 2026-09-05 - Prisma PostgreSQL Date Math
+**Learning:** Prisma's native `aggregate` function doesn't support computing time differences (like `updatedAt - createdAt`) across rows out of the box. Doing an unbounded `findMany` just to calculate averages in Node.js is extremely inefficient at scale (O(N) memory and CPU).
+**Action:** When calculating average time differences in Prisma for PostgreSQL, use `$queryRaw` with SQL date math (`AVG(EXTRACT(EPOCH FROM ("updatedAt" - "createdAt")))`) to push the computation to the database.
