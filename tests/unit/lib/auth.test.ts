@@ -83,11 +83,30 @@ describe('getCookieValue', () => {
 });
 
 describe('getClientIp', () => {
-  it('uses the right-most x-forwarded-for entry to prevent IP spoofing', () => {
+  it('uses the ip property natively provided by NextRequest when available', () => {
     const req = new Request('http://localhost/', {
       headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' },
     });
-    expect(getClientIp(req)).toBe('10.0.0.1');
+    (req as any).ip = '192.168.1.100';
+    expect(getClientIp(req)).toBe('192.168.1.100');
+  });
+
+  it('correctly skips trusted internal IPs traversing right-to-left in x-forwarded-for', () => {
+    const req = new Request('http://localhost/', {
+      // 10.0.0.1 and 192.168.1.1 are trusted private proxies
+      headers: { 'x-forwarded-for': '8.8.8.8, 203.0.113.7, 192.168.1.1, 10.0.0.1' },
+    });
+    expect(getClientIp(req)).toBe('203.0.113.7');
+  });
+
+  it('falls back to x-real-ip if x-forwarded-for does not contain an untrusted IP', () => {
+    const req = new Request('http://localhost/', {
+      headers: {
+        'x-real-ip': '203.0.113.8',
+        'x-forwarded-for': '10.0.0.1, 192.168.1.1',
+      },
+    });
+    expect(getClientIp(req)).toBe('203.0.113.8');
   });
 
   it('falls back to "unknown" without the header', () => {
