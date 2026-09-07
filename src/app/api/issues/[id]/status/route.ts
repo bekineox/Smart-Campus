@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth';
 import { createNotification } from '@/lib/notifications';
 import { createAuditLog } from '@/lib/audit';
 import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
+import { Prisma, IssueStatus } from '@prisma/client';
 
 export async function PATCH(
   req: Request,
@@ -33,7 +34,7 @@ export async function PATCH(
       return NextResponse.json({ message: 'An after photo is required before marking issue for verification.' }, { status: 400 });
     }
 
-    const updateData: any = { status: newStatus };
+    const updateData: Prisma.IssueUpdateInput = { status: newStatus as IssueStatus };
 
     const updated = await prisma.issue.update({
       where: { id },

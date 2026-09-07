@@ -99,11 +99,13 @@ export async function GET(req: Request) {
 
   const query = {
     where,
-    include: {
-      author: { select: { name: true, email: true } },
-      assignedDepartment: true,
-      upvotes: true,
-      images: true,
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      location: true,
+      latitude: true,
+      longitude: true,
     },
     orderBy: { createdAt: 'desc' },
     take: 50,
@@ -136,7 +138,12 @@ export async function GET(req: Request) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 5)
     .map((item) => ({
-      ...item.issue,
+      id: item.issue.id,
+      title: item.issue.title,
+      description: item.issue.description,
+      location: item.issue.location,
+      latitude: item.issue.latitude,
+      longitude: item.issue.longitude,
       duplicateScore: Math.round(item.score * 100),
       duplicateReasons: item.reasons,
       distanceMeters: item.distanceMeters,

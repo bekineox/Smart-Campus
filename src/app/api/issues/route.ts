@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth';
 import { IssueService, issueInclude } from '@/lib/services/issue.service';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { Prisma } from '@prisma/client';
+import { ZodError } from 'zod';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
@@ -84,7 +85,7 @@ export async function POST(req: Request) {
 
   try {
     const contentType = req.headers.get('content-type') || '';
-    let payload: any = {};
+    let payload: Record<string, unknown> = {};
     let imageFiles: File[] = [];
 
     if (contentType.includes('multipart/form-data')) {
@@ -110,10 +111,10 @@ export async function POST(req: Request) {
     if (error instanceof UploadValidationError) {
       return NextResponse.json({ message: error.message }, { status: error.status });
     }
+    if (error instanceof ZodError) {
+      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
+    }
     if (error instanceof Error) {
-      if (error.name === 'ZodError') {
-        return NextResponse.json({ message: 'Validation failed', errors: (error as any).errors }, { status: 400 });
-      }
       if ((error as any).status === 403) {
         return NextResponse.json({ message: error.message }, { status: 403 });
       }
