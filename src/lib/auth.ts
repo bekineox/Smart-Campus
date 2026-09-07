@@ -205,14 +205,41 @@ export async function getAuthUser(req: Request): Promise<AuthenticatedUser | nul
   return null;
 }
 
+function isTrustedProxy(ip: string): boolean {
+  // Matches IPv4 loopback (127.0.0.0/8), private (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)
+  // and IPv6 loopback (::1) and private (fc00::/7).
+  const ipv4Pattern = /^(127\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.)/;
+  const ipv6Pattern = /^(::1$|[fF][cCdD])/;
+  return ipv4Pattern.test(ip) || ipv6Pattern.test(ip) || ip === 'localhost';
+}
+
 /**
  * Extract client IP address from Request headers
  */
 export function getClientIp(req: Request): string {
+  // If the request object is a NextRequest (or similar) that exposes the client IP natively, use it.
+  if ('ip' in req && typeof req.ip === 'string') {
+    return req.ip;
+  }
+
+  // Parse X-Forwarded-For securely by iterating right-to-left and skipping trusted proxies.
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
-    const ips = forwarded.split(',');
-    return ips[ips.length - 1].trim();
+    const ips = forwarded.split(',').map(ip => ip.trim()).filter(Boolean);
+    // Traverse from the proxy (right) towards the client (left)
+    for (let i = ips.length - 1; i >= 0; i--) {
+      if (!isTrustedProxy(ips[i])) {
+        return ips[i];
+      }
+    }
   }
+
+  // Only fallback to X-Real-IP if it was not spoofed behind a reverse proxy,
+  // or if we trust all proxies to manage X-Real-IP.
+  const realIp = req.headers.get('x-real-ip');
+  if (realIp && !isTrustedProxy(realIp)) {
+    return realIp.trim();
+  }
+
   return 'unknown';
 }
