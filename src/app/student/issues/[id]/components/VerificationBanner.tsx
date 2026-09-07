@@ -1,0 +1,144 @@
+'use client';
+
+import { useState } from 'react';
+import { HelpCircle, Star, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { fetchWithAuth } from '@/lib/api';
+
+interface VerificationBannerProps {
+  issueId: string;
+  token: string;
+}
+
+export function VerificationBanner({ issueId, token }: VerificationBannerProps) {
+  const queryClient = useQueryClient();
+  const [showReasonForm, setShowReasonForm] = useState(false);
+  const [reason, setReason] = useState('');
+  const [rating, setRating] = useState(5);
+  const [resolutionFeedback, setResolutionFeedback] = useState('');
+
+  const verifyMutation = useMutation({
+    mutationFn: async (data: { resolved: boolean; reason?: string; rating?: number; feedback?: string }) => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/verify`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to verify issue');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+      setShowReasonForm(false);
+      setReason('');
+    },
+  });
+
+  return (
+    <div className="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-4 shadow-sm">
+      <div className="flex items-start gap-3">
+        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
+          <HelpCircle className="w-5 h-5" />
+        </div>
+        <div>
+          <h3 className="text-[15px] font-bold text-foreground">Has your issue been resolved?</h3>
+          <p className="text-[13px] text-muted-foreground mt-1">
+            The maintenance department has marked this issue as fixed. Please verify if it is working.
+          </p>
+        </div>
+      </div>
+
+      {!showReasonForm ? (
+        <div className="pl-13 space-y-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-semibold text-muted-foreground">Rate your satisfaction</span>
+            <div className="flex gap-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setRating(star)}
+                  className="text-amber-400 hover:scale-110 transition-transform duration-200 cursor-pointer"
+                >
+                  <Star
+                    className="h-5 w-5"
+                    fill={rating >= star ? 'currentColor' : 'none'}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-semibold text-muted-foreground">Feedback explanation (optional)</span>
+            <input
+              type="text"
+              value={resolutionFeedback}
+              onChange={(e) => setResolutionFeedback(e.target.value)}
+              placeholder="e.g. Problem solved quickly."
+              className="w-full max-w-md h-9 px-3 rounded-lg border border-input bg-card text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+            />
+          </div>
+
+          <div className="flex gap-3">
+            <Button
+              onClick={() => verifyMutation.mutate({ resolved: true, rating, feedback: resolutionFeedback })}
+              disabled={verifyMutation.isPending}
+              className="h-9 rounded-lg px-4 text-[13px] font-semibold"
+            >
+              {verifyMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
+              Yes, Resolved
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setShowReasonForm(true)}
+              className="h-9 rounded-lg px-4 text-[13px] font-semibold border-border hover:bg-secondary cursor-pointer"
+            >
+              No, Still Broken
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="pl-13 space-y-3 max-w-md">
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-semibold text-muted-foreground">Reason / Feedback</label>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="e.g. Water is still unavailable."
+              className="w-full min-h-[80px] p-3 rounded-lg border border-input bg-card text-[13px] focus:outline-none focus:ring-1 focus:ring-ring resize-none"
+              required
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => {
+                if (!reason.trim()) return;
+                verifyMutation.mutate({ resolved: false, reason });
+              }}
+              disabled={!reason.trim() || verifyMutation.isPending}
+              className="h-8 rounded-lg px-3 text-[12px] font-semibold"
+            >
+              {verifyMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : null}
+              Submit Feedback
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => setShowReasonForm(false)}
+              className="h-8 rounded-lg px-3 text-[12px]"
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
