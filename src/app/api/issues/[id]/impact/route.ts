@@ -23,9 +23,7 @@ export async function GET(
       affectedStudentsCount: true,
       supportVotesCount: true,
       impactLevel: true,
-      impacts: user.id
-        ? { where: { studentId: user.id }, select: { id: true } }
-        : false,
+      impacts: { where: { studentId: user.id }, select: { id: true } },
     },
   });
 
@@ -36,10 +34,10 @@ export async function GET(
     return NextResponse.json({ message: 'You do not have access to this issue.' }, { status: 403 });
   }
 
-  const { impacts, ...summary } = issue as any;
+  const { impacts, ...summary } = issue;
 
   return NextResponse.json({
     ...summary,
-    isAffected: user.id ? (impacts?.length ?? 0) > 0 : undefined,
+    isAffected: (impacts?.length ?? 0) > 0,
   });
 }
