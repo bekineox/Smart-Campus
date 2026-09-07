@@ -1,0 +1,159 @@
+'use client';
+
+import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { fetchWithAuth } from '@/lib/api';
+
+interface AffectedStatusProps {
+  issueId: string;
+  token: string;
+  isAffected: boolean;
+}
+
+export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusProps) {
+  const queryClient = useQueryClient();
+  const [showAffectedForm, setShowAffectedForm] = useState(false);
+  const [building, setBuilding] = useState('');
+  const [floor, setFloor] = useState('');
+
+  const invalidateImpactQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['issue', issueId] });
+    queryClient.invalidateQueries({ queryKey: ['issue-impact', issueId] });
+    queryClient.invalidateQueries({ queryKey: ['issue-breakdown', issueId] });
+    queryClient.invalidateQueries({ queryKey: ['issues'] });
+  };
+
+  const markAffectedMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/affected`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          building: building.trim() || undefined,
+          floor: floor.trim() || undefined,
+        }),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to mark as affected');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      setShowAffectedForm(false);
+      setBuilding('');
+      setFloor('');
+      invalidateImpactQueries();
+    },
+  });
+
+  const removeAffectedMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/affected`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to remove affected status');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      invalidateImpactQueries();
+    },
+  });
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+      <h3 className="text-[15px] font-bold text-foreground">Are you affected?</h3>
+      <p className="mt-1 text-[13px] text-muted-foreground">
+        Mark yourself as affected to help departments understand real campus impact.
+      </p>
+
+      {!isAffected ? (
+        <div className="mt-4 space-y-4">
+          {!showAffectedForm ? (
+            <Button
+              onClick={() => setShowAffectedForm(true)}
+              className="h-10 rounded-lg text-[13px] font-semibold"
+            >
+              I Am Affected
+            </Button>
+          ) : (
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px]">Building (optional)</Label>
+                  <Input
+                    placeholder="e.g. Dormitory C"
+                    value={building}
+                    onChange={(e) => setBuilding(e.target.value)}
+                    className="h-9"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px]">Floor (optional)</Label>
+                  <Input
+                    placeholder="e.g. 1"
+                    value={floor}
+                    onChange={(e) => setFloor(e.target.value)}
+                    className="h-9"
+                  />
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => markAffectedMutation.mutate()}
+                  disabled={markAffectedMutation.isPending}
+                  className="h-9 rounded-lg text-[13px] font-semibold"
+                >
+                  {markAffectedMutation.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : null}
+                  Confirm I Am Affected
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => setShowAffectedForm(false)}
+                  className="h-9 rounded-lg text-[13px]"
+                >
+                  Cancel
+                </Button>
+              </div>
+              {markAffectedMutation.isError && (
+                <p className="text-[12px] text-destructive">
+                  {(markAffectedMutation.error as Error).message}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="mt-4 space-y-3">
+          <p className="text-[13px] font-medium text-emerald-600 dark:text-emerald-400">
+            You have marked yourself as affected for this issue.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => removeAffectedMutation.mutate()}
+            disabled={removeAffectedMutation.isPending}
+            className="h-9 rounded-lg border-border text-[13px] font-semibold"
+          >
+            {removeAffectedMutation.isPending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : null}
+            Remove My Affected Status
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
