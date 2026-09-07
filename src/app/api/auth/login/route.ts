@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
+import { ZodError } from 'zod';
 import { generateTokenPair, getClientIp, setAuthCookies } from '@/lib/auth';
 import { LoginSchema } from '@/shared';
 import { RateLimiter } from '@/lib/rate-limit';
@@ -54,10 +55,8 @@ export async function POST(req: Request) {
     setAuthCookies(response, tokens);
     return response;
   } catch (error) {
-    if (error instanceof Error) {
-      if (error.name === 'ZodError') {
-        return NextResponse.json({ message: 'Validation failed', errors: (error as any).errors }, { status: 400 });
-      }
+    if (error instanceof ZodError) {
+      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
     }
     console.error('Login Route Error:', error);
     return NextResponse.json(

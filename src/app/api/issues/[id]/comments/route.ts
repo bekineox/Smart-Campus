@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { CreateCommentSchema } from '@/shared';
 import { canViewInternalIssueData, canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
+import { ZodError } from 'zod';
 
 export async function GET(
   req: Request,
@@ -86,10 +87,10 @@ export async function POST(
 
     return NextResponse.json(comment, { status: 201 });
   } catch (error) {
+    if (error instanceof ZodError) {
+      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
+    }
     if (error instanceof Error) {
-      if (error.name === 'ZodError') {
-        return NextResponse.json({ message: 'Validation failed', errors: (error as any).errors }, { status: 400 });
-      }
       return NextResponse.json({ message: error.message || 'Failed to create comment' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Failed to create comment' }, { status: 500 });
