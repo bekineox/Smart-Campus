@@ -113,11 +113,13 @@ export function IssueFilterBar({
         />
         {searchVal && (
           <button
+            type="button"
+            aria-label="Clear search"
             onClick={() => {
               setSearchVal('');
               updateFilters({ search: '' });
             }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <X className="h-4 w-4" />
           </button>
@@ -128,18 +130,28 @@ export function IssueFilterBar({
         <div className="flex flex-1 flex-wrap gap-3">
           
           {showAssignmentFilter && (
-            <div className="flex rounded-lg bg-secondary/50 p-1 border border-border/50">
+            <div
+              className="flex rounded-lg bg-secondary/50 p-1 border border-border/50"
+              role="group"
+              aria-label="Filter by assignment"
+            >
               <button
+                type="button"
+                aria-pressed={!filterParams.assignment || filterParams.assignment === 'all'}
                 onClick={() => updateFilters({ assignment: 'all' })}
-                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${(!filterParams.assignment || filterParams.assignment === 'all') ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${(!filterParams.assignment || filterParams.assignment === 'all') ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
               >All</button>
               <button
+                type="button"
+                aria-pressed={filterParams.assignment === 'unassigned'}
                 onClick={() => updateFilters({ assignment: 'unassigned' })}
-                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${filterParams.assignment === 'unassigned' ? 'bg-background shadow-sm text-amber-600' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${filterParams.assignment === 'unassigned' ? 'bg-background shadow-sm text-amber-600' : 'text-muted-foreground hover:text-foreground'}`}
               >Unassigned</button>
               <button
+                type="button"
+                aria-pressed={filterParams.assignment === 'assigned'}
                 onClick={() => updateFilters({ assignment: 'assigned' })}
-                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all ${filterParams.assignment === 'assigned' ? 'bg-background shadow-sm text-emerald-600' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${filterParams.assignment === 'assigned' ? 'bg-background shadow-sm text-emerald-600' : 'text-muted-foreground hover:text-foreground'}`}
               >Assigned</button>
             </div>
           )}
