@@ -447,6 +447,7 @@ export class DashboardService {
         },
         _count: {
           _all: true,
+          rating: true,
         },
         _avg: {
           rating: true,
@@ -588,8 +589,7 @@ export class DashboardService {
       averageResolutionTimeMs,
       studentSatisfaction,
       averageRating,
-      ratingsCount:
-        issuesWithRating.length,
+      ratingsCount: resolvedStats._count.rating || 0,
       scoreboard,
     };
   }
