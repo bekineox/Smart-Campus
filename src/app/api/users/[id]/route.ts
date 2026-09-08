@@ -99,7 +99,17 @@ export async function PATCH(
     const updated = await prisma.user.update({
       where: { id },
       data: updateData,
-      include: { department: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        departmentId: true,
+        department: true,
+        isManager: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     await createAuditLog({

@@ -35,12 +35,18 @@ export async function PATCH(req: Request) {
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: parsed.data,
-      include: { department: true },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        departmentId: true,
+        isManager: true,
+        department: true,
+      },
     });
 
-    const { password: _pw, ...result } = updatedUser;
-    void _pw;
-    return NextResponse.json(result);
+    return NextResponse.json(updatedUser);
   } catch (error) {
     return NextResponse.json(
       { message: error instanceof Error ? error.message : 'Failed to update profile' },
