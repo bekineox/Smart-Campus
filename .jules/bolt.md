@@ -28,3 +28,7 @@
 ## 2024-09-05 - Optimize SSE Notification Polling
 **Learning:** Polling the database inside an SSE connection loop for every single connected client scales at O(N), leading to an N+1 query meltdown (e.g., 1000 users = 1000 queries every 5s). Furthermore, when converting this to a global polling mechanism, a tight row limit (`take: 100`) combined with an overlapping time window can create a critical bug where the cursor gets permanently stuck fetching the same 100 older records during high traffic bursts.
 **Action:** When migrating from per-connection to global polling for cross-instance events, track active connections to only poll when necessary. Critically, ensure the database query row limit (`take`) is scaled appropriately to handle expected global bursts (or implement robust offset/cursor pagination) to prevent time-based cursors from getting stuck under load.
+
+## 2024-05-19 - Promise.all Array Destructuring Misalignment
+**Learning:** Adding redundant or unused queries in a `Promise.all` call without updating the destructured variable array exactly can lead to a silent mapping mismatch. This causes downstream variables to hold the wrong resolved data (e.g., getting a number instead of an array), leading to silent logical failures or runtime crashes.
+**Action:** When adding or removing promises in a `Promise.all` block, always strictly count and align the variables in the destructuring array. Never leave an unused promise in the array.
