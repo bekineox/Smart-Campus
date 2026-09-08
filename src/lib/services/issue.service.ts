@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
 import { CreateIssueSchema, CreateIssueDto } from '@/shared';
-import { uploadImageBuffer, deleteImage } from '@/lib/cloudinary';
+import { uploadImageBuffer, deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/lib/notifications';
 import {
@@ -543,16 +543,13 @@ export class IssueService {
   private static async cleanupOldImages(
     oldImages: Array<{ public_id: string }>,
   ) {
-    // Optimized to delete multiple old images concurrently to avoid sequential networking delay
-    await Promise.allSettled(
-      oldImages.map(async (img) => {
-        try {
-          await deleteImage(img.public_id);
-        } catch (err) {
-          console.error(`Failed to delete old Cloudinary image ${img.public_id}:`, err);
-        }
-      })
-    );
+    if (oldImages.length === 0) return;
+    const publicIds = oldImages.map((img) => img.public_id);
+    try {
+      await deleteImagesBulk(publicIds);
+    } catch (err) {
+      console.error(`Failed to bulk delete old Cloudinary images:`, err);
+    }
   }
 
   /**
@@ -562,16 +559,13 @@ export class IssueService {
   private static async cleanupUploadedImages(
     uploaded: CloudinaryUploadResult[],
   ) {
-    // ⚡ Bolt: Optimized to delete uploaded images concurrently to avoid sequential networking delay
-    await Promise.allSettled(
-      uploaded.map(async (img) => {
-        try {
-          await deleteImage(img.publicId);
-        } catch (err) {
-          console.error(`Failed to cleanup uploaded Cloudinary image ${img.publicId}:`, err);
-        }
-      })
-    );
+    if (uploaded.length === 0) return;
+    const publicIds = uploaded.map((img) => img.publicId);
+    try {
+      await deleteImagesBulk(publicIds);
+    } catch (err) {
+      console.error(`Failed to bulk cleanup uploaded Cloudinary images:`, err);
+    }
   }
 
   /**

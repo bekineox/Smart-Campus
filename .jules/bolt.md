@@ -32,3 +32,9 @@
 ## 2024-05-19 - Promise.all Array Destructuring Misalignment
 **Learning:** Adding redundant or unused queries in a `Promise.all` call without updating the destructured variable array exactly can lead to a silent mapping mismatch. This causes downstream variables to hold the wrong resolved data (e.g., getting a number instead of an array), leading to silent logical failures or runtime crashes.
 **Action:** When adding or removing promises in a `Promise.all` block, always strictly count and align the variables in the destructuring array. Never leave an unused promise in the array.
+## 2024-05-31 - Bulk API Batching
+**Learning:** When executing multiple identical third-party API calls (e.g., deleting multiple Cloudinary images) that can be batched, mapping them to concurrent individual requests (like ) still generates excessive HTTP connections and risk rate-limiting. Batch APIs like `cloudinary.api.delete_resources` solve this at the network level.
+**Action:** Prioritize checking SDK documentation for bulk/batch endpoints before resorting to parallelizing single-item operations with `Promise.allSettled`.
+## 2024-05-31 - Bulk API Batching
+**Learning:** When executing multiple identical third-party API calls (e.g., deleting multiple Cloudinary images) that can be batched, mapping them to concurrent individual requests (like `Promise.allSettled(items.map(...))`) still generates excessive HTTP connections and risk rate-limiting. Batch APIs like `cloudinary.api.delete_resources` solve this at the network level.
+**Action:** Prioritize checking SDK documentation for bulk/batch endpoints before resorting to parallelizing single-item operations with `Promise.allSettled`.
