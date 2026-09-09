@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
 import { CreateIssueSchema, CreateIssueDto } from '@/shared';
-import { uploadImageBuffer, deleteImage } from '@/lib/cloudinary';
+import { uploadImageBuffer, deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/lib/notifications';
 import {
@@ -543,16 +543,14 @@ export class IssueService {
   private static async cleanupOldImages(
     oldImages: Array<{ public_id: string }>,
   ) {
-    // Optimized to delete multiple old images concurrently to avoid sequential networking delay
-    await Promise.allSettled(
-      oldImages.map(async (img) => {
-        try {
-          await deleteImage(img.public_id);
-        } catch (err) {
-          console.error(`Failed to delete old Cloudinary image ${img.public_id}:`, err);
-        }
-      })
-    );
+    // ⚡ Bolt: Optimized to use deleteImagesBulk to avoid N+1 API calls when deleting multiple images
+    if (oldImages.length > 0) {
+      try {
+        await deleteImagesBulk(oldImages.map(img => img.public_id));
+      } catch (err) {
+        console.error('Failed to cleanup old Cloudinary images in bulk:', err);
+      }
+    }
   }
 
   /**
@@ -562,16 +560,14 @@ export class IssueService {
   private static async cleanupUploadedImages(
     uploaded: CloudinaryUploadResult[],
   ) {
-    // ⚡ Bolt: Optimized to delete uploaded images concurrently to avoid sequential networking delay
-    await Promise.allSettled(
-      uploaded.map(async (img) => {
-        try {
-          await deleteImage(img.publicId);
-        } catch (err) {
-          console.error(`Failed to cleanup uploaded Cloudinary image ${img.publicId}:`, err);
-        }
-      })
-    );
+    // ⚡ Bolt: Optimized to use deleteImagesBulk to avoid N+1 API calls when deleting multiple images
+    if (uploaded.length > 0) {
+      try {
+        await deleteImagesBulk(uploaded.map(img => img.publicId));
+      } catch (err) {
+        console.error('Failed to cleanup uploaded Cloudinary images in bulk:', err);
+      }
+    }
   }
 
   /**
