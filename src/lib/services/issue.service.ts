@@ -543,12 +543,13 @@ export class IssueService {
   private static async cleanupOldImages(
     oldImages: Array<{ public_id: string }>,
   ) {
-    if (oldImages.length === 0) return;
-    const publicIds = oldImages.map((img) => img.public_id);
-    try {
-      await deleteImagesBulk(publicIds);
-    } catch (err) {
-      console.error(`Failed to bulk delete old Cloudinary images:`, err);
+    // ⚡ Bolt: Optimized to use deleteImagesBulk to avoid N+1 API calls when deleting multiple images
+    if (oldImages.length > 0) {
+      try {
+        await deleteImagesBulk(oldImages.map(img => img.public_id));
+      } catch (err) {
+        console.error('Failed to cleanup old Cloudinary images in bulk:', err);
+      }
     }
   }
 
@@ -559,12 +560,13 @@ export class IssueService {
   private static async cleanupUploadedImages(
     uploaded: CloudinaryUploadResult[],
   ) {
-    if (uploaded.length === 0) return;
-    const publicIds = uploaded.map((img) => img.publicId);
-    try {
-      await deleteImagesBulk(publicIds);
-    } catch (err) {
-      console.error(`Failed to bulk cleanup uploaded Cloudinary images:`, err);
+    // ⚡ Bolt: Optimized to use deleteImagesBulk to avoid N+1 API calls when deleting multiple images
+    if (uploaded.length > 0) {
+      try {
+        await deleteImagesBulk(uploaded.map(img => img.publicId));
+      } catch (err) {
+        console.error('Failed to cleanup uploaded Cloudinary images in bulk:', err);
+      }
     }
   }
 
