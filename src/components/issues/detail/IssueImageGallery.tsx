@@ -72,7 +72,7 @@ export function IssueImageGallery({
         <div className="mb-3 flex items-center justify-between gap-3">
           <h3 className="text-[13px] font-semibold text-foreground">Completion Photo</h3>
           {!issue.afterImageUrl && issue.status !== 'RESOLVED' && permissions.canUploadAfterPhoto ? (
-            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-primary px-3 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90">
+            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-primary px-3 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
               <Upload className="h-3.5 w-3.5" />
               {isUploadingAfterPhoto ? 'Uploading...' : 'Upload'}
               <input

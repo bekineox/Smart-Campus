@@ -70,7 +70,7 @@ export function CalendarWidget({
           <button
             type="button"
             onClick={() => onMonthChange(new Date(year, month - 1, 1))}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="Previous month"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -78,7 +78,7 @@ export function CalendarWidget({
           <button
             type="button"
             onClick={() => onMonthChange(new Date(year, month + 1, 1))}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="Next month"
           >
             <ChevronRight className="h-4 w-4" />
