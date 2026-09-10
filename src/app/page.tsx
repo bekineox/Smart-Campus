@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       {/* ── Navbar ── */}
-      <nav className="fixed top-0 w-full z-50 border-b border-border bg-card">
+      <nav className="fixed top-0 w-full z-50 border-b border-border bg-card" aria-label="Main Navigation">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
@@ -31,10 +31,11 @@ export default function Home() {
         </div>
       </nav>
 
+      <main>
       {/* ── Hero ── */}
-      <section className="pt-32 pb-24 px-6 border-b border-border">
+      <section className="pt-32 pb-24 px-6 border-b border-border" aria-labelledby="hero-heading">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground leading-[1.1] mx-auto">
+          <h1 id="hero-heading" className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground leading-[1.1] mx-auto">
             Report Campus Issues.
             <br />
             <span className="text-muted-foreground">Get Them Resolved.</span>
@@ -59,10 +60,10 @@ export default function Home() {
       </section>
 
       {/* ── Feature Grid ── */}
-      <section className="py-24 px-6 bg-background">
+      <section className="py-24 px-6 bg-background" aria-labelledby="features-heading">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-semibold tracking-tight text-foreground">Built for transparency</h2>
+            <h2 id="features-heading" className="text-3xl font-semibold tracking-tight text-foreground">Built for transparency</h2>
             <p className="text-muted-foreground mt-4 text-lg">Report, track, and resolve with speed and accountability.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
@@ -84,9 +85,9 @@ export default function Home() {
       </section>
 
       {/* ── CTA ── */}
-      <section className="py-24 px-6 border-t border-border bg-secondary/30">
+      <section className="py-24 px-6 border-t border-border bg-secondary/30" aria-labelledby="cta-heading">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground mb-4">Ready to make a difference?</h2>
+          <h2 id="cta-heading" className="text-3xl font-semibold tracking-tight text-foreground mb-4">Ready to make a difference?</h2>
           <p className="text-muted-foreground text-lg mb-8">Join hundreds of students and staff already using Smart Campus to keep our facilities in top shape.</p>
           <Link href="/register">
             <Button size="lg" className="text-base px-8">
@@ -96,8 +97,10 @@ export default function Home() {
         </div>
       </section>
 
+      </main>
+
       {/* ── Footer ── */}
-      <footer className="border-t border-border py-8 px-6">
+      <footer className="border-t border-border py-8 px-6" aria-label="Footer">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded bg-primary flex items-center justify-center">

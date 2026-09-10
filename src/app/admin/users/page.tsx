@@ -8,6 +8,9 @@ import { Loader2, Check, AlertCircle, Edit2, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
+import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { LoadingState } from '@/components/ui/feedback/loading-state';
 
 type User = {
   id: string;
@@ -120,50 +123,54 @@ export default function UsersAdminPage() {
   const isLoading = isUsersLoading || isDeptsLoading;
 
   return (
-    <>
+    <div className="min-h-screen bg-background">
       <Topbar title="Users" subtitle="Audit roles and assign operational departments to staff members." />
-      <div className="p-8 space-y-6">
+      <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
+        <PageHeader>
+          <div>
+            <PageHeaderHeading>Platform Users</PageHeaderHeading>
+            <PageHeaderDescription>Manage security roles and structural department access controls.</PageHeaderDescription>
+          </div>
+        </PageHeader>
 
-      {successMsg && (
-        <div className="p-4 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-lg text-[13px] font-semibold flex items-center gap-2">
-          <Check className="w-4 h-4" /> {successMsg}
-        </div>
-      )}
+        {successMsg && (
+          <div className="p-4 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-lg text-[13px] font-semibold flex items-center gap-2 shadow-sm">
+            <Check className="w-4 h-4" /> {successMsg}
+          </div>
+        )}
 
-      {errorMsg && (
-        <div className="p-4 bg-destructive/10 text-destructive border border-destructive/20 rounded-lg text-[13px] font-semibold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" /> {errorMsg}
-        </div>
-      )}
+        {errorMsg && (
+          <div className="p-4 bg-destructive/10 text-destructive border border-destructive/20 rounded-lg text-[13px] font-semibold flex items-center gap-2 shadow-sm">
+            <AlertCircle className="w-4 h-4" /> {errorMsg}
+          </div>
+        )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Platform Users</CardTitle>
-          <CardDescription>Manage security roles and structural department access controls.</CardDescription>
-        </CardHeader>
-        <CardContent>
+        <div className="rounded-lg border border-border bg-card shadow-sm overflow-hidden">
           {isLoading ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
-              <Loader2 className="w-6 h-6 animate-spin mr-2 text-primary" /> Loading users list...
+            <div className="p-6">
+              <LoadingState message="Loading platform users..." />
             </div>
           ) : users.length === 0 ? (
-            <div className="text-center py-10 text-muted-foreground flex flex-col items-center justify-center">
-              <ShieldAlert className="w-8 h-8 opacity-40 mb-2" />
-              <span>No users registered on the platform.</span>
+            <div className="p-6">
+              <EmptyState
+                icon={ShieldAlert}
+                title="No users found"
+                description="No users are currently registered on the platform."
+              />
             </div>
           ) : (
-            <div className="border rounded-lg overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm min-w-[700px]">
-                <thead>
-                  <tr className="bg-secondary/40 border-b">
-                    <th className="p-4 font-semibold text-foreground text-[12px] uppercase tracking-wider">Name</th>
-                    <th className="p-4 font-semibold text-foreground text-[12px] uppercase tracking-wider">Email</th>
-                    <th className="p-4 font-semibold text-foreground text-[12px] uppercase tracking-wider">Role</th>
-                    <th className="p-4 font-semibold text-foreground text-[12px] uppercase tracking-wider">Department</th>
-                    <th className="p-4 font-semibold text-foreground text-[12px] uppercase tracking-wider text-right">Actions</th>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm min-w-[700px]">
+                <thead className="bg-secondary/30">
+                  <tr className="border-b border-border">
+                    <th className="px-4 py-3 font-semibold text-foreground text-[12px] uppercase tracking-wider">Name</th>
+                    <th className="px-4 py-3 font-semibold text-foreground text-[12px] uppercase tracking-wider">Email</th>
+                    <th className="px-4 py-3 font-semibold text-foreground text-[12px] uppercase tracking-wider">Role</th>
+                    <th className="px-4 py-3 font-semibold text-foreground text-[12px] uppercase tracking-wider">Department</th>
+                    <th className="px-4 py-3 font-semibold text-foreground text-[12px] uppercase tracking-wider text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-border/50">
                   {users.map((user) => {
                     const isEditing = editingUserId === user.id;
                     const isPending = updateUserMutation.isPending && updateUserMutation.variables?.userId === user.id;
@@ -272,9 +279,8 @@ export default function UsersAdminPage() {
               </table>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
     </div>
-    </>
+    </div>
   );
 }

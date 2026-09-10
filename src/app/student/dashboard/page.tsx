@@ -11,6 +11,7 @@ import { IssueCard } from '@/components/issues/issue-card';
 import { CampusPulse } from '@/components/dashboard/campus-pulse';
 import { OverviewMetricCard } from '@/components/dashboard/OverviewMetricCard';
 import { ISSUE_CATEGORY_EMOJI, type IssueLike } from '@/lib/design-system';
+import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
 import {
   PlusCircle,
   AlertTriangle,
@@ -132,15 +133,25 @@ export default function DashboardPage() {
         subtitle="Report campus issues, track progress, and help departments prioritize."
       />
 
-      <div className="space-y-6 p-6">
-        {/* Welcome */}
-        <section className="rounded-lg border border-border bg-card p-6 shadow-card">
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Welcome to Smart Campus</h2>
-          <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-secondary-foreground">
-            Empowering students to report, track, and monitor campus issues with transparency
-            and accountability. Your participation helps resolve problems faster.
-          </p>
-        </section>
+      <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
+        <PageHeader>
+          <div>
+            <PageHeaderHeading>Welcome to Smart Campus</PageHeaderHeading>
+            <PageHeaderDescription>
+              Empowering students to report, track, and monitor campus issues with transparency
+              and accountability.
+            </PageHeaderDescription>
+          </div>
+          <PageHeaderActions>
+            <Button
+              className="h-10 shrink-0 shadow-sm"
+              onClick={() => router.push('/student/report-issue')}
+            >
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Report Issue
+            </Button>
+          </PageHeaderActions>
+        </PageHeader>
 
         {/* Statistics */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -154,11 +165,6 @@ export default function DashboardPage() {
           <div className="space-y-4 lg:col-span-2">
             <div className="flex items-center justify-between">
               <h2 className="text-[18px] font-bold text-foreground">Recent Issues</h2>
-              <Link href="/student/report-issue">
-                <Button className="h-9 rounded-lg text-[13px] font-semibold">
-                  <PlusCircle className="mr-2 h-4 w-4" /> Report Issue
-                </Button>
-              </Link>
             </div>
 
             {isLoading ? (

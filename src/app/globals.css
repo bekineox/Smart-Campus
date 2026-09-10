@@ -26,84 +26,84 @@
 
 /* ── Smart Campus Design System ── */
 :root {
-  /* Brand */
-  --primary: #171717; /* Deep Charcoal */
-  --primary-hover: #262626;
+  /* Brand - Deep Emerald */
+  --primary: #064E3B; /* Deep Emerald */
+  --primary-hover: #065F46; /* Emerald Dark */
   --primary-foreground: #FFFFFF;
   
-  /* Accent: Refined Sage/Forest Green for actions */
-  --accent: #2E504A;
-  --accent-hover: #24403B;
+  /* Accent: Refined Emerald Soft for actions */
+  --accent: #10B981; /* Emerald Soft */
+  --accent-hover: #059669;
   --accent-foreground: #FFFFFF;
 
   /* Semantic */
-  --success: #166534;
-  --warning: #92400E;
-  --destructive: #991B1B;
+  --success: #059669;
+  --warning: #D97706;
+  --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  --info: #115E59;
+  --info: #0284C7;
 
   /* Neutrals */
-  --background: #F8F8F6; /* Warm off-white */
-  --foreground: #171717;
-  --card: #FFFFFF;
+  --background: #FAFAFA; /* Surface */
+  --foreground: #171717; /* Primary Text */
+  --card: #FFFFFF; /* Surface Elevated */
   --card-foreground: #171717;
   --popover: #FFFFFF;
   --popover-foreground: #171717;
   
-  --secondary: #E7E5E1;
-  --secondary-foreground: #666666;
+  --secondary: #F4F4F5;
+  --secondary-foreground: #52525B; /* Secondary Text */
   
-  --muted: #F3F3F1;
-  --muted-foreground: #8A8A8A;
+  --muted: #F4F4F5;
+  --muted-foreground: #71717A; /* Muted Text */
   
-  --border: #E7E5E1;
-  --input: #E7E5E1;
-  --ring: #171717;
+  --border: #E4E4E7; /* Border */
+  --input: #E4E4E7;
+  --ring: #064E3B;
   
-  --radius: 8px;
+  --radius: 6px; /* Restrained radius */
 
   /* Sidebar */
   --sidebar-bg: #FFFFFF;
-  --sidebar-border: #E7E5E1;
-  --sidebar-text: #666666;
+  --sidebar-border: #E4E4E7;
+  --sidebar-text: #52525B;
   --sidebar-text-active: #171717;
-  --sidebar-item-hover: #F8F8F6;
-  --sidebar-item-active: #F3F3F1;
+  --sidebar-item-hover: #F4F4F5;
+  --sidebar-item-active: #F4F4F5;
 }
 
 .dark {
-  --background: #111111;
-  --foreground: #E5E5E5;
-  --card: #1A1A1A;
-  --card-foreground: #E5E5E5;
-  --popover: #1A1A1A;
-  --popover-foreground: #E5E5E5;
+  --background: #09090B;
+  --foreground: #FAFAFA;
+  --card: #18181B;
+  --card-foreground: #FAFAFA;
+  --popover: #18181B;
+  --popover-foreground: #FAFAFA;
   
-  --primary: #FFFFFF;
-  --primary-hover: #E5E5E5;
-  --primary-foreground: #171717;
+  --primary: #10B981; /* Emerald Soft in dark mode */
+  --primary-hover: #059669;
+  --primary-foreground: #09090B;
   
-  --accent: #436B63;
-  --accent-hover: #507C74;
+  --accent: #059669;
+  --accent-hover: #10B981;
   --accent-foreground: #FFFFFF;
 
-  --secondary: #262626;
-  --secondary-foreground: #A3A3A3;
+  --secondary: #27272A;
+  --secondary-foreground: #A1A1AA;
   
-  --muted: #262626;
-  --muted-foreground: #A3A3A3;
+  --muted: #27272A;
+  --muted-foreground: #A1A1AA;
   
-  --border: #333333;
-  --input: #333333;
-  --ring: #E5E5E5;
+  --border: #27272A;
+  --input: #27272A;
+  --ring: #10B981;
 
-  --sidebar-bg: #1A1A1A;
-  --sidebar-border: #333333;
-  --sidebar-text: #A3A3A3;
-  --sidebar-text-active: #FFFFFF;
-  --sidebar-item-hover: #262626;
-  --sidebar-item-active: #333333;
+  --sidebar-bg: #09090B;
+  --sidebar-border: #27272A;
+  --sidebar-text: #A1A1AA;
+  --sidebar-text-active: #FAFAFA;
+  --sidebar-item-hover: #27272A;
+  --sidebar-item-active: #3F3F46;
 }
 
 @theme inline {

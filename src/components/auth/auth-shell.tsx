@@ -60,11 +60,11 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
           </div>
 
           <div className="mb-6">
-            <h2 className="text-[22px] font-bold text-foreground">{title}</h2>
+            <h2 id="auth-title" className="text-[22px] font-bold text-foreground">{title}</h2>
             <p className="mt-1 text-[14px] text-secondary-foreground">{subtitle}</p>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-6 shadow-card">{children}</div>
+          <div aria-labelledby="auth-title" className="rounded-xl border border-border bg-card p-6 shadow-card">{children}</div>
         </div>
       </main>
     </div>
