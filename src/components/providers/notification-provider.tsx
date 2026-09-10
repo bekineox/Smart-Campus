@@ -90,6 +90,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                 onClick={(e) => removeToast(toast.id, e)}
                 className="p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-secondary transition-colors"
                 title="Dismiss"
+                aria-label="Dismiss notification"
               >
                 <X className="w-4 h-4" />
               </button>
