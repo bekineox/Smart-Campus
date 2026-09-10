@@ -108,7 +108,7 @@ export default function Sidebar() {
         {!isMobile && (!collapsed ? (
           <button
             onClick={toggleCollapsed}
-            className="ml-auto w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
+            className="ml-auto w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             title="Collapse sidebar"
             aria-label="Collapse sidebar"
           >
@@ -119,7 +119,7 @@ export default function Sidebar() {
         {isMobile && (
           <button
             onClick={() => setMobileOpen(false)}
-            className="ml-auto w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+            className="ml-auto w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="Close sidebar"
           >
             <X className="w-4 h-4" />
@@ -163,7 +163,7 @@ export default function Sidebar() {
             <button
               onClick={() => setUserMenuOpen(!userMenuOpen)}
               className={cn(
-                'flex items-center gap-3 w-full rounded-md py-2 transition-colors',
+                'flex items-center gap-3 w-full rounded-md py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 'text-foreground hover:bg-secondary/60',
                 collapsed && !isMobile ? 'justify-center px-0' : 'px-3',
               )}
@@ -232,7 +232,7 @@ export default function Sidebar() {
                 <div className="py-1 border-t border-border/40">
                   <button
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-rose-600 hover:bg-rose-500/10 transition-colors"
+                    className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-rose-600 hover:bg-rose-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     <LogOut className="w-4 h-4" /> Sign Out
                   </button>
@@ -247,7 +247,7 @@ export default function Sidebar() {
           <div className="px-2 pb-2">
             <button
               onClick={toggleCollapsed}
-              className="flex items-center justify-center w-full py-1.5 rounded-md text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-colors"
+              className="flex items-center justify-center w-full py-1.5 rounded-md text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               title="Expand sidebar"
               aria-label="Expand sidebar"
             >
@@ -403,7 +403,7 @@ export function MobileMenuTrigger() {
   return (
     <button
       onClick={() => setMobileOpen(true)}
-      className="w-9 h-9 rounded-md flex items-center justify-center hover:bg-secondary transition-colors md:hidden"
+      className="w-9 h-9 rounded-md flex items-center justify-center hover:bg-secondary transition-colors md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       aria-label="Open navigation menu"
     >
       <Menu className="w-5 h-5 text-foreground" />

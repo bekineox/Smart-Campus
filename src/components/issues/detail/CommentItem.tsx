@@ -106,7 +106,7 @@ export function CommentItem({
           <button
             onClick={() => onDeleteComment?.(comment.id)}
             disabled={isDeleting}
-            className="absolute -left-8 top-1/2 -translate-y-1/2 p-1.5 text-destructive opacity-0 transition-opacity hover:bg-destructive/10 rounded-md group-hover:opacity-100 disabled:opacity-50"
+            className="absolute -left-8 top-1/2 -translate-y-1/2 p-1.5 text-destructive opacity-0 transition-opacity hover:bg-destructive/10 rounded-md group-hover:opacity-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:opacity-100"
             title="Delete comment"
             aria-label="Delete comment"
           >

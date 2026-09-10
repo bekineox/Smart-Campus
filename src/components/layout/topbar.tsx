@@ -208,7 +208,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         <div className="relative" ref={notifRef}>
           <button
             onClick={() => setIsNotifOpen(!isNotifOpen)}
-            className="relative w-8 h-8 rounded-md flex items-center justify-center hover:bg-secondary/60 transition-colors"
+            className="relative w-8 h-8 rounded-md flex items-center justify-center hover:bg-secondary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             title="Notifications"
             aria-label={`Notifications${unreadCount > 0 ? ` — ${unreadCount} unread` : ''}`}
             aria-expanded={isNotifOpen}
@@ -289,7 +289,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-[12px] font-semibold text-foreground hover:ring-2 hover:ring-border transition-all focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
+            className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-[12px] font-semibold text-foreground hover:ring-2 hover:ring-border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             title="User Menu"
             aria-expanded={isUserMenuOpen}
           >
@@ -336,7 +336,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                     setIsUserMenuOpen(false);
                     await logout();
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-rose-600 hover:bg-rose-500/10 transition-colors"
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-rose-600 hover:bg-rose-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <LogOut className="w-4 h-4" /> Sign Out
                 </button>

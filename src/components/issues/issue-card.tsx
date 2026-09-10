@@ -124,7 +124,7 @@ export function IssueCard({
               aria-label={hasUpvoted ? 'Remove support vote' : 'Add support vote'}
               aria-pressed={hasUpvoted}
               className={cn(
-                'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors',
+                'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 hasUpvoted
                   ? 'border-primary/20 bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground hover:bg-secondary hover:text-foreground'

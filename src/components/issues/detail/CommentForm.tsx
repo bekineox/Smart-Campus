@@ -80,7 +80,7 @@ export function CommentForm({
           <button
             type="button"
             onClick={() => setPendingImageUrl(null)}
-            className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow-sm hover:bg-destructive/90"
+            className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow-sm hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
             title="Remove attachment"
             aria-label="Remove attachment"
           >
