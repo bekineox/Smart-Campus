@@ -10,6 +10,7 @@ import type { IssueLike } from '@/lib/design-system';
 import { OverviewMetricCard } from '@/components/dashboard/OverviewMetricCard';
 import { RecentIssues } from '@/components/dashboard/RecentIssues';
 import type { DashboardMetric } from '@/components/dashboard/types';
+import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 
 export default function DepartmentDashboardPage() {
   const router = useRouter();
@@ -81,9 +82,15 @@ export default function DepartmentDashboardPage() {
 
 
   return (
-    <>
+    <div className="min-h-screen bg-background">
       <Topbar title="Department Dashboard" subtitle="Overview of issues assigned to your department." />
-      <div className="p-8 space-y-6">
+      <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
+        <PageHeader>
+          <div>
+            <PageHeaderHeading>Department Dashboard</PageHeaderHeading>
+            <PageHeaderDescription>Overview of issues assigned to your department.</PageHeaderDescription>
+          </div>
+        </PageHeader>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {kpiCards.map((card) => (
             <OverviewMetricCard key={card.label} metric={card} isLoading={isLoading} />
@@ -107,6 +114,6 @@ export default function DepartmentDashboardPage() {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -9,6 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import Topbar from '@/components/layout/topbar';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { LoadingState } from '@/components/ui/feedback/loading-state';
 
 type Department = {
   id: string;
@@ -113,41 +117,50 @@ export default function DepartmentsAdminPage() {
   if (!token) return null;
 
   return (
-    <div className="p-8 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Departments</h1>
-        <p className="text-muted-foreground mt-1">Manage campus departments and oversight teams.</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Topbar title="Departments" subtitle="Manage campus departments and oversight teams." />
+      <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
+        <PageHeader>
+          <div>
+            <PageHeaderHeading>Departments</PageHeaderHeading>
+            <PageHeaderDescription>Manage campus departments and oversight teams.</PageHeaderDescription>
+          </div>
+        </PageHeader>
 
-      {successMsg && (
-        <div className="p-4 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-lg text-[13px] font-semibold flex items-center gap-2">
-          <Check className="w-4 h-4" /> {successMsg}
-        </div>
-      )}
+        {successMsg && (
+          <div className="p-4 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-lg text-[13px] font-semibold flex items-center gap-2 shadow-sm">
+            <Check className="w-4 h-4" /> {successMsg}
+          </div>
+        )}
 
-      {errorMsg && (
-        <div className="p-4 bg-destructive/10 text-destructive border border-destructive/20 rounded-lg text-[13px] font-semibold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" /> {errorMsg}
-        </div>
-      )}
+        {errorMsg && (
+          <div className="p-4 bg-destructive/10 text-destructive border border-destructive/20 rounded-lg text-[13px] font-semibold flex items-center gap-2 shadow-sm">
+            <AlertCircle className="w-4 h-4" /> {errorMsg}
+          </div>
+        )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left column - Department list */}
-        <div className="lg:col-span-2 space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Registered Departments</CardTitle>
-              <CardDescription>A list of departments responding to campus service reports.</CardDescription>
-            </CardHeader>
-            <CardContent>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left column - Department list */}
+          <div className="lg:col-span-2 space-y-4">
+            <div className="rounded-lg border border-border bg-card shadow-sm overflow-hidden">
+              <div className="px-6 py-5 border-b border-border">
+                <h3 className="text-lg font-semibold text-foreground tracking-tight">Registered Departments</h3>
+                <p className="text-sm text-muted-foreground mt-1">A list of departments responding to campus service reports.</p>
+              </div>
               {isLoading ? (
-                <div className="flex items-center justify-center py-10 text-muted-foreground">
-                  <Loader2 className="w-6 h-6 animate-spin mr-2 text-primary" /> Loading departments...
+                <div className="p-6">
+                  <LoadingState message="Loading departments..." />
                 </div>
               ) : departments.length === 0 ? (
-                <p className="text-center text-sm text-muted-foreground py-6">No departments registered yet.</p>
+                <div className="p-6">
+                  <EmptyState
+                    icon={Building2}
+                    title="No departments found"
+                    description="No departments are registered yet."
+                  />
+                </div>
               ) : (
-                <div className="divide-y border rounded-lg overflow-hidden">
+                <div className="divide-y divide-border/50">
                   {departments.map((dept) => (
                     <div key={dept.id} className="flex items-center justify-between p-4 hover:bg-secondary/20 transition-colors">
                       <div className="flex items-center gap-3">
@@ -172,21 +185,19 @@ export default function DepartmentsAdminPage() {
                   ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </div>
 
-        {/* Right column - Create new department */}
-        <div>
-          <Card className="sticky top-8">
-            <CardHeader>
-              <CardTitle className="text-lg">Add Department</CardTitle>
-              <CardDescription>Register a new operation team in the platform.</CardDescription>
-            </CardHeader>
-            <CardContent>
+          {/* Right column - Create new department */}
+          <div>
+            <div className="rounded-lg border border-border bg-card shadow-sm sticky top-8 p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-foreground tracking-tight">Add Department</h3>
+                <p className="text-sm text-muted-foreground mt-1">Register a new operation team in the platform.</p>
+              </div>
               <form onSubmit={handleCreateDept} className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="deptName" className="text-xs font-semibold text-muted-foreground">
+                <div className="space-y-2">
+                  <Label htmlFor="deptName" className="text-[13px] font-medium">
                     Department Name
                   </Label>
                   <Input
@@ -195,12 +206,13 @@ export default function DepartmentsAdminPage() {
                     onChange={(e) => setNewDeptName(e.target.value)}
                     placeholder="e.g., IT Support, Facilities"
                     required
+                    className="h-9 text-[13px]"
                   />
                 </div>
                 <Button
                   type="submit"
                   disabled={createDeptMutation.isPending || !newDeptName.trim()}
-                  className="w-full h-9 font-semibold text-sm flex items-center justify-center gap-1.5"
+                  className="w-full h-9 font-medium text-[13px] flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   {createDeptMutation.isPending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -210,8 +222,8 @@ export default function DepartmentsAdminPage() {
                   Create Department
                 </Button>
               </form>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </div>
     </div>

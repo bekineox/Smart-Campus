@@ -10,6 +10,11 @@ import { IssueLike } from '@/lib/design-system';
 import { Card, CardContent } from '@/components/ui/card';
 import { useIssueFilters } from '@/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/components/issues/issue-filter-bar';
+import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { LoadingState } from '@/components/ui/feedback/loading-state';
+import { ErrorState } from '@/components/ui/feedback/error-state';
+import { FileSearch } from 'lucide-react';
 
 async function fetchIssues(): Promise<IssueLike[]> {
   const token = localStorage.getItem('token');
@@ -43,9 +48,15 @@ function IssuesPageContent() {
   const { filterParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } = useIssueFilters(issues);
 
   return (
-    <>
+    <div className="min-h-screen bg-background">
       <Topbar title="All Issues" subtitle="Manage and assign all campus issues." />
-      <div className="p-8 space-y-6">
+      <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
+        <PageHeader>
+          <div>
+            <PageHeaderHeading>All Issues</PageHeaderHeading>
+            <PageHeaderDescription>Manage and assign all campus issues.</PageHeaderDescription>
+          </div>
+        </PageHeader>
 
         <IssueFilterBar 
           filterParams={filterParams}
@@ -55,11 +66,11 @@ function IssuesPageContent() {
         />
 
         {isLoading && (
-          <div className="text-center text-muted-foreground">Loading issues...</div>
+          <LoadingState message="Loading issues..." />
         )}
 
         {isError && (
-          <div className="text-center text-destructive">Error: {error?.message}</div>
+          <ErrorState description={error?.message} />
         )}
 
         {!isLoading && !isError && (
@@ -69,14 +80,18 @@ function IssuesPageContent() {
                 <IssueCard key={issue.id} issue={issue} onClick={() => router.push(`/admin/issues/${issue.id}`)} />
               ))
             ) : (
-              <Card className="col-span-full py-10 text-center text-muted-foreground">
-                <CardContent>No issues found matching your criteria.</CardContent>
-              </Card>
+              <div className="col-span-full">
+                <EmptyState
+                  icon={FileSearch}
+                  title="No issues found"
+                  description="No issues match your current filters. Try clearing them to see all issues."
+                />
+              </div>
             )}
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
 

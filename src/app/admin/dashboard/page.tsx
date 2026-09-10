@@ -24,7 +24,7 @@ import { TrendChart } from '@/components/dashboard/TrendChart';
 import { CalendarWidget } from '@/components/dashboard/CalendarWidget';
 import { ImpactWidget } from '@/components/dashboard/ImpactWidget';
 import { RecentIssues } from '@/components/dashboard/RecentIssues';
-
+import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -124,36 +124,37 @@ export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <Topbar title="Admin Dashboard" subtitle="Overview of campus issues and statistics" />
-      <div className="mx-auto max-w-7xl space-y-6 p-6 lg:p-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
+        <PageHeader>
           <div>
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-primary">
+            <div className="flex items-center gap-2 text-[13px] font-medium text-primary mb-1">
               <CalendarDays className="h-4 w-4" />
               Campus operations overview
             </div>
-            <h1 className="mt-2 text-2xl font-bold text-foreground">Admin Dashboard</h1>
-            <p className="mt-1 text-[14px] text-muted-foreground">
+            <PageHeaderHeading>Admin Dashboard</PageHeaderHeading>
+            <PageHeaderDescription>
               Live issue volume, response progress, and department workload in one place.
-            </p>
+            </PageHeaderDescription>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:w-[560px]">
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:w-[560px] shrink-0">
             {[
-              { label: 'Reported', value: dashboard.reported, color: 'text-sky-400', url: '/admin/issues?status=REPORTED' },
-              { label: 'In Progress', value: dashboard.inProgress + dashboard.verification, color: 'text-amber-400', url: '/admin/issues?status=IN_PROGRESS' },
-              { label: 'Resolved', value: dashboard.resolved, color: 'text-emerald-400', url: '/admin/issues?status=RESOLVED' },
-              { label: 'Rejected', value: dashboard.rejected, color: 'text-rose-400', url: '/admin/issues?status=REJECTED' },
+              { label: 'Reported', value: dashboard.reported, color: 'text-info', url: '/admin/issues?status=REPORTED' },
+              { label: 'In Progress', value: dashboard.inProgress + dashboard.verification, color: 'text-warning', url: '/admin/issues?status=IN_PROGRESS' },
+              { label: 'Resolved', value: dashboard.resolved, color: 'text-success', url: '/admin/issues?status=RESOLVED' },
+              { label: 'Rejected', value: dashboard.rejected, color: 'text-destructive', url: '/admin/issues?status=REJECTED' },
             ].map((item) => (
               <div
                 key={item.label}
                 onClick={() => router.push(item.url)}
-                className="rounded-lg border border-border bg-card px-4 py-3 shadow-sm cursor-pointer hover:shadow-md hover:border-primary/20 transition-all duration-300 group"
+                className="flex flex-col justify-center rounded-lg border border-border bg-card px-4 py-3 shadow-sm cursor-pointer hover:border-primary/30 transition-colors group"
               >
-                <p className="text-[11px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">{item.label}</p>
+                <p className="text-[12px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
                 <p className={`mt-1 text-2xl font-bold ${item.color}`}>{isLoading ? '--' : item.value}</p>
               </div>
             ))}
           </div>
-        </div>
+        </PageHeader>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {overviewCards.map((card) => (
@@ -187,7 +188,7 @@ export default function AdminDashboardPage() {
                   value: dashboard.active,
                   detail: `${dashboard.assigned} assigned, ${dashboard.reported} waiting`,
                   icon: Clock3,
-                  color: 'text-amber-400',
+                  color: 'text-warning',
                   url: '/admin/issues?status=ACTIVE',
                 },
                 {
@@ -195,7 +196,7 @@ export default function AdminDashboardPage() {
                   value: dashboard.totalVotes,
                   detail: 'Student support signals across issues',
                   icon: BarChart3,
-                  color: 'text-sky-400',
+                  color: 'text-info',
                   url: '/admin/issues',
                 },
                 {
@@ -203,7 +204,7 @@ export default function AdminDashboardPage() {
                   value: dashboard.verification,
                   detail: 'Waiting for student confirmation',
                   icon: ShieldCheck,
-                  color: 'text-teal-400',
+                  color: 'text-primary',
                   url: '/admin/issues?status=VERIFICATION',
                 },
               ].map((item) => {
@@ -213,14 +214,18 @@ export default function AdminDashboardPage() {
                   <div
                     key={item.label}
                     onClick={() => router.push(item.url)}
-                    className="rounded-lg border border-border bg-card p-5 shadow-sm cursor-pointer hover:shadow-md hover:border-primary/20 transition-all duration-300 group"
+                    className="rounded-lg border border-border bg-card p-5 shadow-sm cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-primary transition-colors">{item.label}</p>
-                      <Icon className={`h-4 w-4 ${item.color}`} />
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
+                        <Icon className={`h-4 w-4 ${item.color}`} />
+                      </div>
                     </div>
-                    <p className="mt-4 text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
-                    <p className="mt-2 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
+                    <div>
+                      <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
+                      <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
+                    </div>
                   </div>
                 );
               })}
@@ -268,13 +273,13 @@ export default function AdminDashboardPage() {
                         className="border-b border-border pb-3 last:border-b-0 last:pb-0 cursor-pointer p-2 -mx-2 hover:bg-secondary/40 rounded-lg transition-colors group"
                       >
                         <div className="flex items-center justify-between gap-3">
-                          <p className="truncate text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors">{department}</p>
-                          <p className="text-[12px] font-bold text-muted-foreground">{stats.total} total</p>
+                          <p className="truncate text-[13px] font-medium text-foreground group-hover:text-primary transition-colors">{department}</p>
+                          <p className="text-[12px] font-semibold text-muted-foreground">{stats.total} total</p>
                         </div>
                         <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-                          <div className="h-full rounded-full bg-emerald-500" style={{ width: `${progress}%` }} />
+                          <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
                         </div>
-                        <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
+                        <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-muted-foreground">
                           <span>{stats.active} active</span>
                           <span>{progress}% resolved</span>
                         </div>
@@ -291,35 +296,35 @@ export default function AdminDashboardPage() {
 
             <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between gap-3">
-                <p className="text-[13px] font-semibold text-muted-foreground">Quick Admin Commands</p>
-                <Sparkles className="h-4 w-4 text-amber-500" />
+                <p className="text-[13px] font-medium text-muted-foreground">Quick Admin Commands</p>
+                <Sparkles className="h-4 w-4 text-primary" />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   onClick={() => router.push('/admin/assignments')}
                   variant="outline"
-                  className="text-xs font-semibold h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80"
+                  className="text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"
                 >
                   🚀 <span className="truncate">Assign Issues</span>
                 </Button>
                 <Button
                   onClick={() => router.push('/admin/announcements')}
                   variant="outline"
-                  className="text-xs font-semibold h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80"
+                  className="text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"
                 >
                   📢 <span className="truncate">Broadcast Alert</span>
                 </Button>
                 <Button
                   onClick={() => router.push('/admin/departments')}
                   variant="outline"
-                  className="text-xs font-semibold h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80"
+                  className="text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"
                 >
                   👥 <span className="truncate">Manage Teams</span>
                 </Button>
                 <Button
                   onClick={() => router.push('/admin/settings')}
                   variant="outline"
-                  className="text-xs font-semibold h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80"
+                  className="text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"
                 >
                   ⚙️ <span className="truncate">System Config</span>
                 </Button>
