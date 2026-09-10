@@ -38,3 +38,7 @@
 ## 2024-05-31 - Bulk API Batching
 **Learning:** When executing multiple identical third-party API calls (e.g., deleting multiple Cloudinary images) that can be batched, mapping them to concurrent individual requests (like `Promise.allSettled(items.map(...))`) still generates excessive HTTP connections and risk rate-limiting. Batch APIs like `cloudinary.api.delete_resources` solve this at the network level.
 **Action:** Prioritize checking SDK documentation for bulk/batch endpoints before resorting to parallelizing single-item operations with `Promise.allSettled`.
+
+## 2025-02-14 - Redundant Date Initialization overhead with Prisma
+**Learning:** Prisma automatically deserializes `DateTime` database fields into native JavaScript `Date` objects. Wrapping these fields redundantly in `new Date(item.createdAt)` inside loops is a common anti-pattern that creates significant unnecessary object allocation and parsing overhead in V8.
+**Action:** When iterating over Prisma results containing date fields, directly access the property (e.g., `item.createdAt.getFullYear()`) rather than re-instantiating a new Date object.
