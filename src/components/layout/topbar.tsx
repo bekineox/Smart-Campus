@@ -291,6 +291,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
             onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
             className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-[12px] font-semibold text-foreground hover:ring-2 hover:ring-border transition-all focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
             title="User Menu"
+            aria-label="User menu"
             aria-expanded={isUserMenuOpen}
           >
             {avatarInitial}
