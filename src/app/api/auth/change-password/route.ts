@@ -15,6 +15,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Missing passwords' }, { status: 400 });
     }
 
+    if (body.newPassword.length < 8) {
+      return NextResponse.json(
+        { message: 'New password must be at least 8 characters long' },
+        { status: 400 }
+      );
+    }
+
     const fullUser = await prisma.user.findUnique({ where: { id: user.id } });
     if (!fullUser) {
       return NextResponse.json({ message: 'User not found' }, { status: 404 });
