@@ -75,13 +75,15 @@ export class DashboardService {
       let resolvedForMonth = 0;
 
       for (const item of dateData) {
-        const createdAt = new Date(item.createdAt);
+        // ⚡ Bolt: Prisma natively returns Date objects for DateTime fields.
+        // Removed redundant `new Date()` allocation to reduce GC overhead in loops.
+        const createdAt = item.createdAt;
         if (createdAt.getMonth() === month && createdAt.getFullYear() === year) {
           opened++;
         }
 
         if (item.status === 'RESOLVED') {
-          const updatedAt = new Date(item.updatedAt);
+          const updatedAt = item.updatedAt;
           if (updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
             resolvedForMonth++;
           }
@@ -121,7 +123,8 @@ export class DashboardService {
 
     const activityLevels: Record<string, number> = {};
     for (const item of dateData) {
-      const createdAt = new Date(item.createdAt);
+      // ⚡ Bolt: Avoid redundant Date allocations since Prisma yields Date objects.
+      const createdAt = item.createdAt;
       const key = [createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate()].join('-');
       activityLevels[key] = (activityLevels[key] ?? 0) + 1;
     }
@@ -472,9 +475,10 @@ export class DashboardService {
     if (resolvedIssues > 0) {
       const totalResolutionTimeMs =
         resolvedDates.reduce((sum, issue) => {
+          // ⚡ Bolt: Direct getTime() on native Date objects avoids redundant allocations.
           const duration =
-            new Date(issue.updatedAt).getTime() -
-            new Date(issue.createdAt).getTime();
+            issue.updatedAt.getTime() -
+            issue.createdAt.getTime();
 
           return sum + Math.max(0, duration);
         }, 0);
