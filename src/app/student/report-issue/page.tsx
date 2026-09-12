@@ -525,6 +525,7 @@ export default function CreateIssuePage() {
                               type="button"
                               onClick={() => removeFile(idx)}
                               className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:scale-105 shadow-sm"
+                              aria-label="Remove image"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
