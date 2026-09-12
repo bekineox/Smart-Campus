@@ -74,15 +74,17 @@ export class DashboardService {
       let opened = 0;
       let resolvedForMonth = 0;
 
+      // ⚡ Bolt: Removed redundant `new Date()` wrappers since Prisma naturally deserializes DateTime fields
+      // to native Date objects. This avoids unnecessary object allocations and GC overhead in O(N) loops.
       for (const item of dateData) {
-        const createdAt = new Date(item.createdAt);
+        const createdAt = item.createdAt;
         if (createdAt.getMonth() === month && createdAt.getFullYear() === year) {
           opened++;
         }
 
         if (item.status === 'RESOLVED') {
-          const updatedAt = new Date(item.updatedAt);
-          if (updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
+          const updatedAt = item.updatedAt;
+          if (updatedAt && updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
             resolvedForMonth++;
           }
         }
@@ -119,9 +121,10 @@ export class DashboardService {
       .sort(([, a], [, b]) => b.total - a.total)
       .slice(0, 5);
 
+    // ⚡ Bolt: Removed redundant `new Date()` wrapper for O(N) loop iteration.
     const activityLevels: Record<string, number> = {};
     for (const item of dateData) {
-      const createdAt = new Date(item.createdAt);
+      const createdAt = item.createdAt;
       const key = [createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate()].join('-');
       activityLevels[key] = (activityLevels[key] ?? 0) + 1;
     }
@@ -471,10 +474,11 @@ export class DashboardService {
 
     if (resolvedIssues > 0) {
       const totalResolutionTimeMs =
+        // ⚡ Bolt: Prevent unnecessary `new Date()` allocations inside array reduction
         resolvedDates.reduce((sum, issue) => {
-          const duration =
-            new Date(issue.updatedAt).getTime() -
-            new Date(issue.createdAt).getTime();
+          const duration = issue.updatedAt
+            ? issue.updatedAt.getTime() - issue.createdAt.getTime()
+            : 0;
 
           return sum + Math.max(0, duration);
         }, 0);
