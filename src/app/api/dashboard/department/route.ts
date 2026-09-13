@@ -21,7 +21,7 @@ export async function GET(req: Request) {
       if (error.message === 'Forbidden') {
         return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
       }
-      return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
+      return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }

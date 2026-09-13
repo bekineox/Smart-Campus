@@ -49,7 +49,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json(updatedUser);
   } catch (error) {
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to update profile' },
+      { message: 'Failed to update profile' },
       { status: 500 }
     );
   }

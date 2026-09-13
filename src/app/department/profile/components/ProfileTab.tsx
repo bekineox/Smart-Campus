@@ -172,6 +172,7 @@ export function ProfileTab({
                           onClick={handleCopyId}
                           className="p-1 rounded hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors"
                           title="Copy full ID"
+                          aria-label="Copy full ID"
                         >
                           {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>

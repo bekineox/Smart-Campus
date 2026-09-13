@@ -1,3 +1,6 @@
+## 2025-02-20 - Prioritize Readability Over Loop Micro-optimizations
+**Learning:** Replacing `for...of` loops with traditional indexed `for` loops (`for (let i = 0, len = arr.length; i < len; i++)`) is generally rejected as a micro-optimization that sacrifices readability for negligible gains, violating the Bolt persona's explicit instructions.
+**Action:** Always maintain modern, readable iteration methods (`for...of`, `.map`, `.forEach`) unless profiling indicates a massive array where the loop overhead is the definitively proven bottleneck. Focus optimizations on reducing garbage collection (e.g., removing redundant allocations like `new Date()` wrappers around native Date objects).
 ## 2023-10-25 - [Optimize Enum Sorting in Prisma]
 **Learning:** In Prisma with PostgreSQL, enum types can be natively sorted using the `orderBy` query parameter. Previously, the `impactLevel` enum was sorted by fetching all entries matching a filter into Node.js application memory and using an in-memory `Array.prototype.sort()` to order the `issues` array. This in-memory sort caused unnecessary memory consumption, N+1 risk (since it bypasses typical pagination and limits), and CPU overhead.
 **Action:** When handling sort options via query params, avoid filtering or branching application logic to perform in-memory sorts for enums if Prisma supports sorting them. Prisma handles PostgreSQL enum sorting natively, preserving memory and preventing data serialization bottlenecks. Always check if a sort can be translated to Prisma's `orderBy`.
@@ -38,3 +41,7 @@
 ## 2024-05-31 - Bulk API Batching
 **Learning:** When executing multiple identical third-party API calls (e.g., deleting multiple Cloudinary images) that can be batched, mapping them to concurrent individual requests (like `Promise.allSettled(items.map(...))`) still generates excessive HTTP connections and risk rate-limiting. Batch APIs like `cloudinary.api.delete_resources` solve this at the network level.
 **Action:** Prioritize checking SDK documentation for bulk/batch endpoints before resorting to parallelizing single-item operations with `Promise.allSettled`.
+
+## 2025-02-14 - Redundant Date Initialization overhead with Prisma
+**Learning:** Prisma automatically deserializes `DateTime` database fields into native JavaScript `Date` objects. Wrapping these fields redundantly in `new Date(item.createdAt)` inside loops is a common anti-pattern that creates significant unnecessary object allocation and parsing overhead in V8.
+**Action:** When iterating over Prisma results containing date fields, directly access the property (e.g., `item.createdAt.getFullYear()`) rather than re-instantiating a new Date object.

@@ -135,7 +135,7 @@ export async function PATCH(
     return NextResponse.json(updated);
   } catch (error) {
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to update user' },
+      { message: 'Failed to update user' },
       { status: 500 }
     );
   }
