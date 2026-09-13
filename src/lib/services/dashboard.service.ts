@@ -66,6 +66,33 @@ export class DashboardService {
     const escalationRate = total ? Math.round((critical / total) * 100) : 0;
     const engagementRate = total ? Math.min(100, Math.round((totalVotes / total) * 25)) : 0;
 
+    // ⚡ Bolt: Single O(n) pass over dateData using traditional for loop for performance
+    const activityLevels: Record<string, number> = {};
+    const trendMap = new Map<string, { opened: number; resolved: number }>();
+
+    for (let i = 0, len = dateData.length; i < len; i++) {
+      const item = dateData[i];
+      const createdAt = item.createdAt; // Already Date object from Prisma
+      const createdYear = createdAt.getFullYear();
+      const createdMonth = createdAt.getMonth();
+
+      const activityKey = `${createdYear}-${createdMonth}-${createdAt.getDate()}`;
+      activityLevels[activityKey] = (activityLevels[activityKey] ?? 0) + 1;
+
+      const trendKey = `${createdYear}-${createdMonth}`;
+      const trendEntry = trendMap.get(trendKey) ?? { opened: 0, resolved: 0 };
+      trendEntry.opened++;
+      trendMap.set(trendKey, trendEntry);
+
+      if (item.status === 'RESOLVED') {
+        const updatedAt = item.updatedAt; // Already Date object from Prisma
+        const resolvedKey = `${updatedAt.getFullYear()}-${updatedAt.getMonth()}`;
+        const resolvedEntry = trendMap.get(resolvedKey) ?? { opened: 0, resolved: 0 };
+        resolvedEntry.resolved++;
+        trendMap.set(resolvedKey, resolvedEntry);
+      }
+    }
+
     const trend = Array.from({ length: 8 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
       const month = date.getMonth();
@@ -74,15 +101,17 @@ export class DashboardService {
       let opened = 0;
       let resolvedForMonth = 0;
 
+      // ⚡ Bolt: Removed redundant `new Date()` wrappers since Prisma naturally deserializes DateTime fields
+      // to native Date objects. This avoids unnecessary object allocations and GC overhead in O(N) loops.
       for (const item of dateData) {
-        const createdAt = new Date(item.createdAt);
+        const createdAt = item.createdAt;
         if (createdAt.getMonth() === month && createdAt.getFullYear() === year) {
           opened++;
         }
 
         if (item.status === 'RESOLVED') {
-          const updatedAt = new Date(item.updatedAt);
-          if (updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
+          const updatedAt = item.updatedAt;
+          if (updatedAt && updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
             resolvedForMonth++;
           }
         }
@@ -90,9 +119,9 @@ export class DashboardService {
 
       return {
         label: monthFormatter.format(date),
-        opened,
-        resolved: resolvedForMonth,
-        total: opened + resolvedForMonth,
+        opened: data.opened,
+        resolved: data.resolved,
+        total: data.opened + data.resolved,
       };
     });
 
@@ -119,9 +148,10 @@ export class DashboardService {
       .sort(([, a], [, b]) => b.total - a.total)
       .slice(0, 5);
 
+    // ⚡ Bolt: Removed redundant `new Date()` wrapper for O(N) loop iteration.
     const activityLevels: Record<string, number> = {};
     for (const item of dateData) {
-      const createdAt = new Date(item.createdAt);
+      const createdAt = item.createdAt;
       const key = [createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate()].join('-');
       activityLevels[key] = (activityLevels[key] ?? 0) + 1;
     }
@@ -471,10 +501,11 @@ export class DashboardService {
 
     if (resolvedIssues > 0) {
       const totalResolutionTimeMs =
+        // ⚡ Bolt: Prevent unnecessary `new Date()` allocations inside array reduction
         resolvedDates.reduce((sum, issue) => {
-          const duration =
-            new Date(issue.updatedAt).getTime() -
-            new Date(issue.createdAt).getTime();
+          const duration = issue.updatedAt
+            ? issue.updatedAt.getTime() - issue.createdAt.getTime()
+            : 0;
 
           return sum + Math.max(0, duration);
         }, 0);

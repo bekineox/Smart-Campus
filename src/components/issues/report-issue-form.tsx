@@ -244,7 +244,8 @@ export function ReportIssueForm({ onSuccess }: ReportIssueFormProps) {
                       setImages(newImages);
                       if (fileInputRef.current) fileInputRef.current.value = '';
                     }}
-                    className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-md bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/70"
+                    className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-md bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:opacity-100"
+                    aria-label="Remove image"
                     disabled={isPending}
                     aria-label="Remove image"
                   >
