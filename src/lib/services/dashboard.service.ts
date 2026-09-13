@@ -95,8 +95,27 @@ export class DashboardService {
 
     const trend = Array.from({ length: 8 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
-      const key = `${date.getFullYear()}-${date.getMonth()}`;
-      const data = trendMap.get(key) ?? { opened: 0, resolved: 0 };
+      const month = date.getMonth();
+      const year = date.getFullYear();
+
+      let opened = 0;
+      let resolvedForMonth = 0;
+
+      for (const item of dateData) {
+        // ⚡ Bolt: Prisma natively returns Date objects for DateTime fields.
+        // Removed redundant `new Date()` allocation to reduce GC overhead in loops.
+        const createdAt = item.createdAt;
+        if (createdAt.getMonth() === month && createdAt.getFullYear() === year) {
+          opened++;
+        }
+
+        if (item.status === 'RESOLVED') {
+          const updatedAt = item.updatedAt;
+          if (updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
+            resolvedForMonth++;
+          }
+        }
+      }
 
       return {
         label: monthFormatter.format(date),
@@ -128,6 +147,14 @@ export class DashboardService {
     const departmentRows = Array.from(departmentTotals.entries())
       .sort(([, a], [, b]) => b.total - a.total)
       .slice(0, 5);
+
+    const activityLevels: Record<string, number> = {};
+    for (const item of dateData) {
+      // ⚡ Bolt: Avoid redundant Date allocations since Prisma yields Date objects.
+      const createdAt = item.createdAt;
+      const key = [createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate()].join('-');
+      activityLevels[key] = (activityLevels[key] ?? 0) + 1;
+    }
 
     const byStatus = {
       REPORTED: reported,
@@ -475,9 +502,10 @@ export class DashboardService {
     if (resolvedIssues > 0) {
       const totalResolutionTimeMs =
         resolvedDates.reduce((sum, issue) => {
+          // ⚡ Bolt: Direct getTime() on native Date objects avoids redundant allocations.
           const duration =
-            new Date(issue.updatedAt).getTime() -
-            new Date(issue.createdAt).getTime();
+            issue.updatedAt.getTime() -
+            issue.createdAt.getTime();
 
           return sum + Math.max(0, duration);
         }, 0);
