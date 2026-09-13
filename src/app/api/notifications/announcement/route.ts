@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ count: result.length }, { status: 201 });
   } catch (error) {
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to create announcement' },
+      { message: 'Failed to create announcement' },
       { status: 500 }
     );
   }

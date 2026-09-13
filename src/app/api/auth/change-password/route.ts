@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     return response;
   } catch (error) {
     if (error instanceof Error) {
-      return NextResponse.json({ message: error.message || 'Failed to change password' }, { status: 500 });
+      return NextResponse.json({ message: 'Failed to change password' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Failed to change password' }, { status: 500 });
   }

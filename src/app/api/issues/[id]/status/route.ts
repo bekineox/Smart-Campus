@@ -69,7 +69,7 @@ export async function PATCH(
     return NextResponse.json(updated);
   } catch (error) {
     if (error instanceof Error) {
-      return NextResponse.json({ message: error.message || 'Failed to update status' }, { status: 500 });
+      return NextResponse.json({ message: 'Failed to update status' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Failed to update status' }, { status: 500 });
   }

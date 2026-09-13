@@ -110,7 +110,7 @@ export async function PATCH(
       return NextResponse.json({ message: error.message }, { status: error.status });
     }
     if (error instanceof Error) {
-      return NextResponse.json({ message: error.message || 'Failed to update issue' }, { status: 500 });
+      return NextResponse.json({ message: 'Failed to update issue' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Failed to update issue' }, { status: 500 });
   }

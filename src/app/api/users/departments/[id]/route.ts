@@ -51,7 +51,7 @@ export async function DELETE(
     return NextResponse.json(deleted);
   } catch (error) {
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to delete department' },
+      { message: 'Failed to delete department' },
       { status: 500 }
     );
   }
