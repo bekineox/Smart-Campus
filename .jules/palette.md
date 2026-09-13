@@ -9,6 +9,9 @@
 ## 2025-03-08 - Add ARIA Labels to Missing Icon-only Buttons
 **Learning:** Found that while most of the app's components had proper accessibility attributes (like `aria-label`), certain generic interactive elements like the User Menu in the topbar and the Dismiss button in notification toasts were missing them, relying only on `title` which is insufficient for screen readers.
 **Action:** Always verify `aria-label` is present on all icon-only interactive elements, even if `title` is used. Do not assume core layout components are inherently fully accessible.
+## 2025-03-08 - Added Accessible Names to Delete/Copy Buttons
+**Learning:** Certain generic interactive elements like the Copy ID button in Profile and Remove Image buttons in Report Issue forms were missing explicit ARIA labels, making them inaccessible to screen readers. Relying only on visual icons or 'title' attributes is insufficient for screen readers.
+**Action:** Always verify `aria-label` is present on all icon-only interactive elements, ensuring that their function is clearly communicated to screen reader users.
 ## $(date +%Y-%m-%d) - Added focus styles to image removal button
 **Learning:** Icon-only interactive elements lacking focus styles can lead to confusing keyboard navigation. I should also remember to use `focus-visible:opacity-100` if the button has `opacity-0` by default.
 **Action:** Always add `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:opacity-100` alongside an `aria-label` to these types of buttons.
