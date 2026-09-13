@@ -118,7 +118,7 @@ export async function POST(req: Request) {
       if ((error as any).status === 403) {
         return NextResponse.json({ message: error.message }, { status: 403 });
       }
-      return NextResponse.json({ message: error.message || 'Failed to create issue' }, { status: 500 });
+      return NextResponse.json({ message: 'Failed to create issue' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Failed to create issue' }, { status: 500 });
   }

@@ -112,7 +112,7 @@ export async function POST(req: Request) {
     return response;
   } catch (error) {
     if (error instanceof Error) {
-      return NextResponse.json({ message: error.message || 'Internal Server Error' }, { status: 500 });
+      return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }

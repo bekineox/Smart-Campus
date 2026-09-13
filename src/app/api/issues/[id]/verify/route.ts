@@ -61,7 +61,7 @@ export async function POST(
     return NextResponse.json(updated);
   } catch (error) {
     if (error instanceof Error) {
-      return NextResponse.json({ message: error.message || 'Failed to verify issue' }, { status: 500 });
+      return NextResponse.json({ message: 'Failed to verify issue' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Failed to verify issue' }, { status: 500 });
   }

@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: error.message }, { status: error.status });
     }
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to upload image' },
+      { message: 'Failed to upload image' },
       { status: 500 }
     );
   }

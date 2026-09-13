@@ -91,7 +91,7 @@ export async function POST(
       return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
     }
     if (error instanceof Error) {
-      return NextResponse.json({ message: error.message || 'Failed to create comment' }, { status: 500 });
+      return NextResponse.json({ message: 'Failed to create comment' }, { status: 500 });
     }
     return NextResponse.json({ message: 'Failed to create comment' }, { status: 500 });
   }
