@@ -66,6 +66,33 @@ export class DashboardService {
     const escalationRate = total ? Math.round((critical / total) * 100) : 0;
     const engagementRate = total ? Math.min(100, Math.round((totalVotes / total) * 25)) : 0;
 
+    // ⚡ Bolt: Single O(n) pass over dateData using traditional for loop for performance
+    const activityLevels: Record<string, number> = {};
+    const trendMap = new Map<string, { opened: number; resolved: number }>();
+
+    for (let i = 0, len = dateData.length; i < len; i++) {
+      const item = dateData[i];
+      const createdAt = item.createdAt; // Already Date object from Prisma
+      const createdYear = createdAt.getFullYear();
+      const createdMonth = createdAt.getMonth();
+
+      const activityKey = `${createdYear}-${createdMonth}-${createdAt.getDate()}`;
+      activityLevels[activityKey] = (activityLevels[activityKey] ?? 0) + 1;
+
+      const trendKey = `${createdYear}-${createdMonth}`;
+      const trendEntry = trendMap.get(trendKey) ?? { opened: 0, resolved: 0 };
+      trendEntry.opened++;
+      trendMap.set(trendKey, trendEntry);
+
+      if (item.status === 'RESOLVED') {
+        const updatedAt = item.updatedAt; // Already Date object from Prisma
+        const resolvedKey = `${updatedAt.getFullYear()}-${updatedAt.getMonth()}`;
+        const resolvedEntry = trendMap.get(resolvedKey) ?? { opened: 0, resolved: 0 };
+        resolvedEntry.resolved++;
+        trendMap.set(resolvedKey, resolvedEntry);
+      }
+    }
+
     const trend = Array.from({ length: 8 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
       const month = date.getMonth();
@@ -92,9 +119,9 @@ export class DashboardService {
 
       return {
         label: monthFormatter.format(date),
-        opened,
-        resolved: resolvedForMonth,
-        total: opened + resolvedForMonth,
+        opened: data.opened,
+        resolved: data.resolved,
+        total: data.opened + data.resolved,
       };
     });
 
