@@ -524,7 +524,7 @@ export default function CreateIssuePage() {
                             <button
                               type="button"
                               onClick={() => removeFile(idx)}
-                              className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:scale-105 shadow-sm"
+                              className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:scale-105 shadow-sm focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2" aria-label={`Remove file ${idx + 1}`} title="Remove file"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
