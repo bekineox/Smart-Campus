@@ -418,7 +418,9 @@ export class IssueService {
 
   /**
    * Determines if this PATCH would result in no meaningful changes.
-   * Operates on the sanitized DTO (post-validation) to avoid raw-value comparison bugs.
+   * Operates strictly on the sanitized DTO (post-validation) rather than the raw
+   * update payload. This ensures we only compare allowed fields and avoid bugs
+   * where unvalidated or extraneous raw values trigger false positive changes.
    */
   private static isIdenticalUpdate(
     existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
