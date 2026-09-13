@@ -101,9 +101,9 @@ export class DashboardService {
       let opened = 0;
       let resolvedForMonth = 0;
 
+      // ⚡ Bolt: Removed redundant `new Date()` wrappers since Prisma naturally deserializes DateTime fields
+      // to native Date objects. This avoids unnecessary object allocations and GC overhead in O(N) loops.
       for (const item of dateData) {
-        // ⚡ Bolt: Prisma natively returns Date objects for DateTime fields.
-        // Removed redundant `new Date()` allocation to reduce GC overhead in loops.
         const createdAt = item.createdAt;
         if (createdAt.getMonth() === month && createdAt.getFullYear() === year) {
           opened++;
@@ -111,7 +111,7 @@ export class DashboardService {
 
         if (item.status === 'RESOLVED') {
           const updatedAt = item.updatedAt;
-          if (updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
+          if (updatedAt && updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
             resolvedForMonth++;
           }
         }
@@ -148,9 +148,9 @@ export class DashboardService {
       .sort(([, a], [, b]) => b.total - a.total)
       .slice(0, 5);
 
+    // ⚡ Bolt: Removed redundant `new Date()` wrapper for O(N) loop iteration.
     const activityLevels: Record<string, number> = {};
     for (const item of dateData) {
-      // ⚡ Bolt: Avoid redundant Date allocations since Prisma yields Date objects.
       const createdAt = item.createdAt;
       const key = [createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate()].join('-');
       activityLevels[key] = (activityLevels[key] ?? 0) + 1;
@@ -501,11 +501,11 @@ export class DashboardService {
 
     if (resolvedIssues > 0) {
       const totalResolutionTimeMs =
+        // ⚡ Bolt: Prevent unnecessary `new Date()` allocations inside array reduction
         resolvedDates.reduce((sum, issue) => {
-          // ⚡ Bolt: Direct getTime() on native Date objects avoids redundant allocations.
-          const duration =
-            issue.updatedAt.getTime() -
-            issue.createdAt.getTime();
+          const duration = issue.updatedAt
+            ? issue.updatedAt.getTime() - issue.createdAt.getTime()
+            : 0;
 
           return sum + Math.max(0, duration);
         }, 0);
