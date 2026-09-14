@@ -2,6 +2,18 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthUser } from "@/lib/auth";
 
+const getDepartmentIcon = (name: string) => {
+  if (name.includes("water")) return "🚰";
+  if (name.includes("elect")) return "⚡";
+  if (name.includes("ict")) return "🌐";
+  if (name.includes("secur")) return "🔒";
+  if (name.includes("dorm")) return "🏨";
+  if (name.includes("class")) return "📚";
+  if (name.includes("cafe")) return "☕";
+  if (name.includes("env")) return "🌲";
+  return "🏢";
+};
+
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
   if (!user || user.role !== "ADMIN") {
@@ -105,17 +117,6 @@ export async function GET(req: Request) {
   }
 
   const mappedDepartments = departments.map((dept) => {
-    let icon = "🏢";
-    const name = dept.name.toLowerCase();
-    if (name.includes("water")) icon = "🚰";
-    else if (name.includes("elect")) icon = "⚡";
-    else if (name.includes("ict")) icon = "🌐";
-    else if (name.includes("secur")) icon = "🔒";
-    else if (name.includes("dorm")) icon = "🏨";
-    else if (name.includes("class")) icon = "📚";
-    else if (name.includes("cafe")) icon = "☕";
-    else if (name.includes("env")) icon = "🌲";
-
     let avgResHours = "N/A";
     const avgMs = deptAvgMap.get(dept.id);
     if (avgMs !== undefined && avgMs !== null && !isNaN(avgMs)) {
@@ -125,7 +126,7 @@ export async function GET(req: Request) {
     return {
       id: dept.id,
       name: dept.name,
-      icon,
+      icon: getDepartmentIcon(dept.name.toLowerCase()),
       openIssues: dept._count.issues,
       avgResolution: avgResHours,
     };
