@@ -5,6 +5,16 @@ import type { SecurityInfo } from '@/lib/types/security';
 import { LoginHistoryEntry } from '@/lib/api';
 import { parseUserAgent } from '@/lib/utils';
 
+function getDeviceFromUserAgent(userAgent: string | null | undefined): string {
+  if (!userAgent) return 'Unknown Device';
+  if (userAgent.includes('Windows')) return 'Windows';
+  if (userAgent.includes('Mac')) return 'macOS';
+  if (userAgent.includes('Linux')) return 'Linux';
+  if (userAgent.includes('Android')) return 'Android';
+  if (userAgent.includes('iPhone')) return 'iPhone';
+  return 'Unknown Device';
+}
+
 interface SessionsTabProps {
   isSecurityLoading: boolean;
   securityInfo?: SecurityInfo;
@@ -73,7 +83,7 @@ export const SessionsTab = ({
                           date.toLocaleDateString() +
                           ' ' +
                           date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                        const deviceStr = parseUserAgent(entry.userAgent);
+                        const deviceStr = getDeviceFromUserAgent(entry.userAgent);
 
                         return (
                           <tr key={entry.id} className="hover:bg-secondary/20 transition-colors">
