@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Globe, LogOut } from 'lucide-react';
 import type { SecurityInfo } from '@/lib/types/security';
 import { LoginHistoryEntry } from '@/lib/api';
+import { parseUserAgent } from '@/lib/utils';
 
 interface SessionsTabProps {
   isSecurityLoading: boolean;
@@ -72,19 +73,7 @@ export const SessionsTab = ({
                           date.toLocaleDateString() +
                           ' ' +
                           date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                        const deviceStr = entry.userAgent
-                          ? entry.userAgent.includes('Windows')
-                            ? 'Windows'
-                            : entry.userAgent.includes('Mac')
-                            ? 'macOS'
-                            : entry.userAgent.includes('Linux')
-                            ? 'Linux'
-                            : entry.userAgent.includes('Android')
-                            ? 'Android'
-                            : entry.userAgent.includes('iPhone')
-                            ? 'iPhone'
-                            : 'Unknown Device'
-                          : 'Unknown Device';
+                        const deviceStr = parseUserAgent(entry.userAgent);
 
                         return (
                           <tr key={entry.id} className="hover:bg-secondary/20 transition-colors">
