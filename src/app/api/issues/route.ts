@@ -46,19 +46,21 @@ export async function GET(req: Request) {
       orderBy,
       take: limit,
       skip,
-      include: issueInclude,
+      include: {
+        ...issueInclude,
+        upvotes: {
+          where: { userId: user.id },
+          select: { id: true },
+        },
+      },
     }),
   ]);
 
-  const userUpvotes = await prisma.upvote.findMany({
-    where: { userId: user.id, issueId: { in: issues.map(i => i.id) } },
-    select: { issueId: true }
-  });
-  
-  const upvotedSet = new Set(userUpvotes.map(u => u.issueId));
-  const data = issues.map(issue => ({
+  const data = issues.map(({ upvotes, ...issue }) => ({
     ...issue,
-    hasUpvoted: upvotedSet.has(issue.id)
+    // ⚡ Bolt: Check nested upvotes array length directly to determine upvote status,
+    // avoiding a separate N+1 query and in-memory set mapping.
+    hasUpvoted: upvotes.length > 0
   }));
 
   const totalPages = total > 0 ? Math.ceil(total / limit) : 0;

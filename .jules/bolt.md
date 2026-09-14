@@ -51,3 +51,7 @@
 ## 2026-09-14 - Extracted O(N) inline operations to helper function
 **Learning:** To optimize code blocks and React components, avoid inline complex ternary or `if/else` chains inside render loops or array iterations (e.g., `.map()`). Extract pure data parsing logic (like sequential string checks with early returns) into utility helper functions defined outside the iteration scope to prevent unnecessary re-evaluations and improve readability.
 **Action:** Extract pure helper logic outside of `.map()` and component render bodies when performance optimization is needed.
+
+## 2024-05-24 - Prisma nested include over manual array mapping
+**Learning:** Using Prisma's nested `include` with a `where` clause (e.g. `upvotes: { where: { userId } }`) reduces database roundtrips and in-memory set allocations compared to manually querying relations with an `IN` clause (e.g. `userId: user.id, issueId: { in: issues.map(i => i.id) }`) and joining them in JavaScript.
+**Action:** When a related entity (like a user's upvote or like status on an array of posts) needs to be appended to a list of records, prefer the nested `include` approach to offload the join to the database layer.
