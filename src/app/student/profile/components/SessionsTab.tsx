@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Globe, LogOut } from 'lucide-react';
 import type { SecurityInfo } from '@/lib/types/security';
 import { LoginHistoryEntry } from '@/lib/api';
+import { parseUserAgent } from '@/lib/utils';
 
 function getDeviceFromUserAgent(userAgent: string | null | undefined): string {
   if (!userAgent) return 'Unknown Device';

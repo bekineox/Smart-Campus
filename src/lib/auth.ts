@@ -194,11 +194,27 @@ export async function getAuthUser(req: Request): Promise<AuthenticatedUser | nul
   const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
   const cookieToken = getCookieValue(req, ACCESS_TOKEN_COOKIE);
 
-  for (const token of [bearerToken, cookieToken]) {
-    if (!token || token === COOKIE_AUTH_TOKEN_MARKER || token === 'null' || token === 'undefined') {
-      continue;
+  const rawTokens = [bearerToken, cookieToken];
+  const validTokens: string[] = [];
+
+  for (const token of rawTokens) {
+    if (token && token !== COOKIE_AUTH_TOKEN_MARKER && token !== 'null' && token !== 'undefined') {
+      // Avoid duplicate checks if bearer and cookie tokens are identical
+      if (!validTokens.includes(token)) {
+        validTokens.push(token);
+      }
     }
-    const user = await userFromAccessToken(token);
+  }
+
+  if (validTokens.length === 0) {
+    return null;
+  }
+
+  // Execute database lookups concurrently for all provided distinct tokens
+  const users = await Promise.all(validTokens.map((token) => userFromAccessToken(token)));
+
+  // Return the first successfully authenticated user
+  for (const user of users) {
     if (user) return user;
   }
 
