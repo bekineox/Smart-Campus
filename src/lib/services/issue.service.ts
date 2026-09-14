@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
-import { CreateIssueSchema, CreateIssueDto } from '@/shared';
+import { CreateIssueSchema } from '@/shared';
 import { uploadImageBuffer, deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/lib/notifications';
