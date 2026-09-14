@@ -119,9 +119,9 @@ export class DashboardService {
 
       return {
         label: monthFormatter.format(date),
-        opened: data.opened,
-        resolved: data.resolved,
-        total: data.opened + data.resolved,
+        opened,
+        resolved: resolvedForMonth,
+        total: opened + resolvedForMonth,
       };
     });
 
@@ -147,14 +147,6 @@ export class DashboardService {
     const departmentRows = Array.from(departmentTotals.entries())
       .sort(([, a], [, b]) => b.total - a.total)
       .slice(0, 5);
-
-    // ⚡ Bolt: Removed redundant `new Date()` wrapper for O(N) loop iteration.
-    const activityLevels: Record<string, number> = {};
-    for (const item of dateData) {
-      const createdAt = item.createdAt;
-      const key = [createdAt.getFullYear(), createdAt.getMonth(), createdAt.getDate()].join('-');
-      activityLevels[key] = (activityLevels[key] ?? 0) + 1;
-    }
 
     const byStatus = {
       REPORTED: reported,
