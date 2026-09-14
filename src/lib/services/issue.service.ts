@@ -63,16 +63,16 @@ const ALLOWED_UPDATE_FIELDS = [
 
 type AllowedField = (typeof ALLOWED_UPDATE_FIELDS)[number];
 
-const VALID_STATUSES = [
+const VALID_STATUSES = new Set([
   'REPORTED',
   'ASSIGNED',
   'IN_PROGRESS',
   'VERIFICATION',
   'RESOLVED',
   'REJECTED',
-];
+]);
 
-const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+const VALID_PRIORITIES = new Set(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
 
 // ── Custom error class for service-level failures ──────────────────────────
 
@@ -329,10 +329,10 @@ export class IssueService {
     }
 
     // Validate enum values
-    if (sanitized.status !== undefined && !VALID_STATUSES.includes(String(sanitized.status))) {
+    if (sanitized.status !== undefined && !VALID_STATUSES.has(String(sanitized.status))) {
       throw new IssueServiceError('Invalid issue status.', 400);
     }
-    if (sanitized.priority !== undefined && !VALID_PRIORITIES.includes(String(sanitized.priority))) {
+    if (sanitized.priority !== undefined && !VALID_PRIORITIES.has(String(sanitized.priority))) {
       throw new IssueServiceError('Invalid issue priority.', 400);
     }
 
