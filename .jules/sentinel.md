@@ -7,3 +7,8 @@
 **Vulnerability:** The API routes were catching generic errors and frequently returning `error.message` directly to the client on 500 status codes (e.g., `NextResponse.json({ message: error.message || 'Error' }, { status: 500 })`).
 **Learning:** Returning unhandled or generic `error.message` strings directly to the client can inadvertently expose sensitive information, such as database schema details, file paths, or internal service configurations.
 **Prevention:** Catch blocks in API routes should explicitly return generic, safe fallback messages (e.g., 'Internal Server Error' or 'Failed to process request') unless the error is a known, safe custom error class explicitly designed for client consumption.
+
+## 2025-02-28 - Stop Prisma Spread Information Exposure
+**Vulnerability:** Prisma `include` results containing relational data (e.g. `impacts`, `comments`) were being spread (`...rest`) directly into the Next.js API response for the `GET /api/issues/[id]` endpoint. This bypassed explicit selection and leaked internal fields such as password hashes from joined tables (if a user relation was included).
+**Learning:** Using `...rest` spreading on ORM payloads is dangerous in API routes. A single additional `include` or a schema change can silently expose deeply nested PII. Even if certain fields are filtered out (like `impacts`), others remain.
+**Prevention:** Avoid `...rest` spread for JSON responses. Always construct an explicit mapping of safe, intended fields (e.g., `id: issue.id`, `title: issue.title`) to create a strict API boundary, and verify with tests that assert sensitive fields are not present.

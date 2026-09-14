@@ -51,16 +51,41 @@ export async function GET(
     return NextResponse.json({ message: 'You do not have access to this issue.' }, { status: 403 });
   }
 
-  const { impacts, ...rest } = issue as any;
   const canViewInternal = canViewInternalIssueData(user, issue);
   const comments = canViewInternal
-    ? rest.comments
-    : rest.comments?.filter((comment: { isInternal?: boolean }) => !comment.isInternal);
+    ? issue.comments
+    : issue.comments?.filter((comment: { isInternal?: boolean }) => !comment.isInternal);
+
+  const isAffected = user.id ? (issue.impacts?.length ?? 0) > 0 : undefined;
 
   return NextResponse.json({
-    ...rest,
+    id: issue.id,
+    title: issue.title,
+    description: issue.description,
+    category: issue.category,
+    status: issue.status,
+    priority: issue.priority,
+    location: issue.location,
+    latitude: issue.latitude,
+    longitude: issue.longitude,
+    authorId: issue.authorId,
+    assignedDepartmentId: issue.assignedDepartmentId,
+    assignedStaffId: issue.assignedStaffId,
+    createdAt: issue.createdAt,
+    updatedAt: issue.updatedAt,
+    affectedStudentsCount: issue.affectedStudentsCount,
+    impactLevel: issue.impactLevel,
+    supportVotesCount: issue.supportVotesCount,
+    afterImageUrl: issue.afterImageUrl,
+    rating: issue.rating,
+    resolutionFeedback: issue.resolutionFeedback,
+    author: issue.author,
+    assignedDepartment: issue.assignedDepartment,
+    assignedStaff: issue.assignedStaff,
+    upvotes: issue.upvotes,
+    images: issue.images,
     comments,
-    isAffected: user.id ? (impacts?.length ?? 0) > 0 : undefined,
+    isAffected,
   });
 }
 
