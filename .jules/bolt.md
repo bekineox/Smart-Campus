@@ -45,3 +45,6 @@
 ## 2025-02-14 - Redundant Date Initialization overhead with Prisma
 **Learning:** Prisma automatically deserializes `DateTime` database fields into native JavaScript `Date` objects. Wrapping these fields redundantly in `new Date(item.createdAt)` inside loops is a common anti-pattern that creates significant unnecessary object allocation and parsing overhead in V8.
 **Action:** When iterating over Prisma results containing date fields, directly access the property (e.g., `item.createdAt.getFullYear()`) rather than re-instantiating a new Date object.
+## 2026-09-14 - Extracted O(N) inline operations to helper function
+**Learning:** To optimize code blocks and React components, avoid inline complex ternary or `if/else` chains inside render loops or array iterations (e.g., `.map()`). Extract pure data parsing logic (like sequential string checks with early returns) into utility helper functions defined outside the iteration scope to prevent unnecessary re-evaluations and improve readability.
+**Action:** Extract pure helper logic outside of `.map()` and component render bodies when performance optimization is needed.
