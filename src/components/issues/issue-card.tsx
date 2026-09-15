@@ -40,8 +40,16 @@ export function IssueCard({
   return (
     <article
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      tabIndex={onClick ? 0 : undefined}
+      role={onClick ? 'button' : 'article'}
       className={cn(
-        'group cursor-pointer rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/20 hover:shadow-card-hover',
+        'group cursor-pointer rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/20 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         onClick && 'cursor-pointer',
         className
       )}

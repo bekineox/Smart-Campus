@@ -15,3 +15,6 @@
 ## $(date +%Y-%m-%d) - Added focus styles to image removal button
 **Learning:** Icon-only interactive elements lacking focus styles can lead to confusing keyboard navigation. I should also remember to use `focus-visible:opacity-100` if the button has `opacity-0` by default.
 **Action:** Always add `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:opacity-100` alongside an `aria-label` to these types of buttons.
+## $(date +%Y-%m-%d) - Adding Keyboard Support to Clickable Articles
+**Learning:** Some elements, like the `<article>` tags in `issue-card.tsx`, act as clickable cards via `onClick` handlers but lack native keyboard support. Users navigating via keyboard cannot focus or activate these elements, which breaks accessibility.
+**Action:** When creating custom clickable cards using non-interactive elements, always add `tabIndex={0}`, `role="button"`, and a specific `onKeyDown` handler that triggers the click action when the `Enter` or `Space` key is pressed. Also, include `focus-visible` styles for visual focus tracking.
