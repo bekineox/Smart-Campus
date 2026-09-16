@@ -5,12 +5,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { ImpactLevelBadge, ImpactSummaryBadge } from '@/components/issues/impact-indicator';
+import { IssueCard } from '@/components/issues/issue-card';
 import Topbar from '@/components/layout/topbar';
 import { useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@/shared';
 
-type Issue = {
+import { IssueLike } from '@/lib/design-system';
+
+type Issue = IssueLike & {
   id: string;
   title: string;
   status: string;
@@ -95,45 +97,14 @@ export default function DepartmentAssignedIssuesPage() {
           <p className="font-semibold text-foreground">No active assigned issues</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-          <table className="w-full text-left">
-            <thead className="border-b border-border bg-secondary/20">
-              <tr>
-                <th className="px-5 py-3 text-[12px] font-semibold uppercase text-muted-foreground">Issue</th>
-                <th className="px-5 py-3 text-[12px] font-semibold uppercase text-muted-foreground">Affected</th>
-                <th className="px-5 py-3 text-[12px] font-semibold uppercase text-muted-foreground">Votes</th>
-                <th className="px-5 py-3 text-[12px] font-semibold uppercase text-muted-foreground">Impact</th>
-                <th className="px-5 py-3 text-[12px] font-semibold uppercase text-muted-foreground">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {assignedIssues.map((issue) => (
-                <tr
-                  key={issue.id}
-                  onClick={() => router.push(`/department/issues/${issue.id}`)}
-                  className="cursor-pointer hover:bg-secondary/30"
-                >
-                  <td className="px-5 py-4">
-                    <p className="text-[14px] font-semibold text-foreground">{issue.title}</p>
-                    <p className="text-[12px] text-muted-foreground">{issue.location}</p>
-                  </td>
-                  <td className="px-5 py-4">
-                    <ImpactSummaryBadge
-                      affectedStudentsCount={issue.affectedStudentsCount}
-                      impactLevel={issue.impactLevel}
-                    />
-                  </td>
-                  <td className="px-5 py-4 text-[13px] font-semibold">{issue.supportVotesCount}</td>
-                  <td className="px-5 py-4">
-                    <ImpactLevelBadge impactLevel={issue.impactLevel} />
-                  </td>
-                  <td className="px-5 py-4 text-[13px] capitalize text-muted-foreground">
-                    {issue.status.replace('_', ' ').toLowerCase()}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {assignedIssues.map((issue) => (
+            <IssueCard
+              key={issue.id}
+              issue={issue}
+              onClick={() => router.push(`/department/issues/${issue.id}`)}
+            />
+          ))}
         </div>
       )}
     </div>
