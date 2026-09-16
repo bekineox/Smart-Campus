@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
-import { CreateIssueSchema, CreateIssueDto } from '@/shared';
+import { CreateIssueSchema, CreateIssueDto, UpdateIssueSchema } from '@/shared';
 import { uploadImageBuffer, deleteImagesBulk } from '@/lib/cloudinary';
 import { CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/lib/notifications';
@@ -52,27 +52,6 @@ type UpdateUser = {
   departmentId?: string | null;
   isManager?: boolean;
 };
-
-/** Only these fields may be supplied in a PATCH body. */
-const ALLOWED_UPDATE_FIELDS = [
-  'status',
-  'priority',
-  'assignedDepartmentId',
-  'assignedStaffId',
-] as const;
-
-type AllowedField = (typeof ALLOWED_UPDATE_FIELDS)[number];
-
-const VALID_STATUSES = new Set([
-  'REPORTED',
-  'ASSIGNED',
-  'IN_PROGRESS',
-  'VERIFICATION',
-  'RESOLVED',
-  'REJECTED',
-]);
-
-const VALID_PRIORITIES = new Set(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
 
 // ── Custom error class for service-level failures ──────────────────────────
 
@@ -320,26 +299,14 @@ export class IssueService {
     existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     updateData: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
-    // Whitelist: only pick allowed fields that were explicitly supplied
-    const sanitized: Record<string, unknown> = {};
-    for (const field of ALLOWED_UPDATE_FIELDS) {
-      if (field in updateData) {
-        sanitized[field] = updateData[field];
-      }
-    }
+    const validated = UpdateIssueSchema.parse(updateData);
 
-    // Validate enum values
-    if (sanitized.status !== undefined && !VALID_STATUSES.has(String(sanitized.status))) {
-      throw new IssueServiceError('Invalid issue status.', 400);
-    }
-    if (sanitized.priority !== undefined && !VALID_PRIORITIES.has(String(sanitized.priority))) {
-      throw new IssueServiceError('Invalid issue priority.', 400);
-    }
+    const sanitized: Record<string, unknown> = {};
 
     // Strip undefined values (field present but value is undefined → leave unchanged)
-    for (const key of Object.keys(sanitized)) {
-      if (sanitized[key] === undefined) {
-        delete sanitized[key];
+    for (const [key, value] of Object.entries(validated)) {
+      if (value !== undefined) {
+        sanitized[key] = value;
       }
     }
 

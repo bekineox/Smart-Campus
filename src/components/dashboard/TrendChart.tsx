@@ -3,7 +3,7 @@ import type { ChartDataPoint } from './types';
 
 function EmptyBarChart() {
   return (
-    <div className="flex h-[236px] items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 text-center">
+    <div className="flex h-[236px] items-center justify-center rounded-lg border border-dashed border-border bg-card text-center">
       <div>
         <BarChart3 className="mx-auto h-7 w-7 text-muted-foreground" />
         <p className="mt-3 text-[13px] font-semibold text-foreground">No trend data yet</p>
@@ -28,7 +28,7 @@ export function TrendChart({
   }
 
   return (
-    <div className="h-[236px] rounded-lg border border-border bg-secondary/25 px-4 pb-4 pt-5">
+    <div className="h-[236px] rounded-lg border border-border bg-card px-4 pb-4 pt-5">
       <div className="flex h-[172px] items-end gap-2 sm:gap-3">
         {data.map((item) => {
           const openedHeight = Math.max(8, (item.opened / maxValue) * 150);

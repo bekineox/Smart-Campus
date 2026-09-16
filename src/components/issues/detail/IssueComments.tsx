@@ -166,8 +166,16 @@ export function IssueComments({
 
       {lightboxUrl && (
         <div
+          role="button"
+          tabIndex={0}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
           onClick={() => setLightboxUrl(null)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setLightboxUrl(null);
+            }
+          }}
         >
           <img
             src={lightboxUrl}
