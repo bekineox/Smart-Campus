@@ -622,89 +622,32 @@ export class DashboardService {
   // ---------------------------------------------------------------------------
 
   private static async getTrendingIssues() {
-    /**
-     * Only fetch the fields required for ranking.
-     *
-     * Ranking:
-     *
-     * impact       * 1,000,000
-     * affected     * 1,000
-     * supportVotes * 10
-     * recency      * 1
-     *
-     * ID is used as the deterministic tie-breaker.
-     */
-    const top5Issues = await prisma.$queryRaw<{ id: string }[]>`
-      SELECT id
-      FROM "Issue"
-      WHERE status NOT IN ('RESOLVED', 'REJECTED')
-      ORDER BY
-        (
-          CASE "impactLevel"::text
-            WHEN 'CRITICAL' THEN 4
-            WHEN 'HIGH' THEN 3
-            WHEN 'MEDIUM' THEN 2
-            WHEN 'LOW' THEN 1
-            ELSE 1
-          END * 1000000
-          + COALESCE("affectedStudentsCount", 0) * 1000
-          + COALESCE("supportVotesCount", 0) * 10
-          + EXTRACT(EPOCH FROM "updatedAt")
-        ) DESC,
-        id DESC
-      LIMIT 5;
-    `;
-
-    const top5Ids = top5Issues.map((issue) => issue.id);
-
-    if (top5Ids.length === 0) {
-      return [];
-    }
-
-    /**
-     * Fetch complete records only for the top 5.
-     */
-    const top5IssuesRecords =
-      await prisma.issue.findMany({
-        where: {
-          id: {
-            in: top5Ids,
+    return prisma.issue.findMany({
+      where: {
+        status: {
+          notIn: ['RESOLVED', 'REJECTED'],
+        },
+      },
+      include: {
+        assignedDepartment: {
+          select: {
+            name: true,
           },
         },
-
-        include: {
-          assignedDepartment: {
-            select: {
-              name: true,
-            },
-          },
-          _count: {
-            select: {
-              upvotes: true,
-            },
+        _count: {
+          select: {
+            upvotes: true,
           },
         },
-      });
-
-    /**
-     * Prisma's IN query does not guarantee ordering,
-     * so restore the ranking order explicitly.
-     */
-    const issuesMap = new Map(
-      top5IssuesRecords.map((issue) => [
-        issue.id,
-        issue,
-      ]),
-    );
-
-    return top5Ids
-      .map((id) => issuesMap.get(id))
-      .filter(
-        (
-          issue,
-        ): issue is NonNullable<
-          typeof issue
-        > => Boolean(issue),
-      );
+      },
+      orderBy: [
+        { impactLevel: 'desc' },
+        { affectedStudentsCount: 'desc' },
+        { supportVotesCount: 'desc' },
+        { updatedAt: 'desc' },
+        { id: 'desc' },
+      ],
+      take: 5,
+    });
   }
 }

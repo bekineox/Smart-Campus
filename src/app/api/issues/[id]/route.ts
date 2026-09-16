@@ -6,6 +6,8 @@ import { createAuditLog } from '@/lib/audit';
 import { canViewInternalIssueData, canViewIssue } from '@/lib/issue-permissions';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { IssueService, IssueServiceError } from '@/lib/services/issue.service';
+import { UpdateIssueSchema } from '@/shared';
+import { ZodError } from 'zod';
 
 const issueInclude = {
   author: { select: { name: true, email: true } },
@@ -114,20 +116,18 @@ export async function PATCH(
       if (formData.has('assignedStaffId')) updateData.assignedStaffId = formData.get('assignedStaffId');
       newFiles = formData.getAll('images') as File[];
     } else {
-      const body = await req.json();
-      const allowedFields = ['status', 'priority', 'assignedDepartmentId', 'assignedStaffId'] as const;
-      updateData = allowedFields.reduce<Record<string, unknown>>((acc, field) => {
-        if (Object.prototype.hasOwnProperty.call(body, field)) {
-          acc[field] = body[field];
-        }
-        return acc;
-      }, {});
+      updateData = await req.json();
     }
+
+    updateData = UpdateIssueSchema.parse(updateData);
 
     // Delegate to service
     const updatedIssue = await IssueService.updateIssue(id, updateData, newFiles, user, req);
     return NextResponse.json(updatedIssue);
   } catch (error) {
+    if (error instanceof ZodError) {
+      return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
+    }
     if (error instanceof UploadValidationError) {
       return NextResponse.json({ message: error.message }, { status: error.status });
     }
