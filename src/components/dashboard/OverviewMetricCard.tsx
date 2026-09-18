@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { DashboardMetric } from './types';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 
 export function OverviewMetricCard({
   metric,
@@ -15,13 +16,11 @@ export function OverviewMetricCard({
   const Wrapper = metric.href ? Link : 'div';
 
   return (
-    <Wrapper
-      href={metric.href ?? '#'}
-      className={cn(
-        'group flex flex-col justify-between rounded-lg border border-border bg-card p-5 shadow-sm transition-all',
-        metric.href ? 'cursor-pointer hover:border-primary/25 hover:shadow-md' : ''
-      )}
-    >
+    <Card className={cn("group flex flex-col justify-between transition-all p-0", metric.href && "cursor-pointer hover:border-primary/25 hover:shadow-md")}>
+      <Wrapper
+        href={metric.href ?? '#'}
+        className="block p-5 h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+      >
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className={cn("text-[13px] font-semibold text-muted-foreground", metric.href && "group-hover:text-primary transition-colors")}>
@@ -45,6 +44,7 @@ export function OverviewMetricCard({
           </div>
         )}
       </div>
-    </Wrapper>
+      </Wrapper>
+    </Card>
   );
 }

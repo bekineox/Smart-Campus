@@ -2,6 +2,7 @@ import { Users } from 'lucide-react';
 import type { IssueLike } from '@/lib/design-system';
 import { ISSUE_CATEGORY_EMOJI, IMPACT_LEVEL_STYLES } from '@/lib/design-system';
 import { formatRelativeTime } from '@/lib/utils';
+import { Card } from '@/components/ui/card';
 
 export function ImpactWidget({
   issues,
@@ -15,19 +16,19 @@ export function ImpactWidget({
 
   if (impactfulIssues.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+      <Card className="p-5">
         <h2 className="text-[14px] font-bold text-foreground">High Impact Issues</h2>
         <div className="mt-4 flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 py-8 text-center">
           <Users className="h-6 w-6 text-muted-foreground" />
           <p className="mt-2 text-[12px] font-semibold text-foreground">No high impact issues</p>
           <p className="mt-1 text-[11px] text-muted-foreground">All major student-affecting issues are resolved</p>
         </div>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+    <Card className="p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-[14px] font-bold text-foreground">High Impact Issues</h2>
       </div>
@@ -56,6 +57,6 @@ export function ImpactWidget({
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 }
