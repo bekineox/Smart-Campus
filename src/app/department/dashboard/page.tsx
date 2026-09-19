@@ -7,9 +7,9 @@ import Topbar from '@/components/layout/topbar';
 import { CheckCircle2, Clock, AlertCircle, TrendingUp } from 'lucide-react';
 import type { IssueLike } from '@/lib/design-system';
 
-import { OverviewMetricCard } from '@/components/dashboard/OverviewMetricCard';
-import { RecentIssues } from '@/components/dashboard/RecentIssues';
-import type { DashboardMetric } from '@/components/dashboard/types';
+import { OverviewMetricCard } from '@/features/dashboard/components/OverviewMetricCard';
+import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
+import type { DashboardMetric } from '@/features/dashboard/components/types';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 
 export default function DepartmentDashboardPage() {

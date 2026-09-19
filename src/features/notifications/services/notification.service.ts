@@ -1,5 +1,5 @@
-import { prisma } from './prisma';
-import { notificationEmitter } from './events';
+import { prisma } from '@/lib/prisma';
+import { notificationEmitter } from '@/lib/events';
 
 export async function createNotification(
   userId: string,

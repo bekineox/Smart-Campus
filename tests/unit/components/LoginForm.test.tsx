@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { LoginForm } from '@/components/auth/login-form';
+import { LoginForm } from '@/features/users/components/login-form';
 
 describe('LoginForm', () => {
   it('renders email input', () => {

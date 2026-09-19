@@ -9,7 +9,7 @@ import Topbar from '@/components/layout/topbar';
 import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
 import { StatusBadge } from '@/components/ui/status-badge';
 import type { ImpactLevel } from '@/shared';
-import { ImpactSummaryBadge } from '@/components/issues/impact-indicator';
+import { ImpactSummaryBadge } from '@/features/issues/components/impact-indicator';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 

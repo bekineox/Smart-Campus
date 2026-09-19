@@ -6,16 +6,16 @@ import { useRouter, useParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
-import { AffectedAreasBreakdown } from '@/components/issues/affected-areas-breakdown';
-import { ResolutionETA } from '@/components/issues/resolution-eta';
-import { IssueComments } from '@/components/issues/detail/IssueComments';
-import type { SystemEvent } from '@/components/issues/detail/types';
-import { useIssueComments } from '@/lib/hooks/use-issue-comments';
+import { AffectedAreasBreakdown } from '@/features/issues/components/affected-areas-breakdown';
+import { ResolutionETA } from '@/features/issues/components/resolution-eta';
+import { IssueComments } from '@/features/issues/components/detail/IssueComments';
+import type { SystemEvent } from '@/features/issues/components/detail/types';
+import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
 import {
   StatusTimeline,
   buildIssueTimelineSteps,
   type TimelineEvent,
-} from '@/components/issues/status-timeline';
+} from '@/features/issues/components/status-timeline';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { formatIssueTicketId, ISSUE_CATEGORY_EMOJI } from '@/lib/design-system';
 import { getUserIdFromToken, useAuthToken } from '@/lib/use-auth-token';

@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { IssueCard } from '@/components/issues/issue-card';
-import { OverviewMetricCard } from '@/components/dashboard/OverviewMetricCard';
+import { IssueCard } from '@/features/issues/components/issue-card';
+import { OverviewMetricCard } from '@/features/dashboard/components/OverviewMetricCard';
 import {
   ISSUE_CATEGORY_EMOJI,
   IMPACT_LEVEL_STYLES,

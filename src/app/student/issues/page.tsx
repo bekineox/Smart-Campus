@@ -9,10 +9,10 @@ import {
   AlertTriangle,
   Loader2,
 } from 'lucide-react';
-import { IssueCard } from '@/components/issues/issue-card';
+import { IssueCard } from '@/features/issues/components/issue-card';
 import type { IssueLike } from '@/lib/design-system';
-import { useIssueFilters } from '@/hooks/use-issue-filters';
-import { IssueFilterBar } from '@/components/issues/issue-filter-bar';
+import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
+import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
 
 function AllIssuesPageContent() {
   const router = useRouter();

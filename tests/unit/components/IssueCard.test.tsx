@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { IssueCard } from '@/components/issues/issue-card';
+import { IssueCard } from '@/features/issues/components/issue-card';
 import type { IssueLike } from '@/lib/design-system';
 
 const issue: IssueLike = {

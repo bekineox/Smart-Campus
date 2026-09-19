@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { createNotification } from '@/lib/notifications';
+import { createNotification } from '@/features/notifications/services/notification.service';
 
 export async function POST(
   req: Request,
