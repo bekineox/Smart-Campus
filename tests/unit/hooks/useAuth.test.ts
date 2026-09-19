@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/features/users/hooks/use-auth';
 
 describe('useAuth', () => {
   it('returns user', () => {

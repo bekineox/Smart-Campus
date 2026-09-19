@@ -1,6 +1,6 @@
 import { ArrowLeft, MapPin } from 'lucide-react';
 import Link from 'next/link';
-import { ImpactLevelBadge } from '@/components/issues/impact-indicator';
+import { ImpactLevelBadge } from '@/features/issues/components/impact-indicator';
 import type { IssueDetailData } from './types';
 
 interface IssueHeaderProps {

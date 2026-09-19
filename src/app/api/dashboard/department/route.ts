@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
-import { DashboardService } from '@/lib/services/dashboard.service';
+import { DashboardService } from '@/features/dashboard/services/dashboard.service';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);

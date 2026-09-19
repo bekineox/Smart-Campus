@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { RegisterSchema, RegisterDto } from '@/shared';
 import { markAuthenticated } from '@/lib/api';
-import { AuthShell } from '@/components/auth/auth-shell';
+import { AuthShell } from '@/features/users/components/auth-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

@@ -1,8 +1,9 @@
 import { prisma } from '@/lib/prisma';
-import { CreateIssueSchema } from '@/shared';
-import { uploadImageBuffer, deleteImage } from '@/lib/cloudinary';
+import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
+import { CreateIssueSchema, CreateIssueDto, UpdateIssueSchema } from '@/shared';
+import { uploadImageBuffer, deleteImagesBulk } from '@/lib/cloudinary';
 import { CloudinaryUploadResult } from '@/lib/cloudinary';
-import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/lib/notifications';
+import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/features/notifications/services/notification.service';
 import {
   validateImageBuffer,
   validateIssueImageFiles,
@@ -37,33 +38,20 @@ const updateIssueInclude = {
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
+export type ExistingIssueType = Prisma.IssueGetPayload<{
+  include: { images: true }
+}>;
+
+export type UpdatedIssueType = Prisma.IssueGetPayload<{
+  include: typeof updateIssueInclude
+}>;
+
 type UpdateUser = {
   id: string;
   role: string;
   departmentId?: string | null;
   isManager?: boolean;
 };
-
-/** Only these fields may be supplied in a PATCH body. */
-const ALLOWED_UPDATE_FIELDS = [
-  'status',
-  'priority',
-  'assignedDepartmentId',
-  'assignedStaffId',
-] as const;
-
-type AllowedField = (typeof ALLOWED_UPDATE_FIELDS)[number];
-
-const VALID_STATUSES = [
-  'REPORTED',
-  'ASSIGNED',
-  'IN_PROGRESS',
-  'VERIFICATION',
-  'RESOLVED',
-  'REJECTED',
-];
-
-const VALID_PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
 // ── Custom error class for service-level failures ──────────────────────────
 
@@ -92,7 +80,7 @@ export class IssueService {
    * Throws ZodError on validation failure, or UploadValidationError on image issues.
    */
   static async createIssue(
-    payload: any,
+    payload: unknown,
     user: { id: string; role: string; departmentId?: string | null; isManager?: boolean },
     imageFiles: File[] = []
   ) {
@@ -123,16 +111,16 @@ export class IssueService {
       data: {
         title: validated.title,
         description: validated.description,
-        category: validated.category as any,
+        category: validated.category as IssueCategory,
         location: validated.location,
         latitude: validated.latitude,
         longitude: validated.longitude,
-        priority: (validated.priority || 'MEDIUM') as any,
+        priority: (validated.priority || 'MEDIUM') as Priority,
         authorId: user.id,
         affectedStudentsCount: 0,
         supportVotesCount: 0,
         impactLevel: 'LOW' as const,
-        status: initialStatus as any,
+        status: initialStatus as IssueStatus,
         assignedDepartmentId,
       },
       include: issueInclude,
@@ -152,17 +140,14 @@ export class IssueService {
 
       const uploadResults = await Promise.all(uploadPromises);
 
-      await Promise.all(
-        uploadResults.map((result) =>
-          prisma.issueImage.create({
-            data: {
-              secure_url: result.url,
-              public_id: result.publicId,
-              issueId: newIssue.id,
-            },
-          })
-        )
-      );
+      // ⚡ Bolt: Optimized to use createMany to avoid N+1 query overhead for multiple images
+      await prisma.issueImage.createMany({
+        data: uploadResults.map((result) => ({
+          secure_url: result.url,
+          public_id: result.publicId,
+          issueId: newIssue.id,
+        })),
+      });
     }
 
     const issueWithImages = await prisma.issue.findUnique({
@@ -281,12 +266,12 @@ export class IssueService {
    */
   private static authorizeUpdate(
     user: UpdateUser,
-    existingIssue: { authorId?: string | null; assignedDepartmentId?: string | null; assignedStaffId?: string | null },
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     updateData: Record<string, unknown>,
   ) {
     // General permission check (role + department ownership)
-    if (!canUpdateIssue(user as any, existingIssue)) {
-      throw new IssueServiceError(getIssueUpdateForbiddenMessage(user as any), 403);
+    if (!canUpdateIssue(user as Parameters<typeof canUpdateIssue>[0], existingIssue)) {
+      throw new IssueServiceError(getIssueUpdateForbiddenMessage(user as Parameters<typeof getIssueUpdateForbiddenMessage>[0]), 403);
     }
 
     if (user.role === 'STAFF') {
@@ -311,29 +296,17 @@ export class IssueService {
    * Preserves exact existing PATCH validation logic.
    */
   private static async validateUpdate(
-    existingIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     updateData: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
-    // Whitelist: only pick allowed fields that were explicitly supplied
-    const sanitized: Record<string, unknown> = {};
-    for (const field of ALLOWED_UPDATE_FIELDS) {
-      if (field in updateData) {
-        sanitized[field] = updateData[field];
-      }
-    }
+    const validated = UpdateIssueSchema.parse(updateData);
 
-    // Validate enum values
-    if (sanitized.status !== undefined && !VALID_STATUSES.includes(String(sanitized.status))) {
-      throw new IssueServiceError('Invalid issue status.', 400);
-    }
-    if (sanitized.priority !== undefined && !VALID_PRIORITIES.includes(String(sanitized.priority))) {
-      throw new IssueServiceError('Invalid issue priority.', 400);
-    }
+    const sanitized: Record<string, unknown> = {};
 
     // Strip undefined values (field present but value is undefined → leave unchanged)
-    for (const key of Object.keys(sanitized)) {
-      if (sanitized[key] === undefined) {
-        delete sanitized[key];
+    for (const [key, value] of Object.entries(validated)) {
+      if (value !== undefined) {
+        sanitized[key] = value;
       }
     }
 
@@ -346,7 +319,7 @@ export class IssueService {
    */
   private static async validateAssignments(
     user: UpdateUser,
-    existingIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     sanitized: Record<string, unknown>,
   ) {
     if (user.role === 'STAFF') {
@@ -412,10 +385,12 @@ export class IssueService {
 
   /**
    * Determines if this PATCH would result in no meaningful changes.
-   * Operates on the sanitized DTO (post-validation) to avoid raw-value comparison bugs.
+   * Operates strictly on the sanitized DTO (post-validation) rather than the raw
+   * update payload. This ensures we only compare allowed fields and avoid bugs
+   * where unvalidated or extraneous raw values trigger false positive changes.
    */
   private static isIdenticalUpdate(
-    existingIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     sanitizedData: Record<string, unknown>,
     newFiles: File[],
   ): boolean {
@@ -427,7 +402,7 @@ export class IssueService {
 
     // Compare each supplied field against the existing value
     for (const [key, value] of Object.entries(sanitizedData)) {
-      const existingValue = existingIssue[key];
+      const existingValue = existingIssue[key as keyof typeof existingIssue];
       // Normalize: treat null and undefined as equivalent for comparison
       const normalizedNew = value ?? null;
       const normalizedExisting = existingValue ?? null;
@@ -463,7 +438,7 @@ export class IssueService {
     id: string,
     sanitizedData: Record<string, unknown>,
     uploadedImages: CloudinaryUploadResult[],
-    existingIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
     user: UpdateUser,
     req: Request,
   ) {
@@ -486,14 +461,13 @@ export class IssueService {
       // Update the issue
       const issue = await tx.issue.update({
         where: { id },
-        data: sanitizedData as any,
+        data: sanitizedData as Prisma.IssueUpdateInput,
         include: updateIssueInclude,
       });
 
       // Create audit log for admin mutations (inside transaction for atomicity)
       if (user.role === 'ADMIN') {
-        const auditLog = (tx as any).auditLog;
-        await auditLog.create({
+        await tx.auditLog.create({
           data: {
             actorId: user.id,
             action: 'admin.issue.update',
@@ -538,16 +512,14 @@ export class IssueService {
   private static async cleanupOldImages(
     oldImages: Array<{ public_id: string }>,
   ) {
-    // Optimized to delete multiple old images concurrently to avoid sequential networking delay
-    await Promise.allSettled(
-      oldImages.map(async (img) => {
-        try {
-          await deleteImage(img.public_id);
-        } catch (err) {
-          console.error(`Failed to delete old Cloudinary image ${img.public_id}:`, err);
-        }
-      })
-    );
+    // ⚡ Bolt: Optimized to use deleteImagesBulk to avoid N+1 API calls when deleting multiple images
+    if (oldImages.length > 0) {
+      try {
+        await deleteImagesBulk(oldImages.map(img => img.public_id));
+      } catch (err) {
+        console.error('Failed to cleanup old Cloudinary images in bulk:', err);
+      }
+    }
   }
 
   /**
@@ -557,16 +529,14 @@ export class IssueService {
   private static async cleanupUploadedImages(
     uploaded: CloudinaryUploadResult[],
   ) {
-    // ⚡ Bolt: Optimized to delete uploaded images concurrently to avoid sequential networking delay
-    await Promise.allSettled(
-      uploaded.map(async (img) => {
-        try {
-          await deleteImage(img.publicId);
-        } catch (err) {
-          console.error(`Failed to cleanup uploaded Cloudinary image ${img.publicId}:`, err);
-        }
-      })
-    );
+    // ⚡ Bolt: Optimized to use deleteImagesBulk to avoid N+1 API calls when deleting multiple images
+    if (uploaded.length > 0) {
+      try {
+        await deleteImagesBulk(uploaded.map(img => img.publicId));
+      } catch (err) {
+        console.error('Failed to cleanup uploaded Cloudinary images in bulk:', err);
+      }
+    }
   }
 
   /**
@@ -575,8 +545,8 @@ export class IssueService {
    * Failures are logged but never cause a successful update to fail.
    */
   private static async dispatchNotifications(
-    existingIssue: any,
-    updatedIssue: any,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    updatedIssue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
     sanitizedData: Record<string, unknown>,
     issueId: string,
   ) {
@@ -617,3 +587,4 @@ export class IssueService {
     }
   }
 }
+

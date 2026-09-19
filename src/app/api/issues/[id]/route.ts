@@ -5,17 +5,9 @@ import { deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { createAuditLog } from '@/lib/audit';
 import { canViewInternalIssueData, canViewIssue } from '@/lib/issue-permissions';
 import { UploadValidationError } from '@/lib/upload-validation';
-import { IssueService, IssueServiceError } from '@/lib/services/issue.service';
+import { IssueService, IssueServiceError } from '@/features/issues/services/issue.service';
 import { UpdateIssueSchema } from '@/shared';
 import { ZodError } from 'zod';
-
-const issueInclude = {
-  author: { select: { name: true, email: true } },
-  assignedDepartment: true,
-  assignedStaff: { select: { id: true, name: true, email: true } },
-  upvotes: true,
-  images: true,
-};
 
 export async function GET(
   req: Request,
@@ -31,10 +23,12 @@ export async function GET(
   const issue = await prisma.issue.findUnique({
     where: { id },
     include: {
-      ...issueInclude,
-      impacts: user.id
-        ? { where: { studentId: user.id }, select: { id: true } }
-        : false,
+      author: { select: { name: true, email: true } },
+      assignedDepartment: true,
+      assignedStaff: { select: { id: true, name: true, email: true } },
+      upvotes: true,
+      images: true,
+      impacts: { where: { studentId: user.id }, select: { id: true } },
       comments: {
         where: user.role !== 'STAFF' && user.role !== 'ADMIN' ? { isInternal: false } : undefined,
         include: {

@@ -19,11 +19,11 @@ import {
 import { Button } from '@/components/ui/button';
 import Topbar from '@/components/layout/topbar';
 
-import { OverviewMetricProgressCard } from '@/components/dashboard/OverviewMetricProgressCard';
-import { TrendChart } from '@/components/dashboard/TrendChart';
-import { CalendarWidget } from '@/components/dashboard/CalendarWidget';
-import { ImpactWidget } from '@/components/dashboard/ImpactWidget';
-import { RecentIssues } from '@/components/dashboard/RecentIssues';
+import { OverviewMetricProgressCard } from '@/features/dashboard/components/OverviewMetricProgressCard';
+import { TrendChart } from '@/features/dashboard/components/TrendChart';
+import { CalendarWidget } from '@/features/dashboard/components/CalendarWidget';
+import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
+import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 
 export default function AdminDashboardPage() {

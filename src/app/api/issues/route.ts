@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { IssueService, issueInclude } from '@/lib/services/issue.service';
+import { IssueService, issueInclude } from '@/features/issues/services/issue.service';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
@@ -47,7 +47,10 @@ export async function GET(req: Request) {
       take: limit,
       skip,
       include: {
-        ...issueInclude,
+        author: { select: { name: true, email: true } },
+        assignedDepartment: true,
+        assignedStaff: { select: { id: true, name: true, email: true } },
+        images: true,
         upvotes: {
           where: { userId: user.id },
           select: { id: true },
@@ -118,7 +121,7 @@ export async function POST(req: Request) {
     }
     if (error instanceof Error) {
       if ((error as any).status === 403) {
-        return NextResponse.json({ message: error.message }, { status: 403 });
+        return NextResponse.json({ message: 'Failed to create issue: Forbidden' }, { status: 403 });
       }
       return NextResponse.json({ message: 'Failed to create issue' }, { status: 500 });
     }

@@ -1,7 +1,7 @@
 'use client';
 
-import { AuthShell } from '@/components/auth/auth-shell';
-import { LoginForm } from '@/components/auth/login-form';
+import { AuthShell } from '@/features/users/components/auth-shell';
+import { LoginForm } from '@/features/users/components/login-form';
 
 export default function LoginPage() {
   return (

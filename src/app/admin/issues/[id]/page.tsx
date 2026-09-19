@@ -7,9 +7,9 @@ import { useEffect, useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
-import { useIssueComments } from '@/lib/hooks/use-issue-comments';
-import { IssueDetail } from '@/components/issues/detail/IssueDetail';
-import type { IssueDetailData, IssueStatus, WorkLog } from '@/components/issues/detail/types';
+import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
+import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
+import type { IssueDetailData, IssueStatus, WorkLog } from '@/features/issues/components/detail/types';
 
 export default function AdminIssueDetailPage() {
   const router = useRouter();

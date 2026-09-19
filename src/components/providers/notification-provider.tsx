@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { useNotificationStream, RealtimeNotification } from '@/lib/use-notification-stream';
+import { useNotificationStream, RealtimeNotification } from '@/features/notifications/hooks/use-notification-stream';
 import { Bell, X, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';

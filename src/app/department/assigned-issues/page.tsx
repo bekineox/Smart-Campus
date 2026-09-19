@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { IssueCard } from '@/components/issues/issue-card';
+import { IssueCard } from '@/features/issues/components/issue-card';
 import Topbar from '@/components/layout/topbar';
 import { useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@/shared';

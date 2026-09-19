@@ -5,12 +5,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
-import { IssueCard } from '@/components/issues/issue-card';
+import { IssueCard } from '@/features/issues/components/issue-card';
 import Topbar from '@/components/layout/topbar';
 import { useAuthToken } from '@/lib/use-auth-token';
 import type { ImpactLevel } from '@/shared';
-import { useIssueFilters } from '@/hooks/use-issue-filters';
-import { IssueFilterBar } from '@/components/issues/issue-filter-bar';
+import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
+import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
 
 import { IssueLike } from '@/lib/design-system';
 

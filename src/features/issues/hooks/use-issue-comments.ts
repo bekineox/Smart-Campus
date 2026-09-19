@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { io, Socket } from 'socket.io-client';
 import { fetchWithAuth } from '@/lib/api';
-import type { CommentItem } from '@/components/issues/detail/types';
+import type { CommentItem } from '@/features/issues/components/detail/types';
 
 interface UseIssueCommentsProps {
   issueId: string;
