@@ -23,14 +23,8 @@ export function RecentIssueRow({
   const priority = PRIORITY_CONFIG[issue.priority] ?? { color: 'text-muted-foreground', label: issue.priority };
   const status = STATUS_CONFIG[issue.status] ?? { text: 'text-muted-foreground', label: issue.status };
 
-  return (
-    <div
-      onClick={onClick}
-      className={cn(
-        'group flex items-start gap-3 rounded-lg p-3 transition-colors',
-        onClick && 'cursor-pointer hover:bg-secondary/40'
-      )}
-    >
+  const innerContent = (
+    <>
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl">
         {emoji}
       </div>
@@ -60,6 +54,27 @@ export function RecentIssueRow({
       {onClick && (
         <ChevronRight className="ml-2 mt-2 h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
       )}
+    </>
+  );
+
+  return onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'group flex items-start gap-3 rounded-lg p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 w-full text-left',
+        'cursor-pointer hover:bg-secondary/40'
+      )}
+    >
+      {innerContent}
+    </button>
+  ) : (
+    <div
+      className={cn(
+        'group flex items-start gap-3 rounded-lg p-3 transition-colors',
+      )}
+    >
+      {innerContent}
     </div>
   );
 }
