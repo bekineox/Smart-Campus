@@ -32,11 +32,15 @@ const startGlobalPolling = () => {
         orderBy: { createdAt: 'asc' },
         take: 2000,
       });
-      for (const notification of notifications) {
-        if (notification.createdAt > globalLastSeenAt) {
-          globalLastSeenAt = notification.createdAt;
+      for (let i = 0; i < notifications.length; i += 100) {
+        const chunk = notifications.slice(i, i + 100);
+        for (const notification of chunk) {
+          if (notification.createdAt > globalLastSeenAt) {
+            globalLastSeenAt = notification.createdAt;
+          }
+          notificationEmitter.emit('notification:created', notification);
         }
-        notificationEmitter.emit('notification:created', notification);
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
     } catch {
       // Ignore
