@@ -83,7 +83,7 @@ function AllIssuesPageContent() {
     return Array.from(
       new Set(
         issues
-          ?.map((issue: any) => {
+          ?.map((issue: IssueLike) => {
             const firstPart = issue.location.split(',')[0].trim();
             return firstPart;
           })
@@ -97,7 +97,7 @@ function AllIssuesPageContent() {
   const finalFilteredIssues = useMemo(() => {
     let result = filteredIssues;
     if (votedOnly && userId) {
-      result = result.filter((issue: any) => issue.upvotes?.some((u: { userId: string }) => u.userId === userId));
+      result = result.filter((issue: IssueLike & { upvotes?: { userId: string }[] }) => issue.upvotes?.some((u: { userId: string }) => u.userId === userId));
     }
     return result;
   }, [filteredIssues, votedOnly, userId]);
