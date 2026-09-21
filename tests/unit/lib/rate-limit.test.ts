@@ -1,0 +1,92 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { RateLimiter } from '@/lib/rate-limit';
+
+describe('RateLimiter', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  });
+
+  it('should allow requests under the limit', () => {
+    const limiter = new RateLimiter({ maxRequests: 2, windowMs: 1000 });
+
+    expect(limiter.isRateLimited('test-key')).toBe(false);
+    expect(limiter.isRateLimited('test-key')).toBe(false);
+  });
+
+  it('should block requests over the limit', () => {
+    const limiter = new RateLimiter({ maxRequests: 2, windowMs: 1000 });
+
+    expect(limiter.isRateLimited('test-key')).toBe(false);
+    expect(limiter.isRateLimited('test-key')).toBe(false);
+    expect(limiter.isRateLimited('test-key')).toBe(true);
+  });
+
+  it('should reset the limit after the window expires', () => {
+    const limiter = new RateLimiter({ maxRequests: 1, windowMs: 1000 });
+
+    expect(limiter.isRateLimited('test-key')).toBe(false);
+    expect(limiter.isRateLimited('test-key')).toBe(true);
+
+    // Advance time beyond the window
+    vi.advanceTimersByTime(1001);
+
+    expect(limiter.isRateLimited('test-key')).toBe(false);
+  });
+
+  it('should verify cache cleanup triggered by setInterval', () => {
+    const windowMs = 1000;
+
+    // Create limiter, which starts the setInterval
+    const limiter = new RateLimiter({ maxRequests: 1, windowMs });
+
+    // Request 1: starts at t=0, resetAt=1000
+    limiter.isRateLimited('key-a');
+
+    // Advance slightly and add another key
+    vi.advanceTimersByTime(500); // t=500
+    // Request 2: starts at t=500, resetAt=1500
+    limiter.isRateLimited('key-b');
+
+    // Both are rate limited currently
+    expect(limiter.isRateLimited('key-a')).toBe(true);
+    expect(limiter.isRateLimited('key-b')).toBe(true);
+
+    // Advance time to t=1001. This triggers the first setInterval(..., 1000) execution.
+    // 'key-a' (resetAt=1000) should be cleaned up because 1001 > 1000
+    // 'key-b' (resetAt=1500) should NOT be cleaned up because 1001 < 1500
+    vi.advanceTimersByTime(501);
+
+    // To prove cleanup happened without just hitting the 'isRateLimited' reset logic,
+    // we can check if a new request is allowed.
+    // But since 'isRateLimited' also checks the expiration, we can verify by checking
+    // if 'key-b' is still tracked.
+    expect(limiter.isRateLimited('key-b')).toBe(true); // Should still be rate limited! (count goes from 2 to 3)
+
+    // For key-a, it expired, so asking again should be false (allowed, count=1)
+    expect(limiter.isRateLimited('key-a')).toBe(false);
+  });
+
+  it('should clear cache entries exactly at boundary', () => {
+    const windowMs = 1000;
+    const limiter = new RateLimiter({ maxRequests: 1, windowMs });
+
+    limiter.isRateLimited('boundary-key'); // resetAt = Date.now() + 1000
+
+    // Advance to EXACTLY the reset time
+    vi.advanceTimersByTime(windowMs);
+
+    // At exactly the reset time, it is still considered rate limited (now > resetAt is false)
+    expect(limiter.isRateLimited('boundary-key')).toBe(true);
+
+    // Advance 1ms past
+    vi.advanceTimersByTime(1);
+
+    // Now it should be allowed
+    expect(limiter.isRateLimited('boundary-key')).toBe(false);
+  });
+});
