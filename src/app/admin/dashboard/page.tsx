@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
 
 import { OverviewMetricProgressCard } from '@/features/dashboard/components/OverviewMetricProgressCard';
@@ -164,7 +165,7 @@ export default function AdminDashboardPage() {
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-6">
-            <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+            <Card className="p-5 gap-0">
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-[13px] font-semibold text-muted-foreground">Performance Overview</p>
@@ -179,7 +180,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
               <TrendChart data={dashboard.trend} />
-            </div>
+            </Card>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {[
@@ -211,10 +212,10 @@ export default function AdminDashboardPage() {
                 const Icon = item.icon;
 
                 return (
-                  <div
+                  <Card
                     key={item.label}
                     onClick={() => router.push(item.url)}
-                    className="rounded-lg border border-border bg-card p-5 shadow-sm cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
+                    className="p-5 gap-0 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
                   >
                     <div className="flex items-center justify-between gap-3 mb-3">
                       <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
@@ -226,7 +227,7 @@ export default function AdminDashboardPage() {
                       <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
                       <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>
@@ -239,7 +240,7 @@ export default function AdminDashboardPage() {
               showDepartment={false}
             />
 
-            <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+            <Card className="p-5 gap-0">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[13px] font-semibold text-muted-foreground">Department Summary</p>
@@ -288,13 +289,13 @@ export default function AdminDashboardPage() {
                   })
                 )}
               </div>
-            </div>
+            </Card>
           </div>
 
           <div className="space-y-6">
             <CalendarWidget activityLevels={activityLevels} visibleMonth={visibleMonth} onMonthChange={setVisibleMonth} />
 
-            <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+            <Card className="p-5 gap-0">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <p className="text-[13px] font-medium text-muted-foreground">Quick Admin Commands</p>
                 <Sparkles className="h-4 w-4 text-primary" />
@@ -329,9 +330,9 @@ export default function AdminDashboardPage() {
                   ⚙️ <span className="truncate">System Config</span>
                 </Button>
               </div>
-            </div>
+            </Card>
 
-            <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+            <Card className="p-4 gap-0">
               <label className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
               <select
                 value={impactSortBy}
@@ -343,7 +344,7 @@ export default function AdminDashboardPage() {
                 <option value="affectedStudentsCount">Affected student count</option>
                 <option value="impactLevel">Impact level</option>
               </select>
-            </div>
+            </Card>
 
             <ImpactWidget issues={sortedIssues} />
           </div>

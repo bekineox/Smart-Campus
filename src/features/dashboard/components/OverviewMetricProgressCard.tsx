@@ -1,4 +1,5 @@
 import { useRouter } from 'next/navigation';
+import { Card } from '@/components/ui/card';
 import type { DashboardMetric } from './types';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
@@ -40,10 +41,10 @@ export function OverviewMetricProgressCard({
   const router = useRouter();
 
   return (
-    <div
+    <Card
       onClick={() => metric.href && router.push(metric.href)}
       className={cn(
-        'min-h-[154px] rounded-lg border border-border bg-card p-5 shadow-sm transition-all',
+        'min-h-[154px] p-5 shadow-sm transition-all gap-0',
         metric.bg,
         metric.href ? 'cursor-pointer hover:shadow-md hover:border-primary/20 duration-300' : ''
       )}
@@ -66,6 +67,6 @@ export function OverviewMetricProgressCard({
       {metric.subtitle && (
         <p className="mt-2 text-[12px] leading-5 text-muted-foreground">{metric.subtitle}</p>
       )}
-    </div>
+    </Card>
   );
 }

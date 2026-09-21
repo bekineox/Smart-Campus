@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Search, X } from 'lucide-react';
 import {
   Select,
@@ -102,7 +103,7 @@ export function IssueFilterBar({
   };
 
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-sm">
+    <Card className="space-y-4 p-5 gap-0">
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -247,6 +248,6 @@ export function IssueFilterBar({
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

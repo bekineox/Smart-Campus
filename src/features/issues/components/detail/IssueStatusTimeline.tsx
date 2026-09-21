@@ -1,5 +1,6 @@
 import { CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import type { IssueStatus, IssueDetailPermissions } from './types';
 
 const TIMELINE_STEPS: Array<{ status: IssueStatus; label: string }> = [
@@ -38,7 +39,7 @@ export function IssueStatusTimeline({
   const nextStatuses = permissions.canChangeStatus ? (STATUS_TRANSITIONS[status] ?? []) : [];
 
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
+    <Card className="p-5 gap-0">
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 className="text-[15px] font-semibold text-foreground">Timeline</h2>
         <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
@@ -99,6 +100,6 @@ export function IssueStatusTimeline({
           </div>
         </div>
       )}
-    </section>
+    </Card>
   );
 }
