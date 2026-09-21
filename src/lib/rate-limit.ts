@@ -1,6 +1,9 @@
+import { LRUCache } from 'lru-cache';
+
 interface RateLimitConfig {
   maxRequests: number;
   windowMs: number;
+  maxSize?: number;
 }
 
 interface RateLimitEntry {
@@ -9,7 +12,7 @@ interface RateLimitEntry {
 }
 
 export class RateLimiter {
-  private cache: Map<string, RateLimitEntry> = new Map();
+  private cache: LRUCache<string, RateLimitEntry>;
   private maxRequests: number;
   private windowMs: number;
 
@@ -17,17 +20,10 @@ export class RateLimiter {
     this.maxRequests = config.maxRequests;
     this.windowMs = config.windowMs;
 
-    // Periodically clean up expired entries to prevent memory leaks
-    setInterval(() => this.cleanup(), this.windowMs);
-  }
-
-  private cleanup() {
-    const now = Date.now();
-    for (const [key, entry] of this.cache.entries()) {
-      if (now > entry.resetAt) {
-        this.cache.delete(key);
-      }
-    }
+    this.cache = new LRUCache({
+      max: config.maxSize || 10000,
+      ttl: this.windowMs,
+    });
   }
 
   /**
@@ -49,6 +45,7 @@ export class RateLimiter {
     }
 
     entry.count += 1;
+    this.cache.set(key, entry);
     return false;
   }
 }
