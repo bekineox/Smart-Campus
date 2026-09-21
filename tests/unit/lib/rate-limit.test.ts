@@ -38,10 +38,8 @@ describe('RateLimiter', () => {
     expect(limiter.isRateLimited('test-key')).toBe(false);
   });
 
-  it('should verify cache cleanup triggered by setInterval', () => {
+  it('should expire entries properly based on LRUCache TTL', () => {
     const windowMs = 1000;
-
-    // Create limiter, which starts the setInterval
     const limiter = new RateLimiter({ maxRequests: 1, windowMs });
 
     // Request 1: starts at t=0, resetAt=1000
@@ -56,15 +54,10 @@ describe('RateLimiter', () => {
     expect(limiter.isRateLimited('key-a')).toBe(true);
     expect(limiter.isRateLimited('key-b')).toBe(true);
 
-    // Advance time to t=1001. This triggers the first setInterval(..., 1000) execution.
-    // 'key-a' (resetAt=1000) should be cleaned up because 1001 > 1000
-    // 'key-b' (resetAt=1500) should NOT be cleaned up because 1001 < 1500
+    // Advance time to t=1001.
+    // 'key-a' (resetAt=1000) should be expired
     vi.advanceTimersByTime(501);
 
-    // To prove cleanup happened without just hitting the 'isRateLimited' reset logic,
-    // we can check if a new request is allowed.
-    // But since 'isRateLimited' also checks the expiration, we can verify by checking
-    // if 'key-b' is still tracked.
     expect(limiter.isRateLimited('key-b')).toBe(true); // Should still be rate limited! (count goes from 2 to 3)
 
     // For key-a, it expired, so asking again should be false (allowed, count=1)
@@ -88,5 +81,26 @@ describe('RateLimiter', () => {
 
     // Now it should be allowed
     expect(limiter.isRateLimited('boundary-key')).toBe(false);
+  });
+
+  it('should evict least recently used entries when exceeding maxSize', () => {
+    const limiter = new RateLimiter({ maxRequests: 1, windowMs: 1000, maxSize: 2 });
+
+    // Add 2 entries to fill the cache
+    limiter.isRateLimited('key-1');
+    limiter.isRateLimited('key-2');
+
+    // Both are rate limited now
+    expect(limiter.isRateLimited('key-1')).toBe(true);
+    expect(limiter.isRateLimited('key-2')).toBe(true);
+
+    // Add a 3rd entry. This should evict the least recently used ('key-1' because 'key-2' was accessed last above)
+    limiter.isRateLimited('key-3');
+
+    // 'key-1' should have been evicted, so it is treated as a new request
+    expect(limiter.isRateLimited('key-1')).toBe(false);
+
+    // 'key-2' and 'key-3' are rate limited
+    expect(limiter.isRateLimited('key-3')).toBe(true);
   });
 });
