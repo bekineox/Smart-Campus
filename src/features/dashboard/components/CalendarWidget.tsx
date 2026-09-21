@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 
 const fullMonthFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
 const weekdayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -60,7 +61,7 @@ export function CalendarWidget({
   );
 
   return (
-    <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+    <Card className="p-5 gap-0">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold text-muted-foreground">Activity Calendar</p>
@@ -132,6 +133,6 @@ export function CalendarWidget({
           </div>
         ))}
       </div>
-    </div>
+    </Card>
   );
 }

@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { Card } from '@/components/ui/card';
 import type { DashboardMetric } from './types';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
@@ -12,14 +13,13 @@ export function OverviewMetricCard({
   isLoading?: boolean;
 }) {
   const Icon = metric.icon;
-  const Wrapper = metric.href ? Link : 'div';
 
-  return (
-    <Wrapper
-      href={metric.href ?? '#'}
+  const cardContent = (
+    <Card
       className={cn(
-        'group flex flex-col justify-between rounded-lg border border-border bg-card p-5 shadow-sm transition-all',
-        metric.href ? 'cursor-pointer hover:border-primary/25 hover:shadow-md' : ''
+        'group flex flex-col justify-between p-5 shadow-sm transition-all gap-0',
+        metric.href ? 'cursor-pointer hover:border-primary/25 hover:shadow-md' : '',
+        !metric.href && 'h-full'
       )}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
@@ -45,6 +45,16 @@ export function OverviewMetricCard({
           </div>
         )}
       </div>
-    </Wrapper>
+    </Card>
   );
+
+  if (metric.href) {
+    return (
+      <Link href={metric.href} className="block h-full">
+        {cardContent}
+      </Link>
+    );
+  }
+
+  return cardContent;
 }

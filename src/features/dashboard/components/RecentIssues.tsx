@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { IssueLike } from '@/lib/design-system';
 import { ISSUE_CATEGORY_EMOJI, STATUS_CONFIG } from '@/lib/design-system';
@@ -95,7 +96,7 @@ export function RecentIssues({
   showDepartment?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
+    <Card className="p-5 gap-0">
       <div className="mb-4">
         <h2 className="text-[14px] font-bold text-foreground">{title}</h2>
         {subtitle && <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>}
@@ -117,6 +118,6 @@ export function RecentIssues({
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 }
