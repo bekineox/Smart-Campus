@@ -507,7 +507,7 @@ export class DashboardService {
     }
 
     let studentSatisfaction = 0;
-    let averageRating = resolvedStats._avg.rating ?? 0;
+    const averageRating = resolvedStats._avg.rating ?? 0;
 
     if (averageRating > 0) {
       studentSatisfaction = Math.round(

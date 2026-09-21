@@ -21,11 +21,14 @@ type ScoredDuplicate = {
   reasons: string[];
 };
 
+const NON_ALPHANUMERIC_REGEX = /[^a-z0-9\s]/g;
+const WHITESPACE_REGEX = /\s+/g;
+
 function normalizeText(value: string) {
   return value
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(NON_ALPHANUMERIC_REGEX, ' ')
+    .replace(WHITESPACE_REGEX, ' ')
     .trim();
 }
 
