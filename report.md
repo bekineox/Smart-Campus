@@ -1,19 +1,21 @@
 ## Area inspected
-Report Issue Feature
+UI/UX Consistency and Test Environment
 
 ## Problems found
-1. P2 - Dead code. The `src/features/issues/components/report-issue-form.tsx` component is completely unreferenced. The actual form used in production is hardcoded inside `src/app/student/report-issue/page.tsx`.
-2. P2 - Extraneous tests. `tests/unit/components/ReportIssueForm.test.tsx` tests the dead component.
+1. P3 - UI inconsistency in Dashboard. Used `caption` instead of `subtitle` property in `AdminDashboardPage` causing the subtitle to not render in the `OverviewMetricProgressCard`.
+2. P2 - Test suite failing. End-to-end tests failed because playwright dependencies (browsers) were not installed, some test expectations were outdated, and some act warnings were logged.
 
 ## Changes made
-1. Deleted `src/features/issues/components/report-issue-form.tsx`.
-2. Deleted `tests/unit/components/ReportIssueForm.test.tsx`.
+1. Changed `caption` to `subtitle` in `src/app/admin/dashboard/page.tsx`.
+2. Wrapped state-updating clicks in `tests/unit/components/LoginForm.test.tsx` with `act()`.
+3. Updated assertions in `tests/e2e/admin/auth.spec.ts` to expect "Welcome back".
+4. Updated email input selector and `h1` assertion in `tests/e2e/student/issue-journey.spec.ts` (the breadcrumb navigation has the text "Report Issue").
 
 ## Architecture improvements
-Removed dead code and unused components to improve maintainability and avoid developer confusion.
+None.
 
 ## UI/UX improvements
-None.
+Fixed missing subtitle in admin dashboard overview cards.
 
 ## Performance improvements
 None.
@@ -21,9 +23,10 @@ None.
 ## Tests / verification
 build: PASS
 tests: PASS
+e2e: PASS
 
 ## Remaining issues
-None for this component.
+None.
 
 ## Recommended next area
-Evaluate extracting the hardcoded form from `src/app/student/report-issue/page.tsx` into a reusable component in the future if needed, or keeping it co-located.
+Consider reviewing the remaining dashboard widgets and forms.
