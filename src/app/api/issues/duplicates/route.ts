@@ -36,8 +36,7 @@ function tokens(value: string) {
     .filter((token) => token.length >= 2 && !stopWords.has(token));
 }
 
-function overlapScore(left: string, right: string) {
-  const leftTokens = new Set(tokens(left));
+function overlapScore(leftTokens: Set<string>, right: string) {
   const rightTokens = new Set(tokens(right));
   if (leftTokens.size === 0 || rightTokens.size === 0) return 0;
 
@@ -113,11 +112,15 @@ export async function GET(req: Request) {
 
   const candidates = (await prisma.issue.findMany(query as never)) as CandidateIssue[];
 
+  const titleTokens = new Set(tokens(title));
+  const locationTokens = new Set(tokens(location));
+  const descriptionTokens = new Set(tokens(description));
+
   const scored = candidates
     .map<ScoredDuplicate>((issue) => {
-      const titleScore = overlapScore(title, issue.title);
-      const locationScore = overlapScore(location, issue.location);
-      const descriptionScore = overlapScore(description, issue.description);
+      const titleScore = overlapScore(titleTokens, issue.title);
+      const locationScore = overlapScore(locationTokens, issue.location);
+      const descriptionScore = overlapScore(descriptionTokens, issue.description);
       const distance = distanceMeters(latitude, longitude, issue.latitude, issue.longitude);
       const coordinateScore = distance === null ? 0 : distance <= 40 ? 1 : distance <= 100 ? 0.75 : distance <= 250 ? 0.45 : 0;
       const score = titleScore * 0.45 + locationScore * 0.3 + descriptionScore * 0.15 + coordinateScore * 0.1;
