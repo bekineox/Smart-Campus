@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { deleteImage, deleteImagesBulk } from '../../../src/lib/cloudinary';
+import { uploadImageBuffer, deleteImage, deleteImagesBulk } from '../../../src/lib/cloudinary';
 import { v2 as cloudinary } from 'cloudinary';
 
 vi.mock('cloudinary', () => ({
@@ -25,6 +25,92 @@ describe('cloudinary', () => {
 
   afterEach(() => {
     console.error = originalConsoleError;
+  });
+
+  describe('uploadImageBuffer', () => {
+    it('should upload an image buffer successfully', async () => {
+      const mockBuffer = Buffer.from('test-image-data');
+      const mockResult = {
+        secure_url: 'https://res.cloudinary.com/demo/image/upload/test-id.jpg',
+        public_id: 'test-folder/test-id'
+      };
+
+      const mockUploadStream = {
+        end: vi.fn()
+      };
+
+      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((options, callback) => {
+        process.nextTick(() => callback && callback(undefined, mockResult as any));
+        return mockUploadStream as any;
+      });
+
+      const result = await uploadImageBuffer(mockBuffer, 'test-folder');
+
+      expect(cloudinary.uploader.upload_stream).toHaveBeenCalledWith(
+        { folder: 'test-folder', resource_type: 'image' },
+        expect.any(Function)
+      );
+      expect(mockUploadStream.end).toHaveBeenCalledWith(mockBuffer);
+      expect(result).toEqual({
+        url: mockResult.secure_url,
+        publicId: mockResult.public_id
+      });
+    });
+
+    it('should use default folder if not provided', async () => {
+      const mockBuffer = Buffer.from('test-image-data');
+      const mockResult = {
+        secure_url: 'url',
+        public_id: 'id'
+      };
+
+      const mockUploadStream = {
+        end: vi.fn()
+      };
+
+      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((options, callback) => {
+        process.nextTick(() => callback && callback(undefined, mockResult as any));
+        return mockUploadStream as any;
+      });
+
+      await uploadImageBuffer(mockBuffer);
+
+      expect(cloudinary.uploader.upload_stream).toHaveBeenCalledWith(
+        { folder: 'smart-campus/issues', resource_type: 'image' },
+        expect.any(Function)
+      );
+    });
+
+    it('should reject if cloudinary returns an error', async () => {
+      const mockBuffer = Buffer.from('test-image-data');
+      const mockError = new Error('Cloudinary upload error');
+
+      const mockUploadStream = {
+        end: vi.fn()
+      };
+
+      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((options, callback) => {
+        process.nextTick(() => callback && callback(mockError, undefined));
+        return mockUploadStream as any;
+      });
+
+      await expect(uploadImageBuffer(mockBuffer)).rejects.toThrow('Cloudinary upload error');
+    });
+
+    it('should reject if cloudinary returns no result', async () => {
+      const mockBuffer = Buffer.from('test-image-data');
+
+      const mockUploadStream = {
+        end: vi.fn()
+      };
+
+      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((options, callback) => {
+        process.nextTick(() => callback && callback(undefined, undefined));
+        return mockUploadStream as any;
+      });
+
+      await expect(uploadImageBuffer(mockBuffer)).rejects.toThrow('Upload failed with no result');
+    });
   });
 
   describe('deleteImage', () => {
