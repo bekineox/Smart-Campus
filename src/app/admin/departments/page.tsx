@@ -118,7 +118,7 @@ export default function DepartmentsAdminPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Departments" subtitle="Manage campus departments and oversight teams." />
+      <Topbar />
       <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
         <PageHeader>
           <div>

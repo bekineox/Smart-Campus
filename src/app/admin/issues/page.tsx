@@ -49,7 +49,7 @@ function IssuesPageContent() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="All Issues" subtitle="Manage and assign all campus issues." />
+      <Topbar />
       <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
         <PageHeader>
           <div>
