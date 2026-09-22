@@ -23,6 +23,7 @@ export default mergeConfig(baseConfig, {
         'src/components/issues/report-issue-form.tsx',
         'src/components/issues/student-card.tsx',
         'src/components/issues/issue-card.tsx',
+        'src/lib/cloudinary.ts',
       ],
       exclude: ['**/*.d.ts'],
       thresholds: { lines: 55, functions: 55, branches: 45, statements: 55 },
