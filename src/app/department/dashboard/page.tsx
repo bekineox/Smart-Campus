@@ -83,7 +83,7 @@ export default function DepartmentDashboardPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Department Dashboard" subtitle="Overview of issues assigned to your department." />
+      <Topbar />
       <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
         <PageHeader>
           <div>
