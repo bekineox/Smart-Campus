@@ -21,10 +21,10 @@ export function formatDate(
 export function parseUserAgent(ua: string | null | undefined): string {
   if (!ua) return 'Unknown Device';
   if (ua.includes('Windows')) return 'Windows';
-  if (ua.includes('Mac')) return 'macOS';
-  if (ua.includes('Linux')) return 'Linux';
-  if (ua.includes('Android')) return 'Android';
   if (ua.includes('iPhone')) return 'iPhone';
+  if (ua.includes('Mac')) return 'macOS';
+  if (ua.includes('Android')) return 'Android';
+  if (ua.includes('Linux')) return 'Linux';
   return 'Unknown Device';
 }
 
