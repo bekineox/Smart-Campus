@@ -9,6 +9,7 @@ export default mergeConfig(baseConfig, {
       // Only modules exercised by the unit suite are measured; Next.js
       // route handlers and pages are covered by the e2e suite instead.
       include: [
+        'src/lib/prisma.ts',
         'src/lib/upload-validation.ts',
         'src/lib/auth.ts',
         'src/lib/utils.ts',
