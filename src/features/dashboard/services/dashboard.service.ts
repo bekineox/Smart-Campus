@@ -98,30 +98,14 @@ export class DashboardService {
       const month = date.getMonth();
       const year = date.getFullYear();
 
-      let opened = 0;
-      let resolvedForMonth = 0;
-
-      // ⚡ Bolt: Removed redundant `new Date()` wrappers since Prisma naturally deserializes DateTime fields
-      // to native Date objects. This avoids unnecessary object allocations and GC overhead in O(N) loops.
-      for (const item of dateData) {
-        const createdAt = item.createdAt;
-        if (createdAt.getMonth() === month && createdAt.getFullYear() === year) {
-          opened++;
-        }
-
-        if (item.status === 'RESOLVED') {
-          const updatedAt = item.updatedAt;
-          if (updatedAt && updatedAt.getMonth() === month && updatedAt.getFullYear() === year) {
-            resolvedForMonth++;
-          }
-        }
-      }
+      const trendKey = `${year}-${month}`;
+      const stats = trendMap.get(trendKey) ?? { opened: 0, resolved: 0 };
 
       return {
         label: monthFormatter.format(date),
-        opened,
-        resolved: resolvedForMonth,
-        total: opened + resolvedForMonth,
+        opened: stats.opened,
+        resolved: stats.resolved,
+        total: stats.opened + stats.resolved,
       };
     });
 
