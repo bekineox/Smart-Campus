@@ -1,11 +1,34 @@
 import { createHmac } from 'crypto';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import {
   getClientIp,
   getCookieValue,
   hashRefreshToken,
   REFRESH_TOKEN_COOKIE,
+  getAuthUser,
+  ACCESS_TOKEN_COOKIE,
 } from '@/lib/auth';
+
+
+const { mockVerify, mockFindUnique } = vi.hoisted(() => ({
+  mockVerify: vi.fn(),
+  mockFindUnique: vi.fn(),
+}));
+
+vi.mock('jsonwebtoken', () => ({
+  default: {
+    verify: mockVerify,
+    sign: vi.fn(),
+  }
+}));
+
+vi.mock('@/lib/prisma', () => ({
+  prisma: {
+    user: {
+      findUnique: mockFindUnique,
+    }
+  }
+}));
 
 const ORIGINAL_ENV = { ...process.env };
 
@@ -111,5 +134,94 @@ describe('getClientIp', () => {
 
   it('falls back to "unknown" without the header', () => {
     expect(getClientIp(new Request('http://localhost/'))).toBe('unknown');
+  });
+});
+
+
+describe('getAuthUser', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.JWT_SECRET = 'test-secret';
+  });
+
+  it('returns user on valid token and successful database lookup', async () => {
+    mockVerify.mockReturnValue({ sub: 'user-123', tokenVersion: 1 });
+    mockFindUnique.mockResolvedValue({
+      id: 'user-123',
+      email: 'test@example.com',
+      name: 'Test User',
+      role: 'STUDENT',
+      departmentId: null,
+      isManager: false,
+      tokenVersion: 1,
+    });
+
+    const req = new Request('http://localhost/', {
+      headers: { authorization: 'Bearer valid-token' },
+    });
+    const user = await getAuthUser(req);
+
+    expect(user).not.toBeNull();
+    expect(user?.id).toBe('user-123');
+    expect(mockVerify).toHaveBeenCalledWith('valid-token', 'test-secret');
+    expect(mockFindUnique).toHaveBeenCalledWith({
+      where: { id: 'user-123' },
+      select: expect.any(Object),
+    });
+  });
+
+  it('returns null if jwt.verify throws (invalid token)', async () => {
+    mockVerify.mockImplementation(() => {
+      throw new Error('invalid token');
+    });
+
+    const req = new Request('http://localhost/', {
+      headers: { authorization: 'Bearer invalid-token' },
+    });
+    const user = await getAuthUser(req);
+
+    expect(user).toBeNull();
+    expect(mockFindUnique).not.toHaveBeenCalled();
+  });
+
+  it('returns null if prisma.user.findUnique throws (database error)', async () => {
+    mockVerify.mockReturnValue({ sub: 'user-123', tokenVersion: 1 });
+    mockFindUnique.mockImplementation(() => {
+      throw new Error('db connection error');
+    });
+
+    const req = new Request('http://localhost/', {
+      headers: { authorization: 'Bearer valid-token' },
+    });
+    const user = await getAuthUser(req);
+
+    expect(user).toBeNull();
+  });
+
+  it('returns null if token version mismatches', async () => {
+    mockVerify.mockReturnValue({ sub: 'user-123', tokenVersion: 1 });
+    mockFindUnique.mockResolvedValue({
+      id: 'user-123',
+      tokenVersion: 2, // Mismatch
+    });
+
+    const req = new Request('http://localhost/', {
+      headers: { authorization: 'Bearer valid-token' },
+    });
+    const user = await getAuthUser(req);
+
+    expect(user).toBeNull();
+  });
+
+  it('returns null if user not found in database', async () => {
+    mockVerify.mockReturnValue({ sub: 'user-123', tokenVersion: 1 });
+    mockFindUnique.mockResolvedValue(null);
+
+    const req = new Request('http://localhost/', {
+      headers: { authorization: 'Bearer valid-token' },
+    });
+    const user = await getAuthUser(req);
+
+    expect(user).toBeNull();
   });
 });
