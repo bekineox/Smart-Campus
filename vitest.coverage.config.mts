@@ -16,6 +16,7 @@ export default mergeConfig(baseConfig, {
         'src/lib/sla.ts',
         'src/lib/design-system.ts',
         'src/lib/events.ts',
+        'src/lib/audit.ts',
         'src/hooks/use-auth.ts',
         'src/components/auth/login-form.tsx',
         'src/components/issues/report-issue-form.tsx',
