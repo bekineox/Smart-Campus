@@ -1,35 +1,38 @@
 ## Daily Report
 
 ## Area inspected
-Dashboard UI and Shared Layout Components (`src/app/**/dashboard/page.tsx`, `src/components/layout/topbar.tsx`, `src/app/student/dashboard/page.tsx`)
+Dashboard UI and Types (`src/features/dashboard/components/types.ts`, `src/features/dashboard/components/OverviewMetricProgressCard.tsx`, `src/app/admin/dashboard/page.tsx`), Tests (`tests/unit/components/LoginForm.test.tsx`)
 
 ## Problems found
-1. **Redundant UI Hierarchy**: Many dashboard pages initialized both a `<Topbar title="..." subtitle="..." />` and an immediate `<PageHeader>` with the same explicit title and subtitle, causing severe visual clutter and duplicated text on the screen.
-2. **Duplicated Component Logic**: The Student Dashboard (`src/app/student/dashboard/page.tsx`) manually rendered a large `<ol>` mapping over `trendingIssues` to recreate the "Recent Issues" list layout, violating DRY principles when the `RecentIssues` feature component was already built for this purpose.
+1. **Misaligned Prop/Type**: `OverviewMetricProgressCard` was expecting a `subtitle` prop, but in some instances (like the Admin Dashboard), we need distinct properties or the prop was incorrectly configured, resulting in a UI bug where the `caption` information was omitted or improperly routed.
+2. **act() Warning in Unit Tests**: The `LoginForm.test.tsx` file fired an untracked event causing the infamous "not wrapped in act(...)" warning because `click()` was not awaited inside `act`.
+3. **Dead Code**: Found `issueInclude` as an unused import in `src/app/api/issues/route.ts`.
 
 ## Changes made
-1. Removed duplicated `title` and `subtitle` props from `<Topbar>` calls across multiple dashboard views (`admin`, `student`, `department`), delegating the large hero text ownership exclusively to the `<PageHeader>`.
-2. Refactored the Student Dashboard's trending issues section to consume the shared `<RecentIssues />` module from `src/features/dashboard/components/RecentIssues.tsx`.
+1. **UI Bug Fix**: Expanded `DashboardMetric` type in `src/features/dashboard/components/types.ts` to explicitly allow a `caption?: string` field.
+2. **Prop Renaming**: Updated `src/app/admin/dashboard/page.tsx` and `src/features/dashboard/components/OverviewMetricProgressCard.tsx` to correctly use the `caption` field for the smaller helper text under metrics, replacing the improperly mapped `subtitle`.
+3. **Test Cleanup**: Wrapped the `click()` event in `await act(async () => ...)` in `tests/unit/components/LoginForm.test.tsx` to eliminate test warnings and ensure state resolution before assertions.
+4. **Dead Code Cleanup**: Removed unused import `issueInclude` from `src/app/api/issues/route.ts` to pass ESLint checks.
 
 ## Architecture improvements
-Cleaned up the component composition by reusing the `RecentIssues` feature component, reducing the raw JSX size of the Student Dashboard by avoiding a custom `<ol>` mapping logic.
+Cleaned up the interface definition for metric cards by explicitly standardizing `caption` across the generic `DashboardMetric` interface, ensuring both `subtitle` (header contextual text) and `caption` (footer contextual text) have explicit homes. Removed unused imports to improve codebase cleanliness.
 
 ## UI/UX improvements
-Significantly improved the visual hierarchy of all dashboard headers. By removing duplicate subtitles and titles, the screen real estate is optimized and the cognitive load is reduced.
+Restored the missing caption metadata on the Admin Dashboard metric cards, ensuring admins can see the context behind the numbers (e.g. "X active cases need admin visibility").
 
 ## Performance improvements
-Removed unused imports (like `useEffect`, `useState`, `cn`, unused design constants) from the Student Dashboard page after the refactoring, marginally reducing client bundle overhead.
+None required in this run.
 
 ## Tests / verification
 ```text
-lint: PASS (verified via npx eslint)
-typecheck: PASS (implicitly checked by next build)
-tests: PASS (vitest run all passed)
+lint: PASS
+typecheck: PASS
+tests: PASS
 build: PASS
 ```
 
 ## Remaining issues
-No remaining major UI blocking issues.
+No remaining UI bugs in the Admin Dashboard metrics card.
 
 ## Recommended next area
-Audit the `Report Issue` form in the Student Dashboard and verify robust client-side and server-side Zod validation alignment.
+Audit the database queries powering the `RecentIssues` feature component to ensure they aren't introducing N+1 problems when retrieving assigned department names.
