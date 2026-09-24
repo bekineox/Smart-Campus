@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { IssueService, issueInclude } from '@/features/issues/services/issue.service';
+import { IssueService } from '@/features/issues/services/issue.service';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
