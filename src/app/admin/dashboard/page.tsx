@@ -25,7 +25,7 @@ import { TrendChart } from '@/features/dashboard/components/TrendChart';
 import { CalendarWidget } from '@/features/dashboard/components/CalendarWidget';
 import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
-import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -138,7 +138,7 @@ export default function AdminDashboardPage() {
             </PageHeaderDescription>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:w-[560px] shrink-0">
+          <PageHeaderActions className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:w-[560px] shrink-0">
             {[
               { label: 'Reported', value: dashboard.reported, color: 'text-info', url: '/admin/issues?status=REPORTED' },
               { label: 'In Progress', value: dashboard.inProgress + dashboard.verification, color: 'text-warning', url: '/admin/issues?status=IN_PROGRESS' },
@@ -154,7 +154,7 @@ export default function AdminDashboardPage() {
                 <p className={`mt-1 text-2xl font-bold ${item.color}`}>{isLoading ? '--' : item.value}</p>
               </div>
             ))}
-          </div>
+          </PageHeaderActions>
         </PageHeader>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
