@@ -39,7 +39,7 @@ describe('cloudinary', () => {
         end: vi.fn()
       };
 
-      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((options, callback) => {
+      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((_options?: any, callback?: any) => {
         process.nextTick(() => callback && callback(undefined, mockResult as any));
         return mockUploadStream as any;
       });
@@ -68,7 +68,7 @@ describe('cloudinary', () => {
         end: vi.fn()
       };
 
-      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((options, callback) => {
+      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((_options?: any, callback?: any) => {
         process.nextTick(() => callback && callback(undefined, mockResult as any));
         return mockUploadStream as any;
       });
@@ -89,7 +89,7 @@ describe('cloudinary', () => {
         end: vi.fn()
       };
 
-      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((options, callback) => {
+      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((_options?: any, callback?: any) => {
         process.nextTick(() => callback && callback(mockError, undefined));
         return mockUploadStream as any;
       });
@@ -104,7 +104,7 @@ describe('cloudinary', () => {
         end: vi.fn()
       };
 
-      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((options, callback) => {
+      vi.mocked(cloudinary.uploader.upload_stream).mockImplementationOnce((_options?: any, callback?: any) => {
         process.nextTick(() => callback && callback(undefined, undefined));
         return mockUploadStream as any;
       });

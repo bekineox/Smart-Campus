@@ -12,7 +12,7 @@ describe('events.ts', () => {
   });
 
   afterEach(() => {
-    process.env.NODE_ENV = originalEnv;
+    if (originalEnv) vi.stubEnv('NODE_ENV', originalEnv); else vi.unstubAllEnvs();
   });
 
   it('should export a notificationEmitter instance', async () => {
@@ -26,13 +26,13 @@ describe('events.ts', () => {
   });
 
   it('should set global notificationEmitter in development/test environment', async () => {
-    process.env.NODE_ENV = 'development';
+    vi.stubEnv('NODE_ENV', 'development');
     const { notificationEmitter } = await import('@/lib/events');
     expect((global as any).notificationEmitter).toBe(notificationEmitter);
   });
 
   it('should not set global notificationEmitter in production environment', async () => {
-    process.env.NODE_ENV = 'production';
+    vi.stubEnv('NODE_ENV', 'production');
     await import('@/lib/events');
     expect((global as any).notificationEmitter).toBeUndefined();
   });

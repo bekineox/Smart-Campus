@@ -238,6 +238,7 @@ export default function AdminDashboardPage() {
               issues={dashboard.recentReports}
               onIssueClick={(id) => router.push(`/admin/issues/${id}`)}
               showDepartment={false}
+              isLoading={isLoading}
             />
 
             <Card className="p-5 gap-0">
@@ -346,7 +347,7 @@ export default function AdminDashboardPage() {
               </select>
             </Card>
 
-            <ImpactWidget issues={sortedIssues} />
+            <ImpactWidget issues={sortedIssues} isLoading={isLoading} />
           </div>
         </div>
       </div>
