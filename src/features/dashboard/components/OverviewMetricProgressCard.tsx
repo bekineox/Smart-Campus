@@ -1,4 +1,4 @@
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import type { DashboardMetric } from './types';
 import { cn } from '@/lib/utils';
@@ -38,11 +38,9 @@ export function OverviewMetricProgressCard({
   isLoading?: boolean;
 }) {
   const Icon = metric.icon;
-  const router = useRouter();
 
-  return (
+  const cardContent = (
     <Card
-      onClick={() => metric.href && router.push(metric.href)}
       className={cn(
         'min-h-[154px] p-5 shadow-sm transition-all gap-0',
         metric.bg,
@@ -69,4 +67,14 @@ export function OverviewMetricProgressCard({
       )}
     </Card>
   );
+
+  if (metric.href) {
+    return (
+      <Link href={metric.href} className="block h-full">
+        {cardContent}
+      </Link>
+    );
+  }
+
+  return cardContent;
 }
