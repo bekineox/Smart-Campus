@@ -1,0 +1,235 @@
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useMutation } from '@tanstack/react-query';
+import { fetchWithAuth } from '@/lib/api';
+
+export interface UploadedFile {
+  file: File;
+  previewUrl: string;
+  type: 'image' | 'video';
+}
+
+export type DuplicateCandidate = {
+  id: string;
+  title: string;
+  status: string;
+  location: string;
+  duplicateScore: number;
+  duplicateReasons?: string[];
+  distanceMeters?: number | null;
+};
+
+export function useCreateIssue() {
+  const router = useRouter();
+
+  const [step, setStep] = useState(1);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [category, setCategory] = useState('DORMITORY');
+  const [priority, setPriority] = useState('MEDIUM');
+  const [location, setLocation] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const [selectedFiles, setSelectedFiles] = useState<UploadedFile[]>([]);
+  const [duplicateCandidates, setDuplicateCandidates] = useState<DuplicateCandidate[]>([]);
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+  const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
+
+  const createMutation = useMutation({
+    mutationFn: async (formData: FormData) => {
+      const token = localStorage.getItem('token');
+      const response = await fetchWithAuth('/api/issues', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+      if (!response.ok) {
+        if (response.status === 401) router.push('/login');
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to create issue');
+      }
+      return response.json();
+    },
+    onSuccess: () => router.push('/student/dashboard'),
+    onError: (err: Error) => {
+      setError(err.message);
+      setIsSubmitting(false);
+    },
+  });
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+    const filesArray = Array.from(e.target.files);
+
+    const newFiles = filesArray.map((file) => {
+      const type = file.type.startsWith('video/') ? 'video' : 'image';
+      return {
+        file,
+        previewUrl: URL.createObjectURL(file),
+        type: type as 'image' | 'video',
+      };
+    });
+
+    setSelectedFiles((prev) => [...prev, ...newFiles]);
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles((prev) => {
+      const updated = [...prev];
+      URL.revokeObjectURL(updated[index].previewUrl);
+      updated.splice(index, 1);
+      return updated;
+    });
+  };
+
+  const useCurrentLocation = () => {
+    setError('');
+    if (!navigator.geolocation) {
+      setError('Your browser does not support location capture. You can enter coordinates manually.');
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLatitude(position.coords.latitude.toFixed(6));
+        setLongitude(position.coords.longitude.toFixed(6));
+        setIsLocating(false);
+      },
+      () => {
+        setError('Could not access your location. Please allow location access or enter the pin manually.');
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const checkDuplicates = async () => {
+    setIsCheckingDuplicates(true);
+    try {
+      const params = new URLSearchParams({
+        title,
+        description,
+        category,
+        location,
+      });
+      if (latitude) params.set('latitude', latitude);
+      if (longitude) params.set('longitude', longitude);
+
+      const response = await fetchWithAuth(`/api/issues/duplicates?${params.toString()}`);
+      if (response.ok) {
+        setDuplicateCandidates(await response.json());
+      } else {
+        setDuplicateCandidates([]);
+      }
+    } catch {
+      setDuplicateCandidates([]);
+    } finally {
+      setIsCheckingDuplicates(false);
+    }
+  };
+
+  const nextStep = async () => {
+    setError('');
+    if (step === 1) {
+      if (title.trim().length < 5) {
+        setError('Title must be at least 5 characters');
+        return;
+      }
+      if (description.trim().length < 10) {
+        setError('Description must be at least 10 characters');
+        return;
+      }
+    } else if (step === 2) {
+      if (location.trim().length < 2) {
+        setError('Location must be at least 2 characters');
+        return;
+      }
+      if ((latitude && !longitude) || (!latitude && longitude)) {
+        setError('Please provide both latitude and longitude for the map pin, or leave both blank.');
+        return;
+      }
+      if (latitude && (Number.isNaN(Number(latitude)) || Number(latitude) < -90 || Number(latitude) > 90)) {
+        setError('Latitude must be a number between -90 and 90.');
+        return;
+      }
+      if (longitude && (Number.isNaN(Number(longitude)) || Number(longitude) < -180 || Number(longitude) > 180)) {
+        setError('Longitude must be a number between -180 and 180.');
+        return;
+      }
+      await checkDuplicates();
+    }
+    setStep((prev) => prev + 1);
+  };
+
+  const prevStep = () => {
+    setError('');
+    setStep((prev) => prev - 1);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsSubmitting(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('description', description);
+      formData.append('category', category);
+      formData.append('priority', priority);
+      formData.append('location', location);
+      if (latitude && longitude) {
+        formData.append('latitude', latitude);
+        formData.append('longitude', longitude);
+      }
+
+      selectedFiles.forEach((f) => {
+        formData.append('images', f.file);
+      });
+
+      createMutation.mutate(formData);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred during submission');
+      setIsSubmitting(false);
+    }
+  };
+
+  return {
+    state: {
+      step,
+      title,
+      description,
+      category,
+      priority,
+      location,
+      latitude,
+      longitude,
+      selectedFiles,
+      duplicateCandidates,
+      error,
+      isSubmitting,
+      isLocating,
+      isCheckingDuplicates,
+    },
+    actions: {
+      setTitle,
+      setDescription,
+      setCategory,
+      setPriority,
+      setLocation,
+      setLatitude,
+      setLongitude,
+      handleFileChange,
+      removeFile,
+      useCurrentLocation,
+      nextStep,
+      prevStep,
+      handleSubmit,
+    },
+  };
+}
