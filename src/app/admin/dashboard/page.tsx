@@ -8,17 +8,12 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
-  BarChart3,
-  Building2,
   CalendarDays,
   CheckCircle2,
-  Clock3,
   ListChecks,
-  Loader2,
   ShieldCheck,
-  Sparkles,
+  Clock3,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
 
