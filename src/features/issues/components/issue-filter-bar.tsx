@@ -158,7 +158,7 @@ export function IssueFilterBar({
           )}
 
           <Select 
-            value={filterParams.status || 'ALL'} 
+            value={filterParams.status || undefined}
             onValueChange={(value) => updateFilters({ status: value || undefined })}
           >
             <SelectTrigger className="w-[180px] cursor-pointer">
@@ -174,7 +174,7 @@ export function IssueFilterBar({
           </Select>
 
           <Select 
-            value={filterParams.category || 'ALL'} 
+            value={filterParams.category || undefined}
             onValueChange={(value) => updateFilters({ category: value || undefined })}
           >
             <SelectTrigger className="w-[180px] cursor-pointer">
@@ -190,7 +190,7 @@ export function IssueFilterBar({
           </Select>
 
           <Select 
-            value={filterParams.priority || 'ALL'} 
+            value={filterParams.priority || undefined}
             onValueChange={(value) => updateFilters({ priority: value || undefined })}
           >
             <SelectTrigger className="w-[180px] cursor-pointer">
@@ -207,7 +207,7 @@ export function IssueFilterBar({
 
           {buildings && buildings.length > 0 && (
             <Select 
-              value={filterParams.building || 'ALL'} 
+              value={filterParams.building || undefined}
               onValueChange={(value) => updateFilters({ building: value || undefined })}
             >
               <SelectTrigger className="w-[180px] cursor-pointer">
