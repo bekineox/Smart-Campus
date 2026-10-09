@@ -22,12 +22,12 @@ describe('Prisma Client', () => {
   });
 
   afterEach(() => {
-    process.env.NODE_ENV = originalEnv;
+    if (originalEnv) vi.stubEnv('NODE_ENV', originalEnv); else vi.unstubAllEnvs();
     delete (globalThis as any).prismaGlobal;
   });
 
   it('instantiates new PrismaClient with development logging', async () => {
-    process.env.NODE_ENV = 'development';
+    vi.stubEnv('NODE_ENV', 'development');
 
     const { prisma } = await import('@/lib/prisma');
 
@@ -39,7 +39,7 @@ describe('Prisma Client', () => {
   });
 
   it('instantiates new PrismaClient with production logging and does not save to global', async () => {
-    process.env.NODE_ENV = 'production';
+    vi.stubEnv('NODE_ENV', 'production');
 
     const { prisma } = await import('@/lib/prisma');
 
@@ -51,7 +51,7 @@ describe('Prisma Client', () => {
   });
 
   it('reuses the global instance if it exists', async () => {
-    process.env.NODE_ENV = 'development';
+    vi.stubEnv('NODE_ENV', 'development');
     const fakePrisma = { fake: 'instance' };
     (globalThis as any).prismaGlobal = fakePrisma;
 

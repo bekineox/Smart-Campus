@@ -240,6 +240,7 @@ export default function AdminDashboardPage() {
               issues={dashboard.recentReports}
               onIssueClick={(id) => router.push(`/admin/issues/${id}`)}
               showDepartment={false}
+              isLoading={isLoading}
             />
 
             <DepartmentSummaryWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
@@ -264,7 +265,7 @@ export default function AdminDashboardPage() {
               </select>
             </Card>
 
-            <ImpactWidget issues={sortedIssues} />
+            <ImpactWidget issues={sortedIssues} isLoading={isLoading} />
           </div>
         </div>
       </div>
