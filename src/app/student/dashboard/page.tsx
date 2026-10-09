@@ -1,7 +1,5 @@
 "use client";
 
-import { fetchWithAuth } from "@/lib/api";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import Topbar from "@/components/layout/topbar";
@@ -10,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { IssueCard } from "@/features/issues/components/issue-card";
 import { RecentIssues } from "@/features/dashboard/components/RecentIssues";
 import { OverviewMetricCard } from "@/features/dashboard/components/OverviewMetricCard";
-import { ISSUE_CATEGORY_EMOJI, type IssueLike } from "@/lib/design-system";
+import { EmptyState } from "@/components/ui/feedback/empty-state";
 
 import {
   PageHeader,
@@ -20,108 +18,24 @@ import {
 } from "@/components/layout/page-header";
 import {
   PlusCircle,
-  AlertTriangle,
   CheckCircle2,
-  BarChart3,
-  ThumbsUp,
   Loader2,
 } from "lucide-react";
 
+import { useUpvoteIssue } from "@/features/issues/hooks/use-upvote-issue";
+import { useStudentDashboard } from "@/features/dashboard/hooks/use-student-dashboard";
+
 export default function DashboardPage() {
   const router = useRouter();
-  const queryClient = useQueryClient();
 
-  const upvoteMutation = useMutation({
-    mutationFn: async (issueId: string) => {
-      const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
-        method: "POST",
-      });
-      if (!response.ok) throw new Error("Failed to toggle upvote");
-      return response.json();
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["issues"] }),
-  });
-
-  const { data: dashboardData, isLoading } = useQuery({
-    queryKey: ["student-dashboard"],
-    queryFn: async () => {
-      const response = await fetchWithAuth("/api/dashboard/student");
-      if (!response.ok) {
-        if (response.status === 401) {
-          router.push("/login");
-        }
-        throw new Error("Failed to fetch dashboard data");
-      }
-      return response.json();
-    },
-  });
-
+  const upvoteMutation = useUpvoteIssue();
   const {
-    stats,
-    recentIssues = [],
-    recentUpdates = [],
-    trendingIssues = [],
-  } = dashboardData || { stats: {} };
-
-  const myReports = stats.myReports || 0;
-  const openIssues = stats.openIssues || 0;
-  const resolvedIssues = stats.resolvedIssues || 0;
-  const votesContributed = stats.votesContributed || 0;
-
-  const kpis = [
-    {
-      label: "Issues Reported",
-      value: myReports,
-      subtitle: "Your submissions",
-      icon: BarChart3,
-      color: "text-primary",
-      bg: "bg-primary/10",
-      href: "/student/my-reports",
-    },
-    {
-      label: "Open Issues",
-      value: openIssues,
-      subtitle: "Campus-wide active",
-      icon: AlertTriangle,
-      color: "text-[#F59E0B]",
-      bg: "bg-[#FEF3C7]",
-      href: "/student/issues?status=open",
-    },
-    {
-      label: "Resolved Issues",
-      value: resolvedIssues,
-      subtitle: "Successfully closed",
-      icon: CheckCircle2,
-      color: "text-[#16A34A]",
-      bg: "bg-[#DCFCE7]",
-      href: "/student/issues?status=RESOLVED",
-    },
-    {
-      label: "Votes Contributed",
-      value: votesContributed,
-      subtitle: "Issues you supported",
-      icon: ThumbsUp,
-      color: "text-teal",
-      bg: "bg-teal/10",
-      href: "/student/issues?voted=true",
-    },
-  ];
-
-  const mappedRecentUpdates = recentUpdates.map((issue: IssueLike) => {
-    let text = "Recently reported";
-    if (issue.status === "RESOLVED") text = "Marked as resolved";
-    else if (issue.status === "IN_PROGRESS")
-      text = "Status changed to in progress";
-    else if (issue.assignedDepartment?.name)
-      text = `Assigned to ${issue.assignedDepartment.name}`;
-
-    return {
-      id: issue.id,
-      title: issue.title,
-      emoji: ISSUE_CATEGORY_EMOJI[issue.category] ?? "📋",
-      text,
-    };
-  });
+    isLoading,
+    kpis,
+    recentIssues,
+    trendingIssues,
+    mappedRecentUpdates,
+  } = useStudentDashboard();
 
   return (
     <div className="min-h-screen bg-background">
@@ -173,19 +87,16 @@ export default function DashboardPage() {
                 <p className="text-[14px] font-medium">Loading issues...</p>
               </div>
             ) : recentIssues.length === 0 ? (
-              <div className="flex flex-col items-center rounded-lg border border-border bg-card py-24 text-center shadow-card">
-                <CheckCircle2 className="mb-4 h-10 w-10 text-[#16A34A]" />
-                <h3 className="text-[18px] font-bold text-foreground">
-                  All clear
-                </h3>
-                <p className="mt-2 max-w-xs text-[14px] text-muted-foreground">
-                  No issues reported yet. Be the first to make a difference on
-                  campus.
-                </p>
-                <Link href="/student/report-issue" className="mt-6">
-                  <Button className="rounded-lg">Report an Issue</Button>
-                </Link>
-              </div>
+              <EmptyState
+                icon={CheckCircle2}
+                title="All clear"
+                description="No issues reported yet. Be the first to make a difference on campus."
+                action={
+                  <Link href="/student/report-issue">
+                    <Button className="rounded-lg">Report an Issue</Button>
+                  </Link>
+                }
+              />
             ) : (
               <div className="space-y-3">
                 {recentIssues.map((issue) => (

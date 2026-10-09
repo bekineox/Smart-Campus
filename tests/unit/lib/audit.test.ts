@@ -27,7 +27,7 @@ describe('createAuditLog', () => {
       headers: { 'user-agent': 'test-agent' },
     });
 
-    const actor = { id: 'user-1', email: 'test@test.com', role: 'STUDENT' };
+    const actor = { id: 'user-1', email: 'test@test.com', role: 'STUDENT' as const, name: 'Test User' };
 
     const result = await createAuditLog({
       req,
@@ -57,7 +57,7 @@ describe('createAuditLog', () => {
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const req = new Request('http://localhost');
-    const actor = { id: 'user-1', email: 'test@test.com', role: 'STUDENT' };
+    const actor = { id: 'user-1', email: 'test@test.com', role: 'STUDENT' as const, name: 'Test User' };
 
     const result = await createAuditLog({
       req,
