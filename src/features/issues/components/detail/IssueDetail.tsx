@@ -3,9 +3,10 @@
 import { IssueHeader } from './IssueHeader';
 import { IssueMetadata } from './IssueMetadata';
 import { IssueImageGallery } from './IssueImageGallery';
-import { IssueStatusTimeline } from './IssueStatusTimeline';
 import { IssueComments } from './IssueComments';
 import { IssueAssignment } from './IssueAssignment';
+import { IssueActions } from './IssueActions';
+import { StatusTimeline, buildIssueTimelineSteps, type TimelineEvent } from '@/features/issues/components/status-timeline';
 import type {
   IssueDetailData,
   IssueDetailPermissions,
@@ -98,6 +99,26 @@ export function IssueDetail({
     });
   });
 
+  const timelineSteps = buildIssueTimelineSteps({
+    status: issue.status,
+    createdAt: issue.createdAt,
+    updatedAt: issue.updatedAt,
+    assignedDepartment: issue.assignedDepartment,
+  });
+
+  const timelineEvents: TimelineEvent[] = workLogs.map((log) => ({
+    id: log.id,
+    message: log.message,
+    timestamp: new Date(log.createdAt).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+    }) + ' · ' + new Date(log.createdAt).toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+    actor: log.staff.name,
+  }));
+
   return (
     <main className="min-h-screen bg-background p-8">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -140,7 +161,9 @@ export function IssueDetail({
               onTyping={onTyping}
             />
 
-            <IssueStatusTimeline
+            <StatusTimeline steps={timelineSteps} events={timelineEvents} />
+
+            <IssueActions
               status={issue.status}
               permissions={permissions}
               isUpdating={isUpdatingStatus}
