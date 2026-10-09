@@ -87,6 +87,7 @@ export function RecentIssues({
   issues,
   onIssueClick,
   showDepartment = false,
+  isLoading = false,
 }: {
   title: string;
   subtitle?: string;
@@ -94,6 +95,7 @@ export function RecentIssues({
   issues: IssueLike[];
   onIssueClick?: (issueId: string) => void;
   showDepartment?: boolean;
+  isLoading?: boolean;
 }) {
   return (
     <Card className="p-5 gap-0">
@@ -102,7 +104,19 @@ export function RecentIssues({
         {subtitle && <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>}
       </div>
 
-      {issues.length === 0 ? (
+      {isLoading ? (
+        <div className="flex flex-col gap-1">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex items-start gap-3 rounded-lg p-3">
+              <div className="h-10 w-10 shrink-0 rounded-lg bg-secondary animate-pulse" />
+              <div className="min-w-0 flex-1 space-y-2 py-1">
+                <div className="h-4 w-3/4 rounded bg-secondary animate-pulse" />
+                <div className="h-3 w-1/2 rounded bg-secondary animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : issues.length === 0 ? (
         <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 py-8 text-center">
           <p className="text-[12px] font-semibold text-foreground">{emptyMessage}</p>
         </div>

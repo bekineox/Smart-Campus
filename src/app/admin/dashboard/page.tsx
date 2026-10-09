@@ -3,7 +3,9 @@
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   AlertTriangle,
   CalendarDays,
@@ -20,10 +22,8 @@ import { TrendChart } from '@/features/dashboard/components/TrendChart';
 import { CalendarWidget } from '@/features/dashboard/components/CalendarWidget';
 import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
-import { DepartmentWorkloadWidget } from '@/features/dashboard/components/DepartmentWorkloadWidget';
-import { QuickCommandsWidget } from '@/features/dashboard/components/QuickCommandsWidget';
-import { QueueMetricsWidget } from '@/features/dashboard/components/QueueMetricsWidget';
-import { StatusOverviewGrid } from '@/features/dashboard/components/StatusOverviewGrid';
+import { DepartmentSummaryWidget } from '@/features/dashboard/components/DepartmentSummaryWidget';
+import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickAdminCommandsWidget';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 
 export default function AdminDashboardPage() {
@@ -137,7 +137,23 @@ export default function AdminDashboardPage() {
             </PageHeaderDescription>
           </div>
 
-          <StatusOverviewGrid dashboard={dashboard} isLoading={isLoading} />
+          <PageHeaderActions className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:w-[560px] shrink-0">
+            {[
+              { label: 'Reported', value: dashboard.reported, color: 'text-info', url: '/admin/issues?status=REPORTED' },
+              { label: 'In Progress', value: dashboard.inProgress + dashboard.verification, color: 'text-warning', url: '/admin/issues?status=IN_PROGRESS' },
+              { label: 'Resolved', value: dashboard.resolved, color: 'text-success', url: '/admin/issues?status=RESOLVED' },
+              { label: 'Rejected', value: dashboard.rejected, color: 'text-destructive', url: '/admin/issues?status=REJECTED' },
+            ].map((item) => (
+              <Link
+                key={item.label}
+                href={item.url}
+                className="flex flex-col justify-center rounded-lg border border-border bg-card px-4 py-3 shadow-sm cursor-pointer hover:border-primary/30 transition-colors group"
+              >
+                <p className="text-[12px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
+                <p className={`mt-1 text-2xl font-bold ${item.color}`}>{isLoading ? '--' : item.value}</p>
+              </Link>
+            ))}
+          </PageHeaderActions>
         </PageHeader>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -165,7 +181,55 @@ export default function AdminDashboardPage() {
               <TrendChart data={dashboard.trend} />
             </Card>
 
-            <QueueMetricsWidget dashboard={dashboard} isLoading={isLoading} />
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {[
+                {
+                  label: 'Active Queue',
+                  value: dashboard.active,
+                  detail: `${dashboard.assigned} assigned, ${dashboard.reported} waiting`,
+                  icon: Clock3,
+                  color: 'text-warning',
+                  url: '/admin/issues?status=ACTIVE',
+                },
+                {
+                  label: 'Community Votes',
+                  value: dashboard.totalVotes,
+                  detail: 'Student support signals across issues',
+                  icon: BarChart3,
+                  color: 'text-info',
+                  url: '/admin/issues',
+                },
+                {
+                  label: 'Verification',
+                  value: dashboard.verification,
+                  detail: 'Waiting for student confirmation',
+                  icon: ShieldCheck,
+                  color: 'text-primary',
+                  url: '/admin/issues?status=VERIFICATION',
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <Link key={item.label} href={item.url} className="block h-full">
+                    <Card
+                      className="p-5 gap-0 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full"
+                    >
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
+                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
+                          <Icon className={`h-4 w-4 ${item.color}`} />
+                        </div>
+                      </div>
+                      <div>
+                        <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
+                        <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
+                      </div>
+                    </Card>
+                  </Link>
+                );
+              })}
+            </div>
 
             <RecentIssues
               title="Live Reports Feed"
@@ -173,19 +237,21 @@ export default function AdminDashboardPage() {
               issues={dashboard.recentReports}
               onIssueClick={(id) => router.push(`/admin/issues/${id}`)}
               showDepartment={false}
+              isLoading={isLoading}
             />
 
-            <DepartmentWorkloadWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
+            <DepartmentSummaryWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
           </div>
 
           <div className="space-y-6">
             <CalendarWidget activityLevels={activityLevels} visibleMonth={visibleMonth} onMonthChange={setVisibleMonth} />
 
-            <QuickCommandsWidget />
+            <QuickAdminCommandsWidget />
 
             <Card className="p-4 gap-0">
-              <label className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
+              <label htmlFor="impactSortBy" className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
               <select
+                id="impactSortBy"
                 value={impactSortBy}
                 onChange={(e) =>
                   setImpactSortBy(e.target.value as 'impactLevel' | 'affectedStudentsCount')
@@ -197,7 +263,7 @@ export default function AdminDashboardPage() {
               </select>
             </Card>
 
-            <ImpactWidget issues={sortedIssues} />
+            <ImpactWidget issues={sortedIssues} isLoading={isLoading} />
           </div>
         </div>
       </div>
