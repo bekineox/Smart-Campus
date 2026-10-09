@@ -3,6 +3,7 @@
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -147,14 +148,14 @@ export default function AdminDashboardPage() {
               { label: 'Resolved', value: dashboard.resolved, color: 'text-success', url: '/admin/issues?status=RESOLVED' },
               { label: 'Rejected', value: dashboard.rejected, color: 'text-destructive', url: '/admin/issues?status=REJECTED' },
             ].map((item) => (
-              <div
+              <Link
                 key={item.label}
-                onClick={() => router.push(item.url)}
+                href={item.url}
                 className="flex flex-col justify-center rounded-lg border border-border bg-card px-4 py-3 shadow-sm cursor-pointer hover:border-primary/30 transition-colors group"
               >
                 <p className="text-[12px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
                 <p className={`mt-1 text-2xl font-bold ${item.color}`}>{isLoading ? '--' : item.value}</p>
-              </div>
+              </Link>
             ))}
           </PageHeaderActions>
         </PageHeader>
@@ -214,22 +215,22 @@ export default function AdminDashboardPage() {
                 const Icon = item.icon;
 
                 return (
-                  <Card
-                    key={item.label}
-                    onClick={() => router.push(item.url)}
-                    className="p-5 gap-0 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
-                  >
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
-                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
-                        <Icon className={`h-4 w-4 ${item.color}`} />
+                  <Link key={item.label} href={item.url} className="block h-full">
+                    <Card
+                      className="p-5 gap-0 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full"
+                    >
+                      <div className="flex items-center justify-between gap-3 mb-3">
+                        <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
+                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
+                          <Icon className={`h-4 w-4 ${item.color}`} />
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
-                      <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
-                    </div>
-                  </Card>
+                      <div>
+                        <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
+                        <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
+                      </div>
+                    </Card>
+                  </Link>
                 );
               })}
             </div>
@@ -252,8 +253,9 @@ export default function AdminDashboardPage() {
             <QuickAdminCommandsWidget />
 
             <Card className="p-4 gap-0">
-              <label className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
+              <label htmlFor="impactSortBy" className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
               <select
+                id="impactSortBy"
                 value={impactSortBy}
                 onChange={(e) =>
                   setImpactSortBy(e.target.value as 'impactLevel' | 'affectedStudentsCount')
