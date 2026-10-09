@@ -26,6 +26,8 @@ import { TrendChart } from '@/features/dashboard/components/TrendChart';
 import { CalendarWidget } from '@/features/dashboard/components/CalendarWidget';
 import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
+import { DepartmentSummaryWidget } from '@/features/dashboard/components/DepartmentSummaryWidget';
+import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickAdminCommandsWidget';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 
 export default function AdminDashboardPage() {
@@ -139,7 +141,7 @@ export default function AdminDashboardPage() {
             </PageHeaderDescription>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:w-[560px] shrink-0">
+          <PageHeaderActions className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:w-[560px] shrink-0">
             {[
               { label: 'Reported', value: dashboard.reported, color: 'text-info', url: '/admin/issues?status=REPORTED' },
               { label: 'In Progress', value: dashboard.inProgress + dashboard.verification, color: 'text-warning', url: '/admin/issues?status=IN_PROGRESS' },
@@ -155,7 +157,7 @@ export default function AdminDashboardPage() {
                 <p className={`mt-1 text-2xl font-bold ${item.color}`}>{isLoading ? '--' : item.value}</p>
               </Link>
             ))}
-          </div>
+          </PageHeaderActions>
         </PageHeader>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -239,96 +241,16 @@ export default function AdminDashboardPage() {
               issues={dashboard.recentReports}
               onIssueClick={(id) => router.push(`/admin/issues/${id}`)}
               showDepartment={false}
+              isLoading={isLoading}
             />
 
-            <Card className="p-5 gap-0">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-[13px] font-semibold text-muted-foreground">Department Summary</p>
-                  <h2 className="mt-1 text-[18px] font-bold text-foreground">Workload</h2>
-                </div>
-                <Building2 className="h-5 w-5 text-primary" />
-              </div>
-
-              <div className="space-y-3">
-                {isLoading ? (
-                  <div className="flex items-center justify-center py-8 text-muted-foreground">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    <span className="text-[13px] font-medium">Loading summary</span>
-                  </div>
-                ) : dashboard.departmentRows.length === 0 ? (
-                  <div className="rounded-lg border border-dashed border-border bg-secondary/30 px-4 py-6 text-center">
-                    <p className="text-[13px] font-semibold text-foreground">No department data</p>
-                    <p className="mt-1 text-[12px] text-muted-foreground">Assigned issues will be grouped here.</p>
-                  </div>
-                ) : (
-                  dashboard.departmentRows.map(([department, stats]) => {
-                    const progress = stats.total ? Math.round((stats.resolved / stats.total) * 100) : 0;
-
-                    return (
-                      <Link
-                        key={department}
-                        href={`/admin/issues?category=${department.toUpperCase()}`}
-                        className="block border-b border-border pb-3 last:border-b-0 last:pb-0 cursor-pointer p-2 -mx-2 hover:bg-secondary/40 rounded-lg transition-colors group"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <p className="truncate text-[13px] font-medium text-foreground group-hover:text-primary transition-colors">{department}</p>
-                          <p className="text-[12px] font-semibold text-muted-foreground">{stats.total} total</p>
-                        </div>
-                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-                          <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
-                        </div>
-                        <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-                          <span>{stats.active} active</span>
-                          <span>{progress}% resolved</span>
-                        </div>
-                      </Link>
-                    );
-                  })
-                )}
-              </div>
-            </Card>
+            <DepartmentSummaryWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
           </div>
 
           <div className="space-y-6">
             <CalendarWidget activityLevels={activityLevels} visibleMonth={visibleMonth} onMonthChange={setVisibleMonth} />
 
-            <Card className="p-5 gap-0">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <p className="text-[13px] font-medium text-muted-foreground">Quick Admin Commands</p>
-                <Sparkles className="h-4 w-4 text-primary" />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  onClick={() => router.push('/admin/assignments')}
-                  variant="outline"
-                  className="text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"
-                >
-                  🚀 <span className="truncate">Assign Issues</span>
-                </Button>
-                <Button
-                  onClick={() => router.push('/admin/announcements')}
-                  variant="outline"
-                  className="text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"
-                >
-                  📢 <span className="truncate">Broadcast Alert</span>
-                </Button>
-                <Button
-                  onClick={() => router.push('/admin/departments')}
-                  variant="outline"
-                  className="text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"
-                >
-                  👥 <span className="truncate">Manage Teams</span>
-                </Button>
-                <Button
-                  onClick={() => router.push('/admin/settings')}
-                  variant="outline"
-                  className="text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"
-                >
-                  ⚙️ <span className="truncate">System Config</span>
-                </Button>
-              </div>
-            </Card>
+            <QuickAdminCommandsWidget />
 
             <Card className="p-4 gap-0">
               <label htmlFor="impactSortBy" className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
@@ -345,7 +267,7 @@ export default function AdminDashboardPage() {
               </select>
             </Card>
 
-            <ImpactWidget issues={sortedIssues} />
+            <ImpactWidget issues={sortedIssues} isLoading={isLoading} />
           </div>
         </div>
       </div>
