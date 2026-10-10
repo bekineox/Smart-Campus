@@ -174,6 +174,16 @@ export class DashboardService {
       ENVIRONMENT: environment,
       SECURITY: security,
     };
+    for (let i = 0, len = categoryGroups.length; i < len; i++) {
+      const g = categoryGroups[i];
+      if (g.category === 'DORMITORY') byCategory.DORMITORY = g._count._all;
+      else if (g.category === 'WATER') byCategory.WATER = g._count._all;
+      else if (g.category === 'ELECTRICITY') byCategory.ELECTRICITY = g._count._all;
+      else if (g.category === 'CLASSROOM') byCategory.CLASSROOM = g._count._all;
+      else if (g.category === 'CAFETERIA') byCategory.CAFETERIA = g._count._all;
+      else if (g.category === 'ENVIRONMENT') byCategory.ENVIRONMENT = g._count._all;
+      else if (g.category === 'SECURITY') byCategory.SECURITY = g._count._all;
+    }
 
     const byPriority = {
       LOW: low,
