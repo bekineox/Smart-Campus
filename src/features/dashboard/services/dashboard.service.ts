@@ -50,16 +50,40 @@ export class DashboardService {
       prisma.issue.findMany({ orderBy: { impactLevel: 'desc' }, take: 10, include: listIncludes }),
     ]);
 
-    const reported = statusGroups.find(g => g.status === 'REPORTED')?._count._all ?? 0;
-    const assigned = statusGroups.find(g => g.status === 'ASSIGNED')?._count._all ?? 0;
-    const inProgress = statusGroups.find(g => g.status === 'IN_PROGRESS')?._count._all ?? 0;
-    const verification = statusGroups.find(g => g.status === 'VERIFICATION')?._count._all ?? 0;
-    const resolved = statusGroups.find(g => g.status === 'RESOLVED')?._count._all ?? 0;
-    const rejected = statusGroups.find(g => g.status === 'REJECTED')?._count._all ?? 0;
+    let reported = 0, assigned = 0, inProgress = 0, verification = 0, resolved = 0, rejected = 0;
+    for (let i = 0; i < statusGroups.length; i++) {
+      const g = statusGroups[i];
+      if (g.status === 'REPORTED') reported = g._count._all;
+      else if (g.status === 'ASSIGNED') assigned = g._count._all;
+      else if (g.status === 'IN_PROGRESS') inProgress = g._count._all;
+      else if (g.status === 'VERIFICATION') verification = g._count._all;
+      else if (g.status === 'RESOLVED') resolved = g._count._all;
+      else if (g.status === 'REJECTED') rejected = g._count._all;
+    }
+
+    let critical = 0, low = 0, medium = 0, high = 0;
+    for (let i = 0; i < priorityGroups.length; i++) {
+      const g = priorityGroups[i];
+      if (g.priority === 'CRITICAL') critical = g._count._all;
+      else if (g.priority === 'LOW') low = g._count._all;
+      else if (g.priority === 'MEDIUM') medium = g._count._all;
+      else if (g.priority === 'HIGH') high = g._count._all;
+    }
+
+    let dormitory = 0, water = 0, electricity = 0, classroom = 0, cafeteria = 0, environment = 0, security = 0;
+    for (let i = 0; i < categoryGroups.length; i++) {
+      const g = categoryGroups[i];
+      if (g.category === 'DORMITORY') dormitory = g._count._all;
+      else if (g.category === 'WATER') water = g._count._all;
+      else if (g.category === 'ELECTRICITY') electricity = g._count._all;
+      else if (g.category === 'CLASSROOM') classroom = g._count._all;
+      else if (g.category === 'CAFETERIA') cafeteria = g._count._all;
+      else if (g.category === 'ENVIRONMENT') environment = g._count._all;
+      else if (g.category === 'SECURITY') security = g._count._all;
+    }
 
     const active = reported + assigned + inProgress + verification;
     const assignedOrBeyond = assigned + inProgress + verification + resolved;
-    const critical = priorityGroups.find(g => g.priority === 'CRITICAL')?._count._all ?? 0;
 
     const resolutionRate = total ? Math.round((resolved / total) * 100) : 0;
     const assignmentRate = total ? Math.round((assignedOrBeyond / total) * 100) : 0;
@@ -142,19 +166,19 @@ export class DashboardService {
     };
 
     const byCategory = {
-      DORMITORY: categoryGroups.find(g => g.category === 'DORMITORY')?._count._all ?? 0,
-      WATER: categoryGroups.find(g => g.category === 'WATER')?._count._all ?? 0,
-      ELECTRICITY: categoryGroups.find(g => g.category === 'ELECTRICITY')?._count._all ?? 0,
-      CLASSROOM: categoryGroups.find(g => g.category === 'CLASSROOM')?._count._all ?? 0,
-      CAFETERIA: categoryGroups.find(g => g.category === 'CAFETERIA')?._count._all ?? 0,
-      ENVIRONMENT: categoryGroups.find(g => g.category === 'ENVIRONMENT')?._count._all ?? 0,
-      SECURITY: categoryGroups.find(g => g.category === 'SECURITY')?._count._all ?? 0,
+      DORMITORY: dormitory,
+      WATER: water,
+      ELECTRICITY: electricity,
+      CLASSROOM: classroom,
+      CAFETERIA: cafeteria,
+      ENVIRONMENT: environment,
+      SECURITY: security,
     };
 
     const byPriority = {
-      LOW: priorityGroups.find(g => g.priority === 'LOW')?._count._all ?? 0,
-      MEDIUM: priorityGroups.find(g => g.priority === 'MEDIUM')?._count._all ?? 0,
-      HIGH: priorityGroups.find(g => g.priority === 'HIGH')?._count._all ?? 0,
+      LOW: low,
+      MEDIUM: medium,
+      HIGH: high,
       CRITICAL: critical,
     };
 
