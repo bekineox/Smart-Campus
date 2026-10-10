@@ -25,7 +25,6 @@ export async function GET(req: Request) {
     resolvedIssues,
     openIssuesCount,
     criticalIssues,
-    departmentsCount,
     activeStaffCount,
     departments,
     deptAvgResolutionRaw,
@@ -46,7 +45,6 @@ export async function GET(req: Request) {
     prisma.issue.count({
       where: { priority: { in: ["HIGH", "CRITICAL"] } },
     }),
-    prisma.department.count({ where: { isOperational: true } }),
     prisma.user.count({ where: { role: { in: ["STAFF", "ADMIN"] } } }),
     prisma.department.findMany({
       where: { isOperational: true },
@@ -110,6 +108,8 @@ export async function GET(req: Request) {
       },
     }),
   ]);
+
+  const departmentsCount = departments.length;
 
   const deptAvgMap = new Map<string, number>();
   for (const row of deptAvgResolutionRaw) {
