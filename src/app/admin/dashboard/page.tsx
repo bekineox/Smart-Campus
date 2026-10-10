@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import {
   AlertTriangle,
   CalendarDays,
@@ -13,6 +12,7 @@ import {
   ListChecks,
   ShieldCheck,
   Clock3,
+  BarChart3,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
@@ -24,7 +24,7 @@ import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
 import { DepartmentSummaryWidget } from '@/features/dashboard/components/DepartmentSummaryWidget';
 import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickAdminCommandsWidget';
-import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -164,7 +164,7 @@ export default function AdminDashboardPage() {
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-6">
-            <Card className="p-5 gap-0">
+            <Card className="p-5">
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-[13px] font-semibold text-muted-foreground">Performance Overview</p>
@@ -213,7 +213,7 @@ export default function AdminDashboardPage() {
                 return (
                   <Link key={item.label} href={item.url} className="block h-full">
                     <Card
-                      className="p-5 gap-0 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full"
+                      className="p-5 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full"
                     >
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
@@ -248,7 +248,7 @@ export default function AdminDashboardPage() {
 
             <QuickAdminCommandsWidget />
 
-            <Card className="p-4 gap-0">
+            <Card className="p-4">
               <label htmlFor="impactSortBy" className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
               <select
                 id="impactSortBy"

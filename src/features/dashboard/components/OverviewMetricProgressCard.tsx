@@ -42,7 +42,7 @@ export function OverviewMetricProgressCard({
   const cardContent = (
     <Card
       className={cn(
-        'min-h-[154px] p-5 shadow-sm transition-all gap-0 h-full',
+        'min-h-[154px] p-5 shadow-sm transition-all h-full',
         metric.bg,
         metric.href ? 'cursor-pointer hover:shadow-md hover:border-primary/20 duration-300' : ''
       )}

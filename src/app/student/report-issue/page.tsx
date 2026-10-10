@@ -10,15 +10,11 @@ import { ReportIssueDetails } from '@/features/issues/components/report-issue/re
 import { ReportIssueContext } from '@/features/issues/components/report-issue/report-issue-context';
 import { ReportIssueEvidence } from '@/features/issues/components/report-issue/report-issue-evidence';
 import { UploadedFile, DuplicateCandidate } from '@/features/issues/components/report-issue/constants';
-
-
-
-
-
-
-
-
-
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { fetchWithAuth } from '@/lib/api';
+import { CreateIssueStepIndicator } from '@/features/issues/components/create/CreateIssueStepIndicator';
 
 export default function CreateIssuePage() {
   const router = useRouter();
