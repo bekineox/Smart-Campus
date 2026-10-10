@@ -2,12 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
-import { LoginSchema } from '@/shared';
 import { markAuthenticated } from '@/lib/api';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { GoogleLogin } from '@react-oauth/google';
 
 const ROLE_HOME: Record<string, string> = {
   ADMIN: '/admin/dashboard',
@@ -28,36 +24,24 @@ export type LoginFormProps = {
  * components re-evaluate the fresh cookie session.
  */
 export function LoginForm({ onSuccess }: LoginFormProps) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [isPending, setIsPending] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-
-    const result = LoginSchema.safeParse({ email, password });
-    if (!result.success) {
-      setError(result.error.errors[0].message);
-      return;
-    }
-
-    setIsPending(true);
+  const handleGoogleSuccess = async (credentialResponse: any) => {
     try {
-      const response = await fetch('/api/auth/login', {
+      const res = await fetch('/api/auth/google', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(result.data),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token: credentialResponse.credential }),
       });
 
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.message || 'Invalid email or password');
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Google login failed');
       }
 
-      const data = await response.json();
+      const data = await res.json();
       markAuthenticated(data.user);
 
       if (onSuccess) {
@@ -66,14 +50,12 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         window.location.assign(ROLE_HOME[data.user.role] ?? '/student/dashboard');
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Invalid email or password');
-    } finally {
-      setIsPending(false);
+      setError(err instanceof Error ? err.message : 'Google login failed');
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <div className="space-y-4">
       {error && (
         <div
           role="alert"
@@ -82,52 +64,23 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           {error}
         </div>
       )}
-      <div className="space-y-2">
-        <Label htmlFor="email" className="text-[13px] font-medium">
-          Email
-        </Label>
-        <Input
-          id="email"
-          type="email"
-          placeholder="you@university.edu"
-          className="h-10 rounded-lg"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
+
+      <div className="flex justify-center">
+        <GoogleLogin
+          onSuccess={handleGoogleSuccess}
+          onError={() => {
+            setError('Google Login Failed');
+          }}
+          useOneTap
         />
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="password" className="text-[13px] font-medium">
-          Password
-        </Label>
-        <Input
-          id="password"
-          type="password"
-          className="h-10 rounded-lg"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-      </div>
-      <Button
-        type="submit"
-        className="mt-2 h-10 w-full rounded-lg text-[14px] font-semibold"
-        disabled={isPending}
-      >
-        {isPending ? (
-          <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...
-          </>
-        ) : (
-          'Sign In'
-        )}
-      </Button>
-      <p className="pt-2 text-center text-[13px] text-muted-foreground">
+
+      <p className="pt-4 text-center text-[13px] text-muted-foreground">
         Don&apos;t have an account?{' '}
         <Link href="/register" className="font-semibold text-primary hover:underline">
           Register
         </Link>
       </p>
-    </form>
+    </div>
   );
 }
