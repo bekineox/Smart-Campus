@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import { RegisterSchema, RegisterDto } from '@/shared';
 import { markAuthenticated } from '@/lib/api';
 import { AuthShell } from '@/features/users/components/auth-shell';
+import { GoogleLogin } from '@react-oauth/google';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -51,6 +52,33 @@ export default function RegisterPage() {
       return;
     }
     registerMutation.mutate(result.data);
+  };
+
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    try {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token: credentialResponse.credential }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Google registration failed');
+      }
+
+      const data = await res.json();
+      markAuthenticated(data.user);
+
+      const role = data.user.role;
+      if (role === 'ADMIN') router.push('/admin/dashboard');
+      else if (role === 'STAFF') router.push('/department/dashboard');
+      else router.push('/student/dashboard');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google registration failed');
+    }
   };
 
   return (
@@ -118,6 +146,28 @@ export default function RegisterPage() {
             'Create Account'
           )}
         </Button>
+
+        <div className="relative my-4">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-[13px] uppercase">
+            <span className="bg-background px-2 text-muted-foreground">
+              Or continue with
+            </span>
+          </div>
+        </div>
+
+        <div className="flex justify-center">
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => {
+              setError('Google Registration Failed');
+            }}
+            useOneTap
+          />
+        </div>
+
         <p className="pt-2 text-center text-[13px] text-muted-foreground">
           Already have an account?{' '}
           <Link href="/login" className="font-semibold text-primary hover:underline">

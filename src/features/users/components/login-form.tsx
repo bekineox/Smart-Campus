@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { LoginSchema } from '@/shared';
 import { markAuthenticated } from '@/lib/api';
+import { GoogleLogin } from '@react-oauth/google';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -72,6 +73,34 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     }
   };
 
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    try {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token: credentialResponse.credential }),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Google login failed');
+      }
+
+      const data = await res.json();
+      markAuthenticated(data.user);
+
+      if (onSuccess) {
+        onSuccess(data.user);
+      } else if (typeof window !== 'undefined') {
+        window.location.assign(ROLE_HOME[data.user.role] ?? '/student/dashboard');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google login failed');
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {error && (
@@ -122,6 +151,28 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           'Sign In'
         )}
       </Button>
+
+      <div className="relative my-4">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t" />
+        </div>
+        <div className="relative flex justify-center text-[13px] uppercase">
+          <span className="bg-background px-2 text-muted-foreground">
+            Or continue with
+          </span>
+        </div>
+      </div>
+
+      <div className="flex justify-center">
+        <GoogleLogin
+          onSuccess={handleGoogleSuccess}
+          onError={() => {
+            setError('Google Login Failed');
+          }}
+          useOneTap
+        />
+      </div>
+
       <p className="pt-2 text-center text-[13px] text-muted-foreground">
         Don&apos;t have an account?{' '}
         <Link href="/register" className="font-semibold text-primary hover:underline">
