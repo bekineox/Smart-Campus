@@ -61,7 +61,7 @@ export function CalendarWidget({
   );
 
   return (
-    <Card className="p-5 gap-0">
+    <Card className="p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold text-muted-foreground">Activity Calendar</p>

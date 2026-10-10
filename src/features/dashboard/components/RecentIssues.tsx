@@ -98,7 +98,7 @@ export function RecentIssues({
   isLoading?: boolean;
 }) {
   return (
-    <Card className="p-5 gap-0">
+    <Card className="p-5">
       <div className="mb-4">
         <h2 className="text-[14px] font-bold text-foreground">{title}</h2>
         {subtitle && <p className="mt-1 text-[12px] text-muted-foreground">{subtitle}</p>}

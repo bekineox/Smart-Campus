@@ -57,7 +57,7 @@ export function QueueMetricsWidget({
           <Card
             key={item.label}
             onClick={() => router.push(item.url)}
-            className="p-5 gap-0 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
+            className="p-5 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
           >
             <div className="flex items-center justify-between gap-3 mb-3">
               <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
