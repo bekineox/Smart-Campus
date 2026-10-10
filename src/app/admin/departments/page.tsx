@@ -17,6 +17,7 @@ import { LoadingState } from '@/components/ui/feedback/loading-state';
 type Department = {
   id: string;
   name: string;
+  isOperational: boolean;
 };
 
 export default function DepartmentsAdminPage() {
@@ -44,7 +45,7 @@ export default function DepartmentsAdminPage() {
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
       const allDepts = await res.json();
-      return allDepts.filter((dept: any) => dept.isOperational);
+      return allDepts.filter((dept: Department) => dept.isOperational);
     },
     enabled: !!token,
   });
