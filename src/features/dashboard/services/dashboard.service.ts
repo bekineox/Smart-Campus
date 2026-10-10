@@ -50,16 +50,28 @@ export class DashboardService {
       prisma.issue.findMany({ orderBy: { impactLevel: 'desc' }, take: 10, include: listIncludes }),
     ]);
 
-    const reported = statusGroups.find(g => g.status === 'REPORTED')?._count._all ?? 0;
-    const assigned = statusGroups.find(g => g.status === 'ASSIGNED')?._count._all ?? 0;
-    const inProgress = statusGroups.find(g => g.status === 'IN_PROGRESS')?._count._all ?? 0;
-    const verification = statusGroups.find(g => g.status === 'VERIFICATION')?._count._all ?? 0;
-    const resolved = statusGroups.find(g => g.status === 'RESOLVED')?._count._all ?? 0;
-    const rejected = statusGroups.find(g => g.status === 'REJECTED')?._count._all ?? 0;
+    let reported = 0, assigned = 0, inProgress = 0, verification = 0, resolved = 0, rejected = 0;
+    for (let i = 0, len = statusGroups.length; i < len; i++) {
+      const g = statusGroups[i];
+      if (g.status === 'REPORTED') reported = g._count._all;
+      else if (g.status === 'ASSIGNED') assigned = g._count._all;
+      else if (g.status === 'IN_PROGRESS') inProgress = g._count._all;
+      else if (g.status === 'VERIFICATION') verification = g._count._all;
+      else if (g.status === 'RESOLVED') resolved = g._count._all;
+      else if (g.status === 'REJECTED') rejected = g._count._all;
+    }
 
     const active = reported + assigned + inProgress + verification;
     const assignedOrBeyond = assigned + inProgress + verification + resolved;
-    const critical = priorityGroups.find(g => g.priority === 'CRITICAL')?._count._all ?? 0;
+
+    let low = 0, medium = 0, high = 0, critical = 0;
+    for (let i = 0, len = priorityGroups.length; i < len; i++) {
+      const g = priorityGroups[i];
+      if (g.priority === 'LOW') low = g._count._all;
+      else if (g.priority === 'MEDIUM') medium = g._count._all;
+      else if (g.priority === 'HIGH') high = g._count._all;
+      else if (g.priority === 'CRITICAL') critical = g._count._all;
+    }
 
     const resolutionRate = total ? Math.round((resolved / total) * 100) : 0;
     const assignmentRate = total ? Math.round((assignedOrBeyond / total) * 100) : 0;
@@ -142,19 +154,29 @@ export class DashboardService {
     };
 
     const byCategory = {
-      DORMITORY: categoryGroups.find(g => g.category === 'DORMITORY')?._count._all ?? 0,
-      WATER: categoryGroups.find(g => g.category === 'WATER')?._count._all ?? 0,
-      ELECTRICITY: categoryGroups.find(g => g.category === 'ELECTRICITY')?._count._all ?? 0,
-      CLASSROOM: categoryGroups.find(g => g.category === 'CLASSROOM')?._count._all ?? 0,
-      CAFETERIA: categoryGroups.find(g => g.category === 'CAFETERIA')?._count._all ?? 0,
-      ENVIRONMENT: categoryGroups.find(g => g.category === 'ENVIRONMENT')?._count._all ?? 0,
-      SECURITY: categoryGroups.find(g => g.category === 'SECURITY')?._count._all ?? 0,
+      DORMITORY: 0,
+      WATER: 0,
+      ELECTRICITY: 0,
+      CLASSROOM: 0,
+      CAFETERIA: 0,
+      ENVIRONMENT: 0,
+      SECURITY: 0,
     };
+    for (let i = 0, len = categoryGroups.length; i < len; i++) {
+      const g = categoryGroups[i];
+      if (g.category === 'DORMITORY') byCategory.DORMITORY = g._count._all;
+      else if (g.category === 'WATER') byCategory.WATER = g._count._all;
+      else if (g.category === 'ELECTRICITY') byCategory.ELECTRICITY = g._count._all;
+      else if (g.category === 'CLASSROOM') byCategory.CLASSROOM = g._count._all;
+      else if (g.category === 'CAFETERIA') byCategory.CAFETERIA = g._count._all;
+      else if (g.category === 'ENVIRONMENT') byCategory.ENVIRONMENT = g._count._all;
+      else if (g.category === 'SECURITY') byCategory.SECURITY = g._count._all;
+    }
 
     const byPriority = {
-      LOW: priorityGroups.find(g => g.priority === 'LOW')?._count._all ?? 0,
-      MEDIUM: priorityGroups.find(g => g.priority === 'MEDIUM')?._count._all ?? 0,
-      HIGH: priorityGroups.find(g => g.priority === 'HIGH')?._count._all ?? 0,
+      LOW: low,
+      MEDIUM: medium,
+      HIGH: high,
       CRITICAL: critical,
     };
 
