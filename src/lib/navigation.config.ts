@@ -74,7 +74,7 @@ export type PortalConfig = {
 const adminNavigation: PortalConfig = {
   logoIcon: Shield,
   logoText: 'Admin Portal',
-  settingsHref: '/admin/settings',
+  settingsHref: '/admin/profile',
   profileHref: '/admin/profile',
   groups: [
     {

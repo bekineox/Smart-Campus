@@ -145,8 +145,8 @@ export default function Sidebar() {
         <div className={cn('pt-2', collapsed && !isMobile ? 'px-2' : 'px-3')}>
           <NavLink
             item={{
-              label: role === 'ADMIN' ? 'Settings' : 'Profile & Settings',
-              href: config.settingsHref,
+              label: 'Profile & Settings',
+              href: config.profileHref,
               icon: SettingsIcon,
             }}
             pathname={pathname}
@@ -219,15 +219,9 @@ export default function Sidebar() {
                     onClick={() => setUserMenuOpen(false)}
                     className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
                   >
-                    <User className="w-4 h-4 text-muted-foreground" /> Profile
+                    <User className="w-4 h-4 text-muted-foreground" /> Profile & Settings
                   </Link>
-                  <Link
-                    href={config.settingsHref}
-                    onClick={() => setUserMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
-                  >
-                    <SettingsIcon className="w-4 h-4 text-muted-foreground" /> Settings
-                  </Link>
+
                 </div>
                 <div className="py-1 border-t border-border/40">
                   <button

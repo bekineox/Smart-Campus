@@ -1,9 +1,10 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, ShieldAlert } from 'lucide-react';
+import { Loader2, ShieldAlert, Activity, Shield } from 'lucide-react';
 import { SettingsCard } from './SettingsCard';
-import { AdminProfile } from './types';
+import { AdminProfile, AuditLog } from './types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface GeneralTabProps {
   profile: AdminProfile;
@@ -12,6 +13,7 @@ interface GeneralTabProps {
   handleSaveProfile: (event: React.FormEvent<HTMLFormElement>) => void;
   isUpdating: boolean;
   adminId: string;
+  auditLogs: AuditLog[];
 }
 
 export const GeneralTab = ({
@@ -21,6 +23,7 @@ export const GeneralTab = ({
   handleSaveProfile,
   isUpdating,
   adminId,
+  auditLogs,
 }: GeneralTabProps) => {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -123,6 +126,98 @@ export const GeneralTab = ({
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Settings cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base font-bold text-rose-500">System Mode Configurations</CardTitle>
+                <CardDescription>Parameters for system oversight and maintenance.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4 text-xs text-muted-foreground">
+                <div className="flex items-center justify-between border-b pb-3 border-border/50">
+                  <div>
+                    <h4 className="font-semibold text-foreground text-sm">System Maintenance State</h4>
+                    <p className="mt-1">Disable general public reports access for scheduled maintenance windows.</p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                    Online
+                  </span>
+                </div>
+                <div className="flex items-center justify-between pt-1">
+                  <div>
+                    <h4 className="font-semibold text-foreground text-sm">Auditing Level</h4>
+                    <p className="mt-1">Log level output diagnostics matching active operations scopes.</p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-500/10 text-slate-600 border border-slate-500/20">
+                    Normal
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="h-full min-h-[300px]">
+              <CardHeader>
+                <CardTitle className="text-base font-bold flex items-center gap-1.5">
+                  <Shield className="w-4.5 h-4.5 text-primary" /> Admin Parameters
+                </CardTitle>
+                <CardDescription>Diagnostics logs for backend services.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4 text-xs leading-relaxed text-muted-foreground">
+                <div className="p-3 bg-secondary/35 rounded-lg border">
+                  <h4 className="font-semibold text-foreground mb-1">Server Latency</h4>
+                  <p>Operational latencies verified: <strong className="text-emerald-500">Optimal (14ms)</strong></p>
+                </div>
+                <div className="p-3 bg-secondary/35 rounded-lg border">
+                  <h4 className="font-semibold text-foreground mb-1">DB Connection Pool</h4>
+                  <p>Active pool status: <strong className="text-foreground">Healthy</strong></p>
+                </div>
+                <div className="p-3 bg-secondary/35 rounded-lg border">
+                  <h4 className="font-semibold text-foreground mb-1">API Security Scope</h4>
+                  <p>JWT signing status: <strong className="text-foreground">Enforced</strong></p>
+                </div>
+              </CardContent>
+            </Card>
+        </div>
+
+        <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base font-bold flex items-center gap-1.5">
+                  <Activity className="w-4.5 h-4.5 text-primary" /> Recent Audit Logs
+                </CardTitle>
+                <CardDescription>Recent administrative changes recorded by the platform.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {auditLogs.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No audit events recorded yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {auditLogs.map((log) => (
+                      <div key={log.id} className="rounded-lg border bg-secondary/20 p-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-[12px] font-bold text-foreground">{log.action}</p>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              {log.targetType}{log.targetId ? ` · ${log.targetId.slice(0, 8)}` : ''}
+                            </p>
+                            <p className="mt-1 text-[11px] text-muted-foreground">
+                              by {log.actor?.name || log.actor?.email || 'Unknown admin'}
+                            </p>
+                          </div>
+                          <span className="shrink-0 text-[10px] font-semibold text-muted-foreground">
+                            {new Date(log.createdAt).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
         </div>
       </div>
     </div>

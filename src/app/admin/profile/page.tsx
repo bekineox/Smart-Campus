@@ -16,7 +16,7 @@ import {
 import { clearAuth, fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import type { SecurityInfo } from '@/lib/types/security';
-import { AdminProfile } from './components/types';
+import { AdminProfile, AuditLog } from './components/types';
 import { GeneralTab } from './components/GeneralTab';
 import { SecurityTab } from './components/SecurityTab';
 import { SessionsTab } from './components/SessionsTab';
@@ -236,6 +236,17 @@ export default function AdminProfilePage() {
     },
   });
 
+
+  const { data: auditLogs = [] } = useQuery<AuditLog[]>({
+    queryKey: ['auditLogs'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/audit-logs?take=8');
+      if (!res.ok) throw new Error('Failed to fetch audit logs');
+      return res.json();
+    },
+    enabled: activeTab === 'general',
+  });
+
   /*
    * Handlers
    */
@@ -440,6 +451,7 @@ export default function AdminProfilePage() {
                 handleSaveProfile={handleSaveProfile}
                 isUpdating={updateProfileMutation.isPending}
                 adminId={adminId}
+                auditLogs={auditLogs}
               />
             )}
 
