@@ -51,7 +51,7 @@ export class DashboardService {
     ]);
 
     let reported = 0, assigned = 0, inProgress = 0, verification = 0, resolved = 0, rejected = 0;
-    for (let i = 0, len = statusGroups.length; i < len; i++) {
+    for (let i = 0; i < statusGroups.length; i++) {
       const g = statusGroups[i];
       if (g.status === 'REPORTED') reported = g._count._all;
       else if (g.status === 'ASSIGNED') assigned = g._count._all;
@@ -61,17 +61,29 @@ export class DashboardService {
       else if (g.status === 'REJECTED') rejected = g._count._all;
     }
 
-    const active = reported + assigned + inProgress + verification;
-    const assignedOrBeyond = assigned + inProgress + verification + resolved;
-
-    let low = 0, medium = 0, high = 0, critical = 0;
-    for (let i = 0, len = priorityGroups.length; i < len; i++) {
+    let critical = 0, low = 0, medium = 0, high = 0;
+    for (let i = 0; i < priorityGroups.length; i++) {
       const g = priorityGroups[i];
-      if (g.priority === 'LOW') low = g._count._all;
+      if (g.priority === 'CRITICAL') critical = g._count._all;
+      else if (g.priority === 'LOW') low = g._count._all;
       else if (g.priority === 'MEDIUM') medium = g._count._all;
       else if (g.priority === 'HIGH') high = g._count._all;
-      else if (g.priority === 'CRITICAL') critical = g._count._all;
     }
+
+    let dormitory = 0, water = 0, electricity = 0, classroom = 0, cafeteria = 0, environment = 0, security = 0;
+    for (let i = 0; i < categoryGroups.length; i++) {
+      const g = categoryGroups[i];
+      if (g.category === 'DORMITORY') dormitory = g._count._all;
+      else if (g.category === 'WATER') water = g._count._all;
+      else if (g.category === 'ELECTRICITY') electricity = g._count._all;
+      else if (g.category === 'CLASSROOM') classroom = g._count._all;
+      else if (g.category === 'CAFETERIA') cafeteria = g._count._all;
+      else if (g.category === 'ENVIRONMENT') environment = g._count._all;
+      else if (g.category === 'SECURITY') security = g._count._all;
+    }
+
+    const active = reported + assigned + inProgress + verification;
+    const assignedOrBeyond = assigned + inProgress + verification + resolved;
 
     const resolutionRate = total ? Math.round((resolved / total) * 100) : 0;
     const assignmentRate = total ? Math.round((assignedOrBeyond / total) * 100) : 0;
@@ -154,13 +166,13 @@ export class DashboardService {
     };
 
     const byCategory = {
-      DORMITORY: 0,
-      WATER: 0,
-      ELECTRICITY: 0,
-      CLASSROOM: 0,
-      CAFETERIA: 0,
-      ENVIRONMENT: 0,
-      SECURITY: 0,
+      DORMITORY: dormitory,
+      WATER: water,
+      ELECTRICITY: electricity,
+      CLASSROOM: classroom,
+      CAFETERIA: cafeteria,
+      ENVIRONMENT: environment,
+      SECURITY: security,
     };
     for (let i = 0, len = categoryGroups.length; i < len; i++) {
       const g = categoryGroups[i];
