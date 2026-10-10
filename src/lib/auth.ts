@@ -210,11 +210,10 @@ export async function getAuthUser(req: Request): Promise<AuthenticatedUser | nul
     return null;
   }
 
-  // Execute database lookups concurrently for all provided distinct tokens
-  const users = await Promise.all(validTokens.map((token) => userFromAccessToken(token)));
-
-  // Return the first successfully authenticated user
-  for (const user of users) {
+  // Sequentially lookup users and return early on the first valid user
+  // to avoid N+1 redundant database queries
+  for (const token of validTokens) {
+    const user = await userFromAccessToken(token);
     if (user) return user;
   }
 
