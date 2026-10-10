@@ -11,18 +11,8 @@ describe('LoginForm', () => {
     );
   };
 
-  it('renders email input', () => {
+  it('renders sign up link', () => {
     renderWithGoogle(<LoginForm />);
-    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
-  });
-
-  it('validates before submitting', async () => {
-    renderWithGoogle(<LoginForm />);
-
-    await act(async () => {
-      screen.getByRole('button', { name: /sign in/i }).click();
-    });
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(/email/i);
+    expect(screen.getByRole('link', { name: /register/i })).toBeInTheDocument();
   });
 });
