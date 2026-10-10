@@ -1,42 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { markAuthenticated } from '@/lib/api';
 import { AuthShell } from '@/features/users/components/auth-shell';
 import { GoogleLogin } from '@react-oauth/google';
 import Link from 'next/link';
+import { useGoogleAuth } from '@/features/users/hooks/use-google-auth';
 
 export default function RegisterPage() {
-  const router = useRouter();
-  const [error, setError] = useState('');
-
-  const handleGoogleSuccess = async (credentialResponse: any) => {
-    try {
-      const res = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token: credentialResponse.credential }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Google registration failed');
-      }
-
-      const data = await res.json();
-      markAuthenticated(data.user);
-
-      const role = data.user.role;
-      if (role === 'ADMIN') router.push('/admin/dashboard');
-      else if (role === 'STAFF') router.push('/department/dashboard');
-      else router.push('/student/dashboard');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google registration failed');
-    }
-  };
+  const { error, setError, handleGoogleSuccess } = useGoogleAuth({ isRegister: true });
 
   return (
     <AuthShell title="Create account" subtitle="Join the Smart Campus community">

@@ -1,15 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
-import { markAuthenticated } from '@/lib/api';
 import { GoogleLogin } from '@react-oauth/google';
-
-const ROLE_HOME: Record<string, string> = {
-  ADMIN: '/admin/dashboard',
-  STAFF: '/department/dashboard',
-  STUDENT: '/student/dashboard',
-};
+import { useGoogleAuth } from '../hooks/use-google-auth';
 
 export type LoginFormProps = {
   /** Override the default role-based redirect after a successful sign in. */
@@ -24,35 +17,7 @@ export type LoginFormProps = {
  * components re-evaluate the fresh cookie session.
  */
 export function LoginForm({ onSuccess }: LoginFormProps) {
-  const [error, setError] = useState('');
-
-  const handleGoogleSuccess = async (credentialResponse: any) => {
-    try {
-      const res = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token: credentialResponse.credential }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Google login failed');
-      }
-
-      const data = await res.json();
-      markAuthenticated(data.user);
-
-      if (onSuccess) {
-        onSuccess(data.user);
-      } else if (typeof window !== 'undefined') {
-        window.location.assign(ROLE_HOME[data.user.role] ?? '/student/dashboard');
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google login failed');
-    }
-  };
+  const { error, setError, handleGoogleSuccess } = useGoogleAuth({ onSuccess });
 
   return (
     <div className="space-y-4">
