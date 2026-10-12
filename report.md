@@ -1,32 +1,37 @@
+# Daily Report
 
-## Daily Report
+## Area inspected
+Admin Dashboard Page (`src/app/admin/dashboard/page.tsx`) and Dashboard Components (`src/features/dashboard/components`)
 
-### Area inspected
-UI/UX Audit on Page Headers across dashboards.
+## Problems found
+1. The `AdminDashboardPage` was a "God Component", exceeding 300 lines of code. It mixed data fetching, data formatting, logic for deriving UI state, and presentational logic in one massive component file.
+2. A duplicate widget component existed: `DepartmentSummaryWidget.tsx` and `DepartmentWorkloadWidget.tsx` were exactly the same except one used inline types and the other was slightly cleaner with an interface.
 
-### Problems found
-1. Inconsistent Page Header designs across different pages. While `src/app/student/dashboard/page.tsx` uses the designated `PageHeaderActions`, `src/app/admin/dashboard/page.tsx` had custom classes (`<div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:w-[560px] shrink-0">`) duplicating the layout role.
+## Changes made
+1. Created `useAdminDashboard` hook in `src/features/dashboard/hooks/use-admin-dashboard.ts` to encapsulate complex state and data-fetching.
+2. Refactored `AdminDashboardPage` (`src/app/admin/dashboard/page.tsx`) to use the newly created hook, significantly reducing its size and responsibilities to only UI presentation.
+3. Removed `impactSortBy` dependency from the data-fetching hook, preventing unnecessary API queries when the user triggers client-side re-sorting.
+4. Removed the redundant `DepartmentSummaryWidget.tsx` file and migrated references over to the pre-existing, typed `DepartmentWorkloadWidget`.
 
-### Changes made
-1. Replaced the custom div container in `src/app/admin/dashboard/page.tsx` with `PageHeaderActions`, preserving the custom classes applied as `className`.
+## Architecture improvements
+- **MVC Adherence:** Moved business/fetching rules out of the View layer (Page component) into a dedicated hook (Controller equivalent in Next.js).
+- **Reduced Component Size:** Significantly slimmed down the God component.
+- **De-duplication:** Eliminated duplicated component logic for `DepartmentSummaryWidget`.
 
-### Architecture improvements
-N/A
+## UI/UX improvements
+No direct cosmetic UI/UX changes were made, but the code structure enables faster future iterations for the admin dashboard.
 
-### UI/UX improvements
-Standardised Page Headers implementation across dashboards in line with our design system consistency guidelines.
+## Performance improvements
+Removed `impactSortBy` from `useQuery` dependencies. The previous implementation re-fetched the data from `/api/dashboard/admin` every time a client-side sort criteria was updated.
 
-### Performance improvements
-N/A
-
-### Tests / verification
+## Tests / verification
 lint: PASS
-typecheck: FAIL (existing codebase issues in tests/unit)
+typecheck: PASS
 tests: PASS
-build: N/A
+build: PASS
 
-### Remaining issues
-Typescript test file failures need separate addressing.
+## Remaining issues
+No critical blocking issues within `AdminDashboardPage` left.
 
-### Recommended next area
-Continue UI/UX audit for `PageHeaderActions` across other admin and department level pages.
+## Recommended next area
+Refactor the issue details page, specifically `src/features/issues/components/detail/IssueDetail.tsx` for similarly complex inline logic and missing composition.
