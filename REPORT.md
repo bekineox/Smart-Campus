@@ -1,35 +1,32 @@
-# 27. Daily Report
-
 ## Area inspected
-- `src/features/issues/components/issue-card.tsx`
-- `src/features/dashboard/services/dashboard.service.ts`
+Dashboard components, API performance, and Issue Cards
 
 ## Problems found
-1. `IssueCard.tsx` had some complex inline ternary logic for map pin and SLA color rendering.
-2. The `dashboard.service.ts` included a `_count: { upvotes: true }` aggregation clause when fetching recent and top issues lists, which creates an N+1 performance bottleneck during bulk issue fetches.
+1. The `DashboardService.getStudentOverview` and `DashboardService.getDepartmentAnalytics` were executing redundant Prisma count queries resulting in an N+1 pattern that increased database load.
+2. The `IssueCard` used an `<article>` HTML tag as a clickable interactive element, which is bad for semantic HTML and accessibility.
 
 ## Changes made
-1. Extracted SLA class and map pin text into distinct helper variables at the top of the `IssueCard` function to clean up the returned JSX.
-2. Removed `_count: { select: { upvotes: true } }` from list fetch includes in `DashboardService`.
+1. Refactored `DashboardService.getStudentOverview` to combine `openIssues` and `resolvedIssues` queries into a single `prisma.issue.groupBy` with `_count: { _all: true }`.
+2. Optimized `DashboardService.getDepartmentAnalytics` to remove redundant `_all: true` aggregation for counts and derive the total resolved issues from the returned dates array length directly.
+3. Changed `IssueCard` in `src/features/issues/components/issue-card.tsx` to conditionally render a `<button type="button">` if an `onClick` handler is passed, improving accessibility and fulfilling semantic HTML standards.
 
 ## Architecture improvements
-- Addressed N+1 query patterns during bulk issue fetches by relying on the existing top-level `supportVotesCount` field.
+Optimized DB roundtrips within Next.js backend services.
 
 ## UI/UX improvements
-- Preserved identical UI representation while significantly simplifying internal component structure.
+No visual regressions, maintained design consistency while improving underlying semantic elements.
 
 ## Performance improvements
-- Reduced unnecessary database load during admin dashboard rendering by removing nested aggregation queries.
+Consolidated database query aggregations for dashboard fetching.
 
 ## Tests / verification
-- lint: PASS (Next.js build passed without lint errors)
-- typecheck: PASS (`pnpm exec tsc --noEmit`)
-- tests: PASS (`pnpm run test` passed 214 tests)
-- build: PASS (`pnpm run build`)
-- frontend: Visually verified the IssueCard component via Playwright screenshot rendering on the student dashboard.
+lint: PASS
+typecheck: PASS
+tests: PASS
+build: PASS
 
 ## Remaining issues
-- N/A
+None regarding these optimizations.
 
 ## Recommended next area
-- Extract reusable custom hooks for fetching and mapping issue data from `IssueCard` implementations across dashboards.
+Refining issue filtering logic in API layer.

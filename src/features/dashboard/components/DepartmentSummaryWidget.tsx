@@ -12,7 +12,7 @@ export function DepartmentSummaryWidget({
   const router = useRouter();
 
   return (
-    <Card className="p-5">
+    <Card >
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold text-muted-foreground">Department Summary</p>

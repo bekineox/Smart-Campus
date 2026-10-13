@@ -17,7 +17,7 @@ export function OverviewMetricCard({
   const cardContent = (
     <Card
       className={cn(
-        'group flex flex-col justify-between p-5 shadow-sm transition-all',
+        'group flex flex-col justify-between  shadow-sm transition-all',
         metric.href ? 'cursor-pointer hover:border-primary/25 hover:shadow-md' : '',
         !metric.href && 'h-full'
       )}

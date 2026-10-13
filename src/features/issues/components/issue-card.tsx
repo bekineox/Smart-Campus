@@ -37,19 +37,14 @@ export function IssueCard({
   const ticketId = formatIssueTicketId(issue.id, issue.category);
   const sla = getSlaInfo({ status: issue.status, priority: issue.priority, createdAt: issue.createdAt });
 
+  const Component = onClick ? 'button' : 'article';
+  const buttonProps = onClick ? { type: 'button' as const, onClick } : {};
+
   return (
-    <article
-      onClick={onClick}
-      onKeyDown={(e) => {
-        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-      tabIndex={onClick ? 0 : undefined}
-      role={onClick ? 'button' : 'article'}
+    <Component
+      {...buttonProps}
       className={cn(
-        'group cursor-pointer rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/20 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'group text-left w-full rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/20 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         onClick && 'cursor-pointer',
         className
       )}
@@ -145,6 +140,7 @@ export function IssueCard({
           <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>
-    </article>
+
+    </Component>
   );
 }
