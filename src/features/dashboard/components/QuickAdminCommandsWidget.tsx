@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 export function QuickAdminCommandsWidget() {
   return (
-    <Card className="p-5">
+    <Card>
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-[13px] font-medium text-muted-foreground">Quick Admin Commands</p>
         <Sparkles className="h-4 w-4 text-primary" />

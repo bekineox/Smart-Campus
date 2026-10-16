@@ -32,7 +32,7 @@ export function IssueAssignment({
   }
 
   return (
-    <Card className="p-5 space-y-4">
+    <Card className="space-y-4">
       <div>
         <h2 className="text-[15px] font-semibold text-foreground">Route Department</h2>
         <p className="text-[12px] text-muted-foreground mt-1">

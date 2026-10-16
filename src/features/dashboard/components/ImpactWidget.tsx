@@ -17,7 +17,7 @@ export function ImpactWidget({
     .slice(0, 5);
 
   return (
-    <Card className="p-5">
+    <Card>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-[14px] font-bold text-foreground">High Impact Issues</h2>
       </div>

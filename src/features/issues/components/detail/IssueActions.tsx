@@ -34,7 +34,7 @@ export function IssueActions({
   }
 
   return (
-    <Card className="p-5">
+    <Card >
       <div className="mb-4">
         <h2 className="text-[15px] font-semibold text-foreground">Next Action</h2>
         <p className="text-[12px] text-muted-foreground mt-1">
