@@ -1,6 +1,6 @@
 import { Building2, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Card } from '@/components/ui/card';
+import { Card , CardContent} from '@/components/ui/card';
 
 export function DepartmentSummaryWidget({
   departmentRows,
@@ -12,7 +12,8 @@ export function DepartmentSummaryWidget({
   const router = useRouter();
 
   return (
-    <Card className="p-5">
+    <Card>
+      <CardContent className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold text-muted-foreground">Department Summary</p>
@@ -61,6 +62,7 @@ export function DepartmentSummaryWidget({
           })
         )}
       </div>
+    </CardContent>
     </Card>
   );
 }
