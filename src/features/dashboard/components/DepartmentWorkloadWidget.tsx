@@ -1,7 +1,7 @@
 "use client";
 
 import { Building2, Loader2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 
 interface DepartmentWorkloadStats {
@@ -17,8 +17,6 @@ export function DepartmentWorkloadWidget({
   departmentRows: [string, DepartmentWorkloadStats][];
   isLoading?: boolean;
 }) {
-  const router = useRouter();
-
   return (
     <Card >
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -45,13 +43,10 @@ export function DepartmentWorkloadWidget({
             const progress = stats.total ? Math.round((stats.resolved / stats.total) * 100) : 0;
 
             return (
-              <div
+              <Link
                 key={department}
-                onClick={() => {
-                  const categoryKey = department.toUpperCase();
-                  router.push(`/admin/issues?category=${categoryKey}`);
-                }}
-                className="border-b border-border pb-3 last:border-b-0 last:pb-0 cursor-pointer p-2 -mx-2 hover:bg-secondary/40 rounded-lg transition-colors group"
+                href={`/admin/issues?category=${department.toUpperCase()}`}
+                className="block border-b border-border pb-3 last:border-b-0 last:pb-0 cursor-pointer p-2 -mx-2 hover:bg-secondary/40 rounded-lg transition-colors group"
               >
                 <div className="flex items-center justify-between gap-3">
                   <p className="truncate text-[13px] font-medium text-foreground group-hover:text-primary transition-colors">{department}</p>
@@ -64,7 +59,7 @@ export function DepartmentWorkloadWidget({
                   <span>{stats.active} active</span>
                   <span>{progress}% resolved</span>
                 </div>
-              </div>
+              </Link>
             );
           })
         )}
