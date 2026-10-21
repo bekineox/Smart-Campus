@@ -14,7 +14,7 @@ import {
   Clock3,
   BarChart3,
 } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
 
 import { OverviewMetricProgressCard } from '@/features/dashboard/components/OverviewMetricProgressCard';
@@ -22,7 +22,7 @@ import { TrendChart } from '@/features/dashboard/components/TrendChart';
 import { CalendarWidget } from '@/features/dashboard/components/CalendarWidget';
 import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
-import { DepartmentSummaryWidget } from '@/features/dashboard/components/DepartmentSummaryWidget';
+import { DepartmentWorkloadWidget } from '@/features/dashboard/components/DepartmentWorkloadWidget';
 import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickAdminCommandsWidget';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
 
@@ -165,6 +165,7 @@ export default function AdminDashboardPage() {
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-6">
             <Card>
+              <CardContent className="p-5">
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-[13px] font-semibold text-muted-foreground">Performance Overview</p>
@@ -179,6 +180,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
               <TrendChart data={dashboard.trend} />
+              </CardContent>
             </Card>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -215,6 +217,7 @@ export default function AdminDashboardPage() {
                     <Card
                       className="cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full"
                     >
+                      <CardContent className="p-5 flex flex-col justify-between h-full">
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
                         <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
@@ -225,6 +228,7 @@ export default function AdminDashboardPage() {
                         <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
                         <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
                       </div>
+                      </CardContent>
                     </Card>
                   </Link>
                 );
@@ -240,7 +244,7 @@ export default function AdminDashboardPage() {
               isLoading={isLoading}
             />
 
-            <DepartmentSummaryWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
+            <DepartmentWorkloadWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
           </div>
 
           <div className="space-y-6">
@@ -249,6 +253,7 @@ export default function AdminDashboardPage() {
             <QuickAdminCommandsWidget />
 
             <Card>
+              <CardContent className="p-5">
               <label htmlFor="impactSortBy" className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
               <select
                 id="impactSortBy"
@@ -261,6 +266,7 @@ export default function AdminDashboardPage() {
                 <option value="affectedStudentsCount">Affected student count</option>
                 <option value="impactLevel">Impact level</option>
               </select>
+              </CardContent>
             </Card>
 
             <ImpactWidget issues={sortedIssues} isLoading={isLoading} />
