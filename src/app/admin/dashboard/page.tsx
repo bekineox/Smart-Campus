@@ -1,18 +1,12 @@
 'use client';
 
-import { fetchWithAuth } from '@/lib/api';
-import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
   CalendarDays,
-  CheckCircle2,
-  ListChecks,
-  ShieldCheck,
   Clock3,
   BarChart3,
+  ShieldCheck,
 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import Topbar from '@/components/layout/topbar';
@@ -22,104 +16,24 @@ import { TrendChart } from '@/features/dashboard/components/TrendChart';
 import { CalendarWidget } from '@/features/dashboard/components/CalendarWidget';
 import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
-import { DepartmentSummaryWidget } from '@/features/dashboard/components/DepartmentSummaryWidget';
+import { DepartmentWorkloadWidget } from '@/features/dashboard/components/DepartmentWorkloadWidget';
 import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickAdminCommandsWidget';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
+import { useAdminDashboard } from '@/features/dashboard/hooks/use-admin-dashboard';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [visibleMonth, setVisibleMonth] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
-  const [impactSortBy, setImpactSortBy] = useState<'impactLevel' | 'affectedStudentsCount'>(
-    'affectedStudentsCount'
-  );
-
-  // Auth is handled by the admin layout's verifySession.
-  // No need to check localStorage here — doing so caused a race condition
-  // that redirected to /login before the cookie-based session was verified.
-
-  const { data: dashboardData, isLoading } = useQuery({
-    queryKey: ['admin-dashboard', impactSortBy],
-    queryFn: async () => {
-      const response = await fetchWithAuth('/api/dashboard/admin');
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          router.push('/login');
-        }
-        throw new Error('Failed to fetch dashboard data');
-      }
-
-      const json = await response.json();
-      return json.dashboard;
-    },
-  });
-
-  const dashboard = dashboardData || {
-    total: 0, reported: 0, assigned: 0, inProgress: 0, verification: 0, resolved: 0, rejected: 0,
-    active: 0, assignedOrBeyond: 0, critical: 0, totalVotes: 0, resolutionRate: 0, assignmentRate: 0, escalationRate: 0, engagementRate: 0,
-    trend: [], departmentRows: [], recentReports: [], activityLevels: {},
-    issuesByImpactLevel: [], issuesByAffectedCount: []
-  };
-
-  const overviewCards = useMemo(() => [
-    {
-      label: 'All Issues',
-      value: String(dashboard.total),
-      denominator: String(Math.max(dashboard.total + dashboard.active, 1)),
-      subtitle: `${dashboard.active} active cases need admin visibility`,
-      progress: dashboard.total ? Math.round((dashboard.total / Math.max(dashboard.total + dashboard.active, 1)) * 100) : 0,
-      color: '#38BDF8',
-      bg: 'bg-sky-500/5',
-      icon: ListChecks,
-      href: '/admin/issues',
-    },
-    {
-      label: 'Assigned Flow',
-      value: String(dashboard.assignedOrBeyond),
-      denominator: String(Math.max(dashboard.total, 1)),
-      subtitle: `${dashboard.assignmentRate}% of reports have an owner`,
-      progress: dashboard.assignmentRate,
-      color: '#2DD4BF',
-      bg: 'bg-teal-500/5',
-      icon: ShieldCheck,
-      href: '/admin/issues?status=ASSIGNED',
-    },
-    {
-      label: 'Resolved',
-      value: String(dashboard.resolved),
-      denominator: String(Math.max(dashboard.total, 1)),
-      subtitle: `${dashboard.resolutionRate}% of campus reports are resolved`,
-      progress: dashboard.resolutionRate,
-      color: '#22C55E',
-      bg: 'bg-emerald-500/5',
-      icon: CheckCircle2,
-      href: '/admin/issues?status=RESOLVED',
-    },
-    {
-      label: 'Critical',
-      value: String(dashboard.critical),
-      denominator: String(Math.max(dashboard.total, 1)),
-      subtitle: `${dashboard.escalationRate}% currently marked critical priority`,
-      progress: dashboard.escalationRate,
-      color: '#F43F5E',
-      bg: 'bg-rose-500/5',
-      icon: AlertTriangle,
-      href: '/admin/issues?priority=CRITICAL',
-    },
-  ], [dashboard]);
-
-  const activityLevels = useMemo(() => {
-    const levels = new Map<string, number>();
-    Object.entries(dashboard.activityLevels).forEach(([key, val]) => {
-      levels.set(key, val as number);
-    });
-    return levels;
-  }, [dashboard.activityLevels]);
-
-  const sortedIssues = impactSortBy === 'impactLevel' ? dashboard.issuesByImpactLevel : dashboard.issuesByAffectedCount;
+  const {
+    dashboard,
+    isLoading,
+    overviewCards,
+    activityLevels,
+    sortedIssues,
+    impactSortBy,
+    setImpactSortBy,
+    visibleMonth,
+    setVisibleMonth,
+  } = useAdminDashboard();
 
   return (
     <div className="min-h-screen bg-background">
@@ -240,7 +154,7 @@ export default function AdminDashboardPage() {
               isLoading={isLoading}
             />
 
-            <DepartmentSummaryWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
+            <DepartmentWorkloadWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
           </div>
 
           <div className="space-y-6">
