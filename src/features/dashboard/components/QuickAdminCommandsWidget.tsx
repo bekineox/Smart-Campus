@@ -1,12 +1,13 @@
 import { Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { Card } from '@/components/ui/card';
+import { Card , CardContent} from '@/components/ui/card';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export function QuickAdminCommandsWidget() {
   return (
     <Card>
+      <CardContent className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-[13px] font-medium text-muted-foreground">Quick Admin Commands</p>
         <Sparkles className="h-4 w-4 text-primary" />
@@ -49,6 +50,7 @@ export function QuickAdminCommandsWidget() {
           ⚙️ <span className="truncate">System Config</span>
         </Link>
       </div>
+    </CardContent>
     </Card>
   );
 }
