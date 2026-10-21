@@ -2,7 +2,7 @@
 
 import { Clock3, BarChart3, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 interface DashboardStats {
   active: number;
@@ -57,8 +57,9 @@ export function QueueMetricsWidget({
           <Card
             key={item.label}
             onClick={() => router.push(item.url)}
-            className="p-5 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
+            className="cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
           >
+            <CardContent className="p-5 flex flex-col justify-between h-full">
             <div className="flex items-center justify-between gap-3 mb-3">
               <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
               <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
@@ -69,6 +70,7 @@ export function QueueMetricsWidget({
               <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
               <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
             </div>
+          </CardContent>
           </Card>
         );
       })}
