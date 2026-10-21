@@ -174,16 +174,6 @@ export class DashboardService {
       ENVIRONMENT: environment,
       SECURITY: security,
     };
-    for (let i = 0, len = categoryGroups.length; i < len; i++) {
-      const g = categoryGroups[i];
-      if (g.category === 'DORMITORY') byCategory.DORMITORY = g._count._all;
-      else if (g.category === 'WATER') byCategory.WATER = g._count._all;
-      else if (g.category === 'ELECTRICITY') byCategory.ELECTRICITY = g._count._all;
-      else if (g.category === 'CLASSROOM') byCategory.CLASSROOM = g._count._all;
-      else if (g.category === 'CAFETERIA') byCategory.CAFETERIA = g._count._all;
-      else if (g.category === 'ENVIRONMENT') byCategory.ENVIRONMENT = g._count._all;
-      else if (g.category === 'SECURITY') byCategory.SECURITY = g._count._all;
-    }
 
     const byPriority = {
       LOW: low,
@@ -303,8 +293,7 @@ export class DashboardService {
 
     const [
       myReports,
-      openIssues,
-      resolvedIssues,
+      statusGroups,
       votesContributed,
       recentIssues,
       recentUpdates,
@@ -316,17 +305,10 @@ export class DashboardService {
         },
       }),
 
-      prisma.issue.count({
-        where: {
-          status: {
-            in: OPEN_STATUSES,
-          },
-        },
-      }),
-
-      prisma.issue.count({
-        where: {
-          status: 'RESOLVED',
+      prisma.issue.groupBy({
+        by: ['status'],
+        _count: {
+          _all: true,
         },
       }),
 
@@ -371,6 +353,18 @@ export class DashboardService {
 
       this.getTrendingIssues(),
     ]);
+
+    let openIssues = 0;
+    let resolvedIssues = 0;
+
+    for (let i = 0; i < statusGroups.length; i++) {
+      const g = statusGroups[i];
+      if (OPEN_STATUSES.includes(g.status)) {
+        openIssues += g._count._all;
+      } else if (g.status === 'RESOLVED') {
+        resolvedIssues += g._count._all;
+      }
+    }
 
     return {
       stats: {
