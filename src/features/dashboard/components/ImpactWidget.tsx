@@ -1,5 +1,5 @@
 import { Users } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Card , CardContent} from '@/components/ui/card';
 import type { IssueLike } from '@/lib/design-system';
 import { ISSUE_CATEGORY_EMOJI, IMPACT_LEVEL_STYLES } from '@/lib/design-system';
 import { formatRelativeTime } from '@/lib/utils';
@@ -17,7 +17,8 @@ export function ImpactWidget({
     .slice(0, 5);
 
   return (
-    <Card >
+    <Card>
+      <CardContent className="p-5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-[14px] font-bold text-foreground">High Impact Issues</h2>
       </div>
@@ -67,6 +68,7 @@ export function ImpactWidget({
           })}
         </div>
       )}
+    </CardContent>
     </Card>
   );
 }

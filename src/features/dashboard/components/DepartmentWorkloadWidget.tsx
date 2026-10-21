@@ -2,7 +2,7 @@
 
 import { Building2, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-import { Card } from '@/components/ui/card';
+import { Card , CardContent} from '@/components/ui/card';
 
 interface DepartmentWorkloadStats {
   total: number;
@@ -18,7 +18,8 @@ export function DepartmentWorkloadWidget({
   isLoading?: boolean;
 }) {
   return (
-    <Card >
+    <Card>
+      <CardContent className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold text-muted-foreground">Department Summary</p>
@@ -64,6 +65,7 @@ export function DepartmentWorkloadWidget({
           })
         )}
       </div>
+    </CardContent>
     </Card>
   );
 }

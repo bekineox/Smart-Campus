@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import type { DashboardMetric } from './types';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
@@ -42,11 +42,11 @@ export function OverviewMetricProgressCard({
   const cardContent = (
     <Card
       className={cn(
-        'min-h-[154px]  shadow-sm transition-all h-full',
+        'min-h-[154px] shadow-sm transition-all h-full',
         metric.bg,
         metric.href ? 'cursor-pointer hover:shadow-md hover:border-primary/20 duration-300' : ''
-      )}
-    >
+      )}>
+      <CardContent className="p-5 h-full">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-background/70 ring-1 ring-border">
@@ -65,6 +65,7 @@ export function OverviewMetricProgressCard({
       {metric.subtitle && (
         <p className="mt-2 text-[12px] leading-5 text-muted-foreground">{metric.subtitle}</p>
       )}
+    </CardContent>
     </Card>
   );
 

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import type { IssueDetailPermissions } from './types';
 
 interface IssueAssignmentProps {
@@ -32,7 +32,8 @@ export function IssueAssignment({
   }
 
   return (
-    <Card className=" space-y-4">
+    <Card>
+      <CardContent className="space-y-4 p-5">
       <div>
         <h2 className="text-[15px] font-semibold text-foreground">Route Department</h2>
         <p className="text-[12px] text-muted-foreground mt-1">
@@ -64,6 +65,7 @@ export function IssueAssignment({
           Save Routing
         </Button>
       </div>
+    </CardContent>
     </Card>
   );
 }

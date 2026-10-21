@@ -2,14 +2,15 @@
 
 import { Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Card } from '@/components/ui/card';
+import { Card , CardContent} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 export function QuickCommandsWidget() {
   const router = useRouter();
 
   return (
-    <Card >
+    <Card>
+      <CardContent className="p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-[13px] font-medium text-muted-foreground">Quick Admin Commands</p>
         <Sparkles className="h-4 w-4 text-primary" />
@@ -44,6 +45,7 @@ export function QuickCommandsWidget() {
           ⚙️ <span className="truncate">System Config</span>
         </Button>
       </div>
+    </CardContent>
     </Card>
   );
 }

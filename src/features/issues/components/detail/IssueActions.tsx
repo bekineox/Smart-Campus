@@ -1,6 +1,6 @@
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Card , CardContent} from '@/components/ui/card';
 import type { IssueStatus, IssueDetailPermissions } from './types';
 
 const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
@@ -34,7 +34,8 @@ export function IssueActions({
   }
 
   return (
-    <Card className="">
+    <Card>
+      <CardContent className="p-5">
       <div className="mb-4">
         <h2 className="text-[15px] font-semibold text-foreground">Next Action</h2>
         <p className="text-[12px] text-muted-foreground mt-1">
@@ -63,6 +64,7 @@ export function IssueActions({
           );
         })}
       </div>
+    </CardContent>
     </Card>
   );
 }
