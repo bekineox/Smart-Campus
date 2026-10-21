@@ -448,14 +448,7 @@ export class IssueService {
     const updatedIssue = await prisma.$transaction(async (tx) => {
       // Replace image set atomically if new images were uploaded
       if (uploadedImages.length > 0) {
-        await tx.issueImage.deleteMany({ where: { issueId: id } });
-        await tx.issueImage.createMany({
-          data: uploadedImages.map((img) => ({
-            secure_url: img.url,
-            public_id: img.publicId,
-            issueId: id,
-          })),
-        });
+        await this.replaceIssueImagesInTransaction(tx, id, uploadedImages);
       }
 
       // Update the issue
@@ -467,31 +460,7 @@ export class IssueService {
 
       // Create audit log for admin mutations (inside transaction for atomicity)
       if (user.role === 'ADMIN') {
-        await tx.auditLog.create({
-          data: {
-            actorId: user.id,
-            action: 'admin.issue.update',
-            targetType: 'Issue',
-            targetId: id,
-            metadata: JSON.parse(JSON.stringify({
-              changedFields: Object.keys(sanitizedData),
-              before: {
-                status: existingIssue.status,
-                priority: existingIssue.priority,
-                assignedDepartmentId: existingIssue.assignedDepartmentId,
-                assignedStaffId: existingIssue.assignedStaffId,
-              },
-              after: {
-                status: issue.status,
-                priority: issue.priority,
-                assignedDepartmentId: issue.assignedDepartmentId,
-                assignedStaffId: issue.assignedStaffId,
-              },
-            })),
-            ipAddress: getClientIp(req),
-            userAgent: req.headers.get('user-agent'),
-          },
-        });
+        await this.createAuditLogForUpdate(tx, user, id, sanitizedData, existingIssue, issue, req);
       }
 
       return issue;
@@ -503,6 +472,63 @@ export class IssueService {
     }
 
     return updatedIssue;
+  }
+
+  /**
+   * Replace image set atomically within an existing Prisma transaction.
+   */
+  private static async replaceIssueImagesInTransaction(
+    tx: Prisma.TransactionClient,
+    id: string,
+    uploadedImages: CloudinaryUploadResult[]
+  ) {
+    await tx.issueImage.deleteMany({ where: { issueId: id } });
+    await tx.issueImage.createMany({
+      data: uploadedImages.map((img) => ({
+        secure_url: img.url,
+        public_id: img.publicId,
+        issueId: id,
+      })),
+    });
+  }
+
+  /**
+   * Creates an audit log record within an existing Prisma transaction.
+   */
+  private static async createAuditLogForUpdate(
+    tx: Prisma.TransactionClient,
+    user: UpdateUser,
+    id: string,
+    sanitizedData: Record<string, unknown>,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    issue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
+    req: Request
+  ) {
+    await tx.auditLog.create({
+      data: {
+        actorId: user.id,
+        action: 'admin.issue.update',
+        targetType: 'Issue',
+        targetId: id,
+        metadata: JSON.parse(JSON.stringify({
+          changedFields: Object.keys(sanitizedData),
+          before: {
+            status: existingIssue.status,
+            priority: existingIssue.priority,
+            assignedDepartmentId: existingIssue.assignedDepartmentId,
+            assignedStaffId: existingIssue.assignedStaffId,
+          },
+          after: {
+            status: issue.status,
+            priority: issue.priority,
+            assignedDepartmentId: issue.assignedDepartmentId,
+            assignedStaffId: issue.assignedStaffId,
+          },
+        })),
+        ipAddress: getClientIp(req),
+        userAgent: req.headers.get('user-agent'),
+      },
+    });
   }
 
   /**
