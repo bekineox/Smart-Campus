@@ -78,7 +78,7 @@ export default function AdminDashboardPage() {
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-6">
-            <Card className="p-5">
+            <Card className="">
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-[13px] font-semibold text-muted-foreground">Performance Overview</p>
@@ -127,7 +127,7 @@ export default function AdminDashboardPage() {
                 return (
                   <Link key={item.label} href={item.url} className="block h-full">
                     <Card
-                      className="p-5 cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full"
+                      className=" cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full"
                     >
                       <div className="flex items-center justify-between gap-3 mb-3">
                         <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>

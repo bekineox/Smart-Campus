@@ -131,7 +131,7 @@ export default function DashboardPage() {
               />
             </section>
 
-            <section className="rounded-lg border border-border bg-card p-5 shadow-card">
+            <section className="rounded-lg border border-border bg-card  shadow-card">
               <h2 className="text-[18px] font-bold text-foreground tracking-tight">
                 Recent Updates
               </h2>

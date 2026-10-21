@@ -1,4 +1,4 @@
-# 27. Daily Report
+﻿# 27. Daily Report
 
 ## Area inspected
 - `src/features/issues/components/issue-card.tsx`
