@@ -5,10 +5,10 @@ import { Loader2, Hash, User, Mail, Award, TrendingUp, FileText, CheckCircle2, T
 import { SettingsCard } from './SettingsCard';
 import { ProfileIssue, statusConfig, categoryEmoji } from './constants';
 import Link from 'next/link';
-import { StudentProfile } from './types';
+import type { AuthenticatedUser } from '@/lib/auth';
 
 interface GeneralTabProps {
-  profile: StudentProfile;
+  profile: AuthenticatedUser;
   handleSaveProfile: (event: React.FormEvent<HTMLFormElement>, name: string) => void;
   isUpdating: boolean;
   studentId: string;
@@ -17,7 +17,7 @@ interface GeneralTabProps {
   reportsResolved: number;
   upvotesReceived: number;
   myIssues: ProfileIssue[];
-  router: any;
+  router: ReturnType<typeof import('next/navigation').useRouter>;
 }
 
 export const GeneralTab = ({
