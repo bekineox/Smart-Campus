@@ -7,6 +7,10 @@ const ROLE_HOME: Record<string, string> = {
   STUDENT: '/student/dashboard',
 };
 
+interface GoogleCredentialResponse {
+  credential?: string;
+}
+
 export function useGoogleAuth(options?: {
   onSuccess?: (user: { role: string; [key: string]: unknown }) => void;
   isRegister?: boolean;
@@ -15,7 +19,7 @@ export function useGoogleAuth(options?: {
 
   const actionName = options?.isRegister ? 'registration' : 'login';
 
-  const handleGoogleSuccess = async (credentialResponse: any) => {
+  const handleGoogleSuccess = async (credentialResponse: GoogleCredentialResponse) => {
     try {
       const res = await fetch('/api/auth/google', {
         method: 'POST',
