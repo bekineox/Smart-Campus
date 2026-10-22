@@ -22,24 +22,12 @@ import {
   Briefcase,
   ClipboardList
 } from 'lucide-react';
-import Link from 'next/link';
-import { StaffIssue, statusConfig, categoryEmoji } from './constants';
-import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { UseMutationResult } from '@tanstack/react-query';
-
-export interface Profile {
-  id: string;
-  name: string;
-  email: string;
-  departmentId?: string | null;
-  department?: {
-    name: string;
-  } | null;
-  isManager?: boolean;
-}
+import Link from 'next/link';
+import { StaffIssue, statusConfig, categoryEmoji, Profile } from './constants';
 
 interface ProfileTabProps {
-  profile: Profile | undefined | null;
+  profile: Profile | undefined;
   isEditing: boolean;
   editName: string;
   updateProfileMutation: UseMutationResult<Profile, Error, { name: string }, unknown>;
@@ -53,7 +41,7 @@ interface ProfileTabProps {
   tasksResolved: number;
   efficiencyScore: number;
   myAssignedIssues: StaffIssue[];
-  router: AppRouterInstance;
+  router: ReturnType<typeof import('next/navigation').useRouter>;
 }
 
 export function ProfileTab({
