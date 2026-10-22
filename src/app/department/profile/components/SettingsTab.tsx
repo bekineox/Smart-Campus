@@ -3,8 +3,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield, Key, LogOut, Monitor, Loader2 } from 'lucide-react';
-import type { UseMutationResult } from '@tanstack/react-query';
-import type { SecurityInfo, LoginHistoryEntry } from '@/lib/types/security';
+import { UseMutationResult } from '@tanstack/react-query';
+import type { SecurityInfo } from '@/lib/types/security';
+import { LoginHistoryEntry } from '@/lib/api';
 
 interface SettingsTabProps {
   currentPassword: string;
@@ -14,10 +15,10 @@ interface SettingsTabProps {
   setNewPassword: (pw: string) => void;
   setConfirmPassword: (pw: string) => void;
   handleChangePassword: (e: React.FormEvent<HTMLFormElement>) => void;
-  changePasswordMutation: UseMutationResult<any, Error, void, unknown>;
+  changePasswordMutation: UseMutationResult<unknown, Error, void, unknown>;
   isSecurityLoading: boolean;
   securityInfo: SecurityInfo | undefined;
-  logoutAllDevicesMutation: UseMutationResult<any, Error, void, unknown>;
+  logoutAllDevicesMutation: UseMutationResult<unknown, Error, void, unknown>;
 }
 
 export function SettingsTab({
