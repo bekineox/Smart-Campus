@@ -120,7 +120,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
     }
     if (error instanceof Error) {
-      if ((error as any).status === 403) {
+      if ('status' in error && (error as Record<string, unknown>).status === 403) {
         return NextResponse.json({ message: 'Failed to create issue: Forbidden' }, { status: 403 });
       }
       return NextResponse.json({ message: 'Failed to create issue' }, { status: 500 });
