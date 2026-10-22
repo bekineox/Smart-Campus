@@ -9,20 +9,9 @@ import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
 import { Loader2, User, Settings, Check, X } from 'lucide-react';
 
-import { StaffIssue } from './components/constants';
+import { StaffIssue, Profile } from './components/constants';
 import { ProfileTab } from './components/ProfileTab';
 import { SettingsTab } from './components/SettingsTab';
-
-interface Profile {
-  id: string;
-  name: string;
-  email: string;
-  departmentId?: string | null;
-  department?: {
-    name: string;
-  } | null;
-  isManager?: boolean;
-}
 
 export default function StaffProfilePage() {
   const router = useRouter();
