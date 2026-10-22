@@ -24,6 +24,7 @@ type Issue = {
 type Department = {
   id: string;
   name: string;
+  isOperational: boolean;
 };
 
 export default function AssignmentsPage() {
@@ -64,7 +65,7 @@ export default function AssignmentsPage() {
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
       const allDepts = await res.json();
-      return allDepts.filter((dept: any) => dept.isOperational);
+      return allDepts.filter((dept: Department) => dept.isOperational);
     },
     enabled: !!token,
   });
