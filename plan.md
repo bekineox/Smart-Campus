@@ -1,11 +1,4 @@
-1. **Apply Refactoring (MVC & Separation of Concerns):**
-   - Use `run_in_bash_session` to execute a script that will replace the inline form logic and states in `src/app/student/report-issue/page.tsx` with the `useCreateIssue` hook from `src/features/issues/hooks/useCreateIssue`.
-   - The script will update JSX within `page.tsx` to utilize `CreateIssueDetailsStep`, `CreateIssueLocationStep`, `DuplicateCandidatesList`, and `CreateIssueEvidenceStep`.
-   - Update unused imports such as `useState`, `useMutation`, etc. in `page.tsx` to maintain good code health.
-2. **Verify Change Application:**
-   - Use `run_in_bash_session` with `cat src/app/student/report-issue/page.tsx` to visually verify the refactored code was applied properly.
-3. **Verify Functionality:**
-   - Use `run_in_bash_session` to run `pnpm run build` to confirm compilation.
-   - Use `run_in_bash_session` to run `pnpm run test` to confirm test suite passes.
-4. **Complete Pre Commit Steps:**
-   - Complete pre commit steps to ensure proper testing, verification, review, and reflection are done.
+1. Refactor `getAdminOverview` in `src/features/dashboard/services/dashboard.service.ts` to improve maintainability by extracting repeated group-by reduction patterns into a generic utility function (e.g., `reduceGroups`).
+2. Replace manual iterative mapping loops (like mapping `statusGroups` to individual status counters, `priorityGroups` to priority counters, and `categoryGroups` to category counters) with the generic extraction logic, mapping them into specific objects instead (like `byStatus`, `byPriority`, `byCategory`). Then simply map `reported = byStatus.REPORTED || 0`, `assigned = byStatus.ASSIGNED || 0`, etc.
+3. This change will make the large data-mapping block more concise and eliminate duplicated manual `if/else` checks for mapping database responses.
+4. Complete pre commit steps to ensure proper testing, verification, review, and reflection are done.
