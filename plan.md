@@ -1,4 +1,10 @@
-1. Refactor `getAdminOverview` in `src/features/dashboard/services/dashboard.service.ts` to improve maintainability by extracting repeated group-by reduction patterns into a generic utility function (e.g., `reduceGroups`).
-2. Replace manual iterative mapping loops (like mapping `statusGroups` to individual status counters, `priorityGroups` to priority counters, and `categoryGroups` to category counters) with the generic extraction logic, mapping them into specific objects instead (like `byStatus`, `byPriority`, `byCategory`). Then simply map `reported = byStatus.REPORTED || 0`, `assigned = byStatus.ASSIGNED || 0`, etc.
-3. This change will make the large data-mapping block more concise and eliminate duplicated manual `if/else` checks for mapping database responses.
-4. Complete pre commit steps to ensure proper testing, verification, review, and reflection are done.
+1. **Create custom hook `useIssueDetail`:**
+   - Create a new file `src/features/issues/hooks/use-issue-detail.ts`.
+   - Extract the data fetching queries (`issue`, `departments`, `workLogs`, `profile`) and mutations (`updateStatusMutation`, `uploadAfterPhotoMutation`, `routeDepartmentMutation`) from `AdminIssueDetailPage` into this new hook.
+   - The hook should accept parameters like `issueId` and `token` and return the data, loading states, and mutation functions.
+2. **Refactor `AdminIssueDetailPage`:**
+   - Modify `src/app/admin/issues/[id]/page.tsx` to use the new `useIssueDetail` hook.
+   - Remove the inline queries and mutations.
+   - This will significantly reduce the size of the component and separate business logic from the UI.
+3. **Complete pre-commit steps to ensure proper testing, verification, review, and reflection are done.**
+4. **Submit the changes with a PR.**
