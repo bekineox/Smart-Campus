@@ -22,14 +22,15 @@ import {
   Briefcase,
   ClipboardList
 } from 'lucide-react';
+import { UseMutationResult } from '@tanstack/react-query';
 import Link from 'next/link';
-import { StaffIssue, statusConfig, categoryEmoji } from './constants';
+import { StaffIssue, statusConfig, categoryEmoji, Profile } from './constants';
 
 interface ProfileTabProps {
-  profile: any;
+  profile: Profile | undefined;
   isEditing: boolean;
   editName: string;
-  updateProfileMutation: any;
+  updateProfileMutation: UseMutationResult<Profile, Error, { name: string }, unknown>;
   handleSaveProfile: (e: React.FormEvent<HTMLFormElement>) => void;
   setEditName: (name: string) => void;
   setIsEditing: (editing: boolean) => void;
@@ -40,7 +41,7 @@ interface ProfileTabProps {
   tasksResolved: number;
   efficiencyScore: number;
   myAssignedIssues: StaffIssue[];
-  router: any;
+  router: ReturnType<typeof import('next/navigation').useRouter>;
 }
 
 export function ProfileTab({

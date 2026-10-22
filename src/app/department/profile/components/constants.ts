@@ -37,3 +37,14 @@ export const categoryEmoji: Record<string, string> = {
   ENVIRONMENT: '🌿',
   SECURITY: '🔒',
 };
+
+export interface Profile {
+  id: string;
+  name: string;
+  email: string;
+  departmentId?: string | null;
+  department?: {
+    name: string;
+  } | null;
+  isManager?: boolean;
+}
