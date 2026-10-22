@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/prisma";
 
+let cachedStats: any = null;
+let cacheExpiry: number = 0;
+const CACHE_TTL = 1000 * 60 * 5; // 5 minutes
+
 const getDepartmentIcon = (name: string) => {
   if (name.includes("water")) return "🚰";
   if (name.includes("elect")) return "⚡";
@@ -14,6 +18,10 @@ const getDepartmentIcon = (name: string) => {
 
 export class AdminService {
   static async getPlatformStats() {
+    if (cachedStats && Date.now() < cacheExpiry) {
+      return cachedStats;
+    }
+
     const [
       totalIssues,
       resolvedIssues,
@@ -145,7 +153,7 @@ export class AdminService {
       category: issue.category,
     }));
 
-    return {
+    const result = {
       platformStats: {
         totalIssues,
         resolvedIssues,
@@ -162,5 +170,10 @@ export class AdminService {
       departmentOversight: mappedDepartments,
       recentActivity,
     };
+
+    cachedStats = result;
+    cacheExpiry = Date.now() + CACHE_TTL;
+
+    return result;
   }
 }
