@@ -1,9 +1,17 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
-import { clearAuthCookies, getAuthUser } from '@/lib/auth';
+import { clearAuthCookies, getAuthUser, getClientIp } from '@/lib/auth';
+import { RateLimiter } from '@/lib/rate-limit';
+
+const changePasswordRateLimiter = new RateLimiter({ maxRequests: 5, windowMs: 60 * 1000 });
 
 export async function POST(req: Request) {
+  const ipAddress = getClientIp(req);
+  if (changePasswordRateLimiter.isRateLimited(ipAddress)) {
+    return NextResponse.json({ message: 'Too many requests. Please try again later.' }, { status: 429 });
+  }
+
   const user = await getAuthUser(req);
   if (!user) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
