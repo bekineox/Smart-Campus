@@ -24,9 +24,10 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { StaffIssue, statusConfig, categoryEmoji } from './constants';
+import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { UseMutationResult } from '@tanstack/react-query';
 
-interface Profile {
+export interface Profile {
   id: string;
   name: string;
   email: string;
@@ -38,7 +39,7 @@ interface Profile {
 }
 
 interface ProfileTabProps {
-  profile: Profile | null | undefined;
+  profile: Profile | undefined | null;
   isEditing: boolean;
   editName: string;
   updateProfileMutation: UseMutationResult<Profile, Error, { name: string }, unknown>;
@@ -52,7 +53,7 @@ interface ProfileTabProps {
   tasksResolved: number;
   efficiencyScore: number;
   myAssignedIssues: StaffIssue[];
-  router: ReturnType<typeof import('next/navigation').useRouter>;
+  router: AppRouterInstance;
 }
 
 export function ProfileTab({
