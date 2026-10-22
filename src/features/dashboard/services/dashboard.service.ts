@@ -136,20 +136,24 @@ export class DashboardService {
     const deptMap = new Map(departments.map(d => [d.id, d.name]));
     const departmentTotals = new Map<string, { total: number; active: number; resolved: number }>();
 
-    for (const group of departmentGroups) {
+    for (let i = 0, len = departmentGroups.length; i < len; i++) {
+      const group = departmentGroups[i];
       const name = group.assignedDepartmentId ? (deptMap.get(group.assignedDepartmentId) ?? 'Unassigned') : 'Unassigned';
 
-      const current = departmentTotals.get(name) ?? { total: 0, active: 0, resolved: 0 };
+      let current = departmentTotals.get(name);
+      if (!current) {
+        current = { total: 0, active: 0, resolved: 0 };
+        departmentTotals.set(name, current);
+      }
 
-      current.total += group._count._all;
+      const countAll = group._count._all;
+      current.total += countAll;
+
       if (group.status === 'RESOLVED') {
-        current.resolved += group._count._all;
+        current.resolved += countAll;
+      } else if (group.status !== 'REJECTED') {
+        current.active += countAll;
       }
-      if (group.status !== 'RESOLVED' && group.status !== 'REJECTED') {
-        current.active += group._count._all;
-      }
-
-      departmentTotals.set(name, current);
     }
 
     const departmentRows = Array.from(departmentTotals.entries())
