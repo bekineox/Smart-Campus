@@ -1,13 +1,11 @@
 import { prisma } from '@/lib/prisma';
 import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
-import { CreateIssueSchema, CreateIssueDto, UpdateIssueSchema } from '@/shared';
-import { uploadImageBuffer, deleteImagesBulk } from '@/lib/cloudinary';
-import { CloudinaryUploadResult } from '@/lib/cloudinary';
+import { CreateIssueSchema, UpdateIssueSchema } from '@/shared';
+import { uploadImageBuffer, deleteImagesBulk, CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/features/notifications/services/notification.service';
 import {
   validateImageBuffer,
   validateIssueImageFiles,
-  UploadValidationError,
 } from '@/lib/upload-validation';
 import {
   canUpdateIssue,
@@ -52,8 +50,6 @@ type UpdateUser = {
   departmentId?: string | null;
   isManager?: boolean;
 };
-
-// ── Custom error class for service-level failures ──────────────────────────
 
 export class IssueServiceError extends Error {
   status: number;
