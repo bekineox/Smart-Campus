@@ -1,3 +1,4 @@
+import { distanceMeters } from "./distance";
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
@@ -56,22 +57,6 @@ function overlapScore(leftTokens: Set<string>, right: string) {
   return matches / Math.max(leftTokens.size, rightTokens.size);
 }
 
-function distanceMeters(
-  lat1?: number | null,
-  lon1?: number | null,
-  lat2?: number | null,
-  lon2?: number | null,
-) {
-  if ([lat1, lon1, lat2, lon2].some((value) => typeof value !== 'number')) return null;
-  const toRad = (value: number) => (value * Math.PI) / 180;
-  const earthRadius = 6_371_000;
-  const dLat = toRad((lat2 as number) - (lat1 as number));
-  const dLon = toRad((lon2 as number) - (lon1 as number));
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1 as number)) * Math.cos(toRad(lat2 as number)) * Math.sin(dLon / 2) ** 2;
-  return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
 
 function parseCoordinate(value: string | null) {
   if (!value) return undefined;
