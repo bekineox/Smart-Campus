@@ -9,8 +9,8 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
-  const takeParam = Number(searchParams.get('take') ?? '50');
-  const take = Number.isFinite(takeParam) ? Math.min(Math.max(takeParam, 1), 100) : 50;
+  const parsedTake = parseInt(searchParams.get('take') || '50', 10);
+  const take = Math.min(Math.max(Number.isNaN(parsedTake) ? 50 : parsedTake, 1), 100);
 
   const logs = await getAuditLogClient().findMany({
     orderBy: { createdAt: 'desc' },
