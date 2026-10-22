@@ -354,26 +354,35 @@ export class IssueService {
         sanitized.assignedStaffId = nextStaffId;
       }
 
-      if (nextDepartmentId) {
+      if (nextStaffId && !nextDepartmentId) {
+        throw new IssueServiceError('Assign a department before assigning staff.', 400);
+      }
+
+      if (nextDepartmentId && nextStaffId) {
+        const [department, staff] = await Promise.all([
+          prisma.department.findFirst({
+            where: { id: nextDepartmentId as string, isOperational: true },
+            select: { id: true },
+          }),
+          prisma.user.findFirst({
+            where: { id: nextStaffId as string, role: 'STAFF', departmentId: nextDepartmentId as string },
+            select: { id: true },
+          }),
+        ]);
+
+        if (!department) {
+          throw new IssueServiceError('Assigned department must exist and be operational.', 400);
+        }
+        if (!staff) {
+          throw new IssueServiceError('Assigned staff must belong to the assigned department.', 400);
+        }
+      } else if (nextDepartmentId) {
         const department = await prisma.department.findFirst({
           where: { id: nextDepartmentId as string, isOperational: true },
           select: { id: true },
         });
         if (!department) {
           throw new IssueServiceError('Assigned department must exist and be operational.', 400);
-        }
-      }
-
-      if (nextStaffId) {
-        if (!nextDepartmentId) {
-          throw new IssueServiceError('Assign a department before assigning staff.', 400);
-        }
-        const staff = await prisma.user.findFirst({
-          where: { id: nextStaffId as string, role: 'STAFF', departmentId: nextDepartmentId as string },
-          select: { id: true },
-        });
-        if (!staff) {
-          throw new IssueServiceError('Assigned staff must belong to the assigned department.', 400);
         }
       }
     }
