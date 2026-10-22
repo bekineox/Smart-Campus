@@ -44,8 +44,14 @@ function overlapScore(leftTokens: Set<string>, right: string) {
   if (leftTokens.size === 0 || rightTokens.size === 0) return 0;
 
   let matches = 0;
-  for (const token of leftTokens) {
-    if (rightTokens.has(token)) matches += 1;
+  if (leftTokens.size > rightTokens.size) {
+    for (const token of rightTokens) {
+      if (leftTokens.has(token)) matches += 1;
+    }
+  } else {
+    for (const token of leftTokens) {
+      if (rightTokens.has(token)) matches += 1;
+    }
   }
   return matches / Math.max(leftTokens.size, rightTokens.size);
 }
