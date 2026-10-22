@@ -22,7 +22,7 @@ import { TrendChart } from '@/features/dashboard/components/TrendChart';
 import { CalendarWidget } from '@/features/dashboard/components/CalendarWidget';
 import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
-import { DepartmentSummaryWidget } from '@/features/dashboard/components/DepartmentSummaryWidget';
+import { DepartmentWorkloadWidget } from '@/features/dashboard/components/DepartmentWorkloadWidget';
 import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickAdminCommandsWidget';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
 
@@ -240,7 +240,7 @@ export default function AdminDashboardPage() {
               isLoading={isLoading}
             />
 
-            <DepartmentSummaryWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
+            <DepartmentWorkloadWidget departmentRows={dashboard.departmentRows} isLoading={isLoading} />
           </div>
 
           <div className="space-y-6">
