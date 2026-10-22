@@ -46,28 +46,26 @@ export async function POST(req: Request) {
     // column instead of scanning and comparing every active token.
     const tokenHash = hashRefreshToken(refreshToken);
 
-    const matchedToken = await prisma.refreshToken.findFirst({
-      where: { tokenHash, revokedAt: null },
+    const tokenRecord = await prisma.refreshToken.findUnique({
+      where: { tokenHash },
       include: { user: true },
     });
 
-    if (!matchedToken) {
-      // Reuse detection: a token that was already rotated/revoked is being
-      // presented again — treat it as compromise and revoke the whole family.
-      const revokedToken = await prisma.refreshToken.findFirst({
-        where: { tokenHash, revokedAt: { not: null } },
-      });
-
-      if (revokedToken) {
-        await prisma.refreshToken.updateMany({
-          where: { userId: revokedToken.userId, revokedAt: null },
-          data: { revokedAt: new Date() },
-        });
-        return unauthorized('Token reuse detected. All sessions revoked.');
-      }
-
+    if (!tokenRecord) {
       return unauthorized('Invalid refresh token');
     }
+
+    if (tokenRecord.revokedAt !== null) {
+      // Reuse detection: a token that was already rotated/revoked is being
+      // presented again — treat it as compromise and revoke the whole family.
+      await prisma.refreshToken.updateMany({
+        where: { userId: tokenRecord.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      return unauthorized('Token reuse detected. All sessions revoked.');
+    }
+
+    const matchedToken = tokenRecord;
 
     if (new Date() > matchedToken.expiresAt) {
       await prisma.refreshToken.update({
