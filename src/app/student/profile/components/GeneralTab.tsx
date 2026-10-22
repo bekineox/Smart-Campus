@@ -5,9 +5,10 @@ import { Loader2, Hash, User, Mail, Award, TrendingUp, FileText, CheckCircle2, T
 import { SettingsCard } from './SettingsCard';
 import { ProfileIssue, statusConfig, categoryEmoji } from './constants';
 import Link from 'next/link';
+import { StudentProfile } from './types';
 
 interface GeneralTabProps {
-  profile: any;
+  profile: StudentProfile;
   handleSaveProfile: (event: React.FormEvent<HTMLFormElement>, name: string) => void;
   isUpdating: boolean;
   studentId: string;
