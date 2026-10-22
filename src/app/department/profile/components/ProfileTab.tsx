@@ -24,12 +24,25 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { StaffIssue, statusConfig, categoryEmoji } from './constants';
+import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import { UseMutationResult } from '@tanstack/react-query';
+
+export interface Profile {
+  id: string;
+  name: string;
+  email: string;
+  departmentId?: string | null;
+  department?: {
+    name: string;
+  } | null;
+  isManager?: boolean;
+}
 
 interface ProfileTabProps {
-  profile: any;
+  profile: Profile | undefined | null;
   isEditing: boolean;
   editName: string;
-  updateProfileMutation: any;
+  updateProfileMutation: UseMutationResult<Profile, Error, { name: string }, unknown>;
   handleSaveProfile: (e: React.FormEvent<HTMLFormElement>) => void;
   setEditName: (name: string) => void;
   setIsEditing: (editing: boolean) => void;
@@ -40,7 +53,7 @@ interface ProfileTabProps {
   tasksResolved: number;
   efficiencyScore: number;
   myAssignedIssues: StaffIssue[];
-  router: any;
+  router: AppRouterInstance;
 }
 
 export function ProfileTab({
