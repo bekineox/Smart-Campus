@@ -1,8 +1,6 @@
-"use client";
-
 import { Clock3, BarChart3, ShieldCheck } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent } from '@/components/ui/card';
+import Link from 'next/link';
+import { Card } from '@/components/ui/card';
 
 interface DashboardStats {
   active: number;
@@ -19,8 +17,6 @@ export function QueueMetricsWidget({
   dashboard: DashboardStats;
   isLoading?: boolean;
 }) {
-  const router = useRouter();
-
   const metrics = [
     {
       label: 'Active Queue',
@@ -54,24 +50,22 @@ export function QueueMetricsWidget({
         const Icon = item.icon;
 
         return (
-          <Card
-            key={item.label}
-            onClick={() => router.push(item.url)}
-            className="cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between"
-          >
-            <CardContent className="p-5 flex flex-col justify-between h-full">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
-                <Icon className={`h-4 w-4 ${item.color}`} />
+          <Link key={item.label} href={item.url} className="block h-full">
+            <Card
+              className="cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full p-5"
+            >
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
+                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
+                  <Icon className={`h-4 w-4 ${item.color}`} />
+                </div>
               </div>
-            </div>
-            <div>
-              <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
-              <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
-            </div>
-          </CardContent>
-          </Card>
+              <div>
+                <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
+                <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
+              </div>
+            </Card>
+          </Link>
         );
       })}
     </div>
