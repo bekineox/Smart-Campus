@@ -18,6 +18,7 @@ import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
 import { DepartmentWorkloadWidget } from '@/features/dashboard/components/DepartmentWorkloadWidget';
 import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickAdminCommandsWidget';
+import { QueueMetricsWidget } from '@/features/dashboard/components/QueueMetricsWidget';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
 import { useAdminDashboard } from '@/features/dashboard/hooks/use-admin-dashboard';
 
@@ -96,55 +97,7 @@ export default function AdminDashboardPage() {
               <TrendChart data={dashboard.trend} />
             </Card>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {[
-                {
-                  label: 'Active Queue',
-                  value: dashboard.active,
-                  detail: `${dashboard.assigned} assigned, ${dashboard.reported} waiting`,
-                  icon: Clock3,
-                  color: 'text-warning',
-                  url: '/admin/issues?status=ACTIVE',
-                },
-                {
-                  label: 'Community Votes',
-                  value: dashboard.totalVotes,
-                  detail: 'Student support signals across issues',
-                  icon: BarChart3,
-                  color: 'text-info',
-                  url: '/admin/issues',
-                },
-                {
-                  label: 'Verification',
-                  value: dashboard.verification,
-                  detail: 'Waiting for student confirmation',
-                  icon: ShieldCheck,
-                  color: 'text-primary',
-                  url: '/admin/issues?status=VERIFICATION',
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <Link key={item.label} href={item.url} className="block h-full">
-                    <Card
-                      className="cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full"
-                    >
-                      <div className="flex items-center justify-between gap-3 mb-3">
-                        <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
-                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
-                          <Icon className={`h-4 w-4 ${item.color}`} />
-                        </div>
-                      </div>
-                      <div>
-                        <p className="text-3xl font-bold text-foreground">{isLoading ? '--' : item.value}</p>
-                        <p className="mt-1 text-[12px] leading-5 text-muted-foreground">{item.detail}</p>
-                      </div>
-                    </Card>
-                  </Link>
-                );
-              })}
-            </div>
+            <QueueMetricsWidget dashboard={dashboard} isLoading={isLoading} />
 
             <RecentIssues
               title="Live Reports Feed"
