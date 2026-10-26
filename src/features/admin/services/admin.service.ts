@@ -1,6 +1,34 @@
 import { prisma } from "@/lib/prisma";
 
-let cachedStats: any = null;
+export interface PlatformStatsResult {
+  platformStats: {
+    totalIssues: number;
+    resolvedIssues: number;
+    departments: number;
+    activeStaff: number;
+    announcementsSent: number;
+  };
+  health: {
+    openIssues: number;
+    criticalIssues: number;
+    avgResolution: string;
+    studentSatisfaction: string;
+  };
+  departmentOversight: Array<{
+    id: string;
+    name: string;
+    icon: string;
+    openIssues: number;
+    avgResolution: string;
+  }>;
+  recentActivity: Array<{
+    text: string;
+    time: Date;
+    category: string;
+  }>;
+}
+
+let cachedStats: PlatformStatsResult | null = null;
 let cacheExpiry: number = 0;
 const CACHE_TTL = 1000 * 60 * 5; // 5 minutes
 

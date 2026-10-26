@@ -19,6 +19,7 @@ export type Issue = {
 export type Department = {
   id: string;
   name: string;
+  isOperational: boolean;
 };
 
 const priorityWeight = {
@@ -66,7 +67,7 @@ export function useAssignments() {
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
       const allDepts = await res.json();
-      return allDepts.filter((dept: any) => dept.isOperational);
+      return allDepts.filter((dept: Department) => dept.isOperational);
     },
     enabled: !!token,
   });

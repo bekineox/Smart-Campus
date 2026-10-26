@@ -16,7 +16,7 @@ interface UsersTableProps {
   editIsManager: boolean;
   setEditIsManager: (isManager: boolean) => void;
   isUpdating: boolean;
-  updatingVariables: any;
+  updatingVariables: { userId: string; role: string; departmentId: string | null; isManager: boolean } | undefined;
   startEditing: (user: User) => void;
   handleSave: (userId: string) => void;
   cancelEditing: () => void;
