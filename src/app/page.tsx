@@ -16,7 +16,12 @@ export default function Home() {
             </div>
             <span className="font-semibold text-lg text-foreground tracking-tight">Smart Campus</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Link href="/student/dashboard">
+              <Button variant="outline" className="text-sm font-semibold border-emerald-500/30 text-emerald-700 bg-emerald-50 hover:bg-emerald-100">
+                Student Portal
+              </Button>
+            </Link>
             <Link href="/login">
               <Button variant="ghost" className="text-sm font-medium">
                 Sign In
@@ -45,13 +50,18 @@ export default function Home() {
             Track progress in real-time and vote on what matters most.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
+            <Link href="/student/dashboard">
+              <Button size="lg" className="w-full sm:w-auto text-base bg-emerald-600 hover:bg-emerald-700 shadow-md">
+                🎓 Open Student Interface (New UI)
+              </Button>
+            </Link>
             <Link href="/register">
-              <Button size="lg" className="w-full sm:w-auto text-base">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto text-base">
                 Report an Issue
               </Button>
             </Link>
             <Link href="/login">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto text-base">
+              <Button size="lg" variant="ghost" className="w-full sm:w-auto text-base">
                 Sign In
               </Button>
             </Link>
