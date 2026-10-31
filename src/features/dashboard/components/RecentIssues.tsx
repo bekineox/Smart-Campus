@@ -3,6 +3,8 @@ import { Card , CardContent} from '@/components/ui/card';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { IssueLike } from '@/lib/design-system';
 import { ISSUE_CATEGORY_EMOJI, STATUS_CONFIG } from '@/lib/design-system';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { FileSearch } from 'lucide-react';
 
 const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
   LOW: { color: 'text-blue-500', label: 'Low' },
@@ -118,9 +120,11 @@ export function RecentIssues({
           ))}
         </div>
       ) : issues.length === 0 ? (
-        <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 py-8 text-center">
-          <p className="text-[12px] font-semibold text-foreground">{emptyMessage}</p>
-        </div>
+        <EmptyState
+          icon={FileSearch}
+          title="No recent issues"
+          description={emptyMessage}
+        />
       ) : (
         <div className="flex flex-col gap-1">
           {issues.map((issue) => (
