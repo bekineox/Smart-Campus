@@ -108,7 +108,7 @@ export default function DepartmentDashboardPage() {
               subtitle="Issues requiring immediate attention"
               emptyMessage="No active issues. All assigned issues are resolved or pending assignment."
               issues={activeIssues}
-              onIssueClick={(id) => router.push(`/department/issues/${id}`)}
+              getRouteUrl={(id) => `/department/issues/${id}`}
               showDepartment={false}
             />
           )}
