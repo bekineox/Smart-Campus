@@ -49,6 +49,11 @@ interface IssueDetailProps {
   onDeleteComment?: (commentId: string) => void;
   onUploadImage?: (file: File) => Promise<string>;
   onTyping?: () => void;
+
+  // Custom Slots
+  topContent?: React.ReactNode;
+  bottomContent?: React.ReactNode;
+  rightTopContent?: React.ReactNode;
 }
 
 export function IssueDetail({
@@ -76,6 +81,9 @@ export function IssueDetail({
   onDeleteComment,
   onUploadImage,
   onTyping,
+  topContent,
+  bottomContent,
+  rightTopContent,
 }: IssueDetailProps) {
   if (!issue) {
     return (
@@ -127,6 +135,8 @@ export function IssueDetail({
         <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
           {/* Left Column — Main Content */}
           <div className="space-y-6">
+            {topContent}
+
             <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
               <IssueMetadata
                 issue={issue}
@@ -143,10 +153,14 @@ export function IssueDetail({
               isUploadingAfterPhoto={isUploadingAfterPhoto}
               onUploadAfterPhoto={onUploadAfterPhoto}
             />
+
+            {bottomContent}
           </div>
 
           {/* Right Column — Sidebar */}
           <div className="space-y-6">
+            {rightTopContent}
+
             <IssueComments
               comments={comments}
               systemEvents={combinedSystemEvents}
