@@ -103,7 +103,7 @@ export default function AdminDashboardPage() {
               title="Live Reports Feed"
               subtitle="Recent issues reported by students"
               issues={dashboard.recentReports}
-              onIssueClick={(id) => router.push(`/admin/issues/${id}`)}
+              getRouteUrl={(id) => `/admin/issues/${id}`}
               showDepartment={false}
               isLoading={isLoading}
             />

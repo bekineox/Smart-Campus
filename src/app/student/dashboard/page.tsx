@@ -104,7 +104,7 @@ export default function DashboardPage() {
                     key={issue.id}
                     issue={issue}
                     compact
-                    onClick={() => router.push(`/student/issues/${issue.id}`)}
+                    getRouteUrl={(id) => `/student/issues/${id}`}
                     onUpvote={(e) => {
                       e.stopPropagation();
                       upvoteMutation.mutate(issue.id);
@@ -127,7 +127,7 @@ export default function DashboardPage() {
                 subtitle="Ranked by impact level, affected students, support votes, and recent activity."
                 emptyMessage="No active campus issues right now."
                 issues={trendingIssues}
-                onIssueClick={(id) => router.push(`/student/issues/${id}`)}
+                getRouteUrl={(id) => `/student/issues/${id}`}
               />
             </section>
 

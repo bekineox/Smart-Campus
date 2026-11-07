@@ -149,7 +149,7 @@ function AllIssuesPageContent() {
                 key={issue.id}
                 issue={issue}
                 compact
-                onClick={() => router.push(`/student/issues/${issue.id}`)}
+                getRouteUrl={(id) => `/student/issues/${id}`}
                 onUpvote={(e) => {
                   e.stopPropagation();
                   upvoteMutation.mutate(issue.id);

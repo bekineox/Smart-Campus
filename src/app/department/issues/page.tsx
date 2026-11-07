@@ -90,7 +90,7 @@ function DepartmentIssuesContent() {
               <IssueCard
                 key={issue.id}
                 issue={issue}
-                onClick={() => router.push(`/department/issues/${issue.id}`)}
+                getRouteUrl={(id) => `/department/issues/${id}`}
               />
             ))}
           </div>
