@@ -114,7 +114,7 @@ function DepartmentAssignedIssuesContent() {
               <IssueCard
                 key={issue.id}
                 issue={issue}
-                onClick={() => router.push(`/department/issues/${issue.id}`)}
+                href={`/department/issues/${issue.id}`}
               />
             ))}
           </div>
