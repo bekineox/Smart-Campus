@@ -196,7 +196,7 @@ describe('POST /api/issues', () => {
       headers: { 'content-type': 'application/json' },
     });
 
-    createIssue.mockRejectedValue(new UploadValidationError('File too large', 400));
+    createIssue.mockRejectedValue(new UploadValidationError('File too large'));
 
     const res = await POST(req);
     expect(res.status).toBe(400);

@@ -4,8 +4,7 @@ import { Card , CardContent} from '@/components/ui/card';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { IssueLike } from '@/lib/design-system';
 import { ISSUE_CATEGORY_EMOJI, STATUS_CONFIG } from '@/lib/design-system';
-import { EmptyState } from '@/components/ui/feedback/empty-state';
-import { FileSearch } from 'lucide-react';
+import Link from 'next/link';
 
 const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
   LOW: { color: 'text-blue-500', label: 'Low' },
@@ -16,23 +15,36 @@ const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
 
 export function RecentIssueRow({
   issue,
-  href,
+  getRouteUrl,
   showDepartment = false,
 }: {
   issue: IssueLike;
-  href?: string;
+  getRouteUrl?: (id: string) => string;
   showDepartment?: boolean;
 }) {
   const emoji = ISSUE_CATEGORY_EMOJI[issue.category] ?? '📌';
   const priority = PRIORITY_CONFIG[issue.priority] ?? { color: 'text-muted-foreground', label: issue.priority };
   const status = STATUS_CONFIG[issue.status] ?? { text: 'text-muted-foreground', label: issue.status };
 
-  const innerContent = (
-    <>
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl">
+  const href = getRouteUrl ? getRouteUrl(issue.id) : undefined;
+
+  return (
+    <article
+      className={cn(
+        'group relative flex items-start gap-3 rounded-lg p-3 transition-colors',
+        href ? 'hover:bg-secondary/40 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2' : ''
+      )}
+    >
+      {href && (
+        <Link href={href} className="absolute inset-0 z-0 rounded-lg focus:outline-none" aria-label={`View details for ${issue.title}`}>
+          <span className="sr-only">View details</span>
+        </Link>
+      )}
+
+      <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl pointer-events-none">
         {emoji}
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="relative z-10 min-w-0 flex-1 pointer-events-none">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors">
             {issue.title}
@@ -56,29 +68,9 @@ export function RecentIssueRow({
         </div>
       </div>
       {href && (
-        <ChevronRight className="ml-2 mt-2 h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+        <ChevronRight className="relative z-10 ml-2 mt-2 h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 pointer-events-none" />
       )}
-    </>
-  );
-
-  return href ? (
-    <Link
-      href={href}
-      className={cn(
-        'group flex items-start gap-3 rounded-lg p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 w-full text-left',
-        'cursor-pointer hover:bg-secondary/40'
-      )}
-    >
-      {innerContent}
-    </Link>
-  ) : (
-    <div
-      className={cn(
-        'group flex items-start gap-3 rounded-lg p-3 transition-colors',
-      )}
-    >
-      {innerContent}
-    </div>
+    </article>
   );
 }
 
@@ -95,7 +87,7 @@ export function RecentIssues({
   subtitle?: string;
   emptyMessage?: string;
   issues: IssueLike[];
-  getRouteUrl?: (issueId: string) => string;
+  getRouteUrl?: (id: string) => string;
   showDepartment?: boolean;
   isLoading?: boolean;
 }) {
@@ -131,7 +123,7 @@ export function RecentIssues({
             <RecentIssueRow
               key={issue.id}
               issue={issue}
-              href={getRouteUrl ? getRouteUrl(issue.id) : undefined}
+              getRouteUrl={getRouteUrl}
               showDepartment={showDepartment}
             />
           ))}

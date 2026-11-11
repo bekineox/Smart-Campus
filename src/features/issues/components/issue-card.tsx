@@ -11,10 +11,11 @@ import type { ImpactLevel } from '@/shared';
 import { getSlaInfo } from '@/lib/sla';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Building2, MapPin, ThumbsUp, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 
 type IssueCardProps = {
   issue: IssueLike;
-  onClick?: () => void;
+  getRouteUrl?: (id: string) => string;
   onUpvote?: (e: React.MouseEvent) => void;
   hasUpvoted?: boolean;
   className?: string;
@@ -23,7 +24,7 @@ type IssueCardProps = {
 
 export function IssueCard({
   issue,
-  onClick,
+  getRouteUrl,
   onUpvote,
   hasUpvoted,
   className,
@@ -37,19 +38,21 @@ export function IssueCard({
   const ticketId = formatIssueTicketId(issue.id, issue.category);
   const sla = getSlaInfo({ status: issue.status, priority: issue.priority, createdAt: issue.createdAt });
 
-  const Component = onClick ? 'button' : 'article';
-  const buttonProps = onClick ? { type: 'button' as const, onClick } : {};
+  const href = getRouteUrl ? getRouteUrl(issue.id) : undefined;
 
   return (
-    <Component
-      {...buttonProps}
+    <article
       className={cn(
-        'group text-left w-full rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/20 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-        onClick && 'cursor-pointer',
+        'group relative text-left w-full rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/20 hover:shadow-card-hover focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
         className
       )}
     >
-      <div className="flex items-start gap-4">
+      {href && (
+        <Link href={href} className="absolute inset-0 z-0 rounded-xl focus:outline-none" aria-label={`View details for ${issue.title}`}>
+          <span className="sr-only">View details</span>
+        </Link>
+      )}
+      <div className="relative z-10 flex items-start gap-4 pointer-events-none">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl">
           {emoji}
         </div>
@@ -119,7 +122,7 @@ export function IssueCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-end gap-2">
+        <div className="flex shrink-0 flex-col items-end gap-2 pointer-events-auto">
           {onUpvote && (
             <button
               type="button"
@@ -127,7 +130,7 @@ export function IssueCard({
               aria-label={hasUpvoted ? 'Remove support vote' : 'Add support vote'}
               aria-pressed={hasUpvoted}
               className={cn(
-                'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 relative z-20',
                 hasUpvoted
                   ? 'border-primary/20 bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground hover:bg-secondary hover:text-foreground'
@@ -141,6 +144,6 @@ export function IssueCard({
         </div>
       </div>
 
-    </Component>
+    </article>
   );
 }
