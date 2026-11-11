@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 import {
   formatIssueTicketId,
   ISSUE_CATEGORY_EMOJI,
@@ -15,7 +16,7 @@ import Link from 'next/link';
 
 type IssueCardProps = {
   issue: IssueLike;
-  getRouteUrl?: (id: string) => string;
+  href?: string;
   onUpvote?: (e: React.MouseEvent) => void;
   hasUpvoted?: boolean;
   className?: string;
@@ -24,7 +25,7 @@ type IssueCardProps = {
 
 export function IssueCard({
   issue,
-  getRouteUrl,
+  href,
   onUpvote,
   hasUpvoted,
   className,
@@ -38,21 +39,22 @@ export function IssueCard({
   const ticketId = formatIssueTicketId(issue.id, issue.category);
   const sla = getSlaInfo({ status: issue.status, priority: issue.priority, createdAt: issue.createdAt });
 
-  const href = getRouteUrl ? getRouteUrl(issue.id) : undefined;
 
   return (
     <article
       className={cn(
-        'group relative text-left w-full rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/20 hover:shadow-card-hover focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
+        'group relative text-left w-full rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:border-primary/20 hover:shadow-card-hover',
         className
       )}
     >
       {href && (
-        <Link href={href} className="absolute inset-0 z-0 rounded-xl focus:outline-none" aria-label={`View details for ${issue.title}`}>
-          <span className="sr-only">View details</span>
-        </Link>
+        <Link
+          href={href}
+          className="absolute inset-0 z-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          aria-label={`View details for ${issue.title}`}
+        />
       )}
-      <div className="relative z-10 flex items-start gap-4 pointer-events-none">
+      <div className="flex items-start gap-4">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl">
           {emoji}
         </div>
@@ -130,7 +132,7 @@ export function IssueCard({
               aria-label={hasUpvoted ? 'Remove support vote' : 'Add support vote'}
               aria-pressed={hasUpvoted}
               className={cn(
-                'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 relative z-20',
+                'relative z-10 flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 hasUpvoted
                   ? 'border-primary/20 bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground hover:bg-secondary hover:text-foreground'

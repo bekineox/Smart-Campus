@@ -104,7 +104,7 @@ export default function DashboardPage() {
                     key={issue.id}
                     issue={issue}
                     compact
-                    getRouteUrl={(id) => `/student/issues/${id}`}
+                    href={`/student/issues/${issue.id}`}
                     onUpvote={(e) => {
                       e.stopPropagation();
                       upvoteMutation.mutate(issue.id);

@@ -114,7 +114,7 @@ function DepartmentAssignedIssuesContent() {
               <IssueCard
                 key={issue.id}
                 issue={issue}
-                getRouteUrl={(id) => `/department/issues/${id}`}
+                href={`/department/issues/${issue.id}`}
               />
             ))}
           </div>
