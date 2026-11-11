@@ -1,8 +1,11 @@
+import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { Card , CardContent} from '@/components/ui/card';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { IssueLike } from '@/lib/design-system';
 import { ISSUE_CATEGORY_EMOJI, STATUS_CONFIG } from '@/lib/design-system';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { FileSearch } from 'lucide-react';
 
 const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
   LOW: { color: 'text-blue-500', label: 'Low' },
@@ -13,11 +16,11 @@ const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
 
 export function RecentIssueRow({
   issue,
-  onClick,
+  href,
   showDepartment = false,
 }: {
   issue: IssueLike;
-  onClick?: () => void;
+  href?: string;
   showDepartment?: boolean;
 }) {
   const emoji = ISSUE_CATEGORY_EMOJI[issue.category] ?? '📌';
@@ -52,23 +55,22 @@ export function RecentIssueRow({
           )}
         </div>
       </div>
-      {onClick && (
+      {href && (
         <ChevronRight className="ml-2 mt-2 h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
       )}
     </>
   );
 
-  return onClick ? (
-    <button
-      type="button"
-      onClick={onClick}
+  return href ? (
+    <Link
+      href={href}
       className={cn(
         'group flex items-start gap-3 rounded-lg p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 w-full text-left',
         'cursor-pointer hover:bg-secondary/40'
       )}
     >
       {innerContent}
-    </button>
+    </Link>
   ) : (
     <div
       className={cn(
@@ -85,7 +87,7 @@ export function RecentIssues({
   subtitle,
   emptyMessage = 'No recent issues found.',
   issues,
-  onIssueClick,
+  getRouteUrl,
   showDepartment = false,
   isLoading = false,
 }: {
@@ -93,7 +95,7 @@ export function RecentIssues({
   subtitle?: string;
   emptyMessage?: string;
   issues: IssueLike[];
-  onIssueClick?: (issueId: string) => void;
+  getRouteUrl?: (issueId: string) => string;
   showDepartment?: boolean;
   isLoading?: boolean;
 }) {
@@ -118,16 +120,18 @@ export function RecentIssues({
           ))}
         </div>
       ) : issues.length === 0 ? (
-        <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 py-8 text-center">
-          <p className="text-[12px] font-semibold text-foreground">{emptyMessage}</p>
-        </div>
+        <EmptyState
+          icon={FileSearch}
+          title="No recent issues"
+          description={emptyMessage}
+        />
       ) : (
         <div className="flex flex-col gap-1">
           {issues.map((issue) => (
             <RecentIssueRow
               key={issue.id}
               issue={issue}
-              onClick={onIssueClick ? () => onIssueClick(issue.id) : undefined}
+              href={getRouteUrl ? getRouteUrl(issue.id) : undefined}
               showDepartment={showDepartment}
             />
           ))}
