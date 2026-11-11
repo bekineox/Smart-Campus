@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import { Card , CardContent} from '@/components/ui/card';
 import { cn, formatRelativeTime } from '@/lib/utils';
@@ -111,9 +112,11 @@ export function RecentIssues({
           ))}
         </div>
       ) : issues.length === 0 ? (
-        <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 py-8 text-center">
-          <p className="text-[12px] font-semibold text-foreground">{emptyMessage}</p>
-        </div>
+        <EmptyState
+          icon={FileSearch}
+          title="No recent issues"
+          description={emptyMessage}
+        />
       ) : (
         <div className="flex flex-col gap-1">
           {issues.map((issue) => (
