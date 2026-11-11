@@ -12,6 +12,7 @@ import type { ImpactLevel } from '@/shared';
 import { getSlaInfo } from '@/lib/sla';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Building2, MapPin, ThumbsUp, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 
 type IssueCardProps = {
   issue: IssueLike;
@@ -123,7 +124,7 @@ export function IssueCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-end gap-2">
+        <div className="flex shrink-0 flex-col items-end gap-2 pointer-events-auto">
           {onUpvote && (
             <button
               type="button"

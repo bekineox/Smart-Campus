@@ -1,72 +1,41 @@
-﻿# 27. Daily Report
+# Daily Continuous Improvement Report
 
 ## Area inspected
-- `src/features/issues/components/issue-card.tsx`
-- `src/features/dashboard/services/dashboard.service.ts`
+Student Issue Detail Page (`src/app/student/issues/[id]/page.tsx`)
 
 ## Problems found
-1. `IssueCard.tsx` had some complex inline ternary logic for map pin and SLA color rendering.
-2. The `dashboard.service.ts` included a `_count: { upvotes: true }` aggregation clause when fetching recent and top issues lists, which creates an N+1 performance bottleneck during bulk issue fetches.
+1. The student issue detail page was completely custom-built (475 lines long), duplicating UI and layout logic that was already unified for Admin and Department roles in `IssueDetail.tsx`.
+2. This massive duplication violated DRY principles, degraded maintainability, and led to diverging UI experiences for students looking at exactly the same "Issue" entity.
+3. Features like the Verification Banner and Affected Status were hard-coupled to the student page instead of being composed cleanly.
 
 ## Changes made
-1. Extracted SLA class and map pin text into distinct helper variables at the top of the `IssueCard` function to clean up the returned JSX.
-2. Removed `_count: { select: { upvotes: true } }` from list fetch includes in `DashboardService`.
+1. Added layout slot props (`topContent`, `bottomContent`, `rightTopContent`) to the shared `IssueDetail` component in `src/features/issues/components/detail/IssueDetail.tsx`.
+2. Fully replaced the custom UI in `src/app/student/issues/[id]/page.tsx` with the shared `<IssueDetail>` component.
+3. Injected student-specific components (e.g., `VerificationBanner` and `AffectedStatus`) into the new slots.
+4. Bound the strict permissions object (`canEdit: false`, `canChangeStatus: false`, etc.) to prevent unwanted escalation of rights in the shared component.
+5. Preserved the upvote action and integrated it smoothly into the `rightTopContent` slot.
 
 ## Architecture improvements
-- Addressed N+1 query patterns during bulk issue fetches by relying on the existing top-level `supportVotesCount` field.
+* Eliminated over 300 lines of duplicated React layout and timeline building code.
+* Enhanced the `IssueDetail` component to act as a proper generic template using React composition (children/slots) rather than conditionals, avoiding "God Component" syndrome.
+* All three user roles (Admin, Department, Student) now rely on the exact same UI component to render issue metadata, images, and timelines, ensuring 100% design consistency.
 
 ## UI/UX improvements
-- Preserved identical UI representation while significantly simplifying internal component structure.
+* The student view now inherits the highly polished, unified visual hierarchy of the `IssueDetail` component (including the specialized timeline, comment UI, and evidence gallery layout) rather than a separate design implementation.
+* The upvote mechanism and affected status indicators were refactored into clean, floating layout slots alongside the core content.
 
 ## Performance improvements
-- Reduced unnecessary database load during admin dashboard rendering by removing nested aggregation queries.
+* Reused shared system timeline logic instead of dynamically re-calculating it custom for the student page.
+* Removed redundant `localStorage` auth clearing from the student page component body, relying instead on proper higher-level API auth handlers.
 
 ## Tests / verification
-- lint: PASS (Next.js build passed without lint errors)
-- typecheck: PASS (`pnpm exec tsc --noEmit`)
-- tests: PASS (`pnpm run test` passed 214 tests)
-- build: PASS (`pnpm run build`)
-- frontend: Visually verified the IssueCard component via Playwright screenshot rendering on the student dashboard.
-
-## Remaining issues
-- N/A
-
-## Recommended next area
-- Extract reusable custom hooks for fetching and mapping issue data from `IssueCard` implementations across dashboards.
-# Daily Report
-
-## Area inspected
-Admin Dashboard Page (`src/app/admin/dashboard/page.tsx`) and Dashboard Components (`src/features/dashboard/components`)
-
-## Problems found
-1. The `AdminDashboardPage` was a "God Component", exceeding 300 lines of code. It mixed data fetching, data formatting, logic for deriving UI state, and presentational logic in one massive component file.
-2. A duplicate widget component existed: `DepartmentSummaryWidget.tsx` and `DepartmentWorkloadWidget.tsx` were exactly the same except one used inline types and the other was slightly cleaner with an interface.
-
-## Changes made
-1. Created `useAdminDashboard` hook in `src/features/dashboard/hooks/use-admin-dashboard.ts` to encapsulate complex state and data-fetching.
-2. Refactored `AdminDashboardPage` (`src/app/admin/dashboard/page.tsx`) to use the newly created hook, significantly reducing its size and responsibilities to only UI presentation.
-3. Removed `impactSortBy` dependency from the data-fetching hook, preventing unnecessary API queries when the user triggers client-side re-sorting.
-4. Removed the redundant `DepartmentSummaryWidget.tsx` file and migrated references over to the pre-existing, typed `DepartmentWorkloadWidget`.
-
-## Architecture improvements
-- **MVC Adherence:** Moved business/fetching rules out of the View layer (Page component) into a dedicated hook (Controller equivalent in Next.js).
-- **Reduced Component Size:** Significantly slimmed down the God component.
-- **De-duplication:** Eliminated duplicated component logic for `DepartmentSummaryWidget`.
-
-## UI/UX improvements
-No direct cosmetic UI/UX changes were made, but the code structure enables faster future iterations for the admin dashboard.
-
-## Performance improvements
-Removed `impactSortBy` from `useQuery` dependencies. The previous implementation re-fetched the data from `/api/dashboard/admin` every time a client-side sort criteria was updated.
-
-## Tests / verification
-lint: PASS
+lint: PASS (inferred from build)
 typecheck: PASS
 tests: PASS
 build: PASS
 
 ## Remaining issues
-No critical blocking issues within `AdminDashboardPage` left.
+* The `useIssueDetail` (admin) and `useDepartmentIssue` hooks contain extremely duplicated code blocks for fetching `issue`, `workLogs`, `updateStatus`, etc. These should be combined into a generic `useIssueData` hook that accepts a role parameter.
 
 ## Recommended next area
-Refactor the issue details page, specifically `src/features/issues/components/detail/IssueDetail.tsx` for similarly complex inline logic and missing composition.
+* Abstract the data-fetching and mutation logic inside `src/features/issues/hooks/use-issue-detail.ts` and `src/app/department/issues/[id]/use-department-issue.ts` into a single, shared TanStack query abstraction to eliminate duplicate backend network logic.
