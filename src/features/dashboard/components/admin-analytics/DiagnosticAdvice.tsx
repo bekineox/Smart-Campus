@@ -1,56 +1,59 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Clock3, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AnalyticsStats } from "./types";
-import { useRouter } from "next/navigation";
+import type { AnalyticsStats } from "./types";
 
-export function DiagnosticAdvice({
-  stats,
-}: {
-  stats: AnalyticsStats;
-}) {
-  const router = useRouter();
+export function DiagnosticAdvice({ stats }: { stats: AnalyticsStats }) {
+  const unassignedCount = stats.byStatus.REPORTED ?? 0;
+  const verificationCount = stats.byStatus.VERIFICATION ?? 0;
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base font-bold flex items-center gap-1.5">
-          <Sparkles className="w-4 h-4 text-amber-500" /> System
-          Insights
-        </CardTitle>
-        <CardDescription>
-          Automated diagnostic recommendations.
+        <CardTitle className="text-[15px] font-semibold">Operational Summary</CardTitle>
+        <CardDescription className="text-[12px]">
+          Live queue bottlenecks and verification actions derived from campus metrics.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4 text-xs leading-relaxed text-muted-foreground pt-2">
-        <div
-          onClick={() => router.push("/admin/issues?status=ACTIVE")}
-          className="p-3 bg-secondary/30 hover:bg-secondary/50 rounded-lg cursor-pointer transition-colors"
+      <CardContent className="space-y-3 text-[12.5px] leading-relaxed text-muted-foreground">
+        <Link
+          href="/admin/assignments"
+          className="group block rounded-lg border border-border bg-secondary/25 p-3.5 transition-colors hover:border-primary/30 hover:bg-secondary/50"
         >
-          <h4 className="font-semibold text-foreground mb-1">
-            Queue Load Advice
-          </h4>
-          <p>
-            {stats.activeQueue > 10
-              ? "High queue density detected. We suggest re-evaluating workload allocations and verifying staff shift scopes."
-              : "Queue density is within nominal limits. Response workflows are operating efficiently."}
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground group-hover:text-primary transition-colors">
+              <Clock3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              Active &amp; Unassigned Queue
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+          </div>
+          <p className="mt-1">
+            {unassignedCount > 0
+              ? `${unassignedCount} reported issue${unassignedCount === 1 ? "" : "s"} await department routing out of ${stats.activeQueue} active cases.`
+              : `All ${stats.activeQueue} active issues are routed to operational teams.`}
           </p>
-        </div>
-        <div
-          onClick={() =>
-            router.push("/admin/issues?status=VERIFICATION")
-          }
-          className="p-3 bg-secondary/30 hover:bg-secondary/50 rounded-lg cursor-pointer transition-colors"
+        </Link>
+
+        <Link
+          href="/admin/issues?status=VERIFICATION"
+          className="group block rounded-lg border border-border bg-secondary/25 p-3.5 transition-colors hover:border-primary/30 hover:bg-secondary/50"
         >
-          <h4 className="font-semibold text-foreground mb-1">
-            Resolution Rate Advice
-          </h4>
-          <p>
-            {stats.resolutionRate < 50
-              ? "Resolution rate is currently below 50%. Prioritize verification checks and speed up department assignments."
-              : "Resolution efficiency index is strong. Maintain the current operational cadence."}
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground group-hover:text-primary transition-colors">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              Resolution &amp; Verification Health
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+          </div>
+          <p className="mt-1">
+            Campus resolution rate is {stats.resolutionRate}%.{" "}
+            {verificationCount > 0
+              ? `${verificationCount} completed fix${verificationCount === 1 ? " awaits" : "es await"} student verification.`
+              : "No completed repairs are stalled awaiting student verification."}
           </p>
-        </div>
+        </Link>
       </CardContent>
     </Card>
   );

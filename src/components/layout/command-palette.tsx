@@ -1,0 +1,352 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
+import {
+  Bell,
+  CornerDownLeft,
+  LogOut,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  type LucideIcon,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { logout } from '@/lib/api';
+import { useSession } from '@/components/providers/session-provider';
+import { useTheme } from '@/components/providers/theme-provider';
+import { getNavigationForRole } from '@/lib/navigation.config';
+
+interface PaletteAction {
+  id: string;
+  label: string;
+  group: string;
+  icon: LucideIcon;
+  shortcut?: string;
+  keywords?: string;
+  onSelect: () => void;
+}
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target.isContentEditable
+  );
+}
+
+function parseChordKey(shortcut?: string): string | null {
+  if (!shortcut) return null;
+  const match = shortcut.match(/^G\s+then\s+([A-Za-z0-9])$/i);
+  return match ? match[1].toLowerCase() : null;
+}
+
+/**
+ * Global Command Palette (`Ctrl+K` / `Cmd+K`) + `G then <key>` chord navigator.
+ */
+export function CommandPalette() {
+  const router = useRouter();
+  const { role, isManager, roleBasePath } = useSession();
+  const { theme, toggleTheme } = useTheme();
+
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pendingGRef = useRef(false);
+  const chordTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const navConfig = useMemo(
+    () => getNavigationForRole(role, { isManager }),
+    [role, isManager]
+  );
+
+  const actions = useMemo<PaletteAction[]>(() => {
+    const items: PaletteAction[] = [];
+
+    for (const group of navConfig.groups) {
+      for (const item of group.items) {
+        items.push({
+          id: `nav-${item.href}`,
+          label: item.label,
+          group: group.label,
+          icon: item.icon,
+          shortcut: item.shortcut,
+          keywords: `${group.label} ${item.label} ${item.href}`,
+          onSelect: () => router.push(item.href),
+        });
+      }
+    }
+
+    items.push(
+      {
+        id: 'action-notifications',
+        label: 'Notifications',
+        group: 'Quick Actions',
+        icon: Bell,
+        shortcut: 'G then N',
+        keywords: 'alerts inbox unread',
+        onSelect: () => router.push(`${roleBasePath}/notifications`),
+      },
+      {
+        id: 'action-profile',
+        label: 'Profile & Settings',
+        group: 'Quick Actions',
+        icon: Settings,
+        shortcut: 'G then P',
+        keywords: 'account security password sessions',
+        onSelect: () => router.push(navConfig.profileHref),
+      },
+      {
+        id: 'action-theme',
+        label: theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+        group: 'Quick Actions',
+        icon: theme === 'dark' ? Sun : Moon,
+        keywords: 'theme appearance color dark light',
+        onSelect: () => toggleTheme(),
+      },
+      {
+        id: 'action-logout',
+        label: 'Sign Out',
+        group: 'Account',
+        icon: LogOut,
+        keywords: 'logout exit session',
+        onSelect: () => {
+          void logout();
+        },
+      }
+    );
+
+    return items;
+  }, [navConfig, roleBasePath, router, theme, toggleTheme]);
+
+  const filteredActions = useMemo(() => {
+    const trimmed = query.trim().toLowerCase();
+    if (!trimmed) return actions;
+    return actions.filter(
+      (action) =>
+        action.label.toLowerCase().includes(trimmed) ||
+        action.group.toLowerCase().includes(trimmed) ||
+        (action.keywords?.toLowerCase().includes(trimmed) ?? false)
+    );
+  }, [actions, query]);
+
+  const groupedActions = useMemo(() => {
+    const groups = new Map<string, PaletteAction[]>();
+    for (const action of filteredActions) {
+      const list = groups.get(action.group) ?? [];
+      list.push(action);
+      groups.set(action.group, list);
+    }
+    return Array.from(groups.entries());
+  }, [filteredActions]);
+
+  // Global Ctrl+K / Cmd+K and `G then <key>` chord shortcuts
+  useEffect(() => {
+    const clearChord = () => {
+      pendingGRef.current = false;
+      if (chordTimerRef.current) {
+        clearTimeout(chordTimerRef.current);
+        chordTimerRef.current = null;
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpen((prev) => {
+          const next = !prev;
+          if (next) {
+            setQuery('');
+            setActiveIndex(0);
+          }
+          return next;
+        });
+        clearChord();
+        return;
+      }
+
+      if (open || e.metaKey || e.ctrlKey || e.altKey || isEditableElement(e.target)) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+
+      if (pendingGRef.current) {
+        const match = actions.find((a) => parseChordKey(a.shortcut) === key);
+        clearChord();
+        if (match) {
+          e.preventDefault();
+          match.onSelect();
+        }
+        return;
+      }
+
+      if (key === 'g') {
+        pendingGRef.current = true;
+        chordTimerRef.current = setTimeout(clearChord, 900);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      clearChord();
+    };
+  }, [actions, open]);
+
+  useEffect(() => {
+    if (open) {
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open]);
+
+  const handleSelect = (action: PaletteAction) => {
+    setOpen(false);
+    setQuery('');
+    action.onSelect();
+  };
+
+  const handleListKeyDown = (e: React.KeyboardEvent) => {
+    if (filteredActions.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % filteredActions.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + filteredActions.length) % filteredActions.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = filteredActions[activeIndex] ?? filteredActions[0];
+      if (target) handleSelect(target);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setQuery('');
+          setActiveIndex(0);
+          setOpen(true);
+        }}
+        className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-secondary/50 px-2.5 text-[12px] text-muted-foreground transition-colors hover:border-primary/30 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+        aria-label="Open quick navigation (Ctrl+K)"
+      >
+        <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="hidden sm:inline">Jump to...</span>
+        <kbd className="hidden md:inline-flex items-center gap-0.5 rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
+          Ctrl K
+        </kbd>
+      </button>
+
+      <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
+          <DialogPrimitive.Popup
+            onKeyDown={handleListKeyDown}
+            className="fixed top-[18%] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-card shadow-xl outline-none"
+          >
+            <DialogPrimitive.Title className="sr-only">
+              Quick navigation command palette
+            </DialogPrimitive.Title>
+            <div className="flex items-center border-b border-border px-3.5">
+              <Search className="mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
+                placeholder="Type a page or action..."
+                className="h-11 w-full bg-transparent text-[13.5px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+                aria-label="Search navigation and quick actions"
+              />
+              <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                Esc
+              </kbd>
+            </div>
+
+            <div className="max-h-80 overflow-y-auto p-2">
+              {filteredActions.length === 0 ? (
+                <p className="py-8 text-center text-[13px] text-muted-foreground">
+                  No matching pages or actions found.
+                </p>
+              ) : (
+                groupedActions.map(([groupName, groupItems]) => (
+                  <div key={groupName} className="mb-2 last:mb-0">
+                    <p className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {groupName}
+                    </p>
+                    <div className="space-y-0.5">
+                      {groupItems.map((action) => {
+                        const globalIndex = filteredActions.findIndex((a) => a.id === action.id);
+                        const isActive = globalIndex === activeIndex;
+                        const Icon = action.icon;
+                        const keys = action.shortcut
+                          ? action.shortcut.replace(/\s+then\s+/i, ' ').split(/\s+/)
+                          : null;
+
+                        return (
+                          <button
+                            key={action.id}
+                            type="button"
+                            onMouseEnter={() => setActiveIndex(globalIndex)}
+                            onClick={() => handleSelect(action)}
+                            className={cn(
+                              'flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[13px] transition-colors',
+                              isActive
+                                ? 'bg-primary/10 text-primary font-medium'
+                                : 'text-foreground hover:bg-secondary/70'
+                            )}
+                          >
+                            <span className="flex items-center gap-2.5 truncate">
+                              <Icon
+                                className={cn(
+                                  'h-4 w-4 shrink-0',
+                                  isActive ? 'text-primary' : 'text-muted-foreground'
+                                )}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{action.label}</span>
+                            </span>
+                            <span className="ml-3 flex shrink-0 items-center gap-1.5">
+                              {keys && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  {keys.map((k) => (
+                                    <kbd
+                                      key={k}
+                                      className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                                    >
+                                      {k}
+                                    </kbd>
+                                  ))}
+                                </span>
+                              )}
+                              {isActive && (
+                                <CornerDownLeft className="h-3.5 w-3.5 text-primary/70" aria-hidden="true" />
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </DialogPrimitive.Popup>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+    </>
+  );
+}

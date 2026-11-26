@@ -78,36 +78,36 @@ export default function Sidebar() {
   // ─── Sidebar Content (shared between desktop & mobile) ───────────────────
 
   const sidebarContent = (
-    <>
-      {/* Logo Header */}
+    <div className="flex flex-1 flex-col bg-card overflow-hidden">
+      {/* Compact Brand Header */}
       <div
         className={cn(
-          'flex items-center bg-[#1D63DC] text-white shrink-0',
-          collapsed && !isMobile ? 'justify-center pb-5 pt-3.5' : 'px-4 gap-3 pb-6 pt-4',
+          'flex h-14 items-center border-b border-border shrink-0',
+          collapsed && !isMobile ? 'justify-center px-2' : 'px-4 gap-3',
         )}
       >
         <SmartCampusLogo
           size="sm"
-          tone="inverted"
+          tone="primary"
           subtitle={config.logoText}
           showText={!collapsed || isMobile}
         />
         {/* Collapse toggle — desktop only, inside header */}
-        {!isMobile && (!collapsed ? (
+        {!isMobile && !collapsed && (
           <button
             onClick={toggleCollapsed}
-            className="ml-auto w-6 h-6 rounded-md flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-1"
+            className="ml-auto w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             title="Collapse sidebar"
             aria-label="Collapse sidebar"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-        ) : null)}
+        )}
         {/* Close button — mobile only */}
         {isMobile && (
           <button
             onClick={() => setMobileOpen(false)}
-            className="ml-auto w-6 h-6 rounded-md flex items-center justify-center text-white/80 hover:text-white hover:bg-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-1"
+            className="ml-auto w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             aria-label="Close sidebar"
           >
             <X className="w-4 h-4" />
@@ -115,10 +115,10 @@ export default function Sidebar() {
         )}
       </div>
 
-      {/* Rounded white sheet below blue header */}
-      <div className="flex flex-1 flex-col rounded-t-2xl bg-card -mt-3 overflow-hidden">
+      {/* Navigation + Footer */}
+      <div className="flex flex-1 flex-col overflow-hidden">
         {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto py-3" role="navigation" aria-label="Main navigation">
+        <nav className="flex-1 overflow-y-auto py-4" role="navigation" aria-label="Main navigation">
           {config.groups.map((group) => (
             <NavGroupSection
               key={group.label}
@@ -241,7 +241,7 @@ export default function Sidebar() {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 
   // ─── Desktop Sidebar ─────────────────────────────────────────────────────
@@ -343,29 +343,42 @@ function NavLink({
 }) {
   const active = isRouteActive(pathname, item.href, item.exact);
   const Icon = item.icon;
+  const shortKeys = item.shortcut
+    ? item.shortcut.replace(/\s+then\s+/i, ' ').split(/\s+/)
+    : null;
 
   return (
     <Link
       href={item.href}
       title={collapsed ? item.label : undefined}
       className={cn(
-        'flex items-center gap-3 py-[7px] rounded-md transition-colors relative group',
+        'flex items-center gap-2.5 py-[7px] rounded-md transition-colors relative group',
         collapsed ? 'justify-center px-0' : 'px-3',
         active
-          ? 'bg-primary text-primary-foreground font-medium shadow-xs'
-          : 'text-secondary-foreground hover:bg-[#EEF4FF] hover:text-primary dark:hover:bg-secondary dark:hover:text-foreground',
+          ? 'bg-primary/10 text-primary font-semibold'
+          : 'text-secondary-foreground hover:bg-secondary/70 hover:text-foreground',
       )}
       aria-current={active ? 'page' : undefined}
     >
       <Icon
         className={cn(
-          'w-[18px] h-[18px] shrink-0 transition-colors',
-          active ? 'text-primary-foreground' : 'text-muted-foreground group-hover:text-primary dark:group-hover:text-foreground',
+          'w-[17px] h-[17px] shrink-0 transition-colors',
+          active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground',
         )}
       />
 
       {!collapsed && (
-        <span className="text-[13px] leading-none">{item.label}</span>
+        <span className="text-[13px] leading-none flex-1 truncate">{item.label}</span>
+      )}
+
+      {!collapsed && shortKeys && (
+        <span className="hidden lg:inline-flex items-center gap-0.5 text-[10px] font-mono text-muted-foreground/60 opacity-0 group-hover:opacity-100 transition-opacity">
+          {shortKeys.map((k) => (
+            <kbd key={k} className="rounded border border-border/80 bg-background/70 px-1 py-0.5 leading-none">
+              {k}
+            </kbd>
+          ))}
+        </span>
       )}
 
       {/* Tooltip for collapsed state */}

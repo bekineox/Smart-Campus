@@ -1,60 +1,54 @@
 "use client";
 
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AnalyticsStats } from "./types";
-import { useRouter } from "next/navigation";
+import { PriorityBadge } from "@/components/ui/priority-badge";
+import type { AnalyticsStats } from "./types";
 
-export function PriorityBreakdown({
-  stats,
-}: {
-  stats: AnalyticsStats;
-}) {
-  const router = useRouter();
+const PRIORITY_BAR_COLORS: Record<string, string> = {
+  CRITICAL: "bg-rose-600",
+  HIGH: "bg-orange-500",
+  MEDIUM: "bg-amber-500",
+  LOW: "bg-slate-400",
+};
+
+export function PriorityBreakdown({ stats }: { stats: AnalyticsStats }) {
+  const ordered = ["CRITICAL", "HIGH", "MEDIUM", "LOW"].map((key) => [
+    key,
+    Number(stats.byPriority[key] ?? 0),
+  ] as const);
+
   return (
-    <Card className="lg:col-span-2">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-base font-bold">
-          Report Priority Breakdown
-        </CardTitle>
-        <CardDescription>
-          Auditing reports grouped by critical impact priority levels.
-          Click a circle to view issues.
+        <CardTitle className="text-[15px] font-semibold">Priority Breakdown</CardTitle>
+        <CardDescription className="text-[12px]">
+          Reports grouped by urgency level. Select a tier to filter the queue.
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex items-center justify-around flex-wrap gap-6 py-6">
-        {Object.entries(stats.byPriority).map(([priority, count]: [string, any]) => {
-          const percent = stats.total
-            ? Math.round((count / stats.total) * 100)
-            : 0;
-          const colors: Record<string, string> = {
-            LOW: "border-emerald-500 text-emerald-500 bg-emerald-50 hover:bg-emerald-100/60",
-            MEDIUM:
-              "border-blue-500 text-blue-500 bg-blue-50 hover:bg-blue-100/60",
-            HIGH: "border-amber-500 text-amber-500 bg-amber-50 hover:bg-amber-100/60",
-            CRITICAL:
-              "border-rose-500 text-rose-500 bg-rose-50 hover:bg-rose-100/60",
-          };
+      <CardContent className="space-y-3">
+        {ordered.map(([priority, count]) => {
+          const percent = stats.total ? Math.round((count / stats.total) * 100) : 0;
 
           return (
-            <div
+            <Link
               key={priority}
-              onClick={() =>
-                router.push(
-                  `/admin/issues?priority=${priority.toLowerCase()}`,
-                )
-              }
-              className={`w-28 h-28 rounded-full border-2 ${colors[priority]} flex flex-col items-center justify-center text-center shadow-sm cursor-pointer hover:scale-105 active:scale-95 transition-all duration-200`}
+              href={`/admin/issues?priority=${priority}`}
+              className="group -mx-2 block space-y-1.5 rounded-md px-2 py-1.5 transition-colors hover:bg-secondary/50"
             >
-              <span className="text-[10px] font-bold uppercase tracking-wider">
-                {priority}
-              </span>
-              <span className="text-xl font-black mt-1 leading-none">
-                {count}
-              </span>
-              <span className="text-[10px] font-bold mt-1 opacity-80">
-                {percent}% share
-              </span>
-            </div>
+              <div className="flex items-center justify-between gap-2">
+                <PriorityBadge priority={priority} />
+                <span className="text-[12.5px] tabular-nums text-muted-foreground">
+                  <span className="font-semibold text-foreground">{count}</span> ({percent}%)
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                <div
+                  className={`h-full rounded-full transition-all ${PRIORITY_BAR_COLORS[priority] ?? "bg-primary"}`}
+                  style={{ width: `${percent}%` }}
+                />
+              </div>
+            </Link>
           );
         })}
       </CardContent>

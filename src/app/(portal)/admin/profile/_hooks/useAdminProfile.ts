@@ -24,22 +24,7 @@ export function useAdminProfile() {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   /*
-   * Authentication guard.
-   *
-   * fetchWithAuth is responsible for attaching authentication
-   * credentials, so the component does not need to keep the
-   * token in React state.
-   */
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-
-    if (!token) {
-      router.replace('/login');
-    }
-  }, [router]);
-
-  /*
-   * Profile
+   * Profile (auth is handled by the admin layout's verifySession + fetchWithAuth)
    */
   const {
     data: profile,
@@ -51,6 +36,9 @@ export function useAdminProfile() {
       const response = await fetchWithAuth('/api/auth/profile');
 
       if (!response.ok) {
+        if (response.status === 401) {
+          router.replace('/login');
+        }
         throw new Error('Failed to fetch profile');
       }
 

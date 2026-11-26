@@ -3,11 +3,19 @@
 import { fetchWithAuth } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import Topbar from "@/components/layout/topbar";
+import { PageContainer } from "@/components/layout/page-container";
 import {
-  BarChart3,
-  Loader2,
-} from "lucide-react";
+  PageHeader,
+  PageHeaderHeading,
+  PageHeaderDescription,
+  PageHeaderActions,
+} from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
+import { CardSkeletonList } from "@/components/ui/feedback/loading-state";
+import { ErrorState } from "@/components/ui/feedback/error-state";
 import { TopMetrics } from "@/features/dashboard/components/admin-analytics/TopMetrics";
 import { StatusDistribution } from "@/features/dashboard/components/admin-analytics/StatusDistribution";
 import { CategoryDistribution } from "@/features/dashboard/components/admin-analytics/CategoryDistribution";
@@ -16,28 +24,26 @@ import { DiagnosticAdvice } from "@/features/dashboard/components/admin-analytic
 
 export default function AnalyticsPage() {
   const router = useRouter();
-  const [token, setToken] = useState<string | null>(null);
 
-  useEffect(() => {
-    const t = localStorage.getItem("token");
-    if (!t) {
-      router.push("/login");
-    } else {
-      setToken(t);
-    }
-  }, [router]);
-
-  const { data: analyticsData, isLoading } = useQuery({
+  const {
+    data: analyticsData,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["admin-analytics"],
     queryFn: async () => {
-      const res = await fetchWithAuth("/api/dashboard/admin", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error("Failed to fetch analytics");
+      const res = await fetchWithAuth("/api/dashboard/admin");
+      if (!res.ok) {
+        if (res.status === 401) {
+          router.push("/login");
+        }
+        throw new Error("Failed to fetch analytics");
+      }
       const json = await res.json();
       return json.analytics;
     },
-    enabled: !!token,
   });
 
   const stats = analyticsData || {
@@ -49,41 +55,67 @@ export default function AnalyticsPage() {
     activeQueue: 0,
   };
 
-
-
-  if (!token) return null;
-
   return (
-    <div className="p-8 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <BarChart3 className="w-6 h-6 text-primary" /> Analytics Dashboard
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Platform-wide diagnostics, resolution rates, and category logs.
-        </p>
-      </div>
-
-      {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-24 text-muted-foreground bg-card border rounded-xl">
-          <Loader2 className="w-8 h-8 animate-spin mb-3 text-primary" />
-          <p className="text-sm font-medium">Crunching operational logs...</p>
-        </div>
-      ) : (
-        <>
-          <TopMetrics stats={stats} />
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <StatusDistribution stats={stats} />
-            <CategoryDistribution stats={stats} />
+    <div className="min-h-screen bg-background">
+      <Topbar />
+      <PageContainer className="space-y-6">
+        <PageHeader variant="banner">
+          <div>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
+              Institutional Insights
+            </p>
+            <PageHeaderHeading className="mt-1">
+              Campus Analytics
+            </PageHeaderHeading>
+            <PageHeaderDescription>
+              Platform-wide resolution diagnostics, category breakdown, and priority distribution.
+            </PageHeaderDescription>
           </div>
+          <PageHeaderActions>
+            <Link href="/admin/dashboard">
+              <Button variant="outline" className="h-9">
+                Executive Dashboard
+              </Button>
+            </Link>
+            <Link href="/admin/issues">
+              <Button className="h-9">
+                Browse Issues
+                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </PageHeaderActions>
+        </PageHeader>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <PriorityBreakdown stats={stats} />
-            <DiagnosticAdvice stats={stats} />
+        {isLoading ? (
+          <div className="space-y-6">
+            <CardSkeletonList count={4} columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />
+            <CardSkeletonList count={2} columns="grid-cols-1 lg:grid-cols-2" />
           </div>
-        </>
-      )}
+        ) : isError ? (
+          <ErrorState
+            description={error instanceof Error ? error.message : "Failed to load analytics data."}
+            action={
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                Retry
+              </Button>
+            }
+          />
+        ) : (
+          <>
+            <TopMetrics stats={stats} />
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <StatusDistribution stats={stats} />
+              <CategoryDistribution stats={stats} />
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <PriorityBreakdown stats={stats} />
+              <DiagnosticAdvice stats={stats} />
+            </div>
+          </>
+        )}
+      </PageContainer>
     </div>
   );
 }

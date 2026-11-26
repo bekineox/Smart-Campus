@@ -2,34 +2,28 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
 import type { AnalyticsData } from '../types';
 
-export function useDepartmentAnalytics(token: string | null | undefined) {
+export function useDepartmentAnalytics() {
   const { data: userProfile } = useQuery({
-    queryKey: ['user-profile', token],
+    queryKey: ['user-profile'],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/auth/profile', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetchWithAuth('/api/auth/profile');
       if (!response.ok) throw new Error('Failed to fetch profile');
       return response.json();
     },
-    enabled: !!token,
   });
 
   const isManager = userProfile?.isManager ?? false;
 
   const { data, isLoading, error } = useQuery<AnalyticsData>({
-    queryKey: ['department-analytics', token],
+    queryKey: ['department-analytics'],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/dashboard/department', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const response = await fetchWithAuth('/api/dashboard/department');
       if (!response.ok) {
         throw new Error('Failed to fetch analytics data');
       }
       const json = await response.json();
       return json.analytics;
     },
-    enabled: !!token,
   });
 
   return {

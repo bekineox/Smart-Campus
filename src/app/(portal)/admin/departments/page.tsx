@@ -3,7 +3,8 @@
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Building2, Plus, Loader2, Trash2 } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, Building2, Plus, Loader2, Trash2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +20,10 @@ type Department = {
   id: string;
   name: string;
   isOperational: boolean;
+  _count?: {
+    staff: number;
+    issues: number;
+  };
 };
 
 export default function DepartmentsAdminPage() {
@@ -95,11 +100,16 @@ export default function DepartmentsAdminPage() {
   return (
     <div className="min-h-screen bg-background">
       <Topbar />
-      <PageContainer>
-        <PageHeader>
+      <PageContainer className="space-y-6">
+        <PageHeader variant="banner">
           <div>
-            <PageHeaderHeading>Departments</PageHeaderHeading>
-            <PageHeaderDescription>Manage campus departments and oversight teams.</PageHeaderDescription>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
+              Organization &amp; Routing
+            </p>
+            <PageHeaderHeading className="mt-1">Departments</PageHeaderHeading>
+            <PageHeaderDescription>
+              Manage operational campus teams, staff coverage, and active issue workloads.
+            </PageHeaderDescription>
           </div>
         </PageHeader>
 
@@ -125,34 +135,62 @@ export default function DepartmentsAdminPage() {
                   </p>
                 </div>
                 <div className="divide-y divide-border/60">
-                  {departments.map((dept) => (
-                    <div
-                      key={dept.id}
-                      className="flex items-center justify-between p-4 transition-colors hover:bg-secondary/30"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                          <Building2 className="h-4 w-4" />
-                        </div>
-                        <span className="text-sm font-semibold text-foreground">{dept.name}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="mr-2 font-mono text-[12px] text-muted-foreground">
-                          ID: {dept.id.slice(0, 8).toUpperCase()}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setPendingDeleteDept(dept)}
-                          disabled={deleteDeptMutation.isPending}
-                          aria-label={`Delete ${dept.name}`}
-                          className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  {departments.map((dept) => {
+                    const staffCount = dept._count?.staff ?? 0;
+                    const activeCount = dept._count?.issues ?? 0;
+
+                    return (
+                      <div
+                        key={dept.id}
+                        className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-secondary/30"
+                      >
+                        <Link
+                          href={`/admin/departments/${dept.id}`}
+                          className="group flex min-w-0 flex-1 items-center gap-3"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <Building2 className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                                {dept.name}
+                              </span>
+                              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                            </div>
+                            <div className="mt-0.5 flex items-center gap-3 text-[11.5px] tabular-nums text-muted-foreground">
+                              <span className="inline-flex items-center gap-1">
+                                <Users className="h-3 w-3" aria-hidden="true" />
+                                {staffCount} staff
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className={activeCount > 0 ? 'font-medium text-foreground' : ''}>
+                                {activeCount} active {activeCount === 1 ? 'issue' : 'issues'}
+                              </span>
+                            </div>
+                          </div>
+                        </Link>
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/admin/departments/${dept.id}`}
+                            className="rounded-md border border-border bg-background px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-secondary"
+                          >
+                            View workload
+                          </Link>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setPendingDeleteDept(dept)}
+                            disabled={deleteDeptMutation.isPending}
+                            aria-label={`Delete ${dept.name}`}
+                            className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

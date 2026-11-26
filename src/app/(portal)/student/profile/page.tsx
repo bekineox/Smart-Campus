@@ -4,10 +4,10 @@ import { fetchWithAuth, clearAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { SecurityInfo } from '@/lib/types/security';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
-import { Loader2, User, Settings, Check, X, Key, Monitor } from 'lucide-react';
+import { Loader2, User, Check, X, Key, Monitor } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 import { ProfileIssue } from './_components/constants';
@@ -18,7 +18,6 @@ import { SessionsTab } from '@/features/users/components/profile/SessionsTab';
 export default function StudentProfilePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<string | null>(null);
 
   // Tab State
   const [activeTab, setActiveTab] = useState<'general' | 'security' | 'sessions'>('general');
@@ -32,21 +31,17 @@ export default function StudentProfilePage() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  useEffect(() => {
-    const t = localStorage.getItem('token');
-    if (!t) {
-      router.push('/login');
-    } else {
-      setToken(t);
-    }
-  }, [router]);
-
   // Fetch current profile details
   const { data: profile, isLoading: isProfileLoading, isError } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/auth/profile');
-      if (!res.ok) throw new Error('Failed to fetch profile');
+      if (!res.ok) {
+        if (res.status === 401) {
+          router.push('/login');
+        }
+        throw new Error('Failed to fetch profile');
+      }
       return res.json();
     },
   });

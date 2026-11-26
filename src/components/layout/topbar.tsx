@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import { useSession } from '@/components/providers/session-provider';
 import { useTheme } from '@/components/providers/theme-provider';
 import { MobileMenuTrigger } from '@/components/layout/sidebar';
+import { CommandPalette } from '@/components/layout/command-palette';
 import { getNavigationForRole } from '@/lib/navigation.config';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -212,9 +213,11 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         )}
       </div>
 
-      {/* Right: Search + Notifications + User */}
+      {/* Right: Command Palette + Search + Notifications + User */}
       <div className="flex items-center gap-2">
-        {/* Search */}
+        <CommandPalette />
+
+        {/* Optional Page Search */}
         {onSearchQueryChange && (
           <div className="relative hidden md:block">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

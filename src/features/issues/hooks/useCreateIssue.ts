@@ -39,12 +39,8 @@ export function useCreateIssue() {
 
   const createMutation = useMutation({
     mutationFn: async (formData: FormData) => {
-      const token = localStorage.getItem('token');
       const response = await fetchWithAuth('/api/issues', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         body: formData,
       });
       if (!response.ok) {

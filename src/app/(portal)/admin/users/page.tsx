@@ -2,9 +2,11 @@
 
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Loader2, Edit2, ShieldAlert } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Loader2, Edit2, Search, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import {
   Select,
   SelectContent,
@@ -36,6 +38,8 @@ type Department = {
   isOperational: boolean;
 };
 
+type RoleFilter = 'ALL' | 'STUDENT' | 'STAFF' | 'ADMIN';
+
 export default function UsersAdminPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
@@ -43,6 +47,8 @@ export default function UsersAdminPage() {
   const [editRole, setEditRole] = useState<'STUDENT' | 'STAFF' | 'ADMIN'>('STUDENT');
   const [editDeptId, setEditDeptId] = useState<string>('');
   const [editIsManager, setEditIsManager] = useState<boolean>(false);
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const { data: users = [], isLoading: isUsersLoading } = useQuery<User[]>({
     queryKey: ['admin-users-list'],
@@ -119,18 +125,95 @@ export default function UsersAdminPage() {
 
   const isLoading = isUsersLoading || isDeptsLoading;
 
+  const roleCounts = useMemo(
+    () => ({
+      ALL: users.length,
+      STUDENT: users.filter((u) => u.role === 'STUDENT').length,
+      STAFF: users.filter((u) => u.role === 'STAFF').length,
+      ADMIN: users.filter((u) => u.role === 'ADMIN').length,
+    }),
+    [users]
+  );
+
+  const filteredUsers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return users.filter((user) => {
+      if (roleFilter !== 'ALL' && user.role !== roleFilter) return false;
+      if (!q) return true;
+      return (
+        user.name.toLowerCase().includes(q) ||
+        user.email.toLowerCase().includes(q) ||
+        (user.department?.name?.toLowerCase().includes(q) ?? false)
+      );
+    });
+  }, [users, roleFilter, searchQuery]);
+
+  const filterTabs: Array<{ key: RoleFilter; label: string; count: number }> = [
+    { key: 'ALL', label: 'All', count: roleCounts.ALL },
+    { key: 'STUDENT', label: 'Students', count: roleCounts.STUDENT },
+    { key: 'STAFF', label: 'Staff', count: roleCounts.STAFF },
+    { key: 'ADMIN', label: 'Admins', count: roleCounts.ADMIN },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <Topbar />
-      <PageContainer>
-        <PageHeader>
+      <PageContainer className="space-y-6">
+        <PageHeader variant="banner">
           <div>
-            <PageHeaderHeading>Platform Users</PageHeaderHeading>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
+              Access Control
+            </p>
+            <PageHeaderHeading className="mt-1">Platform Users</PageHeaderHeading>
             <PageHeaderDescription>
-              Manage security roles and structural department access controls.
+              Manage security roles, department memberships, and manager permissions.
             </PageHeaderDescription>
           </div>
         </PageHeader>
+
+        {/* Search + Role Filter Pills */}
+        {!isLoading && users.length > 0 && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="inline-flex flex-wrap items-center rounded-lg border border-border bg-card p-1">
+              {filterTabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setRoleFilter(tab.key)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                    roleFilter === tab.key
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={cn(
+                      'rounded px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none',
+                      roleFilter === tab.key
+                        ? 'bg-white/20 text-white'
+                        : 'bg-secondary text-muted-foreground'
+                    )}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search name, email, team..."
+                aria-label="Search platform users"
+                className="h-9 pl-8 text-[13px]"
+              />
+            </div>
+          </div>
+        )}
 
         {isLoading ? (
           <TableSkeleton rows={6} columns={5} />
@@ -139,6 +222,12 @@ export default function UsersAdminPage() {
             icon={ShieldAlert}
             title="No users found"
             description="No users are currently registered on the platform."
+          />
+        ) : filteredUsers.length === 0 ? (
+          <EmptyState
+            icon={ShieldAlert}
+            title="No matching users"
+            description="Try adjusting your role filter or search query."
           />
         ) : (
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
@@ -164,7 +253,7 @@ export default function UsersAdminPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
-                  {users.map((user) => {
+                  {filteredUsers.map((user) => {
                     const isEditing = editingUserId === user.id;
                     const isPending =
                       updateUserMutation.isPending && updateUserMutation.variables?.userId === user.id;

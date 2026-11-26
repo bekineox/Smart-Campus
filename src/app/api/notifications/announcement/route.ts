@@ -44,12 +44,12 @@ export async function POST(req: Request) {
       targetType: 'Announcement',
       metadata: {
         recipients: result.length,
-        messagePreview: parsed.data.message.slice(0, 120),
+        messagePreview: parsed.data.message.slice(0, 500),
       },
     });
 
     return NextResponse.json({ count: result.length }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: 'Failed to create announcement' },
       { status: 500 }
