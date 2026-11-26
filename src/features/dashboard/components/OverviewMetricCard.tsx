@@ -1,9 +1,8 @@
-import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import type { DashboardMetric } from './types';
 import { cn } from '@/lib/utils';
-import { Loader2 } from 'lucide-react';
 
 export function OverviewMetricCard({
   metric,
@@ -17,41 +16,66 @@ export function OverviewMetricCard({
   const cardContent = (
     <Card
       className={cn(
-        'group flex flex-col justify-between shadow-sm transition-all',
-        metric.href ? 'cursor-pointer hover:border-primary/25 hover:shadow-md' : '',
-        !metric.href && 'h-full'
-      )}>
-      <CardContent className="flex flex-col justify-between h-full p-5">
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <p className={cn("text-[13px] font-semibold text-muted-foreground", metric.href && "group-hover:text-primary transition-colors")}>
-            {metric.label}
-          </p>
-          {metric.subtitle && (
-            <p className="text-[12px] text-muted-foreground mt-1 line-clamp-1">{metric.subtitle}</p>
+        'group h-full py-0 transition-all duration-150',
+        metric.href ? 'cursor-pointer hover:border-primary/35 hover:shadow-sm' : ''
+      )}
+    >
+      <CardContent className="flex h-full flex-col justify-between p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <p
+                className={cn(
+                  'text-[13px] font-medium text-muted-foreground',
+                  metric.href && 'group-hover:text-foreground transition-colors'
+                )}
+              >
+                {metric.label}
+              </p>
+              {metric.href && (
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 text-muted-foreground/60 opacity-0 transition-opacity group-hover:opacity-100"
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+          </div>
+          <div
+            className={cn(
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/60',
+              metric.bg ?? 'bg-secondary'
+            )}
+          >
+            <Icon className={cn('h-4 w-4', metric.color)} aria-hidden="true" />
+          </div>
+        </div>
+
+        <div className="mt-4">
+          {isLoading ? (
+            <div className="space-y-2">
+              <div className="h-8 w-16 animate-pulse rounded bg-secondary" />
+              <div className="h-3.5 w-28 animate-pulse rounded bg-secondary" />
+            </div>
+          ) : (
+            <>
+              <p className="text-[28px] font-semibold leading-none tracking-tight tabular-nums text-foreground">
+                {metric.value}
+              </p>
+              {metric.subtitle && (
+                <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+                  {metric.subtitle}
+                </p>
+              )}
+            </>
           )}
         </div>
-        <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", metric.bg ?? "bg-background ring-1 ring-border")}>
-          <Icon className={cn("h-4 w-4", metric.color)} />
-        </div>
-      </div>
-      <div>
-        <p className={cn("text-3xl font-bold text-foreground", metric.href && "group-hover:text-primary transition-colors")}>
-          {isLoading ? <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /> : metric.value}
-        </p>
-        {metric.href && (
-          <div className="mt-1 flex items-center justify-end">
-            <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-          </div>
-        )}
-      </div>
-    </CardContent>
+      </CardContent>
     </Card>
   );
 
   if (metric.href) {
     return (
-      <Link href={metric.href} className="block h-full">
+      <Link href={metric.href} className="block h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         {cardContent}
       </Link>
     );

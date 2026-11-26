@@ -10,6 +10,7 @@ import {
 import type { ImpactLevel } from '@/shared';
 import { getSlaInfo } from '@/features/issues/utils/sla';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { PriorityBadge } from '@/components/ui/priority-badge';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import { Building2, ChevronRight, Flame, MapPin, ThumbsUp, Users } from 'lucide-react';
 
@@ -43,7 +44,7 @@ export function IssueCard({
     <article
       onClick={!href ? onClick : undefined}
       className={cn(
-        'group relative w-full rounded-xl border border-border bg-card p-4 text-left shadow-card transition-all hover:border-primary/25 hover:shadow-card-hover',
+        'group relative w-full rounded-lg border border-border bg-card p-4 text-left shadow-xs transition-all hover:border-primary/30 hover:shadow-sm',
         (onClick || href) && 'cursor-pointer',
         className
       )}
@@ -79,7 +80,10 @@ export function IssueCard({
                 </h3>
               )}
             </div>
-            <StatusBadge status={issue.status} />
+            <div className="flex shrink-0 items-center gap-1.5">
+              <PriorityBadge priority={issue.priority} />
+              <StatusBadge status={issue.status} />
+            </div>
           </div>
 
           {!compact && (

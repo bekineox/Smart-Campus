@@ -37,8 +37,10 @@ type GoogleWindow = Window & {
 
 // Keep GSI initialization once per clientId across React StrictMode remounts and /login <-> /register transitions
 let initializedClientId: string | null = null;
-let activeSuccessHandler: ((response: { credential?: string }) => void) | null = null;
-let activeErrorHandler: (() => void) | null = null;
+const gsiHandlers: {
+  onSuccess?: (response: { credential?: string }) => void;
+  onError?: () => void;
+} = {};
 
 /**
  * Shared 1-click Google OAuth button with configuration & error handling.
@@ -54,8 +56,10 @@ export function GoogleAuthButton({ onSuccess, isRegister = false }: GoogleAuthBu
 
   const failureMessage = isRegister ? 'Google Registration Failed' : 'Google Login Failed';
 
-  activeSuccessHandler = handleGoogleSuccess;
-  activeErrorHandler = () => setError(failureMessage);
+  useEffect(() => {
+    gsiHandlers.onSuccess = handleGoogleSuccess;
+    gsiHandlers.onError = () => setError(failureMessage);
+  }, [handleGoogleSuccess, setError, failureMessage]);
 
   useEffect(() => {
     if (!isConfigured || !scriptLoadedSuccessfully || !btnContainerRef.current) {
@@ -72,10 +76,10 @@ export function GoogleAuthButton({ onSuccess, isRegister = false }: GoogleAuthBu
         client_id: clientId,
         callback: (credentialResponse) => {
           if (!credentialResponse?.credential) {
-            activeErrorHandler?.();
+            gsiHandlers.onError?.();
             return;
           }
-          activeSuccessHandler?.(credentialResponse);
+          gsiHandlers.onSuccess?.(credentialResponse);
         },
       });
       initializedClientId = clientId;

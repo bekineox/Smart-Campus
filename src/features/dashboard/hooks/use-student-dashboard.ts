@@ -3,11 +3,12 @@ import { fetchWithAuth } from "@/lib/api";
 import { type IssueLike } from "@/lib/design-system";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
-  BarChart3,
   CheckCircle2,
+  Clock3,
+  FileText,
   ThumbsUp,
 } from "lucide-react";
+import type { DashboardMetric } from "@/features/dashboard/components/types";
 
 export function useStudentDashboard() {
   const router = useRouter();
@@ -33,55 +34,59 @@ export function useStudentDashboard() {
     trendingIssues = [],
   } = dashboardData || {};
 
-  const myReports = stats.myReports || 0;
-  const openIssues = stats.openIssues || 0;
-  const resolvedIssues = stats.resolvedIssues || 0;
-  const votesContributed = stats.votesContributed || 0;
+  const myReports: number = stats.myReports ?? 0;
+  const myOpenIssues: number = stats.myOpenIssues ?? 0;
+  const myResolvedIssues: number = stats.myResolvedIssues ?? 0;
+  const votesContributed: number = stats.votesContributed ?? 0;
 
-  const kpis = [
+  const campusOpenIssues: number = stats.campusOpenIssues ?? stats.openIssues ?? 0;
+  const campusResolvedIssues: number = stats.campusResolvedIssues ?? stats.resolvedIssues ?? 0;
+
+  const personalKpis: DashboardMetric[] = [
     {
-      label: "Issues Reported",
+      label: "Your Submitted Reports",
       value: myReports,
-      subtitle: "Your submissions",
-      icon: BarChart3,
-      color: "text-[#1D63DC]",
-      bg: "bg-[#EBF3FF] dark:bg-blue-500/15",
+      subtitle: "Total issues you filed",
+      icon: FileText,
+      color: "text-primary",
+      bg: "bg-primary/10",
       href: "/student/my-reports",
     },
     {
-      label: "Open Issues",
-      value: openIssues,
-      subtitle: "Campus-wide active",
-      icon: AlertTriangle,
-      color: "text-[#D97706]",
-      bg: "bg-[#FEF6E6] dark:bg-amber-500/15",
-      href: "/student/issues?status=open",
+      label: "Your Open Reports",
+      value: myOpenIssues,
+      subtitle: "Currently active or in review",
+      icon: Clock3,
+      color: "text-amber-600 dark:text-amber-400",
+      bg: "bg-amber-500/10",
+      href: "/student/my-reports",
     },
     {
-      label: "Resolved Issues",
-      value: resolvedIssues,
-      subtitle: "Successfully closed",
+      label: "Your Resolved Reports",
+      value: myResolvedIssues,
+      subtitle: "Closed & verified fixes",
       icon: CheckCircle2,
-      color: "text-[#16A34A]",
-      bg: "bg-[#EAFBF0] dark:bg-emerald-500/15",
-      href: "/student/issues?status=RESOLVED",
+      color: "text-emerald-600 dark:text-emerald-400",
+      bg: "bg-emerald-500/10",
+      href: "/student/my-reports",
     },
     {
-      label: "Votes Contributed",
+      label: "Support Votes Given",
       value: votesContributed,
-      subtitle: "Issues you supported",
+      subtitle: "Campus reports you endorsed",
       icon: ThumbsUp,
-      color: "text-[#7C3AED]",
-      bg: "bg-[#F3EEFF] dark:bg-violet-500/15",
+      color: "text-violet-600 dark:text-violet-400",
+      bg: "bg-violet-500/10",
       href: "/student/issues?voted=true",
     },
   ];
 
   const mappedRecentUpdates = recentUpdates.map((issue: IssueLike) => {
-    let text = "Recently reported";
+    let text = "Reported and queued for review";
     if (issue.status === "RESOLVED") text = "Marked as resolved";
-    else if (issue.status === "IN_PROGRESS")
-      text = "Status changed to in progress";
+    else if (issue.status === "VERIFICATION") text = "Awaiting student verification";
+    else if (issue.status === "IN_PROGRESS") text = "Repair in progress";
+    else if (issue.status === "REJECTED") text = "Closed as rejected";
     else if (issue.assignedDepartment?.name)
       text = `Assigned to ${issue.assignedDepartment.name}`;
 
@@ -89,6 +94,8 @@ export function useStudentDashboard() {
       id: issue.id,
       title: issue.title,
       category: issue.category,
+      status: issue.status,
+      updatedAt: issue.updatedAt,
       text,
     };
   });
@@ -97,7 +104,11 @@ export function useStudentDashboard() {
     isLoading,
     isError,
     dashboardData,
-    kpis,
+    kpis: personalKpis,
+    campusStats: {
+      openIssues: campusOpenIssues,
+      resolvedIssues: campusResolvedIssues,
+    },
     recentIssues,
     trendingIssues,
     mappedRecentUpdates,

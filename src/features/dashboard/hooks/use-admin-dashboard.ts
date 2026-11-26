@@ -4,17 +4,17 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  ListChecks,
-  ShieldCheck,
+  ClipboardList,
+  Inbox,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import {
+  formatResolutionDuration,
+  type DashboardMetric,
+} from '@/features/dashboard/components/types';
 
 export function useAdminDashboard() {
   const router = useRouter();
-  const [visibleMonth, setVisibleMonth] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
   const [impactSortBy, setImpactSortBy] = useState<'impactLevel' | 'affectedStudentsCount'>(
     'affectedStudentsCount'
   );
@@ -37,78 +37,93 @@ export function useAdminDashboard() {
   });
 
   const dashboard = dashboardData || {
-    total: 0, reported: 0, assigned: 0, inProgress: 0, verification: 0, resolved: 0, rejected: 0,
-    active: 0, assignedOrBeyond: 0, critical: 0, totalVotes: 0, resolutionRate: 0, assignmentRate: 0, escalationRate: 0, engagementRate: 0,
-    trend: [], departmentRows: [], recentReports: [], activityLevels: {},
-    issuesByImpactLevel: [], issuesByAffectedCount: []
+    total: 0,
+    reported: 0,
+    assigned: 0,
+    inProgress: 0,
+    verification: 0,
+    resolved: 0,
+    rejected: 0,
+    active: 0,
+    unassigned: 0,
+    overdue: 0,
+    assignedOrBeyond: 0,
+    critical: 0,
+    totalVotes: 0,
+    resolutionRate: 0,
+    assignmentRate: 0,
+    escalationRate: 0,
+    engagementRate: 0,
+    averageResolutionTimeMs: 0,
+    byCategory: {},
+    byPriority: {},
+    trend: [],
+    departmentRows: [],
+    departmentPerformance: [],
+    recentReports: [],
+    attentionIssues: [],
+    recentActivity: [],
+    activityLevels: {},
+    issuesByImpactLevel: [],
+    issuesByAffectedCount: [],
   };
 
-  const overviewCards = useMemo(() => [
-    {
-      label: 'All Issues',
-      value: String(dashboard.total),
-      denominator: String(Math.max(dashboard.total + dashboard.active, 1)),
-      subtitle: `${dashboard.active} active cases need admin visibility`,
-      progress: dashboard.total ? Math.round((dashboard.total / Math.max(dashboard.total + dashboard.active, 1)) * 100) : 0,
-      color: '#1D63DC',
-      bg: 'bg-[#EBF3FF]/50 dark:bg-blue-500/10',
-      icon: ListChecks,
-      href: '/admin/issues',
-    },
-    {
-      label: 'Assigned Flow',
-      value: String(dashboard.assignedOrBeyond),
-      denominator: String(Math.max(dashboard.total, 1)),
-      subtitle: `${dashboard.assignmentRate}% of reports have an owner`,
-      progress: dashboard.assignmentRate,
-      color: '#7C3AED',
-      bg: 'bg-[#F3EEFF]/50 dark:bg-violet-500/10',
-      icon: ShieldCheck,
-      href: '/admin/issues?status=ASSIGNED',
-    },
-    {
-      label: 'Resolved',
-      value: String(dashboard.resolved),
-      denominator: String(Math.max(dashboard.total, 1)),
-      subtitle: `${dashboard.resolutionRate}% of campus reports are resolved`,
-      progress: dashboard.resolutionRate,
-      color: '#16A34A',
-      bg: 'bg-[#EAFBF0]/50 dark:bg-emerald-500/10',
-      icon: CheckCircle2,
-      href: '/admin/issues?status=RESOLVED',
-    },
-    {
-      label: 'Critical',
-      value: String(dashboard.critical),
-      denominator: String(Math.max(dashboard.total, 1)),
-      subtitle: `${dashboard.escalationRate}% currently marked critical priority`,
-      progress: dashboard.escalationRate,
-      color: '#E11D48',
-      bg: 'bg-[#FFEBEF]/50 dark:bg-rose-500/10',
-      icon: AlertTriangle,
-      href: '/admin/issues?priority=CRITICAL',
-    },
-  ], [dashboard]);
+  const avgResolutionLabel = formatResolutionDuration(dashboard.averageResolutionTimeMs ?? 0);
 
-  const activityLevels = useMemo(() => {
-    const levels = new Map<string, number>();
-    Object.entries(dashboard.activityLevels).forEach(([key, val]) => {
-      levels.set(key, val as number);
-    });
-    return levels;
-  }, [dashboard.activityLevels]);
+  const executiveKpis = useMemo<DashboardMetric[]>(
+    () => [
+      {
+        label: 'Total Reported Issues',
+        value: dashboard.total,
+        subtitle: `${dashboard.active} open · ${dashboard.resolved} resolved`,
+        icon: ClipboardList,
+        color: 'text-primary',
+        bg: 'bg-primary/10',
+        href: '/admin/issues',
+      },
+      {
+        label: 'Open & Unassigned',
+        value: dashboard.active,
+        subtitle: `${dashboard.unassigned ?? 0} awaiting department routing`,
+        icon: Inbox,
+        color: 'text-violet-600 dark:text-violet-400',
+        bg: 'bg-violet-500/10',
+        href: '/admin/assignments',
+      },
+      {
+        label: 'Campus Resolution Rate',
+        value: `${dashboard.resolutionRate}%`,
+        subtitle: `Avg resolution time: ${avgResolutionLabel}`,
+        icon: CheckCircle2,
+        color: 'text-emerald-600 dark:text-emerald-400',
+        bg: 'bg-emerald-500/10',
+        href: '/admin/analytics',
+      },
+      {
+        label: 'Overdue & Critical',
+        value: dashboard.overdue ?? 0,
+        subtitle: `${dashboard.critical} critical priority currently active`,
+        icon: AlertTriangle,
+        color: 'text-rose-600 dark:text-rose-400',
+        bg: 'bg-rose-500/10',
+        href: '/admin/issues?priority=CRITICAL',
+      },
+    ],
+    [dashboard, avgResolutionLabel]
+  );
 
-  const sortedIssues = impactSortBy === 'impactLevel' ? dashboard.issuesByImpactLevel : dashboard.issuesByAffectedCount;
+  const sortedIssues =
+    impactSortBy === 'impactLevel'
+      ? dashboard.issuesByImpactLevel
+      : dashboard.issuesByAffectedCount;
 
   return {
     dashboard,
     isLoading,
-    overviewCards,
-    activityLevels,
+    overviewCards: executiveKpis,
+    avgResolutionLabel,
     sortedIssues,
     impactSortBy,
     setImpactSortBy,
-    visibleMonth,
-    setVisibleMonth,
   };
 }

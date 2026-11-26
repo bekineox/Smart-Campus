@@ -24,6 +24,13 @@ export class DashboardService {
       _count: { select: { upvotes: true } }
     };
 
+    const SLA_HOURS_BY_PRIORITY: Record<string, number> = {
+      CRITICAL: 4,
+      HIGH: 24,
+      MEDIUM: 72,
+      LOW: 168,
+    };
+
     const [
       total,
       totalVotes,
@@ -35,7 +42,9 @@ export class DashboardService {
       dateData,
       recentReports,
       issuesByAffectedCount,
-      issuesByImpactLevel
+      issuesByImpactLevel,
+      attentionIssues,
+      recentActivity,
     ] = await Promise.all([
       prisma.issue.count(),
       prisma.upvote.count(),
@@ -44,10 +53,30 @@ export class DashboardService {
       prisma.issue.groupBy({ by: ['category'], _count: { _all: true } }),
       prisma.issue.groupBy({ by: ['assignedDepartmentId', 'status'], _count: { _all: true } }),
       prisma.department.findMany({ select: { id: true, name: true } }),
-      prisma.issue.findMany({ select: { createdAt: true, updatedAt: true, status: true } }),
+      prisma.issue.findMany({ select: { createdAt: true, updatedAt: true, status: true, priority: true } }),
       prisma.issue.findMany({ orderBy: { createdAt: 'desc' }, take: 5, include: listIncludes }),
       prisma.issue.findMany({ orderBy: { affectedStudentsCount: 'desc' }, take: 10, include: listIncludes }),
       prisma.issue.findMany({ orderBy: { impactLevel: 'desc' }, take: 10, include: listIncludes }),
+      prisma.issue.findMany({
+        where: {
+          status: { notIn: ['RESOLVED', 'REJECTED'] },
+        },
+        orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
+        take: 5,
+        include: listIncludes,
+      }),
+      prisma.auditLog.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        select: {
+          id: true,
+          action: true,
+          targetType: true,
+          targetId: true,
+          createdAt: true,
+          actor: { select: { name: true, role: true } },
+        },
+      }),
     ]);
 
     let reported = 0, assigned = 0, inProgress = 0, verification = 0, resolved = 0, rejected = 0;
@@ -93,6 +122,10 @@ export class DashboardService {
     // ⚡ Bolt: Single O(n) pass over dateData using traditional for loop for performance
     const activityLevels: Record<string, number> = {};
     const trendMap = new Map<string, { opened: number; resolved: number }>();
+    let overdue = 0;
+    let totalResolutionMs = 0;
+    let resolvedDurationCount = 0;
+    const nowMs = now.getTime();
 
     for (let i = 0, len = dateData.length; i < len; i++) {
       const item = dateData[i];
@@ -114,8 +147,18 @@ export class DashboardService {
         const resolvedEntry = trendMap.get(resolvedKey) ?? { opened: 0, resolved: 0 };
         resolvedEntry.resolved++;
         trendMap.set(resolvedKey, resolvedEntry);
+
+        totalResolutionMs += Math.max(0, updatedAt.getTime() - createdAt.getTime());
+        resolvedDurationCount++;
+      } else if (item.status !== 'REJECTED' && item.status !== 'VERIFICATION') {
+        const targetHours = SLA_HOURS_BY_PRIORITY[item.priority] ?? SLA_HOURS_BY_PRIORITY.MEDIUM;
+        if (nowMs - createdAt.getTime() > targetHours * 60 * 60 * 1000) {
+          overdue++;
+        }
       }
     }
+
+    const averageResolutionTimeMs = resolvedDurationCount > 0 ? totalResolutionMs / resolvedDurationCount : 0;
 
     const trend = Array.from({ length: 8 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
@@ -134,16 +177,19 @@ export class DashboardService {
     });
 
     const deptMap = new Map(departments.map(d => [d.id, d.name]));
-    const departmentTotals = new Map<string, { total: number; active: number; resolved: number }>();
+    const departmentTotals = new Map<string, { id: string | null; name: string; total: number; active: number; resolved: number }>();
+    let unassigned = 0;
 
     for (let i = 0, len = departmentGroups.length; i < len; i++) {
       const group = departmentGroups[i];
-      const name = group.assignedDepartmentId ? (deptMap.get(group.assignedDepartmentId) ?? 'Unassigned') : 'Unassigned';
+      const deptId = group.assignedDepartmentId;
+      const name = deptId ? (deptMap.get(deptId) ?? 'Unassigned') : 'Unassigned';
+      const mapKey = deptId ?? '__unassigned__';
 
-      let current = departmentTotals.get(name);
+      let current = departmentTotals.get(mapKey);
       if (!current) {
-        current = { total: 0, active: 0, resolved: 0 };
-        departmentTotals.set(name, current);
+        current = { id: deptId, name, total: 0, active: 0, resolved: 0 };
+        departmentTotals.set(mapKey, current);
       }
 
       const countAll = group._count._all;
@@ -153,12 +199,23 @@ export class DashboardService {
         current.resolved += countAll;
       } else if (group.status !== 'REJECTED') {
         current.active += countAll;
+        if (!deptId) {
+          unassigned += countAll;
+        }
       }
     }
 
-    const departmentRows = Array.from(departmentTotals.entries())
-      .sort(([, a], [, b]) => b.total - a.total)
-      .slice(0, 5);
+    const departmentPerformance = Array.from(departmentTotals.values())
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 6)
+      .map((item) => ({
+        ...item,
+        resolutionRate: item.total ? Math.round((item.resolved / item.total) * 100) : 0,
+      }));
+
+    const departmentRows = departmentPerformance.map<[string, { total: number; active: number; resolved: number }]>(
+      (item) => [item.name, { total: item.total, active: item.active, resolved: item.resolved }]
+    );
 
     const byStatus = {
       REPORTED: reported,
@@ -198,6 +255,8 @@ export class DashboardService {
         resolved,
         rejected,
         active,
+        unassigned,
+        overdue,
         assignedOrBeyond,
         critical,
         totalVotes,
@@ -205,9 +264,15 @@ export class DashboardService {
         assignmentRate,
         escalationRate,
         engagementRate,
+        averageResolutionTimeMs,
+        byCategory,
+        byPriority,
         trend,
         departmentRows,
+        departmentPerformance,
         recentReports,
+        attentionIssues,
+        recentActivity,
         activityLevels,
         issuesByImpactLevel,
         issuesByAffectedCount,
@@ -264,16 +329,19 @@ export class DashboardService {
         where: {
           ...where,
           status: {
-            in: ['ASSIGNED', 'IN_PROGRESS'],
-          },
-          affectedStudentsCount: {
-            gt: 0,
+            in: ['ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'],
           },
         },
-        orderBy: {
-          affectedStudentsCount: 'desc',
+        include: {
+          assignedDepartment: { select: { name: true } },
+          assignedStaff: { select: { name: true } },
+          _count: { select: { upvotes: true } },
         },
-        take: 5,
+        orderBy: [
+          { priority: 'desc' },
+          { createdAt: 'asc' },
+        ],
+        take: 8,
       }),
     ]);
 
@@ -297,15 +365,26 @@ export class DashboardService {
 
     const [
       myReports,
+      myStatusGroups,
       statusGroups,
       votesContributed,
-      recentIssues,
+      recentIssuesRaw,
       recentUpdates,
       trendingIssues,
     ] = await Promise.all([
       prisma.issue.count({
         where: {
           authorId: studentId,
+        },
+      }),
+
+      prisma.issue.groupBy({
+        by: ['status'],
+        where: {
+          authorId: studentId,
+        },
+        _count: {
+          _all: true,
         },
       }),
 
@@ -338,6 +417,14 @@ export class DashboardService {
               upvotes: true,
             },
           },
+          upvotes: {
+            where: {
+              userId: studentId,
+            },
+            select: {
+              id: true,
+            },
+          },
         },
       }),
 
@@ -345,7 +432,7 @@ export class DashboardService {
         orderBy: {
           updatedAt: 'desc',
         },
-        take: 4,
+        take: 5,
         include: {
           assignedDepartment: {
             select: {
@@ -357,6 +444,18 @@ export class DashboardService {
 
       this.getTrendingIssues(),
     ]);
+
+    let myOpenIssues = 0;
+    let myResolvedIssues = 0;
+
+    for (let i = 0; i < myStatusGroups.length; i++) {
+      const g = myStatusGroups[i];
+      if (OPEN_STATUSES.includes(g.status)) {
+        myOpenIssues += g._count._all;
+      } else if (g.status === 'RESOLVED') {
+        myResolvedIssues += g._count._all;
+      }
+    }
 
     let openIssues = 0;
     let resolvedIssues = 0;
@@ -370,11 +469,20 @@ export class DashboardService {
       }
     }
 
+    const recentIssues = recentIssuesRaw.map(({ upvotes, ...issue }) => ({
+      ...issue,
+      hasUpvoted: upvotes.length > 0,
+    }));
+
     return {
       stats: {
         myReports,
+        myOpenIssues,
+        myResolvedIssues,
         openIssues,
         resolvedIssues,
+        campusOpenIssues: openIssues,
+        campusResolvedIssues: resolvedIssues,
         votesContributed,
       },
 
@@ -415,6 +523,9 @@ export class DashboardService {
       inProgress,
       overdue,
       resolvedThisMonth,
+      statusGroups,
+      criticalHigh,
+      campusReported,
     ] = await Promise.all([
       prisma.issue.count({
         where: {
@@ -454,11 +565,52 @@ export class DashboardService {
           },
         },
       }),
+
+      prisma.issue.groupBy({
+        by: ['status'],
+        where,
+        _count: {
+          _all: true,
+        },
+      }),
+
+      prisma.issue.count({
+        where: {
+          ...where,
+          status: {
+            notIn: ['RESOLVED', 'REJECTED'],
+          },
+          priority: {
+            in: ['CRITICAL', 'HIGH'],
+          },
+        },
+      }),
+
+      prisma.issue.count({
+        where: {
+          status: 'REPORTED',
+        },
+      }),
     ]);
+
+    let awaitingAction = 0;
+    let verification = 0;
+    let resolvedTotal = 0;
+    for (let i = 0; i < statusGroups.length; i++) {
+      const g = statusGroups[i];
+      if (g.status === 'ASSIGNED') awaitingAction = g._count._all;
+      else if (g.status === 'VERIFICATION') verification = g._count._all;
+      else if (g.status === 'RESOLVED') resolvedTotal = g._count._all;
+    }
 
     return {
       assigned,
+      awaitingAction,
       inProgress,
+      verification,
+      resolvedTotal,
+      criticalHigh,
+      campusReported,
       overdue,
       resolvedThisMonth,
     };

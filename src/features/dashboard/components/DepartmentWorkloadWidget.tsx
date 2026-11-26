@@ -1,8 +1,9 @@
-"use client";
+'use client';
 
-import { Building2, Loader2 } from 'lucide-react';
+import { ArrowUpRight, Building2 } from 'lucide-react';
 import Link from 'next/link';
-import { Card , CardContent} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import type { DepartmentPerformanceItem } from './types';
 
 interface DepartmentWorkloadStats {
   total: number;
@@ -12,60 +13,98 @@ interface DepartmentWorkloadStats {
 
 export function DepartmentWorkloadWidget({
   departmentRows,
+  departmentPerformance,
   isLoading,
 }: {
-  departmentRows: [string, DepartmentWorkloadStats][];
+  departmentRows?: [string, DepartmentWorkloadStats][];
+  departmentPerformance?: DepartmentPerformanceItem[];
   isLoading?: boolean;
 }) {
+  const items: DepartmentPerformanceItem[] =
+    departmentPerformance && departmentPerformance.length > 0
+      ? departmentPerformance
+      : (departmentRows ?? []).map(([name, stats]) => ({
+          id: null,
+          name,
+          total: stats.total,
+          active: stats.active,
+          resolved: stats.resolved,
+          resolutionRate: stats.total ? Math.round((stats.resolved / stats.total) * 100) : 0,
+        }));
+
   return (
-    <Card>
-      <CardContent className="p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
+    <Card className="py-0">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div>
-          <p className="text-[13px] font-semibold text-muted-foreground">Department Summary</p>
-          <h2 className="mt-1 text-[18px] font-bold text-foreground">Workload</h2>
+          <h2 className="text-[15px] font-semibold tracking-tight text-foreground">Department Performance</h2>
+          <p className="mt-0.5 text-[12px] text-muted-foreground">
+            Resolution rate and active backlog across operational units
+          </p>
         </div>
-        <Building2 className="h-5 w-5 text-primary" />
+        <Building2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
       </div>
 
-      <div className="space-y-3">
+      <CardContent className="p-5">
         {isLoading ? (
-          <div className="flex items-center justify-center py-8 text-muted-foreground">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            <span className="text-[13px] font-medium">Loading summary</span>
+          <div className="space-y-4">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="space-y-2">
+                <div className="flex justify-between">
+                  <div className="h-4 w-28 animate-pulse rounded bg-secondary" />
+                  <div className="h-4 w-16 animate-pulse rounded bg-secondary" />
+                </div>
+                <div className="h-1.5 w-full animate-pulse rounded-full bg-secondary" />
+              </div>
+            ))}
           </div>
-        ) : departmentRows.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border bg-secondary/30 px-4 py-6 text-center">
-            <p className="text-[13px] font-semibold text-foreground">No department data</p>
-            <p className="mt-1 text-[12px] text-muted-foreground">Assigned issues will be grouped here.</p>
+        ) : items.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-border bg-secondary/20 px-4 py-8 text-center">
+            <p className="text-[13px] font-semibold text-foreground">No department activity yet</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              Routed issues and department resolution rates will appear here.
+            </p>
           </div>
         ) : (
-          departmentRows.map(([department, stats]) => {
-            const progress = stats.total ? Math.round((stats.resolved / stats.total) * 100) : 0;
+          <div className="divide-y divide-border/60">
+            {items.map((dept) => {
+              const href = dept.id
+                ? `/admin/departments/${dept.id}`
+                : dept.name === 'Unassigned'
+                  ? '/admin/assignments'
+                  : '/admin/issues';
 
-            return (
-              <Link
-                key={department}
-                href={`/admin/issues?category=${department.toUpperCase()}`}
-                className="block border-b border-border pb-3 last:border-b-0 last:pb-0 cursor-pointer p-2 -mx-2 hover:bg-secondary/40 rounded-lg transition-colors group"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="truncate text-[13px] font-medium text-foreground group-hover:text-primary transition-colors">{department}</p>
-                  <p className="text-[12px] font-semibold text-muted-foreground">{stats.total} total</p>
-                </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
-                </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] font-medium text-muted-foreground">
-                  <span>{stats.active} active</span>
-                  <span>{progress}% resolved</span>
-                </div>
-              </Link>
-            );
-          })
+              return (
+                <Link
+                  key={dept.id ?? dept.name}
+                  href={href}
+                  className="group -mx-2 block rounded-md px-2 py-3 first:pt-1 last:pb-1 transition-colors hover:bg-secondary/40"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <p className="truncate text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors">
+                        {dept.name}
+                      </p>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3 text-[12px] tabular-nums">
+                      <span className="text-muted-foreground">{dept.active} open</span>
+                      <span className="font-semibold text-foreground">
+                        {dept.resolved}/{dept.total} resolved ({dept.resolutionRate}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
+                    <div
+                      className="h-full rounded-full bg-primary transition-all"
+                      style={{ width: `${dept.resolutionRate}%` }}
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         )}
-      </div>
-    </CardContent>
+      </CardContent>
     </Card>
   );
 }

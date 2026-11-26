@@ -1,24 +1,39 @@
 'use client';
 
-import { fetchWithAuth } from '@/lib/api';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Inbox,
+  Timer,
+} from 'lucide-react';
+import { fetchWithAuth } from '@/lib/api';
 import Topbar from '@/components/layout/topbar';
-import { CheckCircle2, Clock, AlertCircle, TrendingUp } from 'lucide-react';
-import type { IssueLike } from '@/lib/design-system';
-
+import { PageContainer } from '@/components/layout/page-container';
+import {
+  PageHeader,
+  PageHeaderHeading,
+  PageHeaderDescription,
+  PageHeaderActions,
+} from '@/components/layout/page-header';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { OverviewMetricCard } from '@/features/dashboard/components/OverviewMetricCard';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
-import type { DashboardMetric } from '@/features/dashboard/components/types';
-import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import {
+  formatResolutionDuration,
+  type DashboardMetric,
+} from '@/features/dashboard/components/types';
 
 export default function DepartmentDashboardPage() {
   const router = useRouter();
 
   // Auth is handled by the department layout's verifySession.
-  // No need to check localStorage here — doing so caused a race condition
-  // that redirected to /login before the cookie-based session was verified.
-
   const { data: dashboardData, isLoading } = useQuery({
     queryKey: ['department-dashboard'],
     queryFn: async () => {
@@ -36,84 +51,315 @@ export default function DepartmentDashboardPage() {
   });
 
   const stats = dashboardData || {};
-  const activeIssues = dashboardData?.activeIssues || [];
+  const analytics = stats.analytics || {};
+  const activeIssues = stats.activeIssues || [];
 
+  const awaitingAction: number = stats.awaitingAction ?? 0;
+  const inProgress: number = stats.inProgress ?? 0;
+  const verification: number = stats.verification ?? 0;
+  const resolvedTotal: number = stats.resolvedTotal ?? analytics.resolvedIssues ?? 0;
+  const campusReported: number = stats.campusReported ?? 0;
+  const criticalHigh: number = stats.criticalHigh ?? 0;
+  const overdue: number = stats.overdue ?? 0;
+  const resolvedThisMonth: number = stats.resolvedThisMonth ?? 0;
 
+  const avgResolutionLabel = formatResolutionDuration(
+    analytics.averageResolutionTimeMs ?? 0
+  );
+  const ratingsCount: number = analytics.ratingsCount ?? 0;
+  const satisfactionLabel =
+    ratingsCount > 0
+      ? `${analytics.studentSatisfaction ?? 0}%`
+      : '—';
 
   const kpiCards: DashboardMetric[] = [
     {
-      label: 'Assigned Issues',
-      value: stats?.assigned ?? 0,
-      icon: CheckCircle2,
-      color: 'text-[#1D63DC]',
-      bg: 'bg-[#EBF3FF] dark:bg-blue-500/15',
-      subtitle: 'Issues assigned to your department',
+      label: 'Awaiting Action',
+      value: awaitingAction,
+      icon: Inbox,
+      color: 'text-primary',
+      bg: 'bg-primary/10',
+      subtitle: `${stats.assigned ?? 0} total handled in scope`,
       href: '/department/issues?status=ASSIGNED',
     },
     {
       label: 'In Progress',
-      value: stats?.inProgress ?? 0,
+      value: inProgress,
       icon: Clock,
-      color: 'text-[#D97706]',
-      bg: 'bg-[#FEF6E6] dark:bg-amber-500/15',
-      subtitle: 'Currently being worked on',
+      color: 'text-amber-600 dark:text-amber-400',
+      bg: 'bg-amber-500/10',
+      subtitle: `${verification} awaiting student verification`,
       href: '/department/issues?status=IN_PROGRESS',
     },
     {
-      label: 'Overdue Issues',
-      value: stats?.overdue ?? 0,
+      label: 'Critical & High Priority',
+      value: criticalHigh,
       icon: AlertCircle,
-      color: 'text-[#E11D48]',
-      bg: 'bg-[#FFEBEF] dark:bg-rose-500/15',
-      subtitle: 'In progress for more than 7 days',
-      href: '/department/issues?status=IN_PROGRESS',
+      color: 'text-rose-600 dark:text-rose-400',
+      bg: 'bg-rose-500/10',
+      subtitle: `${overdue} overdue (>7 days without update)`,
+      href: '/department/issues?priority=CRITICAL',
     },
     {
       label: 'Resolved This Month',
-      value: stats?.resolvedThisMonth ?? 0,
-      icon: TrendingUp,
-      color: 'text-[#16A34A]',
-      bg: 'bg-[#EAFBF0] dark:bg-emerald-500/15',
-      subtitle: 'Successfully completed issues',
+      value: resolvedThisMonth,
+      icon: CheckCircle2,
+      color: 'text-emerald-600 dark:text-emerald-400',
+      bg: 'bg-emerald-500/10',
+      subtitle: `${resolvedTotal} completed all-time`,
       href: '/department/issues?status=RESOLVED',
     },
   ];
 
+  const lifecycleStages = [
+    {
+      step: '01',
+      label: 'Reported',
+      count: campusReported,
+      hint: 'Campus intake',
+      href: '/department/issues?status=REPORTED',
+      dot: 'bg-primary',
+    },
+    {
+      step: '02',
+      label: 'Assigned',
+      count: awaitingAction,
+      hint: 'Ready to start',
+      href: '/department/issues?status=ASSIGNED',
+      dot: 'bg-violet-600',
+    },
+    {
+      step: '03',
+      label: 'In Progress',
+      count: inProgress,
+      hint: 'Active work',
+      href: '/department/issues?status=IN_PROGRESS',
+      dot: 'bg-amber-600',
+    },
+    {
+      step: '04',
+      label: 'Resolved',
+      count: resolvedTotal,
+      hint: `${verification} in verification`,
+      href: '/department/issues?status=RESOLVED',
+      dot: 'bg-emerald-600',
+    },
+  ];
 
+  const scoreboard: Array<{
+    id: string;
+    name: string | null;
+    resolvedCount: number;
+    averageRating: number | null;
+    ratingsCount: number;
+  }> = analytics.scoreboard ?? [];
 
   return (
     <div className="min-h-screen bg-background">
       <Topbar />
-      <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
+      <PageContainer className="space-y-6">
         <PageHeader variant="banner">
           <div>
-            <PageHeaderHeading className="text-primary">Department Dashboard</PageHeaderHeading>
-            <PageHeaderDescription>Overview of issues assigned to your department.</PageHeaderDescription>
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
+              Department Operations
+            </p>
+            <PageHeaderHeading className="mt-1">
+              Department Workflow & Queue
+            </PageHeaderHeading>
+            <PageHeaderDescription>
+              Prioritize assigned campus work orders, resolve SLA-sensitive tasks, and monitor response speed.
+            </PageHeaderDescription>
           </div>
+          <PageHeaderActions>
+            <Link href="/department/assigned-issues">
+              <Button variant="outline" className="h-9">
+                My Assigned Queue
+              </Button>
+            </Link>
+            <Link href="/department/issues">
+              <Button className="h-9">
+                All Issues
+                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </PageHeaderActions>
         </PageHeader>
+
+        {/* Visual Issue Lifecycle */}
+        <Card className="py-0">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3">
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Issue Resolution Lifecycle
+            </p>
+            <span className="text-[11px] text-muted-foreground">
+              Click any stage to filter queue
+            </span>
+          </div>
+          <CardContent className="p-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {lifecycleStages.map((stage, idx) => (
+                <Link
+                  key={stage.label}
+                  href={stage.href}
+                  className="group relative flex items-center justify-between rounded-lg border border-border bg-secondary/20 px-4 py-3 transition-colors hover:border-primary/30 hover:bg-secondary/50"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold text-muted-foreground">
+                      <span className={`h-2 w-2 rounded-full ${stage.dot}`} aria-hidden="true" />
+                      <span className="tabular-nums">{stage.step}</span>
+                      <span>{stage.label}</span>
+                    </div>
+                    <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
+                      {isLoading ? '—' : stage.count}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      {stage.hint}
+                    </p>
+                  </div>
+                  {idx < lifecycleStages.length - 1 && (
+                    <ArrowRight
+                      className="hidden h-4 w-4 shrink-0 text-muted-foreground/50 lg:block"
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Operational KPIs */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {kpiCards.map((card) => (
             <OverviewMetricCard key={card.label} metric={card} isLoading={isLoading} />
           ))}
         </div>
 
-        <div className="grid grid-cols-1">
-          {isLoading ? (
-            <div className="rounded-lg border border-border bg-card p-6 shadow-sm flex items-center justify-center py-8">
-              <div className="animate-spin text-muted-foreground h-5 w-5 border-2 border-current border-t-transparent rounded-full" />
-            </div>
-          ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2">
             <RecentIssues
-              title="Active Issues"
-              subtitle="Issues requiring immediate attention"
-              emptyMessage="No active issues. All assigned issues are resolved or pending assignment."
+              title="Priority Action Queue"
+              subtitle="Assigned, in-progress, and verification issues ordered by urgency"
+              emptyMessage="No active issues currently assigned. Your queue is clear."
               issues={activeIssues}
               getRouteUrl={(id) => `/department/issues/${id}`}
               showDepartment={false}
+              isLoading={isLoading}
+              headerAction={
+                <Link
+                  href="/department/issues?status=ACTIVE"
+                  className="text-[12px] font-medium text-primary hover:underline"
+                >
+                  Full queue
+                </Link>
+              }
             />
-          )}
+          </div>
+
+          <div className="space-y-6">
+            {/* Department Response Performance */}
+            <Card className="py-0">
+              <div className="flex items-center justify-between border-b border-border px-5 py-4">
+                <div>
+                  <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
+                    Response Performance
+                  </h2>
+                  <p className="mt-0.5 text-[12px] text-muted-foreground">
+                    Live service-level metrics from resolved issues
+                  </p>
+                </div>
+                <Timer className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              </div>
+              <CardContent className="p-5 space-y-4">
+                {isLoading ? (
+                  <div className="space-y-3">
+                    <div className="h-14 animate-pulse rounded bg-secondary" />
+                    <div className="h-14 animate-pulse rounded bg-secondary" />
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-md border border-border bg-secondary/25 p-3">
+                        <p className="text-[11px] font-medium text-muted-foreground">
+                          Avg Resolution Time
+                        </p>
+                        <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
+                          {avgResolutionLabel}
+                        </p>
+                      </div>
+                      <div className="rounded-md border border-border bg-secondary/25 p-3">
+                        <p className="text-[11px] font-medium text-muted-foreground">
+                          Student Satisfaction
+                        </p>
+                        <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
+                          {satisfactionLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 border-t border-border/70 pt-3 text-[12.5px]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Open Backlog</span>
+                        <span className="font-semibold tabular-nums text-foreground">
+                          {analytics.openIssues ?? 0}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Verification Pending</span>
+                        <span className="font-semibold tabular-nums text-foreground">
+                          {verification}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Verified Ratings</span>
+                        <span className="font-semibold tabular-nums text-foreground">
+                          {ratingsCount > 0
+                            ? `${Number(analytics.averageRating ?? 0).toFixed(1)}/5 (${ratingsCount})`
+                            : 'No ratings yet'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <Link href="/department/analytics" className="block pt-1">
+                      <Button variant="outline" className="h-9 w-full text-[12px]">
+                        <ClipboardCheck className="mr-1.5 h-3.5 w-3.5" />
+                        View Department Analytics
+                      </Button>
+                    </Link>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            {scoreboard.length > 0 && (
+              <Card className="py-0">
+                <div className="border-b border-border px-5 py-3.5">
+                  <h2 className="text-[14px] font-semibold text-foreground">
+                    Team Resolution Breakdown
+                  </h2>
+                </div>
+                <CardContent className="divide-y divide-border/60 p-0">
+                  {scoreboard.slice(0, 5).map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex items-center justify-between px-5 py-3 text-[12.5px]"
+                    >
+                      <span className="font-medium text-foreground">
+                        {member.name ?? 'Staff Member'}
+                      </span>
+                      <span className="tabular-nums text-muted-foreground">
+                        <span className="font-semibold text-foreground">{member.resolvedCount}</span>{' '}
+                        resolved
+                        {member.averageRating !== null ? ` · ${member.averageRating}/5` : ''}
+                      </span>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+          </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }
