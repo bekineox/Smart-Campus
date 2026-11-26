@@ -1,13 +1,24 @@
+import { Building2, ExternalLink, Loader2, MapPinned, Navigation } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { MapPinned, Navigation, ExternalLink, Loader2 } from 'lucide-react';
 
 const PRIORITIES = [
-  { value: 'LOW', label: 'Low' },
-  { value: 'MEDIUM', label: 'Medium' },
-  { value: 'HIGH', label: 'High' },
-  { value: 'CRITICAL', label: 'Critical' },
+  { value: 'LOW', label: 'Low', hint: 'Minor inconvenience' },
+  { value: 'MEDIUM', label: 'Medium', hint: 'Standard disruption' },
+  { value: 'HIGH', label: 'High', hint: 'Major impact' },
+  { value: 'CRITICAL', label: 'Critical', hint: 'Urgent / safety hazard' },
+];
+
+const CAMPUS_BUILDINGS = [
+  'Main Library',
+  'Science Building',
+  'Dormitory Block A',
+  'Dormitory Block B',
+  'Central Cafeteria',
+  'Lecture Hall Complex',
+  'Campus Grounds / Gate',
 ];
 
 interface CreateIssueLocationStepProps {
@@ -24,18 +35,73 @@ interface CreateIssueLocationStepProps {
 }
 
 export function CreateIssueLocationStep({
-  location, setLocation,
-  latitude, setLatitude,
-  longitude, setLongitude,
-  priority, setPriority,
-  useCurrentLocation, isLocating
+  location,
+  setLocation,
+  latitude,
+  setLatitude,
+  longitude,
+  setLongitude,
+  priority,
+  setPriority,
+  useCurrentLocation,
+  isLocating,
 }: CreateIssueLocationStepProps) {
+  const handleSelectBuilding = (building: string) => {
+    const trimmed = location.trim();
+    if (!trimmed) {
+      setLocation(`${building}, `);
+      return;
+    }
+
+    const matchedPrefix = CAMPUS_BUILDINGS.find((b) =>
+      trimmed.toLowerCase().startsWith(b.toLowerCase())
+    );
+    if (matchedPrefix) {
+      const rest = trimmed.slice(matchedPrefix.length).replace(/^[,\s-]+/, '');
+      setLocation(rest ? `${building}, ${rest}` : `${building}, `);
+      return;
+    }
+
+    setLocation(`${building}, ${trimmed}`);
+  };
+
   return (
     <div className="space-y-5">
-      <div className="space-y-2">
-        <Label className="text-[13px] font-medium">Location</Label>
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="issue-location-input" className="text-[13px] font-medium">
+            Building &amp; Exact Location
+          </Label>
+          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <Building2 className="h-3 w-3" />
+            Pick a campus zone or type below
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick campus buildings">
+          {CAMPUS_BUILDINGS.map((building) => {
+            const isSelected = location.toLowerCase().startsWith(building.toLowerCase());
+            return (
+              <button
+                key={building}
+                type="button"
+                onClick={() => handleSelectBuilding(building)}
+                className={cn(
+                  'rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
+                  isSelected
+                    ? 'border-primary/40 bg-primary/10 text-primary'
+                    : 'border-border bg-secondary/35 text-muted-foreground hover:border-border hover:bg-secondary/70 hover:text-foreground'
+                )}
+              >
+                {building}
+              </button>
+            );
+          })}
+        </div>
+
         <Input
-          placeholder="e.g. Dorm A, Block B, Room 203"
+          id="issue-location-input"
+          placeholder="e.g. Science Building, 2nd Floor, Lab 204"
           className="h-10"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
@@ -43,32 +109,69 @@ export function CreateIssueLocationStep({
         />
       </div>
 
-      <div className="rounded-xl border border-border bg-secondary/10 p-4 space-y-4">
-        <div className="flex items-start justify-between gap-3">
+      <div className="space-y-2">
+        <Label className="text-[13px] font-medium">Urgency / Priority</Label>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Issue priority">
+          {PRIORITIES.map((p) => {
+            const selected = priority === p.value;
+            return (
+              <button
+                key={p.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setPriority(p.value)}
+                className={cn(
+                  'rounded-lg border px-3 py-2.5 text-left transition-colors',
+                  selected
+                    ? 'border-primary bg-primary/[0.06] text-foreground ring-1 ring-primary/30'
+                    : 'border-border bg-card text-muted-foreground hover:bg-secondary/40 hover:text-foreground'
+                )}
+              >
+                <p className={cn('text-[12.5px] font-semibold', selected && 'text-primary')}>
+                  {p.label}
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">{p.hint}</p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-3.5 rounded-lg border border-border bg-secondary/15 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <Label className="text-[13px] font-medium flex items-center gap-2">
-              <MapPinned className="w-4 h-4 text-primary" /> Optional Map Pin
+            <Label className="flex items-center gap-1.5 text-[13px] font-medium">
+              <MapPinned className="h-4 w-4 text-primary" /> Optional GPS Coordinates
             </Label>
-            <p className="mt-1 text-[12px] text-muted-foreground">
-              Add a GPS pin so staff can locate outdoor, road, security, or building-zone issues faster.
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              Useful for outdoor walkways, streetlights, or perimeter gates.
             </p>
           </div>
           <Button
             type="button"
             variant="outline"
-            className="h-9 shrink-0 text-[12px]"
+            size="sm"
+            className="h-8 shrink-0 text-[12px]"
             onClick={useCurrentLocation}
             disabled={isLocating}
           >
-            {isLocating ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Navigation className="mr-1.5 h-3.5 w-3.5" />}
-            Use My Location
+            {isLocating ? (
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Navigation className="mr-1.5 h-3.5 w-3.5" />
+            )}
+            Use Current Location
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label className="text-[12px] text-muted-foreground">Latitude</Label>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <Label htmlFor="issue-latitude" className="text-[11.5px] text-muted-foreground">
+              Latitude
+            </Label>
             <Input
+              id="issue-latitude"
               inputMode="decimal"
               placeholder="e.g. 9.030127"
               value={latitude}
@@ -76,9 +179,12 @@ export function CreateIssueLocationStep({
               className="h-9"
             />
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-[12px] text-muted-foreground">Longitude</Label>
+          <div className="space-y-1">
+            <Label htmlFor="issue-longitude" className="text-[11.5px] text-muted-foreground">
+              Longitude
+            </Label>
             <Input
+              id="issue-longitude"
               inputMode="decimal"
               placeholder="e.g. 38.765214"
               value={longitude}
@@ -89,35 +195,21 @@ export function CreateIssueLocationStep({
         </div>
 
         {latitude && longitude && !Number.isNaN(Number(latitude)) && !Number.isNaN(Number(longitude)) && (
-          <div className="relative overflow-hidden rounded-lg border border-primary/20 bg-[linear-gradient(135deg,rgba(27,79,216,0.12)_25%,transparent_25%),linear-gradient(225deg,rgba(27,79,216,0.12)_25%,transparent_25%),linear-gradient(45deg,rgba(27,79,216,0.12)_25%,transparent_25%),linear-gradient(315deg,rgba(27,79,216,0.12)_25%,#fff_25%)] bg-[length:24px_24px] p-4">
-            <div className="flex items-center justify-between gap-3 rounded-lg bg-background/90 p-3 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
-                <MapPinned className="h-4 w-4 text-primary" /> Pin set at {Number(latitude).toFixed(5)}, {Number(longitude).toFixed(5)}
-              </div>
-              <a
-                href={`https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
-              >
-                Open map <ExternalLink className="h-3 w-3" />
-              </a>
-            </div>
+          <div className="flex items-center justify-between gap-3 rounded-md border border-primary/20 bg-primary/[0.04] px-3 py-2">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground tabular-nums">
+              <MapPinned className="h-3.5 w-3.5 text-primary" />
+              Pin set at {Number(latitude).toFixed(5)}, {Number(longitude).toFixed(5)}
+            </span>
+            <a
+              href={`https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
+            >
+              Open map <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
         )}
-      </div>
-
-      <div className="space-y-2">
-        <Label className="text-[13px] font-medium">Priority</Label>
-        <select
-          className="flex h-10 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
-          value={priority}
-          onChange={(e) => setPriority(e.target.value)}
-        >
-          {PRIORITIES.map((p) => (
-            <option key={p.value} value={p.value}>{p.label}</option>
-          ))}
-        </select>
       </div>
     </div>
   );

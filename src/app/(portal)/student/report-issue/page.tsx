@@ -1,67 +1,95 @@
 'use client';
 
+import Link from 'next/link';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+import Topbar from '@/components/layout/topbar';
+import { PageContainer } from '@/components/layout/page-container';
+import {
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderDescription,
+  PageHeaderHeading,
+} from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import Topbar from '@/components/layout/topbar';
-import { ArrowLeft, Loader2, Check } from 'lucide-react';
-import Link from 'next/link';
-
 import { CreateIssueDetailsStep } from '@/features/issues/components/create/CreateIssueDetailsStep';
 import { CreateIssueLocationStep } from '@/features/issues/components/create/CreateIssueLocationStep';
 import { CreateIssueEvidenceStep } from '@/features/issues/components/create/CreateIssueEvidenceStep';
 import { DuplicateCandidatesList } from '@/features/issues/components/create/DuplicateCandidatesList';
-import { useCreateIssue } from '@/features/issues/hooks/useCreateIssue';
 import { CreateIssueStepIndicator } from '@/features/issues/components/create/CreateIssueStepIndicator';
+import { useCreateIssue } from '@/features/issues/hooks/useCreateIssue';
 
 export default function CreateIssuePage() {
   const { state, actions } = useCreateIssue();
 
   return (
-    <>
+    <div className="min-h-screen bg-background">
       <Topbar title="Report Issue" subtitle="Submit a new campus facility issue" />
 
-      <div className="p-6 max-w-2xl mx-auto">
-        <Link href="/student/dashboard" className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors mb-6">
-          <ArrowLeft className="w-4 h-4" /> Back to Dashboard
-        </Link>
+      <PageContainer size="narrow">
+        <PageHeader>
+          <div>
+            <PageHeaderHeading>Report an Issue</PageHeaderHeading>
+            <PageHeaderDescription>
+              Describe the problem, pinpoint its location, and check for existing campus tickets before submitting.
+            </PageHeaderDescription>
+          </div>
+          <PageHeaderActions>
+            <Link href="/student/dashboard">
+              <Button variant="outline" size="sm" className="gap-1.5">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to Dashboard
+              </Button>
+            </Link>
+          </PageHeaderActions>
+        </PageHeader>
 
         <CreateIssueStepIndicator step={state.step} />
 
-        <Card className="border-border shadow-sm">
+        <Card className="border-border shadow-xs">
           <CardHeader className="pb-4">
-            <CardTitle className="text-[20px] font-bold">
+            <CardTitle className="text-[18px] font-semibold">
               {state.step === 1 && 'Issue Details'}
               {state.step === 2 && 'Location & Priority'}
-              {state.step === 3 && 'Upload Evidence'}
+              {state.step === 3 && 'Duplicate Check & Evidence'}
             </CardTitle>
-            <CardDescription className="text-[14px]">
-              {state.step === 1 && 'Briefly describe what facilities require attention.'}
-              {state.step === 2 && 'Specify where the issue is and set the urgency level.'}
-              {state.step === 3 && 'Provide photos or videos (optional) of the issue.'}
+            <CardDescription className="text-[13px]">
+              {state.step === 1 && 'Briefly describe what campus facility requires attention.'}
+              {state.step === 2 && 'Select a campus zone or room and set the urgency level.'}
+              {state.step === 3 &&
+                'Review similar active tickets you can support instead, or attach photos and submit.'}
             </CardDescription>
           </CardHeader>
+
           <form onSubmit={(e) => e.preventDefault()}>
             <CardContent className="space-y-5">
               {state.error && (
-                <div className="p-3 text-[13px] font-medium text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
+                <div className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive">
                   {state.error}
                 </div>
               )}
 
               {state.step === 1 && (
                 <CreateIssueDetailsStep
-                  title={state.title} setTitle={actions.setTitle}
-                  description={state.description} setDescription={actions.setDescription}
-                  category={state.category} setCategory={actions.setCategory}
+                  title={state.title}
+                  setTitle={actions.setTitle}
+                  description={state.description}
+                  setDescription={actions.setDescription}
+                  category={state.category}
+                  setCategory={actions.setCategory}
                 />
               )}
 
               {state.step === 2 && (
                 <CreateIssueLocationStep
-                  location={state.location} setLocation={actions.setLocation}
-                  latitude={state.latitude} setLatitude={actions.setLatitude}
-                  longitude={state.longitude} setLongitude={actions.setLongitude}
-                  priority={state.priority} setPriority={actions.setPriority}
+                  location={state.location}
+                  setLocation={actions.setLocation}
+                  latitude={state.latitude}
+                  setLatitude={actions.setLatitude}
+                  longitude={state.longitude}
+                  setLongitude={actions.setLongitude}
+                  priority={state.priority}
+                  setPriority={actions.setPriority}
                   useCurrentLocation={actions.useCurrentLocation}
                   isLocating={state.isLocating}
                 />
@@ -70,12 +98,17 @@ export default function CreateIssuePage() {
               {state.step === 3 && (
                 <div className="space-y-5">
                   {state.isCheckingDuplicates && (
-                    <div className="rounded-lg border border-border bg-secondary/20 p-3 text-[13px] text-muted-foreground">
+                    <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary/20 p-3 text-[13px] text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       Checking for similar active reports...
                     </div>
                   )}
                   {state.duplicateCandidates.length > 0 && (
-                    <DuplicateCandidatesList candidates={state.duplicateCandidates} />
+                    <DuplicateCandidatesList
+                      candidates={state.duplicateCandidates}
+                      supportingId={state.supportingDuplicateId}
+                      onSupportDuplicate={actions.supportDuplicate}
+                    />
                   )}
                   <CreateIssueEvidenceStep
                     selectedFiles={state.selectedFiles}
@@ -85,44 +118,53 @@ export default function CreateIssuePage() {
                 </div>
               )}
 
-              {/* Navigation Actions */}
-              <div className="flex justify-between gap-3 pt-4 border-t border-border mt-5">
+              <div className="mt-5 flex justify-between gap-3 border-t border-border pt-4">
                 {state.step > 1 ? (
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-10 rounded-lg text-[13px]"
+                    className="h-9 text-[13px]"
                     onClick={actions.prevStep}
-                    disabled={state.isSubmitting}
+                    disabled={state.isSubmitting || Boolean(state.supportingDuplicateId)}
                   >
                     Back
                   </Button>
                 ) : (
                   <Link href="/student/dashboard">
-                    <Button type="button" variant="ghost" className="h-10 rounded-lg text-[13px]">Cancel</Button>
+                    <Button type="button" variant="ghost" className="h-9 text-[13px]">
+                      Cancel
+                    </Button>
                   </Link>
                 )}
 
                 {state.step < 3 ? (
                   <Button
                     type="button"
-                    className="h-10 rounded-lg text-[13px] font-semibold px-6 ml-auto"
+                    className="ml-auto h-9 px-5 text-[13px] font-semibold"
                     onClick={actions.nextStep}
                     disabled={state.isCheckingDuplicates}
                   >
-                    {state.isCheckingDuplicates ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Checking...</> : 'Next'}
+                    {state.isCheckingDuplicates ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Checking...
+                      </>
+                    ) : (
+                      'Next'
+                    )}
                   </Button>
                 ) : (
                   <Button
                     type="button"
-                    className="h-10 rounded-lg text-[13px] font-semibold px-6 ml-auto"
+                    className="ml-auto h-9 px-5 text-[13px] font-semibold"
                     onClick={actions.handleSubmit}
-                    disabled={state.isSubmitting}
+                    disabled={state.isSubmitting || Boolean(state.supportingDuplicateId)}
                   >
                     {state.isSubmitting ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Submitting...</>
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...
+                      </>
                     ) : (
-                      'Submit Report'
+                      'Submit New Report'
                     )}
                   </Button>
                 )}
@@ -130,7 +172,7 @@ export default function CreateIssuePage() {
             </CardContent>
           </form>
         </Card>
-      </div>
-    </>
+      </PageContainer>
+    </div>
   );
 }

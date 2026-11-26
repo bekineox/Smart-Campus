@@ -36,6 +36,7 @@ export function useCreateIssue() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
+  const [supportingDuplicateId, setSupportingDuplicateId] = useState<string | null>(null);
 
   const createMutation = useMutation({
     mutationFn: async (formData: FormData) => {
@@ -167,6 +168,31 @@ export function useCreateIssue() {
     setStep((prev) => prev - 1);
   };
 
+  const supportDuplicate = async (issueId: string) => {
+    setError('');
+    setSupportingDuplicateId(issueId);
+    try {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
+        method: 'POST',
+      });
+      if (!response.ok) {
+        if (response.status === 401) router.push('/login');
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to support existing issue');
+      }
+      const result = await response.json().catch(() => ({}));
+      if (result.status === 'removed') {
+        await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
+          method: 'POST',
+        });
+      }
+      router.push(`/student/issues/${issueId}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to support existing issue');
+      setSupportingDuplicateId(null);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -211,6 +237,7 @@ export function useCreateIssue() {
       isSubmitting,
       isLocating,
       isCheckingDuplicates,
+      supportingDuplicateId,
     },
     actions: {
       setTitle,
@@ -225,6 +252,7 @@ export function useCreateIssue() {
       useCurrentLocation,
       nextStep,
       prevStep,
+      supportDuplicate,
       handleSubmit,
     },
   };
