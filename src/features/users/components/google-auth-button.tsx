@@ -1,6 +1,7 @@
 'use client';
 
-import { GoogleLogin } from '@react-oauth/google';
+import { useEffect, useRef } from 'react';
+import { useGoogleOAuth } from '@react-oauth/google';
 import { useIsGoogleAuthConfigured } from '@/components/providers';
 import { useGoogleAuth } from '../hooks/use-google-auth';
 
@@ -9,17 +10,91 @@ interface GoogleAuthButtonProps {
   isRegister?: boolean;
 }
 
+interface GoogleAccountsId {
+  initialize: (config: {
+    client_id: string;
+    callback: (response: { credential?: string }) => void;
+  }) => void;
+  renderButton: (
+    parent: HTMLElement,
+    options: {
+      type?: 'standard' | 'icon';
+      theme?: 'outline' | 'filled_blue' | 'filled_black';
+      size?: 'large' | 'medium' | 'small';
+      text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
+      locale?: string;
+    }
+  ) => void;
+}
+
+type GoogleWindow = Window & {
+  google?: {
+    accounts?: {
+      id?: GoogleAccountsId;
+    };
+  };
+};
+
+// Keep GSI initialization once per clientId across React StrictMode remounts and /login <-> /register transitions
+let initializedClientId: string | null = null;
+let activeSuccessHandler: ((response: { credential?: string }) => void) | null = null;
+let activeErrorHandler: (() => void) | null = null;
+
 /**
  * Shared 1-click Google OAuth button with configuration & error handling.
  */
 export function GoogleAuthButton({ onSuccess, isRegister = false }: GoogleAuthButtonProps) {
   const isConfigured = useIsGoogleAuthConfigured();
+  const { clientId, locale, scriptLoadedSuccessfully } = useGoogleOAuth();
+  const btnContainerRef = useRef<HTMLDivElement>(null);
   const { error, setError, handleGoogleSuccess } = useGoogleAuth({
     onSuccess,
     isRegister,
   });
 
   const failureMessage = isRegister ? 'Google Registration Failed' : 'Google Login Failed';
+
+  activeSuccessHandler = handleGoogleSuccess;
+  activeErrorHandler = () => setError(failureMessage);
+
+  useEffect(() => {
+    if (!isConfigured || !scriptLoadedSuccessfully || !btnContainerRef.current) {
+      return;
+    }
+
+    const gsi = (window as GoogleWindow).google?.accounts?.id;
+    if (!gsi) {
+      return;
+    }
+
+    if (initializedClientId !== clientId) {
+      gsi.initialize({
+        client_id: clientId,
+        callback: (credentialResponse) => {
+          if (!credentialResponse?.credential) {
+            activeErrorHandler?.();
+            return;
+          }
+          activeSuccessHandler?.(credentialResponse);
+        },
+      });
+      initializedClientId = clientId;
+    }
+
+    const container = btnContainerRef.current;
+    container.innerHTML = '';
+    gsi.renderButton(container, {
+      type: 'standard',
+      theme: 'outline',
+      size: 'large',
+      text: isRegister ? 'signup_with' : 'signin_with',
+      ...(locale ? { locale } : {}),
+    });
+
+    return () => {
+      container.innerHTML = '';
+    };
+  }, [clientId, isConfigured, isRegister, locale, scriptLoadedSuccessfully]);
 
   return (
     <div className="space-y-4">
@@ -39,17 +114,11 @@ export function GoogleAuthButton({ onSuccess, isRegister = false }: GoogleAuthBu
         >
           Google Sign-In is not configured yet. Set{' '}
           <code className="font-mono text-[12px] font-semibold">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code>{' '}
-          in <code className="font-mono text-[12px] font-semibold">.env.local</code> and restart the server.
+          in <code className="font-mono text-[12px] font-semibold">.env</code> and restart the server.
         </div>
       ) : (
         <div className="flex justify-center">
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => {
-              setError(failureMessage);
-            }}
-            useOneTap
-          />
+          <div ref={btnContainerRef} style={{ minHeight: 40 }} />
         </div>
       )}
     </div>
