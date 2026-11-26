@@ -1,4 +1,5 @@
-import { GraduationCap } from 'lucide-react';
+import Link from 'next/link';
+import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
 
 type AuthShellProps = {
   title: string;
@@ -10,17 +11,15 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Brand panel */}
-      <aside className="hidden w-[440px] flex-col justify-between bg-gradient-to-b from-[#1E6AD8] to-[#145DD0] text-white p-10 lg:flex">
+      <aside className="hidden w-[440px] flex-col justify-between bg-[#1D63DC] text-white p-10 lg:flex">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/20 shadow-xs">
-              <GraduationCap className="h-6 w-6 text-white" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-lg font-bold text-white">Smart Campus</p>
-              <p className="text-[13px] text-blue-50">Issue Reporting Platform</p>
-            </div>
-          </div>
+          <Link href="/" className="inline-flex">
+            <SmartCampusLogo
+              size="lg"
+              tone="inverted"
+              subtitle="Issue Reporting Platform"
+            />
+          </Link>
 
           <div className="mt-12 space-y-4">
             <h1 className="text-2xl font-bold leading-tight text-white">
@@ -52,11 +51,10 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
       {/* Form panel */}
       <main className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-[400px]">
-          <div className="mb-8 flex items-center justify-center gap-3 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-              <GraduationCap className="h-6 w-6 text-white" aria-hidden="true" />
-            </div>
-            <span className="text-[20px] font-bold text-foreground">Smart Campus</span>
+          <div className="mb-8 flex items-center justify-center lg:hidden">
+            <Link href="/" className="inline-flex">
+              <SmartCampusLogo size="md" tone="primary" />
+            </Link>
           </div>
 
           <div className="mb-6">

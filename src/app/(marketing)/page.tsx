@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
 import {
   ArrowRight,
   Bell,
@@ -76,14 +77,9 @@ export default function Home() {
         aria-label="Main Navigation"
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-b from-[#1E6AD8] to-[#145DD0] shadow-xs">
-              <GraduationCap className="h-5 w-5 text-white" aria-hidden="true" />
-            </div>
-            <span className="text-lg font-bold tracking-tight text-foreground">
-              Smart Campus
-            </span>
-          </div>
+          <Link href="/" className="inline-flex">
+            <SmartCampusLogo size="md" tone="primary" />
+          </Link>
           <div className="flex items-center gap-3">
             <Link href="/login">
               <Button variant="ghost" className="text-sm font-medium">
@@ -309,12 +305,7 @@ export default function Home() {
       {/* ── Footer ── */}
       <footer className="border-t border-border bg-card px-6 py-8" aria-label="Footer">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 md:flex-row">
-          <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-primary">
-              <GraduationCap className="h-4 w-4 text-white" aria-hidden="true" />
-            </div>
-            <span className="text-[14px] font-semibold text-foreground">Smart Campus</span>
-          </div>
+          <SmartCampusLogo size="xs" tone="primary" />
           <p className="text-[13px] text-muted-foreground">
             © 2026 Smart Campus. All rights reserved.
           </p>

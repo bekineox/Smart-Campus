@@ -28,6 +28,7 @@ import { useState, useRef, useEffect } from 'react';
 import { logout } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/components/providers/session-provider';
+import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
 import {
   useSidebar,
   SIDEBAR_WIDTH,
@@ -74,8 +75,6 @@ export default function Sidebar() {
     await logout();
   };
 
-  const LogoIcon = config.logoIcon;
-
   // ─── Sidebar Content (shared between desktop & mobile) ───────────────────
 
   const sidebarContent = (
@@ -83,20 +82,16 @@ export default function Sidebar() {
       {/* Logo Header */}
       <div
         className={cn(
-          'flex items-center bg-gradient-to-b from-[#1E6AD8] to-[#145DD0] text-white shrink-0',
-          collapsed && !isMobile ? 'justify-center pb-5 pt-3' : 'px-4 gap-3 pb-6 pt-4',
+          'flex items-center bg-[#1D63DC] text-white shrink-0',
+          collapsed && !isMobile ? 'justify-center pb-5 pt-3.5' : 'px-4 gap-3 pb-6 pt-4',
         )}
       >
-        <div
-          className="w-8 h-8 rounded-lg bg-white/20 text-white shadow-xs flex items-center justify-center shrink-0"
-        >
-          <LogoIcon className="w-4 h-4" />
-        </div>
-        {(!collapsed || isMobile) && (
-          <span className="font-bold text-[14px] text-white tracking-tight whitespace-nowrap">
-            {config.logoText}
-          </span>
-        )}
+        <SmartCampusLogo
+          size="sm"
+          tone="inverted"
+          subtitle={config.logoText}
+          showText={!collapsed || isMobile}
+        />
         {/* Collapse toggle — desktop only, inside header */}
         {!isMobile && (!collapsed ? (
           <button
