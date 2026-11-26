@@ -8,47 +8,74 @@ import { RateLimiter } from '@/lib/rate-limit';
 
 const googleRateLimiter = new RateLimiter({ maxRequests: 5, windowMs: 60 * 1000 });
 
-// Ensure we fall back gracefully if client ID is missing in dev,
-// but it will fail verification if not provided.
-const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || 'dummy_client_id';
-const client = new OAuth2Client(clientId);
+function getGoogleClientId(): string | undefined {
+  const raw = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const trimmed = raw?.trim();
+  if (!trimmed || trimmed === 'dummy_client_id') {
+    return undefined;
+  }
+  return trimmed;
+}
 
 export async function POST(req: Request) {
   try {
     const ipAddress = getClientIp(req);
 
     if (googleRateLimiter.isRateLimited(ipAddress)) {
-      return NextResponse.json({ message: 'Too many login attempts. Please try again later.' }, { status: 429 });
+      return NextResponse.json(
+        { message: 'Too many login attempts. Please try again later.' },
+        { status: 429 }
+      );
     }
 
-    const { token } = await req.json();
+    const clientId = getGoogleClientId();
+    if (!clientId) {
+      return NextResponse.json(
+        { message: 'Google authentication is not configured on the server.' },
+        { status: 503 }
+      );
+    }
+
+    const body = await req.json().catch(() => null);
+    const token = typeof body?.token === 'string' ? body.token.trim() : '';
 
     if (!token) {
       return NextResponse.json({ message: 'Token is required' }, { status: 400 });
     }
 
-    // Verify the Google token
-    const ticket = await client.verifyIdToken({
-      idToken: token,
-      audience: clientId,
-    });
+    let payload;
+    try {
+      const client = new OAuth2Client(clientId);
+      const ticket = await client.verifyIdToken({
+        idToken: token,
+        audience: clientId,
+      });
+      payload = ticket.getPayload();
+    } catch {
+      return NextResponse.json({ message: 'Invalid or expired Google token' }, { status: 401 });
+    }
 
-    const payload = ticket.getPayload();
     if (!payload || !payload.email) {
-      return NextResponse.json({ message: 'Invalid Google token' }, { status: 400 });
+      return NextResponse.json({ message: 'Invalid Google token' }, { status: 401 });
+    }
+
+    if (!payload.email_verified) {
+      return NextResponse.json(
+        { message: 'Google account email is not verified' },
+        { status: 401 }
+      );
     }
 
     const email = payload.email;
     const name = payload.name || email.split('@')[0];
 
-    // Find or create the user
     let user = await prisma.user.findUnique({
       where: { email },
       include: { department: true },
     });
 
     if (!user) {
-      // Create user with a strong random password since they use OAuth
+      // Create user with a strong random password since they authenticate via OAuth
       const randomPassword = randomBytes(16).toString('hex');
       const hashedPassword = await bcrypt.hash(randomPassword, 10);
 
@@ -57,7 +84,7 @@ export async function POST(req: Request) {
           email,
           name,
           password: hashedPassword,
-          role: 'STUDENT', // default role
+          role: 'STUDENT',
         },
         include: { department: true },
       });

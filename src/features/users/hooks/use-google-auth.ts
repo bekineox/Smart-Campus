@@ -15,13 +15,20 @@ export function useGoogleAuth(options?: {
 
   const actionName = options?.isRegister ? 'registration' : 'login';
 
-  const handleGoogleSuccess = async (credentialResponse: any) => {
+  const handleGoogleSuccess = async (credentialResponse: { credential?: string }) => {
+    setError('');
+    if (!credentialResponse?.credential) {
+      setError(`Google ${actionName} failed: missing credential token.`);
+      return;
+    }
+
     try {
       const res = await fetch('/api/auth/google', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include',
         body: JSON.stringify({ token: credentialResponse.credential }),
       });
 
