@@ -1,6 +1,6 @@
 import { AlertCircle, CheckCircle2, Clock, TimerReset } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getSlaInfo } from '@/lib/sla';
+import { getSlaInfo } from '@/features/issues/utils/sla';
 
 type ResolutionETAProps = {
   status: string;

@@ -3,7 +3,7 @@
  *
  * Coarse-grained capabilities per role. Per-resource rules (e.g. whether a
  * specific staff member may update a specific issue) live in
- * `@/lib/issue-permissions`.
+ * `@/features/issues/utils/issue-permissions`.
  */
 
 export type Role = 'STUDENT' | 'STAFF' | 'ADMIN';

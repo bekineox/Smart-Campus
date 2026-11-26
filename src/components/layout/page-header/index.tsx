@@ -3,13 +3,17 @@ import { cn } from '@/lib/utils';
 
 export function PageHeader({
   className,
+  variant = 'default',
   children,
   ...props
-}: React.ComponentProps<'div'>) {
+}: React.ComponentProps<'div'> & { variant?: 'default' | 'banner' }) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-4 pb-6 md:flex-row md:items-center md:justify-between',
+        'flex flex-col gap-4 md:flex-row md:items-center md:justify-between',
+        variant === 'banner'
+          ? 'rounded-xl border border-[#D5E4FF] bg-gradient-to-r from-[#EEF4FF] via-[#E6F0FF] to-[#D8E7FF] p-6 shadow-xs dark:border-border dark:from-card dark:via-card dark:to-card'
+          : 'pb-6',
         className
       )}
       {...props}

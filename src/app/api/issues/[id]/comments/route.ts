@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { CreateCommentSchema } from '@/shared';
-import { canViewInternalIssueData, canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
+import { canViewInternalIssueData, canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
 import { ZodError } from 'zod';
 
 export async function GET(

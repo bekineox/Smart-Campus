@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { GoogleLogin } from '@react-oauth/google';
-import { useGoogleAuth } from '../hooks/use-google-auth';
+import { GoogleAuthButton } from './google-auth-button';
 
 export type LoginFormProps = {
   /** Override the default role-based redirect after a successful sign in. */
@@ -10,35 +9,12 @@ export type LoginFormProps = {
 };
 
 /**
- * Self-contained login form.
- *
- * Authenticates against `/api/auth/login` (HttpOnly cookie session) and
- * redirects by role. Uses a full-page navigation on success so server
- * components re-evaluate the fresh cookie session.
+ * Self-contained login form using Google OAuth (`/api/auth/google`).
  */
 export function LoginForm({ onSuccess }: LoginFormProps) {
-  const { error, setError, handleGoogleSuccess } = useGoogleAuth({ onSuccess });
-
   return (
     <div className="space-y-4">
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-[13px] font-medium text-destructive"
-        >
-          {error}
-        </div>
-      )}
-
-      <div className="flex justify-center">
-        <GoogleLogin
-          onSuccess={handleGoogleSuccess}
-          onError={() => {
-            setError('Google Login Failed');
-          }}
-          useOneTap
-        />
-      </div>
+      <GoogleAuthButton onSuccess={onSuccess} />
 
       <p className="pt-4 text-center text-[13px] text-muted-foreground">
         Don&apos;t have an account?{' '}

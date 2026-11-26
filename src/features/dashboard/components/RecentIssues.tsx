@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
-import { Card , CardContent} from '@/components/ui/card';
+import { ChevronRight, FileSearch } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { IssueLike } from '@/lib/design-system';
-import { ISSUE_CATEGORY_EMOJI, STATUS_CONFIG } from '@/lib/design-system';
-import Link from 'next/link';
+import { STATUS_CONFIG } from '@/lib/design-system';
+import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 
 const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
   LOW: { color: 'text-blue-500', label: 'Low' },
@@ -16,33 +17,43 @@ const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
 export function RecentIssueRow({
   issue,
   getRouteUrl,
+  onIssueClick,
   showDepartment = false,
 }: {
   issue: IssueLike;
   getRouteUrl?: (id: string) => string;
+  onIssueClick?: (id: string) => void;
   showDepartment?: boolean;
 }) {
-  const emoji = ISSUE_CATEGORY_EMOJI[issue.category] ?? '📌';
   const priority = PRIORITY_CONFIG[issue.priority] ?? { color: 'text-muted-foreground', label: issue.priority };
   const status = STATUS_CONFIG[issue.status] ?? { text: 'text-muted-foreground', label: issue.status };
-
   const href = getRouteUrl ? getRouteUrl(issue.id) : undefined;
+  const isInteractive = Boolean(href || onIssueClick);
 
   return (
     <article
       className={cn(
         'group relative flex items-start gap-3 rounded-lg p-3 transition-colors',
-        href ? 'hover:bg-secondary/40 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2' : ''
+        isInteractive ? 'hover:bg-secondary/40 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2' : ''
       )}
     >
-      {href && (
+      {href ? (
         <Link href={href} className="absolute inset-0 z-0 rounded-lg focus:outline-none" aria-label={`View details for ${issue.title}`}>
           <span className="sr-only">View details</span>
         </Link>
-      )}
+      ) : onIssueClick ? (
+        <button
+          type="button"
+          onClick={() => onIssueClick(issue.id)}
+          className="absolute inset-0 z-0 rounded-lg focus:outline-none cursor-pointer"
+          aria-label={`View details for ${issue.title}`}
+        >
+          <span className="sr-only">View details</span>
+        </button>
+      ) : null}
 
-      <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl pointer-events-none">
-        {emoji}
+      <div className="relative z-10 pointer-events-none">
+        <CategoryIconBadge category={issue.category} />
       </div>
       <div className="relative z-10 min-w-0 flex-1 pointer-events-none">
         <div className="flex items-center justify-between gap-2">
@@ -67,7 +78,7 @@ export function RecentIssueRow({
           )}
         </div>
       </div>
-      {href && (
+      {isInteractive && (
         <ChevronRight className="relative z-10 ml-2 mt-2 h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 pointer-events-none" />
       )}
     </article>
@@ -80,6 +91,7 @@ export function RecentIssues({
   emptyMessage = 'No recent issues found.',
   issues,
   getRouteUrl,
+  onIssueClick,
   showDepartment = false,
   isLoading = false,
 }: {
@@ -88,6 +100,7 @@ export function RecentIssues({
   emptyMessage?: string;
   issues: IssueLike[];
   getRouteUrl?: (id: string) => string;
+  onIssueClick?: (id: string) => void;
   showDepartment?: boolean;
   isLoading?: boolean;
 }) {
@@ -124,6 +137,7 @@ export function RecentIssues({
               key={issue.id}
               issue={issue}
               getRouteUrl={getRouteUrl}
+              onIssueClick={onIssueClick}
               showDepartment={showDepartment}
             />
           ))}

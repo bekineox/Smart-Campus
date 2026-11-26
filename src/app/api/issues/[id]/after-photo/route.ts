@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { uploadImageBuffer, deleteImage } from '@/lib/cloudinary';
-import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
+import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
 import { UploadValidationError, validateImageUpload } from '@/lib/upload-validation';
 
 export async function POST(

@@ -33,21 +33,7 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
     enabled: Boolean(token && issueId),
   });
 
-  const { data: workLogs = [] } = useQuery<WorkLog[]>({
-    queryKey: ['work-logs', issueId],
-    queryFn: async () => {
-      const response = await fetchWithAuth(`/api/issues/${issueId}/work-logs`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch work logs');
-      }
-
-      return response.json();
-    },
-    enabled: Boolean(token && issueId),
-  });
+  const workLogs: WorkLog[] = [];
 
   const { data: profile } = useQuery({
     queryKey: ['profile'],

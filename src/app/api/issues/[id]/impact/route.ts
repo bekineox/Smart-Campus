@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { canViewIssue } from '@/lib/issue-permissions';
+import { canViewIssue } from '@/features/issues/utils/issue-permissions';
 
 export async function GET(
   req: Request,

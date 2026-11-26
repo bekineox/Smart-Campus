@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { calculateImpactLevel } from '@/lib/impact-utils';
+import { calculateImpactLevel } from '@/features/issues/utils/impact-utils';
 
 async function recalculateAndReturnImpact(issueId: string, userId?: string) {
   const count = await prisma.issueImpact.count({ where: { issueId } });

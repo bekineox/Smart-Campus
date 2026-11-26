@@ -10,40 +10,40 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Brand panel */}
-      <aside className="hidden w-[440px] flex-col justify-between border-r border-border bg-card p-10 lg:flex">
+      <aside className="hidden w-[440px] flex-col justify-between bg-gradient-to-b from-[#1E6AD8] to-[#145DD0] text-white p-10 lg:flex">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/20 shadow-xs">
               <GraduationCap className="h-6 w-6 text-white" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">Smart Campus</p>
-              <p className="text-[13px] text-secondary-foreground">Issue Reporting Platform</p>
+              <p className="text-lg font-bold text-white">Smart Campus</p>
+              <p className="text-[13px] text-blue-50">Issue Reporting Platform</p>
             </div>
           </div>
 
           <div className="mt-12 space-y-4">
-            <h1 className="text-2xl font-bold leading-tight text-foreground">
+            <h1 className="text-2xl font-bold leading-tight text-white">
               Transparency. Accountability. Faster resolution.
             </h1>
-            <p className="text-[14px] leading-relaxed text-secondary-foreground">
+            <p className="text-[14px] leading-relaxed text-blue-50">
               Report campus facility issues, track progress in real time, and help departments
               prioritize based on real student impact.
             </p>
           </div>
         </div>
 
-        <ul className="space-y-3 text-[13px] text-secondary-foreground">
+        <ul className="space-y-3 text-[13px] text-blue-50">
           <li className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
             Report and monitor campus issues
           </li>
           <li className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#86EFAC]" aria-hidden="true" />
             Track status with a clear timeline
           </li>
           <li className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FDE68A]" aria-hidden="true" />
             Community-driven impact indicators
           </li>
         </ul>

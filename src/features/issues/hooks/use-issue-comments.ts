@@ -1,6 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { io, Socket } from 'socket.io-client';
 import { fetchWithAuth } from '@/lib/api';
 import type { CommentItem } from '@/features/issues/components/detail/types';
 
@@ -12,6 +10,9 @@ interface UseIssueCommentsProps {
   userName: string;
 }
 
+const EMPTY_TYPING_USERS: { userId: string; userName: string }[] = [];
+const noopNotifyTyping = () => {};
+
 export function useIssueComments({
   issueId,
   token,
@@ -20,10 +21,6 @@ export function useIssueComments({
   userName,
 }: UseIssueCommentsProps) {
   const queryClient = useQueryClient();
-  const [socket, setSocket] = useState<Socket | null>(null);
-  const [typingUsers, setTypingUsers] = useState<{ userId: string; userName: string }[]>([]);
-  const isTypingRef = useRef(false);
-  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { data: comments = [], isLoading } = useQuery<CommentItem[]>({
     queryKey: ['issue-comments', issueId],
@@ -36,54 +33,6 @@ export function useIssueComments({
     },
     enabled: !!token && !!issueId,
   });
-
-  useEffect(() => {
-    if (!token || !issueId) return;
-
-    const newSocket = io('/comments', {
-      transports: ['websocket'],
-    });
-
-    newSocket.on('connect', () => {
-      newSocket.emit('join-issue-room', { issueId, role: userRole });
-    });
-
-    newSocket.on('new-comment', (comment: CommentItem) => {
-      queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
-        if (!old) return [comment];
-        const cleaned = old.filter((c) => !c.isOptimistic && c.id !== comment.id);
-        return [...cleaned, comment];
-      });
-    });
-
-    newSocket.on('delete-comment', ({ commentId }: { commentId: string }) => {
-      queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
-        if (!old) return [];
-        return old.filter((c) => c.id !== commentId);
-      });
-    });
-
-    newSocket.on('typing-start', ({ userId: uid, userName: uName }: { userId: string; userName: string }) => {
-      setTypingUsers((prev) => {
-        if (prev.some((u) => u.userId === uid)) return prev;
-        return [...prev, { userId: uid, userName: uName }];
-      });
-    });
-
-    newSocket.on('typing-stop', ({ userId: uid }: { userId: string }) => {
-      setTypingUsers((prev) => prev.filter((u) => u.userId !== uid));
-    });
-
-    setSocket(newSocket);
-
-    return () => {
-      if (isTypingRef.current) {
-        newSocket.emit('typing-stop', { issueId, userId });
-      }
-      newSocket.emit('leave-issue-room', { issueId, role: userRole });
-      newSocket.disconnect();
-    };
-  }, [token, issueId, userRole, userId, queryClient]);
 
   const sendMutation = useMutation({
     mutationFn: async ({
@@ -107,7 +56,7 @@ export function useIssueComments({
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to send comment');
       }
-      return response.json();
+      return response.json() as Promise<CommentItem>;
     },
     onMutate: async ({ content, imageUrl, isInternal }) => {
       await queryClient.cancelQueries({ queryKey: ['issue-comments', issueId] });
@@ -144,15 +93,13 @@ export function useIssueComments({
         queryClient.setQueryData(['issue-comments', issueId], context.previousComments);
       }
     },
-    onSuccess: () => {
-      if (typingTimeoutRef.current) {
-        clearTimeout(typingTimeoutRef.current);
-        typingTimeoutRef.current = null;
-      }
-      if (isTypingRef.current) {
-        isTypingRef.current = false;
-        socket?.emit('typing-stop', { issueId, userId });
-      }
+    onSuccess: (createdComment) => {
+      queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
+        if (!old) return [createdComment];
+        const cleaned = old.filter((c) => !c.isOptimistic && c.id !== createdComment.id);
+        return [...cleaned, createdComment];
+      });
+      queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
     },
   });
 
@@ -168,29 +115,21 @@ export function useIssueComments({
       }
       return response.json();
     },
+    onSuccess: (_data, commentId) => {
+      queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
+        if (!old) return [];
+        return old.filter((c) => c.id !== commentId);
+      });
+      queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
+    },
   });
-
-  const notifyTyping = () => {
-    if (!socket || !userId) return;
-    if (!isTypingRef.current) {
-      isTypingRef.current = true;
-      socket.emit('typing-start', { issueId, userId, userName });
-    }
-    if (typingTimeoutRef.current) {
-      clearTimeout(typingTimeoutRef.current);
-    }
-    typingTimeoutRef.current = setTimeout(() => {
-      isTypingRef.current = false;
-      socket.emit('typing-stop', { issueId, userId });
-    }, 2000);
-  };
 
   return {
     comments,
     isLoading,
     sendMutation,
     deleteMutation,
-    typingUsers,
-    notifyTyping,
+    typingUsers: EMPTY_TYPING_USERS,
+    notifyTyping: noopNotifyTyping,
   };
 }

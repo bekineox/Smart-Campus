@@ -38,12 +38,12 @@ export function TrendChart({
             <div key={item.label} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
               <div className="flex h-[150px] w-full items-end justify-center gap-1">
                 <div
-                  className="w-3 rounded-t-sm bg-sky-500/80 sm:w-4"
+                  className="w-3 rounded-t-sm bg-[#1D63DC] sm:w-4"
                   style={{ height: `${openedHeight}px` }}
                   title={`${item.opened} opened`}
                 />
                 <div
-                  className="w-3 rounded-t-sm bg-emerald-500/85 sm:w-4"
+                  className="w-3 rounded-t-sm bg-[#16A34A] sm:w-4"
                   style={{ height: `${resolvedHeight}px` }}
                   title={`${item.resolved} resolved`}
                 />
@@ -55,11 +55,11 @@ export function TrendChart({
       </div>
       <div className="mt-2 flex items-center justify-between border-t border-border/70 pt-3 text-[12px] text-muted-foreground">
         <span className="inline-flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-sm bg-sky-500" />
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#1D63DC]" />
           Opened
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+          <span className="h-2.5 w-2.5 rounded-sm bg-[#16A34A]" />
           Resolved
         </span>
       </div>

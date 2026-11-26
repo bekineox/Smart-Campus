@@ -1,8 +1,9 @@
 import { Users } from 'lucide-react';
 import { Card , CardContent} from '@/components/ui/card';
 import type { IssueLike } from '@/lib/design-system';
-import { ISSUE_CATEGORY_EMOJI, IMPACT_LEVEL_STYLES } from '@/lib/design-system';
+import { IMPACT_LEVEL_STYLES } from '@/lib/design-system';
 import { formatRelativeTime } from '@/lib/utils';
+import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 
 export function ImpactWidget({
   issues,
@@ -47,9 +48,7 @@ export function ImpactWidget({
             const style = IMPACT_LEVEL_STYLES[issue.impactLevel ?? 'LOW'];
             return (
               <div key={issue.id} className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary/80 text-[18px]">
-                  {ISSUE_CATEGORY_EMOJI[issue.category] ?? '📌'}
-                </div>
+                <CategoryIconBadge category={issue.category} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-semibold text-foreground">{issue.title}</p>
                   <div className="mt-0.5 flex items-center gap-2 text-[11px]">
