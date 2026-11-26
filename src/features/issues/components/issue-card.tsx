@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 import {
   formatIssueTicketId,
   IMPACT_LEVEL_STYLES,
@@ -14,6 +15,7 @@ import { Building2, ChevronRight, Flame, MapPin, ThumbsUp, Users } from 'lucide-
 
 type IssueCardProps = {
   issue: IssueLike;
+  href?: string;
   onClick?: () => void;
   onUpvote?: (e: React.MouseEvent) => void;
   hasUpvoted?: boolean;
@@ -23,6 +25,7 @@ type IssueCardProps = {
 
 export function IssueCard({
   issue,
+  href,
   onClick,
   onUpvote,
   hasUpvoted,
@@ -38,13 +41,20 @@ export function IssueCard({
 
   return (
     <article
-      onClick={onClick}
+      onClick={!href ? onClick : undefined}
       className={cn(
-        'group w-full rounded-xl border border-border bg-card p-4 text-left shadow-card transition-all hover:border-primary/25 hover:shadow-card-hover',
-        onClick && 'cursor-pointer',
+        'group relative w-full rounded-xl border border-border bg-card p-4 text-left shadow-card transition-all hover:border-primary/25 hover:shadow-card-hover',
+        (onClick || href) && 'cursor-pointer',
         className
       )}
     >
+      {href && (
+        <Link
+          href={href}
+          className="absolute inset-0 z-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          aria-label={`View details for ${issue.title}`}
+        />
+      )}
       <div className="flex items-start gap-4">
         <CategoryIconBadge category={issue.category} size="lg" />
 
@@ -137,7 +147,7 @@ export function IssueCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-col items-end gap-2">
+        <div className="flex shrink-0 flex-col items-end gap-2 pointer-events-auto">
           {onUpvote && (
             <button
               type="button"
@@ -145,7 +155,7 @@ export function IssueCard({
               aria-label={hasUpvoted ? 'Remove support vote' : 'Add support vote'}
               aria-pressed={hasUpvoted}
               className={cn(
-                'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                'relative z-10 flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 hasUpvoted
                   ? 'border-primary/25 bg-primary/10 text-primary'
                   : 'border-border text-muted-foreground hover:bg-secondary hover:text-foreground'
@@ -155,7 +165,7 @@ export function IssueCard({
               {votes}
             </button>
           )}
-          {onClick && (
+          {(onClick || href) && (
             <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
           )}
         </div>

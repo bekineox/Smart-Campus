@@ -1,5 +1,7 @@
-import { ChevronRight } from 'lucide-react';
-import { Card , CardContent} from '@/components/ui/card';
+import Link from 'next/link';
+import { ChevronRight, FileSearch } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { IssueLike } from '@/lib/design-system';
 import { STATUS_CONFIG } from '@/lib/design-system';
@@ -14,20 +16,46 @@ const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
 
 export function RecentIssueRow({
   issue,
-  onClick,
+  getRouteUrl,
+  onIssueClick,
   showDepartment = false,
 }: {
   issue: IssueLike;
-  onClick?: () => void;
+  getRouteUrl?: (id: string) => string;
+  onIssueClick?: (id: string) => void;
   showDepartment?: boolean;
 }) {
   const priority = PRIORITY_CONFIG[issue.priority] ?? { color: 'text-muted-foreground', label: issue.priority };
   const status = STATUS_CONFIG[issue.status] ?? { text: 'text-muted-foreground', label: issue.status };
+  const href = getRouteUrl ? getRouteUrl(issue.id) : undefined;
+  const isInteractive = Boolean(href || onIssueClick);
 
-  const innerContent = (
-    <>
-      <CategoryIconBadge category={issue.category} />
-      <div className="min-w-0 flex-1">
+  return (
+    <article
+      className={cn(
+        'group relative flex items-start gap-3 rounded-lg p-3 transition-colors',
+        isInteractive ? 'hover:bg-secondary/40 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2' : ''
+      )}
+    >
+      {href ? (
+        <Link href={href} className="absolute inset-0 z-0 rounded-lg focus:outline-none" aria-label={`View details for ${issue.title}`}>
+          <span className="sr-only">View details</span>
+        </Link>
+      ) : onIssueClick ? (
+        <button
+          type="button"
+          onClick={() => onIssueClick(issue.id)}
+          className="absolute inset-0 z-0 rounded-lg focus:outline-none cursor-pointer"
+          aria-label={`View details for ${issue.title}`}
+        >
+          <span className="sr-only">View details</span>
+        </button>
+      ) : null}
+
+      <div className="relative z-10 pointer-events-none">
+        <CategoryIconBadge category={issue.category} />
+      </div>
+      <div className="relative z-10 min-w-0 flex-1 pointer-events-none">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors">
             {issue.title}
@@ -50,31 +78,10 @@ export function RecentIssueRow({
           )}
         </div>
       </div>
-      {onClick && (
-        <ChevronRight className="ml-2 mt-2 h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+      {isInteractive && (
+        <ChevronRight className="relative z-10 ml-2 mt-2 h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 pointer-events-none" />
       )}
-    </>
-  );
-
-  return onClick ? (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'group flex items-start gap-3 rounded-lg p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 w-full text-left',
-        'cursor-pointer hover:bg-secondary/40'
-      )}
-    >
-      {innerContent}
-    </button>
-  ) : (
-    <div
-      className={cn(
-        'group flex items-start gap-3 rounded-lg p-3 transition-colors',
-      )}
-    >
-      {innerContent}
-    </div>
+    </article>
   );
 }
 
@@ -83,6 +90,7 @@ export function RecentIssues({
   subtitle,
   emptyMessage = 'No recent issues found.',
   issues,
+  getRouteUrl,
   onIssueClick,
   showDepartment = false,
   isLoading = false,
@@ -91,7 +99,8 @@ export function RecentIssues({
   subtitle?: string;
   emptyMessage?: string;
   issues: IssueLike[];
-  onIssueClick?: (issueId: string) => void;
+  getRouteUrl?: (id: string) => string;
+  onIssueClick?: (id: string) => void;
   showDepartment?: boolean;
   isLoading?: boolean;
 }) {
@@ -116,16 +125,19 @@ export function RecentIssues({
           ))}
         </div>
       ) : issues.length === 0 ? (
-        <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-secondary/30 py-8 text-center">
-          <p className="text-[12px] font-semibold text-foreground">{emptyMessage}</p>
-        </div>
+        <EmptyState
+          icon={FileSearch}
+          title="No recent issues"
+          description={emptyMessage}
+        />
       ) : (
         <div className="flex flex-col gap-1">
           {issues.map((issue) => (
             <RecentIssueRow
               key={issue.id}
               issue={issue}
-              onClick={onIssueClick ? () => onIssueClick(issue.id) : undefined}
+              getRouteUrl={getRouteUrl}
+              onIssueClick={onIssueClick}
               showDepartment={showDepartment}
             />
           ))}

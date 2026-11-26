@@ -1,20 +1,18 @@
 'use client';
 
 import { fetchWithAuth } from '@/lib/api';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
 import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
+import { useDepartmentIssue } from './use-department-issue';
 import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
-import type { IssueDetailData, IssueStatus } from '@/features/issues/components/detail/types';
 
 export default function DepartmentIssueDetailPage() {
   const router = useRouter();
   const params = useParams();
-  const queryClient = useQueryClient();
   const token = useAuthToken();
   const issueId = typeof params.id === 'string' ? params.id : '';
 
@@ -26,114 +24,16 @@ export default function DepartmentIssueDetailPage() {
     }
   }, [router, token]);
 
-  const { data: userProfile } = useQuery({
-    queryKey: ['user-profile', token],
-    queryFn: async () => {
-      const response = await fetchWithAuth('/api/auth/profile', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) throw new Error('Failed to fetch profile');
-      return response.json();
-    },
-    enabled: !!token,
-  });
-
-  const isManager = userProfile?.isManager ?? false;
-
-  const { data: staffMembers = [] } = useQuery<Array<{ id: string; name: string }>>({
-    queryKey: ['department-staff', token],
-    queryFn: async () => {
-      const response = await fetchWithAuth('/api/users/department-staff', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) throw new Error('Failed to fetch department staff');
-      return response.json();
-    },
-    enabled: Boolean(token && isManager),
-  });
-
-  const assignTechnicianMutation = useMutation({
-    mutationFn: async (staffId: string) => {
-      const response = await fetchWithAuth(`/api/issues/${issueId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ assignedStaffId: staffId || null }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to assign technician');
-      }
-
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
-    },
-  });
-
-  const { data: issue, isLoading: issueLoading } = useQuery<IssueDetailData>({
-    queryKey: ['department-issue', issueId],
-    queryFn: async () => {
-      const response = await fetchWithAuth(`/api/issues/${issueId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch issue');
-      }
-
-      return response.json();
-    },
-    enabled: Boolean(token && issueId),
-  });
-
-  const updateStatusMutation = useMutation({
-    mutationFn: async (nextStatus: IssueStatus) => {
-      const response = await fetchWithAuth(`/api/issues/${issueId}/status`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ status: nextStatus }),
-      });
-
-      if (!response.ok) {
-        const errorBody = await response.json().catch(() => ({}));
-        throw new Error(errorBody.message ?? 'Failed to update status');
-      }
-
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
-    },
-  });
-
-  const uploadAfterPhotoMutation = useMutation({
-    mutationFn: async (file: File) => {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetchWithAuth(`/api/issues/${issueId}/after-photo`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to upload completion photo');
-      }
-
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
-    },
-  });
+  const {
+    issue,
+    issueLoading,
+    userProfile: profile,
+    isManager,
+    staffMembers,
+    assignTechnicianMutation,
+    updateStatusMutation,
+    uploadAfterPhotoMutation,
+  } = useDepartmentIssue(issueId, token);
 
   const {
     comments,
@@ -145,13 +45,13 @@ export default function DepartmentIssueDetailPage() {
     issueId,
     token,
     userId: currentUserId ?? '',
-    userRole: userProfile?.role ?? 'DEPARTMENT',
-    userName: userProfile?.name ?? 'Department Staff',
+    userRole: profile?.role ?? 'DEPARTMENT',
+    userName: profile?.name ?? 'Department Staff',
   });
 
   if (!token) return null;
 
-  if (issueLoading || !userProfile) {
+  if (issueLoading || !profile) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />

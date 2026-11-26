@@ -1,0 +1,68 @@
+import { Star } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import type { AnalyticsData } from '../../types';
+
+type StudentSatisfactionCardProps = {
+  data: AnalyticsData;
+};
+
+export function StudentSatisfactionCard({ data }: StudentSatisfactionCardProps) {
+  return (
+    <Card className="shadow-sm border-border bg-card">
+      <CardHeader>
+        <CardTitle className="text-base font-bold text-foreground">Student Satisfaction Breakdown</CardTitle>
+        <CardDescription className="text-[12px]">
+          Student-submitted feedback reviews for verified resolutions.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {data.ratingsCount === 0 ? (
+          <div className="flex flex-col items-center justify-center py-10 text-center text-muted-foreground">
+            <Star className="h-8 w-8 text-muted-foreground/30 mb-2" />
+            <p className="text-[13px] font-semibold">No Satisfaction Ratings Yet</p>
+            <p className="text-[12px] text-muted-foreground max-w-[280px] mt-0.5">
+              Ratings appear here after students verify resolved issues.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* satisfaction percentage bar */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-[13px]">
+                <span className="font-semibold text-foreground">Satisfaction Score</span>
+                <span className="font-black text-primary">{data.studentSatisfaction}%</span>
+              </div>
+              <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden">
+                <div
+                  className="bg-primary h-full rounded-full transition-all duration-500"
+                  style={{ width: `${data.studentSatisfaction}%` }}
+                />
+              </div>
+            </div>
+
+            {/* star visualization */}
+            <div className="p-4 rounded-lg bg-indigo-500/5 border border-indigo-500/10 flex items-center justify-between gap-4">
+              <div className="space-y-0.5">
+                <div className="text-2xl font-black text-foreground">{data.averageRating.toFixed(1)} / 5.0</div>
+                <p className="text-[11px] text-muted-foreground">Based on {data.ratingsCount} verified reviews</p>
+              </div>
+              <div className="flex gap-0.5 text-amber-400">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    className="h-5 w-5"
+                    fill={data.averageRating >= star ? 'currentColor' : 'none'}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-2 text-[12px] text-muted-foreground leading-relaxed">
+              Student satisfaction is compiled dynamically from student feedback upon resolution verification. Ratings reflect staff responsiveness, repair quality, and communication transparency.
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

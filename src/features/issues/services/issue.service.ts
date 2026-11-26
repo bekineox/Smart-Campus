@@ -1,13 +1,11 @@
 import { prisma } from '@/lib/prisma';
 import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
-import { CreateIssueSchema, CreateIssueDto, UpdateIssueSchema } from '@/shared';
-import { uploadImageBuffer, deleteImagesBulk } from '@/lib/cloudinary';
-import { CloudinaryUploadResult } from '@/lib/cloudinary';
+import { CreateIssueSchema, UpdateIssueSchema } from '@/shared';
+import { uploadImageBuffer, deleteImagesBulk, CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/features/notifications/services/notification.service';
 import {
   validateImageBuffer,
   validateIssueImageFiles,
-  UploadValidationError,
 } from '@/lib/upload-validation';
 import {
   canUpdateIssue,
@@ -52,8 +50,6 @@ type UpdateUser = {
   departmentId?: string | null;
   isManager?: boolean;
 };
-
-// ── Custom error class for service-level failures ──────────────────────────
 
 export class IssueServiceError extends Error {
   status: number;
@@ -358,26 +354,35 @@ export class IssueService {
         sanitized.assignedStaffId = nextStaffId;
       }
 
-      if (nextDepartmentId) {
+      if (nextStaffId && !nextDepartmentId) {
+        throw new IssueServiceError('Assign a department before assigning staff.', 400);
+      }
+
+      if (nextDepartmentId && nextStaffId) {
+        const [department, staff] = await Promise.all([
+          prisma.department.findFirst({
+            where: { id: nextDepartmentId as string, isOperational: true },
+            select: { id: true },
+          }),
+          prisma.user.findFirst({
+            where: { id: nextStaffId as string, role: 'STAFF', departmentId: nextDepartmentId as string },
+            select: { id: true },
+          }),
+        ]);
+
+        if (!department) {
+          throw new IssueServiceError('Assigned department must exist and be operational.', 400);
+        }
+        if (!staff) {
+          throw new IssueServiceError('Assigned staff must belong to the assigned department.', 400);
+        }
+      } else if (nextDepartmentId) {
         const department = await prisma.department.findFirst({
           where: { id: nextDepartmentId as string, isOperational: true },
           select: { id: true },
         });
         if (!department) {
           throw new IssueServiceError('Assigned department must exist and be operational.', 400);
-        }
-      }
-
-      if (nextStaffId) {
-        if (!nextDepartmentId) {
-          throw new IssueServiceError('Assign a department before assigning staff.', 400);
-        }
-        const staff = await prisma.user.findFirst({
-          where: { id: nextStaffId as string, role: 'STAFF', departmentId: nextDepartmentId as string },
-          select: { id: true },
-        });
-        if (!staff) {
-          throw new IssueServiceError('Assigned staff must belong to the assigned department.', 400);
         }
       }
     }
@@ -448,14 +453,7 @@ export class IssueService {
     const updatedIssue = await prisma.$transaction(async (tx) => {
       // Replace image set atomically if new images were uploaded
       if (uploadedImages.length > 0) {
-        await tx.issueImage.deleteMany({ where: { issueId: id } });
-        await tx.issueImage.createMany({
-          data: uploadedImages.map((img) => ({
-            secure_url: img.url,
-            public_id: img.publicId,
-            issueId: id,
-          })),
-        });
+        await this.replaceIssueImagesInTransaction(tx, id, uploadedImages);
       }
 
       // Update the issue
@@ -467,31 +465,7 @@ export class IssueService {
 
       // Create audit log for admin mutations (inside transaction for atomicity)
       if (user.role === 'ADMIN') {
-        await tx.auditLog.create({
-          data: {
-            actorId: user.id,
-            action: 'admin.issue.update',
-            targetType: 'Issue',
-            targetId: id,
-            metadata: JSON.parse(JSON.stringify({
-              changedFields: Object.keys(sanitizedData),
-              before: {
-                status: existingIssue.status,
-                priority: existingIssue.priority,
-                assignedDepartmentId: existingIssue.assignedDepartmentId,
-                assignedStaffId: existingIssue.assignedStaffId,
-              },
-              after: {
-                status: issue.status,
-                priority: issue.priority,
-                assignedDepartmentId: issue.assignedDepartmentId,
-                assignedStaffId: issue.assignedStaffId,
-              },
-            })),
-            ipAddress: getClientIp(req),
-            userAgent: req.headers.get('user-agent'),
-          },
-        });
+        await this.createAuditLogForUpdate(tx, user, id, sanitizedData, existingIssue, issue, req);
       }
 
       return issue;
@@ -503,6 +477,63 @@ export class IssueService {
     }
 
     return updatedIssue;
+  }
+
+  /**
+   * Replace image set atomically within an existing Prisma transaction.
+   */
+  private static async replaceIssueImagesInTransaction(
+    tx: Prisma.TransactionClient,
+    id: string,
+    uploadedImages: CloudinaryUploadResult[]
+  ) {
+    await tx.issueImage.deleteMany({ where: { issueId: id } });
+    await tx.issueImage.createMany({
+      data: uploadedImages.map((img) => ({
+        secure_url: img.url,
+        public_id: img.publicId,
+        issueId: id,
+      })),
+    });
+  }
+
+  /**
+   * Creates an audit log record within an existing Prisma transaction.
+   */
+  private static async createAuditLogForUpdate(
+    tx: Prisma.TransactionClient,
+    user: UpdateUser,
+    id: string,
+    sanitizedData: Record<string, unknown>,
+    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    issue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
+    req: Request
+  ) {
+    await tx.auditLog.create({
+      data: {
+        actorId: user.id,
+        action: 'admin.issue.update',
+        targetType: 'Issue',
+        targetId: id,
+        metadata: JSON.parse(JSON.stringify({
+          changedFields: Object.keys(sanitizedData),
+          before: {
+            status: existingIssue.status,
+            priority: existingIssue.priority,
+            assignedDepartmentId: existingIssue.assignedDepartmentId,
+            assignedStaffId: existingIssue.assignedStaffId,
+          },
+          after: {
+            status: issue.status,
+            priority: issue.priority,
+            assignedDepartmentId: issue.assignedDepartmentId,
+            assignedStaffId: issue.assignedStaffId,
+          },
+        })),
+        ipAddress: getClientIp(req),
+        userAgent: req.headers.get('user-agent'),
+      },
+    });
   }
 
   /**

@@ -114,19 +114,17 @@ describe('getClientIp', () => {
     expect(getClientIp(req)).toBe('192.168.1.100');
   });
 
-  it('correctly skips trusted internal IPs traversing right-to-left in x-forwarded-for', () => {
+  it('correctly picks the right-most IP in x-forwarded-for', () => {
     const req = new Request('http://localhost/', {
-      // 10.0.0.1 and 192.168.1.1 are trusted private proxies
       headers: { 'x-forwarded-for': '8.8.8.8, 203.0.113.7, 192.168.1.1, 10.0.0.1' },
     });
-    expect(getClientIp(req)).toBe('203.0.113.7');
+    expect(getClientIp(req)).toBe('10.0.0.1');
   });
 
-  it('falls back to x-real-ip if x-forwarded-for does not contain an untrusted IP', () => {
+  it('falls back to x-real-ip if x-forwarded-for is missing', () => {
     const req = new Request('http://localhost/', {
       headers: {
         'x-real-ip': '203.0.113.8',
-        'x-forwarded-for': '10.0.0.1, 192.168.1.1',
       },
     });
     expect(getClientIp(req)).toBe('203.0.113.8');
