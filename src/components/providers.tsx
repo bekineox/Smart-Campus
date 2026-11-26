@@ -6,6 +6,8 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { SessionProvider } from '@/components/providers/session-provider';
 import { SidebarProvider } from '@/components/layout/sidebar-context';
 import { NotificationProvider } from '@/components/providers/notification-provider';
+import { ThemeProvider } from '@/components/providers/theme-provider';
+import { ToastProvider } from '@/components/providers/toast-provider';
 
 const GoogleAuthConfiguredContext = createContext<boolean | null>(null);
 
@@ -24,13 +26,17 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <GoogleAuthConfiguredContext.Provider value={isConfigured}>
       <GoogleOAuthProvider clientId={isConfigured ? rawClientId : 'unconfigured'}>
         <QueryClientProvider client={queryClient}>
-          <SessionProvider>
-            <SidebarProvider>
-              <NotificationProvider>
-                {children}
-              </NotificationProvider>
-            </SidebarProvider>
-          </SessionProvider>
+          <ThemeProvider>
+            <ToastProvider>
+              <SessionProvider>
+                <SidebarProvider>
+                  <NotificationProvider>
+                    {children}
+                  </NotificationProvider>
+                </SidebarProvider>
+              </SessionProvider>
+            </ToastProvider>
+          </ThemeProvider>
         </QueryClientProvider>
       </GoogleOAuthProvider>
     </GoogleAuthConfiguredContext.Provider>

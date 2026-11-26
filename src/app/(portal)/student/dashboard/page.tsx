@@ -6,9 +6,12 @@ import Topbar from "@/components/layout/topbar";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { IssueCard } from "@/features/issues/components/issue-card";
+import { CategoryIconBadge } from "@/features/issues/components/category-icon";
 import { RecentIssues } from "@/features/dashboard/components/RecentIssues";
 import { OverviewMetricCard } from "@/features/dashboard/components/OverviewMetricCard";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
+import { CardSkeletonList } from "@/components/ui/feedback/loading-state";
+import { PageContainer } from "@/components/layout/page-container";
 
 import {
   PageHeader,
@@ -19,7 +22,6 @@ import {
 import {
   PlusCircle,
   CheckCircle2,
-  Loader2,
 } from "lucide-react";
 
 import { useUpvoteIssue } from "@/features/issues/hooks/use-upvote-issue";
@@ -41,7 +43,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-background">
       <Topbar />
 
-      <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
+      <PageContainer className="space-y-8">
         <PageHeader variant="banner">
           <div>
             <PageHeaderHeading className="text-primary">Welcome to Smart Campus</PageHeaderHeading>
@@ -82,10 +84,7 @@ export default function DashboardPage() {
             </div>
 
             {isLoading ? (
-              <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card py-24 text-muted-foreground shadow-card">
-                <Loader2 className="mb-3 h-8 w-8 animate-spin" />
-                <p className="text-[14px] font-medium">Loading issues...</p>
-              </div>
+              <CardSkeletonList count={3} columns="grid-cols-1" />
             ) : recentIssues.length === 0 ? (
               <EmptyState
                 icon={CheckCircle2}
@@ -147,9 +146,7 @@ export default function DashboardPage() {
                         href={`/student/issues/${update.id}`}
                         className="flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-secondary/60"
                       >
-                        <span className="text-lg" aria-hidden="true">
-                          {update.emoji}
-                        </span>
+                        <CategoryIconBadge category={update.category} size="sm" />
                         <div className="min-w-0">
                           <p className="truncate text-[14px] font-semibold text-foreground">
                             {update.title}
@@ -166,7 +163,7 @@ export default function DashboardPage() {
             </section>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

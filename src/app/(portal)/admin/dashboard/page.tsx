@@ -8,8 +8,16 @@ import {
   Clock3,
   BarChart3,
 } from 'lucide-react';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import Topbar from '@/components/layout/topbar';
+import { PageContainer } from '@/components/layout/page-container';
 
 import { OverviewMetricProgressCard } from '@/features/dashboard/components/OverviewMetricProgressCard';
 import { TrendChart } from '@/features/dashboard/components/TrendChart';
@@ -38,7 +46,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-background">
       <Topbar />
-      <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
+      <PageContainer className="space-y-8">
         <PageHeader variant="banner">
           <div>
             <div className="flex items-center gap-2 text-[13px] font-medium text-primary mb-1">
@@ -163,24 +171,29 @@ export default function AdminDashboardPage() {
             <QuickAdminCommandsWidget />
 
             <Card>
-              <label htmlFor="impactSortBy" className="text-[12px] font-semibold text-muted-foreground">Sort impact by</label>
-              <select
-                id="impactSortBy"
-                value={impactSortBy}
-                onChange={(e) =>
-                  setImpactSortBy(e.target.value as 'impactLevel' | 'affectedStudentsCount')
-                }
-                className="mt-1.5 flex h-9 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
-              >
-                <option value="affectedStudentsCount">Affected student count</option>
-                <option value="impactLevel">Impact level</option>
-              </select>
+              <CardContent className="p-5">
+                <p className="mb-2 text-[12px] font-semibold text-muted-foreground">Sort impact by</p>
+                <Select
+                  value={impactSortBy}
+                  onValueChange={(value) =>
+                    setImpactSortBy((value as 'impactLevel' | 'affectedStudentsCount') ?? 'affectedStudentsCount')
+                  }
+                >
+                  <SelectTrigger className="w-full" aria-label="Sort impact by">
+                    <SelectValue placeholder="Sort impact by" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="affectedStudentsCount">Affected student count</SelectItem>
+                    <SelectItem value="impactLevel">Impact level</SelectItem>
+                  </SelectContent>
+                </Select>
+              </CardContent>
             </Card>
 
             <ImpactWidget issues={sortedIssues} isLoading={isLoading} />
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchWithAuth } from "@/lib/api";
-import { ISSUE_CATEGORY_EMOJI, type IssueLike } from "@/lib/design-system";
+import { type IssueLike } from "@/lib/design-system";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
@@ -88,7 +88,7 @@ export function useStudentDashboard() {
     return {
       id: issue.id,
       title: issue.title,
-      emoji: ISSUE_CATEGORY_EMOJI[issue.category] ?? "📋",
+      category: issue.category,
       text,
     };
   });

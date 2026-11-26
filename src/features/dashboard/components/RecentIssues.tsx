@@ -2,7 +2,8 @@ import { ChevronRight } from 'lucide-react';
 import { Card , CardContent} from '@/components/ui/card';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { IssueLike } from '@/lib/design-system';
-import { ISSUE_CATEGORY_EMOJI, STATUS_CONFIG } from '@/lib/design-system';
+import { STATUS_CONFIG } from '@/lib/design-system';
+import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 
 const PRIORITY_CONFIG: Record<string, { color: string; label: string }> = {
   LOW: { color: 'text-blue-500', label: 'Low' },
@@ -20,15 +21,12 @@ export function RecentIssueRow({
   onClick?: () => void;
   showDepartment?: boolean;
 }) {
-  const emoji = ISSUE_CATEGORY_EMOJI[issue.category] ?? '📌';
   const priority = PRIORITY_CONFIG[issue.priority] ?? { color: 'text-muted-foreground', label: issue.priority };
   const status = STATUS_CONFIG[issue.status] ?? { text: 'text-muted-foreground', label: issue.status };
 
   const innerContent = (
     <>
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-xl">
-        {emoji}
-      </div>
+      <CategoryIconBadge category={issue.category} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors">

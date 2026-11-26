@@ -6,23 +6,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { IssueCard } from '@/features/issues/components/issue-card';
 import Topbar from '@/components/layout/topbar';
+import { PageContainer } from '@/components/layout/page-container';
 import { IssueLike } from '@/lib/design-system';
-import { Card, CardContent } from '@/components/ui/card';
 import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
-import { LoadingState } from '@/components/ui/feedback/loading-state';
+import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
 import { ErrorState } from '@/components/ui/feedback/error-state';
 import { FileSearch } from 'lucide-react';
 
 async function fetchIssues(): Promise<IssueLike[]> {
-  const token = localStorage.getItem('token');
   const res = await fetchWithAuth('/api/issues', {
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
+    credentials: 'include',
   });
 
   if (!res.ok) {
@@ -45,12 +41,13 @@ function IssuesPageContent() {
     queryFn: fetchIssues,
   });
 
-  const { filterParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } = useIssueFilters(issues);
+  const { filterParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } =
+    useIssueFilters(issues);
 
   return (
     <div className="min-h-screen bg-background">
       <Topbar />
-      <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
+      <PageContainer>
         <PageHeader>
           <div>
             <PageHeaderHeading>All Issues</PageHeaderHeading>
@@ -58,26 +55,26 @@ function IssuesPageContent() {
           </div>
         </PageHeader>
 
-        <IssueFilterBar 
+        <IssueFilterBar
           filterParams={filterParams}
           hasActiveFilters={hasActiveFilters}
           updateFilters={updateFilters}
           clearFilters={clearFilters}
         />
 
-        {isLoading && (
-          <LoadingState message="Loading issues..." />
-        )}
+        {isLoading && <CardSkeletonList count={6} />}
 
-        {isError && (
-          <ErrorState description={error?.message} />
-        )}
+        {isError && <ErrorState description={error?.message} />}
 
         {!isLoading && !isError && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredIssues && filteredIssues.length > 0 ? (
               filteredIssues.map((issue) => (
-                <IssueCard key={issue.id} issue={issue} onClick={() => router.push(`/admin/issues/${issue.id}`)} />
+                <IssueCard
+                  key={issue.id}
+                  issue={issue}
+                  onClick={() => router.push(`/admin/issues/${issue.id}`)}
+                />
               ))
             ) : (
               <div className="col-span-full">
@@ -90,14 +87,23 @@ function IssuesPageContent() {
             )}
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 }
 
 export default function AdminAllIssuesPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Loading filter context...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <Topbar />
+          <PageContainer>
+            <CardSkeletonList count={6} />
+          </PageContainer>
+        </div>
+      }
+    >
       <IssuesPageContent />
     </Suspense>
   );

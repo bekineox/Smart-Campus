@@ -153,7 +153,7 @@ export function IssueFilterBar({
                 type="button"
                 aria-pressed={filterParams.assignment === 'assigned'}
                 onClick={() => updateFilters({ assignment: 'assigned' })}
-                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${filterParams.assignment === 'assigned' ? 'bg-background shadow-sm text-emerald-600' : 'text-muted-foreground hover:text-foreground'}`}
+                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${filterParams.assignment === 'assigned' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
               >Assigned</button>
             </div>
           )}

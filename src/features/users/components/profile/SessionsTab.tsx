@@ -1,5 +1,8 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Loader2, Globe, LogOut } from 'lucide-react';
 import type { SecurityInfo } from '@/lib/types/security';
 import { LoginHistoryEntry } from '@/lib/api';
@@ -22,52 +25,62 @@ export const SessionsTab = ({
   title = 'Active Sessions',
   showSummaryStats = false,
 }: SessionsTabProps) => {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
-        <div className="p-6 md:p-8 space-y-6">
+      <div className="mb-8 overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm">
+        <div className="space-y-6 p-6 md:p-8">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
               {title}
             </h3>
-            <p className="text-[14px] text-muted-foreground mt-1">
+            <p className="mt-1 text-[14px] text-muted-foreground">
               Devices that have logged into your account. If you recognize a device, you do not need to do anything.
             </p>
           </div>
 
           {isSecurityLoading ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : (
             <div className="space-y-6">
               {showSummaryStats && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-xl border border-border/60 bg-secondary/20 space-y-1">
-                    <span className="text-[12px] font-semibold text-muted-foreground block">Active Sessions</span>
-                    <span className="text-2xl font-bold text-foreground block">{securityInfo?.activeSessions ?? 1} Device(s)</span>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1 rounded-xl border border-border/60 bg-secondary/20 p-4">
+                    <span className="block text-[12px] font-semibold text-muted-foreground">
+                      Active Sessions
+                    </span>
+                    <span className="block text-2xl font-bold text-foreground">
+                      {securityInfo?.activeSessions ?? 1} Device(s)
+                    </span>
                   </div>
-                  <div className="p-4 rounded-xl border border-border/60 bg-secondary/20 space-y-1">
-                    <span className="text-[12px] font-semibold text-muted-foreground block">Account Registered</span>
-                    <span className="text-[14px] font-bold text-foreground block">
-                      {securityInfo?.accountCreated ? new Date(securityInfo.accountCreated).toLocaleDateString() : 'N/A'}
+                  <div className="space-y-1 rounded-xl border border-border/60 bg-secondary/20 p-4">
+                    <span className="block text-[12px] font-semibold text-muted-foreground">
+                      Account Registered
+                    </span>
+                    <span className="block text-[14px] font-bold text-foreground">
+                      {securityInfo?.accountCreated
+                        ? new Date(securityInfo.accountCreated).toLocaleDateString()
+                        : 'N/A'}
                     </span>
                   </div>
                 </div>
               )}
 
-              <div className="border border-border/60 rounded-lg overflow-hidden">
+              <div className="overflow-hidden rounded-lg border border-border/60">
                 {(securityInfo?.loginHistory?.length ?? 0) > 0 ? (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="bg-secondary/40 border-b border-border/60">
-                        <th className="text-left p-3 font-medium text-muted-foreground text-xs uppercase tracking-wider">
+                      <tr className="border-b border-border/60 bg-secondary/40">
+                        <th className="p-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                           Device
                         </th>
-                        <th className="text-left p-3 font-medium text-muted-foreground text-xs uppercase tracking-wider">
+                        <th className="p-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                           IP Address
                         </th>
-                        <th className="text-right p-3 font-medium text-muted-foreground text-xs uppercase tracking-wider">
+                        <th className="p-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
                           Last Active
                         </th>
                       </tr>
@@ -82,21 +95,21 @@ export const SessionsTab = ({
                         const deviceStr = parseUserAgent(entry.userAgent);
 
                         return (
-                          <tr key={entry.id} className="hover:bg-secondary/20 transition-colors">
+                          <tr key={entry.id} className="transition-colors hover:bg-secondary/20">
                             <td className="p-4">
                               <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground">
-                                  <Globe className="w-4 h-4" />
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                                  <Globe className="h-4 w-4" />
                                 </div>
                                 <div>
-                                  <p className="font-medium text-[14px]">{deviceStr}</p>
+                                  <p className="text-[14px] font-medium">{deviceStr}</p>
                                 </div>
                               </div>
                             </td>
                             <td className="p-4 font-mono text-xs text-muted-foreground">
                               {entry.ipAddress || 'Unknown IP'}
                             </td>
-                            <td className="p-4 text-right text-[13px] text-muted-foreground whitespace-nowrap">
+                            <td className="whitespace-nowrap p-4 text-right text-[13px] text-muted-foreground">
                               {timeStr}
                             </td>
                           </tr>
@@ -114,26 +127,39 @@ export const SessionsTab = ({
           )}
         </div>
 
-        <div className="px-6 md:px-8 py-3 bg-rose-500/5 border-t border-rose-500/10 flex items-center justify-between gap-4">
-          <p className="text-[13px] text-rose-600/80">
+        <div className="flex items-center justify-between gap-4 border-t border-rose-500/10 bg-rose-500/5 px-6 py-3 md:px-8">
+          <p className="text-[13px] text-rose-600/80 dark:text-rose-400">
             Log out of all other active sessions.
           </p>
           <Button
             type="button"
             variant="destructive"
             size="sm"
-            onClick={onLogoutAll}
+            onClick={() => setConfirmOpen(true)}
             disabled={logoutAllPending}
           >
             {logoutAllPending ? (
-              <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
-              <LogOut className="w-4 h-4 mr-2" />
+              <LogOut className="mr-2 h-4 w-4" />
             )}
             Log out all
           </Button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Sign out of all devices?"
+        description="This will revoke all active sessions across your browsers and devices. You will need to sign in again."
+        confirmLabel="Log out all"
+        isPending={logoutAllPending}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          onLogoutAll();
+        }}
+      />
     </div>
   );
 };

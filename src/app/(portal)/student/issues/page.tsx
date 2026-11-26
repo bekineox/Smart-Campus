@@ -3,12 +3,14 @@
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState, Suspense, useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import Topbar from '@/components/layout/topbar';
-import {
-  AlertTriangle,
-  Loader2,
-} from 'lucide-react';
+import { PageContainer } from '@/components/layout/page-container';
+import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
+import { Button } from '@/components/ui/button';
+import { AlertTriangle, PlusCircle } from 'lucide-react';
 import { IssueCard } from '@/features/issues/components/issue-card';
 import type { IssueLike } from '@/lib/design-system';
 import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
@@ -18,24 +20,14 @@ function AllIssuesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const [token, setToken] = useState<string | null>(null);
 
   const votedOnly = searchParams.get('voted') === 'true';
-
-  useEffect(() => {
-    const t = localStorage.getItem('token');
-    if (!t) {
-      router.push('/login');
-    } else {
-      setToken(t);
-    }
-  }, [router]);
 
   const upvoteMutation = useMutation({
     mutationFn: async (issueId: string) => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to toggle upvote');
       return response.json();
@@ -49,7 +41,7 @@ function AllIssuesPageContent() {
     queryKey: ['issues'],
     queryFn: async () => {
       const response = await fetchWithAuth('/api/issues', {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!response.ok) {
         if (response.status === 401) {
@@ -62,19 +54,17 @@ function AllIssuesPageContent() {
       const { data } = await response.json();
       return data;
     },
-    enabled: !!token,
   });
 
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/auth/profile', {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
       return res.json();
     },
-    enabled: !!token,
   });
 
   const userId = profile?.id;
@@ -83,37 +73,56 @@ function AllIssuesPageContent() {
     return Array.from(
       new Set(
         issues
-          ?.map((issue: IssueLike) => {
-            const firstPart = issue.location.split(',')[0].trim();
-            return firstPart;
-          })
+          ?.map((issue: IssueLike) => issue.location.split(',')[0].trim())
           .filter(Boolean) || []
       )
     ) as string[];
   }, [issues]);
 
-  const { filterParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } = useIssueFilters(issues);
+  const { filterParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } =
+    useIssueFilters(issues);
 
   const finalFilteredIssues = useMemo(() => {
     let result = filteredIssues;
     if (votedOnly && userId) {
-      result = result.filter((issue: IssueLike & { upvotes?: { userId: string }[] }) => issue.upvotes?.some((u: { userId: string }) => u.userId === userId));
+      result = result.filter((issue: IssueLike & { upvotes?: { userId: string }[] }) =>
+        issue.upvotes?.some((u: { userId: string }) => u.userId === userId)
+      );
     }
     return result;
   }, [filteredIssues, votedOnly, userId]);
 
-  if (!token) return null;
+  const pageTitle = votedOnly
+    ? 'Issues You Supported'
+    : filterParams.status === 'ACTIVE'
+      ? 'Open Campus Issues'
+      : filterParams.status === 'RESOLVED'
+        ? 'Resolved Issues'
+        : 'Campus Issues';
+
+  const pageSubtitle = votedOnly
+    ? 'Issues you have upvoted across campus.'
+    : 'Browse, vote, and track all reported campus maintenance requests.';
 
   return (
-    <>
-      <Topbar 
-        title={votedOnly ? 'Issues You Supported' : filterParams.status === 'ACTIVE' ? 'Open Campus Issues' : filterParams.status === 'RESOLVED' ? 'Resolved Issues' : 'Campus Issues'}
-        subtitle={votedOnly ? 'Issues you have upvoted on campus.' : 'Browse, vote, and track all reported campus maintenance requests.'}
-      />
+    <div className="min-h-screen bg-background">
+      <Topbar title={pageTitle} subtitle={pageSubtitle} />
 
-      <div className="p-6 max-w-5xl mx-auto space-y-6">
-        
-        <IssueFilterBar 
+      <PageContainer size="narrow">
+        <PageHeader>
+          <div>
+            <PageHeaderHeading>{pageTitle}</PageHeaderHeading>
+            <PageHeaderDescription>{pageSubtitle}</PageHeaderDescription>
+          </div>
+          <PageHeaderActions>
+            <Button onClick={() => router.push('/student/report-issue')}>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Report Issue
+            </Button>
+          </PageHeaderActions>
+        </PageHeader>
+
+        <IssueFilterBar
           filterParams={filterParams}
           hasActiveFilters={hasActiveFilters || votedOnly}
           updateFilters={updateFilters}
@@ -128,20 +137,14 @@ function AllIssuesPageContent() {
           buildings={buildings}
         />
 
-        {/* ── Issue List ── */}
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
-            <Loader2 className="w-8 h-8 animate-spin mb-3" />
-            <p className="text-[14px] font-medium">Loading campus issues...</p>
-          </div>
+          <CardSkeletonList count={4} columns="grid-cols-1" />
         ) : !finalFilteredIssues || finalFilteredIssues.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center bg-card border border-border rounded-lg">
-            <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-4">
-              <AlertTriangle className="w-8 h-8 text-muted-foreground opacity-60" />
-            </div>
-            <h3 className="text-[18px] font-bold text-foreground mb-2">No matching issues</h3>
-            <p className="text-[14px] text-muted-foreground max-w-xs">No issues found matching your selected search query or filters.</p>
-          </div>
+          <EmptyState
+            icon={AlertTriangle}
+            title="No matching issues"
+            description="No issues found matching your selected search query or filters."
+          />
         ) : (
           <div className="space-y-3">
             {finalFilteredIssues.map((issue: IssueLike) => (
@@ -159,8 +162,8 @@ function AllIssuesPageContent() {
             ))}
           </div>
         )}
-      </div>
-    </>
+      </PageContainer>
+    </div>
   );
 }
 
@@ -168,9 +171,11 @@ export default function AllIssuesPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex flex-col items-center justify-center py-24 text-muted-foreground">
-          <Loader2 className="mb-3 h-8 w-8 animate-spin" />
-          <p className="text-[14px] font-medium">Loading campus issues...</p>
+        <div className="min-h-screen bg-background">
+          <Topbar />
+          <PageContainer size="narrow">
+            <CardSkeletonList count={4} columns="grid-cols-1" />
+          </PageContainer>
         </div>
       }
     >

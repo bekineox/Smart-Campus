@@ -11,14 +11,15 @@
  */
 
 import { fetchWithAuth, logout } from '@/lib/api';
-import { Bell, Search, User, LogOut, ChevronRight } from 'lucide-react';
+import { Bell, Search, User, LogOut, ChevronRight, Sun, Moon, CheckCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/components/providers/session-provider';
+import { useTheme } from '@/components/providers/theme-provider';
 import { MobileMenuTrigger } from '@/components/layout/sidebar';
 import { getNavigationForRole } from '@/lib/navigation.config';
 
@@ -44,7 +45,9 @@ type Notification = {
 
 export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChange }: TopbarProps) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const { user, role, isManager, roleBasePath } = useSession();
+  const { theme, toggleTheme } = useTheme();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -65,7 +68,27 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     refetchInterval: 30000,
   });
 
-  const unreadCount = notifications?.filter((n) => !n.read).length ?? 0;
+  const unreadNotifications = notifications?.filter((n) => !n.read) ?? [];
+  const unreadCount = unreadNotifications.length;
+
+  const markAllReadMutation = useMutation({
+    mutationFn: async () => {
+      await Promise.all(
+        unreadNotifications.map((n) =>
+          fetchWithAuth(`/api/notifications/${n.id}/read`, {
+            method: 'POST',
+            credentials: 'include',
+          })
+        )
+      );
+    },
+    onSuccess: () => {
+      queryClient.setQueryData<Notification[]>(['notifications'], (old) =>
+        old ? old.map((n) => ({ ...n, read: true })) : []
+      );
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
 
   // ─── Breadcrumbs ─────────────────────────────────────────────────────────
 
@@ -204,6 +227,21 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           </div>
         )}
 
+        {/* Color Theme Toggle */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-secondary/60 transition-colors text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {theme === 'dark' ? (
+            <Sun className="w-[17px] h-[17px]" />
+          ) : (
+            <Moon className="w-[17px] h-[17px]" />
+          )}
+        </button>
+
         {/* Notification Bell with Dropdown */}
         <div className="relative" ref={notifRef}>
           <button
@@ -224,12 +262,25 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           {/* Notification Dropdown Panel */}
           {isNotifOpen && (
             <div className="absolute right-0 mt-2 w-80 rounded-lg shadow-lg bg-popover border border-border/60 z-50 overflow-hidden">
-              <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between">
-                <h3 className="text-[14px] font-semibold text-foreground">Notifications</h3>
+              <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-[14px] font-semibold text-foreground">Notifications</h3>
+                  {unreadCount > 0 && (
+                    <span className="text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                      {unreadCount} new
+                    </span>
+                  )}
+                </div>
                 {unreadCount > 0 && (
-                  <span className="text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                    {unreadCount} new
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => markAllReadMutation.mutate()}
+                    disabled={markAllReadMutation.isPending}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
+                  >
+                    <CheckCheck className="w-3.5 h-3.5" />
+                    Mark read
+                  </button>
                 )}
               </div>
               <div className="max-h-80 overflow-y-auto">
