@@ -71,8 +71,8 @@ export default function AdminDashboardPage() {
       denominator: String(Math.max(dashboard.total + dashboard.active, 1)),
       subtitle: `${dashboard.active} active cases need admin visibility`,
       progress: dashboard.total ? Math.round((dashboard.total / Math.max(dashboard.total + dashboard.active, 1)) * 100) : 0,
-      color: '#38BDF8',
-      bg: 'bg-sky-500/5',
+      color: '#1D63DC',
+      bg: 'bg-[#EBF3FF]/50 dark:bg-blue-500/10',
       icon: ListChecks,
       href: '/admin/issues',
     },
@@ -82,8 +82,8 @@ export default function AdminDashboardPage() {
       denominator: String(Math.max(dashboard.total, 1)),
       subtitle: `${dashboard.assignmentRate}% of reports have an owner`,
       progress: dashboard.assignmentRate,
-      color: '#2DD4BF',
-      bg: 'bg-teal-500/5',
+      color: '#7C3AED',
+      bg: 'bg-[#F3EEFF]/50 dark:bg-violet-500/10',
       icon: ShieldCheck,
       href: '/admin/issues?status=ASSIGNED',
     },
@@ -93,8 +93,8 @@ export default function AdminDashboardPage() {
       denominator: String(Math.max(dashboard.total, 1)),
       subtitle: `${dashboard.resolutionRate}% of campus reports are resolved`,
       progress: dashboard.resolutionRate,
-      color: '#22C55E',
-      bg: 'bg-emerald-500/5',
+      color: '#16A34A',
+      bg: 'bg-[#EAFBF0]/50 dark:bg-emerald-500/10',
       icon: CheckCircle2,
       href: '/admin/issues?status=RESOLVED',
     },
@@ -104,8 +104,8 @@ export default function AdminDashboardPage() {
       denominator: String(Math.max(dashboard.total, 1)),
       subtitle: `${dashboard.escalationRate}% currently marked critical priority`,
       progress: dashboard.escalationRate,
-      color: '#F43F5E',
-      bg: 'bg-rose-500/5',
+      color: '#E11D48',
+      bg: 'bg-[#FFEBEF]/50 dark:bg-rose-500/10',
       icon: AlertTriangle,
       href: '/admin/issues?priority=CRITICAL',
     },
@@ -125,7 +125,7 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen bg-background">
       <Topbar />
       <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
-        <PageHeader>
+        <PageHeader variant="banner">
           <div>
             <div className="flex items-center gap-2 text-[13px] font-medium text-primary mb-1">
               <CalendarDays className="h-4 w-4" />

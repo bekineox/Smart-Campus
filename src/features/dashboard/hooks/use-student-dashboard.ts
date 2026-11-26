@@ -44,8 +44,8 @@ export function useStudentDashboard() {
       value: myReports,
       subtitle: "Your submissions",
       icon: BarChart3,
-      color: "text-primary",
-      bg: "bg-primary/10",
+      color: "text-[#1D63DC]",
+      bg: "bg-[#EBF3FF] dark:bg-blue-500/15",
       href: "/student/my-reports",
     },
     {
@@ -53,8 +53,8 @@ export function useStudentDashboard() {
       value: openIssues,
       subtitle: "Campus-wide active",
       icon: AlertTriangle,
-      color: "text-[#F59E0B]",
-      bg: "bg-[#FEF3C7]",
+      color: "text-[#D97706]",
+      bg: "bg-[#FEF6E6] dark:bg-amber-500/15",
       href: "/student/issues?status=open",
     },
     {
@@ -63,7 +63,7 @@ export function useStudentDashboard() {
       subtitle: "Successfully closed",
       icon: CheckCircle2,
       color: "text-[#16A34A]",
-      bg: "bg-[#DCFCE7]",
+      bg: "bg-[#EAFBF0] dark:bg-emerald-500/15",
       href: "/student/issues?status=RESOLVED",
     },
     {
@@ -71,8 +71,8 @@ export function useStudentDashboard() {
       value: votesContributed,
       subtitle: "Issues you supported",
       icon: ThumbsUp,
-      color: "text-teal",
-      bg: "bg-teal/10",
+      color: "text-[#7C3AED]",
+      bg: "bg-[#F3EEFF] dark:bg-violet-500/15",
       href: "/student/issues?voted=true",
     },
   ];

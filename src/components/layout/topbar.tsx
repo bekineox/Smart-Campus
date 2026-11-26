@@ -197,7 +197,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search..."
-              className="pl-9 w-56 h-8 text-[13px] bg-secondary/50 border-transparent focus:border-border rounded-md"
+              className="pl-9 w-56 h-8 text-[13px] bg-secondary border-transparent focus:bg-card focus:border-primary/40 rounded-lg"
               value={searchQuery || ''}
               onChange={(e) => onSearchQueryChange(e.target.value)}
             />
@@ -215,7 +215,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           >
             <Bell className="w-[18px] h-[18px] text-muted-foreground" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] flex items-center justify-center bg-destructive text-[10px] font-bold text-white rounded-full px-1 ring-2 ring-card">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] flex items-center justify-center bg-primary text-[10px] font-bold text-primary-foreground rounded-full px-1 ring-2 ring-card">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -227,7 +227,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
               <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between">
                 <h3 className="text-[14px] font-semibold text-foreground">Notifications</h3>
                 {unreadCount > 0 && (
-                  <span className="text-[11px] font-medium text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
+                  <span className="text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
                     {unreadCount} new
                   </span>
                 )}
@@ -289,7 +289,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-[12px] font-semibold text-foreground hover:ring-2 hover:ring-border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[12px] font-semibold text-primary hover:ring-2 hover:ring-primary/25 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             title="User Menu"
             aria-label="User menu"
             aria-expanded={isUserMenuOpen}

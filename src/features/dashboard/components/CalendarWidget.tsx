@@ -99,11 +99,11 @@ export function CalendarWidget({
           const count = activityLevels.get(key) ?? 0;
           const activityClass =
             count >= 3
-              ? 'bg-rose-500 text-white'
+              ? 'bg-[#E11D48] text-white'
               : count === 2
-                ? 'bg-amber-500 text-slate-950'
+                ? 'bg-[#FEF3C7] text-[#92400E]'
                 : count === 1
-                  ? 'bg-emerald-500/85 text-slate-950'
+                  ? 'bg-[#EBF3FF] text-[#1650B8]'
                   : 'bg-secondary text-muted-foreground';
 
           return (
@@ -122,9 +122,9 @@ export function CalendarWidget({
 
       <div className="mt-5 grid grid-cols-4 gap-2 border-t border-border pt-4">
         {[
-          { label: 'High', value: totals.high, color: 'bg-rose-500' },
-          { label: 'Medium', value: totals.medium, color: 'bg-amber-500' },
-          { label: 'Low', value: totals.low, color: 'bg-emerald-500' },
+          { label: 'High', value: totals.high, color: 'bg-[#E11D48]' },
+          { label: 'Medium', value: totals.medium, color: 'bg-[#F59E0B]' },
+          { label: 'Low', value: totals.low, color: 'bg-[#1D63DC]' },
           { label: 'Quiet', value: totals.quiet, color: 'bg-muted-foreground' },
         ].map((item) => (
           <div key={item.label} className="min-w-0 text-center">

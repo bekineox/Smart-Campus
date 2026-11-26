@@ -45,8 +45,8 @@ export default function DepartmentDashboardPage() {
       label: 'Assigned Issues',
       value: stats?.assigned ?? 0,
       icon: CheckCircle2,
-      color: 'text-blue-500',
-      bg: 'bg-blue-500/10',
+      color: 'text-[#1D63DC]',
+      bg: 'bg-[#EBF3FF] dark:bg-blue-500/15',
       subtitle: 'Issues assigned to your department',
       href: '/department/issues?status=ASSIGNED',
     },
@@ -54,8 +54,8 @@ export default function DepartmentDashboardPage() {
       label: 'In Progress',
       value: stats?.inProgress ?? 0,
       icon: Clock,
-      color: 'text-amber-500',
-      bg: 'bg-amber-500/10',
+      color: 'text-[#D97706]',
+      bg: 'bg-[#FEF6E6] dark:bg-amber-500/15',
       subtitle: 'Currently being worked on',
       href: '/department/issues?status=IN_PROGRESS',
     },
@@ -63,8 +63,8 @@ export default function DepartmentDashboardPage() {
       label: 'Overdue Issues',
       value: stats?.overdue ?? 0,
       icon: AlertCircle,
-      color: 'text-red-500',
-      bg: 'bg-red-500/10',
+      color: 'text-[#E11D48]',
+      bg: 'bg-[#FFEBEF] dark:bg-rose-500/15',
       subtitle: 'In progress for more than 7 days',
       href: '/department/issues?status=IN_PROGRESS',
     },
@@ -72,8 +72,8 @@ export default function DepartmentDashboardPage() {
       label: 'Resolved This Month',
       value: stats?.resolvedThisMonth ?? 0,
       icon: TrendingUp,
-      color: 'text-emerald-500',
-      bg: 'bg-emerald-500/10',
+      color: 'text-[#16A34A]',
+      bg: 'bg-[#EAFBF0] dark:bg-emerald-500/15',
       subtitle: 'Successfully completed issues',
       href: '/department/issues?status=RESOLVED',
     },
@@ -85,9 +85,9 @@ export default function DepartmentDashboardPage() {
     <div className="min-h-screen bg-background">
       <Topbar />
       <div className="mx-auto max-w-7xl p-6 lg:p-8 space-y-8">
-        <PageHeader>
+        <PageHeader variant="banner">
           <div>
-            <PageHeaderHeading>Department Dashboard</PageHeaderHeading>
+            <PageHeaderHeading className="text-primary">Department Dashboard</PageHeaderHeading>
             <PageHeaderDescription>Overview of issues assigned to your department.</PageHeaderDescription>
           </div>
         </PageHeader>

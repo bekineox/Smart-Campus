@@ -33,12 +33,12 @@ export default function Home() {
 
       <main>
       {/* ── Hero ── */}
-      <section className="pt-32 pb-24 px-6 border-b border-border" aria-labelledby="hero-heading">
+      <section className="pt-32 pb-24 px-6 border-b border-border bg-gradient-to-b from-[#EEF4FF] via-[#F6F8FC] to-background dark:from-card dark:via-background dark:to-background" aria-labelledby="hero-heading">
         <div className="max-w-4xl mx-auto text-center">
           <h1 id="hero-heading" className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground leading-[1.1] mx-auto">
             Report Campus Issues.
             <br />
-            <span className="text-muted-foreground">Get Them Resolved.</span>
+            <span className="text-primary">Get Them Resolved.</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto mt-6 leading-relaxed">
             The official platform for reporting facility issues across campus.
@@ -85,7 +85,7 @@ export default function Home() {
       </section>
 
       {/* ── CTA ── */}
-      <section className="py-24 px-6 border-t border-border bg-secondary/30" aria-labelledby="cta-heading">
+      <section className="py-24 px-6 border-t border-border bg-gradient-to-r from-[#EEF4FF] via-[#E6F0FF] to-[#DCE9FF] dark:from-secondary/40 dark:via-secondary/30 dark:to-secondary/40" aria-labelledby="cta-heading">
         <div className="max-w-2xl mx-auto text-center">
           <h2 id="cta-heading" className="text-3xl font-semibold tracking-tight text-foreground mb-4">Ready to make a difference?</h2>
           <p className="text-muted-foreground text-lg mb-8">Join hundreds of students and staff already using Smart Campus to keep our facilities in top shape.</p>

@@ -42,9 +42,9 @@ export default function DashboardPage() {
       <Topbar />
 
       <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
-        <PageHeader>
+        <PageHeader variant="banner">
           <div>
-            <PageHeaderHeading>Welcome to Smart Campus</PageHeaderHeading>
+            <PageHeaderHeading className="text-primary">Welcome to Smart Campus</PageHeaderHeading>
             <PageHeaderDescription>
               Empowering students to report, track, and monitor campus issues
               with transparency and accountability.
@@ -131,7 +131,7 @@ export default function DashboardPage() {
               />
             </section>
 
-            <section className="rounded-lg border border-border bg-card  shadow-card">
+            <section className="rounded-lg border border-border bg-card p-5 shadow-card">
               <h2 className="text-[18px] font-bold text-foreground tracking-tight">
                 Recent Updates
               </h2>
