@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { markAuthenticated } from '@/lib/api';
 
-const ROLE_HOME: Record<string, string> = {
+export const ROLE_HOME: Record<string, string> = {
   ADMIN: '/admin/dashboard',
   STAFF: '/department/dashboard',
   STUDENT: '/student/dashboard',
 };
+
+export function redirectToRoleHome(role?: string) {
+  if (typeof window !== 'undefined') {
+    window.location.assign(ROLE_HOME[role ?? ''] ?? '/student/dashboard');
+  }
+}
 
 interface GoogleCredentialResponse {
   credential?: string;
@@ -45,8 +51,8 @@ export function useGoogleAuth(options?: {
 
       if (options?.onSuccess) {
         options.onSuccess(data.user);
-      } else if (typeof window !== 'undefined') {
-        window.location.assign(ROLE_HOME[data.user.role] ?? '/student/dashboard');
+      } else {
+        redirectToRoleHome(data.user.role);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : `Google ${actionName} failed`);

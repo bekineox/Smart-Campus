@@ -22,6 +22,7 @@ interface GoogleAccountsId {
       theme?: 'outline' | 'filled_blue' | 'filled_black';
       size?: 'large' | 'medium' | 'small';
       text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
+      width?: number;
       locale?: string;
     }
   ) => void;
@@ -86,12 +87,14 @@ export function GoogleAuthButton({ onSuccess, isRegister = false }: GoogleAuthBu
     }
 
     const container = btnContainerRef.current;
+    const width = Math.min(376, Math.max(240, container.clientWidth || 360));
     container.innerHTML = '';
     gsi.renderButton(container, {
       type: 'standard',
       theme: 'outline',
       size: 'large',
       text: isRegister ? 'signup_with' : 'signin_with',
+      width,
       ...(locale ? { locale } : {}),
     });
 
@@ -121,8 +124,8 @@ export function GoogleAuthButton({ onSuccess, isRegister = false }: GoogleAuthBu
           in <code className="font-mono text-[12px] font-semibold">.env</code> and restart the server.
         </div>
       ) : (
-        <div className="flex justify-center">
-          <div ref={btnContainerRef} style={{ minHeight: 40 }} />
+        <div className="flex w-full justify-center">
+          <div ref={btnContainerRef} className="flex w-full justify-center" style={{ minHeight: 40 }} />
         </div>
       )}
     </div>

@@ -1,5 +1,10 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
+import { Button } from '@/components/ui/button';
 
 type AuthShellProps = {
   title: string;
@@ -7,64 +12,89 @@ type AuthShellProps = {
   children: React.ReactNode;
 };
 
+type PolicyKind = 'terms' | 'privacy' | null;
+
 export function AuthShell({ title, subtitle, children }: AuthShellProps) {
+  const [policyOpen, setPolicyOpen] = useState<PolicyKind>(null);
+
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Brand panel */}
-      <aside className="hidden w-[440px] flex-col justify-between bg-[#1D63DC] text-white p-10 lg:flex">
-        <div>
-          <Link href="/" className="inline-flex">
-            <SmartCampusLogo
-              size="lg"
-              tone="inverted"
-              subtitle="Issue Reporting Platform"
-            />
-          </Link>
-
-          <div className="mt-12 space-y-4">
-            <h1 className="text-2xl font-bold leading-tight text-white">
-              Transparency. Accountability. Faster resolution.
-            </h1>
-            <p className="text-[14px] leading-relaxed text-blue-50">
-              Report campus facility issues, track progress in real time, and help departments
-              prioritize based on real student impact.
-            </p>
-          </div>
-        </div>
-
-        <ul className="space-y-3 text-[13px] text-blue-50">
-          <li className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
-            Report and monitor campus issues
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#86EFAC]" aria-hidden="true" />
-            Track status with a clear timeline
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#FDE68A]" aria-hidden="true" />
-            Community-driven impact indicators
-          </li>
-        </ul>
-      </aside>
-
-      {/* Form panel */}
-      <main className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-[400px]">
-          <div className="mb-8 flex items-center justify-center lg:hidden">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
+      <main className="w-full max-w-[440px]">
+        <div
+          aria-labelledby="auth-title"
+          className="rounded-xl border border-border bg-card p-7 shadow-sm sm:p-8"
+        >
+          <div className="mb-6">
             <Link href="/" className="inline-flex">
-              <SmartCampusLogo size="md" tone="primary" />
+              <SmartCampusLogo
+                size="md"
+                tone="primary"
+                subtitle="Campus Issue Reporting Platform"
+              />
             </Link>
           </div>
 
           <div className="mb-6">
-            <h2 id="auth-title" className="text-[22px] font-bold text-foreground">{title}</h2>
-            <p className="mt-1 text-[14px] text-secondary-foreground">{subtitle}</p>
+            <h2
+              id="auth-title"
+              className="text-[22px] font-bold tracking-tight text-foreground"
+            >
+              {title}
+            </h2>
+            <p className="mt-1 text-[13.5px] text-muted-foreground">
+              {subtitle}
+            </p>
           </div>
 
-          <div aria-labelledby="auth-title" className="rounded-xl border border-border bg-card p-6 shadow-card">{children}</div>
+          {children}
         </div>
       </main>
+
+      <footer className="mt-6 flex items-center gap-2 text-[12px] text-muted-foreground">
+        <span>© 2026 Smart Campus</span>
+        <span aria-hidden="true">·</span>
+        <button
+          type="button"
+          onClick={() => setPolicyOpen('terms')}
+          className="hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+        >
+          Terms
+        </button>
+        <span aria-hidden="true">·</span>
+        <button
+          type="button"
+          onClick={() => setPolicyOpen('privacy')}
+          className="hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+        >
+          Privacy
+        </button>
+      </footer>
+
+      <DialogPrimitive.Root
+        open={policyOpen !== null}
+        onOpenChange={(open) => {
+          if (!open) setPolicyOpen(null);
+        }}
+      >
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
+          <DialogPrimitive.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl outline-none">
+            <DialogPrimitive.Title className="text-base font-semibold text-foreground">
+              {policyOpen === 'terms' ? 'Terms of Use' : 'Privacy Notice'}
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Description className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
+              {policyOpen === 'terms'
+                ? 'Smart Campus is provided for university students, facility staff, and administrators to report and resolve campus infrastructure issues responsibly.'
+                : 'Your account details and submitted issue reports are stored securely in the university system solely for authentication, assignment routing, and resolution tracking.'}
+            </DialogPrimitive.Description>
+            <div className="mt-5 flex justify-end">
+              <Button type="button" size="sm" onClick={() => setPolicyOpen(null)}>
+                Close
+              </Button>
+            </div>
+          </DialogPrimitive.Popup>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </div>
   );
 }
