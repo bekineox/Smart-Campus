@@ -2,37 +2,30 @@
 
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
-import { Suspense } from 'react';
-import { FileSearch } from 'lucide-react';
-import { IssueCard } from '@/features/issues/components/issue-card';
+import { Suspense, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
-import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
-import { EmptyState } from '@/components/ui/feedback/empty-state';
-import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
-import type { ImpactLevel } from '@/shared';
+import {
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderDescription,
+  PageHeaderHeading,
+} from '@/components/layout/page-header';
+import { TableSkeleton } from '@/components/ui/feedback/loading-state';
+import { Button } from '@/components/ui/button';
+import {
+  DepartmentQueueView,
+  QueueViewToggle,
+  type QueueIssueItem,
+  type QueueViewMode,
+} from '@/features/issues/components/department-queue-view';
 import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
-import { IssueLike } from '@/lib/design-system';
-
-type Issue = IssueLike & {
-  id: string;
-  title: string;
-  status: 'REPORTED' | 'ASSIGNED' | 'IN_PROGRESS' | 'VERIFICATION' | 'RESOLVED' | 'REJECTED';
-  location: string;
-  category: string;
-  affectedStudentsCount: number;
-  impactLevel: ImpactLevel;
-  assignedStaffId: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
 
 function DepartmentIssuesContent() {
-  const router = useRouter();
+  const [viewMode, setViewMode] = useState<QueueViewMode>('table');
 
-  const { data: allIssues = [], isLoading } = useQuery<Issue[]>({
+  const { data: allIssues = [], isLoading } = useQuery<QueueIssueItem[]>({
     queryKey: ['department-all-issues'],
     queryFn: async () => {
       const response = await fetchWithAuth('/api/issues', {
@@ -55,9 +48,12 @@ function DepartmentIssuesContent() {
           <div>
             <PageHeaderHeading>Department Issues</PageHeaderHeading>
             <PageHeaderDescription>
-              Manage and prioritize issues assigned to your department.
+              Triage incoming issues, monitor SLA targets, and inspect technician assignments.
             </PageHeaderDescription>
           </div>
+          <PageHeaderActions>
+            <QueueViewToggle value={viewMode} onChange={setViewMode} />
+          </PageHeaderActions>
         </PageHeader>
 
         <IssueFilterBar
@@ -67,36 +63,37 @@ function DepartmentIssuesContent() {
           updateFilters={updateFilters}
           clearFilters={clearFilters}
           showAssignmentFilter={true}
-          showSortFilter={true}
         />
 
-        <div className="flex justify-end text-[12px] font-semibold text-muted-foreground">
-          {filteredIssues.length} issue{filteredIssues.length !== 1 ? 's' : ''}
+        <div className="flex items-center justify-between text-[12px] font-medium text-muted-foreground">
+          <span>
+            Showing{' '}
+            <span className="font-semibold text-foreground tabular-nums">
+              {filteredIssues.length}
+            </span>{' '}
+            issue{filteredIssues.length !== 1 ? 's' : ''}
+          </span>
         </div>
 
-        {isLoading ? (
-          <CardSkeletonList count={6} />
-        ) : filteredIssues.length === 0 ? (
-          <EmptyState
-            icon={FileSearch}
-            title="No issues found"
-            description={
-              hasActiveFilters
-                ? 'Try adjusting your search or filter criteria.'
-                : 'No issues are currently assigned to your department.'
-            }
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredIssues.map((issue) => (
-              <IssueCard
-                key={issue.id}
-                issue={issue}
-                href={`/department/issues/${issue.id}`}
-              />
-            ))}
-          </div>
-        )}
+        <DepartmentQueueView
+          issues={filteredIssues}
+          viewMode={viewMode}
+          isLoading={isLoading}
+          getHref={(id) => `/department/issues/${id}`}
+          emptyTitle={hasActiveFilters ? 'No matching issues found' : 'No department issues found'}
+          emptyDescription={
+            hasActiveFilters
+              ? 'No issues match your current search or filter criteria.'
+              : 'There are currently no issues assigned to your department.'
+          }
+          emptyAction={
+            hasActiveFilters ? (
+              <Button variant="outline" size="sm" onClick={clearFilters}>
+                Reset all filters
+              </Button>
+            ) : undefined
+          }
+        />
       </PageContainer>
     </div>
   );
@@ -109,7 +106,7 @@ export default function DepartmentIssuesPage() {
         <div className="min-h-screen bg-background">
           <Topbar />
           <PageContainer>
-            <CardSkeletonList count={6} />
+            <TableSkeleton rows={6} columns={6} />
           </PageContainer>
         </div>
       }

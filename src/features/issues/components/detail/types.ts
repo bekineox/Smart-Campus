@@ -51,6 +51,7 @@ export type IssueDetailData = {
   description: string;
   category: string;
   status: IssueStatus;
+  priority?: string;
   location: string;
   affectedStudentsCount: number;
   impactLevel: ImpactLevel;

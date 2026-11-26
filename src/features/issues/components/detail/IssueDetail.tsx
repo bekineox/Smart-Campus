@@ -1,12 +1,18 @@
 'use client';
 
+import Topbar from '@/components/layout/topbar';
+import { PageContainer } from '@/components/layout/page-container';
 import { IssueHeader } from './IssueHeader';
-import { IssueMetadata } from './IssueMetadata';
+import { IssueDescriptionCard, IssueMetadata } from './IssueMetadata';
 import { IssueImageGallery } from './IssueImageGallery';
 import { IssueComments } from './IssueComments';
 import { IssueAssignment } from './IssueAssignment';
 import { IssueActions } from './IssueActions';
-import { StatusTimeline, buildIssueTimelineSteps, type TimelineEvent } from '@/features/issues/components/status-timeline';
+import {
+  StatusTimeline,
+  buildIssueTimelineSteps,
+  type TimelineEvent,
+} from '@/features/issues/components/status-timeline';
 import type {
   IssueDetailData,
   IssueDetailPermissions,
@@ -87,15 +93,17 @@ export function IssueDetail({
 }: IssueDetailProps) {
   if (!issue) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-6">
-        <div className="text-center">
-          <p className="text-lg font-semibold text-foreground">Issue not found</p>
-        </div>
+      <div className="min-h-screen bg-background">
+        <Topbar />
+        <PageContainer>
+          <div className="flex min-h-[60vh] items-center justify-center p-6">
+            <p className="text-lg font-semibold text-foreground">Issue not found</p>
+          </div>
+        </PageContainer>
       </div>
     );
   }
 
-  // Combine worklogs into system events if provided
   const combinedSystemEvents = [...systemEvents];
   workLogs.forEach((log) => {
     combinedSystemEvents.push({
@@ -117,35 +125,31 @@ export function IssueDetail({
   const timelineEvents: TimelineEvent[] = workLogs.map((log) => ({
     id: log.id,
     message: log.message,
-    timestamp: new Date(log.createdAt).toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-    }) + ' · ' + new Date(log.createdAt).toLocaleTimeString(undefined, {
-      hour: '2-digit',
-      minute: '2-digit',
-    }),
+    timestamp:
+      new Date(log.createdAt).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+      }) +
+      ' · ' +
+      new Date(log.createdAt).toLocaleTimeString(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
     actor: log.staff.name,
   }));
 
   return (
-    <main className="min-h-screen bg-background p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="min-h-screen bg-background">
+      <Topbar />
+      <PageContainer>
         <IssueHeader issue={issue} backUrl={backUrl} />
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-          {/* Left Column — Main Content */}
-          <div className="space-y-6">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px] xl:grid-cols-[minmax(0,1fr)_370px]">
+          {/* Main Column: Description, Before/After Evidence, Student Slots, Activity */}
+          <div className="min-w-0 space-y-6">
             {topContent}
 
-            <section className="rounded-lg border border-border bg-card p-6 shadow-sm">
-              <IssueMetadata
-                issue={issue}
-                permissions={permissions}
-                staffMembers={staffMembers}
-                isAssigningStaff={isAssigningStaff}
-                onAssignStaff={onAssignStaff}
-              />
-            </section>
+            <IssueDescriptionCard issue={issue} />
 
             <IssueImageGallery
               issue={issue}
@@ -155,11 +159,6 @@ export function IssueDetail({
             />
 
             {bottomContent}
-          </div>
-
-          {/* Right Column — Sidebar */}
-          <div className="space-y-6">
-            {rightTopContent}
 
             <IssueComments
               comments={comments}
@@ -174,8 +173,14 @@ export function IssueDetail({
               onUploadImage={onUploadImage}
               onTyping={onTyping}
             />
+          </div>
 
-            <StatusTimeline steps={timelineSteps} events={timelineEvents} />
+          {/* Sticky Right Properties Rail */}
+          <aside
+            aria-label="Ticket properties and workflow"
+            className="min-w-0 space-y-5 lg:sticky lg:top-20"
+          >
+            {rightTopContent}
 
             <IssueActions
               status={issue.status}
@@ -187,14 +192,24 @@ export function IssueDetail({
 
             <IssueAssignment
               permissions={permissions}
-              currentDepartmentId={issue.assignedDepartmentId}
+              currentDepartmentId={issue.assignedDepartmentId ?? issue.assignedDepartment?.id}
               departments={departments}
               isAssigningDepartment={isAssigningDepartment}
               onAssignDepartment={onAssignDepartment}
             />
-          </div>
+
+            <IssueMetadata
+              issue={issue}
+              permissions={permissions}
+              staffMembers={staffMembers}
+              isAssigningStaff={isAssigningStaff}
+              onAssignStaff={onAssignStaff}
+            />
+
+            <StatusTimeline steps={timelineSteps} events={timelineEvents} />
+          </aside>
         </div>
-      </div>
-    </main>
+      </PageContainer>
+    </div>
   );
 }

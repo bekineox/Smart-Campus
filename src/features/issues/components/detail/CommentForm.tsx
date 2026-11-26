@@ -1,11 +1,13 @@
-import { useState, useRef } from 'react';
-import { Loader2, Send, Paperclip, X } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { Globe, Loader2, Lock, Paperclip, Send, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import type { IssueDetailPermissions } from './types';
 import { Button } from '@/components/ui/button';
 
 interface CommentFormProps {
   permissions: Pick<IssueDetailPermissions, 'canComment' | 'canViewInternalNotes'>;
   isSending?: boolean;
+  defaultInternal?: boolean;
   onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
   onUploadImage?: (file: File) => Promise<string>;
   onTyping?: () => void;
@@ -14,15 +16,20 @@ interface CommentFormProps {
 export function CommentForm({
   permissions,
   isSending = false,
+  defaultInternal = false,
   onSendComment,
   onUploadImage,
   onTyping,
 }: CommentFormProps) {
   const [input, setInput] = useState('');
-  const [isInternal, setIsInternal] = useState(false);
+  const [isInternal, setIsInternal] = useState(defaultInternal);
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setIsInternal(defaultInternal);
+  }, [defaultInternal]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +37,7 @@ export function CommentForm({
     onSendComment?.(input.trim(), pendingImageUrl, isInternal);
     setInput('');
     setPendingImageUrl(null);
-    setIsInternal(false);
+    setIsInternal(defaultInternal);
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,8 +75,56 @@ export function CommentForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="border-t border-border bg-card p-3 flex flex-col gap-2"
+      className={cn(
+        'flex flex-col gap-2.5 border-t border-border p-3.5 transition-colors',
+        isInternal ? 'bg-amber-500/[0.06]' : 'bg-card'
+      )}
     >
+      {permissions.canViewInternalNotes && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            className="inline-flex items-center rounded-md border border-border bg-background p-0.5"
+            role="group"
+            aria-label="Reply visibility"
+          >
+            <button
+              type="button"
+              onClick={() => setIsInternal(false)}
+              disabled={isUploading || isSending}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                !isInternal
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <Globe className="h-3 w-3" />
+              Public Update
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsInternal(true)}
+              disabled={isUploading || isSending}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                isInternal
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <Lock className="h-3 w-3" />
+              Internal Staff Note
+            </button>
+          </div>
+
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {isInternal
+              ? 'Visible to campus staff & admins only'
+              : 'Visible to student reporter and staff'}
+          </span>
+        </div>
+      )}
+
       {pendingImageUrl && (
         <div className="relative inline-block w-max rounded-lg border border-border bg-secondary p-1">
           <img
@@ -120,44 +175,42 @@ export function CommentForm({
             value={input}
             onChange={handleTyping}
             onKeyDown={handleKeyDown}
-            placeholder="Type a message..."
-            className="min-h-[40px] w-full resize-none rounded-xl border border-input bg-background px-4 py-2.5 text-[13px] outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50"
-            rows={1}
+            placeholder={
+              isInternal
+                ? 'Write an internal staff note (hidden from students)...'
+                : 'Write a public update or reply...'
+            }
+            className={cn(
+              'min-h-[40px] w-full resize-none rounded-lg border bg-background px-3.5 py-2 text-[13px] outline-none transition-colors disabled:opacity-50',
+              isInternal
+                ? 'border-amber-500/40 focus:border-amber-600 focus:ring-1 focus:ring-amber-600'
+                : 'border-input focus:border-primary focus:ring-1 focus:ring-primary'
+            )}
+            rows={2}
             disabled={isUploading || isSending}
-            aria-label="Type a message"
+            aria-label={isInternal ? 'Write an internal staff note' : 'Write a public update'}
           />
         </div>
 
         <Button
           type="submit"
-          size="icon"
+          size="sm"
           disabled={(!input.trim() && !pendingImageUrl) || isUploading || isSending}
-          className="shrink-0 rounded-xl"
-          title="Send message"
-          aria-label="Send message"
+          className={cn(
+            'shrink-0 h-10 px-3.5 gap-1.5 font-semibold text-[12px]',
+            isInternal && 'bg-amber-600 hover:bg-amber-700 text-white'
+          )}
+          title={isInternal ? 'Post internal note' : 'Send update'}
+          aria-label={isInternal ? 'Post internal note' : 'Send update'}
         >
           {isSending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Send className="h-4 w-4" />
+            <Send className="h-3.5 w-3.5" />
           )}
+          {isInternal ? 'Post Note' : 'Send'}
         </Button>
       </div>
-
-      {permissions.canViewInternalNotes && (
-        <div className="flex items-center px-10">
-          <label className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground cursor-pointer">
-            <input
-              type="checkbox"
-              checked={isInternal}
-              onChange={(e) => setIsInternal(e.target.checked)}
-              disabled={isUploading || isSending}
-              className="rounded border-input text-amber-600 focus:ring-amber-600 focus:ring-offset-background cursor-pointer h-3.5 w-3.5"
-            />
-            Mark as internal note (hidden from student)
-          </label>
-        </div>
-      )}
     </form>
   );
 }

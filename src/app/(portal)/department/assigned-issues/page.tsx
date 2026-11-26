@@ -2,15 +2,21 @@
 
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
-import { IssueCard } from '@/features/issues/components/issue-card';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
-import { PageHeader, PageHeaderHeading, PageHeaderDescription, PageHeaderActions } from '@/components/layout/page-header';
-import { EmptyState } from '@/components/ui/feedback/empty-state';
-import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
+import {
+  PageHeader,
+  PageHeaderHeading,
+  PageHeaderDescription,
+  PageHeaderActions,
+} from '@/components/layout/page-header';
+import {
+  DepartmentQueueView,
+  QueueViewToggle,
+  type QueueIssueItem,
+  type QueueViewMode,
+} from '@/features/issues/components/department-queue-view';
 import {
   Select,
   SelectContent,
@@ -18,24 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { ImpactLevel } from '@/shared';
-import { IssueLike } from '@/lib/design-system';
-
-type Issue = IssueLike & {
-  id: string;
-  title: string;
-  status: string;
-  location: string;
-  category: string;
-  affectedStudentsCount: number;
-  supportVotesCount: number;
-  impactLevel: ImpactLevel;
-  assignedDepartment?: { name?: string } | null;
-};
 
 export default function DepartmentAssignedIssuesPage() {
-  const router = useRouter();
   const [sortBy, setSortBy] = useState<'impactLevel' | 'affectedStudentsCount'>('impactLevel');
+  const [viewMode, setViewMode] = useState<QueueViewMode>('table');
 
   const { data: userProfile } = useQuery({
     queryKey: ['user-profile'],
@@ -50,7 +42,7 @@ export default function DepartmentAssignedIssuesPage() {
 
   const isManager = userProfile?.isManager ?? false;
 
-  const { data: issues = [], isLoading } = useQuery<Issue[]>({
+  const { data: issues = [], isLoading } = useQuery<QueueIssueItem[]>({
     queryKey: ['department-issues', sortBy],
     queryFn: async () => {
       const response = await fetchWithAuth(
@@ -69,8 +61,8 @@ export default function DepartmentAssignedIssuesPage() {
 
   const pageTitle = isManager ? 'Assigned Issues' : 'My Tasks';
   const pageSubtitle = isManager
-    ? 'Prioritize work using real-time student impact data.'
-    : 'Tasks assigned to you that need resolution.';
+    ? 'Prioritize department workload using SLA targets and student impact.'
+    : 'Tasks assigned to you awaiting action or completion.';
 
   return (
     <div className="min-h-screen bg-background">
@@ -82,42 +74,43 @@ export default function DepartmentAssignedIssuesPage() {
             <PageHeaderDescription>{pageSubtitle}</PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            <QueueViewToggle value={viewMode} onChange={setViewMode} />
             <Select
               value={sortBy}
-              onValueChange={(value) =>
-                setSortBy((value as 'impactLevel' | 'affectedStudentsCount') ?? 'impactLevel')
-              }
+              onValueChange={(value) => setSortBy(value as 'impactLevel' | 'affectedStudentsCount')}
             >
-              <SelectTrigger className="w-56 bg-card" aria-label="Sort assigned issues">
-                <SelectValue placeholder="Sort issues" />
+              <SelectTrigger className="w-[180px] bg-card" aria-label="Sort by">
+                <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="impactLevel">Sort by impact level</SelectItem>
-                <SelectItem value="affectedStudentsCount">Sort by affected students</SelectItem>
+                <SelectItem value="impactLevel">Sort by Priority</SelectItem>
+                <SelectItem value="affectedStudentsCount">Sort by Students Affected</SelectItem>
               </SelectContent>
             </Select>
           </PageHeaderActions>
         </PageHeader>
 
-        {isLoading ? (
-          <CardSkeletonList count={6} />
-        ) : assignedIssues.length === 0 ? (
-          <EmptyState
-            icon={CheckCircle2}
-            title="No active assigned issues"
-            description="All assigned tasks in your queue are resolved."
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {assignedIssues.map((issue) => (
-              <IssueCard
-                key={issue.id}
-                issue={issue}
-                onClick={() => router.push(`/department/issues/${issue.id}`)}
-              />
-            ))}
-          </div>
-        )}
+        <div className="flex items-center justify-between text-[12px] font-medium text-muted-foreground">
+          <span>
+            <span className="font-semibold text-foreground tabular-nums">
+              {assignedIssues.length}
+            </span>{' '}
+            active task{assignedIssues.length !== 1 ? 's' : ''}
+          </span>
+        </div>
+
+        <DepartmentQueueView
+          issues={assignedIssues}
+          viewMode={viewMode}
+          isLoading={isLoading}
+          getHref={(id) => `/department/issues/${id}`}
+          emptyTitle="All caught up"
+          emptyDescription={
+            isManager
+              ? 'No active issues are currently pending in your department queue.'
+              : 'You have no assigned tasks right now.'
+          }
+        />
       </PageContainer>
     </div>
   );

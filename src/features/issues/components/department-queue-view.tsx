@@ -1,0 +1,277 @@
+'use client';
+
+import Link from 'next/link';
+import {
+  ArrowRight,
+  Clock,
+  LayoutGrid,
+  LayoutList,
+  MapPin,
+  UserCheck,
+  UserMinus,
+} from 'lucide-react';
+import { cn, formatRelativeTime } from '@/lib/utils';
+import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
+import { getSlaInfo } from '@/features/issues/utils/sla';
+import { IssueCard } from '@/features/issues/components/issue-card';
+import { CategoryIconBadge } from '@/features/issues/components/category-icon';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { PriorityBadge } from '@/components/ui/priority-badge';
+import { CardSkeletonList, TableSkeleton } from '@/components/ui/feedback/loading-state';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
+
+export type QueueViewMode = 'table' | 'cards';
+
+export type QueueIssueItem = IssueLike & {
+  assignedStaff?: { id?: string; name?: string | null; email?: string | null } | null;
+};
+
+const SLA_PILL_STYLES: Record<
+  ReturnType<typeof getSlaInfo>['state'],
+  string
+> = {
+  overdue: 'border-rose-500/25 bg-rose-500/10 text-rose-700',
+  'due-soon': 'border-amber-500/25 bg-amber-500/10 text-amber-700',
+  'on-track': 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700',
+  verification: 'border-sky-500/20 bg-sky-500/10 text-sky-700',
+  resolved: 'border-border bg-secondary/70 text-muted-foreground',
+  rejected: 'border-border bg-secondary/70 text-muted-foreground',
+};
+
+function getCompactSlaLabel(state: ReturnType<typeof getSlaInfo>['state']) {
+  switch (state) {
+    case 'overdue':
+      return 'Overdue';
+    case 'due-soon':
+      return 'Due soon';
+    case 'on-track':
+      return 'On track';
+    case 'verification':
+      return 'Awaiting verify';
+    case 'resolved':
+      return 'Resolved';
+    case 'rejected':
+      return 'Closed';
+  }
+}
+
+export function QueueViewToggle({
+  value,
+  onChange,
+  className,
+}: {
+  value: QueueViewMode;
+  onChange: (next: QueueViewMode) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'inline-flex items-center rounded-md border border-border bg-card p-0.5 shadow-xs',
+        className
+      )}
+      role="group"
+      aria-label="Queue layout view"
+    >
+      <button
+        type="button"
+        onClick={() => onChange('table')}
+        aria-pressed={value === 'table'}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[12px] font-medium transition-colors',
+          value === 'table'
+            ? 'bg-primary text-primary-foreground shadow-xs'
+            : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+        )}
+      >
+        <LayoutList className="h-3.5 w-3.5" />
+        List
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange('cards')}
+        aria-pressed={value === 'cards'}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[12px] font-medium transition-colors',
+          value === 'cards'
+            ? 'bg-primary text-primary-foreground shadow-xs'
+            : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+        )}
+      >
+        <LayoutGrid className="h-3.5 w-3.5" />
+        Cards
+      </button>
+    </div>
+  );
+}
+
+interface DepartmentQueueViewProps {
+  issues: QueueIssueItem[];
+  viewMode: QueueViewMode;
+  isLoading: boolean;
+  getHref: (issueId: string) => string;
+  emptyTitle: string;
+  emptyDescription: string;
+  emptyAction?: React.ReactNode;
+}
+
+export function DepartmentQueueView({
+  issues,
+  viewMode,
+  isLoading,
+  getHref,
+  emptyTitle,
+  emptyDescription,
+  emptyAction,
+}: DepartmentQueueViewProps) {
+  if (isLoading) {
+    return viewMode === 'table' ? (
+      <TableSkeleton rows={6} columns={6} />
+    ) : (
+      <CardSkeletonList count={6} />
+    );
+  }
+
+  if (issues.length === 0) {
+    return (
+      <EmptyState
+        title={emptyTitle}
+        description={emptyDescription}
+        action={emptyAction}
+      />
+    );
+  }
+
+  if (viewMode === 'cards') {
+    return (
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {issues.map((issue) => (
+          <IssueCard key={issue.id} issue={issue} href={getHref(issue.id)} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <th className="py-2.5 pl-4 pr-3">Issue</th>
+              <th className="px-3 py-2.5 whitespace-nowrap">Priority</th>
+              <th className="px-3 py-2.5 whitespace-nowrap">SLA Target</th>
+              <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
+              <th className="px-3 py-2.5 whitespace-nowrap">Assignee</th>
+              <th className="px-3 py-2.5 whitespace-nowrap">Updated</th>
+              <th className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/60 text-[13px]">
+            {issues.map((issue) => {
+              const ticketId = formatIssueTicketId(issue.id, issue.category);
+              const sla = getSlaInfo({
+                status: issue.status,
+                priority: issue.priority,
+                createdAt: issue.createdAt,
+                updatedAt: issue.updatedAt,
+              });
+              const href = getHref(issue.id);
+              const assigneeName = issue.assignedStaff?.name?.trim();
+
+              return (
+                <tr
+                  key={issue.id}
+                  className="group transition-colors hover:bg-secondary/25"
+                >
+                  <td className="min-w-[280px] py-3 pl-4 pr-3">
+                    <div className="flex items-start gap-3">
+                      <CategoryIconBadge
+                        category={issue.category}
+                        size="sm"
+                        className="mt-0.5 shrink-0"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <Link
+                          href={href}
+                          className="block font-medium text-foreground transition-colors group-hover:text-primary hover:underline"
+                        >
+                          {issue.title}
+                        </Link>
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
+                          <span className="font-mono font-semibold text-foreground/75">
+                            {ticketId}
+                          </span>
+                          <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
+                            <MapPin className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{issue.location}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap align-middle">
+                    <PriorityBadge priority={issue.priority} />
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap align-middle">
+                    <div className="flex flex-col items-start gap-0.5">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums',
+                          SLA_PILL_STYLES[sla.state]
+                        )}
+                        title={sla.detailText}
+                      >
+                        <Clock className="h-3 w-3 shrink-0" />
+                        {getCompactSlaLabel(sla.state)}
+                      </span>
+                      {sla.state !== 'resolved' && sla.state !== 'rejected' && (
+                        <span className="text-[11px] text-muted-foreground tabular-nums">
+                          Due {sla.dueLabel}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap align-middle">
+                    <StatusBadge status={issue.status} />
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap align-middle">
+                    {assigneeName ? (
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground">
+                        <UserCheck className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <span className="max-w-[140px] truncate">{assigneeName}</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                        <UserMinus className="h-3.5 w-3.5 shrink-0" />
+                        Unassigned
+                      </span>
+                    )}
+                  </td>
+
+                  <td className="px-3 py-3 whitespace-nowrap align-middle text-[12px] text-muted-foreground tabular-nums">
+                    {formatRelativeTime(issue.updatedAt)}
+                  </td>
+
+                  <td className="py-3 pl-3 pr-4 text-right whitespace-nowrap align-middle">
+                    <Link
+                      href={href}
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                    >
+                      Open
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

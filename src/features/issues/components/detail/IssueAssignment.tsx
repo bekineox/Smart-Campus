@@ -32,40 +32,43 @@ export function IssueAssignment({
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-4 p-5">
-      <div>
-        <h2 className="text-[15px] font-semibold text-foreground">Route Department</h2>
-        <p className="text-[12px] text-muted-foreground mt-1">
-          Assign or re-route this issue to a different department.
-        </p>
-      </div>
+    <Card className="shadow-xs">
+      <CardContent className="space-y-3.5 p-5">
+        <div>
+          <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Route Department
+          </h2>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Assign or re-route this ticket to an operational department.
+          </p>
+        </div>
 
-      <div className="space-y-3">
-        <select
-          value={selectedDeptId}
-          onChange={(e) => setSelectedDeptId(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
-        >
-          <option value="">-- Unassigned --</option>
-          {departments.map((dept) => (
-            <option key={dept.id} value={dept.id}>
-              {dept.name}
-            </option>
-          ))}
-        </select>
+        <div className="space-y-2.5">
+          <select
+            aria-label="Select department"
+            value={selectedDeptId}
+            onChange={(e) => setSelectedDeptId(e.target.value)}
+            className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-[12.5px] font-medium focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring"
+          >
+            <option value="">-- Unassigned --</option>
+            {departments.map((dept) => (
+              <option key={dept.id} value={dept.id}>
+                {dept.name}
+              </option>
+            ))}
+          </select>
 
-        <Button
-          size="sm"
-          disabled={selectedDeptId === (currentDepartmentId ?? '') || isAssigningDepartment}
-          onClick={() => onAssignDepartment?.(selectedDeptId)}
-          className="w-full font-semibold text-[12px]"
-        >
-          {isAssigningDepartment ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
-          Save Routing
-        </Button>
-      </div>
-    </CardContent>
+          <Button
+            size="sm"
+            disabled={selectedDeptId === (currentDepartmentId ?? '') || isAssigningDepartment}
+            onClick={() => onAssignDepartment?.(selectedDeptId)}
+            className="w-full text-[12.5px] font-semibold"
+          >
+            {isAssigningDepartment ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
+            Save Routing
+          </Button>
+        </div>
+      </CardContent>
     </Card>
   );
 }
