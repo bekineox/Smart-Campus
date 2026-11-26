@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { createAuditLog } from '@/lib/audit';
-import { canViewInternalIssueData, canViewIssue } from '@/lib/issue-permissions';
+import { canViewInternalIssueData, canViewIssue } from '@/features/issues/utils/issue-permissions';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { IssueService, IssueServiceError } from '@/features/issues/services/issue.service';
 import { UpdateIssueSchema } from '@/shared';

@@ -12,7 +12,7 @@ import {
 import {
   canUpdateIssue,
   getIssueUpdateForbiddenMessage,
-} from '@/lib/issue-permissions';
+} from '@/features/issues/utils/issue-permissions';
 import { getClientIp } from '@/lib/auth';
 
 export const issueInclude = {

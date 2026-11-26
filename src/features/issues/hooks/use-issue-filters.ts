@@ -1,6 +1,6 @@
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
-import { filterIssues, sortIssues, FilterParams, SortParams } from '@/lib/issue-filtering';
+import { filterIssues, sortIssues, FilterParams, SortParams } from '@/features/issues/utils/issue-filtering';
 
 export function useIssueFilters<T extends { 
   title: string; 

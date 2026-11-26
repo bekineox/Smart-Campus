@@ -8,7 +8,7 @@ import {
   type IssueLike,
 } from '@/lib/design-system';
 import type { ImpactLevel } from '@/shared';
-import { getSlaInfo } from '@/lib/sla';
+import { getSlaInfo } from '@/features/issues/utils/sla';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Building2, MapPin, ThumbsUp, ChevronRight } from 'lucide-react';
 

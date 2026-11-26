@@ -4,7 +4,7 @@ import {
   canViewIssue,
   getIssueUpdateForbiddenMessage,
   canViewInternalIssueData,
-} from '@/lib/issue-permissions';
+} from '@/features/issues/utils/issue-permissions';
 import type { AuthenticatedUser } from '@/lib/auth';
 
 describe('issue-permissions', () => {

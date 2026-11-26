@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sortIssues, SortParams } from '../../../src/lib/issue-filtering';
+import { sortIssues, SortParams } from '@/features/issues/utils/issue-filtering';
 
 describe('issue-filtering utility functions', () => {
   describe('sortIssues', () => {

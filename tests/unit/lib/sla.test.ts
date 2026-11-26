@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSlaInfo } from '@/lib/sla';
+import { getSlaInfo } from '@/features/issues/utils/sla';
 
 describe('getSlaInfo', () => {
   const MOCK_DATE = new Date('2024-01-01T12:00:00.000Z');

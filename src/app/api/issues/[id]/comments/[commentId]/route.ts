@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
+import { canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
 
 export async function DELETE(
   req: Request,

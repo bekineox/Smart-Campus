@@ -15,7 +15,7 @@ vi.mock('@/lib/auth', () => ({
   getAuthUser,
 }));
 
-vi.mock('@/lib/issue-permissions', () => ({
+vi.mock('@/features/issues/utils/issue-permissions', () => ({
   canViewIssue,
   canViewInternalIssueData,
 }));

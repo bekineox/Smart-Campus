@@ -11,7 +11,7 @@
  */
 
 import { fetchWithAuth, logout } from '@/lib/api';
-import { Bell, Search, User, Settings, LogOut, ChevronRight } from 'lucide-react';
+import { Bell, Search, User, LogOut, ChevronRight } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useQuery } from '@tanstack/react-query';
 import { useState, useRef, useEffect, useMemo } from 'react';
@@ -146,7 +146,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
   }, []);
 
   const avatarInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
-  const settingsPath = role === 'ADMIN' ? '/admin/settings' : `${roleBasePath}/profile`;
+  const settingsPath = `${roleBasePath}/profile`;
 
   // ─── Render ──────────────────────────────────────────────────────────────
 
@@ -304,32 +304,13 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                 <p className="text-[11px] text-muted-foreground truncate">{user?.email || 'Loading...'}</p>
               </div>
               <div className="py-1">
-                {role === 'ADMIN' ? (
-                  <>
-                    <Link
-                      href="/admin/profile"
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
-                    >
-                      <User className="w-4 h-4 text-muted-foreground" /> Profile
-                    </Link>
-                    <Link
-                      href="/admin/settings"
-                      onClick={() => setIsUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
-                    >
-                      <Settings className="w-4 h-4 text-muted-foreground" /> Settings
-                    </Link>
-                  </>
-                ) : (
-                  <Link
-                    href={`${roleBasePath}/profile`}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
-                  >
-                    <User className="w-4 h-4 text-muted-foreground" /> Profile & Settings
-                  </Link>
-                )}
+                <Link
+                  href={settingsPath}
+                  onClick={() => setIsUserMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
+                >
+                  <User className="w-4 h-4 text-muted-foreground" /> Profile & Settings
+                </Link>
               </div>
               <div className="py-1 border-t border-border/40">
                 <button

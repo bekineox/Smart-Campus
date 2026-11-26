@@ -41,7 +41,7 @@ export function QuickAdminCommandsWidget() {
           👥 <span className="truncate">Manage Teams</span>
         </Link>
         <Link
-          href="/admin/settings"
+          href="/admin/profile"
           className={cn(
             buttonVariants({ variant: 'outline' }),
             "text-xs font-medium h-10 w-full flex items-center justify-start gap-2 cursor-pointer hover:bg-secondary/80 transition-colors"

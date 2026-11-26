@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { createNotification } from '@/features/notifications/services/notification.service';
 import { createAuditLog } from '@/lib/audit';
-import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/lib/issue-permissions';
+import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
 import { Prisma, IssueStatus } from '@prisma/client';
 
 export async function PATCH(

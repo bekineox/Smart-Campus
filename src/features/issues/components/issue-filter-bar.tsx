@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { FilterParams, SortParams } from '@/lib/issue-filtering';
+import { FilterParams, SortParams } from '@/features/issues/utils/issue-filtering';
 
 const STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Statuses' },
