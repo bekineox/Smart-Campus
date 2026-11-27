@@ -15,6 +15,7 @@ import { uploadCommentImage } from '@/features/issues/utils/upload-client';
 
 // Student specific components
 import { VerificationBanner } from '@/features/issues/components/student-detail/VerificationBanner';
+import { StudentProgressTracker } from '@/features/issues/components/student-detail/StudentProgressTracker';
 import { AffectedStatus } from '@/features/issues/components/student-detail/AffectedStatus';
 import { AffectedAreasBreakdown } from '@/features/issues/components/affected-areas-breakdown';
 
@@ -158,9 +159,14 @@ export default function IssueDetailPage() {
     affectedStudentsCount,
   };
 
-  const topContent = issue.status === 'VERIFICATION' && issue.authorId === userId ? (
-    <VerificationBanner issueId={issueId} token={token} />
-  ) : null;
+  const topContent = (
+    <div className="space-y-4">
+      <StudentProgressTracker issue={presentationIssue} />
+      {issue.status === 'VERIFICATION' && issue.authorId === userId && (
+        <VerificationBanner issueId={issueId} token={token} />
+      )}
+    </div>
+  );
 
   const rightTopContent = (
     <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-4">

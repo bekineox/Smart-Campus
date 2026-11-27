@@ -37,6 +37,9 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issue', issueId] });
       queryClient.invalidateQueries({ queryKey: ['issues'] });
+      queryClient.invalidateQueries({ queryKey: ['student-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['student-building-watch'] });
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
       setShowReasonForm(false);
       setReason('');
     },

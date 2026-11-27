@@ -659,8 +659,20 @@ export class DashboardService {
           id: true,
           title: true,
           status: true,
+          category: true,
+          location: true,
+          afterImageUrl: true,
+          updatedAt: true,
           affectedStudentsCount: true,
           rating: true,
+          assignedDepartment: {
+            select: {
+              name: true,
+            },
+          },
+        },
+        orderBy: {
+          updatedAt: 'desc',
         },
       }),
 
@@ -736,7 +748,15 @@ export class DashboardService {
     let myTotalAffectedHelped = 0;
     let myMaxAffectedOnSingleReport = 0;
     let myVerifiedWithFeedbackCount = 0;
-    const awaitingVerification: Array<{ id: string; title: string }> = [];
+    const awaitingVerification: Array<{
+      id: string;
+      title: string;
+      category: string;
+      location: string;
+      afterImageUrl: string | null;
+      updatedAt: string;
+      departmentName: string | null;
+    }> = [];
 
     for (const item of myIssueImpactRaw) {
       myTotalAffectedHelped += item.affectedStudentsCount;
@@ -746,8 +766,16 @@ export class DashboardService {
       if (item.status === 'RESOLVED' && (item.rating !== null || item.affectedStudentsCount > 0)) {
         if (item.rating !== null) myVerifiedWithFeedbackCount += 1;
       }
-      if (item.status === 'VERIFICATION' && awaitingVerification.length < 3) {
-        awaitingVerification.push({ id: item.id, title: item.title });
+      if (item.status === 'VERIFICATION' && awaitingVerification.length < 10) {
+        awaitingVerification.push({
+          id: item.id,
+          title: item.title,
+          category: item.category,
+          location: item.location,
+          afterImageUrl: item.afterImageUrl,
+          updatedAt: item.updatedAt.toISOString(),
+          departmentName: item.assignedDepartment?.name ?? null,
+        });
       }
     }
 

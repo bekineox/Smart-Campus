@@ -12,6 +12,7 @@ import { OverviewMetricCard } from "@/features/dashboard/components/OverviewMetr
 import { VerifiedImpactFeed } from "@/features/dashboard/components/VerifiedImpactFeed";
 import { CampusFixItLeaderboard } from "@/features/dashboard/components/CampusFixItLeaderboard";
 import { MyBuildingsWatchCard } from "@/features/issues/components/MyBuildingsWatchCard";
+import { NeedsVerificationBanner } from "@/features/issues/components/student-detail/NeedsVerificationBanner";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { CardSkeletonList } from "@/components/ui/feedback/loading-state";
 import { PageContainer } from "@/components/layout/page-container";
@@ -113,6 +114,9 @@ export default function DashboardPage() {
             ))}
           </div>
         </section>
+
+        {/* Needs Your Verification — 1-tap Verify Fixed + Rate or Reopen */}
+        <NeedsVerificationBanner items={awaitingVerification} />
 
         {/* My Buildings Today — Live Status & Outage Watch */}
         <MyBuildingsWatchCard />

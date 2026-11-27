@@ -12,6 +12,16 @@ import type { DashboardMetric } from "@/features/dashboard/components/types";
 import type { LeaderboardEntry, StudentBadge } from "@/features/dashboard/utils/campus-impact";
 import type { VerifiedFixItem } from "@/features/dashboard/components/VerifiedImpactFeed";
 
+export interface AwaitingVerificationItem {
+  id: string;
+  title: string;
+  category?: string;
+  location?: string;
+  afterImageUrl?: string | null;
+  updatedAt?: string;
+  departmentName?: string | null;
+}
+
 export function useStudentDashboard() {
   const router = useRouter();
 
@@ -124,7 +134,7 @@ export function useStudentDashboard() {
     trendingIssues,
     mappedRecentUpdates,
     recentlyFixed: recentlyFixed as VerifiedFixItem[],
-    awaitingVerification: awaitingVerification as Array<{ id: string; title: string }>,
+    awaitingVerification: awaitingVerification as AwaitingVerificationItem[],
     impactSummary: {
       impactScore,
       rank,

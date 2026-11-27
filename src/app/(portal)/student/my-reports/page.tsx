@@ -9,7 +9,6 @@ import {
   ArrowRight,
   CheckCircle2,
   PlusCircle,
-  ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
@@ -29,6 +28,10 @@ import { PriorityBadge } from '@/components/ui/priority-badge';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import type { ImpactLevel } from '@/shared';
 import { ImpactSummaryBadge } from '@/features/issues/components/impact-indicator';
+import {
+  NeedsVerificationBanner,
+  type PendingVerificationIssue,
+} from '@/features/issues/components/student-detail/NeedsVerificationBanner';
 import { Button } from '@/components/ui/button';
 
 type ReportTab = 'all' | 'active' | 'verification' | 'resolved';
@@ -99,6 +102,23 @@ export default function MyReportsPage() {
     }
   }, [myReports, activeTab]);
 
+  const pendingVerificationItems = useMemo<PendingVerificationIssue[]>(
+    () =>
+      myReports
+        .filter((i) => i.status === 'VERIFICATION')
+        .map((i) => ({
+          id: i.id,
+          title: i.title,
+          category: i.category,
+          location: i.location,
+          afterImageUrl:
+            (i as IssueLike & { afterImageUrl?: string | null }).afterImageUrl ?? null,
+          updatedAt: i.updatedAt ? String(i.updatedAt) : null,
+          departmentName: i.assignedDepartment?.name ?? null,
+        })),
+    [myReports]
+  );
+
   const tabs: Array<{ key: ReportTab; label: string; count: number; highlight?: boolean }> = [
     { key: 'all', label: 'All', count: counts.all },
     { key: 'active', label: 'Active', count: counts.active },
@@ -133,32 +153,14 @@ export default function MyReportsPage() {
           </PageHeaderActions>
         </PageHeader>
 
-        {counts.verification > 0 && activeTab !== 'verification' && (
-          <div className="flex flex-col gap-3 rounded-lg border border-sky-500/30 bg-sky-500/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-sky-600/15 text-sky-700">
-                <ShieldAlert className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="text-[13.5px] font-semibold text-foreground">
-                  {counts.verification} issue{counts.verification === 1 ? ' is' : 's are'} waiting for your verification
-                </p>
-                <p className="mt-0.5 text-[12px] text-muted-foreground">
-                  Review completion proof and confirm whether the fix resolved the problem.
-                </p>
-              </div>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setActiveTab('verification')}
-              className="shrink-0 border-sky-500/30 bg-card text-sky-700 hover:bg-sky-500/10 hover:text-sky-800"
-            >
-              Show pending verifications
-            </Button>
-          </div>
-        )}
+        <NeedsVerificationBanner
+          items={pendingVerificationItems}
+          onFilterPending={
+            activeTab !== 'verification'
+              ? () => setActiveTab('verification')
+              : undefined
+          }
+        />
 
         {!isLoading && myReports.length > 0 && (
           <div
