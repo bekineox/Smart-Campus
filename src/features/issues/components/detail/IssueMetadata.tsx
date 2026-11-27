@@ -1,8 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Building2, Clock, Loader2, Star, User, Users } from 'lucide-react';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { getSlaInfo } from '@/features/issues/utils/sla';
-import { StatusBadge } from '@/components/ui/status-badge';
-import { PriorityBadge } from '@/components/ui/priority-badge';
+import { Button } from '@/components/ui/button';
 import type { IssueDetailData, IssueDetailPermissions } from './types';
 
 function formatCategory(category: string) {
@@ -26,22 +26,23 @@ export function IssueDescriptionCard({
 }) {
   return (
     <section className="rounded-lg border border-border bg-card p-5 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
-        <h2 className="text-[14px] font-semibold text-foreground">Issue Description</h2>
-      </div>
+      <h2 className="text-[14px] font-semibold text-foreground">Description</h2>
 
-      <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-foreground">
+      <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-foreground/90">
         {issue.description}
       </p>
 
       {issue.status === 'RESOLVED' && (issue.rating || issue.resolutionFeedback) && (
-        <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-2">
+        <div className="rounded-md border border-border bg-secondary/25 p-3.5 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Student Resolution Feedback
             </span>
             {issue.rating ? (
-              <span className="flex gap-0.5 text-amber-500" aria-label={`${issue.rating} out of 5 stars`}>
+              <span
+                className="flex gap-0.5 text-amber-500"
+                aria-label={`${issue.rating} out of 5 stars`}
+              >
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star
                     key={star}
@@ -53,11 +54,13 @@ export function IssueDescriptionCard({
             ) : null}
           </div>
           {issue.resolutionFeedback ? (
-            <p className="text-[13px] font-medium italic leading-relaxed text-emerald-950">
+            <p className="text-[13px] italic leading-relaxed text-foreground">
               &ldquo;{issue.resolutionFeedback}&rdquo;
             </p>
           ) : (
-            <p className="text-[12px] italic text-emerald-700">No written feedback provided.</p>
+            <p className="text-[12px] italic text-muted-foreground">
+              No written feedback provided.
+            </p>
           )}
         </div>
       )}
@@ -73,23 +76,27 @@ interface IssueMetadataProps {
     | 'priority'
     | 'author'
     | 'assignedDepartment'
+    | 'assignedDepartmentId'
     | 'assignedStaff'
     | 'affectedStudentsCount'
     | 'impactLevel'
     | 'createdAt'
     | 'updatedAt'
   >;
-  permissions: Pick<IssueDetailPermissions, 'canAssignStaff'>;
+  permissions: Pick<IssueDetailPermissions, 'canAssignStaff' | 'canAssignDepartment'>;
+  departments?: Array<{ id: string; name: string }>;
   staffMembers?: Array<{ id: string; name: string }>;
+  isAssigningDepartment?: boolean;
   isAssigningStaff?: boolean;
+  onAssignDepartment?: (departmentId: string) => void;
   onAssignStaff?: (staffId: string) => void;
 }
 
 const SLA_TEXT_COLOR: Record<ReturnType<typeof getSlaInfo>['state'], string> = {
   overdue: 'text-rose-700',
   'due-soon': 'text-amber-700',
-  'on-track': 'text-emerald-700',
-  verification: 'text-sky-700',
+  'on-track': 'text-foreground',
+  verification: 'text-primary',
   resolved: 'text-muted-foreground',
   rejected: 'text-muted-foreground',
 };
@@ -97,10 +104,20 @@ const SLA_TEXT_COLOR: Record<ReturnType<typeof getSlaInfo>['state'], string> = {
 export function IssueMetadata({
   issue,
   permissions,
+  departments = [],
   staffMembers = [],
+  isAssigningDepartment = false,
   isAssigningStaff = false,
+  onAssignDepartment,
   onAssignStaff,
 }: IssueMetadataProps) {
+  const currentDeptId = issue.assignedDepartmentId ?? issue.assignedDepartment?.id ?? '';
+  const [selectedDeptId, setSelectedDeptId] = useState(currentDeptId);
+
+  useEffect(() => {
+    setSelectedDeptId(currentDeptId);
+  }, [currentDeptId]);
+
   const sla = getSlaInfo({
     status: issue.status,
     priority: issue.priority,
@@ -109,54 +126,73 @@ export function IssueMetadata({
   });
 
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-xs space-y-4">
-      <div className="border-b border-border/60 pb-2.5">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Ticket Properties
+    <section className="rounded-lg border border-border bg-card p-5 shadow-xs space-y-3">
+      <div className="border-b border-border/60 pb-2">
+        <h2 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Details
         </h2>
       </div>
 
       <dl className="divide-y divide-border/50 text-[13px]">
-        <div className="flex items-center justify-between gap-3 py-2.5 first:pt-0">
-          <dt className="text-[12px] font-medium text-muted-foreground">Status</dt>
-          <dd>
-            <StatusBadge status={issue.status} />
-          </dd>
-        </div>
-
-        <div className="flex items-center justify-between gap-3 py-2.5">
-          <dt className="text-[12px] font-medium text-muted-foreground">Priority</dt>
-          <dd>
-            <PriorityBadge priority={issue.priority ?? 'MEDIUM'} />
-          </dd>
-        </div>
-
-        <div className="flex items-start justify-between gap-3 py-2.5">
-          <dt className="text-[12px] font-medium text-muted-foreground">SLA Deadline</dt>
+        <div className="flex items-start justify-between gap-3 py-2.5 first:pt-0">
+          <dt className="text-[12px] font-medium text-muted-foreground">SLA Target</dt>
           <dd className="text-right">
             <p className={cn('inline-flex items-center gap-1 text-[12px] font-semibold', SLA_TEXT_COLOR[sla.state])}>
               <Clock className="h-3.5 w-3.5 shrink-0" />
               {sla.statusText}
             </p>
-            <p className="text-[11px] text-muted-foreground tabular-nums mt-0.5">
-              Target: {sla.dueLabel}
+            <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+              Due {sla.dueLabel}
             </p>
           </dd>
         </div>
 
-        <div className="flex items-center justify-between gap-3 py-2.5">
-          <dt className="text-[12px] font-medium text-muted-foreground">Department</dt>
-          <dd className="flex items-center gap-1.5 font-medium text-foreground truncate max-w-[200px]">
-            <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <span className="truncate">{issue.assignedDepartment?.name ?? 'Unassigned'}</span>
-          </dd>
+        <div className="py-2.5 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-[12px] font-medium text-muted-foreground">Department</dt>
+            {!permissions.canAssignDepartment && (
+              <dd className="flex max-w-[190px] items-center gap-1.5 truncate font-medium text-foreground">
+                <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <span className="truncate">{issue.assignedDepartment?.name ?? 'Unassigned'}</span>
+              </dd>
+            )}
+          </div>
+
+          {permissions.canAssignDepartment && (
+            <dd className="flex items-center gap-2">
+              <select
+                aria-label="Select department"
+                value={selectedDeptId}
+                onChange={(e) => setSelectedDeptId(e.target.value)}
+                disabled={isAssigningDepartment}
+                className="h-8 flex-1 rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+              >
+                <option value="">Unassigned</option>
+                {departments.map((dept) => (
+                  <option key={dept.id} value={dept.id}>
+                    {dept.name}
+                  </option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={selectedDeptId === currentDeptId || isAssigningDepartment}
+                onClick={() => onAssignDepartment?.(selectedDeptId)}
+                className="h-8 shrink-0 px-2.5 text-[12px]"
+              >
+                {isAssigningDepartment ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save'}
+              </Button>
+            </dd>
+          )}
         </div>
 
         <div className="py-2.5 space-y-1.5">
           <div className="flex items-center justify-between gap-3">
             <dt className="text-[12px] font-medium text-muted-foreground">Assignee</dt>
             {!permissions.canAssignStaff && (
-              <dd className="flex items-center gap-1.5 font-medium text-foreground truncate max-w-[200px]">
+              <dd className="flex max-w-[190px] items-center gap-1.5 truncate font-medium text-foreground">
                 <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <span className="truncate">{issue.assignedStaff?.name ?? 'Unassigned'}</span>
               </dd>
@@ -167,7 +203,7 @@ export function IssueMetadata({
             <dd className="relative">
               <select
                 aria-label="Assign staff member"
-                className="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-[12.5px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring"
+                className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring"
                 value={issue.assignedStaff?.id || ''}
                 onChange={(e) => onAssignStaff?.(e.target.value)}
                 disabled={isAssigningStaff}
@@ -195,23 +231,23 @@ export function IssueMetadata({
 
         <div className="flex items-center justify-between gap-3 py-2.5">
           <dt className="text-[12px] font-medium text-muted-foreground">Reporter</dt>
-          <dd className="flex items-center gap-1.5 font-medium text-foreground truncate max-w-[200px]">
+          <dd className="flex max-w-[190px] items-center gap-1.5 truncate font-medium text-foreground">
             <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             <span className="truncate">{issue.author?.name ?? 'Student'}</span>
           </dd>
         </div>
 
         <div className="flex items-center justify-between gap-3 py-2.5">
-          <dt className="text-[12px] font-medium text-muted-foreground">Affected Students</dt>
-          <dd className="inline-flex items-center gap-1.5 font-semibold text-primary tabular-nums">
-            <Users className="h-3.5 w-3.5" />
+          <dt className="text-[12px] font-medium text-muted-foreground">Students Affected</dt>
+          <dd className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-foreground">
+            <Users className="h-3.5 w-3.5 text-muted-foreground" />
             {issue.affectedStudentsCount}
           </dd>
         </div>
 
         <div className="flex items-start justify-between gap-3 pt-2.5">
           <dt className="text-[12px] font-medium text-muted-foreground">Timestamps</dt>
-          <dd className="text-right text-[11.5px] text-muted-foreground tabular-nums">
+          <dd className="text-right text-[11.5px] tabular-nums text-muted-foreground">
             <p>Created {formatDateTime(issue.createdAt)}</p>
             <p className="mt-0.5">Updated {formatRelativeTime(issue.updatedAt)}</p>
           </dd>

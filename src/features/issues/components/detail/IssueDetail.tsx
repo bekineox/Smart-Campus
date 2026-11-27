@@ -6,14 +6,8 @@ import { IssueHeader } from './IssueHeader';
 import { IssueDescriptionCard, IssueMetadata } from './IssueMetadata';
 import { IssueImageGallery } from './IssueImageGallery';
 import { IssueComments } from './IssueComments';
-import { IssueAssignment } from './IssueAssignment';
 import { IssueActions } from './IssueActions';
 import { WorkOrderPrintSheet } from './WorkOrderPrintSheet';
-import {
-  StatusTimeline,
-  buildIssueTimelineSteps,
-  type TimelineEvent,
-} from '@/features/issues/components/status-timeline';
 import type {
   IssueDetailData,
   IssueDetailPermissions,
@@ -118,29 +112,6 @@ export function IssueDetail({
     });
   });
 
-  const timelineSteps = buildIssueTimelineSteps({
-    status: issue.status,
-    createdAt: issue.createdAt,
-    updatedAt: issue.updatedAt,
-    assignedDepartment: issue.assignedDepartment,
-  });
-
-  const timelineEvents: TimelineEvent[] = workLogs.map((log) => ({
-    id: log.id,
-    message: log.message,
-    timestamp:
-      new Date(log.createdAt).toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-      }) +
-      ' · ' +
-      new Date(log.createdAt).toLocaleTimeString(undefined, {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-    actor: log.staff.name,
-  }));
-
   const handlePrintWorkOrder = () => {
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
       window.print();
@@ -160,9 +131,9 @@ export function IssueDetail({
             onPrintWorkOrder={handlePrintWorkOrder}
           />
 
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px] xl:grid-cols-[minmax(0,1fr)_370px]">
-            {/* Main Column: Description, Before/After Evidence, Student Slots, Activity */}
-            <div className="min-w-0 space-y-6">
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            {/* Main Column: Description, Photos (when present/uploadable), Student Slots, Activity */}
+            <div className="min-w-0 space-y-5">
               {topContent}
 
               <IssueDescriptionCard issue={issue} />
@@ -192,10 +163,10 @@ export function IssueDetail({
               />
             </div>
 
-            {/* Sticky Right Properties Rail */}
+            {/* Clean Sticky Right Rail */}
             <aside
               aria-label="Ticket properties and workflow"
-              className="min-w-0 space-y-5 lg:sticky lg:top-20"
+              className="min-w-0 space-y-4 lg:sticky lg:top-20"
             >
               {rightTopContent}
 
@@ -207,23 +178,16 @@ export function IssueDetail({
                 onStatusChange={onStatusChange}
               />
 
-              <IssueAssignment
-                permissions={permissions}
-                currentDepartmentId={issue.assignedDepartmentId ?? issue.assignedDepartment?.id}
-                departments={departments}
-                isAssigningDepartment={isAssigningDepartment}
-                onAssignDepartment={onAssignDepartment}
-              />
-
               <IssueMetadata
                 issue={issue}
                 permissions={permissions}
+                departments={departments}
                 staffMembers={staffMembers}
+                isAssigningDepartment={isAssigningDepartment}
                 isAssigningStaff={isAssigningStaff}
+                onAssignDepartment={onAssignDepartment}
                 onAssignStaff={onAssignStaff}
               />
-
-              <StatusTimeline steps={timelineSteps} events={timelineEvents} />
             </aside>
           </div>
         </div>

@@ -78,15 +78,12 @@ export function CommentForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className={cn(
-        'flex flex-col gap-2.5 border-t border-border p-3.5 transition-colors',
-        isInternal ? 'bg-amber-500/[0.06]' : 'bg-card'
-      )}
+      className="flex flex-col gap-2.5 border-t border-border bg-card p-3.5"
     >
       {permissions.canViewInternalNotes && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div
-            className="inline-flex items-center rounded-md border border-border bg-background p-0.5"
+            className="inline-flex items-center rounded-md border border-border bg-secondary/40 p-0.5"
             role="group"
             aria-label="Reply visibility"
           >
@@ -95,35 +92,33 @@ export function CommentForm({
               onClick={() => setIsInternal(false)}
               disabled={isUploading || isSending}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11px] font-medium transition-colors',
                 !isInternal
-                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  ? 'bg-card text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
               <Globe className="h-3 w-3" />
-              Public Update
+              Public Reply
             </button>
             <button
               type="button"
               onClick={() => setIsInternal(true)}
               disabled={isUploading || isSending}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11px] font-medium transition-colors',
                 isInternal
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-card text-amber-700 shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
               <Lock className="h-3 w-3" />
-              Internal Staff Note
+              Internal Note
             </button>
           </div>
 
-          <span className="text-[11px] font-medium text-muted-foreground">
-            {isInternal
-              ? 'Visible to campus staff & admins only'
-              : 'Visible to student reporter and staff'}
+          <span className="text-[11px] text-muted-foreground">
+            {isInternal ? 'Private to staff & admins' : 'Visible to student reporter'}
           </span>
         </div>
       )}
@@ -193,9 +188,9 @@ export function CommentForm({
                 : 'Write a public update or reply...'
             }
             className={cn(
-              'min-h-[40px] w-full resize-none rounded-lg border bg-background px-3.5 py-2 text-[13px] outline-none transition-colors disabled:opacity-50',
+              'min-h-[40px] w-full resize-none rounded-md border bg-background px-3.5 py-2 text-[13px] outline-none transition-colors disabled:opacity-50',
               isInternal
-                ? 'border-amber-500/40 focus:border-amber-600 focus:ring-1 focus:ring-amber-600'
+                ? 'border-amber-500/35 focus:border-amber-600 focus:ring-1 focus:ring-amber-600/40'
                 : 'border-input focus:border-primary focus:ring-1 focus:ring-primary'
             )}
             rows={2}
@@ -207,10 +202,11 @@ export function CommentForm({
         <Button
           type="submit"
           size="sm"
+          variant={isInternal ? 'outline' : 'default'}
           disabled={(!input.trim() && !pendingImageUrl) || isUploading || isSending}
           className={cn(
-            'shrink-0 h-10 px-3.5 gap-1.5 font-semibold text-[12px]',
-            isInternal && 'bg-amber-600 hover:bg-amber-700 text-white'
+            'h-10 shrink-0 gap-1.5 px-3.5 text-[12px] font-semibold',
+            isInternal && 'border-amber-500/35 text-amber-800 hover:bg-amber-500/10'
           )}
           title={isInternal ? 'Post internal note' : 'Send update'}
           aria-label={isInternal ? 'Post internal note' : 'Send update'}
