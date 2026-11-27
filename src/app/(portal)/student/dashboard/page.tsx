@@ -11,6 +11,7 @@ import { RecentIssues } from "@/features/dashboard/components/RecentIssues";
 import { OverviewMetricCard } from "@/features/dashboard/components/OverviewMetricCard";
 import { VerifiedImpactFeed } from "@/features/dashboard/components/VerifiedImpactFeed";
 import { CampusFixItLeaderboard } from "@/features/dashboard/components/CampusFixItLeaderboard";
+import { MyBuildingsWatchCard } from "@/features/issues/components/MyBuildingsWatchCard";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { CardSkeletonList } from "@/components/ui/feedback/loading-state";
 import { PageContainer } from "@/components/layout/page-container";
@@ -112,6 +113,9 @@ export default function DashboardPage() {
             ))}
           </div>
         </section>
+
+        {/* My Buildings Today — Live Status & Outage Watch */}
+        <MyBuildingsWatchCard />
 
         {/* Recently Fixed on Campus ("You Spoke, We Fixed") */}
         <VerifiedImpactFeed

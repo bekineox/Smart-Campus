@@ -3,13 +3,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Hash, User, Mail, Award, TrendingUp, FileText, CheckCircle2, ThumbsUp, ChevronRight, MapPin, Building2 } from 'lucide-react';
 import { SettingsCard } from '@/features/users/components/profile/SettingsCard';
+import { SavedCampusZonesPicker } from '@/features/issues/components/SavedCampusZonesPicker';
 import { ProfileIssue, statusConfig, categoryEmoji } from './constants';
 import Link from 'next/link';
 import type { AuthenticatedUser } from '@/lib/auth';
 
 interface GeneralTabProps {
-  profile: AuthenticatedUser;
+  profile: AuthenticatedUser & { savedZones?: string[] };
   handleSaveProfile: (event: React.FormEvent<HTMLFormElement>, name: string) => void;
+  onSaveZones?: (zones: string[]) => void;
   isUpdating: boolean;
   studentId: string;
   reputationPoints: number;
@@ -23,6 +25,7 @@ interface GeneralTabProps {
 export const GeneralTab = ({
   profile,
   handleSaveProfile,
+  onSaveZones,
   isUpdating,
   studentId,
   reputationPoints,
@@ -55,6 +58,20 @@ export const GeneralTab = ({
           />
         </div>
       </SettingsCard>
+
+      {onSaveZones && (
+        <SettingsCard
+          title="Saved Campus Zones (My Buildings)"
+          description="Pin 1–3 buildings you live or study in for live outage watch and blocker alerts on your dashboard."
+        >
+          <SavedCampusZonesPicker
+            savedZones={profile?.savedZones ?? []}
+            isSaving={isUpdating}
+            onChangeZones={onSaveZones}
+            submitLabel="Save Pinned Buildings"
+          />
+        </SettingsCard>
+      )}
 
       {/* Account Overview */}
       <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">

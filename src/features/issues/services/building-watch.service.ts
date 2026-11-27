@@ -1,0 +1,349 @@
+import { prisma } from '@/lib/prisma';
+import { getClientIp, type AuthenticatedUser } from '@/lib/auth';
+import {
+  CAMPUS_ZONE_PRESETS,
+  dedupeSavedZones,
+  doesLocationMatchZone,
+  isAdvisoryRelevantToZone,
+  type BuildingWatchAdvisory,
+  type BuildingWatchEntry,
+  type StudentBuildingWatchResponse,
+} from '@/features/issues/utils/building-watch';
+import { parseLocationHierarchy } from '@/features/issues/utils/field-route';
+import { getLatestBlockersForIssues } from '@/features/issues/services/work-blocker.service';
+import { isBlockerEligibleStatus } from '@/features/issues/utils/work-blocker';
+import { isAdvisoryVisibleToViewer } from '@/features/notifications/utils/advisory-targeting';
+
+export const SAVED_ZONES_AUDIT_ACTION = 'student.preferences.saved_zones';
+
+export async function getStudentSavedZones(userId: string): Promise<string[]> {
+  try {
+    const auditClient = (
+      prisma as unknown as {
+        auditLog?: {
+          findFirst: (args: unknown) => Promise<{ metadata?: unknown } | null>;
+        };
+      }
+    ).auditLog;
+
+    if (!auditClient?.findFirst) return [];
+
+    const latest = await auditClient.findFirst({
+      where: {
+        targetType: 'User',
+        targetId: userId,
+        action: SAVED_ZONES_AUDIT_ACTION,
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { metadata: true },
+    });
+
+    const meta =
+      latest?.metadata && typeof latest.metadata === 'object'
+        ? (latest.metadata as Record<string, unknown>)
+        : {};
+
+    if (Array.isArray(meta.savedZones)) {
+      return dedupeSavedZones(
+        meta.savedZones.filter((z): z is string => typeof z === 'string')
+      );
+    }
+  } catch (err) {
+    console.warn('Unable to read student saved campus zones:', err);
+  }
+  return [];
+}
+
+export async function setStudentSavedZones(
+  user: AuthenticatedUser,
+  zones: string[],
+  req: Request
+): Promise<string[]> {
+  const normalized = dedupeSavedZones(zones);
+
+  await prisma.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: SAVED_ZONES_AUDIT_ACTION,
+      targetType: 'User',
+      targetId: user.id,
+      metadata: JSON.parse(JSON.stringify({ savedZones: normalized })),
+      ipAddress: getClientIp(req),
+      userAgent: req.headers.get('user-agent'),
+    },
+  });
+
+  return normalized;
+}
+
+export async function getStudentBuildingWatch(
+  user: AuthenticatedUser,
+  overrideZones?: string[]
+): Promise<StudentBuildingWatchResponse> {
+  const savedZones =
+    overrideZones !== undefined
+      ? dedupeSavedZones(overrideZones)
+      : await getStudentSavedZones(user.id);
+
+  const now = new Date();
+  const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+
+  const preventiveClient = (
+    prisma as unknown as {
+      preventiveSchedule?: {
+        findMany: (args: unknown) => Promise<
+          Array<{
+            id: string;
+            title: string;
+            category: string;
+            location: string;
+            nextDueAt: Date;
+            intervalDays: number;
+          }>
+        >;
+      };
+    }
+  ).preventiveSchedule;
+
+  const advisoryClient = (
+    prisma as unknown as {
+      campusAdvisory?: {
+        findMany: (args: unknown) => Promise<
+          Array<{
+            id: string;
+            title: string;
+            message: string;
+            audience: 'ALL' | 'STUDENTS' | 'STAFF' | 'MANAGERS' | 'DEPARTMENT';
+            severity: 'INFO' | 'MAINTENANCE' | 'EMERGENCY';
+            departmentId: string | null;
+            isActive: boolean;
+            pinBanner: boolean;
+            expiresAt: Date | null;
+            createdAt: Date;
+          }>
+        >;
+      };
+    }
+  ).campusAdvisory;
+
+  const [openIssuesRaw, recentResolvedRaw, preventiveRaw, advisoriesRaw] =
+    await Promise.all([
+      prisma.issue.findMany({
+        where: {
+          status: { notIn: ['RESOLVED', 'REJECTED'] },
+        },
+        select: {
+          id: true,
+          title: true,
+          category: true,
+          status: true,
+          priority: true,
+          location: true,
+          affectedStudentsCount: true,
+          supportVotesCount: true,
+          createdAt: true,
+          updatedAt: true,
+          impacts: {
+            where: { studentId: user.id },
+            select: { id: true },
+          },
+          upvotes: {
+            where: { userId: user.id },
+            select: { id: true },
+          },
+        },
+        orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
+        take: 150,
+      }),
+      prisma.issue.findMany({
+        where: {
+          status: 'RESOLVED',
+          updatedAt: { gte: fourteenDaysAgo },
+        },
+        select: {
+          id: true,
+          title: true,
+          category: true,
+          location: true,
+          updatedAt: true,
+          rating: true,
+          afterImageUrl: true,
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 60,
+      }),
+      preventiveClient?.findMany
+        ? preventiveClient
+            .findMany({
+              where: { status: 'ACTIVE' },
+              select: {
+                id: true,
+                title: true,
+                category: true,
+                location: true,
+                nextDueAt: true,
+                intervalDays: true,
+              },
+              orderBy: { nextDueAt: 'asc' },
+              take: 50,
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
+      advisoryClient?.findMany
+        ? advisoryClient
+            .findMany({
+              where: {
+                isActive: true,
+                OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+              },
+              orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
+              take: 25,
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
+    ]);
+
+  // Discover buildings from campus issues + presets
+  const zoneOptionsSet = new Set<string>(CAMPUS_ZONE_PRESETS);
+  for (const issue of openIssuesRaw) {
+    const parsed = parseLocationHierarchy(issue.location);
+    if (parsed.building && parsed.building !== 'Unspecified Building') {
+      zoneOptionsSet.add(parsed.building);
+    }
+  }
+  const availableZones = Array.from(zoneOptionsSet);
+
+  if (savedZones.length === 0) {
+    return {
+      savedZones: [],
+      availableZones,
+      buildings: [],
+      highlightedAdvisories: [],
+    };
+  }
+
+  const blockerMap = await getLatestBlockersForIssues(
+    openIssuesRaw.map((i) => i.id)
+  );
+
+  const visibleAdvisories = advisoriesRaw.filter((adv) =>
+    isAdvisoryVisibleToViewer(adv, user, now)
+  );
+
+  const advisoryMatchesMap = new Map<
+    string,
+    { advisory: BuildingWatchAdvisory; matchedZones: string[] }
+  >();
+
+  const buildings: BuildingWatchEntry[] = savedZones.map((zone) => {
+    const openFaults = openIssuesRaw
+      .filter((issue) => doesLocationMatchZone(issue.location, zone))
+      .map((issue) => {
+        const parsed = parseLocationHierarchy(issue.location);
+        return {
+          id: issue.id,
+          title: issue.title,
+          category: issue.category,
+          status: issue.status,
+          priority: issue.priority,
+          location: issue.location,
+          floorLabel: parsed.floor,
+          roomLabel: parsed.room,
+          floorRoomLabel: parsed.floorRoomLabel,
+          affectedStudentsCount: issue.affectedStudentsCount,
+          supportVotesCount: issue.supportVotesCount,
+          isAffected: (issue.impacts?.length ?? 0) > 0,
+          hasUpvoted: (issue.upvotes?.length ?? 0) > 0,
+          createdAt: issue.createdAt.toISOString(),
+          updatedAt: issue.updatedAt.toISOString(),
+          blocker: isBlockerEligibleStatus(issue.status)
+            ? blockerMap.get(issue.id) ?? null
+            : null,
+        };
+      });
+
+    const preventiveCheckups = preventiveRaw
+      .filter((pm) => doesLocationMatchZone(pm.location, zone))
+      .map((pm) => ({
+        id: pm.id,
+        title: pm.title,
+        category: pm.category,
+        location: pm.location,
+        nextDueAt: pm.nextDueAt.toISOString(),
+        intervalDays: pm.intervalDays,
+      }));
+
+    const matchedAdvisories: BuildingWatchAdvisory[] = [];
+    for (const adv of visibleAdvisories) {
+      if (isAdvisoryRelevantToZone(adv, zone)) {
+        const mapped: BuildingWatchAdvisory = {
+          id: adv.id,
+          title: adv.title,
+          message: adv.message,
+          severity: adv.severity,
+          expiresAt: adv.expiresAt ? adv.expiresAt.toISOString() : null,
+          createdAt: adv.createdAt.toISOString(),
+        };
+        matchedAdvisories.push(mapped);
+
+        const existing = advisoryMatchesMap.get(adv.id);
+        if (existing) {
+          existing.matchedZones.push(zone);
+        } else {
+          advisoryMatchesMap.set(adv.id, {
+            advisory: mapped,
+            matchedZones: [zone],
+          });
+        }
+      }
+    }
+
+    const verifiedFixes = recentResolvedRaw
+      .filter((fix) => doesLocationMatchZone(fix.location, zone))
+      .slice(0, 4)
+      .map((fix) => ({
+        id: fix.id,
+        title: fix.title,
+        category: fix.category,
+        location: fix.location,
+        updatedAt: fix.updatedAt.toISOString(),
+        rating: fix.rating ?? null,
+        afterImageUrl: fix.afterImageUrl ?? null,
+      }));
+
+    const blockedCount = openFaults.filter((f) => Boolean(f.blocker)).length;
+    const criticalHighCount = openFaults.filter(
+      (f) => f.priority === 'CRITICAL' || f.priority === 'HIGH'
+    ).length;
+
+    return {
+      zone,
+      openFaults,
+      preventiveCheckups,
+      advisories: matchedAdvisories,
+      verifiedFixes,
+      summary: {
+        openCount: openFaults.length,
+        blockedCount,
+        criticalHighCount,
+        preventiveCount: preventiveCheckups.length,
+        advisoryCount: matchedAdvisories.length,
+        verifiedCount: verifiedFixes.length,
+      },
+    };
+  });
+
+  const highlightedAdvisories = Array.from(advisoryMatchesMap.values()).map(
+    ({ advisory, matchedZones }) => ({
+      ...advisory,
+      matchedZones,
+    })
+  );
+
+  return {
+    savedZones,
+    availableZones,
+    buildings,
+    highlightedAdvisories,
+  };
+}

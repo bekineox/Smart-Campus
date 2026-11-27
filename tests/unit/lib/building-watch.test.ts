@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import {
+  dedupeSavedZones,
+  doesLocationMatchZone,
+  isAdvisoryRelevantToZone,
+} from '@/features/issues/utils/building-watch';
+import { SavedCampusZonesSchema } from '@/shared';
+
+describe('building-watch utilities', () => {
+  it('deduplicates saved zones case-insensitively and caps at 3', () => {
+    expect(
+      dedupeSavedZones([
+        ' Main Library ',
+        'main library',
+        'Dormitory Block A',
+        'Science Building',
+        'Central Cafeteria',
+      ])
+    ).toEqual(['Main Library', 'Dormitory Block A', 'Science Building']);
+  });
+
+  it('matches locations and building aliases cleanly', () => {
+    expect(
+      doesLocationMatchZone('Dormitory Block A, 2nd Floor West Restrooms', 'Dormitory Block A')
+    ).toBe(true);
+    expect(
+      doesLocationMatchZone('Dorm B, Room 204, Bathroom', 'Dormitory Block B')
+    ).toBe(true);
+    expect(
+      doesLocationMatchZone('Science Building, Lab 204', 'Main Library')
+    ).toBe(false);
+  });
+
+  it('matches campus advisories relevant to saved zones', () => {
+    expect(
+      isAdvisoryRelevantToZone(
+        {
+          title: 'Scheduled Water Shutoff',
+          message: 'Maintenance in Dormitory Block A from 10:00 to 12:00.',
+        },
+        'Dormitory Block A'
+      )
+    ).toBe(true);
+
+    expect(
+      isAdvisoryRelevantToZone(
+        {
+          title: 'Cafeteria Deep Clean',
+          message: 'Central Cafeteria closing early today.',
+        },
+        'Science Building'
+      )
+    ).toBe(false);
+  });
+
+  it('validates max 3 zones in SavedCampusZonesSchema', () => {
+    expect(
+      SavedCampusZonesSchema.parse(['Dormitory Block A', 'Science Building'])
+    ).toHaveLength(2);
+    expect(() =>
+      SavedCampusZonesSchema.parse(['A1', 'B2', 'C3', 'D4'])
+    ).toThrow();
+  });
+});

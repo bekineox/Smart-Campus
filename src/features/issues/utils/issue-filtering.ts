@@ -1,3 +1,5 @@
+import { doesLocationMatchZone } from '@/features/issues/utils/building-watch';
+
 export type FilterParams = {
   search?: string;
   status?: string;
@@ -60,10 +62,7 @@ export function filterIssues<T extends {
 
     // 6. Building matching
     if (filters.building && filters.building !== 'ALL') {
-      const matchesBuilding = 
-        issue.location.toLowerCase().startsWith(filters.building.toLowerCase()) ||
-        issue.location.toLowerCase().includes(filters.building.toLowerCase());
-      if (!matchesBuilding) return false;
+      if (!doesLocationMatchZone(issue.location, filters.building)) return false;
     }
 
     return true;

@@ -18,6 +18,12 @@ import { Button } from '@/components/ui/button';
 import { AlertTriangle, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IssueCard } from '@/features/issues/components/issue-card';
+import { MyBuildingsWatchCard } from '@/features/issues/components/MyBuildingsWatchCard';
+import {
+  CAMPUS_ZONE_PRESETS,
+  dedupeSavedZones,
+} from '@/features/issues/utils/building-watch';
+import { parseLocationHierarchy } from '@/features/issues/utils/field-route';
 import type { IssueLike } from '@/lib/design-system';
 import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
@@ -85,13 +91,11 @@ function AllIssuesPageContent() {
   );
 
   const buildings = useMemo(() => {
-    return Array.from(
-      new Set(
-        issues
-          ?.map((issue) => issue.location.split(',')[0].trim())
-          .filter(Boolean) || []
-      )
-    ) as string[];
+    const discovered =
+      issues
+        ?.map((issue) => parseLocationHierarchy(issue.location).building)
+        .filter((b) => b && b !== 'Unspecified Building') || [];
+    return dedupeSavedZones([...discovered, ...CAMPUS_ZONE_PRESETS], 25);
   }, [issues]);
 
   const tabCounts = useMemo(() => {
@@ -176,6 +180,19 @@ function AllIssuesPageContent() {
             </Button>
           </PageHeaderActions>
         </PageHeader>
+
+        <MyBuildingsWatchCard
+          compact
+          activeBuildingFilter={filterParams.building}
+          onSelectBuildingFilter={(zone) =>
+            updateFilters({
+              building:
+                filterParams.building?.toLowerCase() === zone.toLowerCase()
+                  ? undefined
+                  : zone,
+            })
+          }
+        />
 
         <div
           className="flex flex-wrap items-center gap-1.5"

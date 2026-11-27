@@ -344,3 +344,9 @@ export const UpdateIssueStatusSchema = z.object({
   diagnosticSummary: DiagnosticSummarySchema.optional().nullable(),
 });
 export type UpdateIssueStatusDto = z.infer<typeof UpdateIssueStatusSchema>;
+
+// Student Saved Campus Zones ("My Buildings")
+export const MAX_SAVED_CAMPUS_ZONES = 3;
+export const SavedCampusZonesSchema = z
+  .array(z.string().trim().min(2, 'Building name is too short').max(80))
+  .max(MAX_SAVED_CAMPUS_ZONES, `You can pin up to ${MAX_SAVED_CAMPUS_ZONES} campus buildings.`);

@@ -68,9 +68,9 @@ export default function StudentProfilePage() {
     enabled: activeTab === 'sessions',
   });
 
-  // Mutation to update profile details
+  // Mutation to update profile details or saved campus zones
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: { name: string }) => {
+    mutationFn: async (data: { name?: string; savedZones?: string[] }) => {
       const res = await fetchWithAuth('/api/auth/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -82,9 +82,14 @@ export default function StudentProfilePage() {
       }
       return res.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data, variables) => {
       queryClient.setQueryData(['profile'], data);
-      setSuccessMsg('Profile updated successfully!');
+      if (variables.savedZones !== undefined) {
+        queryClient.invalidateQueries({ queryKey: ['student-building-watch'] });
+        setSuccessMsg('Saved campus buildings updated!');
+      } else {
+        setSuccessMsg('Profile updated successfully!');
+      }
       setTimeout(() => setSuccessMsg(''), 3000);
     },
     onError: (err: Error) => {
@@ -309,6 +314,9 @@ export default function StudentProfilePage() {
                <GeneralTab
                  profile={profile}
                  handleSaveProfile={handleSaveProfile}
+                 onSaveZones={(savedZones) =>
+                   updateProfileMutation.mutate({ savedZones })
+                 }
                  isUpdating={updateProfileMutation.isPending}
                  studentId={studentId}
                  reputationPoints={reputationPoints}
