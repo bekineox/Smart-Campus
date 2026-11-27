@@ -27,6 +27,7 @@ import {
   FileText,
   CheckCircle2,
   ClipboardList,
+  Bell,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -201,7 +202,7 @@ const studentNavigation: PortalConfig = {
   profileHref: '/student/profile',
   groups: [
     {
-      label: 'Menu',
+      label: 'Overview',
       items: [
         {
           label: 'Dashboard',
@@ -210,6 +211,11 @@ const studentNavigation: PortalConfig = {
           exact: true,
           shortcut: 'G then D',
         },
+      ],
+    },
+    {
+      label: 'Reporting',
+      items: [
         {
           label: 'Report Issue',
           href: '/student/report-issue',
@@ -224,11 +230,27 @@ const studentNavigation: PortalConfig = {
           permission: 'issues:view-own',
           shortcut: 'G then M',
         },
+      ],
+    },
+    {
+      label: 'Campus',
+      items: [
         {
           label: 'All Issues',
           href: '/student/issues',
           icon: List,
           shortcut: 'G then I',
+        },
+      ],
+    },
+    {
+      label: 'Updates',
+      items: [
+        {
+          label: 'Notifications',
+          href: '/student/notifications',
+          icon: Bell,
+          shortcut: 'G then N',
         },
       ],
     },

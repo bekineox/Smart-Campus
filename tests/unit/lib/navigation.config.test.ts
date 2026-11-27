@@ -30,6 +30,12 @@ describe('navigation.config', () => {
     it('returns student navigation for unrecognized roles or default', () => {
       const studentNav = getNavigationForRole('STUDENT');
       expect(studentNav.logoText).toBe('Student Portal');
+      expect(studentNav.groups.map((g) => g.label)).toEqual([
+        'Overview',
+        'Reporting',
+        'Campus',
+        'Updates',
+      ]);
 
       const unknownNav = getNavigationForRole('UNKNOWN');
       expect(unknownNav.logoText).toBe('Student Portal');
