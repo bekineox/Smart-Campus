@@ -53,6 +53,8 @@ export type IssueDetailData = {
   status: IssueStatus;
   priority?: string;
   location: string;
+  latitude?: number | null;
+  longitude?: number | null;
   affectedStudentsCount: number;
   impactLevel: ImpactLevel;
   createdAt: string;

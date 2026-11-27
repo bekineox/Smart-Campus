@@ -176,3 +176,20 @@
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--secondary-foreground); border-radius: 3px; }
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  aside,
+  header {
+    display: none !important;
+  }
+  main {
+    margin-left: 0 !important;
+  }
+}

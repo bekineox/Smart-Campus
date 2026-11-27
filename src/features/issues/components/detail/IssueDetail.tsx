@@ -8,6 +8,7 @@ import { IssueImageGallery } from './IssueImageGallery';
 import { IssueComments } from './IssueComments';
 import { IssueAssignment } from './IssueAssignment';
 import { IssueActions } from './IssueActions';
+import { WorkOrderPrintSheet } from './WorkOrderPrintSheet';
 import {
   StatusTimeline,
   buildIssueTimelineSteps,
@@ -140,78 +141,94 @@ export function IssueDetail({
     actor: log.staff.name,
   }));
 
+  const handlePrintWorkOrder = () => {
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-background">
-      <Topbar />
+    <div className="min-h-screen bg-background print:bg-white">
+      <div className="print:hidden">
+        <Topbar />
+      </div>
       <PageContainer>
-        <IssueHeader issue={issue} backUrl={backUrl} />
+        <div className="space-y-6 print:hidden">
+          <IssueHeader
+            issue={issue}
+            backUrl={backUrl}
+            onPrintWorkOrder={handlePrintWorkOrder}
+          />
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px] xl:grid-cols-[minmax(0,1fr)_370px]">
-          {/* Main Column: Description, Before/After Evidence, Student Slots, Activity */}
-          <div className="min-w-0 space-y-6">
-            {topContent}
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_350px] xl:grid-cols-[minmax(0,1fr)_370px]">
+            {/* Main Column: Description, Before/After Evidence, Student Slots, Activity */}
+            <div className="min-w-0 space-y-6">
+              {topContent}
 
-            <IssueDescriptionCard issue={issue} />
+              <IssueDescriptionCard issue={issue} />
 
-            <IssueImageGallery
-              issue={issue}
-              permissions={permissions}
-              isUploadingAfterPhoto={isUploadingAfterPhoto}
-              uploadAfterPhotoError={uploadAfterPhotoError}
-              onUploadAfterPhoto={onUploadAfterPhoto}
-            />
+              <IssueImageGallery
+                issue={issue}
+                permissions={permissions}
+                isUploadingAfterPhoto={isUploadingAfterPhoto}
+                uploadAfterPhotoError={uploadAfterPhotoError}
+                onUploadAfterPhoto={onUploadAfterPhoto}
+              />
 
-            {bottomContent}
+              {bottomContent}
 
-            <IssueComments
-              comments={comments}
-              systemEvents={combinedSystemEvents}
-              permissions={permissions}
-              currentUserId={currentUserId}
-              typingUsers={typingUsers}
-              isSending={isSendingComment}
-              isDeleting={isDeletingComment}
-              onSendComment={onSendComment}
-              onDeleteComment={onDeleteComment}
-              onUploadImage={onUploadImage}
-              onTyping={onTyping}
-            />
+              <IssueComments
+                comments={comments}
+                systemEvents={combinedSystemEvents}
+                permissions={permissions}
+                currentUserId={currentUserId}
+                typingUsers={typingUsers}
+                isSending={isSendingComment}
+                isDeleting={isDeletingComment}
+                onSendComment={onSendComment}
+                onDeleteComment={onDeleteComment}
+                onUploadImage={onUploadImage}
+                onTyping={onTyping}
+              />
+            </div>
+
+            {/* Sticky Right Properties Rail */}
+            <aside
+              aria-label="Ticket properties and workflow"
+              className="min-w-0 space-y-5 lg:sticky lg:top-20"
+            >
+              {rightTopContent}
+
+              <IssueActions
+                status={issue.status}
+                permissions={permissions}
+                isUpdating={isUpdatingStatus}
+                hasPhoto={!!issue.afterImageUrl}
+                onStatusChange={onStatusChange}
+              />
+
+              <IssueAssignment
+                permissions={permissions}
+                currentDepartmentId={issue.assignedDepartmentId ?? issue.assignedDepartment?.id}
+                departments={departments}
+                isAssigningDepartment={isAssigningDepartment}
+                onAssignDepartment={onAssignDepartment}
+              />
+
+              <IssueMetadata
+                issue={issue}
+                permissions={permissions}
+                staffMembers={staffMembers}
+                isAssigningStaff={isAssigningStaff}
+                onAssignStaff={onAssignStaff}
+              />
+
+              <StatusTimeline steps={timelineSteps} events={timelineEvents} />
+            </aside>
           </div>
-
-          {/* Sticky Right Properties Rail */}
-          <aside
-            aria-label="Ticket properties and workflow"
-            className="min-w-0 space-y-5 lg:sticky lg:top-20"
-          >
-            {rightTopContent}
-
-            <IssueActions
-              status={issue.status}
-              permissions={permissions}
-              isUpdating={isUpdatingStatus}
-              hasPhoto={!!issue.afterImageUrl}
-              onStatusChange={onStatusChange}
-            />
-
-            <IssueAssignment
-              permissions={permissions}
-              currentDepartmentId={issue.assignedDepartmentId ?? issue.assignedDepartment?.id}
-              departments={departments}
-              isAssigningDepartment={isAssigningDepartment}
-              onAssignDepartment={onAssignDepartment}
-            />
-
-            <IssueMetadata
-              issue={issue}
-              permissions={permissions}
-              staffMembers={staffMembers}
-              isAssigningStaff={isAssigningStaff}
-              onAssignStaff={onAssignStaff}
-            />
-
-            <StatusTimeline steps={timelineSteps} events={timelineEvents} />
-          </aside>
         </div>
+
+        <WorkOrderPrintSheet issue={issue} />
       </PageContainer>
     </div>
   );

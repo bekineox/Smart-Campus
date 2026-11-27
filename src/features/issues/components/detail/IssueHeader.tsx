@@ -1,7 +1,8 @@
-import { ArrowLeft, Calendar, MapPin } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Printer } from 'lucide-react';
 import Link from 'next/link';
 import { formatRelativeTime } from '@/lib/utils';
 import { formatIssueTicketId } from '@/lib/design-system';
+import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { ImpactLevelBadge } from '@/features/issues/components/impact-indicator';
@@ -14,9 +15,10 @@ interface IssueHeaderProps {
     'id' | 'category' | 'title' | 'location' | 'impactLevel' | 'status' | 'priority' | 'createdAt'
   >;
   backUrl: string;
+  onPrintWorkOrder?: () => void;
 }
 
-export function IssueHeader({ issue, backUrl }: IssueHeaderProps) {
+export function IssueHeader({ issue, backUrl, onPrintWorkOrder }: IssueHeaderProps) {
   const ticketId = formatIssueTicketId(issue.id, issue.category);
 
   return (
@@ -34,6 +36,18 @@ export function IssueHeader({ issue, backUrl }: IssueHeaderProps) {
           <StatusBadge status={issue.status} />
           {issue.priority && <PriorityBadge priority={issue.priority} />}
           <ImpactLevelBadge impactLevel={issue.impactLevel} />
+          {onPrintWorkOrder && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onPrintWorkOrder}
+              className="h-7 gap-1.5 px-2.5 text-[12px] font-medium"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print Work Order
+            </Button>
+          )}
         </div>
       </div>
 
@@ -44,7 +58,7 @@ export function IssueHeader({ issue, backUrl }: IssueHeaderProps) {
             <span className="rounded border border-border bg-secondary/50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
               {ticketId}
             </span>
-            <span className="capitalize font-medium">
+            <span className="font-medium capitalize">
               {issue.category.replaceAll('_', ' ').toLowerCase()}
             </span>
             <span>·</span>

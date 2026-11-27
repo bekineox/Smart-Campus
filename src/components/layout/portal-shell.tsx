@@ -65,7 +65,7 @@ export function PortalShell({
     <div className="flex min-h-screen bg-background">
       <Sidebar />
       <main
-        className="flex-1 transition-[margin-left] duration-200 ease-out"
+        className="flex-1 transition-[margin-left] duration-200 ease-out print:!ml-0"
         style={{ marginLeft }}
       >
         {maxWidth ? (
