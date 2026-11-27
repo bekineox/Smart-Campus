@@ -147,4 +147,29 @@ describe('POST /api/auth/login', () => {
     expect(res.status).toBe(503);
     expect(data.message).toContain('Database connection unavailable');
   });
+
+  it('returns 403 when a valid user account is suspended', async () => {
+    findFirstUser.mockResolvedValue({
+      id: 'user-suspended',
+      email: 'suspended@university.edu',
+      name: 'Suspended Tech',
+      password: 'hashed-password',
+      role: 'STAFF',
+      isActive: false,
+    });
+    comparePassword.mockResolvedValue(true);
+
+    const req = new Request('http://localhost:3000/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        email: 'suspended@university.edu',
+        password: 'password123',
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(403);
+    expect(generateTokenPair).not.toHaveBeenCalled();
+  });
 });

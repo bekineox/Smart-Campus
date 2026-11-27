@@ -225,6 +225,25 @@ describe('getAuthUser', () => {
 
     expect(user).toBeNull();
   });
+
+  it('returns null if user account is suspended (isActive === false)', async () => {
+    mockVerify.mockReturnValue({ sub: 'user-123', tokenVersion: 1 });
+    mockFindUnique.mockResolvedValue({
+      id: 'user-123',
+      email: 'tech@campus.edu',
+      name: 'Suspended Tech',
+      role: 'STAFF',
+      tokenVersion: 1,
+      isActive: false,
+    });
+
+    const req = new Request('http://localhost/', {
+      headers: { authorization: 'Bearer valid-token' },
+    });
+    const user = await getAuthUser(req);
+
+    expect(user).toBeNull();
+  });
 });
 
 describe('isHttpsRequest & setAuthCookies', () => {

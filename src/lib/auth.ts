@@ -193,11 +193,12 @@ async function userFromAccessToken(token: string): Promise<AuthenticatedUser | n
         role: true,
         departmentId: true,
         isManager: true,
+        isActive: true,
         tokenVersion: true,
       },
     });
 
-    if (!user) return null;
+    if (!user || user.isActive === false) return null;
 
     if (user.tokenVersion !== (payload.tokenVersion ?? 0)) {
       return null;

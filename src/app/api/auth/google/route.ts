@@ -89,6 +89,11 @@ export async function POST(req: Request) {
         },
         include: { department: true },
       });
+    } else if (user.isActive === false) {
+      return NextResponse.json(
+        { message: 'This account has been suspended. Please contact a campus administrator.' },
+        { status: 403 }
+      );
     }
 
     const userAgent = req.headers.get('user-agent') || undefined;

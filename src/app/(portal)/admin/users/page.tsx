@@ -1,11 +1,22 @@
 'use client';
 
 import { fetchWithAuth } from '@/lib/api';
+import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { Loader2, Edit2, Search, ShieldAlert } from 'lucide-react';
+import {
+  Ban,
+  CheckCircle2,
+  Edit2,
+  Loader2,
+  LogOut,
+  Search,
+  ShieldAlert,
+  UserPlus,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { cn } from '@/lib/utils';
 import {
   Select,
@@ -16,10 +27,19 @@ import {
 } from '@/components/ui/select';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
-import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import {
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderDescription,
+  PageHeaderHeading,
+} from '@/components/layout/page-header';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
 import { useToast } from '@/components/providers/toast-provider';
+import {
+  OnboardUserModal,
+  type OnboardUserPayload,
+} from '@/features/users/components/OnboardUserModal';
 
 type User = {
   id: string;
@@ -29,6 +49,11 @@ type User = {
   departmentId?: string | null;
   department?: { name: string } | null;
   isManager: boolean;
+  isActive: boolean;
+  specialty?: string | null;
+  _count?: {
+    refreshTokens?: number;
+  };
   createdAt: string;
 };
 
@@ -38,24 +63,31 @@ type Department = {
   isOperational: boolean;
 };
 
-type RoleFilter = 'ALL' | 'STUDENT' | 'STAFF' | 'ADMIN';
+type RoleFilter = 'ALL' | 'STUDENT' | 'STAFF' | 'ADMIN' | 'SUSPENDED';
 
 export default function UsersAdminPage() {
   const queryClient = useQueryClient();
+  const token = useAuthToken();
+  const currentUserId = useMemo(() => getUserIdFromToken(token), [token]);
   const toast = useToast();
+
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editRole, setEditRole] = useState<'STUDENT' | 'STAFF' | 'ADMIN'>('STUDENT');
   const [editDeptId, setEditDeptId] = useState<string>('');
   const [editIsManager, setEditIsManager] = useState<boolean>(false);
+  const [editSpecialty, setEditSpecialty] = useState<string>('');
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const [onboardOpen, setOnboardOpen] = useState(false);
+  const [onboardError, setOnboardError] = useState<string | null>(null);
+  const [pendingSuspendUser, setPendingSuspendUser] = useState<User | null>(null);
+  const [pendingRevokeUser, setPendingRevokeUser] = useState<User | null>(null);
 
   const { data: users = [], isLoading: isUsersLoading } = useQuery<User[]>({
     queryKey: ['admin-users-list'],
     queryFn: async () => {
-      const res = await fetchWithAuth('/api/users', {
-        credentials: 'include',
-      });
+      const res = await fetchWithAuth('/api/users', { credentials: 'include' });
       if (!res.ok) throw new Error('Failed to fetch users');
       return res.json();
     },
@@ -64,9 +96,7 @@ export default function UsersAdminPage() {
   const { data: departments = [], isLoading: isDeptsLoading } = useQuery<Department[]>({
     queryKey: ['admin-depts-dropdown'],
     queryFn: async () => {
-      const res = await fetchWithAuth('/api/auth/departments', {
-        credentials: 'include',
-      });
+      const res = await fetchWithAuth('/api/auth/departments', { credentials: 'include' });
       if (!res.ok) throw new Error('Failed to fetch departments');
       const allDepts: Department[] = await res.json();
       return allDepts.filter((dept) => dept.isOperational);
@@ -79,31 +109,95 @@ export default function UsersAdminPage() {
       role,
       departmentId,
       isManager,
+      specialty,
+      isActive,
     }: {
       userId: string;
-      role: string;
-      departmentId: string | null;
-      isManager: boolean;
+      role?: string;
+      departmentId?: string | null;
+      isManager?: boolean;
+      specialty?: string | null;
+      isActive?: boolean;
     }) => {
       const res = await fetchWithAuth(`/api/users/${userId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ role, departmentId, isManager }),
+        body: JSON.stringify({
+          ...(role !== undefined ? { role } : {}),
+          ...(departmentId !== undefined ? { departmentId } : {}),
+          ...(isManager !== undefined ? { isManager } : {}),
+          ...(specialty !== undefined ? { specialty } : {}),
+          ...(isActive !== undefined ? { isActive } : {}),
+        }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to update user scope');
+        throw new Error(err.message || 'Failed to update user');
+      }
+      return res.json() as Promise<User>;
+    },
+    onSuccess: (_updated, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
+      setEditingUserId(null);
+      setPendingSuspendUser(null);
+      if (variables.isActive === false) {
+        toast.success('Account suspended and active sessions revoked.');
+      } else if (variables.isActive === true) {
+        toast.success('Account reactivated.');
+      } else {
+        toast.success('User role and department scope updated.');
+      }
+    },
+    onError: (err: Error) => {
+      setPendingSuspendUser(null);
+      toast.error(err.message || 'Failed to update user');
+    },
+  });
+
+  const createUserMutation = useMutation({
+    mutationFn: async (payload: OnboardUserPayload) => {
+      setOnboardError(null);
+      const res = await fetchWithAuth('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to create account');
       }
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (created: User) => {
       queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
-      setEditingUserId(null);
-      toast.success('User role and department scope updated.');
+      setOnboardOpen(false);
+      toast.success(`Onboarded ${created.name} (${created.role}).`);
+    },
+    onError: (err: Error) => setOnboardError(err.message),
+  });
+
+  const revokeSessionsMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const res = await fetchWithAuth(`/api/users/${userId}/revoke-sessions`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to revoke user sessions');
+      }
+      return res.json() as Promise<{ revokedSessions: number; tokenVersion: number }>;
+    },
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
+      setPendingRevokeUser(null);
+      toast.success(`Forced logout complete (${res.revokedSessions} refresh session(s) revoked).`);
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to update user');
+      setPendingRevokeUser(null);
+      toast.error(err.message);
     },
   });
 
@@ -112,6 +206,7 @@ export default function UsersAdminPage() {
     setEditRole(user.role);
     setEditDeptId(user.departmentId || '');
     setEditIsManager(user.isManager || false);
+    setEditSpecialty(user.specialty || '');
   };
 
   const handleSave = (userId: string) => {
@@ -120,6 +215,7 @@ export default function UsersAdminPage() {
       role: editRole,
       departmentId: editRole === 'STAFF' && editDeptId ? editDeptId : null,
       isManager: editRole === 'STAFF' ? editIsManager : false,
+      specialty: editRole === 'STAFF' ? editSpecialty.trim() || null : null,
     });
   };
 
@@ -131,6 +227,7 @@ export default function UsersAdminPage() {
       STUDENT: users.filter((u) => u.role === 'STUDENT').length,
       STAFF: users.filter((u) => u.role === 'STAFF').length,
       ADMIN: users.filter((u) => u.role === 'ADMIN').length,
+      SUSPENDED: users.filter((u) => u.isActive === false).length,
     }),
     [users]
   );
@@ -138,43 +235,68 @@ export default function UsersAdminPage() {
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return users.filter((user) => {
-      if (roleFilter !== 'ALL' && user.role !== roleFilter) return false;
+      if (roleFilter === 'SUSPENDED') {
+        if (user.isActive !== false) return false;
+      } else if (roleFilter !== 'ALL' && user.role !== roleFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         user.name.toLowerCase().includes(q) ||
         user.email.toLowerCase().includes(q) ||
-        (user.department?.name?.toLowerCase().includes(q) ?? false)
+        (user.department?.name?.toLowerCase().includes(q) ?? false) ||
+        (user.specialty?.toLowerCase().includes(q) ?? false)
       );
     });
   }, [users, roleFilter, searchQuery]);
 
-  const filterTabs: Array<{ key: RoleFilter; label: string; count: number }> = [
+  const filterTabs: Array<{ key: RoleFilter; label: string; count: number; alert?: boolean }> = [
     { key: 'ALL', label: 'All', count: roleCounts.ALL },
     { key: 'STUDENT', label: 'Students', count: roleCounts.STUDENT },
     { key: 'STAFF', label: 'Staff', count: roleCounts.STAFF },
     { key: 'ADMIN', label: 'Admins', count: roleCounts.ADMIN },
+    {
+      key: 'SUSPENDED',
+      label: 'Suspended',
+      count: roleCounts.SUSPENDED,
+      alert: roleCounts.SUSPENDED > 0,
+    },
   ];
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar />
+      <Topbar title="Platform Users" subtitle="User lifecycle, onboarding, and security controls" />
       <PageContainer className="space-y-6">
         <PageHeader variant="banner">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
-              Access Control
+              Access Control &amp; Security
             </p>
             <PageHeaderHeading className="mt-1">Platform Users</PageHeaderHeading>
             <PageHeaderDescription>
-              Manage security roles, department memberships, and manager permissions.
+              Onboard staff and managers, control department permissions, suspend accounts, and revoke active sessions.
             </PageHeaderDescription>
           </div>
+          <PageHeaderActions>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setOnboardError(null);
+                setOnboardOpen(true);
+              }}
+              className="h-9 gap-1.5"
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              Onboard User
+            </Button>
+          </PageHeaderActions>
         </PageHeader>
 
         {/* Search + Role Filter Pills */}
         {!isLoading && users.length > 0 && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="inline-flex flex-wrap items-center rounded-lg border border-border bg-card p-1">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1">
               {filterTabs.map((tab) => (
                 <button
                   key={tab.key}
@@ -193,7 +315,9 @@ export default function UsersAdminPage() {
                       'rounded px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none',
                       roleFilter === tab.key
                         ? 'bg-white/20 text-white'
-                        : 'bg-secondary text-muted-foreground'
+                        : tab.alert
+                          ? 'bg-rose-500/15 text-rose-700'
+                          : 'bg-secondary text-muted-foreground'
                     )}
                   >
                     {tab.count}
@@ -207,7 +331,7 @@ export default function UsersAdminPage() {
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name, email, team..."
+                placeholder="Search name, email, specialty..."
                 aria-label="Search platform users"
                 className="h-9 pl-8 text-[13px]"
               />
@@ -232,20 +356,20 @@ export default function UsersAdminPage() {
         ) : (
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left text-sm">
+              <table className="w-full min-w-[860px] text-left text-sm">
                 <thead className="bg-secondary/40">
                   <tr className="border-b border-border">
                     <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Name
+                      User &amp; Status
                     </th>
                     <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Email
+                      Email &amp; Sessions
                     </th>
                     <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Role
                     </th>
                     <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Department
+                      Department &amp; Specialty
                     </th>
                     <th className="px-4 py-3 text-right text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Actions
@@ -255,13 +379,45 @@ export default function UsersAdminPage() {
                 <tbody className="divide-y divide-border/60">
                   {filteredUsers.map((user) => {
                     const isEditing = editingUserId === user.id;
+                    const isSelf = currentUserId === user.id;
+                    const isSuspended = user.isActive === false;
+                    const sessionCount = user._count?.refreshTokens ?? 0;
                     const isPending =
                       updateUserMutation.isPending && updateUserMutation.variables?.userId === user.id;
 
                     return (
-                      <tr key={user.id} className="transition-colors hover:bg-secondary/25">
-                        <td className="p-4 font-semibold text-foreground">{user.name}</td>
-                        <td className="p-4 text-muted-foreground">{user.email}</td>
+                      <tr
+                        key={user.id}
+                        className={cn(
+                          'transition-colors hover:bg-secondary/25',
+                          isSuspended && 'bg-rose-500/[0.03]'
+                        )}
+                      >
+                        <td className="p-4">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-foreground">{user.name}</span>
+                            {isSuspended ? (
+                              <span className="rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700">
+                                Suspended
+                              </span>
+                            ) : (
+                              <span className="rounded border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-700">
+                                Active
+                              </span>
+                            )}
+                            {isSelf && (
+                              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                                You
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <p className="text-muted-foreground">{user.email}</p>
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            {sessionCount} active session{sessionCount === 1 ? '' : 's'}
+                          </p>
+                        </td>
                         <td className="p-4">
                           {isEditing ? (
                             <Select
@@ -316,29 +472,45 @@ export default function UsersAdminPage() {
                                 </SelectContent>
                               </Select>
                               {editRole === 'STAFF' && (
-                                <label className="mt-1 flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-foreground">
-                                  <input
-                                    type="checkbox"
-                                    checked={editIsManager}
-                                    onChange={(e) => setEditIsManager(e.target.checked)}
-                                    className="rounded border-input text-primary focus:ring-ring"
+                                <>
+                                  <Input
+                                    placeholder="Specialty (optional)"
+                                    value={editSpecialty}
+                                    maxLength={80}
+                                    onChange={(e) => setEditSpecialty(e.target.value)}
+                                    className="h-8 w-44 text-[12px]"
                                   />
-                                  <span>Department Manager</span>
-                                </label>
+                                  <label className="mt-0.5 flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-foreground">
+                                    <input
+                                      type="checkbox"
+                                      checked={editIsManager}
+                                      onChange={(e) => setEditIsManager(e.target.checked)}
+                                      className="rounded border-input text-primary focus:ring-ring"
+                                    />
+                                    <span>Department Manager</span>
+                                  </label>
+                                </>
                               )}
                             </div>
                           ) : (
-                            <span className="font-medium text-muted-foreground">
-                              {user.department?.name || '—'}
-                              {user.role === 'STAFF' && user.isManager && (
-                                <span className="ml-1.5 rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                                  Manager
-                                </span>
+                            <div className="space-y-1">
+                              <span className="font-medium text-muted-foreground">
+                                {user.department?.name || '—'}
+                                {user.role === 'STAFF' && user.isManager && (
+                                  <span className="ml-1.5 rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                                    Manager
+                                  </span>
+                                )}
+                              </span>
+                              {user.specialty && (
+                                <p className="text-[11px] text-muted-foreground">
+                                  Specialty: {user.specialty}
+                                </p>
                               )}
-                            </span>
+                            </div>
                           )}
                         </td>
-                        <td className="p-4 text-right">
+                        <td className="p-4 text-right whitespace-nowrap">
                           {isEditing ? (
                             <div className="flex justify-end gap-2">
                               <Button
@@ -359,14 +531,58 @@ export default function UsersAdminPage() {
                               </Button>
                             </div>
                           ) : (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => startEditing(user)}
-                              className="ml-auto flex h-8 items-center gap-1 text-[11px] font-semibold"
-                            >
-                              <Edit2 className="h-3 w-3" /> Edit
-                            </Button>
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => startEditing(user)}
+                                className="h-8 gap-1 px-2.5 text-[11px] font-semibold"
+                              >
+                                <Edit2 className="h-3 w-3" />
+                                Edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={revokeSessionsMutation.isPending}
+                                onClick={() => setPendingRevokeUser(user)}
+                                title="Force sign out across all devices"
+                                className="h-8 gap-1 px-2.5 text-[11px] font-semibold"
+                              >
+                                <LogOut className="h-3 w-3" />
+                                Force Logout
+                              </Button>
+                              {isSuspended ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={isPending}
+                                  onClick={() =>
+                                    updateUserMutation.mutate({ userId: user.id, isActive: true })
+                                  }
+                                  className="h-8 gap-1 border-emerald-500/30 bg-emerald-500/10 px-2.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/20"
+                                >
+                                  <CheckCircle2 className="h-3 w-3" />
+                                  Reactivate
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={isSelf || isPending}
+                                  onClick={() => setPendingSuspendUser(user)}
+                                  title={
+                                    isSelf
+                                      ? 'You cannot suspend your own account'
+                                      : 'Suspend account access'
+                                  }
+                                  className="h-8 gap-1 border-rose-500/30 bg-rose-500/5 px-2.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-500/15"
+                                >
+                                  <Ban className="h-3 w-3" />
+                                  Suspend
+                                </Button>
+                              )}
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -378,6 +594,49 @@ export default function UsersAdminPage() {
           </div>
         )}
       </PageContainer>
+
+      <OnboardUserModal
+        open={onboardOpen}
+        departments={departments}
+        isSubmitting={createUserMutation.isPending}
+        errorMessage={onboardError}
+        onClose={() => setOnboardOpen(false)}
+        onSubmit={(payload) => createUserMutation.mutate(payload)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingSuspendUser)}
+        onOpenChange={(open) => {
+          if (!open) setPendingSuspendUser(null);
+        }}
+        title={`Suspend ${pendingSuspendUser?.name ?? 'user'}?`}
+        description="This immediately blocks login, refresh tokens, and API access while preserving all historical tickets, comments, and audit logs."
+        confirmLabel="Suspend Account"
+        variant="destructive"
+        isPending={updateUserMutation.isPending}
+        onConfirm={() => {
+          if (pendingSuspendUser) {
+            updateUserMutation.mutate({ userId: pendingSuspendUser.id, isActive: false });
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingRevokeUser)}
+        onOpenChange={(open) => {
+          if (!open) setPendingRevokeUser(null);
+        }}
+        title={`Force logout ${pendingRevokeUser?.name ?? 'user'}?`}
+        description="All active refresh tokens will be revoked and existing JWT access tokens will be invalidated immediately."
+        confirmLabel="Force Logout"
+        variant="destructive"
+        isPending={revokeSessionsMutation.isPending}
+        onConfirm={() => {
+          if (pendingRevokeUser) {
+            revokeSessionsMutation.mutate(pendingRevokeUser.id);
+          }
+        }}
+      />
     </div>
   );
 }

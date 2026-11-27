@@ -81,6 +81,14 @@ export async function POST(req: Request) {
       return unauthorized('User not found', req);
     }
 
+    if (user.isActive === false) {
+      await prisma.refreshToken.updateMany({
+        where: { userId: matchedToken.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      return unauthorized('This account has been suspended.', req);
+    }
+
     const ipAddress = getClientIp(req);
     const userAgent = req.headers.get('user-agent') || undefined;
 

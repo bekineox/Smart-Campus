@@ -192,3 +192,14 @@ export const EscalateIssueSchema = z.object({
   note: z.string().trim().max(400).optional(),
 });
 export type EscalateIssueDto = z.infer<typeof EscalateIssueSchema>;
+
+export const AdminCreateUserSchema = z.object({
+  name: z.string().trim().min(2, 'Full name is required').max(100),
+  email: z.string().trim().email('Valid email is required'),
+  password: z.string().min(8, 'Initial password must be at least 8 characters').max(100),
+  role: RoleEnum.default('STAFF'),
+  departmentId: z.string().uuid().nullable().optional(),
+  isManager: z.boolean().optional().default(false),
+  specialty: z.string().trim().max(80).nullable().optional(),
+});
+export type AdminCreateUserDto = z.infer<typeof AdminCreateUserSchema>;

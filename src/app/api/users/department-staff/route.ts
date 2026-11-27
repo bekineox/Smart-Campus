@@ -32,6 +32,7 @@ export async function GET(req: Request) {
       role: 'STAFF',
       departmentId: targetDepartmentId,
       isManager: false,
+      isActive: true,
     },
     select: {
       id: true,
