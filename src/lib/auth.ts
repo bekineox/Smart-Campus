@@ -103,7 +103,7 @@ export async function generateTokenPair(
 
 export function isHttpsRequest(req?: Request): boolean {
   if (!req) {
-    return process.env.FORCE_HTTPS === 'true';
+    return process.env.FORCE_HTTPS === 'true' || process.env.VERCEL === '1';
   }
   const forwardedProto = req.headers
     .get('x-forwarded-proto')

@@ -524,7 +524,7 @@ CLOUDINARY_API_SECRET="..."
 
 ### Build
 
-Production build command:
+Production build command (regenerates Prisma Client cleanly on Vercel):
 
 ```bash
 pnpm build
@@ -536,15 +536,20 @@ Start command:
 pnpm start
 ```
 
-### Vercel/Node hosting
+### Vercel / Production Hosting Checklist
 
-For Vercel or another Node hosting provider:
+When deploying to Vercel (`https://<your-app>.vercel.app` or a custom domain):
 
-1. Configure environment variables.
-2. Ensure migrations run before serving traffic.
-3. Use a persistent PostgreSQL database.
-4. Use Cloudinary for image storage.
-5. Keep Server-Sent Events support enabled. If your host limits long-lived connections, consider replacing SSE with Redis/Pusher/Ably/Supabase Realtime.
+1. **Environment variables** (configure for Production and Preview in Vercel Project Settings):
+   - `DATABASE_URL`: Managed PostgreSQL / Neon pooled URL with TLS enabled (e.g. `postgresql://...?sslmode=require&pgbouncer=true&connect_timeout=15`).
+   - `JWT_SECRET` & `REFRESH_TOKEN_SECRET`: Distinct strong random secrets (`openssl rand -base64 32`).
+   - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (and optional `GOOGLE_CLIENT_ID`): Add your production `https://...` origin in Google Cloud Console → **Authorized JavaScript origins**.
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+   - `FORCE_HTTPS`: Optional (`VERCEL=1` automatically enables `Strict-Transport-Security` and `upgrade-insecure-requests` in `next.config.ts`, while keeping local HTTP dev/start working).
+2. **Database migrations & initial seed**: Run `npx prisma migrate deploy` against the production `DATABASE_URL`, and `pnpm db:seed` if seeding initial departments/admin accounts.
+3. **Avoid cross-origin `POST` redirects on auth**: Ensure your canonical domain in Vercel doesn't issue cross-origin `307`/`308` redirects between `www` and apex on `/api/auth/*`, or `fetch('/api/auth/login')` will fail in browsers with `Failed to fetch`.
+4. **Protocol-aware auth cookies**: `src/lib/auth.ts` (`isHttpsRequest`) sets `Secure` cookies when `x-forwarded-proto` is `https` (Vercel production) and omits `Secure` on plain HTTP (`localhost`), preventing broken local `next start` sessions while staying strict in production.
+5. **Realtime SSE**: Keep Server-Sent Events enabled, or replace SSE with Redis/Pusher/Ably/Supabase Realtime if function execution limits require external pub/sub.
 
 ---
 

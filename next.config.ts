@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const enforceHttps = process.env.FORCE_HTTPS === "true";
+const enforceHttps = process.env.FORCE_HTTPS === "true" || process.env.VERCEL === "1";
 
 const cspDirectives = [
   "default-src 'self'",
