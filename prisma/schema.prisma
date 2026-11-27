@@ -29,8 +29,10 @@ model User {
   loginHistory     LoginHistory[]
   notifications    Notification[]
   upvotes          Upvote[]
-  department       Department?    @relation("StaffDepartment", fields: [departmentId], references: [id])
-  refreshTokens    RefreshToken[]
+  department          Department?          @relation("StaffDepartment", fields: [departmentId], references: [id])
+  refreshTokens       RefreshToken[]
+  preventiveAssigned  PreventiveSchedule[] @relation("PreventiveAssignedStaff")
+  preventiveCreated   PreventiveSchedule[] @relation("PreventiveCreatedBy")
 }
 
 model Comment {
@@ -56,11 +58,12 @@ model LoginHistory {
 }
 
 model Department {
-  id            String  @id @default(uuid())
-  name          String  @unique
-  isOperational Boolean @default(false)
-  issues        Issue[]
-  staff         User[]  @relation("StaffDepartment")
+  id                  String               @id @default(uuid())
+  name                String               @unique
+  isOperational       Boolean              @default(false)
+  issues              Issue[]
+  staff               User[]               @relation("StaffDepartment")
+  preventiveSchedules PreventiveSchedule[]
 }
 
 model Issue {
@@ -184,6 +187,41 @@ model AuditLog {
   @@index([action])
   @@index([targetType, targetId])
   @@index([createdAt])
+}
+
+model PreventiveSchedule {
+  id               String           @id @default(uuid())
+  fingerprintKey   String           @unique
+  title            String
+  description      String
+  category         IssueCategory
+  priority         Priority         @default(MEDIUM)
+  location         String
+  latitude         Float?
+  longitude        Float?
+  departmentId     String?
+  assignedStaffId  String?
+  createdById      String?
+  intervalDays     Int              @default(30)
+  sourceIssueCount Int              @default(0)
+  status           PreventiveStatus @default(ACTIVE)
+  nextDueAt        DateTime
+  lastGeneratedAt  DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  department       Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  assignedStaff    User?            @relation("PreventiveAssignedStaff", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  createdBy        User?            @relation("PreventiveCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([departmentId, status])
+  @@index([status, nextDueAt])
+}
+
+enum PreventiveStatus {
+  ACTIVE
+  PAUSED
+  DISMISSED
 }
 
 enum Role {

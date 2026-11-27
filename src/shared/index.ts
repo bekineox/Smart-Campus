@@ -141,3 +141,40 @@ export const CreateCommentSchema = z.object({
   }
 });
 export type CreateCommentDto = z.infer<typeof CreateCommentSchema>;
+
+// Preventive Maintenance Schemas
+export const PreventiveStatusEnum = z.enum(['ACTIVE', 'PAUSED', 'DISMISSED']);
+export type PreventiveStatus = z.infer<typeof PreventiveStatusEnum>;
+
+export const CreatePreventiveScheduleSchema = z.object({
+  fingerprintKey: z.string().min(3).max(200).optional(),
+  title: z.string().min(4).max(120),
+  description: z.string().min(10).max(2000),
+  category: IssueCategoryEnum,
+  priority: PriorityEnum.optional().default('MEDIUM'),
+  location: z.string().min(2).max(160),
+  latitude: OptionalCoordinate.refine((value) => value === undefined || (value >= -90 && value <= 90), {
+    message: 'Latitude must be between -90 and 90',
+  }),
+  longitude: OptionalCoordinate.refine((value) => value === undefined || (value >= -180 && value <= 180), {
+    message: 'Longitude must be between -180 and 180',
+  }),
+  departmentId: z.string().uuid().optional().nullable(),
+  assignedStaffId: z.string().uuid().optional().nullable(),
+  intervalDays: z.number().int().min(1).max(365).optional().default(30),
+  sourceIssueCount: z.number().int().min(0).max(10000).optional().default(0),
+  status: PreventiveStatusEnum.optional().default('ACTIVE'),
+  createWorkOrderNow: z.boolean().optional().default(false),
+});
+export type CreatePreventiveScheduleDto = z.infer<typeof CreatePreventiveScheduleSchema>;
+
+export const UpdatePreventiveScheduleSchema = z.object({
+  title: z.string().min(4).max(120).optional(),
+  description: z.string().min(10).max(2000).optional(),
+  priority: PriorityEnum.optional(),
+  assignedStaffId: z.string().uuid().optional().nullable(),
+  intervalDays: z.number().int().min(1).max(365).optional(),
+  status: PreventiveStatusEnum.optional(),
+  nextDueAt: z.string().datetime().optional(),
+});
+export type UpdatePreventiveScheduleDto = z.infer<typeof UpdatePreventiveScheduleSchema>;

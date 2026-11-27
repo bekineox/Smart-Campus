@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { OverviewMetricCard } from '@/features/dashboard/components/OverviewMetricCard';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
+import { ChronicFaultAlertsCard } from '@/features/preventive/components/ChronicFaultAlertsCard';
 import {
   formatResolutionDuration,
   type DashboardMetric,
@@ -253,6 +254,9 @@ export default function DepartmentDashboardPage() {
             <OverviewMetricCard key={card.label} metric={card} isLoading={isLoading} />
           ))}
         </div>
+
+        {/* Recurring Fault / Preventive Suggestions (Managers only, hidden when clear) */}
+        <ChronicFaultAlertsCard portal="department" enabled={isManager} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">

@@ -20,6 +20,7 @@ import {
   FileText,
   ClipboardList,
   Bell,
+  CalendarClock,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -97,6 +98,12 @@ const adminNavigation: PortalConfig = {
           href: '/admin/departments',
           icon: Building2,
           permission: 'departments:manage',
+        },
+        {
+          label: 'Preventive Care',
+          href: '/admin/preventive',
+          icon: CalendarClock,
+          permission: 'issues:view-all',
         },
       ],
     },
@@ -206,6 +213,13 @@ const staffManagerTeamGroup: NavGroup = {
       icon: Users,
       permission: 'issues:view-all',
       shortcut: 'G then T',
+    },
+    {
+      label: 'Preventive Care',
+      href: '/department/preventive',
+      icon: CalendarClock,
+      permission: 'issues:view-all',
+      shortcut: 'G then P',
     },
   ],
 };

@@ -24,6 +24,7 @@ import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
 import { DepartmentWorkloadWidget } from '@/features/dashboard/components/DepartmentWorkloadWidget';
 import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickAdminCommandsWidget';
+import { ChronicFaultAlertsCard } from '@/features/preventive/components/ChronicFaultAlertsCard';
 import type { AuditActivityItem } from '@/features/dashboard/components/types';
 import { useAdminDashboard } from '@/features/dashboard/hooks/use-admin-dashboard';
 import { formatRelativeTime } from '@/lib/utils';
@@ -126,6 +127,8 @@ export default function AdminDashboardPage() {
             <OverviewMetricCard key={card.label} metric={card} isLoading={isLoading} />
           ))}
         </div>
+
+        <ChronicFaultAlertsCard portal="admin" enabled={true} />
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6">
