@@ -15,7 +15,7 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
       role="status"
       aria-label={`Status: ${config.label}`}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[11px] uppercase tracking-wider font-semibold',
+        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider',
         config.bg,
         config.text,
         className
