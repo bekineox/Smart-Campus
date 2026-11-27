@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { uploadImageBuffer, deleteImage, deleteImagesBulk } from '../../../src/lib/cloudinary';
+import {
+  uploadImageBuffer,
+  deleteImage,
+  deleteImagesBulk,
+  resolveImageUploadError,
+} from '../../../src/lib/cloudinary';
+import { UploadValidationError } from '../../../src/lib/upload-validation';
 import { v2 as cloudinary } from 'cloudinary';
 
 vi.mock('cloudinary', () => ({
@@ -165,6 +171,30 @@ describe('cloudinary', () => {
 
       expect(cloudinary.api.delete_resources).toHaveBeenCalledWith(['id1', 'id2'], { resource_type: 'image' });
       expect(console.error).toHaveBeenCalledWith('Failed to delete images from Cloudinary in bulk:', error);
+    });
+  });
+
+  describe('resolveImageUploadError', () => {
+    it('maps UploadValidationError to 400', () => {
+      const result = resolveImageUploadError(
+        new UploadValidationError('Image too large'),
+        'Fallback'
+      );
+      expect(result).toEqual({ status: 400, message: 'Image too large' });
+    });
+
+    it('maps Cloudinary 401/Invalid cloud_name errors to 503 with config hint', () => {
+      const result = resolveImageUploadError(
+        { http_code: 401, message: 'Invalid cloud_name smart-campus' },
+        'Fallback'
+      );
+      expect(result.status).toBe(503);
+      expect(result.message).toContain('Cloudinary');
+    });
+
+    it('maps unknown errors to 500 with fallback', () => {
+      const result = resolveImageUploadError(new Error('unexpected failure'), 'Fallback');
+      expect(result).toEqual({ status: 500, message: 'Fallback' });
     });
   });
 });

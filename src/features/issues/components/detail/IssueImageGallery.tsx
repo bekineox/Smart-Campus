@@ -36,6 +36,7 @@ interface IssueImageGalleryProps {
   issue: Pick<IssueDetailData, 'images' | 'afterImageUrl' | 'status'>;
   permissions: Pick<IssueDetailPermissions, 'canUploadAfterPhoto'>;
   isUploadingAfterPhoto?: boolean;
+  uploadAfterPhotoError?: string | null;
   onUploadAfterPhoto?: (file: File) => void;
 }
 
@@ -43,6 +44,7 @@ export function IssueImageGallery({
   issue,
   permissions,
   isUploadingAfterPhoto = false,
+  uploadAfterPhotoError = null,
   onUploadAfterPhoto,
 }: IssueImageGalleryProps) {
   const evidence: EvidenceMedia[] =
@@ -130,6 +132,15 @@ export function IssueImageGallery({
               </label>
             )}
           </div>
+
+          {uploadAfterPhotoError && (
+            <div
+              role="alert"
+              className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2 text-[12px] font-medium text-destructive"
+            >
+              {uploadAfterPhotoError}
+            </div>
+          )}
 
           {issue.afterImageUrl ? (
             <figure className="overflow-hidden rounded-lg border border-emerald-500/30 bg-emerald-500/[0.03]">

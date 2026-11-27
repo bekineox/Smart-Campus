@@ -24,6 +24,7 @@ export function CommentForm({
   const [input, setInput] = useState('');
   const [isInternal, setIsInternal] = useState(defaultInternal);
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -37,6 +38,7 @@ export function CommentForm({
     onSendComment?.(input.trim(), pendingImageUrl, isInternal);
     setInput('');
     setPendingImageUrl(null);
+    setUploadError(null);
     setIsInternal(defaultInternal);
   };
 
@@ -45,11 +47,12 @@ export function CommentForm({
     if (!file || !onUploadImage) return;
 
     try {
+      setUploadError(null);
       setIsUploading(true);
       const url = await onUploadImage(file);
       setPendingImageUrl(url);
     } catch (error) {
-      console.error('Failed to upload image:', error);
+      setUploadError(error instanceof Error ? error.message : 'Failed to upload image');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -122,6 +125,15 @@ export function CommentForm({
               ? 'Visible to campus staff & admins only'
               : 'Visible to student reporter and staff'}
           </span>
+        </div>
+      )}
+
+      {uploadError && (
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-[12px] font-medium text-destructive"
+        >
+          {uploadError}
         </div>
       )}
 

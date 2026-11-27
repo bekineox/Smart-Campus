@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
-import { uploadImageBuffer } from '@/lib/cloudinary';
-import { UploadValidationError, validateImageUpload } from '@/lib/upload-validation';
+import { uploadImageBuffer, resolveImageUploadError } from '@/lib/cloudinary';
+import { validateImageUpload } from '@/lib/upload-validation';
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
@@ -21,12 +21,10 @@ export async function POST(req: Request) {
 
     return NextResponse.json([{ url: result.url, publicId: result.publicId }]);
   } catch (error) {
-    if (error instanceof UploadValidationError) {
-      return NextResponse.json({ message: error.message }, { status: error.status });
+    const resolved = resolveImageUploadError(error, 'Failed to upload image');
+    if (resolved.status >= 500) {
+      console.error('Comment image upload error:', error);
     }
-    return NextResponse.json(
-      { message: 'Failed to upload image' },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: resolved.message }, { status: resolved.status });
   }
 }

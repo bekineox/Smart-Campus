@@ -3,7 +3,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
-import { Loader2, ThumbsUp, MapPin, Users, Calendar } from 'lucide-react';
+import { Loader2, ThumbsUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
 import { fetchWithAuth } from '@/lib/api';
@@ -11,6 +11,7 @@ import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
 import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
+import { uploadCommentImage } from '@/features/issues/utils/upload-client';
 
 // Student specific components
 import { VerificationBanner } from '@/features/issues/components/student-detail/VerificationBanner';
@@ -227,21 +228,7 @@ export default function IssueDetailPage() {
       }
       onDeleteComment={(commentId) => deleteMutation.mutate(commentId)}
       onTyping={notifyTyping}
-      onUploadImage={async (file) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        const response = await fetchWithAuth('/api/issues/upload', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: formData,
-        });
-        if (!response.ok) throw new Error('Failed to upload image');
-        const data = await response.json();
-        if (Array.isArray(data) && data.length > 0 && data[0].url) {
-          return data[0].url;
-        }
-        throw new Error('Invalid upload response');
-      }}
+      onUploadImage={uploadCommentImage}
     />
   );
 }

@@ -38,9 +38,10 @@ interface IssueDetailProps {
   departments?: Array<{ id: string; name: string }>;
   staffMembers?: Array<{ id: string; name: string }>;
 
-  // Loading states
+  // Loading & error states
   isUpdatingStatus?: boolean;
   isUploadingAfterPhoto?: boolean;
+  uploadAfterPhotoError?: string | null;
   isAssigningDepartment?: boolean;
   isAssigningStaff?: boolean;
   isSendingComment?: boolean;
@@ -75,6 +76,7 @@ export function IssueDetail({
   staffMembers = [],
   isUpdatingStatus = false,
   isUploadingAfterPhoto = false,
+  uploadAfterPhotoError = null,
   isAssigningDepartment = false,
   isAssigningStaff = false,
   isSendingComment = false,
@@ -155,6 +157,7 @@ export function IssueDetail({
               issue={issue}
               permissions={permissions}
               isUploadingAfterPhoto={isUploadingAfterPhoto}
+              uploadAfterPhotoError={uploadAfterPhotoError}
               onUploadAfterPhoto={onUploadAfterPhoto}
             />
 

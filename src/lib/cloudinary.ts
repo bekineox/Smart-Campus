@@ -1,10 +1,27 @@
 import { v2 as cloudinary } from 'cloudinary';
+import { UploadValidationError } from '@/lib/upload-validation';
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+function getTrimmedEnv(key: string): string | undefined {
+  const value = process.env[key]?.trim();
+  return value ? value : undefined;
+}
+
+function syncCloudinaryConfig() {
+  const cloudName = getTrimmedEnv('CLOUDINARY_CLOUD_NAME');
+  const apiKey = getTrimmedEnv('CLOUDINARY_API_KEY');
+  const apiSecret = getTrimmedEnv('CLOUDINARY_API_SECRET');
+
+  if (cloudName || apiKey || apiSecret) {
+    cloudinary.config({
+      cloud_name: cloudName,
+      api_key: apiKey,
+      api_secret: apiSecret,
+      secure: true,
+    });
+  }
+}
+
+syncCloudinaryConfig();
 
 export interface CloudinaryUploadResult {
   url: string;
@@ -15,7 +32,17 @@ export async function uploadImageBuffer(
   buffer: Buffer,
   folder: string = 'smart-campus/issues'
 ): Promise<CloudinaryUploadResult> {
+  syncCloudinaryConfig();
+
   return new Promise((resolve, reject) => {
+    let settled = false;
+
+    const fail = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      reject(err instanceof Error ? err : new Error(getErrorMessage(err) || 'Cloudinary upload error'));
+    };
+
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder,
@@ -23,8 +50,10 @@ export async function uploadImageBuffer(
       },
       (error, result) => {
         if (error || !result) {
-          return reject(error || new Error('Upload failed with no result'));
+          return fail(error || new Error('Upload failed with no result'));
         }
+        if (settled) return;
+        settled = true;
         resolve({
           url: result.secure_url,
           publicId: result.public_id,
@@ -32,12 +61,18 @@ export async function uploadImageBuffer(
       }
     );
 
+    if (uploadStream && typeof (uploadStream as { on?: unknown }).on === 'function') {
+      uploadStream.on('error', fail);
+    }
+
     uploadStream.end(buffer);
   });
 }
 
 export async function deleteImage(publicId: string): Promise<void> {
+  if (!publicId) return;
   try {
+    syncCloudinaryConfig();
     await cloudinary.uploader.destroy(publicId, { resource_type: 'image' });
   } catch (err) {
     console.error('Failed to delete image from Cloudinary:', err);
@@ -47,8 +82,70 @@ export async function deleteImage(publicId: string): Promise<void> {
 export async function deleteImagesBulk(publicIds: string[]): Promise<void> {
   if (!publicIds || publicIds.length === 0) return;
   try {
+    syncCloudinaryConfig();
     await cloudinary.api.delete_resources(publicIds, { resource_type: 'image' });
   } catch (err) {
     console.error('Failed to delete images from Cloudinary in bulk:', err);
   }
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === 'object' && 'message' in error) {
+    return String((error as { message?: unknown }).message ?? '');
+  }
+  return '';
+}
+
+function getCloudinaryHttpCode(error: unknown): number | undefined {
+  if (error && typeof error === 'object' && 'http_code' in error) {
+    const code = Number((error as { http_code?: unknown }).http_code);
+    return Number.isFinite(code) ? code : undefined;
+  }
+  return undefined;
+}
+
+export function resolveImageUploadError(
+  error: unknown,
+  fallbackMessage: string
+): { status: number; message: string } {
+  if (error instanceof UploadValidationError) {
+    return { status: error.status, message: error.message };
+  }
+
+  const msg = getErrorMessage(error);
+  const httpCode = getCloudinaryHttpCode(error);
+
+  if (
+    httpCode === 401 ||
+    httpCode === 403 ||
+    /invalid cloud_name|must supply api_key|must supply api_secret|invalid signature|unknown api_key/i.test(
+      msg
+    )
+  ) {
+    return {
+      status: 503,
+      message:
+        'Image storage (Cloudinary) is misconfigured on the server. Verify CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.',
+    };
+  }
+
+  if (httpCode === 400 || /invalid image file|unsupported|file size too large/i.test(msg)) {
+    return {
+      status: 400,
+      message: msg || 'Invalid image upload request.',
+    };
+  }
+
+  if (httpCode !== undefined || /enotfound|etimedout|econnreset|econnrefused|network/i.test(msg)) {
+    return {
+      status: 502,
+      message: 'Image upload service is temporarily unavailable. Please try again.',
+    };
+  }
+
+  return {
+    status: 500,
+    message: fallbackMessage,
+  };
 }

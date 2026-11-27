@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
+import { uploadIssueAfterPhoto } from '@/features/issues/utils/upload-client';
 import type { IssueDetailData, IssueStatus, WorkLog } from '@/features/issues/components/detail/types';
 
 export function useDepartmentIssue(issueId: string, token: string | null | undefined) {
@@ -95,22 +96,7 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
   });
 
   const uploadAfterPhotoMutation = useMutation({
-    mutationFn: async (file: File) => {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const response = await fetchWithAuth(`/api/issues/${issueId}/after-photo`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to upload completion photo');
-      }
-
-      return response.json();
-    },
+    mutationFn: (file: File) => uploadIssueAfterPhoto(issueId, file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
     },

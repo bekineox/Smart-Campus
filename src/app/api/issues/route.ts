@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { IssueService } from '@/features/issues/services/issue.service';
+import { resolveImageUploadError } from '@/lib/cloudinary';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { Prisma } from '@prisma/client';
 import { ZodError } from 'zod';
@@ -118,6 +119,11 @@ export async function POST(req: Request) {
     }
     if (error instanceof ZodError) {
       return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
+    }
+    const imageErr = resolveImageUploadError(error, 'Failed to create issue');
+    if (imageErr.status === 503 || imageErr.status === 502) {
+      console.error('Issue creation upload error:', error);
+      return NextResponse.json({ message: imageErr.message }, { status: imageErr.status });
     }
     if (error instanceof Error) {
       if ('status' in error && (error as Record<string, unknown>).status === 403) {

@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { uploadImageBuffer, deleteImage } from '@/lib/cloudinary';
+import { uploadImageBuffer, deleteImage, resolveImageUploadError } from '@/lib/cloudinary';
 import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
-import { UploadValidationError, validateImageUpload } from '@/lib/upload-validation';
+import { validateImageUpload } from '@/lib/upload-validation';
 
 export async function POST(
   req: Request,
@@ -14,28 +14,28 @@ export async function POST(
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
-  const { id } = await params;
-
-  const issue = await prisma.issue.findUnique({ where: { id } });
-  if (!issue) {
-    return NextResponse.json({ message: `Issue with ID ${id} not found` }, { status: 404 });
-  }
-
-  if (!canUpdateIssue(user, issue)) {
-    return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
-  }
-
   try {
+    const { id } = await params;
+
+    const issue = await prisma.issue.findUnique({ where: { id } });
+    if (!issue) {
+      return NextResponse.json({ message: `Issue with ID ${id} not found` }, { status: 404 });
+    }
+
+    if (!canUpdateIssue(user, issue)) {
+      return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
+    }
+
     const formData = await req.formData();
     const file = (formData.get('image') || formData.get('file')) as File;
+
     // Full validation: metadata, magic-byte content sniffing, dimensions.
     const buffer = await validateImageUpload(file, { fieldName: 'Completion photo' });
 
-    if (issue.afterImagePublicId) {
-      await deleteImage(issue.afterImagePublicId);
-    }
-
+    // Upload the replacement image before deleting any existing asset so failed
+    // uploads never leave the ticket with a broken/deleted after-photo URL.
     const result = await uploadImageBuffer(buffer, 'smart-campus/issues');
+    const previousPublicId = issue.afterImagePublicId;
 
     const updated = await prisma.issue.update({
       where: { id },
@@ -45,14 +45,16 @@ export async function POST(
       },
     });
 
+    if (previousPublicId && previousPublicId !== result.publicId) {
+      await deleteImage(previousPublicId);
+    }
+
     return NextResponse.json(updated);
   } catch (error) {
-    if (error instanceof UploadValidationError) {
-      return NextResponse.json({ message: error.message }, { status: error.status });
+    const resolved = resolveImageUploadError(error, 'Failed to upload after photo');
+    if (resolved.status >= 500) {
+      console.error('After-photo upload error:', error);
     }
-    return NextResponse.json(
-      { message: 'Failed to upload after photo' },
-      { status: 500 }
-    );
+    return NextResponse.json({ message: resolved.message }, { status: resolved.status });
   }
 }

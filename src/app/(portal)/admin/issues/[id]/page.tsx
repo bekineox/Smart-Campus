@@ -1,12 +1,12 @@
 'use client';
 
-import { fetchWithAuth } from '@/lib/api';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
 import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
+import { uploadCommentImage } from '@/features/issues/utils/upload-client';
 import { useIssueDetail } from '@/features/issues/hooks/use-issue-detail';
 import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
 
@@ -91,6 +91,11 @@ export default function AdminIssueDetailPage() {
       departments={departments.filter((d) => d.isOperational)}
       isUpdatingStatus={updateStatusMutation.isPending}
       isUploadingAfterPhoto={uploadAfterPhotoMutation.isPending}
+      uploadAfterPhotoError={
+        uploadAfterPhotoMutation.error instanceof Error
+          ? uploadAfterPhotoMutation.error.message
+          : null
+      }
       isAssigningDepartment={routeDepartmentMutation.isPending}
       isSendingComment={sendMutation.isPending}
       isDeletingComment={deleteMutation.isPending}
@@ -102,21 +107,7 @@ export default function AdminIssueDetailPage() {
       }
       onDeleteComment={(commentId) => deleteMutation.mutate(commentId)}
       onTyping={notifyTyping}
-      onUploadImage={async (file) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        const response = await fetchWithAuth('/api/issues/upload', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: formData,
-        });
-        if (!response.ok) throw new Error('Failed to upload image');
-        const data = await response.json();
-        if (Array.isArray(data) && data.length > 0 && data[0].url) {
-          return data[0].url;
-        }
-        throw new Error('Invalid upload response');
-      }}
+      onUploadImage={uploadCommentImage}
     />
   );
 }
