@@ -9,6 +9,11 @@ import {
   type LeaderboardEntry,
   type StudentImpactStats,
 } from '@/features/dashboard/utils/campus-impact';
+import {
+  buildDepartmentScorecard,
+  getRangeStartDate,
+  type AnalyticsRange,
+} from '@/features/dashboard/utils/department-scorecard';
 
 export class DashboardService {
   /**
@@ -21,7 +26,7 @@ export class DashboardService {
    * - Keeps trending calculation in application code to avoid raw SQL/type
    *   reconstruction and then fetches complete records only for the top 5.
    */
-  static async getAdminOverview() {
+  static async getAdminOverview(range: AnalyticsRange = 'all') {
     const now = new Date();
     const monthFormatter = new Intl.DateTimeFormat('en-US', {
       month: 'short',
@@ -60,8 +65,18 @@ export class DashboardService {
       prisma.issue.groupBy({ by: ['priority'], _count: { _all: true } }),
       prisma.issue.groupBy({ by: ['category'], _count: { _all: true } }),
       prisma.issue.groupBy({ by: ['assignedDepartmentId', 'status'], _count: { _all: true } }),
-      prisma.department.findMany({ select: { id: true, name: true } }),
-      prisma.issue.findMany({ select: { createdAt: true, updatedAt: true, status: true, priority: true } }),
+      prisma.department.findMany({ select: { id: true, name: true, isOperational: true } }),
+      prisma.issue.findMany({
+        select: {
+          createdAt: true,
+          updatedAt: true,
+          status: true,
+          priority: true,
+          category: true,
+          assignedDepartmentId: true,
+          rating: true,
+        },
+      }),
       prisma.issue.findMany({ orderBy: { createdAt: 'desc' }, take: 5, include: listIncludes }),
       prisma.issue.findMany({ orderBy: { affectedStudentsCount: 'desc' }, take: 10, include: listIncludes }),
       prisma.issue.findMany({ orderBy: { impactLevel: 'desc' }, take: 10, include: listIncludes }),
@@ -253,6 +268,59 @@ export class DashboardService {
 
     const activeQueue = active;
 
+    const rangeStart = getRangeStartDate(range, now);
+    const analyticsIssues = rangeStart
+      ? dateData.filter((item) => item.createdAt.getTime() >= rangeStart.getTime())
+      : dateData;
+
+    const analyticsStatus = {
+      REPORTED: 0,
+      ASSIGNED: 0,
+      IN_PROGRESS: 0,
+      VERIFICATION: 0,
+      RESOLVED: 0,
+      REJECTED: 0,
+    };
+    const analyticsCategory = {
+      DORMITORY: 0,
+      WATER: 0,
+      ELECTRICITY: 0,
+      CLASSROOM: 0,
+      CAFETERIA: 0,
+      ENVIRONMENT: 0,
+      SECURITY: 0,
+    };
+    const analyticsPriority = {
+      LOW: 0,
+      MEDIUM: 0,
+      HIGH: 0,
+      CRITICAL: 0,
+    };
+
+    for (const item of analyticsIssues) {
+      if (item.status in analyticsStatus) {
+        analyticsStatus[item.status as keyof typeof analyticsStatus] += 1;
+      }
+      if (item.category in analyticsCategory) {
+        analyticsCategory[item.category as keyof typeof analyticsCategory] += 1;
+      }
+      if (item.priority in analyticsPriority) {
+        analyticsPriority[item.priority as keyof typeof analyticsPriority] += 1;
+      }
+    }
+
+    const analyticsTotal = analyticsIssues.length;
+    const analyticsActiveQueue =
+      analyticsStatus.REPORTED +
+      analyticsStatus.ASSIGNED +
+      analyticsStatus.IN_PROGRESS +
+      analyticsStatus.VERIFICATION;
+    const analyticsResolutionRate = analyticsTotal
+      ? Math.round((analyticsStatus.RESOLVED / analyticsTotal) * 100)
+      : 0;
+
+    const departmentScorecard = buildDepartmentScorecard(departments, analyticsIssues, now);
+
     return {
       dashboard: {
         total,
@@ -285,14 +353,28 @@ export class DashboardService {
         issuesByImpactLevel,
         issuesByAffectedCount,
       },
-      analytics: {
-        total,
-        byStatus,
-        byCategory,
-        byPriority,
-        resolutionRate,
-        activeQueue,
-      },
+      analytics:
+        range === 'all'
+          ? {
+              total,
+              byStatus,
+              byCategory,
+              byPriority,
+              resolutionRate,
+              activeQueue,
+              range,
+              departmentScorecard,
+            }
+          : {
+              total: analyticsTotal,
+              byStatus: analyticsStatus,
+              byCategory: analyticsCategory,
+              byPriority: analyticsPriority,
+              resolutionRate: analyticsResolutionRate,
+              activeQueue: analyticsActiveQueue,
+              range,
+              departmentScorecard,
+            },
     };
   }
 
