@@ -14,5 +14,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Verification & Test Workflow
 
-- **Fast checks during iteration**: Run `.\node_modules\.bin\tsc.cmd --noEmit`, targeted `eslint` on modified files, and only the relevant `vitest` spec(s) (`vitest run <path>`).
-- **Full suite & production build**: Reserve full `vitest run` (30 files / jsdom setup) and `next build --webpack` for the final pre-release check or after changes to auth, API routes, `next.config.ts`, `package.json`, or routing.
+- **Default checks after feature edits**: Always run fast targeted checks instead of the full suite:
+  1. `.\node_modules\.bin\tsc.cmd --noEmit`
+  2. Targeted ESLint on modified files only (`node .\node_modules\eslint\bin\eslint.js <file1> <file2> ...`; use `node ...eslint.js` instead of `eslint.cmd` on Windows when paths contain parentheses like `(portal)`).
+  3. Only the relevant `vitest` spec(s) covering the changed code (`.\node_modules\.bin\vitest.cmd run <spec1> <spec2>`).
+- **Full suite & production build**: Do **not** run full `vitest run` (50+ files / slow jsdom setup) or `next build --webpack` after normal feature or API-route additions. Reserve them **only** when the user explicitly asks for a full test/build check, before deployment, or when modifying core build/auth infrastructure (`next.config.ts`, `package.json`, `src/lib/auth.ts`, proxy/routing middleware).
