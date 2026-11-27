@@ -1,12 +1,15 @@
 import { createHmac } from 'crypto';
 import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
+import { NextResponse } from 'next/server';
 import {
   getClientIp,
   getCookieValue,
   hashRefreshToken,
+  isHttpsRequest,
   REFRESH_TOKEN_COOKIE,
   getAuthUser,
   ACCESS_TOKEN_COOKIE,
+  setAuthCookies,
 } from '@/lib/auth';
 
 
@@ -221,5 +224,27 @@ describe('getAuthUser', () => {
     const user = await getAuthUser(req);
 
     expect(user).toBeNull();
+  });
+});
+
+describe('isHttpsRequest & setAuthCookies', () => {
+  it('returns false for plain HTTP localhost requests', () => {
+    const req = new Request('http://localhost:3000/api/auth/login');
+    expect(isHttpsRequest(req)).toBe(false);
+
+    const response = NextResponse.json({ ok: true });
+    setAuthCookies(response, { accessToken: 'a', refreshToken: 'r' }, req);
+    expect(response.cookies.get(ACCESS_TOKEN_COOKIE)?.secure).toBe(false);
+  });
+
+  it('returns true when x-forwarded-proto is https', () => {
+    const req = new Request('http://localhost:3000/api/auth/login', {
+      headers: { 'x-forwarded-proto': 'https' },
+    });
+    expect(isHttpsRequest(req)).toBe(true);
+
+    const response = NextResponse.json({ ok: true });
+    setAuthCookies(response, { accessToken: 'a', refreshToken: 'r' }, req);
+    expect(response.cookies.get(ACCESS_TOKEN_COOKIE)?.secure).toBe(true);
   });
 });

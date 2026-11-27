@@ -48,6 +48,6 @@ export async function POST(req: Request) {
   }
 
   const response = NextResponse.json({ success: true });
-  clearAuthCookies(response);
+  clearAuthCookies(response, req);
   return response;
 }

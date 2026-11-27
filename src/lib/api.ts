@@ -19,12 +19,16 @@ export type ClientSessionUser = {
 };
 
 export function markAuthenticated(user?: ClientSessionUser): void {
-  localStorage.setItem('token', COOKIE_AUTH_TOKEN_MARKER);
-  localStorage.removeItem('refreshToken');
-  if (user) {
-    localStorage.setItem('smartCampusUser', JSON.stringify(user));
+  try {
+    localStorage.setItem('token', COOKIE_AUTH_TOKEN_MARKER);
+    localStorage.removeItem('refreshToken');
+    if (user) {
+      localStorage.setItem('smartCampusUser', JSON.stringify(user));
+    }
+    window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
+  } catch {
+    // Ignore storage quota/privacy restrictions; HttpOnly cookies carry the session.
   }
-  window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
 }
 
 /**
@@ -124,11 +128,19 @@ export async function logout(): Promise<void> {
  * Use this when the server has already invalidated tokens (e.g., logout-all-devices).
  */
 export function clearAuth(): void {
-  localStorage.removeItem('token');
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('smartCampusUser');
-  window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
-  if (typeof window !== 'undefined') {
+  try {
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('smartCampusUser');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
+  } catch {
+    // Ignore storage access errors in restricted contexts.
+  }
+  if (
+    typeof window !== 'undefined' &&
+    window.location.pathname !== '/login' &&
+    window.location.pathname !== '/register'
+  ) {
     window.location.href = '/login';
   }
 }

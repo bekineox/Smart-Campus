@@ -24,6 +24,6 @@ export async function POST(req: Request) {
   await prisma.loginHistory.deleteMany({ where: { userId: user.id } });
 
   const response = NextResponse.json({ success: true });
-  clearAuthCookies(response);
+  clearAuthCookies(response, req);
   return response;
 }

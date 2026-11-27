@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { markAuthenticated } from '@/lib/api';
+import { formatAuthClientError } from './use-email-auth';
 
 export const ROLE_HOME: Record<string, string> = {
   ADMIN: '/admin/dashboard',
@@ -55,7 +56,7 @@ export function useGoogleAuth(options?: {
         redirectToRoleHome(data.user.role);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Google ${actionName} failed`);
+      setError(formatAuthClientError(err, `Google ${actionName} failed`));
     }
   };
 

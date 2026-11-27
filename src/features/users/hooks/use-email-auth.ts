@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { markAuthenticated } from '@/lib/api';
 import { redirectToRoleHome } from './use-google-auth';
 
@@ -6,6 +6,25 @@ interface EmailAuthPayload {
   email: string;
   password: string;
   name?: string;
+}
+
+export function formatAuthClientError(err: unknown, fallback: string): string {
+  if (!(err instanceof Error)) {
+    return fallback;
+  }
+
+  const msg = err.message.trim();
+  const lower = msg.toLowerCase();
+  if (
+    lower === 'failed to fetch' ||
+    lower.includes('networkerror') ||
+    lower.includes('load failed') ||
+    lower.includes('err_connection')
+  ) {
+    return 'Unable to reach the authentication server. Please verify the Smart Campus server is running and reachable, then try again.';
+  }
+
+  return msg || fallback;
 }
 
 /**
@@ -17,10 +36,14 @@ export function useEmailAuth(options: {
 }) {
   const [error, setError] = useState('');
   const [isPending, setIsPending] = useState(false);
+  const submittingRef = useRef(false);
 
   const submit = async (payload: EmailAuthPayload) => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setError('');
     setIsPending(true);
+
     const endpoint =
       options.mode === 'register' ? '/api/auth/register' : '/api/auth/login';
     const fallbackError =
@@ -29,13 +52,19 @@ export function useEmailAuth(options: {
         : 'Invalid email or password.';
 
     try {
+      const normalizedPayload: EmailAuthPayload = {
+        ...payload,
+        email: payload.email.trim().toLowerCase(),
+        ...(payload.name !== undefined ? { name: payload.name.trim() } : {}),
+      };
+
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         credentials: 'include',
-        body: JSON.stringify(payload),
+        body: JSON.stringify(normalizedPayload),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -56,8 +85,9 @@ export function useEmailAuth(options: {
         redirectToRoleHome(data.user?.role);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : fallbackError);
+      setError(formatAuthClientError(err, fallbackError));
     } finally {
+      submittingRef.current = false;
       setIsPending(false);
     }
   };

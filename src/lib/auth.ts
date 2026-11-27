@@ -101,11 +101,31 @@ export async function generateTokenPair(
   };
 }
 
+export function isHttpsRequest(req?: Request): boolean {
+  if (!req) {
+    return process.env.FORCE_HTTPS === 'true';
+  }
+  const forwardedProto = req.headers
+    .get('x-forwarded-proto')
+    ?.split(',')[0]
+    ?.trim()
+    .toLowerCase();
+  if (forwardedProto) {
+    return forwardedProto === 'https';
+  }
+  try {
+    return new URL(req.url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export function setAuthCookies(
   response: NextResponse,
   tokens: { accessToken: string; refreshToken: string },
+  req?: Request,
 ) {
-  const secure = process.env.NODE_ENV === 'production';
+  const secure = isHttpsRequest(req);
 
   response.cookies.set(ACCESS_TOKEN_COOKIE, tokens.accessToken, {
     httpOnly: true,
@@ -133,9 +153,13 @@ export function setAuthCookies(
   });
 }
 
-export function clearAuthCookies(response: NextResponse) {
+export function clearAuthCookies(response: NextResponse, req?: Request) {
+  const secure = isHttpsRequest(req);
   for (const name of [ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE, AUTH_PRESENT_COOKIE]) {
     response.cookies.set(name, '', {
+      httpOnly: name !== AUTH_PRESENT_COOKIE,
+      secure,
+      sameSite: 'lax',
       path: '/',
       maxAge: 0,
     });

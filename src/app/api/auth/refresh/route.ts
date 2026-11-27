@@ -9,6 +9,7 @@ import {
   REFRESH_TOKEN_COOKIE,
   setAuthCookies,
 } from '@/lib/auth';
+import { isDatabaseConnectionError, serializeAuthUser } from '@/lib/auth-service';
 import { RefreshTokenSchema } from '@/shared';
 
 /**
@@ -28,9 +29,9 @@ async function readRefreshToken(req: Request): Promise<string | null> {
   }
 }
 
-function unauthorized(message: string) {
+function unauthorized(message: string, req?: Request) {
   const response = NextResponse.json({ message }, { status: 401 });
-  clearAuthCookies(response);
+  clearAuthCookies(response, req);
   return response;
 }
 
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
   try {
     const refreshToken = await readRefreshToken(req);
     if (!refreshToken) {
-      return unauthorized('Refresh token is required');
+      return unauthorized('Refresh token is required', req);
     }
 
     // Refresh tokens are stored as deterministic HMAC-SHA256 digests, so we
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
     });
 
     if (!tokenRecord) {
-      return unauthorized('Invalid refresh token');
+      return unauthorized('Invalid refresh token', req);
     }
 
     if (tokenRecord.revokedAt !== null) {
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
         where: { userId: tokenRecord.userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      return unauthorized('Token reuse detected. All sessions revoked.');
+      return unauthorized('Token reuse detected. All sessions revoked.', req);
     }
 
     const matchedToken = tokenRecord;
@@ -72,12 +73,12 @@ export async function POST(req: Request) {
         where: { id: matchedToken.id },
         data: { revokedAt: new Date() },
       });
-      return unauthorized('Refresh token expired');
+      return unauthorized('Refresh token expired', req);
     }
 
     const user = matchedToken.user;
     if (!user) {
-      return unauthorized('User not found');
+      return unauthorized('User not found', req);
     }
 
     const ipAddress = getClientIp(req);
@@ -97,20 +98,16 @@ export async function POST(req: Request) {
     const response = NextResponse.json({
       accessToken: newTokenPair.accessToken,
       refreshToken: newTokenPair.refreshToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        departmentId: user.departmentId,
-        isManager: user.isManager,
-      },
+      user: serializeAuthUser(user),
     });
-    setAuthCookies(response, newTokenPair);
+    setAuthCookies(response, newTokenPair, req);
     return response;
   } catch (error) {
-    if (error instanceof Error) {
-      return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
+    if (isDatabaseConnectionError(error)) {
+      return NextResponse.json(
+        { message: 'Database connection unavailable.' },
+        { status: 503 }
+      );
     }
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
   }
