@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { distanceMeters } from '@/app/api/issues/duplicates/distance';
+import {
+  DIAGNOSTIC_COMMENT_HEADER,
+  parseDiagnosticWorkLog,
+  type DiagnosticSummary,
+} from '@/features/issues/utils/canned-updates';
 
 const NON_ALPHANUMERIC_REGEX = /[^a-z0-9\s]/g;
 const WHITESPACE_REGEX = /\s+/g;
@@ -50,6 +55,7 @@ export async function GET(req: Request) {
   const room = searchParams.get('room') ?? '';
   const assetId = searchParams.get('assetId') ?? '';
   const category = searchParams.get('category') ?? '';
+  const excludeIssueId = searchParams.get('excludeIssueId') ?? '';
   const latitude = parseCoordinate(searchParams.get('lat') ?? searchParams.get('latitude'));
   const longitude = parseCoordinate(searchParams.get('lng') ?? searchParams.get('longitude'));
 
@@ -92,6 +98,10 @@ export async function GET(req: Request) {
     });
 
     const matched = candidates.filter((issue) => {
+      if (excludeIssueId && issue.id === excludeIssueId) {
+        return false;
+      }
+
       const normalizedIssueLoc = issue.location.toLowerCase();
       if (normalizedAsset && normalizedIssueLoc.includes(normalizedAsset)) {
         return true;
@@ -119,10 +129,52 @@ export async function GET(req: Request) {
       }));
 
     const resolvedAll = matched.filter((i) => i.status === 'RESOLVED');
-    const recentResolved = resolvedAll.slice(0, 4).map(({ upvotes: _up, ...rest }) => {
+    const recentResolvedBase = resolvedAll.slice(0, 4).map(({ upvotes: _up, ...rest }) => {
       void _up;
       return rest;
     });
+
+    // Attach completion diagnostic summaries for staff & admins (institutional repair memory)
+    const diagnosticByIssueId = new Map<string, DiagnosticSummary>();
+    if (
+      (user.role === 'STAFF' || user.role === 'ADMIN') &&
+      recentResolvedBase.length > 0
+    ) {
+      const commentClient = (
+        prisma as unknown as {
+          comment?: {
+            findMany: (args: unknown) => Promise<Array<{ issueId: string; content: string }>>;
+          };
+        }
+      ).comment;
+      if (commentClient?.findMany) {
+        const diagComments = await commentClient
+          .findMany({
+            where: {
+              issueId: { in: recentResolvedBase.map((r) => r.id) },
+              content: { startsWith: DIAGNOSTIC_COMMENT_HEADER },
+            },
+            orderBy: { createdAt: 'desc' },
+            select: { issueId: true, content: true },
+          })
+          .catch(() => []);
+
+        for (const c of diagComments) {
+          if (diagnosticByIssueId.has(c.issueId)) continue;
+          const parsedDiag = parseDiagnosticWorkLog(c.content);
+          if (parsedDiag) {
+            diagnosticByIssueId.set(c.issueId, parsedDiag);
+          }
+        }
+      }
+    }
+
+    const recentResolved = recentResolvedBase.map((item) => ({
+      ...item,
+      ...(diagnosticByIssueId.has(item.id)
+        ? { diagnosticSummary: diagnosticByIssueId.get(item.id) }
+        : {}),
+    }));
 
     return NextResponse.json({
       openIssues,

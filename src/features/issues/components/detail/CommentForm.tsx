@@ -1,6 +1,11 @@
 import { useEffect, useState, useRef } from 'react';
-import { Globe, Loader2, Lock, Paperclip, Send, X } from 'lucide-react';
+import { Globe, Loader2, Lock, Paperclip, Send, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import {
+  INTERNAL_QUICK_REPLIES,
+  PUBLIC_QUICK_REPLIES,
+  type QuickReplyTemplate,
+} from '@/features/issues/utils/canned-updates';
 import type { IssueDetailPermissions } from './types';
 import { Button } from '@/components/ui/button';
 
@@ -23,14 +28,29 @@ export function CommentForm({
 }: CommentFormProps) {
   const [input, setInput] = useState('');
   const [isInternal, setIsInternal] = useState(defaultInternal);
+  const [editBeforeSend, setEditBeforeSend] = useState(false);
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     setIsInternal(defaultInternal);
   }, [defaultInternal]);
+
+  const templates = isInternal ? INTERNAL_QUICK_REPLIES : PUBLIC_QUICK_REPLIES;
+
+  const handleQuickReply = (template: QuickReplyTemplate) => {
+    if (isUploading || isSending) return;
+    if (!editBeforeSend && onSendComment) {
+      onSendComment(template.message, null, template.isInternal);
+      return;
+    }
+    setInput(template.message);
+    textareaRef.current?.focus();
+    onTyping?.();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,6 +143,48 @@ export function CommentForm({
         </div>
       )}
 
+      {permissions.canViewInternalNotes && (
+        <div
+          className="space-y-1.5 rounded-md border border-border/70 bg-secondary/20 px-2.5 py-2"
+          aria-label={isInternal ? 'Internal quick reply templates' : 'Public quick reply templates'}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
+              {isInternal ? 'Internal Crew Presets' : 'Public Quick Updates'}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={editBeforeSend}
+              onClick={() => setEditBeforeSend((prev) => !prev)}
+              className="text-[10.5px] font-medium text-primary hover:underline"
+            >
+              {editBeforeSend ? 'Mode: Insert to edit' : 'Mode: 1-tap send'}
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {templates.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                disabled={isUploading || isSending}
+                onClick={() => handleQuickReply(tpl)}
+                title={tpl.message}
+                className={cn(
+                  'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50',
+                  isInternal
+                    ? 'border-amber-500/30 bg-amber-500/5 text-amber-800 hover:bg-amber-500/15 dark:text-amber-300'
+                    : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary'
+                )}
+              >
+                {tpl.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {uploadError && (
         <div
           role="alert"
@@ -179,6 +241,7 @@ export function CommentForm({
 
         <div className="relative flex-1">
           <textarea
+            ref={textareaRef}
             value={input}
             onChange={handleTyping}
             onKeyDown={handleKeyDown}

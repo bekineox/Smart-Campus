@@ -19,6 +19,7 @@ import { useDepartmentAnalytics } from '@/features/departments/hooks/use-departm
 import { PerformanceMetrics } from '@/features/departments/components/analytics/PerformanceMetrics';
 import { OperationalAdvisory } from '@/features/departments/components/analytics/OperationalAdvisory';
 import { StudentSatisfactionCard } from '@/features/departments/components/analytics/StudentSatisfactionCard';
+import { FirstTimeFixCard } from '@/features/departments/components/analytics/FirstTimeFixCard';
 import { TechnicianScoreboard } from '@/features/departments/components/analytics/TechnicianScoreboard';
 
 export default function DepartmentAnalyticsPage() {
@@ -36,7 +37,10 @@ export default function DepartmentAnalyticsPage() {
       ['Summary', 'Open Issues', data.openIssues],
       ['Summary', 'Resolved Issues', data.resolvedIssues],
       ['Summary', 'Overdue Issues', data.overdueIssues],
+      ['Summary', 'Due Soon Issues', data.dueSoonIssues ?? 0],
       ['Summary', 'Avg Resolution Time (Hours)', avgResolutionHours],
+      ['Summary', 'First-Time-Fix Rate (%)', data.firstTimeFix?.firstTimeFixRate ?? 'N/A'],
+      ['Summary', 'Disputed Verifications', data.firstTimeFix?.disputedIssuesCount ?? 0],
       ['Summary', 'Student Satisfaction (%)', data.studentSatisfaction],
       ['Summary', 'Average Rating', data.averageRating ?? 'N/A'],
       ['Summary', 'Verified Ratings Count', data.ratingsCount],
@@ -46,7 +50,7 @@ export default function DepartmentAnalyticsPage() {
       rows.push([
         'Technician Scoreboard',
         member.name || 'Staff Member',
-        `${member.resolvedCount} resolved (Avg rating: ${member.averageRating ?? 'N/A'})`,
+        `${member.resolvedCount} resolved (FTF: ${member.firstTimeFixRate ?? 'N/A'}%, Avg rating: ${member.averageRating ?? 'N/A'})`,
       ]);
     }
 
@@ -110,6 +114,8 @@ export default function DepartmentAnalyticsPage() {
               <OperationalAdvisory data={data} hasIssues={hasIssues} />
               <StudentSatisfactionCard data={data} />
             </section>
+
+            <FirstTimeFixCard metrics={data.firstTimeFix} />
 
             <TechnicianScoreboard data={data} isManager={isManager} />
           </>

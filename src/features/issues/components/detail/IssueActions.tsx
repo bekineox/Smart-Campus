@@ -1,6 +1,13 @@
-import { AlertTriangle, Loader2 } from 'lucide-react';
+'use client';
+
+import { useState } from 'react';
+import { AlertTriangle, CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-react';
+import type { DiagnosticSummaryDto } from '@/shared';
+import { ROOT_CAUSE_PRESETS } from '@/features/issues/utils/canned-updates';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { IssueStatus, IssueDetailPermissions } from './types';
 
 const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
@@ -17,7 +24,10 @@ interface IssueActionsProps {
   permissions: Pick<IssueDetailPermissions, 'canChangeStatus'>;
   isUpdating?: boolean;
   hasPhoto?: boolean;
-  onStatusChange?: (status: IssueStatus) => void;
+  onStatusChange?: (
+    status: IssueStatus,
+    diagnosticSummary?: DiagnosticSummaryDto | null
+  ) => void;
 }
 
 export function IssueActions({
@@ -27,11 +37,28 @@ export function IssueActions({
   hasPhoto = false,
   onStatusChange,
 }: IssueActionsProps) {
+  const [showChecklist, setShowChecklist] = useState(false);
+  const [rootCause, setRootCause] = useState('');
+  const [actionTaken, setActionTaken] = useState('');
+  const [partsUsed, setPartsUsed] = useState('');
+  const [safetyTested, setSafetyTested] = useState(true);
+
   const nextStatuses = permissions.canChangeStatus ? (STATUS_TRANSITIONS[status] ?? []) : [];
 
   if (nextStatuses.length === 0) {
     return null;
   }
+
+  const handleSubmitVerification = (e: React.FormEvent) => {
+    e.preventDefault();
+    onStatusChange?.('VERIFICATION', {
+      rootCause: rootCause.trim(),
+      actionTaken: actionTaken.trim(),
+      partsUsed: partsUsed.trim() || null,
+      safetyTested,
+    });
+    setShowChecklist(false);
+  };
 
   return (
     <Card className="shadow-xs">
@@ -47,12 +74,138 @@ export function IssueActions({
         <div className="flex flex-col gap-2">
           {nextStatuses.map((nextStatus) => {
             const needsPhoto = nextStatus === 'VERIFICATION' && !hasPhoto;
+
+            if (nextStatus === 'VERIFICATION' && showChecklist) {
+              return (
+                <form
+                  key={nextStatus}
+                  onSubmit={handleSubmitVerification}
+                  className="space-y-3 rounded-lg border border-primary/25 bg-primary/[0.03] p-3.5"
+                >
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+                    <ClipboardCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+                    <span>Pre-Verification Completion Summary</span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="diag-root-cause" className="text-[11.5px] text-muted-foreground">
+                      Root Cause
+                    </Label>
+                    <div className="flex flex-wrap gap-1">
+                      {ROOT_CAUSE_PRESETS.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setRootCause(preset)}
+                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground hover:border-primary/40 hover:text-primary"
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+                    <Input
+                      id="diag-root-cause"
+                      value={rootCause}
+                      onChange={(e) => setRootCause(e.target.value)}
+                      maxLength={240}
+                      placeholder="e.g. Worn valve seal causing drip"
+                      className="h-8 text-[12px]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label htmlFor="diag-action-taken" className="text-[11.5px] text-muted-foreground">
+                      Action Taken
+                    </Label>
+                    <Input
+                      id="diag-action-taken"
+                      value={actionTaken}
+                      onChange={(e) => setActionTaken(e.target.value)}
+                      maxLength={400}
+                      placeholder="e.g. Replaced 15mm cartridge and pressure-tested"
+                      className="h-8 text-[12px]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label htmlFor="diag-parts-used" className="text-[11.5px] text-muted-foreground">
+                      Parts Used (Optional)
+                    </Label>
+                    <Input
+                      id="diag-parts-used"
+                      value={partsUsed}
+                      onChange={(e) => setPartsUsed(e.target.value)}
+                      maxLength={240}
+                      placeholder="e.g. 1x Ceramic Cartridge #P-15"
+                      className="h-8 text-[12px]"
+                    />
+                  </div>
+
+                  <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-foreground">
+                    <input
+                      type="checkbox"
+                      checked={safetyTested}
+                      onChange={(e) => setSafetyTested(e.target.checked)}
+                      className="h-4 w-4 rounded border-input accent-primary"
+                    />
+                    <span className="inline-flex items-center gap-1">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                      Safety &amp; function tested
+                    </span>
+                  </label>
+
+                  <div className="flex flex-col gap-1.5 pt-1">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={isUpdating}
+                      className="w-full text-[12px] font-semibold"
+                    >
+                      {isUpdating && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                      Save Summary &amp; Mark Verification
+                    </Button>
+                    <div className="flex gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={isUpdating}
+                        onClick={() => {
+                          setShowChecklist(false);
+                          onStatusChange?.('VERIFICATION');
+                        }}
+                        className="flex-1 text-[11.5px]"
+                      >
+                        Skip Summary
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={isUpdating}
+                        onClick={() => setShowChecklist(false)}
+                        className="text-[11.5px]"
+                      >
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                </form>
+              );
+            }
+
             return (
               <div key={nextStatus} className="flex w-full flex-col gap-1.5">
                 <Button
                   variant={nextStatus === 'REJECTED' ? 'outline' : 'default'}
                   size="sm"
-                  onClick={() => onStatusChange?.(nextStatus)}
+                  onClick={() => {
+                    if (nextStatus === 'VERIFICATION') {
+                      setShowChecklist(true);
+                    } else {
+                      onStatusChange?.(nextStatus);
+                    }
+                  }}
                   disabled={isUpdating || needsPhoto}
                   className="w-full justify-start text-[12.5px] font-semibold capitalize"
                 >

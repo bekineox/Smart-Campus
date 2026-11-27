@@ -36,7 +36,10 @@ import {
   ShiftRunSheetPrintView,
 } from '@/features/issues/components/ShiftRunSheet';
 import { ShiftAvailabilityMenu } from '@/features/departments/components/ShiftAvailabilityMenu';
+import { DueSoonRescueWidget } from '@/features/departments/components/DueSoonRescueWidget';
+import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import type { RouteIssueInput } from '@/features/issues/utils/field-route';
+import type { SlaTargetHoursMap } from '@/features/issues/utils/sla';
 import type { StaffAvailability } from '@/shared';
 import {
   formatResolutionDuration,
@@ -106,9 +109,62 @@ export default function DepartmentDashboardPage() {
 
   const isManager = Boolean(userProfile?.isManager);
 
+  const { data: staffMembers = [] } = useQuery<StaffWorkloadMember[]>({
+    queryKey: ['department-staff-members'],
+    queryFn: async () => {
+      const response = await fetchWithAuth('/api/users/department-staff');
+      if (!response.ok) return [];
+      return response.json();
+    },
+    enabled: isManager,
+  });
+
+  const rescueDispatchMutation = useMutation({
+    mutationFn: async ({
+      issueId,
+      assignedStaffId,
+      helperStaffIds,
+    }: {
+      issueId: string;
+      assignedStaffId?: string | null;
+      helperStaffIds?: string[];
+    }) => {
+      setRouteActionError(null);
+      setRouteActionSuccess(null);
+      const body: Record<string, unknown> = {};
+      if (assignedStaffId !== undefined) body.assignedStaffId = assignedStaffId || null;
+      if (helperStaffIds !== undefined) body.helperStaffIds = helperStaffIds;
+
+      const response = await fetchWithAuth(`/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update rescue dispatch');
+      }
+      return response.json();
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff-members'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff'] });
+      setRouteActionSuccess(
+        variables.helperStaffIds !== undefined
+          ? 'Added assisting crew member to at-risk ticket.'
+          : 'Reassigned lead technician on at-risk ticket.'
+      );
+    },
+    onError: (err: Error) => setRouteActionError(err.message),
+  });
+
   const stats = dashboardData || {};
   const analytics = stats.analytics || {};
   const activeIssues = stats.activeIssues || [];
+  const slaTargets: SlaTargetHoursMap | null = stats.slaTargets ?? null;
+  const dueSoonIssues: RouteIssueInput[] = stats.dueSoonIssues ?? [];
   const routeIssues: RouteIssueInput[] = useMemo(
     () => stats.routeIssues ?? stats.activeIssues ?? [],
     [stats.routeIssues, stats.activeIssues]
@@ -380,6 +436,30 @@ export default function DepartmentDashboardPage() {
           </div>
         )}
 
+        {/* Manager Due-Soon SLA Rescue Queue */}
+        {isManager && (
+          <DueSoonRescueWidget
+            issues={dueSoonIssues}
+            slaTargets={slaTargets}
+            staffMembers={staffMembers}
+            isLoading={isLoading}
+            updatingIssueId={
+              rescueDispatchMutation.isPending
+                ? rescueDispatchMutation.variables?.issueId ?? null
+                : null
+            }
+            onReassignLead={(issueId, staffId) =>
+              rescueDispatchMutation.mutate({
+                issueId,
+                assignedStaffId: staffId || null,
+              })
+            }
+            onAddHelper={(issueId, helperStaffIds) =>
+              rescueDispatchMutation.mutate({ issueId, helperStaffIds })
+            }
+          />
+        )}
+
         {/* Building-Grouped Daily Field Route */}
         <DashboardFieldRouteCard
           issues={routeIssues}
@@ -466,6 +546,15 @@ export default function DepartmentDashboardPage() {
                         <span className="text-muted-foreground">Verification Pending</span>
                         <span className="font-semibold tabular-nums text-foreground">
                           {verification}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">First-Time-Fix Rate</span>
+                        <span className="font-semibold tabular-nums text-foreground">
+                          {analytics.firstTimeFix?.firstTimeFixRate !== null &&
+                          analytics.firstTimeFix?.firstTimeFixRate !== undefined
+                            ? `${analytics.firstTimeFix.firstTimeFixRate}% (${analytics.firstTimeFix.disputedIssuesCount} disputed)`
+                            : '—'}
                         </span>
                       </div>
                       <div className="flex items-center justify-between">

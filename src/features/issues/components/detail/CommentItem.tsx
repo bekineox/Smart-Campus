@@ -1,5 +1,6 @@
-import { Lock, Trash2 } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, Lock, Trash2 } from 'lucide-react';
 import { cn, formatRelativeTime } from '@/lib/utils';
+import { parseDiagnosticWorkLog } from '@/features/issues/utils/canned-updates';
 import type { CommentItem as CommentItemType, IssueDetailPermissions } from './types';
 
 function renderMentions(text: string) {
@@ -101,11 +102,51 @@ export function CommentItem({
         </div>
       )}
 
-      {comment.content && (
-        <p className="whitespace-pre-wrap leading-relaxed text-foreground/90">
-          {renderMentions(comment.content)}
-        </p>
-      )}
+      {comment.content && (() => {
+        const diagnostic = parseDiagnosticWorkLog(comment.content);
+        if (diagnostic) {
+          return (
+            <div className="mt-1 space-y-1.5 rounded-md border border-emerald-500/25 bg-emerald-500/[0.05] p-3 text-[12.5px]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                  <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Completion Diagnostic Log
+                </span>
+                {diagnostic.safetyTested && (
+                  <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                    Safety Tested
+                  </span>
+                )}
+              </div>
+              {diagnostic.rootCause && (
+                <p className="text-foreground/90">
+                  <strong className="font-semibold text-foreground">Root Cause:</strong>{' '}
+                  {diagnostic.rootCause}
+                </p>
+              )}
+              {diagnostic.actionTaken && (
+                <p className="text-foreground/90">
+                  <strong className="font-semibold text-foreground">Action Taken:</strong>{' '}
+                  {diagnostic.actionTaken}
+                </p>
+              )}
+              {diagnostic.partsUsed && (
+                <p className="text-foreground/90">
+                  <strong className="font-semibold text-foreground">Parts Used:</strong>{' '}
+                  {diagnostic.partsUsed}
+                </p>
+              )}
+            </div>
+          );
+        }
+
+        return (
+          <p className="whitespace-pre-wrap leading-relaxed text-foreground/90">
+            {renderMentions(comment.content)}
+          </p>
+        );
+      })()}
     </article>
   );
 }

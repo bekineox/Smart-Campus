@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getAuthUser: vi.fn(),
   issueFindMany: vi.fn(),
+  commentFindMany: vi.fn(),
 }));
 
 vi.mock('@/lib/auth', () => ({
@@ -13,6 +14,9 @@ vi.mock('@/lib/prisma', () => ({
   prisma: {
     issue: {
       findMany: mocks.issueFindMany,
+    },
+    comment: {
+      findMany: mocks.commentFindMany,
     },
   },
 }));
@@ -100,5 +104,48 @@ describe('GET /api/issues/location-history', () => {
     expect(body.recentResolved).toHaveLength(1);
     expect(body.recentResolved[0].id).toBe('fixed-1');
     expect(body.totalResolvedAtLocation).toBe(1);
+  });
+
+  it('attaches diagnosticSummary to recentResolved items for STAFF callers', async () => {
+    mocks.getAuthUser.mockResolvedValue({ id: 'tech-1', role: 'STAFF' });
+    mocks.issueFindMany.mockResolvedValue([
+      {
+        id: 'fixed-1',
+        title: 'Projector power fault',
+        category: 'CLASSROOM',
+        status: 'RESOLVED',
+        priority: 'HIGH',
+        location: 'Science Building, Lab 204',
+        latitude: 9.0348,
+        longitude: 38.7621,
+        supportVotesCount: 2,
+        affectedStudentsCount: 10,
+        afterImageUrl: null,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        assignedDepartment: { name: 'AV & Classroom' },
+        upvotes: [],
+      },
+    ]);
+    mocks.commentFindMany.mockResolvedValue([
+      {
+        issueId: 'fixed-1',
+        content:
+          '[Completion Diagnostic]\n• Root Cause: Loose power cable\n• Action Taken: Secured ceiling socket\n• Safety Tested: Verified ✓',
+      },
+    ]);
+
+    const res = await GET(
+      new Request('http://localhost/api/issues/location-history?location=Science+Building+Lab+204')
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.recentResolved[0].diagnosticSummary).toEqual({
+      rootCause: 'Loose power cable',
+      actionTaken: 'Secured ceiling socket',
+      partsUsed: null,
+      safetyTested: true,
+    });
   });
 });

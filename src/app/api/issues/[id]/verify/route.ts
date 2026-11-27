@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { createAuditLog } from '@/lib/audit';
 import { createNotification } from '@/features/notifications/services/notification.service';
 
 export async function POST(
@@ -44,6 +45,19 @@ export async function POST(
           resolutionFeedback: feedback !== undefined ? feedback : undefined,
         },
       });
+      await createAuditLog({
+        req,
+        actor: user,
+        action: 'student.issue.verification_approved',
+        targetType: 'Issue',
+        targetId: id,
+        metadata: {
+          title: issue.title,
+          rating: rating ?? null,
+          assignedStaffId: issue.assignedStaffId,
+          assignedDepartmentId: issue.assignedDepartmentId,
+        },
+      });
       await createNotification(updated.authorId, 'Your report has been resolved.', id);
       return NextResponse.json(updated);
     }
@@ -55,6 +69,20 @@ export async function POST(
     const updated = await prisma.issue.update({
       where: { id },
       data: { status: 'IN_PROGRESS', description: updatedDescription },
+    });
+
+    await createAuditLog({
+      req,
+      actor: user,
+      action: 'student.issue.verification_disputed',
+      targetType: 'Issue',
+      targetId: id,
+      metadata: {
+        title: issue.title,
+        reason: reason ?? null,
+        assignedStaffId: issue.assignedStaffId,
+        assignedDepartmentId: issue.assignedDepartmentId,
+      },
     });
 
     await createNotification(updated.authorId, 'Your report is now in progress.', id);

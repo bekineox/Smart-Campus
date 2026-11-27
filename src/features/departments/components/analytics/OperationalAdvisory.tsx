@@ -32,13 +32,25 @@ export function OperationalAdvisory({ data, hasIssues }: OperationalAdvisoryProp
               </p>
             </div>
 
-            {/* Insight 2: Overdue Rate */}
+            {/* Insight 2: SLA & Overdue Risk */}
             <div className="p-3 bg-secondary/30 rounded-lg space-y-1">
-              <h4 className="text-[13px] font-bold text-foreground">Overdue Task Warning</h4>
+              <h4 className="text-[13px] font-bold text-foreground">SLA Breach &amp; Due-Soon Radar</h4>
               <p className="text-[12px] text-muted-foreground leading-normal">
                 {data.overdueIssues > 0
-                  ? `There are ${data.overdueIssues} tasks currently overdue. Prioritize items stuck in progress for over 7 days.`
-                  : 'No active tasks are currently marked as overdue. Excellent response discipline!'}
+                  ? `${data.overdueIssues} task(s) are already overdue${(data.dueSoonIssues ?? 0) > 0 ? ` and ${data.dueSoonIssues} more are in the final 25% due-soon window` : ''}.`
+                  : (data.dueSoonIssues ?? 0) > 0
+                    ? `0 tasks overdue, but ${data.dueSoonIssues} task(s) are due soon—reassign or add helper crew from the dashboard rescue queue.`
+                    : 'No active tasks are overdue or approaching SLA breach. Excellent response discipline!'}
+              </p>
+            </div>
+
+            {/* Insight 3: First-Time Fix Quality */}
+            <div className="p-3 bg-secondary/30 rounded-lg space-y-1">
+              <h4 className="text-[13px] font-bold text-foreground">First-Time-Fix Quality</h4>
+              <p className="text-[12px] text-muted-foreground leading-normal">
+                {data.firstTimeFix && data.firstTimeFix.evaluatedCount > 0
+                  ? `${data.firstTimeFix.firstTimeFixRate}% of fixes passed student verification on the first try (${data.firstTimeFix.disputedIssuesCount} disputed).`
+                  : 'First-time-fix quality tracking will populate as student verifications complete.'}
               </p>
             </div>
 

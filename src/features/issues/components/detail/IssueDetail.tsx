@@ -5,7 +5,7 @@ import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/layout/page-container';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
-import type { WorkBlockerReason } from '@/shared';
+import type { DiagnosticSummaryDto, WorkBlockerReason } from '@/shared';
 import { WorkBlockerBanner } from '@/features/issues/components/WorkBlockerBadge';
 import { IssueHeader } from './IssueHeader';
 import { IssueDescriptionCard, IssueMetadata } from './IssueMetadata';
@@ -13,6 +13,7 @@ import { IssueImageGallery } from './IssueImageGallery';
 import { IssueComments } from './IssueComments';
 import { IssueActions } from './IssueActions';
 import { IssueBlockerCard } from './IssueBlockerCard';
+import { RoomRepairMemoryCard } from './RoomRepairMemoryCard';
 import { WorkOrderPrintSheet } from './WorkOrderPrintSheet';
 import type {
   IssueDetailData,
@@ -53,7 +54,10 @@ interface IssueDetailProps {
   blockerError?: string | null;
 
   // Callbacks
-  onStatusChange?: (status: IssueStatus) => void;
+  onStatusChange?: (
+    status: IssueStatus,
+    diagnosticSummary?: DiagnosticSummaryDto | null
+  ) => void;
   onSaveBlocker?: (payload: { reason: WorkBlockerReason | null; etaNote?: string | null }) => void;
   onUploadAfterPhoto?: (file: File) => void;
   onAssignDepartment?: (departmentId: string) => void;
@@ -159,6 +163,15 @@ export function IssueDetail({
               {topContent}
 
               <IssueDescriptionCard issue={issue} />
+
+              {permissions.canViewInternalNotes && (
+                <RoomRepairMemoryCard
+                  issueId={issue.id}
+                  location={issue.location}
+                  detailBasePath={backUrl}
+                  enabled={permissions.canViewInternalNotes}
+                />
+              )}
 
               <IssueImageGallery
                 issue={issue}

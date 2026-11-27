@@ -176,17 +176,25 @@ export function ScannedLocationBanner({
                   {recentResolved.slice(0, 2).map((fix) => (
                     <li
                       key={fix.id}
-                      className="flex items-center justify-between gap-2 text-[12px]"
+                      className="space-y-0.5 text-[12px]"
                     >
-                      <Link
-                        href={`/student/issues/${fix.id}`}
-                        className="truncate text-foreground/85 hover:text-primary hover:underline"
-                      >
-                        {fix.title}
-                      </Link>
-                      <span className="shrink-0 text-[11px] text-muted-foreground">
-                        Fixed {formatRelativeTime(fix.updatedAt)}
-                      </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <Link
+                          href={`/student/issues/${fix.id}`}
+                          className="truncate text-foreground/85 hover:text-primary hover:underline"
+                        >
+                          {fix.title}
+                        </Link>
+                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                          Fixed {formatRelativeTime(fix.updatedAt)}
+                        </span>
+                      </div>
+                      {fix.diagnosticSummary && (fix.diagnosticSummary.actionTaken || fix.diagnosticSummary.rootCause) && (
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          Last fix: {fix.diagnosticSummary.actionTaken || fix.diagnosticSummary.rootCause}
+                          {fix.diagnosticSummary.partsUsed ? ` (${fix.diagnosticSummary.partsUsed})` : ''}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>

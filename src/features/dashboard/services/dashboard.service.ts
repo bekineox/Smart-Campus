@@ -16,10 +16,16 @@ import {
 } from '@/features/dashboard/utils/department-scorecard';
 import {
   getSlaHoursForPriority,
+  getSlaInfo,
   slaPolicyToTargetMap,
+  type SlaTargetHoursMap,
 } from '@/features/issues/utils/sla';
 import { getLatestBlockersForIssues } from '@/features/issues/services/work-blocker.service';
 import { isBlockerEligibleStatus } from '@/features/issues/utils/work-blocker';
+import {
+  computeFirstTimeFixMetrics,
+  type DisputeAuditLogInput,
+} from '@/features/departments/utils/first-time-fix';
 
 export class DashboardService {
   /**
@@ -426,6 +432,23 @@ export class DashboardService {
       ];
     }
 
+    const slaPolicyClient = (
+      prisma as unknown as {
+        slaPolicy?: {
+          findUnique: (args: { where: { id: string } }) => Promise<{
+            criticalHours: number;
+            highHours: number;
+            mediumHours: number;
+            lowHours: number;
+          } | null>;
+        };
+      }
+    ).slaPolicy;
+    const slaPolicyRow = slaPolicyClient
+      ? await slaPolicyClient.findUnique({ where: { id: 'default' } }).catch(() => null)
+      : null;
+    const slaTargets = slaPolicyToTargetMap(slaPolicyRow);
+
     const [
       stats,
       analyticsData,
@@ -437,13 +460,14 @@ export class DashboardService {
         where,
         user.isManager ?? false,
         user.departmentId,
+        slaTargets,
       ),
 
       prisma.issue.findMany({
         where: {
           ...where,
           status: {
-            in: ['ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'],
+            in: ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'],
           },
         },
         include: {
@@ -456,25 +480,50 @@ export class DashboardService {
           { priority: 'desc' },
           { createdAt: 'asc' },
         ],
-        take: 50,
+        take: 80,
       }),
     ]);
 
     const blockerMap = await getLatestBlockersForIssues(
       allActiveIssues.map((issue) => issue.id)
     );
-    const enrichedActiveIssues = allActiveIssues.map((issue) => ({
+    const enrichedAllOpen = allActiveIssues.map((issue) => ({
       ...issue,
       blocker: isBlockerEligibleStatus(issue.status)
         ? blockerMap.get(issue.id) ?? null
         : null,
     }));
 
+    const enrichedActiveIssues = enrichedAllOpen.filter(
+      (issue) => issue.status !== 'REPORTED'
+    );
+
+    const dueSoonIssues = enrichedAllOpen
+      .filter((issue) => issue.status !== 'VERIFICATION')
+      .map((issue) => ({
+        issue,
+        sla: getSlaInfo(
+          {
+            status: issue.status,
+            priority: issue.priority,
+            createdAt: issue.createdAt,
+            updatedAt: issue.updatedAt,
+          },
+          slaTargets
+        ),
+      }))
+      .filter(({ sla }) => sla.state === 'due-soon')
+      .sort((a, b) => a.sla.dueAt.getTime() - b.sla.dueAt.getTime())
+      .map(({ issue }) => issue);
+
     return {
       ...stats,
+      slaTargets,
       analytics: analyticsData,
       activeIssues: enrichedActiveIssues.slice(0, 8),
-      routeIssues: enrichedActiveIssues,
+      routeIssues: enrichedActiveIssues.slice(0, 50),
+      dueSoonIssues,
+      dueSoonCount: dueSoonIssues.length,
     };
   }
 
@@ -922,8 +971,9 @@ export class DashboardService {
     where: Prisma.IssueWhereInput,
     isManager: boolean,
     departmentId?: string | null,
+    slaTargets?: SlaTargetHoursMap | null,
   ) {
-    const [openIssues, resolvedStats, resolvedDates] = await Promise.all([
+    const [openIssues, resolvedStats, scopedIssues] = await Promise.all([
       prisma.issue.count({
         where: {
           ...where,
@@ -946,22 +996,29 @@ export class DashboardService {
         },
       }),
       prisma.issue.findMany({
-        where: {
-          ...where,
-          status: 'RESOLVED',
-        },
+        where,
         select: {
+          id: true,
+          title: true,
+          location: true,
+          status: true,
+          priority: true,
+          description: true,
+          rating: true,
+          assignedStaffId: true,
+          assignedStaff: { select: { id: true, name: true } },
           createdAt: true,
           updatedAt: true,
         },
       }),
     ]);
 
+    const resolvedDates = scopedIssues.filter((i) => i.status === 'RESOLVED');
     const resolvedIssues = resolvedStats._count._all;
 
     let averageResolutionTimeMs = 0;
 
-    if (resolvedIssues > 0) {
+    if (resolvedDates.length > 0) {
       const totalResolutionTimeMs =
         // ⚡ Bolt: Prevent unnecessary `new Date()` allocations inside array reduction
         resolvedDates.reduce((sum, issue) => {
@@ -973,8 +1030,57 @@ export class DashboardService {
         }, 0);
 
       averageResolutionTimeMs =
-        totalResolutionTimeMs / resolvedIssues;
+        totalResolutionTimeMs / resolvedDates.length;
     }
+
+    let overdueIssues = 0;
+    let dueSoonIssues = 0;
+    for (const issue of scopedIssues) {
+      if (
+        issue.status === 'RESOLVED' ||
+        issue.status === 'REJECTED' ||
+        issue.status === 'VERIFICATION'
+      ) {
+        continue;
+      }
+      const sla = getSlaInfo(
+        {
+          status: issue.status,
+          priority: issue.priority,
+          createdAt: issue.createdAt,
+          updatedAt: issue.updatedAt,
+        },
+        slaTargets
+      );
+      if (sla.state === 'overdue') overdueIssues += 1;
+      else if (sla.state === 'due-soon') dueSoonIssues += 1;
+    }
+
+    const auditClient = (
+      prisma as unknown as {
+        auditLog?: {
+          findMany: (args: unknown) => Promise<DisputeAuditLogInput[]>;
+        };
+      }
+    ).auditLog;
+
+    const issueIds = scopedIssues.map((i) => i.id);
+    const disputeLogs: DisputeAuditLogInput[] =
+      issueIds.length > 0 && auditClient?.findMany
+        ? await auditClient
+            .findMany({
+              where: {
+                targetType: 'Issue',
+                action: 'student.issue.verification_disputed',
+                targetId: { in: issueIds },
+              },
+              orderBy: { createdAt: 'desc' },
+              select: { targetId: true, createdAt: true, metadata: true },
+            })
+            .catch(() => [])
+        : [];
+
+    const firstTimeFix = computeFirstTimeFixMetrics(scopedIssues, disputeLogs);
 
     let studentSatisfaction = 0;
     const averageRating = resolvedStats._avg.rating ?? 0;
@@ -991,6 +1097,8 @@ export class DashboardService {
       resolvedCount: number;
       averageRating: number | null;
       ratingsCount: number;
+      firstTimeFixRate: number | null;
+      disputedCount: number;
     }> = [];
 
     if (isManager && departmentId) {
@@ -1004,11 +1112,14 @@ export class DashboardService {
             id: true,
             name: true,
             assignedIssues: {
-              where: {
-                status: 'RESOLVED',
-              },
               select: {
+                id: true,
+                title: true,
+                location: true,
+                status: true,
+                description: true,
                 rating: true,
+                updatedAt: true,
               },
             },
           },
@@ -1016,11 +1127,13 @@ export class DashboardService {
 
       scoreboard = staffMembers.map(
         (staff) => {
-          const resolvedCount =
-            staff.assignedIssues.length;
+          const resolvedAssigned = staff.assignedIssues.filter(
+            (issue) => issue.status === 'RESOLVED'
+          );
+          const resolvedCount = resolvedAssigned.length;
 
           const ratedIssues =
-            staff.assignedIssues.filter(
+            resolvedAssigned.filter(
               (issue) =>
                 issue.rating !== null &&
                 issue.rating !== undefined,
@@ -1044,6 +1157,15 @@ export class DashboardService {
             );
           }
 
+          const techIssueIds = new Set(staff.assignedIssues.map((i) => i.id));
+          const techDisputes = disputeLogs.filter(
+            (log) => log.targetId && techIssueIds.has(log.targetId)
+          );
+          const techFtf = computeFirstTimeFixMetrics(
+            staff.assignedIssues,
+            techDisputes
+          );
+
           return {
             id: staff.id,
             name: staff.name,
@@ -1054,6 +1176,8 @@ export class DashboardService {
                 : null,
             ratingsCount:
               ratedIssues.length,
+            firstTimeFixRate: techFtf.firstTimeFixRate,
+            disputedCount: techFtf.disputedIssuesCount,
           };
         },
       );
@@ -1079,10 +1203,13 @@ export class DashboardService {
     return {
       openIssues,
       resolvedIssues,
+      overdueIssues,
+      dueSoonIssues,
       averageResolutionTimeMs,
       studentSatisfaction,
       averageRating,
       ratingsCount: resolvedStats._count.rating || 0,
+      firstTimeFix,
       scoreboard,
     };
   }

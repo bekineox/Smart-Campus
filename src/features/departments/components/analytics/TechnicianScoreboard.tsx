@@ -32,6 +32,7 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
               <tr className="border-b border-border text-muted-foreground font-semibold">
                 <th className="pb-3 pr-4 font-bold uppercase text-[11px] tracking-wider">Technician</th>
                 <th className="pb-3 px-4 font-bold uppercase text-[11px] tracking-wider text-center">Resolved Issues</th>
+                <th className="pb-3 px-4 font-bold uppercase text-[11px] tracking-wider text-center">First-Time Fix</th>
                 <th className="pb-3 pl-4 font-bold uppercase text-[11px] tracking-wider text-right">Satisfaction Score</th>
               </tr>
             </thead>
@@ -43,6 +44,20 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
                     <span className="inline-flex items-center justify-center bg-emerald-500/10 text-emerald-700 px-2.5 py-0.5 rounded-full text-[12px] font-bold">
                       {tech.resolvedCount}
                     </span>
+                  </td>
+                  <td className="py-3.5 px-4 text-center tabular-nums">
+                    {tech.firstTimeFixRate !== undefined && tech.firstTimeFixRate !== null ? (
+                      <div className="inline-flex items-center gap-1.5">
+                        <span className="font-semibold text-foreground">{tech.firstTimeFixRate}%</span>
+                        {(tech.disputedCount ?? 0) > 0 && (
+                          <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700">
+                            {tech.disputedCount} disputed
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground text-[12px]">—</span>
+                    )}
                   </td>
                   <td className="py-3.5 pl-4 text-right">
                     {tech.averageRating !== null ? (

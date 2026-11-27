@@ -3,6 +3,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
 import { parseQrScanParams } from '@/features/issues/utils/qr-location';
+import type { DiagnosticSummary } from '@/features/issues/utils/canned-updates';
 
 export interface LocationHistoryItem {
   id: string;
@@ -18,6 +19,7 @@ export interface LocationHistoryItem {
   updatedAt: string;
   assignedDepartment?: { name: string } | null;
   hasUpvoted?: boolean;
+  diagnosticSummary?: DiagnosticSummary;
 }
 
 export interface LocationHistoryResponse {

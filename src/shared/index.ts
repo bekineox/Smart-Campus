@@ -329,3 +329,18 @@ export const ShiftHandoffSchema = z
     }
   });
 export type ShiftHandoffDto = z.infer<typeof ShiftHandoffSchema>;
+
+// Pre-Verification Diagnostic Summary
+export const DiagnosticSummarySchema = z.object({
+  rootCause: z.string().trim().max(240).optional().default(''),
+  actionTaken: z.string().trim().max(400).optional().default(''),
+  partsUsed: z.string().trim().max(240).optional().nullable(),
+  safetyTested: z.boolean().optional().default(false),
+});
+export type DiagnosticSummaryDto = z.infer<typeof DiagnosticSummarySchema>;
+
+export const UpdateIssueStatusSchema = z.object({
+  status: IssueStatusEnum,
+  diagnosticSummary: DiagnosticSummarySchema.optional().nullable(),
+});
+export type UpdateIssueStatusDto = z.infer<typeof UpdateIssueStatusSchema>;

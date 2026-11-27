@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
 import { uploadIssueAfterPhoto } from '@/features/issues/utils/upload-client';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
-import type { WorkBlockerReason } from '@/shared';
+import type { DiagnosticSummaryDto, WorkBlockerReason } from '@/shared';
 import type { IssueDetailData, IssueStatus, WorkLog } from '@/features/issues/components/detail/types';
 
 export function useDepartmentIssue(issueId: string, token: string | null | undefined) {
@@ -109,14 +109,19 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
   const workLogs: WorkLog[] = [];
 
   const updateStatusMutation = useMutation({
-    mutationFn: async (nextStatus: IssueStatus) => {
+    mutationFn: async (
+      input:
+        | IssueStatus
+        | { status: IssueStatus; diagnosticSummary?: DiagnosticSummaryDto | null }
+    ) => {
+      const payload = typeof input === 'string' ? { status: input } : input;
       const response = await fetchWithAuth(`/api/issues/${issueId}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ status: nextStatus }),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -128,6 +133,9 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
+      queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
     },
   });
 

@@ -1,4 +1,4 @@
-import { Inbox, CheckCircle2, Clock, AlertTriangle, Star } from 'lucide-react';
+import { Inbox, CheckCircle2, Clock, AlertTriangle, Star, ShieldCheck } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import type { AnalyticsData } from '../../types';
 
@@ -18,9 +18,10 @@ type PerformanceMetricsProps = {
 
 export function PerformanceMetrics({ data }: PerformanceMetricsProps) {
   const overduePercent = data.openIssues ? Math.round((data.overdueIssues / data.openIssues) * 100) : 0;
+  const ftf = data.firstTimeFix;
 
   return (
-    <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+    <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {/* Card: Open Issues */}
       <Card className="hover:shadow-md hover:border-amber-500/30 transition-all duration-300 relative overflow-hidden bg-card">
         <div className="absolute top-0 left-0 w-full h-[3px] bg-amber-500" />
@@ -88,6 +89,25 @@ export function PerformanceMetrics({ data }: PerformanceMetricsProps) {
           </div>
           <p className="text-[11px] text-muted-foreground mt-1">
             {data.ratingsCount > 0 ? `${data.averageRating.toFixed(1)} / 5.0 (${data.ratingsCount} ratings)` : 'No ratings submitted'}
+          </p>
+        </CardContent>
+      </Card>
+
+      {/* Card: First-Time-Fix Rate */}
+      <Card className="hover:shadow-md hover:border-teal-500/30 transition-all duration-300 relative overflow-hidden bg-card">
+        <div className="absolute top-0 left-0 w-full h-[3px] bg-teal-500" />
+        <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+          <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">First-Time Fix</span>
+          <ShieldCheck className="h-4 w-4 text-teal-600" />
+        </CardHeader>
+        <CardContent>
+          <div className="text-3xl font-black text-foreground">
+            {ftf && ftf.firstTimeFixRate !== null ? `${ftf.firstTimeFixRate}%` : 'N/A'}
+          </div>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            {ftf && ftf.evaluatedCount > 0
+              ? `${ftf.verifiedFirstTryCount}/${ftf.evaluatedCount} verified 1st try · ${ftf.disputedIssuesCount} disputed`
+              : 'No verified completions yet'}
           </p>
         </CardContent>
       </Card>

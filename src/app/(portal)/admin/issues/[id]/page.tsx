@@ -107,7 +107,9 @@ export default function AdminIssueDetailPage() {
           ? setBlockerMutation.error.message
           : null
       }
-      onStatusChange={(status) => updateStatusMutation.mutate(status)}
+      onStatusChange={(status, diagnosticSummary) =>
+        updateStatusMutation.mutate({ status, diagnosticSummary })
+      }
       onSaveBlocker={(payload) => setBlockerMutation.mutate(payload)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}
       onAssignDepartment={(deptId) => routeDepartmentMutation.mutate(deptId)}

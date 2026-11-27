@@ -1,10 +1,16 @@
 import { NextResponse } from 'next/server';
+import { ZodError } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { UpdateIssueStatusSchema } from '@/shared';
 import { createNotification } from '@/features/notifications/services/notification.service';
 import { createAuditLog } from '@/lib/audit';
 import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
 import { clearBlockerOnTerminalTransition } from '@/features/issues/services/work-blocker.service';
+import {
+  formatDiagnosticWorkLog,
+  hasDiagnosticContent,
+} from '@/features/issues/utils/canned-updates';
 import { Prisma, IssueStatus } from '@prisma/client';
 
 export async function PATCH(
@@ -20,7 +26,9 @@ export async function PATCH(
 
   try {
     const body = await req.json();
-    const newStatus = body.status;
+    const parsed = UpdateIssueStatusSchema.parse(body);
+    const newStatus = parsed.status;
+    const diagnosticSummary = parsed.diagnosticSummary ?? null;
 
     const issue = await prisma.issue.findUnique({ where: { id } });
     if (!issue) {
@@ -41,6 +49,21 @@ export async function PATCH(
       where: { id },
       data: updateData,
     });
+
+    if (
+      newStatus === 'VERIFICATION' &&
+      diagnosticSummary &&
+      hasDiagnosticContent(diagnosticSummary)
+    ) {
+      await prisma.comment.create({
+        data: {
+          issueId: id,
+          authorId: user.id,
+          isInternal: true,
+          content: formatDiagnosticWorkLog(diagnosticSummary),
+        },
+      });
+    }
 
     await clearBlockerOnTerminalTransition(id, newStatus, issue.title, user, req);
 
@@ -69,12 +92,21 @@ export async function PATCH(
           title: issue.title,
           before: { status: issue.status },
           after: { status: updated.status },
+          ...(diagnosticSummary && hasDiagnosticContent(diagnosticSummary)
+            ? { diagnosticSummary }
+            : {}),
         },
       });
     }
 
     return NextResponse.json(updated);
   } catch (error) {
+    if (error instanceof ZodError) {
+      return NextResponse.json(
+        { message: 'Validation failed', errors: error.errors },
+        { status: 400 }
+      );
+    }
     if (error instanceof Error) {
       return NextResponse.json({ message: 'Failed to update status' }, { status: 500 });
     }
