@@ -571,8 +571,8 @@ export class IssueService {
         include: updateIssueInclude,
       });
 
-      // Create audit log for admin mutations (inside transaction for atomicity)
-      if (user.role === 'ADMIN') {
+      // Create audit log for admin and staff mutations (inside transaction for atomicity)
+      if (user.role === 'ADMIN' || user.role === 'STAFF') {
         await this.createAuditLogForUpdate(tx, user, id, sanitizedData, existingIssue, issue, req);
       }
 
@@ -617,13 +617,15 @@ export class IssueService {
     issue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
     req: Request
   ) {
+    const action = user.role === 'ADMIN' ? 'admin.issue.update' : 'staff.issue.update';
     await tx.auditLog.create({
       data: {
         actorId: user.id,
-        action: 'admin.issue.update',
+        action,
         targetType: 'Issue',
         targetId: id,
         metadata: JSON.parse(JSON.stringify({
+          title: issue.title,
           changedFields: Object.keys(sanitizedData),
           before: {
             status: existingIssue.status,

@@ -55,14 +55,18 @@ export async function PATCH(
       );
     }
 
-    if (user.role === 'ADMIN') {
+    if (user.role === 'ADMIN' || user.role === 'STAFF') {
       await createAuditLog({
         req,
         actor: user,
-        action: 'admin.issue.update_status',
+        action: user.role === 'ADMIN' ? 'admin.issue.update_status' : 'staff.issue.update_status',
         targetType: 'Issue',
         targetId: id,
-        metadata: { before: { status: issue.status }, after: { status: updated.status } },
+        metadata: {
+          title: issue.title,
+          before: { status: issue.status },
+          after: { status: updated.status },
+        },
       });
     }
 

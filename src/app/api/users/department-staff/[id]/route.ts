@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { createAuditLog } from '@/lib/audit';
 import { StaffAvailabilityEnum } from '@/shared';
 
 const UpdateStaffDispatchProfileSchema = z
@@ -41,7 +42,7 @@ export async function PATCH(
 
     const target = await prisma.user.findUnique({
       where: { id },
-      select: { id: true, role: true, departmentId: true },
+      select: { id: true, name: true, role: true, departmentId: true, availability: true, specialty: true },
     });
 
     if (!target) {
@@ -81,6 +82,19 @@ export async function PATCH(
         email: true,
         availability: true,
         specialty: true,
+      },
+    });
+
+    await createAuditLog({
+      req,
+      actor: user,
+      action: 'staff.dispatch_profile.update',
+      targetType: 'User',
+      targetId: id,
+      metadata: {
+        name: target.name,
+        before: { availability: target.availability, specialty: target.specialty },
+        after: { availability: updated.availability, specialty: updated.specialty },
       },
     });
 

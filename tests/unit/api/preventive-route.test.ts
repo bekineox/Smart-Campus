@@ -14,10 +14,15 @@ const mocks = vi.hoisted(() => ({
   transaction: vi.fn(),
   createNotification: vi.fn(),
   notifyDepartmentManagers: vi.fn(),
+  createAuditLog: vi.fn(),
 }));
 
 vi.mock('@/lib/auth', () => ({
   getAuthUser: mocks.getAuthUser,
+}));
+
+vi.mock('@/lib/audit', () => ({
+  createAuditLog: mocks.createAuditLog,
 }));
 
 vi.mock('@/lib/prisma', () => ({

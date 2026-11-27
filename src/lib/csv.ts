@@ -29,8 +29,13 @@ export function buildCsvString(headers: string[], rows: CsvCell[][]): string {
 
 /**
  * Trigger a client-side UTF-8 CSV download with a clean filename.
+ * Returns false and skips downloading if there are zero data rows.
  */
-export function downloadCsv(filename: string, headers: string[], rows: CsvCell[][]): void {
+export function downloadCsv(filename: string, headers: string[], rows: CsvCell[][]): boolean {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return false;
+  }
+
   const csv = `\uFEFF${buildCsvString(headers, rows)}`;
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -42,6 +47,7 @@ export function downloadCsv(filename: string, headers: string[], rows: CsvCell[]
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+  return true;
 }
 
 export function getCsvDateStamp(): string {

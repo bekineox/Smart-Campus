@@ -272,10 +272,16 @@ export default function AdminDashboardPage() {
                     Recent Administrative Activity
                   </h2>
                   <p className="mt-0.5 text-[12px] text-muted-foreground">
-                    Verified system & governance audit trail
+                    Verified system &amp; governance audit trail
                   </p>
                 </div>
-                <Activity className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                <Link
+                  href="/admin/audit-logs"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline"
+                >
+                  <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+                  View full trail
+                </Link>
               </div>
               <CardContent className="p-0">
                 {isLoading ? (

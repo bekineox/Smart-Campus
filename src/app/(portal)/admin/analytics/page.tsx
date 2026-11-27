@@ -57,6 +57,7 @@ export default function AnalyticsPage() {
   };
 
   const handleExportCsv = () => {
+    if (stats.total === 0) return;
     const rows: CsvCell[][] = [
       ["Summary", "Total Reported Issues", stats.total],
       ["Summary", "Active Queue", stats.activeQueue],
@@ -106,7 +107,7 @@ export default function AnalyticsPage() {
               type="button"
               variant="outline"
               className="h-9 gap-1.5"
-              disabled={isLoading || isError}
+              disabled={isLoading || isError || stats.total === 0}
               onClick={handleExportCsv}
             >
               <Download className="h-3.5 w-3.5" />

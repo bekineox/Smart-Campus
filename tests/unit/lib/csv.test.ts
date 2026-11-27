@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { buildCsvString, escapeCsvCell } from '@/lib/csv';
+import { describe, expect, it, vi } from 'vitest';
+import { buildCsvString, downloadCsv, escapeCsvCell } from '@/lib/csv';
+import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
 
 describe('csv utilities', () => {
   it('escapes commas, quotes, and newlines per RFC 4180', () => {
@@ -28,5 +29,15 @@ describe('csv utilities', () => {
     expect(csv).toBe(
       'Ticket,Title,Affected\r\n#WTR-0001,"Pipe leak, Block B",12\r\n#ELE-0002,Power outage,45'
     );
+  });
+
+  it('refuses to trigger download when rows are empty', () => {
+    const createElementSpy = vi.spyOn(document, 'createElement');
+
+    expect(downloadCsv('empty-export', ['ColA', 'ColB'], [])).toBe(false);
+    expect(exportIssuesCsv('empty-issues', [])).toBe(false);
+    expect(createElementSpy).not.toHaveBeenCalled();
+
+    createElementSpy.mockRestore();
   });
 });

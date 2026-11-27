@@ -22,6 +22,7 @@ import {
   Bell,
   CalendarClock,
   QrCode,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -146,6 +147,13 @@ const adminNavigation: PortalConfig = {
           icon: BarChart3,
           permission: 'analytics:view',
           shortcut: 'G then A',
+        },
+        {
+          label: 'Audit Logs',
+          href: '/admin/audit-logs',
+          icon: ShieldCheck,
+          permission: 'analytics:view',
+          shortcut: 'G then L',
         },
       ],
     },

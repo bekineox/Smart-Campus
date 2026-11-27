@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { getAuthUser } from '@/lib/auth';
+import { createAuditLog } from '@/lib/audit';
 import { CreatePreventiveScheduleSchema } from '@/shared';
 import {
   PreventiveService,
@@ -41,6 +42,29 @@ export async function POST(req: Request) {
     const body = await req.json();
     const validated = CreatePreventiveScheduleSchema.parse(body);
     const result = await PreventiveService.createOrUpdateSchedule(user, validated);
+
+    await createAuditLog({
+      req,
+      actor: user,
+      action:
+        validated.status === 'DISMISSED'
+          ? 'preventive.pattern.dismiss'
+          : 'preventive.schedule.upsert',
+      targetType: 'PreventiveSchedule',
+      targetId: result.schedule.id,
+      metadata: {
+        title: result.schedule.title,
+        category: result.schedule.category,
+        location: result.schedule.location,
+        after: {
+          status: validated.status,
+          intervalDays: validated.intervalDays,
+          assignedStaffId: validated.assignedStaffId ?? null,
+          generatedIssueId: result.createdIssue?.id ?? null,
+        },
+      },
+    });
+
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
     if (error instanceof ZodError) {

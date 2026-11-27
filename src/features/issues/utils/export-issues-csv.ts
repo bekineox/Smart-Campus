@@ -6,7 +6,11 @@ type ExportableIssue = IssueLike & {
   assignedStaff?: { id?: string; name?: string | null; email?: string | null } | null;
 };
 
-export function exportIssuesCsv(filePrefix: string, issues: ExportableIssue[]): void {
+export function exportIssuesCsv(filePrefix: string, issues: ExportableIssue[]): boolean {
+  if (!Array.isArray(issues) || issues.length === 0) {
+    return false;
+  }
+
   const headers = [
     'Ticket ID',
     'Title',
@@ -51,5 +55,5 @@ export function exportIssuesCsv(filePrefix: string, issues: ExportableIssue[]): 
     ];
   });
 
-  downloadCsv(`${filePrefix}-${getCsvDateStamp()}.csv`, headers, rows);
+  return downloadCsv(`${filePrefix}-${getCsvDateStamp()}.csv`, headers, rows);
 }
