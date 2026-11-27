@@ -78,6 +78,7 @@ describe('navigation.config', () => {
       const teamGroup = managerNav.groups.find((g) => g.label === 'Team');
       expect(teamGroup?.items.map((i) => i.href)).toContain('/department/team');
       expect(teamGroup?.items.map((i) => i.href)).toContain('/department/preventive');
+      expect(teamGroup?.items.map((i) => i.href)).toContain('/department/qr-stickers');
     });
   });
 

@@ -1,6 +1,14 @@
 import { IssueStatus, Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
+import {
+  computeStudentImpactScore,
+  evaluateStudentBadges,
+  formatLeaderboardDisplayName,
+  getHighestEarnedBadgeTitle,
+  type LeaderboardEntry,
+  type StudentImpactStats,
+} from '@/features/dashboard/utils/campus-impact';
 
 export class DashboardService {
   /**
@@ -375,6 +383,9 @@ export class DashboardService {
       recentIssuesRaw,
       recentUpdates,
       trendingIssues,
+      recentlyFixedRaw,
+      myIssueImpactRaw,
+      studentContributorsRaw,
     ] = await Promise.all([
       prisma.issue.count({
         where: {
@@ -447,6 +458,71 @@ export class DashboardService {
       }),
 
       this.getTrendingIssues(),
+
+      prisma.issue.findMany({
+        where: { status: 'RESOLVED' },
+        orderBy: [
+          { afterImageUrl: { sort: 'desc', nulls: 'last' } },
+          { updatedAt: 'desc' },
+        ],
+        take: 6,
+        select: {
+          id: true,
+          title: true,
+          category: true,
+          location: true,
+          createdAt: true,
+          updatedAt: true,
+          afterImageUrl: true,
+          affectedStudentsCount: true,
+          rating: true,
+          resolutionFeedback: true,
+          assignedDepartment: { select: { name: true } },
+          author: { select: { name: true } },
+          images: {
+            take: 1,
+            orderBy: { createdAt: 'asc' },
+            select: { secure_url: true },
+          },
+        },
+      }),
+
+      prisma.issue.findMany({
+        where: {
+          authorId: studentId,
+          status: { not: 'REJECTED' },
+        },
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          affectedStudentsCount: true,
+          rating: true,
+        },
+      }),
+
+      prisma.user.findMany({
+        where: {
+          role: 'STUDENT',
+          issues: { some: { status: { not: 'REJECTED' } } },
+        },
+        select: {
+          id: true,
+          name: true,
+          issues: {
+            where: { status: { not: 'REJECTED' } },
+            select: {
+              status: true,
+              affectedStudentsCount: true,
+              rating: true,
+            },
+          },
+          _count: {
+            select: { upvotes: true },
+          },
+        },
+        take: 50,
+      }),
     ]);
 
     let myOpenIssues = 0;
@@ -478,6 +554,105 @@ export class DashboardService {
       hasUpvoted: upvotes.length > 0,
     }));
 
+    const recentlyFixed = recentlyFixedRaw.map((item) => ({
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      location: item.location,
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
+      beforeImageUrl: item.images[0]?.secure_url ?? null,
+      afterImageUrl: item.afterImageUrl ?? null,
+      affectedStudentsCount: item.affectedStudentsCount,
+      rating: item.rating ?? null,
+      resolutionFeedback: item.resolutionFeedback ?? null,
+      departmentName: item.assignedDepartment?.name ?? null,
+      reporterDisplayName: formatLeaderboardDisplayName(item.author?.name),
+    }));
+
+    let myTotalAffectedHelped = 0;
+    let myMaxAffectedOnSingleReport = 0;
+    let myVerifiedWithFeedbackCount = 0;
+    const awaitingVerification: Array<{ id: string; title: string }> = [];
+
+    for (const item of myIssueImpactRaw) {
+      myTotalAffectedHelped += item.affectedStudentsCount;
+      if (item.affectedStudentsCount > myMaxAffectedOnSingleReport) {
+        myMaxAffectedOnSingleReport = item.affectedStudentsCount;
+      }
+      if (item.status === 'RESOLVED' && (item.rating !== null || item.affectedStudentsCount > 0)) {
+        if (item.rating !== null) myVerifiedWithFeedbackCount += 1;
+      }
+      if (item.status === 'VERIFICATION' && awaitingVerification.length < 3) {
+        awaitingVerification.push({ id: item.id, title: item.title });
+      }
+    }
+
+    const myImpactStats: StudentImpactStats = {
+      reportsCount: myReports,
+      resolvedCount: myResolvedIssues,
+      totalAffectedHelped: myTotalAffectedHelped,
+      maxAffectedOnSingleReport: myMaxAffectedOnSingleReport,
+      votesGiven: votesContributed,
+      verifiedWithFeedbackCount: myVerifiedWithFeedbackCount,
+    };
+
+    const myBadges = evaluateStudentBadges(myImpactStats);
+    const myImpactScore = computeStudentImpactScore(myImpactStats);
+
+    const scoredContributors = studentContributorsRaw
+      .map((student) => {
+        const reportsCount = student.issues.length;
+        let resolvedCount = 0;
+        let totalAffectedHelped = 0;
+        let maxAffectedOnSingleReport = 0;
+        let verifiedWithFeedbackCount = 0;
+
+        for (const iss of student.issues) {
+          totalAffectedHelped += iss.affectedStudentsCount;
+          if (iss.affectedStudentsCount > maxAffectedOnSingleReport) {
+            maxAffectedOnSingleReport = iss.affectedStudentsCount;
+          }
+          if (iss.status === 'RESOLVED') {
+            resolvedCount += 1;
+            if (iss.rating !== null) verifiedWithFeedbackCount += 1;
+          }
+        }
+
+        const contribStats: StudentImpactStats = {
+          reportsCount,
+          resolvedCount,
+          totalAffectedHelped,
+          maxAffectedOnSingleReport,
+          votesGiven: student._count.upvotes,
+          verifiedWithFeedbackCount,
+        };
+
+        return {
+          id: student.id,
+          displayName: formatLeaderboardDisplayName(student.name),
+          isCurrentUser: student.id === studentId,
+          impactScore: computeStudentImpactScore(contribStats),
+          reportsCount,
+          resolvedCount,
+          studentsHelped: totalAffectedHelped,
+          topBadgeTitle: getHighestEarnedBadgeTitle(contribStats),
+        };
+      })
+      .sort((a, b) => {
+        if (b.impactScore !== a.impactScore) return b.impactScore - a.impactScore;
+        if (b.resolvedCount !== a.resolvedCount) return b.resolvedCount - a.resolvedCount;
+        return b.studentsHelped - a.studentsHelped;
+      });
+
+    const myRankIndex = scoredContributors.findIndex((c) => c.id === studentId);
+    const myRank = myRankIndex >= 0 ? myRankIndex + 1 : null;
+
+    const leaderboard: LeaderboardEntry[] = scoredContributors.slice(0, 5).map((entry, idx) => ({
+      rank: idx + 1,
+      ...entry,
+    }));
+
     return {
       stats: {
         myReports,
@@ -493,6 +668,15 @@ export class DashboardService {
       recentIssues,
       recentUpdates,
       trendingIssues,
+      recentlyFixed,
+      awaitingVerification,
+      impactSummary: {
+        impactScore: myImpactScore,
+        rank: myRank,
+        studentsHelped: myTotalAffectedHelped,
+        badges: myBadges,
+      },
+      leaderboard,
     };
   }
 

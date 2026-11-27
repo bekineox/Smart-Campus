@@ -9,6 +9,8 @@ import { IssueCard } from "@/features/issues/components/issue-card";
 import { CategoryIconBadge } from "@/features/issues/components/category-icon";
 import { RecentIssues } from "@/features/dashboard/components/RecentIssues";
 import { OverviewMetricCard } from "@/features/dashboard/components/OverviewMetricCard";
+import { VerifiedImpactFeed } from "@/features/dashboard/components/VerifiedImpactFeed";
+import { CampusFixItLeaderboard } from "@/features/dashboard/components/CampusFixItLeaderboard";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { CardSkeletonList } from "@/components/ui/feedback/loading-state";
 import { PageContainer } from "@/components/layout/page-container";
@@ -40,6 +42,10 @@ export default function DashboardPage() {
     recentIssues,
     trendingIssues,
     mappedRecentUpdates,
+    recentlyFixed,
+    awaitingVerification,
+    impactSummary,
+    leaderboard,
   } = useStudentDashboard();
 
   const campusTotal = campusStats.openIssues + campusStats.resolvedIssues;
@@ -106,6 +112,13 @@ export default function DashboardPage() {
             ))}
           </div>
         </section>
+
+        {/* Recently Fixed on Campus ("You Spoke, We Fixed") */}
+        <VerifiedImpactFeed
+          items={recentlyFixed}
+          awaitingVerification={awaitingVerification}
+          isLoading={isLoading}
+        />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* Recent Campus Issues */}
@@ -230,6 +243,15 @@ export default function DashboardPage() {
                 )}
               </CardContent>
             </Card>
+
+            <CampusFixItLeaderboard
+              impactScore={impactSummary.impactScore}
+              rank={impactSummary.rank}
+              studentsHelped={impactSummary.studentsHelped}
+              badges={impactSummary.badges}
+              leaderboard={leaderboard}
+              isLoading={isLoading}
+            />
 
             <RecentIssues
               title="Top Active Issues"

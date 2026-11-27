@@ -21,6 +21,7 @@ import {
   ClipboardList,
   Bell,
   CalendarClock,
+  QrCode,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -103,6 +104,12 @@ const adminNavigation: PortalConfig = {
           label: 'Preventive Care',
           href: '/admin/preventive',
           icon: CalendarClock,
+          permission: 'issues:view-all',
+        },
+        {
+          label: 'QR Room Stickers',
+          href: '/admin/qr-stickers',
+          icon: QrCode,
           permission: 'issues:view-all',
         },
       ],
@@ -220,6 +227,12 @@ const staffManagerTeamGroup: NavGroup = {
       icon: CalendarClock,
       permission: 'issues:view-all',
       shortcut: 'G then P',
+    },
+    {
+      label: 'QR Room Stickers',
+      href: '/department/qr-stickers',
+      icon: QrCode,
+      permission: 'issues:view-all',
     },
   ],
 };

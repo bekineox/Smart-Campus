@@ -9,6 +9,8 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import type { DashboardMetric } from "@/features/dashboard/components/types";
+import type { LeaderboardEntry, StudentBadge } from "@/features/dashboard/utils/campus-impact";
+import type { VerifiedFixItem } from "@/features/dashboard/components/VerifiedImpactFeed";
 
 export function useStudentDashboard() {
   const router = useRouter();
@@ -32,6 +34,10 @@ export function useStudentDashboard() {
     recentIssues = [],
     recentUpdates = [],
     trendingIssues = [],
+    recentlyFixed = [],
+    awaitingVerification = [],
+    impactSummary = {},
+    leaderboard = [],
   } = dashboardData || {};
 
   const myReports: number = stats.myReports ?? 0;
@@ -100,6 +106,11 @@ export function useStudentDashboard() {
     };
   });
 
+  const impactScore: number = impactSummary.impactScore ?? 0;
+  const rank: number | null = impactSummary.rank ?? null;
+  const studentsHelped: number = impactSummary.studentsHelped ?? 0;
+  const badges: StudentBadge[] = impactSummary.badges ?? [];
+
   return {
     isLoading,
     isError,
@@ -112,5 +123,14 @@ export function useStudentDashboard() {
     recentIssues,
     trendingIssues,
     mappedRecentUpdates,
+    recentlyFixed: recentlyFixed as VerifiedFixItem[],
+    awaitingVerification: awaitingVerification as Array<{ id: string; title: string }>,
+    impactSummary: {
+      impactScore,
+      rank,
+      studentsHelped,
+      badges,
+    },
+    leaderboard: leaderboard as LeaderboardEntry[],
   };
 }

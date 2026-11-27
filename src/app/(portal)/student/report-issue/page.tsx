@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
@@ -17,9 +18,10 @@ import { CreateIssueLocationStep } from '@/features/issues/components/create/Cre
 import { CreateIssueEvidenceStep } from '@/features/issues/components/create/CreateIssueEvidenceStep';
 import { DuplicateCandidatesList } from '@/features/issues/components/create/DuplicateCandidatesList';
 import { CreateIssueStepIndicator } from '@/features/issues/components/create/CreateIssueStepIndicator';
+import { ScannedLocationBanner } from '@/features/issues/components/create/ScannedLocationBanner';
 import { useCreateIssue } from '@/features/issues/hooks/useCreateIssue';
 
-export default function CreateIssuePage() {
+function CreateIssueContent() {
   const { state, actions } = useCreateIssue();
 
   return (
@@ -43,6 +45,15 @@ export default function CreateIssuePage() {
             </Link>
           </PageHeaderActions>
         </PageHeader>
+
+        <ScannedLocationBanner
+          qrContext={state.qrContext}
+          history={state.locationHistory}
+          isLoading={state.locationHistoryLoading}
+          supportingId={state.supportingDuplicateId}
+          onSupportIssue={actions.supportDuplicate}
+          onEditLocation={() => actions.setStep(2)}
+        />
 
         <CreateIssueStepIndicator step={state.step} />
 
@@ -174,5 +185,24 @@ export default function CreateIssuePage() {
         </Card>
       </PageContainer>
     </div>
+  );
+}
+
+export default function CreateIssuePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <Topbar title="Report Issue" subtitle="Submit a new campus facility issue" />
+          <PageContainer size="narrow">
+            <div className="flex min-h-[40vh] items-center justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          </PageContainer>
+        </div>
+      }
+    >
+      <CreateIssueContent />
+    </Suspense>
   );
 }

@@ -1,7 +1,30 @@
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useMutation } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
+import { parseQrScanParams } from '@/features/issues/utils/qr-location';
+
+export interface LocationHistoryItem {
+  id: string;
+  title: string;
+  category: string;
+  status: string;
+  priority: string;
+  location: string;
+  supportVotesCount: number;
+  affectedStudentsCount: number;
+  afterImageUrl?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  assignedDepartment?: { name: string } | null;
+  hasUpvoted?: boolean;
+}
+
+export interface LocationHistoryResponse {
+  openIssues: LocationHistoryItem[];
+  recentResolved: LocationHistoryItem[];
+  totalResolvedAtLocation: number;
+}
 
 export interface UploadedFile {
   file: File;
@@ -21,6 +44,9 @@ export type DuplicateCandidate = {
 
 export function useCreateIssue() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const qrContext = useMemo(() => parseQrScanParams(searchParams), [searchParams]);
+  const appliedQrRef = useRef(false);
 
   const [step, setStep] = useState(1);
   const [title, setTitle] = useState('');
@@ -37,6 +63,46 @@ export function useCreateIssue() {
   const [isLocating, setIsLocating] = useState(false);
   const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
   const [supportingDuplicateId, setSupportingDuplicateId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!qrContext || appliedQrRef.current) return;
+    appliedQrRef.current = true;
+    setCategory(qrContext.category);
+    setLocation(qrContext.location);
+    if (qrContext.latitude) setLatitude(qrContext.latitude);
+    if (qrContext.longitude) setLongitude(qrContext.longitude);
+    if (qrContext.suggestedTitle) setTitle(qrContext.suggestedTitle);
+  }, [qrContext]);
+
+  const { data: locationHistory, isLoading: locationHistoryLoading } =
+    useQuery<LocationHistoryResponse>({
+      queryKey: [
+        'qr-location-history',
+        qrContext?.location ?? '',
+        qrContext?.assetId ?? '',
+        qrContext?.category ?? '',
+      ],
+      queryFn: async () => {
+        if (!qrContext) {
+          return { openIssues: [], recentResolved: [], totalResolvedAtLocation: 0 };
+        }
+        const params = new URLSearchParams();
+        if (qrContext.location) params.set('location', qrContext.location);
+        if (qrContext.building) params.set('building', qrContext.building);
+        if (qrContext.room) params.set('room', qrContext.room);
+        if (qrContext.assetId) params.set('assetId', qrContext.assetId);
+        if (qrContext.category) params.set('category', qrContext.category);
+        if (qrContext.latitude) params.set('lat', qrContext.latitude);
+        if (qrContext.longitude) params.set('lng', qrContext.longitude);
+
+        const res = await fetchWithAuth(`/api/issues/location-history?${params.toString()}`);
+        if (!res.ok) {
+          return { openIssues: [], recentResolved: [], totalResolvedAtLocation: 0 };
+        }
+        return res.json();
+      },
+      enabled: Boolean(qrContext?.isPreFilled),
+    });
 
   const createMutation = useMutation({
     mutationFn: async (formData: FormData) => {
@@ -238,8 +304,12 @@ export function useCreateIssue() {
       isLocating,
       isCheckingDuplicates,
       supportingDuplicateId,
+      qrContext,
+      locationHistory,
+      locationHistoryLoading,
     },
     actions: {
+      setStep,
       setTitle,
       setDescription,
       setCategory,
