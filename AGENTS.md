@@ -11,3 +11,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **Build & Prisma (`package.json`)**: Keep `"build": "prisma generate && next build"` so Vercel cached builds always regenerate Prisma Client for the deployment runtime.
 - **Required Vercel env vars**: `DATABASE_URL` (Neon/Postgres pooled TLS URL with `sslmode=require`), `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, and Cloudinary credentials.
 - **Database errors in auth routes**: Auth endpoints (`/api/auth/login`, `register`, `google`, `refresh`) must use `isDatabaseConnectionError` (`503`) and safe JSON parsing (`parseJsonBody` -> `400`) rather than crashing with unhandled errors.
+
+## Verification & Test Workflow
+
+- **Fast checks during iteration**: Run `.\node_modules\.bin\tsc.cmd --noEmit`, targeted `eslint` on modified files, and only the relevant `vitest` spec(s) (`vitest run <path>`).
+- **Full suite & production build**: Reserve full `vitest run` (30 files / jsdom setup) and `next build --webpack` for the final pre-release check or after changes to auth, API routes, `next.config.ts`, `package.json`, or routing.
