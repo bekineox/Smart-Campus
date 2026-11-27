@@ -219,3 +219,47 @@ export const AdminBulkTriageSchema = z
     { message: 'Provide a department, priority, or status update' }
   );
 export type AdminBulkTriageDto = z.infer<typeof AdminBulkTriageSchema>;
+
+export const AdvisoryAudienceEnum = z.enum(['ALL', 'STUDENTS', 'STAFF', 'MANAGERS', 'DEPARTMENT']);
+export type AdvisoryAudience = z.infer<typeof AdvisoryAudienceEnum>;
+
+export const AdvisorySeverityEnum = z.enum(['INFO', 'MAINTENANCE', 'EMERGENCY']);
+export type AdvisorySeverity = z.infer<typeof AdvisorySeverityEnum>;
+
+export const CreateCampusAdvisorySchema = z
+  .object({
+    title: z.string().trim().min(3, 'Title is required').max(120).optional(),
+    message: z.string().trim().min(5, 'Announcement message is too short').max(500),
+    audience: AdvisoryAudienceEnum.default('ALL'),
+    severity: AdvisorySeverityEnum.default('INFO'),
+    departmentId: z.string().uuid().nullable().optional(),
+    pinBanner: z.boolean().default(false),
+    expiresAt: z.string().datetime().nullable().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.audience === 'DEPARTMENT' && !data.departmentId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['departmentId'],
+        message: 'Select a target department when targeting a specific department.',
+      });
+    }
+    if (data.pinBanner && data.expiresAt) {
+      const exp = new Date(data.expiresAt);
+      if (Number.isNaN(exp.getTime()) || exp.getTime() <= Date.now()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['expiresAt'],
+          message: 'Banner expiry time must be in the future.',
+        });
+      }
+    }
+  });
+export type CreateCampusAdvisoryDto = z.infer<typeof CreateCampusAdvisorySchema>;
+
+export const UpdateCampusAdvisorySchema = z.object({
+  isActive: z.boolean().optional(),
+  pinBanner: z.boolean().optional(),
+  expiresAt: z.string().datetime().nullable().optional(),
+});
+export type UpdateCampusAdvisoryDto = z.infer<typeof UpdateCampusAdvisorySchema>;

@@ -22,6 +22,7 @@ import { useSession } from '@/components/providers/session-provider';
 import { useTheme } from '@/components/providers/theme-provider';
 import { MobileMenuTrigger } from '@/components/layout/sidebar';
 import { CommandPalette } from '@/components/layout/command-palette';
+import { ActiveAdvisoryBanner } from '@/features/notifications/components/ActiveAdvisoryBanner';
 import { getNavigationForRole } from '@/lib/navigation.config';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -175,7 +176,8 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
   // ─── Render ──────────────────────────────────────────────────────────────
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/50 bg-card px-4 md:px-6">
+    <>
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/50 bg-card px-4 md:px-6">
       {/* Left: Mobile menu + Breadcrumbs or Title */}
       <div className="flex items-center gap-3 min-w-0">
         <MobileMenuTrigger />
@@ -382,6 +384,8 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         </div>
       </div>
     </header>
+      <ActiveAdvisoryBanner />
+    </>
   );
 }
 

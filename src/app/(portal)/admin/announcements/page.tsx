@@ -1,74 +1,225 @@
 'use client';
 
-import { fetchWithAuth } from '@/lib/api';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Clock, Megaphone, Loader2, Users } from 'lucide-react';
+import {
+  AlertOctagon,
+  Clock,
+  Info,
+  Loader2,
+  Megaphone,
+  Pin,
+  PinOff,
+  PowerOff,
+  Trash2,
+  Users,
+  Wrench,
+} from 'lucide-react';
+import { fetchWithAuth } from '@/lib/api';
+import { cn, formatRelativeTime } from '@/lib/utils';
+import type { AdvisoryAudience, AdvisorySeverity } from '@/shared';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
-import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import {
+  PageHeader,
+  PageHeaderHeading,
+  PageHeaderDescription,
+} from '@/components/layout/page-header';
 import { useToast } from '@/components/providers/toast-provider';
-import { formatRelativeTime } from '@/lib/utils';
+import {
+  ADVISORY_AUDIENCE_OPTIONS,
+  ADVISORY_SEVERITY_OPTIONS,
+  formatAudienceLabel,
+} from '@/features/notifications/utils/advisory-targeting';
 
-type AnnouncementAuditLog = {
+interface DepartmentOption {
   id: string;
+  name: string;
+  isOperational: boolean;
+}
+
+interface CampusAdvisoryRecord {
+  id: string;
+  title: string;
+  message: string;
+  audience: AdvisoryAudience;
+  severity: AdvisorySeverity;
+  departmentId?: string | null;
+  department?: { id: string; name: string } | null;
+  pinBanner: boolean;
+  expiresAt?: string | null;
+  isActive: boolean;
+  recipientCount: number;
   createdAt: string;
-  metadata?: {
-    message?: string;
-    messagePreview?: string;
-    recipients?: number;
-  } | null;
-  actor?: {
-    name?: string | null;
-    email?: string;
-  } | null;
+  createdBy?: { id: string; name?: string | null; email?: string } | null;
+}
+
+const SEVERITY_BADGE_MAP: Record<AdvisorySeverity, string> = {
+  INFO: 'border-sky-500/30 bg-sky-500/10 text-sky-700',
+  MAINTENANCE: 'border-amber-500/30 bg-amber-500/10 text-amber-700',
+  EMERGENCY: 'border-rose-500/30 bg-rose-500/10 text-rose-700',
 };
+
+function toLocalDateTimeInputValue(hoursFromNow: number): string {
+  const target = new Date(Date.now() + hoursFromNow * 60 * 60 * 1000);
+  const offsetMs = target.getTimezoneOffset() * 60_000;
+  return new Date(target.getTime() - offsetMs).toISOString().slice(0, 16);
+}
+
+function isBannerCurrentlyLive(advisory: CampusAdvisoryRecord): boolean {
+  if (!advisory.isActive || !advisory.pinBanner) return false;
+  if (!advisory.expiresAt) return true;
+  return new Date(advisory.expiresAt).getTime() > Date.now();
+}
 
 export default function AnnouncementsPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
-  const [message, setMessage] = useState('');
 
-  const { data: broadcastLogs = [], isLoading: isLogsLoading } = useQuery<AnnouncementAuditLog[]>({
-    queryKey: ['admin-announcement-logs'],
+  const [title, setTitle] = useState('');
+  const [message, setMessage] = useState('');
+  const [audience, setAudience] = useState<AdvisoryAudience>('ALL');
+  const [severity, setSeverity] = useState<AdvisorySeverity>('INFO');
+  const [departmentId, setDepartmentId] = useState('');
+  const [pinBanner, setPinBanner] = useState(false);
+  const [expiresAtLocal, setExpiresAtLocal] = useState('');
+
+  const { data: departments = [] } = useQuery<DepartmentOption[]>({
+    queryKey: ['departments'],
     queryFn: async () => {
-      const res = await fetchWithAuth('/api/audit-logs?action=admin.announcement.create&take=20');
-      if (!res.ok) throw new Error('Failed to fetch announcement history');
+      const res = await fetchWithAuth('/api/auth/departments');
+      if (!res.ok) throw new Error('Failed to load departments');
       return res.json();
     },
   });
 
+  const operationalDepartments = useMemo(
+    () => departments.filter((dept) => dept.isOperational !== false),
+    [departments]
+  );
+
+  const { data: advisoriesData, isLoading: isLogsLoading } = useQuery<{
+    advisories: CampusAdvisoryRecord[];
+  }>({
+    queryKey: ['admin-advisories'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/advisories?scope=all');
+      if (!res.ok) throw new Error('Failed to fetch campus advisories');
+      return res.json();
+    },
+  });
+
+  const advisories = advisoriesData?.advisories ?? [];
+
   const dispatchMutation = useMutation({
-    mutationFn: async (announcementMessage: string) => {
-      const res = await fetchWithAuth('/api/notifications/announcement', {
+    mutationFn: async () => {
+      const payload = {
+        title: title.trim() || undefined,
+        message: message.trim(),
+        audience,
+        severity,
+        departmentId: audience === 'DEPARTMENT' ? departmentId || null : null,
+        pinBanner,
+        expiresAt:
+          pinBanner && expiresAtLocal ? new Date(expiresAtLocal).toISOString() : null,
+      };
+
+      const res = await fetchWithAuth('/api/advisories', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: announcementMessage }),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to dispatch announcement');
+        throw new Error(err.message || 'Failed to dispatch advisory');
       }
       return res.json();
     },
     onSuccess: (data) => {
+      setTitle('');
       setMessage('');
-      queryClient.invalidateQueries({ queryKey: ['admin-announcement-logs'] });
-      toast.success(`Global announcement delivered to ${data.count ?? 'all'} campus users.`);
+      setPinBanner(false);
+      setExpiresAtLocal('');
+      queryClient.invalidateQueries({ queryKey: ['admin-advisories'] });
+      queryClient.invalidateQueries({ queryKey: ['active-advisories'] });
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+      toast.success(
+        `Advisory delivered to ${data.count ?? 0} targeted recipient(s)${
+          data.advisory?.pinBanner ? ' and pinned as an active portal banner.' : '.'
+        }`
+      );
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Error dispatching announcement');
+      toast.error(err.message || 'Error dispatching advisory');
     },
   });
 
+  const updateAdvisoryMutation = useMutation({
+    mutationFn: async ({
+      id,
+      updates,
+    }: {
+      id: string;
+      updates: { isActive?: boolean; pinBanner?: boolean };
+    }) => {
+      const res = await fetchWithAuth(`/api/advisories/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update advisory');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-advisories'] });
+      queryClient.invalidateQueries({ queryKey: ['active-advisories'] });
+      toast.success('Advisory banner status updated.');
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to update advisory');
+    },
+  });
+
+  const deleteAdvisoryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetchWithAuth(`/api/advisories/${id}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to remove advisory');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-advisories'] });
+      queryClient.invalidateQueries({ queryKey: ['active-advisories'] });
+      toast.success('Advisory deleted.');
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to delete advisory');
+    },
+  });
+
+  const selectedAudienceMeta = ADVISORY_AUDIENCE_OPTIONS.find((a) => a.value === audience);
+  const canSubmit =
+    !dispatchMutation.isPending &&
+    message.trim().length >= 5 &&
+    (audience !== 'DEPARTMENT' || Boolean(departmentId));
+
   const handleDispatch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
-    dispatchMutation.mutate(message.trim());
+    if (!canSubmit) return;
+    dispatchMutation.mutate();
   };
 
   return (
@@ -80,35 +231,137 @@ export default function AnnouncementsPage() {
             <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
               Campus Communication
             </p>
-            <PageHeaderHeading className="mt-1">Announcements</PageHeaderHeading>
+            <PageHeaderHeading className="mt-1">
+              Targeted Advisories &amp; Outage Banners
+            </PageHeaderHeading>
             <PageHeaderDescription>
-              Broadcast campus-wide operational notices to all students, department staff, and administrators.
+              Target notifications by audience or department, and pin live outage or planned maintenance banners across portals.
             </PageHeaderDescription>
           </div>
         </PageHeader>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Left Column - Compose Form */}
+          {/* Left Column - Compose Targeted Advisory */}
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-semibold">Compose Campus Broadcast</CardTitle>
+                <CardTitle className="text-base font-semibold">
+                  Compose Campus Advisory
+                </CardTitle>
                 <CardDescription>
-                  Messages appear in every user&apos;s live notification feed and are recorded in the system audit trail.
+                  Deliver live notifications to targeted roles or pin an active notice above Student &amp; Staff dashboards to prevent duplicate reports.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleDispatch} className="space-y-4">
+                <form onSubmit={handleDispatch} className="space-y-5">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="advisory-audience" className="text-xs font-semibold text-muted-foreground">
+                        Target Audience
+                      </Label>
+                      <select
+                        id="advisory-audience"
+                        value={audience}
+                        onChange={(e) => setAudience(e.target.value as AdvisoryAudience)}
+                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {ADVISORY_AUDIENCE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                      {selectedAudienceMeta && (
+                        <p className="text-[11px] text-muted-foreground">
+                          {selectedAudienceMeta.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-muted-foreground">
+                        Severity Level
+                      </Label>
+                      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Advisory severity">
+                        {ADVISORY_SEVERITY_OPTIONS.map((opt) => {
+                          const active = severity === opt.value;
+                          const Icon =
+                            opt.value === 'EMERGENCY'
+                              ? AlertOctagon
+                              : opt.value === 'MAINTENANCE'
+                              ? Wrench
+                              : Info;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setSeverity(opt.value)}
+                              className={cn(
+                                'flex flex-col items-center justify-center gap-1 rounded-md border px-2 py-2 text-[11px] font-semibold transition-colors',
+                                active
+                                  ? opt.value === 'EMERGENCY'
+                                    ? 'border-rose-500 bg-rose-500/10 text-rose-700'
+                                    : opt.value === 'MAINTENANCE'
+                                    ? 'border-amber-500 bg-amber-500/10 text-amber-700'
+                                    : 'border-sky-500 bg-sky-500/10 text-sky-700'
+                                  : 'border-border bg-background text-muted-foreground hover:bg-secondary/50'
+                              )}
+                            >
+                              <Icon className="h-3.5 w-3.5" />
+                              <span className="truncate">{opt.value === 'INFO' ? 'Info' : opt.value === 'MAINTENANCE' ? 'Maint.' : 'Outage'}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  {audience === 'DEPARTMENT' && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="advisory-department" className="text-xs font-semibold text-muted-foreground">
+                        Target Operational Department
+                      </Label>
+                      <select
+                        id="advisory-department"
+                        value={departmentId}
+                        onChange={(e) => setDepartmentId(e.target.value)}
+                        required
+                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <option value="">Select department...</option>
+                        {operationalDepartments.map((dept) => (
+                          <option key={dept.id} value={dept.id}>
+                            {dept.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="advisory-title" className="text-xs font-semibold text-muted-foreground">
+                      Advisory Title (optional — defaults by severity)
+                    </Label>
+                    <Input
+                      id="advisory-title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="e.g., Main Library AC Shutdown Until 17:00"
+                      maxLength={120}
+                    />
+                  </div>
+
                   <div className="space-y-1.5">
                     <Label htmlFor="announcement" className="text-xs font-semibold text-muted-foreground">
-                      Announcement Message
+                      Message
                     </Label>
                     <Textarea
                       id="announcement"
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="e.g., Scheduled electrical maintenance in Science Building from 14:00 to 16:00 today..."
-                      className="min-h-[140px] text-sm"
+                      placeholder="e.g., Scheduled chiller maintenance on 3rd floor until 17:00. Please avoid submitting duplicate HVAC tickets during this window."
+                      className="min-h-[120px] text-sm"
                       minLength={5}
                       maxLength={500}
                       required
@@ -117,9 +370,75 @@ export default function AnnouncementsPage() {
                       {message.length}/500 characters
                     </p>
                   </div>
+
+                  {/* Pinned Banner Settings */}
+                  <div className="space-y-3 rounded-lg border border-border bg-secondary/20 p-4">
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={pinBanner}
+                        onChange={(e) => setPinBanner(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
+                      />
+                      <div className="space-y-0.5">
+                        <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                          <Pin className="h-3.5 w-3.5 text-primary" />
+                          Pin as persistent portal banner
+                        </span>
+                        <p className="text-xs text-muted-foreground">
+                          Keeps this advisory visible at the top of targeted portals and the Issue Reporting page until dismissed, unpinned, or expired.
+                        </p>
+                      </div>
+                    </label>
+
+                    {pinBanner && (
+                      <div className="space-y-2 border-t border-border/60 pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <Label htmlFor="advisory-expiry" className="text-xs font-semibold text-muted-foreground">
+                            Banner Expiry (optional)
+                          </Label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              { label: '+2h', hours: 2 },
+                              { label: '+6h', hours: 6 },
+                              { label: '+24h', hours: 24 },
+                            ].map((preset) => (
+                              <button
+                                key={preset.label}
+                                type="button"
+                                onClick={() =>
+                                  setExpiresAtLocal(toLocalDateTimeInputValue(preset.hours))
+                                }
+                                className="rounded border border-border bg-background px-2 py-0.5 text-[11px] font-medium hover:bg-secondary"
+                              >
+                                {preset.label}
+                              </button>
+                            ))}
+                            {expiresAtLocal && (
+                              <button
+                                type="button"
+                                onClick={() => setExpiresAtLocal('')}
+                                className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+                              >
+                                Clear
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <Input
+                          id="advisory-expiry"
+                          type="datetime-local"
+                          value={expiresAtLocal}
+                          onChange={(e) => setExpiresAtLocal(e.target.value)}
+                          className="h-9 text-xs"
+                        />
+                      </div>
+                    )}
+                  </div>
+
                   <Button
                     type="submit"
-                    disabled={dispatchMutation.isPending || message.trim().length < 5}
+                    disabled={!canSubmit}
                     className="flex h-10 w-full items-center justify-center gap-2 text-sm font-semibold"
                   >
                     {dispatchMutation.isPending ? (
@@ -127,20 +446,22 @@ export default function AnnouncementsPage() {
                     ) : (
                       <Megaphone className="h-4 w-4" />
                     )}
-                    Dispatch Broadcast
+                    {pinBanner ? 'Dispatch & Pin Advisory' : 'Dispatch Targeted Advisory'}
                   </Button>
                 </form>
               </CardContent>
             </Card>
           </div>
 
-          {/* Right Column - Persisted Broadcast History */}
+          {/* Right Column - Live Banners & Advisory History */}
           <div>
             <Card className="h-full py-0">
               <div className="border-b border-border px-5 py-4">
-                <h2 className="text-[15px] font-semibold text-foreground">Broadcast History</h2>
+                <h2 className="text-[15px] font-semibold text-foreground">
+                  Advisories &amp; Live Banners
+                </h2>
                 <p className="mt-0.5 text-[12px] text-muted-foreground">
-                  Persisted campus announcements from audit logs
+                  Manage active outage banners and review audience targeting history
                 </p>
               </div>
               <CardContent className="p-0">
@@ -153,36 +474,101 @@ export default function AnnouncementsPage() {
                       </div>
                     ))}
                   </div>
-                ) : broadcastLogs.length === 0 ? (
+                ) : advisories.length === 0 ? (
                   <p className="px-5 py-12 text-center text-[12.5px] text-muted-foreground">
-                    No announcements dispatched yet.
+                    No targeted advisories dispatched yet.
                   </p>
                 ) : (
-                  <div className="max-h-[420px] divide-y divide-border/60 overflow-y-auto">
-                    {broadcastLogs.map((log) => {
-                      const text =
-                        log.metadata?.message ||
-                        log.metadata?.messagePreview ||
-                        'Campus announcement sent';
-                      const recipients = log.metadata?.recipients;
+                  <div className="max-h-[600px] divide-y divide-border/60 overflow-y-auto">
+                    {advisories.map((item) => {
+                      const liveBanner = isBannerCurrentlyLive(item);
 
                       return (
-                        <div key={log.id} className="space-y-1.5 px-5 py-3.5">
-                          <p className="text-[13px] font-medium leading-relaxed text-foreground">
-                            {text}
-                          </p>
+                        <div key={item.id} className="space-y-2 px-5 py-4">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Badge
+                                variant="outline"
+                                className={cn('text-[10px]', SEVERITY_BADGE_MAP[item.severity])}
+                              >
+                                {item.severity}
+                              </Badge>
+                              <Badge variant="outline" className="text-[10px]">
+                                {formatAudienceLabel(item.audience, item.department?.name)}
+                              </Badge>
+                              {liveBanner && (
+                                <Badge className="bg-emerald-600 text-[10px] text-white">
+                                  Live Banner
+                                </Badge>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-1">
+                              {item.pinBanner && (
+                                <Button
+                                  type="button"
+                                  size="xs"
+                                  variant="ghost"
+                                  title={item.isActive ? 'Turn off banner' : 'Re-activate banner'}
+                                  disabled={updateAdvisoryMutation.isPending}
+                                  onClick={() =>
+                                    updateAdvisoryMutation.mutate({
+                                      id: item.id,
+                                      updates: { isActive: !item.isActive },
+                                    })
+                                  }
+                                  className="h-7 gap-1 px-2 text-[11px]"
+                                >
+                                  {item.isActive ? (
+                                    <>
+                                      <PinOff className="h-3 w-3" />
+                                      End
+                                    </>
+                                  ) : (
+                                    <>
+                                      <PowerOff className="h-3 w-3" />
+                                      Ended
+                                    </>
+                                  )}
+                                </Button>
+                              )}
+                              <Button
+                                type="button"
+                                size="xs"
+                                variant="ghost"
+                                title="Delete advisory"
+                                disabled={deleteAdvisoryMutation.isPending}
+                                onClick={() => deleteAdvisoryMutation.mutate(item.id)}
+                                className="h-7 px-1.5 text-muted-foreground hover:text-destructive"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+
+                          <div>
+                            <p className="text-[13px] font-semibold text-foreground">
+                              {item.title}
+                            </p>
+                            <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">
+                              {item.message}
+                            </p>
+                          </div>
+
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                             <span className="inline-flex items-center gap-1 tabular-nums">
                               <Clock className="h-3 w-3" aria-hidden="true" />
-                              {formatRelativeTime(log.createdAt)}
+                              {formatRelativeTime(item.createdAt)}
                             </span>
-                            {typeof recipients === 'number' && (
-                              <span className="inline-flex items-center gap-1 tabular-nums">
-                                <Users className="h-3 w-3" aria-hidden="true" />
-                                {recipients} recipients
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Users className="h-3 w-3" aria-hidden="true" />
+                              {item.recipientCount} recipients
+                            </span>
+                            {item.expiresAt && (
+                              <span>
+                                Expires {new Date(item.expiresAt).toLocaleString()}
                               </span>
                             )}
-                            {log.actor?.name && <span>by {log.actor.name}</span>}
                           </div>
                         </div>
                       );
