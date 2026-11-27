@@ -2,7 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
-import { parseQrScanParams } from '@/features/issues/utils/qr-location';
+import { parseQrScanParams, type QrScanContext } from '@/features/issues/utils/qr-location';
+import {
+  buildQuickSymptomDraft,
+  type QuickSymptomPreset,
+} from '@/features/issues/utils/quick-report-presets';
 import type { DiagnosticSummary } from '@/features/issues/utils/canned-updates';
 
 export interface LocationHistoryItem {
@@ -47,10 +51,14 @@ export type DuplicateCandidate = {
 export function useCreateIssue() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const qrContext = useMemo(() => parseQrScanParams(searchParams), [searchParams]);
+  const urlQrContext = useMemo(() => parseQrScanParams(searchParams), [searchParams]);
+  const urlQuickParam = searchParams.get('quick') === '1';
   const appliedQrRef = useRef(false);
 
   const [step, setStep] = useState(1);
+  const [quickMode, setQuickMode] = useState(() => Boolean(urlQrContext || urlQuickParam));
+  const [qrContext, setQrContext] = useState<QrScanContext | null>(() => urlQrContext);
+  const [selectedSymptomId, setSelectedSymptomId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('DORMITORY');
@@ -66,15 +74,41 @@ export function useCreateIssue() {
   const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
   const [supportingDuplicateId, setSupportingDuplicateId] = useState<string | null>(null);
 
+  const applyQrContext = (nextContext: QrScanContext, enableQuickMode = true) => {
+    setError('');
+    setQrContext(nextContext);
+    setCategory(nextContext.category);
+    setLocation(nextContext.location);
+    setLatitude(nextContext.latitude || '');
+    setLongitude(nextContext.longitude || '');
+    if (nextContext.suggestedTitle && !selectedSymptomId) {
+      setTitle(nextContext.suggestedTitle);
+    }
+    if (enableQuickMode) {
+      setQuickMode(true);
+    }
+  };
+
   useEffect(() => {
-    if (!qrContext || appliedQrRef.current) return;
+    if (!urlQrContext || appliedQrRef.current) return;
     appliedQrRef.current = true;
-    setCategory(qrContext.category);
-    setLocation(qrContext.location);
-    if (qrContext.latitude) setLatitude(qrContext.latitude);
-    if (qrContext.longitude) setLongitude(qrContext.longitude);
-    if (qrContext.suggestedTitle) setTitle(qrContext.suggestedTitle);
-  }, [qrContext]);
+    setQrContext(urlQrContext);
+    setQuickMode(true);
+    setCategory(urlQrContext.category);
+    setLocation(urlQrContext.location);
+    if (urlQrContext.latitude) setLatitude(urlQrContext.latitude);
+    if (urlQrContext.longitude) setLongitude(urlQrContext.longitude);
+    if (urlQrContext.suggestedTitle) setTitle(urlQrContext.suggestedTitle);
+  }, [urlQrContext]);
+
+  const applyQuickSymptom = (symptom: QuickSymptomPreset) => {
+    setError('');
+    setSelectedSymptomId(symptom.id);
+    const draft = buildQuickSymptomDraft(symptom, qrContext);
+    setTitle(draft.title);
+    setDescription(draft.description);
+    setPriority(draft.priority);
+  };
 
   const { data: locationHistory, isLoading: locationHistoryLoading } =
     useQuery<LocationHistoryResponse>({
@@ -261,9 +295,23 @@ export function useCreateIssue() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setError('');
+
+    if (title.trim().length < 5) {
+      setError('Title must be at least 5 characters (or tap a quick symptom chip above).');
+      return;
+    }
+    if (description.trim().length < 10) {
+      setError('Description must be at least 10 characters (or tap a quick symptom chip).');
+      return;
+    }
+    if (location.trim().length < 2) {
+      setError('Please scan a room QR sticker or enter the building/location.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -292,6 +340,8 @@ export function useCreateIssue() {
   return {
     state: {
       step,
+      quickMode,
+      selectedSymptomId,
       title,
       description,
       category,
@@ -312,13 +362,19 @@ export function useCreateIssue() {
     },
     actions: {
       setStep,
+      setQuickMode,
       setTitle,
       setDescription,
-      setCategory,
+      setCategory: (nextCat: string) => {
+        setCategory(nextCat);
+        setSelectedSymptomId(null);
+      },
       setPriority,
       setLocation,
       setLatitude,
       setLongitude,
+      applyQrContext,
+      applyQuickSymptom,
       handleFileChange,
       removeFile,
       useCurrentLocation,

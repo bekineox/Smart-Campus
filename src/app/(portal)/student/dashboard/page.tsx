@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Topbar from "@/components/layout/topbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,6 +15,7 @@ import { VerifiedImpactFeed } from "@/features/dashboard/components/VerifiedImpa
 import { CampusFixItLeaderboard } from "@/features/dashboard/components/CampusFixItLeaderboard";
 import { MyBuildingsWatchCard } from "@/features/issues/components/MyBuildingsWatchCard";
 import { NeedsVerificationBanner } from "@/features/issues/components/student-detail/NeedsVerificationBanner";
+import { QrAssetScannerDialog } from "@/features/issues/components/QrAssetScannerDialog";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
 import { CardSkeletonList } from "@/components/ui/feedback/loading-state";
 import { PageContainer } from "@/components/layout/page-container";
@@ -28,6 +31,7 @@ import {
   CheckCircle2,
   Clock3,
   PlusCircle,
+  QrCode,
 } from "lucide-react";
 
 import type { IssueLike } from "@/lib/design-system";
@@ -36,6 +40,8 @@ import { useUpvoteIssue } from "@/features/issues/hooks/use-upvote-issue";
 import { useStudentDashboard } from "@/features/dashboard/hooks/use-student-dashboard";
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const [scannerOpen, setScannerOpen] = useState(false);
   const upvoteMutation = useUpvoteIssue();
   const {
     isLoading,
@@ -73,6 +79,15 @@ export default function DashboardPage() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setScannerOpen(true)}
+              className="h-9 gap-1.5 border-primary/30 bg-primary/5 text-primary hover:bg-primary/10"
+            >
+              <QrCode className="h-4 w-4" />
+              Scan Asset QR
+            </Button>
             <Link href="/student/issues">
               <Button variant="outline" className="h-9">
                 Browse Campus Issues
@@ -346,6 +361,15 @@ export default function DashboardPage() {
           </div>
         </div>
       </PageContainer>
+
+      <QrAssetScannerDialog
+        open={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScanSuccess={(result) => {
+          setScannerOpen(false);
+          router.push(result.path);
+        }}
+      />
     </div>
   );
 }

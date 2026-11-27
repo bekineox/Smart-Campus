@@ -1,8 +1,8 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2, QrCode, Zap } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
@@ -19,10 +19,13 @@ import { CreateIssueEvidenceStep } from '@/features/issues/components/create/Cre
 import { DuplicateCandidatesList } from '@/features/issues/components/create/DuplicateCandidatesList';
 import { CreateIssueStepIndicator } from '@/features/issues/components/create/CreateIssueStepIndicator';
 import { ScannedLocationBanner } from '@/features/issues/components/create/ScannedLocationBanner';
+import { QuickReportExpressCard } from '@/features/issues/components/create/QuickReportExpressCard';
+import { QrAssetScannerDialog } from '@/features/issues/components/QrAssetScannerDialog';
 import { useCreateIssue } from '@/features/issues/hooks/useCreateIssue';
 
 function CreateIssueContent() {
   const { state, actions } = useCreateIssue();
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
@@ -33,10 +36,32 @@ function CreateIssueContent() {
           <div>
             <PageHeaderHeading>Report an Issue</PageHeaderHeading>
             <PageHeaderDescription>
-              Describe the problem, pinpoint its location, and check for existing campus tickets before submitting.
+              Scan an asset QR sticker for a 15-second quick report, or fill out the guided steps below.
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setScannerOpen(true)}
+              className="gap-1.5 border-primary/30 bg-primary/5 text-primary hover:bg-primary/10"
+            >
+              <QrCode className="h-3.5 w-3.5" />
+              Scan Asset QR
+            </Button>
+            {!state.quickMode && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => actions.setQuickMode(true)}
+                className="gap-1.5"
+              >
+                <Zap className="h-3.5 w-3.5 text-amber-500" />
+                15-Sec Quick Mode
+              </Button>
+            )}
             <Link href="/student/dashboard">
               <Button variant="outline" size="sm" className="gap-1.5">
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -52,44 +77,75 @@ function CreateIssueContent() {
           isLoading={state.locationHistoryLoading}
           supportingId={state.supportingDuplicateId}
           onSupportIssue={actions.supportDuplicate}
-          onEditLocation={() => actions.setStep(2)}
+          onEditLocation={() => {
+            actions.setQuickMode(false);
+            actions.setStep(2);
+          }}
         />
 
-        <CreateIssueStepIndicator step={state.step} />
+        {state.quickMode ? (
+          <QuickReportExpressCard
+            qrContext={state.qrContext}
+            category={state.category}
+            setCategory={actions.setCategory}
+            title={state.title}
+            setTitle={actions.setTitle}
+            description={state.description}
+            setDescription={actions.setDescription}
+            location={state.location}
+            setLocation={actions.setLocation}
+            priority={state.priority}
+            setPriority={actions.setPriority}
+            selectedSymptomId={state.selectedSymptomId}
+            onApplySymptom={actions.applyQuickSymptom}
+            selectedFiles={state.selectedFiles}
+            handleFileChange={actions.handleFileChange}
+            removeFile={actions.removeFile}
+            error={state.error}
+            isSubmitting={state.isSubmitting}
+            onOpenScanner={() => setScannerOpen(true)}
+            onSubmit={() => actions.handleSubmit()}
+            onSwitchToFullForm={() => actions.setQuickMode(false)}
+          />
+        ) : (
+          <>
+            <CreateIssueStepIndicator step={state.step} />
 
-        <Card className="border-border shadow-xs">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-[18px] font-semibold">
-              {state.step === 1 && 'Issue Details'}
-              {state.step === 2 && 'Location & Priority'}
-              {state.step === 3 && 'Duplicate Check & Evidence'}
-            </CardTitle>
-            <CardDescription className="text-[13px]">
-              {state.step === 1 && 'Briefly describe what campus facility requires attention.'}
-              {state.step === 2 && 'Select a campus zone or room and set the urgency level.'}
-              {state.step === 3 &&
-                'Review similar active tickets you can support instead, or attach photos and submit.'}
-            </CardDescription>
-          </CardHeader>
+            <Card className="border-border shadow-xs">
+              <CardHeader className="pb-4">
+                <CardTitle className="text-[18px] font-semibold">
+                  {state.step === 1 && 'Issue Details'}
+                  {state.step === 2 && 'Location & Priority'}
+                  {state.step === 3 && 'Duplicate Check & Evidence'}
+                </CardTitle>
+                <CardDescription className="text-[13px]">
+                  {state.step === 1 && 'Pick a category and quick-fill symptom or describe what needs attention.'}
+                  {state.step === 2 && 'Select a campus zone or room and set the urgency level.'}
+                  {state.step === 3 &&
+                    'Review similar active tickets you can support instead, or attach photos and submit.'}
+                </CardDescription>
+              </CardHeader>
 
-          <form onSubmit={(e) => e.preventDefault()}>
-            <CardContent className="space-y-5">
-              {state.error && (
-                <div className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive">
-                  {state.error}
-                </div>
-              )}
+              <form onSubmit={(e) => e.preventDefault()}>
+                <CardContent className="space-y-5">
+                  {state.error && (
+                    <div className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 text-[13px] font-medium text-destructive">
+                      {state.error}
+                    </div>
+                  )}
 
-              {state.step === 1 && (
-                <CreateIssueDetailsStep
-                  title={state.title}
-                  setTitle={actions.setTitle}
-                  description={state.description}
-                  setDescription={actions.setDescription}
-                  category={state.category}
-                  setCategory={actions.setCategory}
-                />
-              )}
+                  {state.step === 1 && (
+                    <CreateIssueDetailsStep
+                      title={state.title}
+                      setTitle={actions.setTitle}
+                      description={state.description}
+                      setDescription={actions.setDescription}
+                      category={state.category}
+                      setCategory={actions.setCategory}
+                      selectedSymptomId={state.selectedSymptomId}
+                      onApplySymptom={actions.applyQuickSymptom}
+                    />
+                  )}
 
               {state.step === 2 && (
                 <CreateIssueLocationStep
@@ -180,9 +236,20 @@ function CreateIssueContent() {
                   </Button>
                 )}
               </div>
-            </CardContent>
-          </form>
-        </Card>
+              </CardContent>
+            </form>
+          </Card>
+          </>
+        )}
+
+        <QrAssetScannerDialog
+          open={scannerOpen}
+          onClose={() => setScannerOpen(false)}
+          onScanSuccess={(result) => {
+            actions.applyQrContext(result.context, true);
+            setScannerOpen(false);
+          }}
+        />
       </PageContainer>
     </div>
   );

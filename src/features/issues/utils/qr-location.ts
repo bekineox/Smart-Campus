@@ -210,3 +210,126 @@ export function parseQrScanParams(
     isPreFilled: true,
   };
 }
+
+export interface ResolvedQrScanResult {
+  ok: true;
+  path: string;
+  context: QrScanContext;
+  matchedPreset?: CampusAssetPreset;
+}
+
+export interface ResolvedQrScanError {
+  ok: false;
+  error: string;
+}
+
+export function buildStudentQuickReportPath(
+  context: QrScanContext,
+  options?: { quick?: boolean }
+): string {
+  const params = new URLSearchParams();
+  if (context.building) params.set('building', context.building);
+  if (context.room) params.set('room', context.room);
+  if (context.assetId) params.set('assetId', context.assetId);
+  if (context.assetLabel) params.set('asset', context.assetLabel);
+  if (context.category) params.set('category', context.category);
+  if (!context.building && !context.room && context.location) {
+    params.set('location', context.location);
+  }
+  if (context.latitude) params.set('lat', context.latitude);
+  if (context.longitude) params.set('lng', context.longitude);
+  if (options?.quick !== false) {
+    params.set('quick', '1');
+  }
+  return `/student/report-issue?${params.toString()}`;
+}
+
+export function searchAssetPresets(
+  query: string,
+  presets: CampusAssetPreset[] = CAMPUS_ASSET_PRESETS
+): CampusAssetPreset[] {
+  const clean = query.trim().toLowerCase();
+  if (!clean) return presets;
+  return presets.filter(
+    (preset) =>
+      preset.assetId.toLowerCase().includes(clean) ||
+      preset.building.toLowerCase().includes(clean) ||
+      preset.room.toLowerCase().includes(clean) ||
+      preset.assetLabel.toLowerCase().includes(clean) ||
+      preset.category.toLowerCase().includes(clean)
+  );
+}
+
+/**
+ * Resolves a raw QR string (full URL, relative /report-issue path, query string,
+ * or asset code like "ASSET-SCI-204") into a validated QrScanContext & redirect path.
+ */
+export function resolveQrInputToReportParams(
+  rawInput: string,
+  presets: CampusAssetPreset[] = CAMPUS_ASSET_PRESETS
+): ResolvedQrScanResult | ResolvedQrScanError {
+  const trimmed = rawInput.trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      error: 'Enter an asset code (e.g. ASSET-SCI-204) or scan a campus QR sticker.',
+    };
+  }
+
+  // 1. Try URL / path with query parameters
+  let searchParams: URLSearchParams | null = null;
+  if (trimmed.includes('?')) {
+    try {
+      const normalized = trimmed.startsWith('http://') || trimmed.startsWith('https://')
+        ? new URL(trimmed)
+        : new URL(trimmed, 'https://smart-campus.local');
+      searchParams = normalized.searchParams;
+    } catch {
+      const queryPart = trimmed.slice(trimmed.indexOf('?') + 1);
+      searchParams = new URLSearchParams(queryPart);
+    }
+  } else if (trimmed.includes('=') && (trimmed.includes('assetId=') || trimmed.includes('building=') || trimmed.includes('location='))) {
+    searchParams = new URLSearchParams(trimmed);
+  }
+
+  if (searchParams) {
+    const context = parseQrScanParams(searchParams, presets);
+    if (context) {
+      const matchedPreset = context.assetId
+        ? presets.find((p) => p.assetId.toLowerCase() === context.assetId.toLowerCase())
+        : undefined;
+      return {
+        ok: true,
+        context,
+        matchedPreset,
+        path: buildStudentQuickReportPath(context, { quick: true }),
+      };
+    }
+    return {
+      ok: false,
+      error: 'The scanned QR link did not contain recognized room or asset details.',
+    };
+  }
+
+  // 2. Direct asset code lookup (e.g. ASSET-SCI-204)
+  const preset = presets.find(
+    (p) => p.assetId.toLowerCase() === trimmed.toLowerCase()
+  );
+  if (preset) {
+    const context = parseQrScanParams(
+      new URLSearchParams({ assetId: preset.assetId }),
+      presets
+    )!;
+    return {
+      ok: true,
+      context,
+      matchedPreset: preset,
+      path: buildStudentQuickReportPath(context, { quick: true }),
+    };
+  }
+
+  return {
+    ok: false,
+    error: `No campus asset matched "${trimmed}". Try a sticker code like ASSET-SCI-204 or pick one below.`,
+  };
+}

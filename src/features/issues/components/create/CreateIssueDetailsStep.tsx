@@ -1,6 +1,12 @@
+import { Zap } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  getQuickSymptomsForCategory,
+  type QuickSymptomPreset,
+} from '@/features/issues/utils/quick-report-presets';
 
 const CATEGORIES = [
   { value: 'DORMITORY', label: '🏠 Dormitory' },
@@ -19,15 +25,69 @@ interface CreateIssueDetailsStepProps {
   setDescription: (val: string) => void;
   category: string;
   setCategory: (val: string) => void;
+  selectedSymptomId?: string | null;
+  onApplySymptom?: (symptom: QuickSymptomPreset) => void;
 }
 
 export function CreateIssueDetailsStep({
-  title, setTitle,
-  description, setDescription,
-  category, setCategory
+  title,
+  setTitle,
+  description,
+  setDescription,
+  category,
+  setCategory,
+  selectedSymptomId = null,
+  onApplySymptom,
 }: CreateIssueDetailsStepProps) {
+  const quickSymptoms = getQuickSymptomsForCategory(category);
+
   return (
     <div className="space-y-5">
+      <div className="space-y-2">
+        <Label className="text-[13px] font-medium">Category</Label>
+        <select
+          className="flex h-10 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          {CATEGORIES.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {onApplySymptom && (
+        <div className="space-y-2 rounded-lg border border-border/80 bg-secondary/20 p-3">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+            <Zap className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+            Quick-fill common symptoms
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {quickSymptoms.map((symptom) => {
+              const isSelected = selectedSymptomId === symptom.id;
+              return (
+                <button
+                  key={symptom.id}
+                  type="button"
+                  onClick={() => onApplySymptom(symptom)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer',
+                    isSelected
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5'
+                  )}
+                >
+                  {symptom.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="space-y-2">
         <Label className="text-[13px] font-medium">Issue Title</Label>
         <Input
@@ -48,19 +108,6 @@ export function CreateIssueDetailsStep({
           onChange={(e) => setDescription(e.target.value)}
           required
         />
-      </div>
-
-      <div className="space-y-2">
-        <Label className="text-[13px] font-medium">Category</Label>
-        <select
-          className="flex h-10 w-full rounded-lg border border-input bg-card px-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-ring"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          {CATEGORIES.map((c) => (
-            <option key={c.value} value={c.value}>{c.label}</option>
-          ))}
-        </select>
       </div>
     </div>
   );
