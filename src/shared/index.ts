@@ -203,3 +203,19 @@ export const AdminCreateUserSchema = z.object({
   specialty: z.string().trim().max(80).nullable().optional(),
 });
 export type AdminCreateUserDto = z.infer<typeof AdminCreateUserSchema>;
+
+export const AdminBulkTriageSchema = z
+  .object({
+    issueIds: z.array(z.string().uuid()).min(1, 'Select at least one issue').max(100),
+    assignedDepartmentId: z.string().uuid().nullable().optional(),
+    priority: PriorityEnum.optional(),
+    status: IssueStatusEnum.optional(),
+  })
+  .refine(
+    (data) =>
+      data.assignedDepartmentId !== undefined ||
+      data.priority !== undefined ||
+      data.status !== undefined,
+    { message: 'Provide a department, priority, or status update' }
+  );
+export type AdminBulkTriageDto = z.infer<typeof AdminBulkTriageSchema>;

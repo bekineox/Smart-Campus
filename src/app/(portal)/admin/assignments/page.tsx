@@ -21,6 +21,8 @@ import { cn, formatRelativeTime } from '@/lib/utils';
 import { getSlaInfo } from '@/features/issues/utils/sla';
 import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
+import { AdminBulkTriageBar } from '@/features/issues/components/AdminBulkTriageBar';
+import { useAdminBulkTriage } from '@/features/issues/hooks/use-admin-bulk-triage';
 import { CategoryRoutingRulesPanel } from '@/features/routing/components/CategoryRoutingRulesPanel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -91,6 +93,19 @@ function AssignmentsContent() {
     initialTabParam && VALID_TABS.has(initialTabParam) ? initialTabParam : 'unassigned'
   );
   const [searchQuery, setSearchQuery] = useState('');
+
+  const {
+    selectedIds,
+    toggleSelect,
+    toggleSelectAll,
+    clearSelection,
+    isBulkPending,
+    handleBulkRoute,
+    handleBulkPriority,
+  } = useAdminBulkTriage({
+    onSuccess: (msg) => toast.success(msg),
+    onError: (msg) => toast.error(msg),
+  });
 
   const {
     data: issues = [],
@@ -386,14 +401,40 @@ function AssignmentsContent() {
             }
           />
         ) : (
-          <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[880px] text-left text-sm">
-                <thead className="border-b border-border bg-secondary/40">
-                  <tr>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Issue
-                    </th>
+          <div className="space-y-4">
+            <AdminBulkTriageBar
+              selectedCount={selectedIds.size}
+              departments={departments}
+              isSubmitting={isBulkPending}
+              onBulkRoute={handleBulkRoute}
+              onBulkPriority={handleBulkPriority}
+              onClearSelection={clearSelection}
+            />
+            <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[920px] text-left text-sm">
+                  <thead className="border-b border-border bg-secondary/40">
+                    <tr>
+                      <th className="w-10 py-3 pl-4 pr-1">
+                        <input
+                          type="checkbox"
+                          checked={
+                            filteredIssues.length > 0 &&
+                            filteredIssues.every((issue) => selectedIds.has(issue.id))
+                          }
+                          onChange={(e) =>
+                            toggleSelectAll(
+                              filteredIssues.map((issue) => issue.id),
+                              e.target.checked
+                            )
+                          }
+                          aria-label="Select all visible issues"
+                          className="h-4 w-4 cursor-pointer rounded border-input accent-primary"
+                        />
+                      </th>
+                      <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Issue
+                      </th>
                     <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Priority &amp; Status
                     </th>
@@ -427,7 +468,24 @@ function AssignmentsContent() {
                     const escalationCount = issue.escalationCount ?? 0;
 
                     return (
-                      <tr key={issue.id} className="transition-colors hover:bg-secondary/25">
+                      <tr
+                        key={issue.id}
+                        className={cn(
+                          'transition-colors',
+                          selectedIds.has(issue.id)
+                            ? 'bg-primary/[0.04] hover:bg-primary/[0.07]'
+                            : 'hover:bg-secondary/25'
+                        )}
+                      >
+                        <td className="py-3.5 pl-4 pr-1 align-middle">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(issue.id)}
+                            onChange={() => toggleSelect(issue.id)}
+                            aria-label={`Select ${issue.title}`}
+                            className="h-4 w-4 cursor-pointer rounded border-input accent-primary"
+                          />
+                        </td>
                         <td className="px-4 py-3.5">
                           <div className="flex items-start gap-3">
                             <CategoryIconBadge category={issue.category} size="sm" className="mt-0.5" />
@@ -538,6 +596,7 @@ function AssignmentsContent() {
                   })}
                 </tbody>
               </table>
+            </div>
             </div>
           </div>
         )}
