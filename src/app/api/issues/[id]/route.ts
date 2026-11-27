@@ -25,7 +25,14 @@ export async function GET(
     include: {
       author: { select: { name: true, email: true } },
       assignedDepartment: true,
-      assignedStaff: { select: { id: true, name: true, email: true } },
+      assignedStaff: { select: { id: true, name: true, email: true, availability: true, specialty: true } },
+      helpers: {
+        include: {
+          user: {
+            select: { id: true, name: true, email: true, availability: true, specialty: true },
+          },
+        },
+      },
       upvotes: true,
       images: true,
       impacts: { where: { studentId: user.id }, select: { id: true } },
@@ -78,6 +85,7 @@ export async function GET(
     author: issue.author,
     assignedDepartment: issue.assignedDepartment,
     assignedStaff: issue.assignedStaff,
+    helpers: issue.helpers,
     upvotes: issue.upvotes,
     images: issue.images,
     comments,
@@ -108,6 +116,18 @@ export async function PATCH(
       if (formData.has('priority')) updateData.priority = formData.get('priority');
       if (formData.has('assignedDepartmentId')) updateData.assignedDepartmentId = formData.get('assignedDepartmentId');
       if (formData.has('assignedStaffId')) updateData.assignedStaffId = formData.get('assignedStaffId');
+      if (formData.has('helperStaffIds')) {
+        const rawHelpers = formData.get('helperStaffIds');
+        if (typeof rawHelpers === 'string' && rawHelpers.trim().length > 0) {
+          try {
+            updateData.helperStaffIds = JSON.parse(rawHelpers);
+          } catch {
+            return NextResponse.json({ message: 'Invalid helperStaffIds format' }, { status: 400 });
+          }
+        } else {
+          updateData.helperStaffIds = [];
+        }
+      }
       newFiles = formData.getAll('images') as File[];
     } else {
       updateData = await req.json();

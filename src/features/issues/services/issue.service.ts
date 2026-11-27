@@ -16,7 +16,16 @@ import { getClientIp } from '@/lib/auth';
 export const issueInclude = {
   author: { select: { name: true, email: true } },
   assignedDepartment: true,
-  assignedStaff: { select: { id: true, name: true, email: true } },
+  assignedStaff: {
+    select: { id: true, name: true, email: true, availability: true, specialty: true },
+  },
+  helpers: {
+    include: {
+      user: {
+        select: { id: true, name: true, email: true, availability: true, specialty: true },
+      },
+    },
+  },
   _count: { select: { upvotes: true } },
   images: true,
 };
@@ -29,7 +38,16 @@ export const issueInclude = {
 const updateIssueInclude = {
   author: { select: { name: true, email: true } },
   assignedDepartment: true,
-  assignedStaff: { select: { id: true, name: true, email: true } },
+  assignedStaff: {
+    select: { id: true, name: true, email: true, availability: true, specialty: true },
+  },
+  helpers: {
+    include: {
+      user: {
+        select: { id: true, name: true, email: true, availability: true, specialty: true },
+      },
+    },
+  },
   upvotes: true,
   images: true,
 };
@@ -37,8 +55,10 @@ const updateIssueInclude = {
 // ── Types ──────────────────────────────────────────────────────────────────
 
 export type ExistingIssueType = Prisma.IssueGetPayload<{
-  include: { images: true }
+  include: { images: true; helpers: { select: { userId: true } } };
 }>;
+
+type ExistingIssueWithRelations = ExistingIssueType;
 
 export type UpdatedIssueType = Prisma.IssueGetPayload<{
   include: typeof updateIssueInclude
@@ -245,10 +265,10 @@ export class IssueService {
   // ════════════════════════════════════════════════════════════════════════
 
   /** Fetch the issue or throw 404. */
-  private static async getExistingIssue(id: string) {
+  private static async getExistingIssue(id: string): Promise<ExistingIssueWithRelations> {
     const issue = await prisma.issue.findUnique({
       where: { id },
-      include: { images: true },
+      include: { images: true, helpers: { select: { userId: true } } },
     });
     if (!issue) {
       throw new IssueServiceError(`Issue with ID ${id} not found`, 404);
@@ -262,7 +282,7 @@ export class IssueService {
    */
   private static authorizeUpdate(
     user: UpdateUser,
-    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    existingIssue: ExistingIssueWithRelations,
     updateData: Record<string, unknown>,
   ) {
     // General permission check (role + department ownership)
@@ -279,8 +299,8 @@ export class IssueService {
         throw new IssueServiceError('Only admins can route issues between departments.', 403);
       }
 
-      // Only managers can assign technicians
-      if ('assignedStaffId' in updateData && !user.isManager) {
+      // Only managers can assign technicians or assisting crew
+      if (('assignedStaffId' in updateData || 'helperStaffIds' in updateData) && !user.isManager) {
         throw new IssueServiceError('Only department managers can assign technicians.', 403);
       }
     }
@@ -292,7 +312,7 @@ export class IssueService {
    * Preserves exact existing PATCH validation logic.
    */
   private static async validateUpdate(
-    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    existingIssue: ExistingIssueWithRelations,
     updateData: Record<string, unknown>,
   ): Promise<Record<string, unknown>> {
     const validated = UpdateIssueSchema.parse(updateData);
@@ -315,17 +335,21 @@ export class IssueService {
    */
   private static async validateAssignments(
     user: UpdateUser,
-    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    existingIssue: ExistingIssueWithRelations,
     sanitized: Record<string, unknown>,
   ) {
     if (user.role === 'STAFF') {
+      const nextStaffId =
+        'assignedStaffId' in sanitized
+          ? (sanitized.assignedStaffId || null)
+          : existingIssue.assignedStaffId;
+
       if ('assignedStaffId' in sanitized) {
-        const assignedStaffId = sanitized.assignedStaffId || null;
-        sanitized.assignedStaffId = assignedStaffId;
-        if (assignedStaffId) {
+        sanitized.assignedStaffId = nextStaffId;
+        if (nextStaffId) {
           const staff = await prisma.user.findFirst({
             where: {
-              id: assignedStaffId as string,
+              id: nextStaffId as string,
               role: 'STAFF',
               departmentId: user.departmentId || undefined,
             },
@@ -335,6 +359,27 @@ export class IssueService {
             throw new IssueServiceError('Assigned technician must belong to your department.', 403);
           }
         }
+      }
+
+      if ('helperStaffIds' in sanitized && Array.isArray(sanitized.helperStaffIds)) {
+        const helperIds = Array.from(
+          new Set(sanitized.helperStaffIds as string[])
+        ).filter((uid) => uid !== nextStaffId);
+
+        if (helperIds.length > 0) {
+          const helpers = await prisma.user.findMany({
+            where: {
+              id: { in: helperIds },
+              role: 'STAFF',
+              departmentId: user.departmentId || undefined,
+            },
+            select: { id: true },
+          });
+          if (helpers.length !== helperIds.length) {
+            throw new IssueServiceError('All assisting crew members must belong to your department.', 403);
+          }
+        }
+        sanitized.helperStaffIds = helperIds;
       }
     } else if (user.role === 'ADMIN') {
       const nextDepartmentId =
@@ -385,6 +430,31 @@ export class IssueService {
           throw new IssueServiceError('Assigned department must exist and be operational.', 400);
         }
       }
+
+      if ('helperStaffIds' in sanitized && Array.isArray(sanitized.helperStaffIds)) {
+        const helperIds = Array.from(
+          new Set(sanitized.helperStaffIds as string[])
+        ).filter((uid) => uid !== nextStaffId);
+
+        if (helperIds.length > 0 && !nextDepartmentId) {
+          throw new IssueServiceError('Assign a department before assigning assisting crew.', 400);
+        }
+
+        if (helperIds.length > 0 && nextDepartmentId) {
+          const helpers = await prisma.user.findMany({
+            where: {
+              id: { in: helperIds },
+              role: 'STAFF',
+              departmentId: nextDepartmentId as string,
+            },
+            select: { id: true },
+          });
+          if (helpers.length !== helperIds.length) {
+            throw new IssueServiceError('All assisting crew members must belong to the assigned department.', 400);
+          }
+        }
+        sanitized.helperStaffIds = helperIds;
+      }
     }
   }
 
@@ -395,7 +465,7 @@ export class IssueService {
    * where unvalidated or extraneous raw values trigger false positive changes.
    */
   private static isIdenticalUpdate(
-    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    existingIssue: ExistingIssueWithRelations,
     sanitizedData: Record<string, unknown>,
     newFiles: File[],
   ): boolean {
@@ -407,6 +477,20 @@ export class IssueService {
 
     // Compare each supplied field against the existing value
     for (const [key, value] of Object.entries(sanitizedData)) {
+      if (key === 'helperStaffIds') {
+        const nextHelpers = Array.isArray(value) ? [...value].sort() : [];
+        const existingHelpers = Array.isArray(existingIssue.helpers)
+          ? existingIssue.helpers.map((h) => h.userId).sort()
+          : [];
+        if (
+          nextHelpers.length !== existingHelpers.length ||
+          nextHelpers.some((helperId, idx) => helperId !== existingHelpers[idx])
+        ) {
+          return false;
+        }
+        continue;
+      }
+
       const existingValue = existingIssue[key as keyof typeof existingIssue];
       // Normalize: treat null and undefined as equivalent for comparison
       const normalizedNew = value ?? null;
@@ -443,12 +527,16 @@ export class IssueService {
     id: string,
     sanitizedData: Record<string, unknown>,
     uploadedImages: CloudinaryUploadResult[],
-    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    existingIssue: ExistingIssueWithRelations,
     user: UpdateUser,
     req: Request,
   ) {
     // Capture old image records for post-transaction Cloudinary cleanup
     const oldImageRecords = existingIssue.images || [];
+    const { helperStaffIds, ...issueFields } = sanitizedData as {
+      helperStaffIds?: string[];
+      [key: string]: unknown;
+    };
 
     const updatedIssue = await prisma.$transaction(async (tx) => {
       // Replace image set atomically if new images were uploaded
@@ -456,10 +544,30 @@ export class IssueService {
         await this.replaceIssueImagesInTransaction(tx, id, uploadedImages);
       }
 
+      // Sync assisting crew (IssueHelper) atomically when supplied or when lead/dept changes
+      if (Array.isArray(helperStaffIds)) {
+        await tx.issueHelper.deleteMany({ where: { issueId: id } });
+        if (helperStaffIds.length > 0) {
+          await tx.issueHelper.createMany({
+            data: helperStaffIds.map((userId) => ({ issueId: id, userId })),
+            skipDuplicates: true,
+          });
+        }
+      } else if (
+        'assignedDepartmentId' in issueFields &&
+        issueFields.assignedDepartmentId !== existingIssue.assignedDepartmentId
+      ) {
+        await tx.issueHelper.deleteMany({ where: { issueId: id } });
+      } else if (typeof issueFields.assignedStaffId === 'string') {
+        await tx.issueHelper.deleteMany({
+          where: { issueId: id, userId: issueFields.assignedStaffId },
+        });
+      }
+
       // Update the issue
       const issue = await tx.issue.update({
         where: { id },
-        data: sanitizedData as Prisma.IssueUpdateInput,
+        data: issueFields as Prisma.IssueUpdateInput,
         include: updateIssueInclude,
       });
 
@@ -505,7 +613,7 @@ export class IssueService {
     user: UpdateUser,
     id: string,
     sanitizedData: Record<string, unknown>,
-    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    existingIssue: ExistingIssueWithRelations,
     issue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
     req: Request
   ) {
@@ -522,12 +630,14 @@ export class IssueService {
             priority: existingIssue.priority,
             assignedDepartmentId: existingIssue.assignedDepartmentId,
             assignedStaffId: existingIssue.assignedStaffId,
+            helperStaffIds: existingIssue.helpers.map((h) => h.userId),
           },
           after: {
             status: issue.status,
             priority: issue.priority,
             assignedDepartmentId: issue.assignedDepartmentId,
             assignedStaffId: issue.assignedStaffId,
+            helperStaffIds: issue.helpers.map((h) => h.userId),
           },
         })),
         ipAddress: getClientIp(req),
@@ -576,7 +686,7 @@ export class IssueService {
    * Failures are logged but never cause a successful update to fail.
    */
   private static async dispatchNotifications(
-    existingIssue: Prisma.IssueGetPayload<{ include: { images: true } }>,
+    existingIssue: ExistingIssueWithRelations,
     updatedIssue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
     sanitizedData: Record<string, unknown>,
     issueId: string,
@@ -597,11 +707,28 @@ export class IssueService {
       }
 
       // Staff assignment → notify the assigned technician
-      if (sanitizedData.assignedStaffId) {
+      if (sanitizedData.assignedStaffId && sanitizedData.assignedStaffId !== existingIssue.assignedStaffId) {
         await createNotification(
           sanitizedData.assignedStaffId as string,
-          `You have been assigned to the issue: "${updatedIssue.title}"`,
+          `You have been assigned as Lead Technician on "${updatedIssue.title}"`,
           issueId
+        );
+      }
+
+      // Assisting crew added → notify newly added helpers
+      if (Array.isArray(sanitizedData.helperStaffIds)) {
+        const previousHelperIds = new Set(existingIssue.helpers.map((h) => h.userId));
+        const addedHelperIds = (sanitizedData.helperStaffIds as string[]).filter(
+          (uid) => !previousHelperIds.has(uid)
+        );
+        await Promise.all(
+          addedHelperIds.map((uid) =>
+            createNotification(
+              uid,
+              `You have been added as assisting crew on "${updatedIssue.title}"`,
+              issueId
+            )
+          )
         );
       }
 

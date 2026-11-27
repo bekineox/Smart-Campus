@@ -92,12 +92,17 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
 
         <div>
           <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-            Department &amp; Assignee
+            Department &amp; Lead Technician
           </span>
           <span className="font-semibold text-slate-900">
             {issue.assignedDepartment?.name ?? 'Unassigned'} ·{' '}
             {issue.assignedStaff?.name ?? 'Unassigned'}
           </span>
+          {issue.helpers && issue.helpers.length > 0 && (
+            <span className="mt-0.5 block text-[11px] text-slate-700">
+              Assisting Crew: {issue.helpers.map((h) => h.user.name).join(', ')}
+            </span>
+          )}
         </div>
         <div>
           <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">

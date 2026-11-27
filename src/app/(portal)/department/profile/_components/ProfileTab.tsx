@@ -1,4 +1,5 @@
 import { Building2, Check, Edit2, Loader2, Mail, Shield, User, X } from 'lucide-react';
+import { getAvailabilityLabel } from '@/features/departments/utils/staff-workload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -43,8 +44,18 @@ export function ProfileTab({
                   {isManager ? 'Department Manager' : 'Staff Technician'}
                 </span>
               </CardTitle>
-              <CardDescription className="mt-0.5 text-[12.5px]">
-                {profile?.department?.name || 'Unassigned'} Department
+              <CardDescription className="mt-0.5 flex flex-wrap items-center gap-2 text-[12.5px]">
+                <span>{profile?.department?.name || 'Unassigned'} Department</span>
+                {profile?.availability && (
+                  <span className="rounded border border-border bg-secondary/60 px-1.5 py-0.5 text-[11px] font-medium text-foreground">
+                    {getAvailabilityLabel(profile.availability)}
+                  </span>
+                )}
+                {profile?.specialty && (
+                  <span className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-[11px] font-medium text-primary">
+                    {profile.specialty}
+                  </span>
+                )}
               </CardDescription>
             </div>
           </div>

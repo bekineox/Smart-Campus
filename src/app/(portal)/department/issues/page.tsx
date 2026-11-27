@@ -3,8 +3,14 @@
 import { Suspense, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Download, Loader2, Play, UserCheck, Users, X } from 'lucide-react';
+import { Check, Download, Loader2, Play, Sparkles, UserCheck, Users, X } from 'lucide-react';
 import Link from 'next/link';
+import type { StaffAvailability } from '@/shared';
+import {
+  buildBalancedAssignments,
+  formatTechnicianOptionLabel,
+  getAvailabilityLabel,
+} from '@/features/departments/utils/staff-workload';
 import { fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import Topbar from '@/components/layout/topbar';
@@ -32,11 +38,21 @@ import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
 type QueueTab =
   | 'active'
   | 'unassigned'
+  | 'pool'
   | 'overdue'
   | 'in_progress'
   | 'verification'
   | 'resolved'
   | 'all';
+
+function isPoolClaimableIssue(issue: QueueIssueItem) {
+  return (
+    !issue.assignedStaffId &&
+    !issue.assignedStaff?.id &&
+    issue.status === 'REPORTED' &&
+    (issue.priority === 'LOW' || issue.priority === 'MEDIUM')
+  );
+}
 
 function isIssueActive(issue: QueueIssueItem) {
   return issue.status !== 'RESOLVED' && issue.status !== 'REJECTED';
@@ -79,6 +95,8 @@ function DepartmentWorkQueueContent() {
   const { data: userProfile } = useQuery<{
     id: string;
     isManager?: boolean;
+    availability?: StaffAvailability;
+    specialty?: string | null;
     department?: { name?: string } | null;
   }>({
     queryKey: ['user-profile'],
@@ -117,6 +135,8 @@ function DepartmentWorkQueueContent() {
   const invalidateQueueQueries = () => {
     queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
     queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
+    queryClient.invalidateQueries({ queryKey: ['department-staff-members'] });
+    queryClient.invalidateQueries({ queryKey: ['department-staff'] });
   };
 
   const assignStaffMutation = useMutation({
@@ -234,47 +254,141 @@ function DepartmentWorkQueueContent() {
     onError: (err: Error) => setActionError(err.message),
   });
 
+  const claimIssueMutation = useMutation({
+    mutationFn: async (issueId: string) => {
+      setActionError(null);
+      setActionSuccess(null);
+      const response = await fetchWithAuth(`/api/issues/${issueId}/claim`, {
+        method: 'POST',
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to claim ticket');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      invalidateQueueQueries();
+      setActionSuccess('Claimed ticket and assigned to your queue as Lead Technician.');
+    },
+    onError: (err: Error) => setActionError(err.message),
+  });
+
+  const bulkAutoBalanceMutation = useMutation({
+    mutationFn: async (issueIds: string[]) => {
+      setActionError(null);
+      setActionSuccess(null);
+      const assignments = buildBalancedAssignments(issueIds, staffMembers);
+      if (assignments.length === 0) {
+        throw new Error('No technicians are currently available (Available or On Site) for balanced dispatch.');
+      }
+
+      const results = await Promise.allSettled(
+        assignments.map(async ({ issueId, staffId }) => {
+          const response = await fetchWithAuth(`/api/issues/${issueId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ assignedStaffId: staffId }),
+          });
+          if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.message || 'Balanced assignment failed');
+          }
+          return response.json();
+        })
+      );
+
+      const failed = results.filter((r) => r.status === 'rejected').length;
+      const succeeded = results.length - failed;
+      if (succeeded === 0) {
+        throw new Error('Failed to auto-assign selected tickets.');
+      }
+      return { succeeded, failed };
+    },
+    onSuccess: ({ succeeded, failed }) => {
+      invalidateQueueQueries();
+      setSelectedIds(new Set());
+      setActionSuccess(
+        failed > 0
+          ? `Balanced ${succeeded} ticket(s) across available technicians (${failed} skipped).`
+          : `Auto-assigned ${succeeded} ticket(s) evenly across available technicians.`
+      );
+    },
+    onError: (err: Error) => setActionError(err.message),
+  });
+
+  const updateAvailabilityMutation = useMutation({
+    mutationFn: async (availability: StaffAvailability) => {
+      setActionError(null);
+      const response = await fetchWithAuth('/api/auth/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ availability }),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update status');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff-members'] });
+    },
+    onError: (err: Error) => setActionError(err.message),
+  });
+
   const staffScopedIssues = useMemo(() => {
     if (!staffIdFilter) return allIssues;
     return allIssues.filter(
-      (issue) => (issue.assignedStaffId || issue.assignedStaff?.id) === staffIdFilter
+      (issue) =>
+        (issue.assignedStaffId || issue.assignedStaff?.id) === staffIdFilter ||
+        issue.helpers?.some((h) => h.userId === staffIdFilter)
     );
   }, [allIssues, staffIdFilter]);
 
+  const personalIssues = useMemo(
+    () => (isManager ? staffScopedIssues : staffScopedIssues.filter((i) => !isPoolClaimableIssue(i))),
+    [isManager, staffScopedIssues]
+  );
+
   const tabCounts = useMemo(() => {
     return {
-      active: staffScopedIssues.filter(isIssueActive).length,
+      active: personalIssues.filter(isIssueActive).length,
       unassigned: staffScopedIssues.filter(
         (i) => isIssueActive(i) && !(i.assignedStaffId || i.assignedStaff?.id)
       ).length,
-      overdue: staffScopedIssues.filter(isIssueOverdueOrUrgent).length,
-      in_progress: staffScopedIssues.filter((i) => i.status === 'IN_PROGRESS').length,
-      verification: staffScopedIssues.filter((i) => i.status === 'VERIFICATION').length,
-      resolved: staffScopedIssues.filter((i) => i.status === 'RESOLVED').length,
-      all: staffScopedIssues.length,
+      pool: staffScopedIssues.filter(isPoolClaimableIssue).length,
+      overdue: personalIssues.filter(isIssueOverdueOrUrgent).length,
+      in_progress: personalIssues.filter((i) => i.status === 'IN_PROGRESS').length,
+      verification: personalIssues.filter((i) => i.status === 'VERIFICATION').length,
+      resolved: personalIssues.filter((i) => i.status === 'RESOLVED').length,
+      all: personalIssues.length,
     };
-  }, [staffScopedIssues]);
+  }, [personalIssues, staffScopedIssues]);
 
   const tabScopedIssues = useMemo(() => {
     switch (activeTab) {
       case 'active':
-        return staffScopedIssues.filter(isIssueActive);
+        return personalIssues.filter(isIssueActive);
       case 'unassigned':
         return staffScopedIssues.filter(
           (i) => isIssueActive(i) && !(i.assignedStaffId || i.assignedStaff?.id)
         );
+      case 'pool':
+        return staffScopedIssues.filter(isPoolClaimableIssue);
       case 'overdue':
-        return staffScopedIssues.filter(isIssueOverdueOrUrgent);
+        return personalIssues.filter(isIssueOverdueOrUrgent);
       case 'in_progress':
-        return staffScopedIssues.filter((i) => i.status === 'IN_PROGRESS');
+        return personalIssues.filter((i) => i.status === 'IN_PROGRESS');
       case 'verification':
-        return staffScopedIssues.filter((i) => i.status === 'VERIFICATION');
+        return personalIssues.filter((i) => i.status === 'VERIFICATION');
       case 'resolved':
-        return staffScopedIssues.filter((i) => i.status === 'RESOLVED');
+        return personalIssues.filter((i) => i.status === 'RESOLVED');
       default:
-        return staffScopedIssues;
+        return personalIssues;
     }
-  }, [staffScopedIssues, activeTab]);
+  }, [personalIssues, staffScopedIssues, activeTab]);
 
   const { filterParams, sortParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } =
     useIssueFilters(tabScopedIssues);
@@ -338,7 +452,7 @@ function DepartmentWorkQueueContent() {
     : null;
 
   const tabs: Array<{ key: QueueTab; label: string; count: number; alert?: boolean }> = [
-    { key: 'active', label: 'All Active', count: tabCounts.active },
+    { key: 'active', label: isManager ? 'All Active' : 'My Tasks', count: tabCounts.active },
     ...(isManager
       ? [
           {
@@ -348,7 +462,14 @@ function DepartmentWorkQueueContent() {
             alert: tabCounts.unassigned > 0,
           },
         ]
-      : []),
+      : [
+          {
+            key: 'pool' as QueueTab,
+            label: 'Open Pool',
+            count: tabCounts.pool,
+            alert: tabCounts.pool > 0,
+          },
+        ]),
     {
       key: 'overdue',
       label: 'SLA / Critical',
@@ -361,7 +482,10 @@ function DepartmentWorkQueueContent() {
     { key: 'all', label: 'All Tickets', count: tabCounts.all },
   ];
 
-  const isBulkBusy = bulkAssignMutation.isPending || bulkStartWorkMutation.isPending;
+  const isBulkBusy =
+    bulkAssignMutation.isPending ||
+    bulkStartWorkMutation.isPending ||
+    bulkAutoBalanceMutation.isPending;
 
   return (
     <div className="min-h-screen bg-background">
@@ -379,6 +503,24 @@ function DepartmentWorkQueueContent() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            {userProfile && (
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-[12px]">
+                <span className="text-muted-foreground">Status:</span>
+                <select
+                  aria-label="My availability status"
+                  value={userProfile.availability ?? 'AVAILABLE'}
+                  disabled={updateAvailabilityMutation.isPending}
+                  onChange={(e) =>
+                    updateAvailabilityMutation.mutate(e.target.value as StaffAvailability)
+                  }
+                  className="bg-transparent font-semibold text-foreground outline-none"
+                >
+                  <option value="AVAILABLE">{getAvailabilityLabel('AVAILABLE')}</option>
+                  <option value="ON_SITE">{getAvailabilityLabel('ON_SITE')}</option>
+                  <option value="OFF_DUTY">{getAvailabilityLabel('OFF_DUTY')}</option>
+                </select>
+              </div>
+            )}
             <Button
               type="button"
               variant="outline"
@@ -531,7 +673,7 @@ function DepartmentWorkQueueContent() {
                 <option value="">Set Unassigned</option>
                 {staffMembers.map((staff) => (
                   <option key={staff.id} value={staff.id}>
-                    {staff.name}
+                    {formatTechnicianOptionLabel(staff)}
                   </option>
                 ))}
               </select>
@@ -554,6 +696,24 @@ function DepartmentWorkQueueContent() {
                   <UserCheck className="h-3.5 w-3.5" />
                 )}
                 Assign Selected
+              </Button>
+
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isBulkBusy || staffMembers.length === 0}
+                onClick={() =>
+                  bulkAutoBalanceMutation.mutate(selectedVisibleIssues.map((i) => i.id))
+                }
+                className="h-8 gap-1.5 bg-card text-[12px] font-semibold"
+              >
+                {bulkAutoBalanceMutation.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                )}
+                Auto-Assign Balanced
               </Button>
 
               {selectedAssignedIssues.length > 0 && (
@@ -607,6 +767,7 @@ function DepartmentWorkQueueContent() {
           viewMode={viewMode}
           isLoading={isLoading}
           getHref={(id) => `/department/issues/${id}`}
+          currentUserId={userProfile?.id}
           canAssignStaff={isManager}
           staffMembers={staffMembers}
           assigningIssueId={
@@ -619,6 +780,10 @@ function DepartmentWorkQueueContent() {
             startWorkMutation.isPending ? startWorkMutation.variables ?? null : null
           }
           onStartWork={(issueId) => startWorkMutation.mutate(issueId)}
+          claimingIssueId={
+            claimIssueMutation.isPending ? claimIssueMutation.variables ?? null : null
+          }
+          onClaimIssue={(issueId) => claimIssueMutation.mutate(issueId)}
           selectable={isManager && viewMode === 'table'}
           selectedIds={selectedIds}
           onToggleSelect={handleToggleSelect}

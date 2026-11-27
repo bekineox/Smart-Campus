@@ -1,18 +1,28 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
   ClipboardList,
+  Loader2,
+  Pencil,
   Star,
   UserMinus,
   Users,
+  X,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import type { StaffAvailability } from '@/shared';
+import {
+  getAvailabilityLabel,
+  type LoadLevel,
+  type StaffWorkloadMember,
+} from '@/features/departments/utils/staff-workload';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
@@ -27,8 +37,7 @@ import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
 import { OverviewMetricCard } from '@/features/dashboard/components/OverviewMetricCard';
 import type { DashboardMetric } from '@/features/dashboard/components/types';
-import { getSlaInfo } from '@/features/issues/utils/sla';
-import type { QueueIssueItem, StaffOption } from '@/features/issues/components/department-queue-view';
+import type { QueueIssueItem } from '@/features/issues/components/department-queue-view';
 
 interface ScoreboardMember {
   id: string;
@@ -38,7 +47,23 @@ interface ScoreboardMember {
   ratingsCount: number;
 }
 
+const LOAD_PILL_STYLE: Record<LoadLevel, string> = {
+  available: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700',
+  moderate: 'border-amber-500/25 bg-amber-500/10 text-amber-700',
+  heavy: 'border-rose-500/25 bg-rose-500/10 text-rose-700',
+};
+
+const LOAD_PILL_LABEL: Record<LoadLevel, string> = {
+  available: 'Light load',
+  moderate: 'Moderate load',
+  heavy: 'Heavy load',
+};
+
 export default function DepartmentTeamPage() {
+  const queryClient = useQueryClient();
+  const [editingSpecialtyId, setEditingSpecialtyId] = useState<string | null>(null);
+  const [specialtyDraft, setSpecialtyDraft] = useState('');
+  const [teamActionError, setTeamActionError] = useState<string | null>(null);
   const { data: userProfile, isLoading: profileLoading } = useQuery<{
     id: string;
     isManager?: boolean;
@@ -54,9 +79,7 @@ export default function DepartmentTeamPage() {
 
   const isManager = Boolean(userProfile?.isManager);
 
-  const { data: staffMembers = [], isLoading: staffLoading } = useQuery<
-    Array<StaffOption & { email: string }>
-  >({
+  const { data: staffMembers = [], isLoading: staffLoading } = useQuery<StaffWorkloadMember[]>({
     queryKey: ['department-staff-members'],
     queryFn: async () => {
       const response = await fetchWithAuth('/api/users/department-staff');
@@ -64,6 +87,39 @@ export default function DepartmentTeamPage() {
       return response.json();
     },
     enabled: isManager,
+  });
+
+  const updateStaffMutation = useMutation({
+    mutationFn: async ({
+      id,
+      availability,
+      specialty,
+    }: {
+      id: string;
+      availability?: StaffAvailability;
+      specialty?: string | null;
+    }) => {
+      setTeamActionError(null);
+      const response = await fetchWithAuth(`/api/users/department-staff/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...(availability !== undefined ? { availability } : {}),
+          ...(specialty !== undefined ? { specialty } : {}),
+        }),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update technician');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      setEditingSpecialtyId(null);
+      queryClient.invalidateQueries({ queryKey: ['department-staff-members'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff'] });
+    },
+    onError: (err: Error) => setTeamActionError(err.message),
   });
 
   const { data: issues = [], isLoading: issuesLoading } = useQuery<QueueIssueItem[]>({
@@ -111,25 +167,16 @@ export default function DepartmentTeamPage() {
 
     return staffMembers.map((member) => {
       const memberActive = activeIssues.filter(
-        (i) => (i.assignedStaffId || i.assignedStaff?.id) === member.id
+        (i) =>
+          (i.assignedStaffId || i.assignedStaff?.id) === member.id ||
+          i.helpers?.some((h) => h.userId === member.id)
       );
       const inProgressCount = memberActive.filter((i) => i.status === 'IN_PROGRESS').length;
-      const urgentCount = memberActive.filter((i) => {
-        const sla = getSlaInfo({
-          status: i.status,
-          priority: i.priority,
-          createdAt: i.createdAt,
-          updatedAt: i.updatedAt,
-        });
-        return sla.state === 'overdue' || i.priority === 'CRITICAL' || i.priority === 'HIGH';
-      }).length;
 
       const score = scoreboardMap.get(member.id);
       return {
         ...member,
-        activeCount: memberActive.length,
         inProgressCount,
-        urgentCount,
         resolvedCount: score?.resolvedCount ?? 0,
         averageRating: score?.averageRating ?? null,
         ratingsCount: score?.ratingsCount ?? 0,
@@ -221,8 +268,25 @@ export default function DepartmentTeamPage() {
               ))}
             </div>
 
+            {teamActionError && (
+              <div
+                role="alert"
+                className="flex items-center justify-between rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-2.5 text-[13px] font-medium text-destructive"
+              >
+                <span>{teamActionError}</span>
+                <button
+                  type="button"
+                  onClick={() => setTeamActionError(null)}
+                  className="rounded p-1 hover:bg-destructive/15"
+                  aria-label="Dismiss error"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
             {isLoading ? (
-              <TableSkeleton rows={4} columns={6} />
+              <TableSkeleton rows={4} columns={7} />
             ) : teamRows.length === 0 ? (
               <EmptyState
                 icon={Users}
@@ -234,10 +298,10 @@ export default function DepartmentTeamPage() {
                 <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
                   <div>
                     <h2 className="text-[14px] font-semibold text-foreground">
-                      Technician Workload Breakdown
+                      Technician Workload &amp; Availability
                     </h2>
                     <p className="text-[12px] text-muted-foreground">
-                      Live active backlog, urgent load, and historical resolution metrics per staff member.
+                      Live Lead + Assisting Crew workload, shift status, and trade specialty tags.
                     </p>
                   </div>
                 </div>
@@ -246,66 +310,151 @@ export default function DepartmentTeamPage() {
                     <table className="w-full border-collapse text-left">
                       <thead>
                         <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          <th className="py-2.5 pl-5 pr-3">Technician</th>
-                          <th className="px-3 py-2.5 whitespace-nowrap">Active</th>
+                          <th className="py-2.5 pl-5 pr-3">Technician &amp; Specialty</th>
+                          <th className="px-3 py-2.5 whitespace-nowrap">Availability</th>
+                          <th className="px-3 py-2.5 whitespace-nowrap">Active Load</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">In Progress</th>
-                          <th className="px-3 py-2.5 whitespace-nowrap">Overdue / High</th>
+                          <th className="px-3 py-2.5 whitespace-nowrap">Overdue</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">Resolved</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">Rating</th>
                           <th className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap">Queue</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border/60 text-[13px]">
-                        {teamRows.map((member) => (
-                          <tr key={member.id} className="hover:bg-secondary/25 transition-colors">
-                            <td className="py-3.5 pl-5 pr-3">
-                              <div className="flex items-center gap-3">
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">
-                                  {member.name.charAt(0).toUpperCase()}
+                        {teamRows.map((member) => {
+                          const isEditingSpecialty = editingSpecialtyId === member.id;
+                          return (
+                            <tr key={member.id} className="hover:bg-secondary/25 transition-colors">
+                              <td className="py-3.5 pl-5 pr-3">
+                                <div className="flex items-start gap-3">
+                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">
+                                    {(member.name || member.email).charAt(0).toUpperCase()}
+                                  </div>
+                                  <div className="min-w-0 space-y-1">
+                                    <div>
+                                      <p className="font-medium text-foreground truncate">
+                                        {member.name || member.email}
+                                      </p>
+                                      <p className="text-[11.5px] text-muted-foreground truncate">
+                                        {member.email}
+                                      </p>
+                                    </div>
+                                    {isEditingSpecialty ? (
+                                      <div className="flex items-center gap-1">
+                                        <input
+                                          type="text"
+                                          value={specialtyDraft}
+                                          maxLength={60}
+                                          placeholder="e.g. High Voltage"
+                                          onChange={(e) => setSpecialtyDraft(e.target.value)}
+                                          className="h-7 w-40 rounded border border-input bg-background px-2 text-[11.5px] text-foreground outline-none focus:border-primary"
+                                        />
+                                        <button
+                                          type="button"
+                                          disabled={updateStaffMutation.isPending}
+                                          onClick={() =>
+                                            updateStaffMutation.mutate({
+                                              id: member.id,
+                                              specialty: specialtyDraft.trim() || null,
+                                            })
+                                          }
+                                          aria-label="Save specialty"
+                                          className="inline-flex h-7 w-7 items-center justify-center rounded bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                                        >
+                                          {updateStaffMutation.isPending ? (
+                                            <Loader2 className="h-3 w-3 animate-spin" />
+                                          ) : (
+                                            <Check className="h-3 w-3" />
+                                          )}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setEditingSpecialtyId(null)}
+                                          aria-label="Cancel editing specialty"
+                                          className="inline-flex h-7 w-7 items-center justify-center rounded border border-border text-muted-foreground hover:text-foreground"
+                                        >
+                                          <X className="h-3 w-3" />
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingSpecialtyId(member.id);
+                                          setSpecialtyDraft(member.specialty ?? '');
+                                        }}
+                                        className="inline-flex items-center gap-1 rounded border border-border/80 bg-secondary/40 px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                                      >
+                                        <Pencil className="h-2.5 w-2.5" />
+                                        <span>{member.specialty || 'Add specialty'}</span>
+                                      </button>
+                                    )}
+                                  </div>
                                 </div>
-                                <div className="min-w-0">
-                                  <p className="font-medium text-foreground truncate">{member.name}</p>
-                                  <p className="text-[11.5px] text-muted-foreground truncate">
-                                    {member.email}
-                                  </p>
+                              </td>
+                              <td className="px-3 py-3.5 whitespace-nowrap">
+                                <select
+                                  aria-label={`Availability for ${member.name || member.email}`}
+                                  value={member.availability}
+                                  disabled={updateStaffMutation.isPending}
+                                  onChange={(e) =>
+                                    updateStaffMutation.mutate({
+                                      id: member.id,
+                                      availability: e.target.value as StaffAvailability,
+                                    })
+                                  }
+                                  className="h-8 rounded-md border border-input bg-background px-2 text-[12px] font-medium text-foreground outline-none focus:border-primary"
+                                >
+                                  <option value="AVAILABLE">{getAvailabilityLabel('AVAILABLE')}</option>
+                                  <option value="ON_SITE">{getAvailabilityLabel('ON_SITE')}</option>
+                                  <option value="OFF_DUTY">{getAvailabilityLabel('OFF_DUTY')}</option>
+                                </select>
+                              </td>
+                              <td className="px-3 py-3.5 whitespace-nowrap">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-semibold tabular-nums text-foreground">
+                                    {member.activeCount}
+                                  </span>
+                                  <span
+                                    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${LOAD_PILL_STYLE[member.loadLevel]}`}
+                                  >
+                                    {LOAD_PILL_LABEL[member.loadLevel]}
+                                  </span>
                                 </div>
-                              </div>
-                            </td>
-                            <td className="px-3 py-3.5 font-semibold tabular-nums text-foreground">
-                              {member.activeCount}
-                            </td>
-                            <td className="px-3 py-3.5 tabular-nums text-muted-foreground">
-                              {member.inProgressCount}
-                            </td>
-                            <td className="px-3 py-3.5 tabular-nums">
-                              {member.urgentCount > 0 ? (
-                                <span className="inline-flex items-center rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
-                                  {member.urgentCount} urgent
+                              </td>
+                              <td className="px-3 py-3.5 tabular-nums text-muted-foreground">
+                                {member.inProgressCount}
+                              </td>
+                              <td className="px-3 py-3.5 tabular-nums">
+                                {member.overdueCount > 0 ? (
+                                  <span className="inline-flex items-center rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+                                    {member.overdueCount} overdue
+                                  </span>
+                                ) : (
+                                  <span className="text-[12px] text-muted-foreground">0</span>
+                                )}
+                              </td>
+                              <td className="px-3 py-3.5 tabular-nums">
+                                <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  {member.resolvedCount}
                                 </span>
-                              ) : (
-                                <span className="text-[12px] text-muted-foreground">0</span>
-                              )}
-                            </td>
-                            <td className="px-3 py-3.5 tabular-nums">
-                              <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                {member.resolvedCount}
-                              </span>
-                            </td>
-                            <td className="px-3 py-3.5 tabular-nums text-[12.5px] text-muted-foreground">
-                              {member.averageRating != null ? `${member.averageRating}/5` : '—'}
-                            </td>
-                            <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
-                              <Link
-                                href={`/department/issues?staffId=${member.id}`}
-                                className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
-                              >
-                                View tasks
-                                <ArrowRight className="h-3 w-3" />
-                              </Link>
-                            </td>
-                          </tr>
-                        ))}
+                              </td>
+                              <td className="px-3 py-3.5 tabular-nums text-[12.5px] text-muted-foreground">
+                                {member.averageRating != null ? `${member.averageRating}/5` : '—'}
+                              </td>
+                              <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
+                                <Link
+                                  href={`/department/issues?staffId=${member.id}`}
+                                  className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                                >
+                                  View tasks
+                                  <ArrowRight className="h-3 w-3" />
+                                </Link>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>

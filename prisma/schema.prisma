@@ -14,14 +14,17 @@ model User {
   role             Role           @default(STUDENT)
   name             String
   departmentId     String?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  isManager        Boolean        @default(false)
-  tokenVersion     Int            @default(0)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  isManager        Boolean           @default(false)
+  availability     StaffAvailability @default(AVAILABLE)
+  specialty        String?
+  tokenVersion     Int               @default(0)
   comments         Comment[]
-  auditLogs        AuditLog[]     @relation("AuditActor")
-  assignedIssues   Issue[]        @relation("AssignedStaff")
-  issues           Issue[]        @relation("IssueAuthor")
+  auditLogs        AuditLog[]        @relation("AuditActor")
+  assignedIssues   Issue[]           @relation("AssignedStaff")
+  helpingIssues    IssueHelper[]
+  issues           Issue[]           @relation("IssueAuthor")
   issueImpacts     IssueImpact[]
   loginHistory     LoginHistory[]
   notifications    Notification[]
@@ -89,6 +92,20 @@ model Issue {
   images                IssueImage[]
   impacts               IssueImpact[]
   upvotes               Upvote[]
+  helpers               IssueHelper[]
+}
+
+model IssueHelper {
+  id         String   @id @default(uuid())
+  issueId    String
+  userId     String
+  assignedAt DateTime @default(now())
+  issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([issueId, userId])
+  @@index([issueId])
+  @@index([userId])
 }
 
 model IssueImage {
@@ -173,6 +190,12 @@ enum Role {
   STUDENT
   ADMIN
   STAFF
+}
+
+enum StaffAvailability {
+  AVAILABLE
+  ON_SITE
+  OFF_DUTY
 }
 
 enum ImpactLevel {

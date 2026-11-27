@@ -31,6 +31,7 @@ export default function DepartmentIssueDetailPage() {
     isManager,
     staffMembers,
     assignTechnicianMutation,
+    claimIssueMutation,
     updateStatusMutation,
     uploadAfterPhotoMutation,
   } = useDepartmentIssue(issueId, token);
@@ -72,6 +73,15 @@ export default function DepartmentIssueDetailPage() {
     );
   }
 
+  const isLeadOrManager = isManager || issue.assignedStaffId === currentUserId;
+  const canClaim =
+    !isManager &&
+    Boolean(profile.departmentId) &&
+    issue.assignedDepartmentId === profile.departmentId &&
+    !issue.assignedStaffId &&
+    issue.status === 'REPORTED' &&
+    (issue.priority === 'LOW' || issue.priority === 'MEDIUM');
+
   return (
     <IssueDetail
       issue={issue}
@@ -79,10 +89,11 @@ export default function DepartmentIssueDetailPage() {
         canEdit: true,
         canAssignDepartment: false, // Only admins can route to departments
         canAssignStaff: isManager,  // Managers can assign staff
-        canChangeStatus: true,
+        canChangeStatus: isLeadOrManager,
         canComment: true,
         canViewInternalNotes: true,
-        canUploadAfterPhoto: true,
+        canUploadAfterPhoto: isLeadOrManager,
+        canClaim,
       }}
       backUrl="/department/issues"
       comments={comments}
@@ -98,11 +109,21 @@ export default function DepartmentIssueDetailPage() {
           : null
       }
       isAssigningStaff={assignTechnicianMutation.isPending}
+      isClaiming={claimIssueMutation.isPending}
+      claimError={
+        claimIssueMutation.error instanceof Error
+          ? claimIssueMutation.error.message
+          : null
+      }
       isSendingComment={sendMutation.isPending}
       isDeletingComment={deleteMutation.isPending}
       onStatusChange={(status) => updateStatusMutation.mutate(status)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}
       onAssignStaff={(staffId) => assignTechnicianMutation.mutate(staffId)}
+      onAssignCrew={(assignedStaffId, helperStaffIds) =>
+        assignTechnicianMutation.mutate({ assignedStaffId, helperStaffIds })
+      }
+      onClaim={() => claimIssueMutation.mutate()}
       onSendComment={(content, imageUrl, isInternal) =>
         sendMutation.mutate({ content, imageUrl, isInternal })
       }

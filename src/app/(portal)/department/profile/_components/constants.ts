@@ -1,4 +1,5 @@
-import { Issue } from '@prisma/client';
+import type { Issue } from '@prisma/client';
+import type { StaffAvailability } from '@/shared';
 
 export type ProfileIssue = Issue & {
   assignedDepartment?: { name: string } | null;
@@ -47,4 +48,6 @@ export interface Profile {
     name: string;
   } | null;
   isManager?: boolean;
+  availability?: StaffAvailability;
+  specialty?: string | null;
 }

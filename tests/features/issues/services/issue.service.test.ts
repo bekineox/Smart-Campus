@@ -67,4 +67,27 @@ describe('IssueService.isIdenticalUpdate', () => {
 
     expect(isIdenticalUpdate(existingIssue, sanitizedData, newFiles)).toBe(false);
   });
+
+  it('should return true when helperStaffIds matches existing helpers regardless of order', () => {
+    const existingIssue = {
+      id: '1',
+      title: 'Issue 1',
+      images: [],
+      helpers: [{ userId: 'u2' }, { userId: 'u1' }],
+    } as unknown as Prisma.IssueGetPayload<{ include: { images: true } }>;
+
+    expect(isIdenticalUpdate(existingIssue, { helperStaffIds: ['u1', 'u2'] }, [])).toBe(true);
+  });
+
+  it('should return false when helperStaffIds adds or removes a crew member', () => {
+    const existingIssue = {
+      id: '1',
+      title: 'Issue 1',
+      images: [],
+      helpers: [{ userId: 'u1' }],
+    } as unknown as Prisma.IssueGetPayload<{ include: { images: true } }>;
+
+    expect(isIdenticalUpdate(existingIssue, { helperStaffIds: ['u1', 'u2'] }, [])).toBe(false);
+    expect(isIdenticalUpdate(existingIssue, { helperStaffIds: [] }, [])).toBe(false);
+  });
 });

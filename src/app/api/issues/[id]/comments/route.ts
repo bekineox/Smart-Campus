@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { CreateCommentSchema } from '@/shared';
-import { canViewInternalIssueData, canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
+import { canViewInternalIssueData, canViewIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
 import { ZodError } from 'zod';
 
 export async function GET(
@@ -16,7 +16,10 @@ export async function GET(
 
   const { id: issueId } = await params;
 
-  const issue = await prisma.issue.findUnique({ where: { id: issueId } });
+  const issue = await prisma.issue.findUnique({
+    where: { id: issueId },
+    include: { helpers: { select: { userId: true } } },
+  });
   if (!issue) {
     return NextResponse.json({ message: `Issue with ID ${issueId} not found` }, { status: 404 });
   }
@@ -52,7 +55,10 @@ export async function POST(
 
   const { id: issueId } = await params;
 
-  const issue = await prisma.issue.findUnique({ where: { id: issueId } });
+  const issue = await prisma.issue.findUnique({
+    where: { id: issueId },
+    include: { helpers: { select: { userId: true } } },
+  });
   if (!issue) {
     return NextResponse.json({ message: `Issue with ID ${issueId} not found` }, { status: 404 });
   }
@@ -64,7 +70,7 @@ export async function POST(
     const body = await req.json();
     const validated = CreateCommentSchema.parse(body);
 
-    if ((user.role === 'STAFF' || user.role === 'ADMIN') && !canUpdateIssue(user, issue)) {
+    if ((user.role === 'STAFF' || user.role === 'ADMIN') && !canViewInternalIssueData(user, issue)) {
       return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
     }
 

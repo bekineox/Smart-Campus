@@ -1,7 +1,10 @@
 'use client';
 
+import { Hand, Loader2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
+import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/layout/page-container';
+import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import { IssueHeader } from './IssueHeader';
 import { IssueDescriptionCard, IssueMetadata } from './IssueMetadata';
 import { IssueImageGallery } from './IssueImageGallery';
@@ -31,7 +34,7 @@ interface IssueDetailProps {
 
   // Assignment data
   departments?: Array<{ id: string; name: string }>;
-  staffMembers?: Array<{ id: string; name: string }>;
+  staffMembers?: StaffWorkloadMember[];
 
   // Loading & error states
   isUpdatingStatus?: boolean;
@@ -39,6 +42,8 @@ interface IssueDetailProps {
   uploadAfterPhotoError?: string | null;
   isAssigningDepartment?: boolean;
   isAssigningStaff?: boolean;
+  isClaiming?: boolean;
+  claimError?: string | null;
   isSendingComment?: boolean;
   isDeletingComment?: boolean;
 
@@ -47,6 +52,8 @@ interface IssueDetailProps {
   onUploadAfterPhoto?: (file: File) => void;
   onAssignDepartment?: (departmentId: string) => void;
   onAssignStaff?: (staffId: string) => void;
+  onAssignCrew?: (leadStaffId: string | null, helperStaffIds: string[]) => void;
+  onClaim?: () => void;
   onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
   onDeleteComment?: (commentId: string) => void;
   onUploadImage?: (file: File) => Promise<string>;
@@ -74,12 +81,16 @@ export function IssueDetail({
   uploadAfterPhotoError = null,
   isAssigningDepartment = false,
   isAssigningStaff = false,
+  isClaiming = false,
+  claimError = null,
   isSendingComment = false,
   isDeletingComment = false,
   onStatusChange,
   onUploadAfterPhoto,
   onAssignDepartment,
   onAssignStaff,
+  onAssignCrew,
+  onClaim,
   onSendComment,
   onDeleteComment,
   onUploadImage,
@@ -170,6 +181,36 @@ export function IssueDetail({
             >
               {rightTopContent}
 
+              {permissions.canClaim && onClaim && (
+                <section className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2.5">
+                  <div>
+                    <h2 className="text-[12px] font-semibold uppercase tracking-wider text-primary">
+                      Open Pool Ticket
+                    </h2>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      This routine ticket is unassigned in your department. Claim it to become Lead Technician.
+                    </p>
+                  </div>
+                  {claimError && (
+                    <p className="text-xs font-medium text-destructive">{claimError}</p>
+                  )}
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isClaiming}
+                    onClick={onClaim}
+                    className="w-full gap-1.5"
+                  >
+                    {isClaiming ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Hand className="h-3.5 w-3.5" />
+                    )}
+                    Claim Ticket
+                  </Button>
+                </section>
+              )}
+
               <IssueActions
                 status={issue.status}
                 permissions={permissions}
@@ -187,6 +228,7 @@ export function IssueDetail({
                 isAssigningStaff={isAssigningStaff}
                 onAssignDepartment={onAssignDepartment}
                 onAssignStaff={onAssignStaff}
+                onAssignCrew={onAssignCrew}
               />
             </aside>
           </div>

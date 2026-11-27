@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   canUpdateIssue,
   canViewIssue,
+  canClaimIssue,
+  isHelperOnIssue,
   getIssueUpdateForbiddenMessage,
   canViewInternalIssueData,
 } from '@/features/issues/utils/issue-permissions';
@@ -68,8 +70,28 @@ describe('issue-permissions', () => {
       expect(canUpdateIssue(managerUser, { assignedDepartmentId: null })).toBe(false);
     });
 
+    it('denies staff to update issue where they are only an assisting crew member', () => {
+      expect(
+        canUpdateIssue(staffUser, {
+          assignedStaffId: 'staff-2',
+          helpers: [{ userId: 'staff-1' }],
+        })
+      ).toBe(false);
+    });
+
     it('allows manager to update issue assigned to them', () => {
       expect(canUpdateIssue(managerUser, { assignedStaffId: 'manager-1', assignedDepartmentId: 'dept-2' })).toBe(true);
+    });
+  });
+
+  describe('isHelperOnIssue', () => {
+    it('returns true when user appears in helpers', () => {
+      expect(isHelperOnIssue(staffUser, { helpers: [{ userId: 'staff-1' }] })).toBe(true);
+    });
+
+    it('returns false when user is absent or helpers undefined', () => {
+      expect(isHelperOnIssue(staffUser, { helpers: [{ userId: 'staff-2' }] })).toBe(false);
+      expect(isHelperOnIssue(staffUser, {})).toBe(false);
     });
   });
 
@@ -86,8 +108,92 @@ describe('issue-permissions', () => {
       expect(canViewIssue(staffUser, { assignedStaffId: 'staff-1' })).toBe(true);
     });
 
-    it('denies staff to view issue they cannot update', () => {
+    it('allows assisting crew staff to view issue', () => {
+      expect(
+        canViewIssue(staffUser, {
+          assignedStaffId: 'staff-2',
+          helpers: [{ userId: 'staff-1' }],
+        })
+      ).toBe(true);
+    });
+
+    it('denies staff to view issue they cannot update and are not helping', () => {
       expect(canViewIssue(staffUser, { assignedStaffId: 'staff-2' })).toBe(false);
+    });
+  });
+
+  describe('canClaimIssue', () => {
+    it('allows non-manager staff to claim unassigned LOW or MEDIUM ticket in their department', () => {
+      expect(
+        canClaimIssue(staffUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: null,
+          status: 'REPORTED',
+          priority: 'LOW',
+        })
+      ).toBe(true);
+      expect(
+        canClaimIssue(staffUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: null,
+          status: 'REPORTED',
+          priority: 'MEDIUM',
+        })
+      ).toBe(true);
+    });
+
+    it('denies HIGH or CRITICAL priority tickets from self-claim', () => {
+      expect(
+        canClaimIssue(staffUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: null,
+          status: 'REPORTED',
+          priority: 'HIGH',
+        })
+      ).toBe(false);
+      expect(
+        canClaimIssue(staffUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: null,
+          status: 'REPORTED',
+          priority: 'CRITICAL',
+        })
+      ).toBe(false);
+    });
+
+    it('denies managers, admins, students, wrong-dept staff, or already assigned tickets', () => {
+      expect(
+        canClaimIssue(managerUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: null,
+          status: 'REPORTED',
+          priority: 'LOW',
+        })
+      ).toBe(false);
+      expect(
+        canClaimIssue(studentUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: null,
+          status: 'REPORTED',
+          priority: 'LOW',
+        })
+      ).toBe(false);
+      expect(
+        canClaimIssue(staffUser, {
+          assignedDepartmentId: 'dept-2',
+          assignedStaffId: null,
+          status: 'REPORTED',
+          priority: 'LOW',
+        })
+      ).toBe(false);
+      expect(
+        canClaimIssue(staffUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: 'staff-2',
+          status: 'REPORTED',
+          priority: 'LOW',
+        })
+      ).toBe(false);
     });
   });
 
@@ -97,7 +203,7 @@ describe('issue-permissions', () => {
     });
 
     it('returns message for normal staff', () => {
-      expect(getIssueUpdateForbiddenMessage(staffUser)).toBe('Staff can only update issues assigned directly to them.');
+      expect(getIssueUpdateForbiddenMessage(staffUser)).toBe('Only the assigned lead technician or a department manager can update this issue.');
     });
 
     it('returns message for manager staff', () => {
@@ -106,12 +212,18 @@ describe('issue-permissions', () => {
   });
 
   describe('canViewInternalIssueData', () => {
-    it('allows if can update issue', () => {
+    it('allows lead, manager, admin, or assisting crew', () => {
       expect(canViewInternalIssueData(adminUser, {})).toBe(true);
       expect(canViewInternalIssueData(staffUser, { assignedStaffId: 'staff-1' })).toBe(true);
+      expect(
+        canViewInternalIssueData(staffUser, {
+          assignedStaffId: 'staff-2',
+          helpers: [{ userId: 'staff-1' }],
+        })
+      ).toBe(true);
     });
 
-    it('denies if cannot update issue', () => {
+    it('denies if cannot update issue and not helping', () => {
       expect(canViewInternalIssueData(studentUser, {})).toBe(false);
       expect(canViewInternalIssueData(staffUser, { assignedStaffId: 'staff-2' })).toBe(false);
     });

@@ -32,7 +32,21 @@ export async function GET(req: Request) {
     if (user.isManager) {
       where.assignedDepartmentId = user.departmentId || undefined;
     } else {
-      where.assignedStaffId = user.id;
+      const claimableClause = user.departmentId
+        ? [
+            {
+              assignedDepartmentId: user.departmentId,
+              assignedStaffId: null,
+              status: 'REPORTED',
+              priority: { in: ['LOW', 'MEDIUM'] },
+            },
+          ]
+        : [];
+      where.OR = [
+        { assignedStaffId: user.id },
+        { helpers: { some: { userId: user.id } } },
+        ...claimableClause,
+      ];
     }
   }
 
@@ -50,7 +64,14 @@ export async function GET(req: Request) {
       include: {
         author: { select: { name: true, email: true } },
         assignedDepartment: true,
-        assignedStaff: { select: { id: true, name: true, email: true } },
+        assignedStaff: { select: { id: true, name: true, email: true, availability: true, specialty: true } },
+        helpers: {
+          include: {
+            user: {
+              select: { id: true, name: true, email: true, availability: true, specialty: true },
+            },
+          },
+        },
         images: true,
         upvotes: {
           where: { userId: user.id },

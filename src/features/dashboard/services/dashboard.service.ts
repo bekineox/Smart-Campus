@@ -309,7 +309,10 @@ export class DashboardService {
     if (user.isManager && user.departmentId) {
       where.assignedDepartmentId = user.departmentId;
     } else {
-      where.assignedStaffId = user.id;
+      where.OR = [
+        { assignedStaffId: user.id },
+        { helpers: { some: { userId: user.id } } },
+      ];
     }
 
     const [
@@ -335,6 +338,7 @@ export class DashboardService {
         include: {
           assignedDepartment: { select: { name: true } },
           assignedStaff: { select: { name: true } },
+          helpers: { include: { user: { select: { id: true, name: true } } } },
           _count: { select: { upvotes: true } },
         },
         orderBy: [

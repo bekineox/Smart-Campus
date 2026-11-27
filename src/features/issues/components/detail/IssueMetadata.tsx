@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Building2, Clock, Loader2, Star, User, Users } from 'lucide-react';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { getSlaInfo } from '@/features/issues/utils/sla';
+import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import { Button } from '@/components/ui/button';
+import { TechnicianPicker } from '../TechnicianPicker';
 import type { IssueDetailData, IssueDetailPermissions } from './types';
 
 function formatCategory(category: string) {
@@ -78,6 +80,8 @@ interface IssueMetadataProps {
     | 'assignedDepartment'
     | 'assignedDepartmentId'
     | 'assignedStaff'
+    | 'assignedStaffId'
+    | 'helpers'
     | 'affectedStudentsCount'
     | 'impactLevel'
     | 'createdAt'
@@ -85,11 +89,12 @@ interface IssueMetadataProps {
   >;
   permissions: Pick<IssueDetailPermissions, 'canAssignStaff' | 'canAssignDepartment'>;
   departments?: Array<{ id: string; name: string }>;
-  staffMembers?: Array<{ id: string; name: string }>;
+  staffMembers?: StaffWorkloadMember[];
   isAssigningDepartment?: boolean;
   isAssigningStaff?: boolean;
   onAssignDepartment?: (departmentId: string) => void;
   onAssignStaff?: (staffId: string) => void;
+  onAssignCrew?: (leadStaffId: string | null, helperStaffIds: string[]) => void;
 }
 
 const SLA_TEXT_COLOR: Record<ReturnType<typeof getSlaInfo>['state'], string> = {
@@ -110,6 +115,7 @@ export function IssueMetadata({
   isAssigningStaff = false,
   onAssignDepartment,
   onAssignStaff,
+  onAssignCrew,
 }: IssueMetadataProps) {
   const currentDeptId = issue.assignedDepartmentId ?? issue.assignedDepartment?.id ?? '';
   const [selectedDeptId, setSelectedDeptId] = useState(currentDeptId);
@@ -188,35 +194,54 @@ export function IssueMetadata({
           )}
         </div>
 
-        <div className="py-2.5 space-y-1.5">
+        <div className="py-2.5 space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-[12px] font-medium text-muted-foreground">Assignee</dt>
+            <dt className="text-[12px] font-medium text-muted-foreground">Lead &amp; Crew</dt>
             {!permissions.canAssignStaff && (
-              <dd className="flex max-w-[190px] items-center gap-1.5 truncate font-medium text-foreground">
-                <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                <span className="truncate">{issue.assignedStaff?.name ?? 'Unassigned'}</span>
+              <dd className="text-right">
+                <div className="flex max-w-[190px] items-center justify-end gap-1.5 truncate font-medium text-foreground">
+                  <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{issue.assignedStaff?.name ?? 'Unassigned'}</span>
+                </div>
+                {issue.helpers && issue.helpers.length > 0 && (
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    +{issue.helpers.length} assisting: {issue.helpers.map((h) => h.user.name).join(', ')}
+                  </p>
+                )}
               </dd>
             )}
           </div>
 
           {permissions.canAssignStaff && (
-            <dd className="relative">
-              <select
-                aria-label="Assign staff member"
-                className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring"
-                value={issue.assignedStaff?.id || ''}
-                onChange={(e) => onAssignStaff?.(e.target.value)}
-                disabled={isAssigningStaff}
-              >
-                <option value="">Unassigned</option>
-                {staffMembers.map((staff) => (
-                  <option key={staff.id} value={staff.id}>
-                    {staff.name}
-                  </option>
-                ))}
-              </select>
-              {isAssigningStaff && (
-                <Loader2 className="absolute right-7 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-muted-foreground" />
+            <dd>
+              {onAssignCrew ? (
+                <TechnicianPicker
+                  staffMembers={staffMembers}
+                  leadStaffId={issue.assignedStaff?.id ?? issue.assignedStaffId}
+                  helperStaffIds={(issue.helpers ?? []).map((h) => h.userId)}
+                  isAssigning={isAssigningStaff}
+                  onSaveAssignment={onAssignCrew}
+                />
+              ) : (
+                <div className="relative">
+                  <select
+                    aria-label="Assign staff member"
+                    className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring"
+                    value={issue.assignedStaff?.id || ''}
+                    onChange={(e) => onAssignStaff?.(e.target.value)}
+                    disabled={isAssigningStaff}
+                  >
+                    <option value="">Unassigned</option>
+                    {staffMembers.map((staff) => (
+                      <option key={staff.id} value={staff.id}>
+                        {staff.name || staff.email}
+                      </option>
+                    ))}
+                  </select>
+                  {isAssigningStaff && (
+                    <Loader2 className="absolute right-7 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-muted-foreground" />
+                  )}
+                </div>
               )}
             </dd>
           )}

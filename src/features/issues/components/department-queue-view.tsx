@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Clock,
+  Hand,
   LayoutGrid,
   LayoutList,
   Loader2,
@@ -15,6 +16,10 @@ import {
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
 import { getSlaInfo } from '@/features/issues/utils/sla';
+import {
+  formatTechnicianOptionLabel,
+  type StaffWorkloadMember,
+} from '@/features/departments/utils/staff-workload';
 import { IssueCard } from '@/features/issues/components/issue-card';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -28,12 +33,10 @@ export type QueueViewMode = 'table' | 'cards';
 export type QueueIssueItem = IssueLike & {
   assignedStaffId?: string | null;
   assignedStaff?: { id?: string; name?: string | null; email?: string | null } | null;
+  helpers?: Array<{ userId: string; user?: { id?: string; name?: string | null } | null }>;
 };
 
-export interface StaffOption {
-  id: string;
-  name: string;
-}
+export type StaffOption = StaffWorkloadMember;
 
 const SLA_PILL_STYLES: Record<
   ReturnType<typeof getSlaInfo>['state'],
@@ -122,12 +125,15 @@ interface DepartmentQueueViewProps {
   emptyTitle: string;
   emptyDescription: string;
   emptyAction?: React.ReactNode;
+  currentUserId?: string;
   canAssignStaff?: boolean;
   staffMembers?: StaffOption[];
   assigningIssueId?: string | null;
   onAssignStaff?: (issueId: string, staffId: string) => void;
   updatingStatusIssueId?: string | null;
   onStartWork?: (issueId: string) => void;
+  claimingIssueId?: string | null;
+  onClaimIssue?: (issueId: string) => void;
   selectable?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (issueId: string) => void;
@@ -142,12 +148,15 @@ export function DepartmentQueueView({
   emptyTitle,
   emptyDescription,
   emptyAction,
+  currentUserId,
   canAssignStaff = false,
   staffMembers = [],
   assigningIssueId = null,
   onAssignStaff,
   updatingStatusIssueId = null,
   onStartWork,
+  claimingIssueId = null,
+  onClaimIssue,
   selectable = false,
   selectedIds,
   onToggleSelect,
@@ -222,10 +231,28 @@ export function DepartmentQueueView({
                 updatedAt: issue.updatedAt,
               });
               const href = getHref(issue.id);
+              const leadId = issue.assignedStaffId || issue.assignedStaff?.id;
               const assigneeName = issue.assignedStaff?.name?.trim();
+              const helperCount = issue.helpers?.length ?? 0;
+              const isHelperForUser = Boolean(
+                currentUserId && issue.helpers?.some((h) => h.userId === currentUserId)
+              );
+              const isLeadForUser = Boolean(currentUserId && leadId === currentUserId);
               const isAssigning = assigningIssueId === issue.id;
               const isStarting = updatingStatusIssueId === issue.id;
-              const canStartWork = Boolean(onStartWork && issue.status === 'ASSIGNED');
+              const isClaiming = claimingIssueId === issue.id;
+              const isClaimable = Boolean(
+                onClaimIssue &&
+                  !canAssignStaff &&
+                  !leadId &&
+                  issue.status === 'REPORTED' &&
+                  (issue.priority === 'LOW' || issue.priority === 'MEDIUM')
+              );
+              const canStartWork = Boolean(
+                onStartWork &&
+                  issue.status === 'ASSIGNED' &&
+                  (canAssignStaff || !currentUserId || isLeadForUser)
+              );
               const isSelected = Boolean(selectable && selectedIds?.has(issue.id));
 
               return (
@@ -304,30 +331,59 @@ export function DepartmentQueueView({
 
                   <td className="px-3 py-3 whitespace-nowrap align-middle">
                     {canAssignStaff && onAssignStaff ? (
-                      <div className="relative inline-flex items-center">
-                        <select
-                          aria-label={`Assign technician to ${issue.title}`}
-                          value={issue.assignedStaffId || issue.assignedStaff?.id || ''}
-                          onChange={(e) => onAssignStaff(issue.id, e.target.value)}
-                          disabled={isAssigning}
-                          className="h-8 max-w-[160px] rounded-md border border-input bg-background px-2 pr-6 text-[12px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring disabled:opacity-60"
-                        >
-                          <option value="">Unassigned</option>
-                          {staffMembers.map((staff) => (
-                            <option key={staff.id} value={staff.id}>
-                              {staff.name}
-                            </option>
-                          ))}
-                        </select>
-                        {isAssigning && (
-                          <Loader2 className="ml-1.5 h-3.5 w-3.5 animate-spin text-muted-foreground" />
+                      <div className="space-y-1">
+                        <div className="relative inline-flex items-center">
+                          <select
+                            aria-label={`Assign technician to ${issue.title}`}
+                            value={leadId || ''}
+                            onChange={(e) => onAssignStaff(issue.id, e.target.value)}
+                            disabled={isAssigning}
+                            className="h-8 max-w-[210px] rounded-md border border-input bg-background px-2 pr-6 text-[12px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring disabled:opacity-60"
+                          >
+                            <option value="">Unassigned</option>
+                            {staffMembers.map((staff) => (
+                              <option key={staff.id} value={staff.id}>
+                                {formatTechnicianOptionLabel(staff)}
+                              </option>
+                            ))}
+                          </select>
+                          {isAssigning && (
+                            <Loader2 className="ml-1.5 h-3.5 w-3.5 animate-spin text-muted-foreground" />
+                          )}
+                        </div>
+                        {helperCount > 0 && (
+                          <p
+                            className="text-[11px] text-muted-foreground"
+                            title={issue.helpers
+                              ?.map((h) => h.user?.name || 'Technician')
+                              .join(', ')}
+                          >
+                            +{helperCount} assisting crew
+                          </p>
                         )}
                       </div>
                     ) : assigneeName ? (
-                      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground">
-                        <UserCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
-                        <span className="max-w-[140px] truncate">{assigneeName}</span>
-                      </span>
+                      <div className="space-y-0.5">
+                        <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground">
+                          <UserCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
+                          <span className="max-w-[140px] truncate">{assigneeName}</span>
+                          {isLeadForUser && (
+                            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                              Lead
+                            </span>
+                          )}
+                          {!isLeadForUser && isHelperForUser && (
+                            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                              Assisting
+                            </span>
+                          )}
+                        </div>
+                        {helperCount > 0 && (
+                          <p className="text-[11px] text-muted-foreground">
+                            +{helperCount} assisting
+                          </p>
+                        )}
+                      </div>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
                         <UserMinus className="h-3.5 w-3.5 shrink-0" />
@@ -342,6 +398,23 @@ export function DepartmentQueueView({
 
                   <td className="py-3 pl-3 pr-4 text-right whitespace-nowrap align-middle">
                     <div className="inline-flex items-center justify-end gap-1.5">
+                      {isClaimable && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={isClaiming}
+                          onClick={() => onClaimIssue?.(issue.id)}
+                          className="h-7 gap-1 border-emerald-500/30 bg-emerald-500/10 px-2 text-[11.5px] font-semibold text-emerald-700 hover:bg-emerald-500/20"
+                        >
+                          {isClaiming ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Hand className="h-3 w-3" />
+                          )}
+                          Claim
+                        </Button>
+                      )}
                       {canStartWork && (
                         <Button
                           type="button"

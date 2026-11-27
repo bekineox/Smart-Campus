@@ -1,4 +1,4 @@
-import type { ImpactLevel } from '@/shared';
+import type { ImpactLevel, StaffAvailability } from '@/shared';
 
 export type CommentItem = {
   id: string;
@@ -42,6 +42,7 @@ export type IssueDetailPermissions = {
   canComment: boolean;
   canViewInternalNotes: boolean;
   canUploadAfterPhoto: boolean;
+  canClaim?: boolean;
 };
 
 
@@ -63,7 +64,23 @@ export type IssueDetailData = {
   assignedDepartment?: { id?: string; name?: string } | null;
   assignedDepartmentId?: string | null;
   assignedStaffId?: string | null;
-  assignedStaff?: { id: string; name: string; email: string } | null;
+  assignedStaff?: {
+    id: string;
+    name: string;
+    email: string;
+    availability?: StaffAvailability;
+    specialty?: string | null;
+  } | null;
+  helpers?: Array<{
+    userId: string;
+    user: {
+      id: string;
+      name: string;
+      email?: string;
+      availability?: StaffAvailability;
+      specialty?: string | null;
+    };
+  }>;
   images?: { secure_url: string; public_id: string }[];
   afterImageUrl?: string | null;
   internalNotes?: string | null;

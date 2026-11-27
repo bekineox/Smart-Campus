@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 // Enums (Mirrored from Prisma Schema)
 export const RoleEnum = z.enum(['STUDENT', 'ADMIN', 'STAFF']);
+export const StaffAvailabilityEnum = z.enum(['AVAILABLE', 'ON_SITE', 'OFF_DUTY']);
+export type StaffAvailability = z.infer<typeof StaffAvailabilityEnum>;
 export const PriorityEnum = z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
 export const ImpactLevelEnum = z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
 export const IssueCategoryEnum = z.enum([
@@ -77,8 +79,9 @@ export type CreateIssueDto = z.infer<typeof CreateIssueSchema>;
 export const UpdateIssueSchema = z.object({
   status: IssueStatusEnum.optional(),
   priority: PriorityEnum.optional(),
-  assignedDepartmentId: z.string().uuid().optional(),
-  assignedStaffId: z.string().uuid().optional(),
+  assignedDepartmentId: z.string().uuid().optional().nullable(),
+  assignedStaffId: z.string().uuid().optional().nullable(),
+  helperStaffIds: z.array(z.string().uuid()).max(10).optional(),
   internalNotes: z.string().optional().nullable(),
 });
 export type UpdateIssueDto = z.infer<typeof UpdateIssueSchema>;

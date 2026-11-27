@@ -148,7 +148,7 @@ describe('cloudinary', () => {
     });
 
     it('should return early if publicIds is undefined', async () => {
-      // @ts-ignore testing invalid input
+      // @ts-expect-error testing invalid input
       await deleteImagesBulk(undefined);
 
       expect(cloudinary.api.delete_resources).not.toHaveBeenCalled();

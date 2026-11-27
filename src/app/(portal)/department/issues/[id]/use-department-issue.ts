@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
 import { uploadIssueAfterPhoto } from '@/features/issues/utils/upload-client';
+import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import type { IssueDetailData, IssueStatus, WorkLog } from '@/features/issues/components/detail/types';
 
 export function useDepartmentIssue(issueId: string, token: string | null | undefined) {
@@ -20,7 +21,7 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
 
   const isManager = userProfile?.isManager ?? false;
 
-  const { data: staffMembers = [] } = useQuery<Array<{ id: string; name: string }>>({
+  const { data: staffMembers = [] } = useQuery<StaffWorkloadMember[]>({
     queryKey: ['department-staff', token],
     queryFn: async () => {
       const response = await fetchWithAuth('/api/users/department-staff', {
@@ -33,24 +34,58 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
   });
 
   const assignTechnicianMutation = useMutation({
-    mutationFn: async (staffId: string) => {
+    mutationFn: async (
+      payload: string | { assignedStaffId: string | null; helperStaffIds?: string[] }
+    ) => {
+      const bodyPayload =
+        typeof payload === 'string'
+          ? { assignedStaffId: payload || null }
+          : {
+              assignedStaffId: payload.assignedStaffId || null,
+              ...(payload.helperStaffIds !== undefined
+                ? { helperStaffIds: payload.helperStaffIds }
+                : {}),
+            };
+
       const response = await fetchWithAuth(`/api/issues/${issueId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ assignedStaffId: staffId || null }),
+        body: JSON.stringify(bodyPayload),
       });
 
       if (!response.ok) {
-        throw new Error('Failed to assign technician');
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message ?? 'Failed to assign technician');
       }
 
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff'] });
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+    },
+  });
+
+  const claimIssueMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/claim`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message ?? 'Failed to claim ticket');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff'] });
     },
   });
 
@@ -107,6 +142,7 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
     isManager,
     staffMembers,
     assignTechnicianMutation,
+    claimIssueMutation,
     issue,
     issueLoading,
     workLogs,
