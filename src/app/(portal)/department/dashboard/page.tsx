@@ -50,6 +50,17 @@ export default function DepartmentDashboardPage() {
     },
   });
 
+  const { data: userProfile } = useQuery<{ isManager?: boolean }>({
+    queryKey: ['user-profile'],
+    queryFn: async () => {
+      const response = await fetchWithAuth('/api/auth/profile');
+      if (!response.ok) return {};
+      return response.json();
+    },
+  });
+
+  const isManager = Boolean(userProfile?.isManager);
+
   const stats = dashboardData || {};
   const analytics = stats.analytics || {};
   const activeIssues = stats.activeIssues || [];
@@ -89,7 +100,7 @@ export default function DepartmentDashboardPage() {
       color: 'text-amber-600 dark:text-amber-400',
       bg: 'bg-amber-500/10',
       subtitle: `${verification} awaiting student verification`,
-      href: '/department/issues?status=IN_PROGRESS',
+      href: '/department/issues?tab=in_progress',
     },
     {
       label: 'Critical & High Priority',
@@ -98,7 +109,7 @@ export default function DepartmentDashboardPage() {
       color: 'text-rose-600 dark:text-rose-400',
       bg: 'bg-rose-500/10',
       subtitle: `${overdue} overdue (>7 days without update)`,
-      href: '/department/issues?priority=CRITICAL',
+      href: '/department/issues?tab=overdue',
     },
     {
       label: 'Resolved This Month',
@@ -107,7 +118,7 @@ export default function DepartmentDashboardPage() {
       color: 'text-emerald-600 dark:text-emerald-400',
       bg: 'bg-emerald-500/10',
       subtitle: `${resolvedTotal} completed all-time`,
-      href: '/department/issues?status=RESOLVED',
+      href: '/department/issues?tab=resolved',
     },
   ];
 
@@ -171,14 +182,22 @@ export default function DepartmentDashboardPage() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
-            <Link href="/department/assigned-issues">
-              <Button variant="outline" className="h-9">
-                My Assigned Queue
-              </Button>
-            </Link>
+            {isManager ? (
+              <Link href="/department/team">
+                <Button variant="outline" className="h-9">
+                  Team &amp; Workload
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/department/analytics">
+                <Button variant="outline" className="h-9">
+                  Analytics
+                </Button>
+              </Link>
+            )}
             <Link href="/department/issues">
               <Button className="h-9">
-                All Issues
+                Open Work Queue
                 <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
               </Button>
             </Link>
@@ -333,10 +352,18 @@ export default function DepartmentDashboardPage() {
 
             {scoreboard.length > 0 && (
               <Card className="py-0">
-                <div className="border-b border-border px-5 py-3.5">
+                <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
                   <h2 className="text-[14px] font-semibold text-foreground">
                     Team Resolution Breakdown
                   </h2>
+                  {isManager && (
+                    <Link
+                      href="/department/team"
+                      className="text-[12px] font-medium text-primary hover:underline"
+                    >
+                      Manage team
+                    </Link>
+                  )}
                 </div>
                 <CardContent className="divide-y divide-border/60 p-0">
                   {scoreboard.slice(0, 5).map((member) => (

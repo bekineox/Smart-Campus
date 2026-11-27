@@ -50,30 +50,33 @@ describe('navigation.config', () => {
       expect(adminNav.groups[0].label).toBe('Overview');
     });
 
-    it('returns standard staff navigation for STAFF without manager options', () => {
+    it('returns standard staff navigation groups without manager Team group', () => {
       const staffNav = getNavigationForRole('STAFF');
       expect(staffNav.logoText).toBe('Staff Portal');
+      expect(staffNav.groups.map((g) => g.label)).toEqual([
+        'Overview',
+        'Work Queue',
+        'Insights',
+        'Updates',
+      ]);
 
-      const departmentGroup = staffNav.groups.find(g => g.label === 'Department');
-      expect(departmentGroup).toBeDefined();
-      expect(departmentGroup?.items.map(i => i.label)).not.toContain('All Issues');
+      const teamGroup = staffNav.groups.find((g) => g.label === 'Team');
+      expect(teamGroup).toBeUndefined();
     });
 
-    it('injects All Issues for manager STAFF role', () => {
+    it('injects Team & Workload group for manager STAFF role', () => {
       const managerNav = getNavigationForRole('STAFF', { isManager: true });
       expect(managerNav.logoText).toBe('Staff Portal');
+      expect(managerNav.groups.map((g) => g.label)).toEqual([
+        'Overview',
+        'Work Queue',
+        'Team',
+        'Insights',
+        'Updates',
+      ]);
 
-      const departmentGroup = managerNav.groups.find(g => g.label === 'Department');
-      expect(departmentGroup).toBeDefined();
-
-      const items = departmentGroup?.items.map(i => i.label);
-      expect(items).toContain('Assigned Issues');
-      expect(items).toContain('All Issues');
-
-      // Ensure All Issues comes immediately after Assigned Issues if possible
-      const assignedIndex = items!.indexOf('Assigned Issues');
-      const allIndex = items!.indexOf('All Issues');
-      expect(allIndex).toBe(assignedIndex + 1);
+      const teamGroup = managerNav.groups.find((g) => g.label === 'Team');
+      expect(teamGroup?.items.map((i) => i.href)).toContain('/department/team');
     });
   });
 

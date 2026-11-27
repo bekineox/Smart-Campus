@@ -6,7 +6,9 @@ import {
   Clock,
   LayoutGrid,
   LayoutList,
+  Loader2,
   MapPin,
+  Play,
   UserCheck,
   UserMinus,
 } from 'lucide-react';
@@ -17,14 +19,21 @@ import { IssueCard } from '@/features/issues/components/issue-card';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
+import { Button } from '@/components/ui/button';
 import { CardSkeletonList, TableSkeleton } from '@/components/ui/feedback/loading-state';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 
 export type QueueViewMode = 'table' | 'cards';
 
 export type QueueIssueItem = IssueLike & {
+  assignedStaffId?: string | null;
   assignedStaff?: { id?: string; name?: string | null; email?: string | null } | null;
 };
+
+export interface StaffOption {
+  id: string;
+  name: string;
+}
 
 const SLA_PILL_STYLES: Record<
   ReturnType<typeof getSlaInfo>['state'],
@@ -113,6 +122,12 @@ interface DepartmentQueueViewProps {
   emptyTitle: string;
   emptyDescription: string;
   emptyAction?: React.ReactNode;
+  canAssignStaff?: boolean;
+  staffMembers?: StaffOption[];
+  assigningIssueId?: string | null;
+  onAssignStaff?: (issueId: string, staffId: string) => void;
+  updatingStatusIssueId?: string | null;
+  onStartWork?: (issueId: string) => void;
 }
 
 export function DepartmentQueueView({
@@ -123,6 +138,12 @@ export function DepartmentQueueView({
   emptyTitle,
   emptyDescription,
   emptyAction,
+  canAssignStaff = false,
+  staffMembers = [],
+  assigningIssueId = null,
+  onAssignStaff,
+  updatingStatusIssueId = null,
+  onStartWork,
 }: DepartmentQueueViewProps) {
   if (isLoading) {
     return viewMode === 'table' ? (
@@ -178,13 +199,16 @@ export function DepartmentQueueView({
               });
               const href = getHref(issue.id);
               const assigneeName = issue.assignedStaff?.name?.trim();
+              const isAssigning = assigningIssueId === issue.id;
+              const isStarting = updatingStatusIssueId === issue.id;
+              const canStartWork = Boolean(onStartWork && issue.status === 'ASSIGNED');
 
               return (
                 <tr
                   key={issue.id}
                   className="group transition-colors hover:bg-secondary/25"
                 >
-                  <td className="min-w-[280px] py-3 pl-4 pr-3">
+                  <td className="min-w-[260px] py-3 pl-4 pr-3">
                     <div className="flex items-start gap-3">
                       <CategoryIconBadge
                         category={issue.category}
@@ -202,7 +226,7 @@ export function DepartmentQueueView({
                           <span className="font-mono font-semibold text-foreground/75">
                             {ticketId}
                           </span>
-                          <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
+                          <span className="inline-flex items-center gap-1 max-w-[220px] truncate">
                             <MapPin className="h-3 w-3 shrink-0" />
                             <span className="truncate">{issue.location}</span>
                           </span>
@@ -240,9 +264,29 @@ export function DepartmentQueueView({
                   </td>
 
                   <td className="px-3 py-3 whitespace-nowrap align-middle">
-                    {assigneeName ? (
+                    {canAssignStaff && onAssignStaff ? (
+                      <div className="relative inline-flex items-center">
+                        <select
+                          aria-label={`Assign technician to ${issue.title}`}
+                          value={issue.assignedStaffId || issue.assignedStaff?.id || ''}
+                          onChange={(e) => onAssignStaff(issue.id, e.target.value)}
+                          disabled={isAssigning}
+                          className="h-8 max-w-[160px] rounded-md border border-input bg-background px-2 pr-6 text-[12px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring disabled:opacity-60"
+                        >
+                          <option value="">Unassigned</option>
+                          {staffMembers.map((staff) => (
+                            <option key={staff.id} value={staff.id}>
+                              {staff.name}
+                            </option>
+                          ))}
+                        </select>
+                        {isAssigning && (
+                          <Loader2 className="ml-1.5 h-3.5 w-3.5 animate-spin text-muted-foreground" />
+                        )}
+                      </div>
+                    ) : assigneeName ? (
                       <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground">
-                        <UserCheck className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <UserCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
                         <span className="max-w-[140px] truncate">{assigneeName}</span>
                       </span>
                     ) : (
@@ -258,13 +302,32 @@ export function DepartmentQueueView({
                   </td>
 
                   <td className="py-3 pl-3 pr-4 text-right whitespace-nowrap align-middle">
-                    <Link
-                      href={href}
-                      className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
-                    >
-                      Open
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      {canStartWork && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={isStarting}
+                          onClick={() => onStartWork?.(issue.id)}
+                          className="h-7 gap-1 border-primary/30 bg-primary/5 px-2 text-[11.5px] font-semibold text-primary hover:bg-primary/10"
+                        >
+                          {isStarting ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Play className="h-3 w-3" />
+                          )}
+                          Start
+                        </Button>
+                      )}
+                      <Link
+                        href={href}
+                        className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2.5 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                      >
+                        Open
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    </div>
                   </td>
                 </tr>
               );

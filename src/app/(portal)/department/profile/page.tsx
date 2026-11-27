@@ -1,15 +1,20 @@
 'use client';
 
-import { fetchWithAuth, clearAuth } from '@/lib/api';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { SecurityInfo } from '@/lib/types/security';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, Loader2, Settings, User, X } from 'lucide-react';
+import { fetchWithAuth, clearAuth } from '@/lib/api';
+import type { SecurityInfo } from '@/lib/types/security';
 import Topbar from '@/components/layout/topbar';
+import { PageContainer } from '@/components/layout/page-container';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderHeading,
+} from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { Loader2, User, Settings, Check, X } from 'lucide-react';
-
-import { StaffIssue, Profile } from './_components/constants';
+import type { Profile } from './_components/constants';
 import { ProfileTab } from './_components/ProfileTab';
 import { SettingsTab } from './_components/SettingsTab';
 
@@ -17,23 +22,21 @@ export default function StaffProfilePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  // Tab State
   const [activeTab, setActiveTab] = useState<'profile' | 'settings'>('profile');
-
-  // Profile Edit states
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [copied, setCopied] = useState(false);
 
-  // Password Change states
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // Fetch current profile details
-  const { data: profile, isLoading: isProfileLoading, isError: isProfileError } = useQuery<Profile>({
+  const {
+    data: profile,
+    isLoading: isProfileLoading,
+    isError: isProfileError,
+  } = useQuery<Profile>({
     queryKey: ['profile'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/auth/profile');
@@ -49,18 +52,6 @@ export default function StaffProfilePage() {
     },
   });
 
-  // Fetch all issues to compute user stats & recent activity list
-  const { data: issues = [], isLoading: isIssuesLoading } = useQuery<StaffIssue[]>({
-    queryKey: ['staff-issues'],
-    queryFn: async () => {
-      const res = await fetchWithAuth('/api/issues');
-      if (!res.ok) throw new Error('Failed to fetch issues');
-      const { data } = await res.json();
-      return data;
-    },
-  });
-
-  // Fetch security info for settings tab
   const { data: securityInfo, isLoading: isSecurityLoading } = useQuery<SecurityInfo>({
     queryKey: ['securityInfo'],
     queryFn: async () => {
@@ -71,7 +62,6 @@ export default function StaffProfilePage() {
     enabled: activeTab === 'settings',
   });
 
-  // Mutation to update profile details
   const updateProfileMutation = useMutation({
     mutationFn: async (data: { name: string }) => {
       const res = await fetchWithAuth('/api/auth/profile', {
@@ -97,7 +87,6 @@ export default function StaffProfilePage() {
     },
   });
 
-  // Mutation to change password
   const changePasswordMutation = useMutation({
     mutationFn: async () => {
       const res = await fetchWithAuth('/api/auth/change-password', {
@@ -127,7 +116,6 @@ export default function StaffProfilePage() {
     },
   });
 
-  // Mutation to log out of all devices
   const logoutAllDevicesMutation = useMutation({
     mutationFn: async () => {
       const res = await fetchWithAuth('/api/auth/logout-all-devices', { method: 'POST' });
@@ -143,14 +131,6 @@ export default function StaffProfilePage() {
       setTimeout(() => setErrorMsg(''), 5000);
     },
   });
-
-  const handleCopyId = () => {
-    if (profile?.id) {
-      navigator.clipboard.writeText(profile.id);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
-  };
 
   const handleSaveProfile = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -169,12 +149,10 @@ export default function StaffProfilePage() {
       setErrorMsg('Please fill in all password fields.');
       return;
     }
-
     if (newPassword.length < 8) {
       setErrorMsg('New password must be at least 8 characters long.');
       return;
     }
-
     if (newPassword !== confirmPassword) {
       setErrorMsg('New passwords do not match.');
       return;
@@ -183,79 +161,72 @@ export default function StaffProfilePage() {
     changePasswordMutation.mutate();
   };
 
-  // Computations
-  const myAssignedIssues = issues?.filter((i: StaffIssue) => i.assignedStaffId === profile?.id) || [];
-  const tasksAssigned = myAssignedIssues.length;
-  const tasksResolved = myAssignedIssues.filter((i: StaffIssue) => i.status === 'RESOLVED').length;
-  const efficiencyScore = tasksAssigned > 0 ? Math.round((tasksResolved / tasksAssigned) * 100) : 0;
-  const staffId = profile?.id ? `STF-${profile.id.slice(0, 8).toUpperCase()}` : 'STF-00000000';
+  return (
+    <div className="min-h-screen bg-background">
+      <Topbar
+        title="Profile & Settings"
+        subtitle="Manage your staff account details, password, and session security."
+      />
 
-  const isLoading = isProfileLoading || isIssuesLoading;
+      <PageContainer size="narrow">
+        <PageHeader>
+          <div>
+            <PageHeaderHeading>Profile &amp; Settings</PageHeaderHeading>
+            <PageHeaderDescription>
+              Update your account details, password, and active login sessions.
+            </PageHeaderDescription>
+          </div>
+        </PageHeader>
 
-  if (isProfileError || (!isLoading && !profile)) {
-    return (
-      <div className="min-h-screen bg-background pb-12">
-        <Topbar
-          title="Profile & Settings"
-          subtitle="Manage your staff details, department assignment, password, and security settings."
-        />
-
-        <div className="p-6 max-w-5xl mx-auto">
-          <div className="flex flex-col items-center justify-center py-16 text-center bg-card border border-border rounded-xl">
-            <X className="w-8 h-8 text-destructive mb-3" />
-            <h3 className="text-[15px] font-bold text-foreground">Unable to load your profile</h3>
-            <p className="text-[13px] text-muted-foreground mt-1">Please refresh the page or sign in again.</p>
-            <Button className="mt-4" onClick={() => window.location.reload()}>
+        {isProfileError || (!isProfileLoading && !profile) ? (
+          <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card py-16 text-center shadow-xs">
+            <X className="mb-3 h-8 w-8 text-destructive" />
+            <h2 className="text-[15px] font-semibold text-foreground">Unable to load your profile</h2>
+            <p className="mt-1 text-[13px] text-muted-foreground">
+              Please refresh the page or sign in again.
+            </p>
+            <Button className="mt-4" size="sm" onClick={() => window.location.reload()}>
               Try Again
             </Button>
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-background pb-12">
-      <Topbar
-        title="Profile & Settings"
-        subtitle="Manage your staff details, department assignment, password, and security settings."
-      />
-
-      <div className="p-6 max-w-5xl mx-auto space-y-6">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24 text-muted-foreground bg-card border border-border rounded-xl">
-            <Loader2 className="w-8 h-8 animate-spin mb-3" />
-            <p className="text-[14px] font-medium">Loading profile details...</p>
+        ) : isProfileLoading ? (
+          <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card py-20 text-muted-foreground shadow-xs">
+            <Loader2 className="mb-3 h-7 w-7 animate-spin" />
+            <p className="text-[13px] font-medium">Loading profile details...</p>
           </div>
         ) : (
           <>
-            {/* Feedback Alerts */}
             {successMsg && (
-              <div className="p-4 bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 rounded-xl text-[14px] font-semibold flex items-center gap-2">
-                <Check className="w-4 h-4" /> {successMsg}
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[13px] font-medium text-emerald-700">
+                <Check className="h-4 w-4 shrink-0" />
+                {successMsg}
               </div>
             )}
             {errorMsg && (
-              <div className="p-4 bg-destructive/10 text-destructive border border-destructive/20 rounded-xl text-[14px] font-semibold flex items-center gap-2">
-                <X className="w-4 h-4" /> {errorMsg}
+              <div className="flex items-center gap-2 rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-3 text-[13px] font-medium text-destructive">
+                <X className="h-4 w-4 shrink-0" />
+                {errorMsg}
               </div>
             )}
 
-            {/* Navigation Tabs */}
             <div className="flex items-center gap-2 border-b border-border pb-3">
               <Button
                 variant={activeTab === 'profile' ? 'default' : 'ghost'}
+                size="sm"
                 onClick={() => setActiveTab('profile')}
-                className="h-9 rounded-lg px-4 text-[13px] font-semibold flex items-center gap-2"
+                className="h-9 gap-2 text-[13px]"
               >
-                <User className="w-4 h-4" /> Staff Profile & Workload
+                <User className="h-4 w-4" />
+                Account Details
               </Button>
               <Button
                 variant={activeTab === 'settings' ? 'default' : 'ghost'}
+                size="sm"
                 onClick={() => setActiveTab('settings')}
-                className="h-9 rounded-lg px-4 text-[13px] font-semibold flex items-center gap-2"
+                className="h-9 gap-2 text-[13px]"
               >
-                <Settings className="w-4 h-4" /> Security & Account Settings
+                <Settings className="h-4 w-4" />
+                Security &amp; Password
               </Button>
             </div>
 
@@ -268,14 +239,6 @@ export default function StaffProfilePage() {
                 handleSaveProfile={handleSaveProfile}
                 setEditName={setEditName}
                 setIsEditing={setIsEditing}
-                staffId={staffId}
-                handleCopyId={handleCopyId}
-                copied={copied}
-                tasksAssigned={tasksAssigned}
-                tasksResolved={tasksResolved}
-                efficiencyScore={efficiencyScore}
-                myAssignedIssues={myAssignedIssues}
-                router={router}
               />
             ) : (
               <SettingsTab
@@ -294,7 +257,7 @@ export default function StaffProfilePage() {
             )}
           </>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 }

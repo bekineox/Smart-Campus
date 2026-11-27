@@ -3,13 +3,6 @@
  *
  * This configuration drives the sidebar rendering for all roles.
  * Navigation is defined as data, rendered generically — never hardcoded JSX.
- *
- * Each NavItem supports:
- *  - `permission`  — future RBAC gating (items.filter(i => hasPermission(i.permission)))
- *  - `shortcut`    — future keyboard shortcut hints (e.g. "G then D")
- *  - `exact`       — use exact pathname match instead of prefix match
- *
- * @see https://github.com/your-org/smart-campus — Architecture Decision Record
  */
 
 import {
@@ -25,7 +18,6 @@ import {
   Settings,
   PlusCircle,
   FileText,
-  CheckCircle2,
   ClipboardList,
   Bell,
   type LucideIcon,
@@ -46,7 +38,7 @@ export type NavItem = {
   exact?: boolean;
   /** Permission required to see this item (future RBAC — not enforced yet) */
   permission?: Permission;
-  /** Keyboard shortcut hint, e.g. "G then D" (future — not wired yet) */
+  /** Keyboard shortcut hint, e.g. "G then D" */
   shortcut?: string;
 };
 
@@ -155,7 +147,7 @@ const staffNavigation: PortalConfig = {
   profileHref: '/department/profile',
   groups: [
     {
-      label: 'Department',
+      label: 'Overview',
       items: [
         {
           label: 'Dashboard',
@@ -164,13 +156,23 @@ const staffNavigation: PortalConfig = {
           exact: true,
           shortcut: 'G then D',
         },
+      ],
+    },
+    {
+      label: 'Work Queue',
+      items: [
         {
-          label: 'Assigned Issues',
-          href: '/department/assigned-issues',
-          icon: CheckCircle2,
+          label: 'Work Queue',
+          href: '/department/issues',
+          icon: ClipboardList,
           permission: 'issues:view-assigned',
           shortcut: 'G then I',
         },
+      ],
+    },
+    {
+      label: 'Insights',
+      items: [
         {
           label: 'Analytics',
           href: '/department/analytics',
@@ -180,18 +182,33 @@ const staffNavigation: PortalConfig = {
         },
       ],
     },
+    {
+      label: 'Updates',
+      items: [
+        {
+          label: 'Notifications',
+          href: '/department/notifications',
+          icon: Bell,
+          shortcut: 'G then N',
+        },
+      ],
+    },
   ],
 };
 
-/** Items only visible to department managers */
-const staffManagerExtras: NavItem[] = [
-  {
-    label: 'All Issues',
-    href: '/department/issues',
-    icon: ClipboardList,
-    permission: 'issues:view-all',
-  },
-];
+/** Team group injected for department managers */
+const staffManagerTeamGroup: NavGroup = {
+  label: 'Team',
+  items: [
+    {
+      label: 'Team & Workload',
+      href: '/department/team',
+      icon: Users,
+      permission: 'issues:view-all',
+      shortcut: 'G then T',
+    },
+  ],
+};
 
 // ─── Student Navigation ──────────────────────────────────────────────────────
 
@@ -260,19 +277,20 @@ const studentNavigation: PortalConfig = {
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 /**
- * Returns the full navigation configuration for a given role.
- *
- * For Staff with `isManager: true`, injects the "All Issues" item
- * after "Assigned Issues" in the Department group.
- */
-/**
- * Injects manager-specific items into a staff navigation configuration.
- *
- * It looks for the 'Department' group and inserts `staffManagerExtras`
- * immediately after the 'Assigned Issues' item (or at the end if not found).
- * Exported specifically to allow unit testing of this injection logic.
+ * Injects manager-specific items or groups into a staff navigation configuration.
  */
 export function injectManagerExtras(baseConfig: PortalConfig, extras: NavItem[]): PortalConfig {
+  const hasWorkQueue = baseConfig.groups.some((g) => g.label === 'Work Queue');
+  if (hasWorkQueue) {
+    const groups = [...baseConfig.groups];
+    const queueIdx = groups.findIndex((g) => g.label === 'Work Queue');
+    groups.splice(queueIdx + 1, 0, {
+      label: 'Team',
+      items: extras,
+    });
+    return { ...baseConfig, groups };
+  }
+
   return {
     ...baseConfig,
     groups: baseConfig.groups.map((group) => {
@@ -302,7 +320,7 @@ export function getNavigationForRole(
 
     case 'STAFF': {
       if (!options?.isManager) return staffNavigation;
-      return injectManagerExtras(staffNavigation, staffManagerExtras);
+      return injectManagerExtras(staffNavigation, staffManagerTeamGroup.items);
     }
 
     default:
