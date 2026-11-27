@@ -14,16 +14,19 @@ import {
   Search,
   ShieldAlert,
   Sparkles,
+  Zap,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
 import { formatIssueTicketId, type IssueStatus } from '@/lib/design-system';
 import { cn, formatRelativeTime } from '@/lib/utils';
-import { getSlaInfo } from '@/features/issues/utils/sla';
+import { getSlaInfo, slaPolicyToTargetMap } from '@/features/issues/utils/sla';
 import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import { AdminBulkTriageBar } from '@/features/issues/components/AdminBulkTriageBar';
 import { useAdminBulkTriage } from '@/features/issues/hooks/use-admin-bulk-triage';
 import { CategoryRoutingRulesPanel } from '@/features/routing/components/CategoryRoutingRulesPanel';
+import { SlaPolicyPanel } from '@/features/routing/components/SlaPolicyPanel';
+import type { SlaPolicyConfig } from '@/features/routing/services/sla-policy.service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PriorityBadge } from '@/components/ui/priority-badge';
@@ -71,7 +74,7 @@ type Department = {
   isOperational?: boolean;
 };
 
-type QueueTab = 'unassigned' | 'breached' | 'critical' | 'active' | 'rules';
+type QueueTab = 'unassigned' | 'breached' | 'critical' | 'active' | 'rules' | 'sla-policy';
 
 const PRIORITY_WEIGHT: Record<string, number> = {
   CRITICAL: 4,
@@ -80,7 +83,14 @@ const PRIORITY_WEIGHT: Record<string, number> = {
   LOW: 1,
 };
 
-const VALID_TABS = new Set<QueueTab>(['unassigned', 'breached', 'critical', 'active', 'rules']);
+const VALID_TABS = new Set<QueueTab>([
+  'unassigned',
+  'breached',
+  'critical',
+  'active',
+  'rules',
+  'sla-policy',
+]);
 
 function AssignmentsContent() {
   const queryClient = useQueryClient();
@@ -212,18 +222,56 @@ function AssignmentsContent() {
     [issues]
   );
 
+  const { data: slaPolicy } = useQuery<SlaPolicyConfig>({
+    queryKey: ['admin-sla-policy'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/admin/sla-policy');
+      if (!res.ok) throw new Error('Failed to load SLA policy');
+      return res.json();
+    },
+  });
+
+  const slaTargets = useMemo(() => slaPolicyToTargetMap(slaPolicy), [slaPolicy]);
+
+  const sweepMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetchWithAuth('/api/admin/sla-policy/sweep', {
+        method: 'POST',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'SLA sweep failed');
+      }
+      return res.json();
+    },
+    onSuccess: (summary) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-sla-policy'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-issues-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['adminIssues'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+      toast.success(
+        `Watchdog Sweep: ${summary.escalatedCount} escalated, ${summary.verificationRemindedCount} reminded, ${summary.verificationAutoClosedCount} auto-closed.`
+      );
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
   const breachedIssues = useMemo(
     () =>
       activeIssues.filter(
         (i) =>
-          getSlaInfo({
-            status: i.status,
-            priority: i.priority,
-            createdAt: i.createdAt,
-            updatedAt: i.updatedAt,
-          }).state === 'overdue'
+          getSlaInfo(
+            {
+              status: i.status,
+              priority: i.priority,
+              createdAt: i.createdAt,
+              updatedAt: i.updatedAt,
+            },
+            slaTargets
+          ).state === 'overdue'
       ),
-    [activeIssues]
+    [activeIssues, slaTargets]
   );
 
   const counts = useMemo(
@@ -276,7 +324,10 @@ function AssignmentsContent() {
     { key: 'critical', label: 'Critical', count: counts.critical },
     { key: 'active', label: 'All Active', count: counts.active },
     { key: 'rules', label: 'Auto-Routing Rules' },
+    { key: 'sla-policy', label: 'SLA Policy & Watchdog' },
   ];
+
+  const isConfigTab = activeTab === 'rules' || activeTab === 'sla-policy';
 
   return (
     <div className="min-h-screen bg-background">
@@ -310,7 +361,22 @@ function AssignmentsContent() {
                 Auto-Route Matching ({counts.unassigned})
               </Button>
             )}
-            {activeTab !== 'rules' && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={sweepMutation.isPending}
+              onClick={() => sweepMutation.mutate()}
+              className="h-9 gap-1.5"
+            >
+              {sweepMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Zap className="h-3.5 w-3.5 text-amber-600" />
+              )}
+              Run SLA Sweep{counts.breached > 0 ? ` (${counts.breached})` : ''}
+            </Button>
+            {!isConfigTab && (
               <Button
                 type="button"
                 variant="outline"
@@ -370,7 +436,7 @@ function AssignmentsContent() {
             ))}
           </div>
 
-          {activeTab !== 'rules' && (
+          {!isConfigTab && (
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -386,6 +452,8 @@ function AssignmentsContent() {
 
         {activeTab === 'rules' ? (
           <CategoryRoutingRulesPanel />
+        ) : activeTab === 'sla-policy' ? (
+          <SlaPolicyPanel />
         ) : isLoading ? (
           <TableSkeleton rows={6} columns={5} />
         ) : filteredIssues.length === 0 ? (
@@ -456,12 +524,15 @@ function AssignmentsContent() {
                       assignMutation.isPending && assignMutation.variables?.issueId === issue.id;
                     const isEscalating =
                       escalateMutation.isPending && escalateMutation.variables === issue.id;
-                    const sla = getSlaInfo({
-                      status: issue.status,
-                      priority: issue.priority,
-                      createdAt: issue.createdAt,
-                      updatedAt: issue.updatedAt,
-                    });
+                    const sla = getSlaInfo(
+                      {
+                        status: issue.status,
+                        priority: issue.priority,
+                        createdAt: issue.createdAt,
+                        updatedAt: issue.updatedAt,
+                      },
+                      slaTargets
+                    );
                     const ticketId = formatIssueTicketId(issue.id, issue.category);
                     const hasChanged =
                       Boolean(currentSelected) && currentSelected !== (issue.assignedDepartmentId ?? '');

@@ -43,7 +43,8 @@ import { AdminBulkTriageBar } from '@/features/issues/components/AdminBulkTriage
 import { useAdminBulkTriage } from '@/features/issues/hooks/use-admin-bulk-triage';
 import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
-import { getSlaInfo } from '@/features/issues/utils/sla';
+import { getSlaInfo, slaPolicyToTargetMap } from '@/features/issues/utils/sla';
+import type { SlaPolicyConfig } from '@/features/routing/services/sla-policy.service';
 
 type AdminIssueRow = IssueLike & {
   assignedDepartmentId?: string | null;
@@ -130,6 +131,17 @@ function IssuesPageContent() {
     queryKey: ['departments'],
     queryFn: fetchDepartments,
   });
+
+  const { data: slaPolicy } = useQuery<SlaPolicyConfig>({
+    queryKey: ['admin-sla-policy'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/admin/sla-policy');
+      if (!res.ok) throw new Error('Failed to load SLA policy');
+      return res.json();
+    },
+  });
+
+  const slaTargets = useMemo(() => slaPolicyToTargetMap(slaPolicy), [slaPolicy]);
 
   const operationalDepartments = useMemo(
     () => departments.filter((dept) => dept.isOperational !== false),
@@ -247,17 +259,20 @@ function IssuesPageContent() {
       counts.active += 1;
       if (!issue.assignedDepartmentId) counts.unassigned += 1;
       if (issue.priority === 'CRITICAL') counts.critical += 1;
-      const sla = getSlaInfo({
-        status: issue.status,
-        priority: issue.priority,
-        createdAt: issue.createdAt,
-        updatedAt: issue.updatedAt,
-      });
+      const sla = getSlaInfo(
+        {
+          status: issue.status,
+          priority: issue.priority,
+          createdAt: issue.createdAt,
+          updatedAt: issue.updatedAt,
+        },
+        slaTargets
+      );
       if (sla.state === 'overdue') counts.breached += 1;
     }
 
     return counts;
-  }, [issues]);
+  }, [issues, slaTargets]);
 
   const visibleIssues = useMemo(() => {
     return filteredIssues.filter((issue) => {
@@ -279,12 +294,15 @@ function IssuesPageContent() {
         case 'breached':
           return (
             !closed &&
-            getSlaInfo({
-              status: issue.status,
-              priority: issue.priority,
-              createdAt: issue.createdAt,
-              updatedAt: issue.updatedAt,
-            }).state === 'overdue'
+            getSlaInfo(
+              {
+                status: issue.status,
+                priority: issue.priority,
+                createdAt: issue.createdAt,
+                updatedAt: issue.updatedAt,
+              },
+              slaTargets
+            ).state === 'overdue'
           );
         case 'critical':
           return !closed && issue.priority === 'CRITICAL';
@@ -295,7 +313,7 @@ function IssuesPageContent() {
           return true;
       }
     });
-  }, [filteredIssues, activeTab, departmentFilter]);
+  }, [filteredIssues, activeTab, departmentFilter, slaTargets]);
 
   const visibleIds = useMemo(() => visibleIssues.map((i) => i.id), [visibleIssues]);
   const allVisibleSelected =
@@ -495,12 +513,15 @@ function IssuesPageContent() {
                   <tbody className="divide-y divide-border/60 text-[13px]">
                     {visibleIssues.map((issue) => {
                       const ticketId = formatIssueTicketId(issue.id, issue.category);
-                      const sla = getSlaInfo({
-                        status: issue.status,
-                        priority: issue.priority,
-                        createdAt: issue.createdAt,
-                        updatedAt: issue.updatedAt,
-                      });
+                      const sla = getSlaInfo(
+                        {
+                          status: issue.status,
+                          priority: issue.priority,
+                          createdAt: issue.createdAt,
+                          updatedAt: issue.updatedAt,
+                        },
+                        slaTargets
+                      );
                       const isSelected = selectedIds.has(issue.id);
                       const isOverdue = sla.state === 'overdue';
                       const closed = isClosedStatus(issue.status);

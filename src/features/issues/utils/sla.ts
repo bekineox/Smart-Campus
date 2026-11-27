@@ -1,11 +1,52 @@
 import type { IssueStatus } from '@/lib/design-system';
 
-const SLA_HOURS_BY_PRIORITY: Record<string, number> = {
+export type SlaTargetHoursMap = {
+  CRITICAL?: number;
+  HIGH?: number;
+  MEDIUM?: number;
+  LOW?: number;
+};
+
+export const DEFAULT_SLA_HOURS_BY_PRIORITY: Record<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW', number> = {
   CRITICAL: 4,
   HIGH: 24,
   MEDIUM: 72,
   LOW: 168,
 };
+
+export function slaPolicyToTargetMap(policy?: {
+  criticalHours?: number;
+  highHours?: number;
+  mediumHours?: number;
+  lowHours?: number;
+} | null): SlaTargetHoursMap {
+  if (!policy) return DEFAULT_SLA_HOURS_BY_PRIORITY;
+  return {
+    CRITICAL: policy.criticalHours ?? DEFAULT_SLA_HOURS_BY_PRIORITY.CRITICAL,
+    HIGH: policy.highHours ?? DEFAULT_SLA_HOURS_BY_PRIORITY.HIGH,
+    MEDIUM: policy.mediumHours ?? DEFAULT_SLA_HOURS_BY_PRIORITY.MEDIUM,
+    LOW: policy.lowHours ?? DEFAULT_SLA_HOURS_BY_PRIORITY.LOW,
+  };
+}
+
+export function getSlaHoursForPriority(
+  priority?: string,
+  customTargets?: SlaTargetHoursMap | null
+): number {
+  const key = (priority ?? 'MEDIUM').toUpperCase() as keyof typeof DEFAULT_SLA_HOURS_BY_PRIORITY;
+  if (key in DEFAULT_SLA_HOURS_BY_PRIORITY) {
+    const custom = customTargets?.[key];
+    if (typeof custom === 'number' && Number.isFinite(custom) && custom > 0) {
+      return custom;
+    }
+    return DEFAULT_SLA_HOURS_BY_PRIORITY[key];
+  }
+  const customMedium = customTargets?.MEDIUM;
+  if (typeof customMedium === 'number' && Number.isFinite(customMedium) && customMedium > 0) {
+    return customMedium;
+  }
+  return DEFAULT_SLA_HOURS_BY_PRIORITY.MEDIUM;
+}
 
 export type SlaInfo = {
   dueAt: Date;
@@ -32,14 +73,16 @@ function formatDuration(hours: number) {
   return `${days} day${days === 1 ? '' : 's'}`;
 }
 
-export function getSlaInfo(issue: {
-  priority?: string;
-  status: IssueStatus | string;
-  createdAt: string | Date;
-  updatedAt?: string | Date;
-}): SlaInfo {
-  const priority = issue.priority ?? 'MEDIUM';
-  const targetHours = SLA_HOURS_BY_PRIORITY[priority] ?? SLA_HOURS_BY_PRIORITY.MEDIUM;
+export function getSlaInfo(
+  issue: {
+    priority?: string;
+    status: IssueStatus | string;
+    createdAt: string | Date;
+    updatedAt?: string | Date;
+  },
+  customTargets?: SlaTargetHoursMap | null
+): SlaInfo {
+  const targetHours = getSlaHoursForPriority(issue.priority, customTargets);
   const createdAt = new Date(issue.createdAt);
   const dueAt = new Date(createdAt.getTime() + targetHours * 60 * 60 * 1000);
   const now = new Date();

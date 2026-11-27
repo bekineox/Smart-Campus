@@ -14,6 +14,10 @@ import {
   getRangeStartDate,
   type AnalyticsRange,
 } from '@/features/dashboard/utils/department-scorecard';
+import {
+  getSlaHoursForPriority,
+  slaPolicyToTargetMap,
+} from '@/features/issues/utils/sla';
 
 export class DashboardService {
   /**
@@ -37,12 +41,22 @@ export class DashboardService {
       _count: { select: { upvotes: true } }
     };
 
-    const SLA_HOURS_BY_PRIORITY: Record<string, number> = {
-      CRITICAL: 4,
-      HIGH: 24,
-      MEDIUM: 72,
-      LOW: 168,
-    };
+    const slaPolicyClient = (
+      prisma as unknown as {
+        slaPolicy?: {
+          findUnique: (args: { where: { id: string } }) => Promise<{
+            criticalHours: number;
+            highHours: number;
+            mediumHours: number;
+            lowHours: number;
+          } | null>;
+        };
+      }
+    ).slaPolicy;
+    const slaPolicyRow = slaPolicyClient
+      ? await slaPolicyClient.findUnique({ where: { id: 'default' } }).catch(() => null)
+      : null;
+    const slaTargets = slaPolicyToTargetMap(slaPolicyRow);
 
     const [
       total,
@@ -174,7 +188,7 @@ export class DashboardService {
         totalResolutionMs += Math.max(0, updatedAt.getTime() - createdAt.getTime());
         resolvedDurationCount++;
       } else if (item.status !== 'REJECTED' && item.status !== 'VERIFICATION') {
-        const targetHours = SLA_HOURS_BY_PRIORITY[item.priority] ?? SLA_HOURS_BY_PRIORITY.MEDIUM;
+        const targetHours = getSlaHoursForPriority(item.priority, slaTargets);
         if (nowMs - createdAt.getTime() > targetHours * 60 * 60 * 1000) {
           overdue++;
         }
@@ -319,7 +333,12 @@ export class DashboardService {
       ? Math.round((analyticsStatus.RESOLVED / analyticsTotal) * 100)
       : 0;
 
-    const departmentScorecard = buildDepartmentScorecard(departments, analyticsIssues, now);
+    const departmentScorecard = buildDepartmentScorecard(
+      departments,
+      analyticsIssues,
+      now,
+      slaTargets
+    );
 
     return {
       dashboard: {

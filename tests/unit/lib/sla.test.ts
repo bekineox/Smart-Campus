@@ -305,4 +305,20 @@ describe('getSlaInfo', () => {
       expect(result.state).toBe('on-track');
     });
   });
+
+  describe('Custom Campus SLA Policy Targets', () => {
+    it('applies configured custom SLA target hours instead of hardcoded defaults', () => {
+      const createdAt = new Date(MOCK_DATE.getTime() - 3 * 60 * 60 * 1000);
+      // Default CRITICAL (4h) is still on-track/due-soon; custom CRITICAL (2h) is overdue
+      const defaultResult = getSlaInfo({ status: 'ASSIGNED', priority: 'CRITICAL', createdAt });
+      expect(defaultResult.state).toBe('due-soon');
+
+      const customResult = getSlaInfo(
+        { status: 'ASSIGNED', priority: 'CRITICAL', createdAt },
+        { CRITICAL: 2, HIGH: 12 }
+      );
+      expect(customResult.targetLabel).toBe('2h');
+      expect(customResult.state).toBe('overdue');
+    });
+  });
 });

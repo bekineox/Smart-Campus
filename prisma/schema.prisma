@@ -36,6 +36,7 @@ model User {
   preventiveCreated   PreventiveSchedule[]  @relation("PreventiveCreatedBy")
   routingRulesUpdated CategoryRoutingRule[] @relation("RoutingRuleUpdatedBy")
   advisoriesCreated   CampusAdvisory[]      @relation("AdvisoryCreatedBy")
+  slaPoliciesUpdated  SlaPolicy[]           @relation("SlaPolicyUpdatedBy")
 }
 
 model Comment {
@@ -236,6 +237,24 @@ model CategoryRoutingRule {
 
   department   Department?   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   updatedBy    User?         @relation("RoutingRuleUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model SlaPolicy {
+  id                         String    @id @default("default")
+  criticalHours              Int       @default(4)
+  highHours                  Int       @default(24)
+  mediumHours                Int       @default(72)
+  lowHours                   Int       @default(168)
+  verificationReminderHours  Int       @default(48)
+  autoCloseVerificationHours Int       @default(120)
+  autoBumpPriorityOnSweep    Boolean   @default(true)
+  lastSweepAt                DateTime?
+  lastSweepSummary           Json?
+  updatedById                String?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  updatedBy User? @relation("SlaPolicyUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 }
 
 model CampusAdvisory {

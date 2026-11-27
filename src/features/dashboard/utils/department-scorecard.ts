@@ -1,3 +1,8 @@
+import {
+  getSlaHoursForPriority,
+  type SlaTargetHoursMap,
+} from '@/features/issues/utils/sla';
+
 export type AnalyticsRange = '7d' | '30d' | '90d' | 'all';
 
 export const ANALYTICS_RANGE_OPTIONS: Array<{
@@ -120,7 +125,8 @@ function createAccumulator(
 export function buildDepartmentScorecard(
   departments: ScorecardDepartmentInput[],
   issues: ScorecardIssueInput[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  slaTargets?: SlaTargetHoursMap | null
 ): DepartmentScorecardRow[] {
   const nowMs = now.getTime();
   const accumulators = new Map<string, MutableDeptAccumulator>();
@@ -150,7 +156,7 @@ export function buildDepartmentScorecard(
 
     const createdMs = new Date(issue.createdAt).getTime();
     const updatedMs = new Date(issue.updatedAt).getTime();
-    const targetHours = SLA_HOURS_BY_PRIORITY[issue.priority] ?? SLA_HOURS_BY_PRIORITY.MEDIUM;
+    const targetHours = getSlaHoursForPriority(issue.priority, slaTargets);
     const targetMs = targetHours * 60 * 60 * 1000;
 
     if (typeof issue.rating === 'number' && issue.rating >= 1 && issue.rating <= 5) {

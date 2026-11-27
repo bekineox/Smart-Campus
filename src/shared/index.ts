@@ -263,3 +263,14 @@ export const UpdateCampusAdvisorySchema = z.object({
   expiresAt: z.string().datetime().nullable().optional(),
 });
 export type UpdateCampusAdvisoryDto = z.infer<typeof UpdateCampusAdvisorySchema>;
+
+export const UpdateSlaPolicySchema = z.object({
+  criticalHours: z.coerce.number().int().min(1).max(168),
+  highHours: z.coerce.number().int().min(1).max(336),
+  mediumHours: z.coerce.number().int().min(1).max(720),
+  lowHours: z.coerce.number().int().min(1).max(1440),
+  verificationReminderHours: z.coerce.number().int().min(0).max(720),
+  autoCloseVerificationHours: z.coerce.number().int().min(0).max(1440),
+  autoBumpPriorityOnSweep: z.boolean().default(true),
+});
+export type UpdateSlaPolicyDto = z.infer<typeof UpdateSlaPolicySchema>;
