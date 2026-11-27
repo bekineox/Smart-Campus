@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
+import { downloadCsv, getCsvDateStamp, type CsvCell } from '@/lib/csv';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
@@ -25,6 +26,37 @@ export default function DepartmentAnalyticsPage() {
 
   const hasIssues = Boolean(data && (data.openIssues > 0 || data.resolvedIssues > 0));
 
+  const handleExportCsv = () => {
+    if (!data) return;
+    const avgResolutionHours = data.averageResolutionTimeMs
+      ? Number((data.averageResolutionTimeMs / (1000 * 60 * 60)).toFixed(2))
+      : 0;
+
+    const rows: CsvCell[][] = [
+      ['Summary', 'Open Issues', data.openIssues],
+      ['Summary', 'Resolved Issues', data.resolvedIssues],
+      ['Summary', 'Overdue Issues', data.overdueIssues],
+      ['Summary', 'Avg Resolution Time (Hours)', avgResolutionHours],
+      ['Summary', 'Student Satisfaction (%)', data.studentSatisfaction],
+      ['Summary', 'Average Rating', data.averageRating ?? 'N/A'],
+      ['Summary', 'Verified Ratings Count', data.ratingsCount],
+    ];
+
+    for (const member of data.scoreboard ?? []) {
+      rows.push([
+        'Technician Scoreboard',
+        member.name || 'Staff Member',
+        `${member.resolvedCount} resolved (Avg rating: ${member.averageRating ?? 'N/A'})`,
+      ]);
+    }
+
+    downloadCsv(
+      `department-analytics-${getCsvDateStamp()}.csv`,
+      ['Section', 'Metric / Technician', 'Value'],
+      rows
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Topbar />
@@ -42,6 +74,16 @@ export default function DepartmentAnalyticsPage() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-9 gap-1.5"
+              disabled={isLoading || !data}
+              onClick={handleExportCsv}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </Button>
             <Link href="/department/dashboard">
               <Button variant="outline" className="h-9">
                 <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />

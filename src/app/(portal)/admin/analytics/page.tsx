@@ -4,7 +4,8 @@ import { fetchWithAuth } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
+import { downloadCsv, getCsvDateStamp, type CsvCell } from "@/lib/csv";
 import Topbar from "@/components/layout/topbar";
 import { PageContainer } from "@/components/layout/page-container";
 import {
@@ -55,6 +56,35 @@ export default function AnalyticsPage() {
     activeQueue: 0,
   };
 
+  const handleExportCsv = () => {
+    const rows: CsvCell[][] = [
+      ["Summary", "Total Reported Issues", stats.total],
+      ["Summary", "Active Queue", stats.activeQueue],
+      ["Summary", "Resolution Rate (%)", stats.resolutionRate],
+      ...Object.entries(stats.byStatus ?? {}).map(([key, count]) => [
+        "Status Breakdown",
+        key,
+        Number(count),
+      ]),
+      ...Object.entries(stats.byCategory ?? {}).map(([key, count]) => [
+        "Category Breakdown",
+        key,
+        Number(count),
+      ]),
+      ...Object.entries(stats.byPriority ?? {}).map(([key, count]) => [
+        "Priority Breakdown",
+        key,
+        Number(count),
+      ]),
+    ];
+
+    downloadCsv(
+      `campus-analytics-${getCsvDateStamp()}.csv`,
+      ["Section", "Dimension", "Count / Value"],
+      rows
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Topbar />
@@ -72,6 +102,16 @@ export default function AnalyticsPage() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-9 gap-1.5"
+              disabled={isLoading || isError}
+              onClick={handleExportCsv}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </Button>
             <Link href="/admin/dashboard">
               <Button variant="outline" className="h-9">
                 Executive Dashboard

@@ -3,18 +3,19 @@
 import { fetchWithAuth } from '@/lib/api';
 import React, { Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { IssueCard } from '@/features/issues/components/issue-card';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { IssueLike } from '@/lib/design-system';
 import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
-import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
+import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
+import { Button } from '@/components/ui/button';
+import { PageHeader, PageHeaderActions, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
 import { ErrorState } from '@/components/ui/feedback/error-state';
-import { FileSearch } from 'lucide-react';
+import { Download, FileSearch } from 'lucide-react';
 
 async function fetchIssues(): Promise<IssueLike[]> {
   const res = await fetchWithAuth('/api/issues', {
@@ -29,8 +30,6 @@ async function fetchIssues(): Promise<IssueLike[]> {
 }
 
 function IssuesPageContent() {
-  const router = useRouter();
-
   const {
     data: issues,
     isLoading,
@@ -53,6 +52,19 @@ function IssuesPageContent() {
             <PageHeaderHeading>All Issues</PageHeaderHeading>
             <PageHeaderDescription>Manage and assign all campus issues.</PageHeaderDescription>
           </div>
+          <PageHeaderActions>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 gap-1.5"
+              disabled={isLoading || isError || !filteredIssues?.length}
+              onClick={() => exportIssuesCsv('campus-issues', filteredIssues ?? [])}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </Button>
+          </PageHeaderActions>
         </PageHeader>
 
         <IssueFilterBar

@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Users, X } from 'lucide-react';
+import { Check, Download, Loader2, Play, UserCheck, Users, X } from 'lucide-react';
 import Link from 'next/link';
 import { fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -27,6 +27,7 @@ import {
 import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
 import { getSlaInfo } from '@/features/issues/utils/sla';
+import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
 
 type QueueTab =
   | 'active'
@@ -63,7 +64,10 @@ function DepartmentWorkQueueContent() {
   const queryClient = useQueryClient();
 
   const [viewMode, setViewMode] = useState<QueueViewMode>('table');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkStaffId, setBulkStaffId] = useState<string>('');
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   const staffIdFilter = searchParams.get('staffId') || '';
   const tabParam = searchParams.get('tab') as QueueTab | null;
@@ -110,9 +114,15 @@ function DepartmentWorkQueueContent() {
     enabled: isManager,
   });
 
+  const invalidateQueueQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
+    queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
+  };
+
   const assignStaffMutation = useMutation({
     mutationFn: async ({ issueId, staffId }: { issueId: string; staffId: string }) => {
       setActionError(null);
+      setActionSuccess(null);
       const response = await fetchWithAuth(`/api/issues/${issueId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -124,18 +134,91 @@ function DepartmentWorkQueueContent() {
       }
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
-      queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
+    onSuccess: () => invalidateQueueQueries(),
+    onError: (err: Error) => setActionError(err.message),
+  });
+
+  const bulkAssignMutation = useMutation({
+    mutationFn: async ({ issueIds, staffId }: { issueIds: string[]; staffId: string }) => {
+      setActionError(null);
+      setActionSuccess(null);
+      const results = await Promise.allSettled(
+        issueIds.map(async (issueId) => {
+          const response = await fetchWithAuth(`/api/issues/${issueId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ assignedStaffId: staffId || null }),
+          });
+          if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.message || 'Assignment failed');
+          }
+          return response.json();
+        })
+      );
+
+      const failed = results.filter((r) => r.status === 'rejected').length;
+      const succeeded = results.length - failed;
+      if (succeeded === 0) {
+        throw new Error('Failed to assign selected tickets.');
+      }
+      return { succeeded, failed };
     },
-    onError: (err: Error) => {
-      setActionError(err.message);
+    onSuccess: ({ succeeded, failed }) => {
+      invalidateQueueQueries();
+      setSelectedIds(new Set());
+      const staffName =
+        staffMembers.find((m) => m.id === bulkStaffId)?.name ?? 'Unassigned';
+      setActionSuccess(
+        failed > 0
+          ? `Assigned ${succeeded} ticket(s) to ${staffName} (${failed} could not be updated).`
+          : `Assigned ${succeeded} ticket(s) to ${staffName}.`
+      );
     },
+    onError: (err: Error) => setActionError(err.message),
+  });
+
+  const bulkStartWorkMutation = useMutation({
+    mutationFn: async (issueIds: string[]) => {
+      setActionError(null);
+      setActionSuccess(null);
+      const results = await Promise.allSettled(
+        issueIds.map(async (issueId) => {
+          const response = await fetchWithAuth(`/api/issues/${issueId}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'IN_PROGRESS' }),
+          });
+          if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.message || 'Status update failed');
+          }
+          return response.json();
+        })
+      );
+      const failed = results.filter((r) => r.status === 'rejected').length;
+      const succeeded = results.length - failed;
+      if (succeeded === 0) {
+        throw new Error('Failed to start work on selected tickets.');
+      }
+      return { succeeded, failed };
+    },
+    onSuccess: ({ succeeded, failed }) => {
+      invalidateQueueQueries();
+      setSelectedIds(new Set());
+      setActionSuccess(
+        failed > 0
+          ? `Moved ${succeeded} ticket(s) to In Progress (${failed} skipped).`
+          : `Moved ${succeeded} ticket(s) to In Progress.`
+      );
+    },
+    onError: (err: Error) => setActionError(err.message),
   });
 
   const startWorkMutation = useMutation({
     mutationFn: async (issueId: string) => {
       setActionError(null);
+      setActionSuccess(null);
       const response = await fetchWithAuth(`/api/issues/${issueId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -147,13 +230,8 @@ function DepartmentWorkQueueContent() {
       }
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
-      queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
-    },
-    onError: (err: Error) => {
-      setActionError(err.message);
-    },
+    onSuccess: () => invalidateQueueQueries(),
+    onError: (err: Error) => setActionError(err.message),
   });
 
   const staffScopedIssues = useMemo(() => {
@@ -201,7 +279,42 @@ function DepartmentWorkQueueContent() {
   const { filterParams, sortParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } =
     useIssueFilters(tabScopedIssues);
 
+  const visibleIdSet = useMemo(() => new Set(filteredIssues.map((i) => i.id)), [filteredIssues]);
+  const selectedVisibleIssues = useMemo(
+    () => filteredIssues.filter((i) => selectedIds.has(i.id)),
+    [filteredIssues, selectedIds]
+  );
+  const selectedAssignedIssues = useMemo(
+    () => selectedVisibleIssues.filter((i) => i.status === 'ASSIGNED'),
+    [selectedVisibleIssues]
+  );
+
+  const handleToggleSelect = (issueId: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(issueId)) {
+        next.delete(issueId);
+      } else {
+        next.add(issueId);
+      }
+      return next;
+    });
+  };
+
+  const handleToggleSelectAll = (checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) {
+        filteredIssues.forEach((issue) => next.add(issue.id));
+      } else {
+        visibleIdSet.forEach((id) => next.delete(id));
+      }
+      return next;
+    });
+  };
+
   const handleSelectTab = (tab: QueueTab) => {
+    setSelectedIds(new Set());
     const params = new URLSearchParams(searchParams.toString());
     params.delete('status');
     if (tab === 'active') {
@@ -248,6 +361,8 @@ function DepartmentWorkQueueContent() {
     { key: 'all', label: 'All Tickets', count: tabCounts.all },
   ];
 
+  const isBulkBusy = bulkAssignMutation.isPending || bulkStartWorkMutation.isPending;
+
   return (
     <div className="min-h-screen bg-background">
       <Topbar title="Work Queue" subtitle="Unified department triage & task execution" />
@@ -259,11 +374,22 @@ function DepartmentWorkQueueContent() {
             </PageHeaderHeading>
             <PageHeaderDescription>
               {isManager
-                ? 'Triage incoming tickets, assign technicians inline, and track SLA deadlines.'
+                ? 'Triage incoming tickets, bulk-dispatch technicians, and export maintenance logs.'
                 : 'Start assigned work, monitor SLA targets, and submit completion proof.'}
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 gap-1.5"
+              disabled={isLoading || filteredIssues.length === 0}
+              onClick={() => exportIssuesCsv('department-work-queue', filteredIssues)}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </Button>
             {isManager && (
               <Link href="/department/team">
                 <Button variant="outline" size="sm" className="h-9 gap-1.5">
@@ -293,13 +419,39 @@ function DepartmentWorkQueueContent() {
           </div>
         )}
 
+        {actionSuccess && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-[13px] font-medium text-emerald-700"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Check className="h-4 w-4 shrink-0" />
+              {actionSuccess}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActionSuccess(null)}
+              className="rounded p-1 hover:bg-emerald-500/15"
+              aria-label="Dismiss message"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
         {selectedTechnicianName && (
           <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/25 bg-primary/[0.06] px-4 py-2.5 text-[13px]">
             <span className="font-medium text-foreground">
               Filtered by technician:{' '}
               <span className="font-semibold text-primary">{selectedTechnicianName}</span>
             </span>
-            <Button type="button" variant="ghost" size="sm" onClick={clearStaffFilter} className="h-7 text-[12px]">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={clearStaffFilter}
+              className="h-7 text-[12px]"
+            >
               Clear filter
             </Button>
           </div>
@@ -353,6 +505,93 @@ function DepartmentWorkQueueContent() {
           showAssignmentFilter={isManager}
         />
 
+        {isManager && selectedVisibleIssues.length > 0 && (
+          <div
+            role="region"
+            aria-label="Bulk dispatch actions"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/[0.05] px-4 py-3 shadow-xs"
+          >
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-[12px] font-bold text-primary-foreground tabular-nums">
+                {selectedVisibleIssues.length}
+              </span>
+              <span>
+                ticket{selectedVisibleIssues.length === 1 ? '' : 's'} selected
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Select technician for bulk assignment"
+                value={bulkStaffId}
+                onChange={(e) => setBulkStaffId(e.target.value)}
+                disabled={isBulkBusy}
+                className="h-8 rounded-md border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+              >
+                <option value="">Set Unassigned</option>
+                {staffMembers.map((staff) => (
+                  <option key={staff.id} value={staff.id}>
+                    {staff.name}
+                  </option>
+                ))}
+              </select>
+
+              <Button
+                type="button"
+                size="sm"
+                disabled={isBulkBusy}
+                onClick={() =>
+                  bulkAssignMutation.mutate({
+                    issueIds: selectedVisibleIssues.map((i) => i.id),
+                    staffId: bulkStaffId,
+                  })
+                }
+                className="h-8 gap-1.5 text-[12px] font-semibold"
+              >
+                {bulkAssignMutation.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <UserCheck className="h-3.5 w-3.5" />
+                )}
+                Assign Selected
+              </Button>
+
+              {selectedAssignedIssues.length > 0 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={isBulkBusy}
+                  onClick={() =>
+                    bulkStartWorkMutation.mutate(
+                      selectedAssignedIssues.map((i) => i.id)
+                    )
+                  }
+                  className="h-8 gap-1.5 bg-card text-[12px] font-semibold"
+                >
+                  {bulkStartWorkMutation.isPending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5" />
+                  )}
+                  Start Work ({selectedAssignedIssues.length})
+                </Button>
+              )}
+
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={isBulkBusy}
+                onClick={() => setSelectedIds(new Set())}
+                className="h-8 text-[12px]"
+              >
+                Clear
+              </Button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-center justify-between text-[12px] font-medium text-muted-foreground">
           <span>
             Showing{' '}
@@ -380,6 +619,10 @@ function DepartmentWorkQueueContent() {
             startWorkMutation.isPending ? startWorkMutation.variables ?? null : null
           }
           onStartWork={(issueId) => startWorkMutation.mutate(issueId)}
+          selectable={isManager && viewMode === 'table'}
+          selectedIds={selectedIds}
+          onToggleSelect={handleToggleSelect}
+          onToggleSelectAll={handleToggleSelectAll}
           emptyTitle={hasActiveFilters ? 'No matching tickets found' : 'Queue is clear'}
           emptyDescription={
             hasActiveFilters

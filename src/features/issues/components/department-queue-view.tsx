@@ -128,6 +128,10 @@ interface DepartmentQueueViewProps {
   onAssignStaff?: (issueId: string, staffId: string) => void;
   updatingStatusIssueId?: string | null;
   onStartWork?: (issueId: string) => void;
+  selectable?: boolean;
+  selectedIds?: Set<string>;
+  onToggleSelect?: (issueId: string) => void;
+  onToggleSelectAll?: (checked: boolean) => void;
 }
 
 export function DepartmentQueueView({
@@ -144,6 +148,10 @@ export function DepartmentQueueView({
   onAssignStaff,
   updatingStatusIssueId = null,
   onStartWork,
+  selectable = false,
+  selectedIds,
+  onToggleSelect,
+  onToggleSelectAll,
 }: DepartmentQueueViewProps) {
   if (isLoading) {
     return viewMode === 'table' ? (
@@ -173,13 +181,29 @@ export function DepartmentQueueView({
     );
   }
 
+  const allVisibleSelected =
+    selectable &&
+    issues.length > 0 &&
+    issues.every((issue) => selectedIds?.has(issue.id));
+
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              <th className="py-2.5 pl-4 pr-3">Issue</th>
+              {selectable && (
+                <th className="w-10 py-2.5 pl-4 pr-1">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(allVisibleSelected)}
+                    onChange={(e) => onToggleSelectAll?.(e.target.checked)}
+                    aria-label="Select all visible issues"
+                    className="h-4 w-4 cursor-pointer rounded border-input accent-primary"
+                  />
+                </th>
+              )}
+              <th className={cn('py-2.5 pr-3', selectable ? 'pl-2' : 'pl-4')}>Issue</th>
               <th className="px-3 py-2.5 whitespace-nowrap">Priority</th>
               <th className="px-3 py-2.5 whitespace-nowrap">SLA Target</th>
               <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
@@ -202,13 +226,28 @@ export function DepartmentQueueView({
               const isAssigning = assigningIssueId === issue.id;
               const isStarting = updatingStatusIssueId === issue.id;
               const canStartWork = Boolean(onStartWork && issue.status === 'ASSIGNED');
+              const isSelected = Boolean(selectable && selectedIds?.has(issue.id));
 
               return (
                 <tr
                   key={issue.id}
-                  className="group transition-colors hover:bg-secondary/25"
+                  className={cn(
+                    'group transition-colors',
+                    isSelected ? 'bg-primary/[0.04] hover:bg-primary/[0.07]' : 'hover:bg-secondary/25'
+                  )}
                 >
-                  <td className="min-w-[260px] py-3 pl-4 pr-3">
+                  {selectable && (
+                    <td className="py-3 pl-4 pr-1 align-middle">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => onToggleSelect?.(issue.id)}
+                        aria-label={`Select ${issue.title}`}
+                        className="h-4 w-4 cursor-pointer rounded border-input accent-primary"
+                      />
+                    </td>
+                  )}
+                  <td className={cn('min-w-[260px] py-3 pr-3', selectable ? 'pl-2' : 'pl-4')}>
                     <div className="flex items-start gap-3">
                       <CategoryIconBadge
                         category={issue.category}
