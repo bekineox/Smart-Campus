@@ -427,7 +427,7 @@ export class DashboardService {
     const [
       stats,
       analyticsData,
-      activeIssues,
+      allActiveIssues,
     ] = await Promise.all([
       this.getDepartmentStats(where),
 
@@ -446,7 +446,7 @@ export class DashboardService {
         },
         include: {
           assignedDepartment: { select: { name: true } },
-          assignedStaff: { select: { name: true } },
+          assignedStaff: { select: { id: true, name: true } },
           helpers: { include: { user: { select: { id: true, name: true } } } },
           _count: { select: { upvotes: true } },
         },
@@ -454,14 +454,15 @@ export class DashboardService {
           { priority: 'desc' },
           { createdAt: 'asc' },
         ],
-        take: 8,
+        take: 50,
       }),
     ]);
 
     return {
       ...stats,
       analytics: analyticsData,
-      activeIssues,
+      activeIssues: allActiveIssues.slice(0, 8),
+      routeIssues: allActiveIssues,
     };
   }
 

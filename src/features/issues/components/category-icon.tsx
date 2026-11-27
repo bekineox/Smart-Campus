@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-type CategoryVisual = {
+export type CategoryVisual = {
   icon: LucideIcon;
   bg: string;
   color: string;
@@ -70,6 +70,10 @@ const FALLBACK_VISUAL: CategoryVisual = {
   label: 'Facility',
 };
 
+export function getCategoryVisual(category?: string): CategoryVisual {
+  return (category && CATEGORY_VISUALS[category.toUpperCase()]) || FALLBACK_VISUAL;
+}
+
 export function CategoryIconBadge({
   category,
   size = 'md',
@@ -79,7 +83,7 @@ export function CategoryIconBadge({
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }) {
-  const visual = (category && CATEGORY_VISUALS[category]) || FALLBACK_VISUAL;
+  const visual = getCategoryVisual(category);
   const Icon = visual.icon;
 
   const sizeClass =

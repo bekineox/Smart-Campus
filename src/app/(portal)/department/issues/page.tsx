@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Download, Loader2, Play, Sparkles, UserCheck, Users, X } from 'lucide-react';
+import { Check, ClipboardList, Download, Loader2, Play, Sparkles, UserCheck, Users, X } from 'lucide-react';
 import Link from 'next/link';
 import type { StaffAvailability } from '@/shared';
 import {
@@ -34,6 +34,10 @@ import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
 import { getSlaInfo } from '@/features/issues/utils/sla';
 import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
+import {
+  ShiftRunSheetModal,
+  ShiftRunSheetPrintView,
+} from '@/features/issues/components/ShiftRunSheet';
 
 type QueueTab =
   | 'active'
@@ -79,11 +83,29 @@ function DepartmentWorkQueueContent() {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
 
-  const [viewMode, setViewMode] = useState<QueueViewMode>('table');
+  const viewParam = searchParams.get('view');
+  const viewMode: QueueViewMode =
+    viewParam === 'cards' ? 'cards' : viewParam === 'route' ? 'route' : 'table';
+
+  const [isRunSheetOpen, setIsRunSheetOpen] = useState(
+    () => searchParams.get('runSheet') === '1'
+  );
+  const [runSheetScopeOverride, setRunSheetScopeOverride] = useState<'mine' | 'all' | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkStaffId, setBulkStaffId] = useState<string>('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  const setViewMode = (nextView: QueueViewMode) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextView === 'table') {
+      params.delete('view');
+    } else {
+      params.set('view', nextView);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
 
   const staffIdFilter = searchParams.get('staffId') || '';
   const tabParam = searchParams.get('tab') as QueueTab | null;
@@ -94,6 +116,7 @@ function DepartmentWorkQueueContent() {
 
   const { data: userProfile } = useQuery<{
     id: string;
+    name?: string | null;
     isManager?: boolean;
     availability?: StaffAvailability;
     specialty?: string | null;
@@ -487,10 +510,27 @@ function DepartmentWorkQueueContent() {
     bulkStartWorkMutation.isPending ||
     bulkAutoBalanceMutation.isPending;
 
+  const hasPersonalAssignedActive = useMemo(
+    () =>
+      allIssues.some(
+        (i) =>
+          isIssueActive(i) &&
+          ((i.assignedStaffId || i.assignedStaff?.id) === userProfile?.id ||
+            i.helpers?.some((h) => h.userId === userProfile?.id))
+      ),
+    [allIssues, userProfile?.id]
+  );
+
+  const effectiveRunSheetScope: 'mine' | 'all' =
+    runSheetScopeOverride ?? (isManager && !hasPersonalAssignedActive ? 'all' : 'mine');
+
   return (
-    <div className="min-h-screen bg-background">
-      <Topbar title="Work Queue" subtitle="Unified department triage & task execution" />
+    <div className="min-h-screen bg-background print:bg-white">
+      <div className="print:hidden">
+        <Topbar title="Work Queue" subtitle="Unified department triage & task execution" />
+      </div>
       <PageContainer>
+        <div className="space-y-6 print:hidden">
         <PageHeader>
           <div>
             <PageHeaderHeading>
@@ -521,6 +561,17 @@ function DepartmentWorkQueueContent() {
                 </select>
               </div>
             )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-9 gap-1.5 font-semibold"
+              disabled={isLoading || allIssues.length === 0}
+              onClick={() => setIsRunSheetOpen(true)}
+            >
+              <ClipboardList className="h-3.5 w-3.5 text-primary" />
+              My Shift Run Sheet
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -788,6 +839,7 @@ function DepartmentWorkQueueContent() {
           selectedIds={selectedIds}
           onToggleSelect={handleToggleSelect}
           onToggleSelectAll={handleToggleSelectAll}
+          onOpenRunSheet={() => setIsRunSheetOpen(true)}
           emptyTitle={hasActiveFilters ? 'No matching tickets found' : 'Queue is clear'}
           emptyDescription={
             hasActiveFilters
@@ -801,6 +853,32 @@ function DepartmentWorkQueueContent() {
               </Button>
             ) : undefined
           }
+        />
+        </div>
+
+        <ShiftRunSheetModal
+          open={isRunSheetOpen}
+          onOpenChange={setIsRunSheetOpen}
+          issues={allIssues}
+          technicianName={userProfile?.name}
+          departmentName={userProfile?.department?.name}
+          currentUserId={userProfile?.id}
+          isManager={isManager}
+          getHref={(id) => `/department/issues/${id}`}
+          updatingStatusIssueId={
+            startWorkMutation.isPending ? startWorkMutation.variables ?? null : null
+          }
+          onStartWork={(issueId) => startWorkMutation.mutate(issueId)}
+          scope={effectiveRunSheetScope}
+          onScopeChange={setRunSheetScopeOverride}
+        />
+
+        <ShiftRunSheetPrintView
+          issues={allIssues}
+          technicianName={userProfile?.name}
+          departmentName={userProfile?.department?.name}
+          currentUserId={userProfile?.id}
+          scope={effectiveRunSheetScope}
         />
       </PageContainer>
     </div>

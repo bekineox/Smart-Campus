@@ -1,16 +1,19 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
+  ClipboardList,
   Clock,
   Inbox,
   Timer,
+  X,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
 import Topbar from '@/components/layout/topbar';
@@ -26,6 +29,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { OverviewMetricCard } from '@/features/dashboard/components/OverviewMetricCard';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
 import { ChronicFaultAlertsCard } from '@/features/preventive/components/ChronicFaultAlertsCard';
+import { DashboardFieldRouteCard } from '@/features/issues/components/DashboardFieldRouteCard';
+import {
+  ShiftRunSheetModal,
+  ShiftRunSheetPrintView,
+} from '@/features/issues/components/ShiftRunSheet';
+import type { RouteIssueInput } from '@/features/issues/utils/field-route';
 import {
   formatResolutionDuration,
   type DashboardMetric,
@@ -33,6 +42,10 @@ import {
 
 export default function DepartmentDashboardPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const [isRunSheetOpen, setIsRunSheetOpen] = useState(false);
+  const [runSheetScopeOverride, setRunSheetScopeOverride] = useState<'mine' | 'all' | null>(null);
+  const [routeActionError, setRouteActionError] = useState<string | null>(null);
 
   // Auth is handled by the department layout's verifySession.
   const { data: dashboardData, isLoading } = useQuery({
@@ -51,7 +64,12 @@ export default function DepartmentDashboardPage() {
     },
   });
 
-  const { data: userProfile } = useQuery<{ isManager?: boolean }>({
+  const { data: userProfile } = useQuery<{
+    id?: string;
+    name?: string | null;
+    isManager?: boolean;
+    department?: { name?: string } | null;
+  }>({
     queryKey: ['user-profile'],
     queryFn: async () => {
       const response = await fetchWithAuth('/api/auth/profile');
@@ -60,11 +78,47 @@ export default function DepartmentDashboardPage() {
     },
   });
 
+  const startWorkMutation = useMutation({
+    mutationFn: async (issueId: string) => {
+      setRouteActionError(null);
+      const response = await fetchWithAuth(`/api/issues/${issueId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'IN_PROGRESS' }),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to start work');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
+    },
+    onError: (err: Error) => setRouteActionError(err.message),
+  });
+
   const isManager = Boolean(userProfile?.isManager);
 
   const stats = dashboardData || {};
   const analytics = stats.analytics || {};
   const activeIssues = stats.activeIssues || [];
+  const routeIssues: RouteIssueInput[] = useMemo(
+    () => stats.routeIssues ?? stats.activeIssues ?? [],
+    [stats.routeIssues, stats.activeIssues]
+  );
+  const hasPersonalAssigned = useMemo(
+    () =>
+      routeIssues.some(
+        (i) =>
+          (i.assignedStaffId || i.assignedStaff?.id) === userProfile?.id ||
+          i.helpers?.some((h) => h.userId === userProfile?.id)
+      ),
+    [routeIssues, userProfile?.id]
+  );
+  const effectiveRunSheetScope: 'mine' | 'all' =
+    runSheetScopeOverride ?? (isManager && !hasPersonalAssigned ? 'all' : 'mine');
 
   const awaitingAction: number = stats.awaitingAction ?? 0;
   const inProgress: number = stats.inProgress ?? 0;
@@ -167,9 +221,12 @@ export default function DepartmentDashboardPage() {
   }> = analytics.scoreboard ?? [];
 
   return (
-    <div className="min-h-screen bg-background">
-      <Topbar />
+    <div className="min-h-screen bg-background print:bg-white">
+      <div className="print:hidden">
+        <Topbar />
+      </div>
       <PageContainer className="space-y-6">
+        <div className="space-y-6 print:hidden">
         <PageHeader variant="banner">
           <div>
             <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
@@ -183,6 +240,16 @@ export default function DepartmentDashboardPage() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-9 gap-1.5 font-semibold"
+              disabled={isLoading || routeIssues.length === 0}
+              onClick={() => setIsRunSheetOpen(true)}
+            >
+              <ClipboardList className="h-3.5 w-3.5 text-primary" />
+              My Shift Run Sheet
+            </Button>
             {isManager ? (
               <Link href="/department/team">
                 <Button variant="outline" className="h-9">
@@ -257,6 +324,36 @@ export default function DepartmentDashboardPage() {
 
         {/* Recurring Fault / Preventive Suggestions (Managers only, hidden when clear) */}
         <ChronicFaultAlertsCard portal="department" enabled={isManager} />
+
+        {routeActionError && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-lg border border-destructive/25 bg-destructive/10 px-4 py-2.5 text-[13px] font-medium text-destructive"
+          >
+            <span>{routeActionError}</span>
+            <button
+              type="button"
+              onClick={() => setRouteActionError(null)}
+              className="rounded p-1 hover:bg-destructive/15"
+              aria-label="Dismiss error"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
+        {/* Building-Grouped Daily Field Route */}
+        <DashboardFieldRouteCard
+          issues={routeIssues}
+          isLoading={isLoading}
+          currentUserId={userProfile?.id}
+          isManager={isManager}
+          updatingStatusIssueId={
+            startWorkMutation.isPending ? startWorkMutation.variables ?? null : null
+          }
+          onStartWork={(issueId) => startWorkMutation.mutate(issueId)}
+          onOpenRunSheet={() => setIsRunSheetOpen(true)}
+        />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
@@ -390,6 +487,32 @@ export default function DepartmentDashboardPage() {
             )}
           </div>
         </div>
+        </div>
+
+        <ShiftRunSheetModal
+          open={isRunSheetOpen}
+          onOpenChange={setIsRunSheetOpen}
+          issues={routeIssues}
+          technicianName={userProfile?.name}
+          departmentName={userProfile?.department?.name}
+          currentUserId={userProfile?.id}
+          isManager={isManager}
+          getHref={(id) => `/department/issues/${id}`}
+          updatingStatusIssueId={
+            startWorkMutation.isPending ? startWorkMutation.variables ?? null : null
+          }
+          onStartWork={(issueId) => startWorkMutation.mutate(issueId)}
+          scope={effectiveRunSheetScope}
+          onScopeChange={setRunSheetScopeOverride}
+        />
+
+        <ShiftRunSheetPrintView
+          issues={routeIssues}
+          technicianName={userProfile?.name}
+          departmentName={userProfile?.department?.name}
+          currentUserId={userProfile?.id}
+          scope={effectiveRunSheetScope}
+        />
       </PageContainer>
     </div>
   );

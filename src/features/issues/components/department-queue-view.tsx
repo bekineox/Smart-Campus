@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import {
   ArrowRight,
-  Clock,
   Hand,
   LayoutGrid,
   LayoutList,
   Loader2,
   MapPin,
   Play,
+  Route as RouteIcon,
   UserCheck,
   UserMinus,
 } from 'lucide-react';
@@ -22,13 +22,15 @@ import {
 } from '@/features/departments/utils/staff-workload';
 import { IssueCard } from '@/features/issues/components/issue-card';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
+import { FieldRouteView } from '@/features/issues/components/FieldRouteView';
+import { SlaUrgencyBadge } from '@/features/issues/components/sla-urgency-badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { Button } from '@/components/ui/button';
 import { CardSkeletonList, TableSkeleton } from '@/components/ui/feedback/loading-state';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 
-export type QueueViewMode = 'table' | 'cards';
+export type QueueViewMode = 'table' | 'cards' | 'route';
 
 export type QueueIssueItem = IssueLike & {
   assignedStaffId?: string | null;
@@ -37,35 +39,6 @@ export type QueueIssueItem = IssueLike & {
 };
 
 export type StaffOption = StaffWorkloadMember;
-
-const SLA_PILL_STYLES: Record<
-  ReturnType<typeof getSlaInfo>['state'],
-  string
-> = {
-  overdue: 'border-rose-500/25 bg-rose-500/10 text-rose-700',
-  'due-soon': 'border-amber-500/25 bg-amber-500/10 text-amber-700',
-  'on-track': 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700',
-  verification: 'border-sky-500/20 bg-sky-500/10 text-sky-700',
-  resolved: 'border-border bg-secondary/70 text-muted-foreground',
-  rejected: 'border-border bg-secondary/70 text-muted-foreground',
-};
-
-function getCompactSlaLabel(state: ReturnType<typeof getSlaInfo>['state']) {
-  switch (state) {
-    case 'overdue':
-      return 'Overdue';
-    case 'due-soon':
-      return 'Due soon';
-    case 'on-track':
-      return 'On track';
-    case 'verification':
-      return 'Awaiting verify';
-    case 'resolved':
-      return 'Resolved';
-    case 'rejected':
-      return 'Closed';
-  }
-}
 
 export function QueueViewToggle({
   value,
@@ -113,6 +86,20 @@ export function QueueViewToggle({
         <LayoutGrid className="h-3.5 w-3.5" />
         Cards
       </button>
+      <button
+        type="button"
+        onClick={() => onChange('route')}
+        aria-pressed={value === 'route'}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[12px] font-medium transition-colors',
+          value === 'route'
+            ? 'bg-primary text-primary-foreground shadow-xs'
+            : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+        )}
+      >
+        <RouteIcon className="h-3.5 w-3.5" />
+        By Building
+      </button>
     </div>
   );
 }
@@ -138,6 +125,7 @@ interface DepartmentQueueViewProps {
   selectedIds?: Set<string>;
   onToggleSelect?: (issueId: string) => void;
   onToggleSelectAll?: (checked: boolean) => void;
+  onOpenRunSheet?: () => void;
 }
 
 export function DepartmentQueueView({
@@ -161,6 +149,7 @@ export function DepartmentQueueView({
   selectedIds,
   onToggleSelect,
   onToggleSelectAll,
+  onOpenRunSheet,
 }: DepartmentQueueViewProps) {
   if (isLoading) {
     return viewMode === 'table' ? (
@@ -176,6 +165,25 @@ export function DepartmentQueueView({
         title={emptyTitle}
         description={emptyDescription}
         action={emptyAction}
+      />
+    );
+  }
+
+  if (viewMode === 'route') {
+    return (
+      <FieldRouteView
+        issues={issues}
+        getHref={getHref}
+        currentUserId={currentUserId}
+        canAssignStaff={canAssignStaff}
+        staffMembers={staffMembers}
+        assigningIssueId={assigningIssueId}
+        onAssignStaff={onAssignStaff}
+        updatingStatusIssueId={updatingStatusIssueId}
+        onStartWork={onStartWork}
+        claimingIssueId={claimingIssueId}
+        onClaimIssue={onClaimIssue}
+        onOpenRunSheet={onOpenRunSheet}
       />
     );
   }
@@ -307,16 +315,7 @@ export function DepartmentQueueView({
 
                   <td className="px-3 py-3 whitespace-nowrap align-middle">
                     <div className="flex flex-col items-start gap-0.5">
-                      <span
-                        className={cn(
-                          'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums',
-                          SLA_PILL_STYLES[sla.state]
-                        )}
-                        title={sla.detailText}
-                      >
-                        <Clock className="h-3 w-3 shrink-0" />
-                        {getCompactSlaLabel(sla.state)}
-                      </span>
+                      <SlaUrgencyBadge sla={sla} />
                       {sla.state !== 'resolved' && sla.state !== 'rejected' && (
                         <span className="text-[11px] text-muted-foreground tabular-nums">
                           Due {sla.dueLabel}

@@ -63,6 +63,8 @@ export function useIssueFilters<T extends {
     updateFilters,
     clearFilters,
     filteredIssues: sortedAndFilteredIssues,
-    hasActiveFilters: Array.from(searchParams.keys()).some(k => k !== 'sortBy'),
+    hasActiveFilters: Array.from(searchParams.keys()).some(
+      (k) => k !== 'sortBy' && k !== 'view' && k !== 'runSheet'
+    ),
   };
 }
