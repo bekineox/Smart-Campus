@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
 import { uploadIssueAfterPhoto } from '@/features/issues/utils/upload-client';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
+import type { WorkBlockerReason } from '@/shared';
 import type { IssueDetailData, IssueStatus, WorkLog } from '@/features/issues/components/detail/types';
 
 export function useDepartmentIssue(issueId: string, token: string | null | undefined) {
@@ -137,6 +138,32 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
     },
   });
 
+  const setBlockerMutation = useMutation({
+    mutationFn: async (payload: {
+      reason: WorkBlockerReason | null;
+      etaNote?: string | null;
+    }) => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/blocker`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message ?? 'Failed to update work blocker');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
+      queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
+    },
+  });
+
   return {
     userProfile,
     isManager,
@@ -148,5 +175,6 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
     workLogs,
     updateStatusMutation,
     uploadAfterPhotoMutation,
+    setBlockerMutation,
   };
 }

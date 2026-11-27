@@ -34,6 +34,7 @@ import {
 } from '@/features/departments/utils/staff-workload';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import { SlaUrgencyBadge } from '@/features/issues/components/sla-urgency-badge';
+import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { Button } from '@/components/ui/button';
@@ -378,6 +379,9 @@ export function FieldRouteView({
                                     <PriorityBadge priority={issue.priority} />
                                     <StatusBadge status={issue.status} />
                                     <SlaUrgencyBadge sla={sla} showDueLabel />
+                                    {issue.blocker && (
+                                      <WorkBlockerBadge blocker={issue.blocker} compact showEta />
+                                    )}
 
                                     {canAssignStaff && onAssignStaff ? (
                                       <div className="inline-flex items-center gap-1.5">

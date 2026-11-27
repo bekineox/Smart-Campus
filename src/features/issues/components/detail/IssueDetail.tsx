@@ -5,11 +5,14 @@ import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/layout/page-container';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
+import type { WorkBlockerReason } from '@/shared';
+import { WorkBlockerBanner } from '@/features/issues/components/WorkBlockerBadge';
 import { IssueHeader } from './IssueHeader';
 import { IssueDescriptionCard, IssueMetadata } from './IssueMetadata';
 import { IssueImageGallery } from './IssueImageGallery';
 import { IssueComments } from './IssueComments';
 import { IssueActions } from './IssueActions';
+import { IssueBlockerCard } from './IssueBlockerCard';
 import { WorkOrderPrintSheet } from './WorkOrderPrintSheet';
 import type {
   IssueDetailData,
@@ -46,9 +49,12 @@ interface IssueDetailProps {
   claimError?: string | null;
   isSendingComment?: boolean;
   isDeletingComment?: boolean;
+  isSavingBlocker?: boolean;
+  blockerError?: string | null;
 
   // Callbacks
   onStatusChange?: (status: IssueStatus) => void;
+  onSaveBlocker?: (payload: { reason: WorkBlockerReason | null; etaNote?: string | null }) => void;
   onUploadAfterPhoto?: (file: File) => void;
   onAssignDepartment?: (departmentId: string) => void;
   onAssignStaff?: (staffId: string) => void;
@@ -85,7 +91,10 @@ export function IssueDetail({
   claimError = null,
   isSendingComment = false,
   isDeletingComment = false,
+  isSavingBlocker = false,
+  blockerError = null,
   onStatusChange,
+  onSaveBlocker,
   onUploadAfterPhoto,
   onAssignDepartment,
   onAssignStaff,
@@ -141,6 +150,8 @@ export function IssueDetail({
             backUrl={backUrl}
             onPrintWorkOrder={handlePrintWorkOrder}
           />
+
+          {issue.blocker && <WorkBlockerBanner blocker={issue.blocker} />}
 
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             {/* Main Column: Description, Photos (when present/uploadable), Student Slots, Activity */}
@@ -218,6 +229,17 @@ export function IssueDetail({
                 hasPhoto={!!issue.afterImageUrl}
                 onStatusChange={onStatusChange}
               />
+
+              {onSaveBlocker && (
+                <IssueBlockerCard
+                  status={issue.status}
+                  blocker={issue.blocker}
+                  canManage={Boolean(permissions.canManageBlocker ?? permissions.canChangeStatus)}
+                  isSaving={isSavingBlocker}
+                  errorMessage={blockerError}
+                  onSaveBlocker={onSaveBlocker}
+                />
+              )}
 
               <IssueMetadata
                 issue={issue}

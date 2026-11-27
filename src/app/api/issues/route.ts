@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { IssueService } from '@/features/issues/services/issue.service';
+import { getLatestBlockersForIssues } from '@/features/issues/services/work-blocker.service';
+import { isBlockerEligibleStatus } from '@/features/issues/utils/work-blocker';
 import { resolveImageUploadError } from '@/lib/cloudinary';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { Prisma } from '@prisma/client';
@@ -81,11 +83,14 @@ export async function GET(req: Request) {
     }),
   ]);
 
+  const blockerMap = await getLatestBlockersForIssues(issues.map((i) => i.id));
+
   const data = issues.map(({ upvotes, ...issue }) => ({
     ...issue,
     // ⚡ Bolt: Check nested upvotes array length directly to determine upvote status,
     // avoiding a separate N+1 query and in-memory set mapping.
-    hasUpvoted: upvotes.length > 0
+    hasUpvoted: upvotes.length > 0,
+    blocker: isBlockerEligibleStatus(issue.status) ? blockerMap.get(issue.id) ?? null : null,
   }));
 
   const totalPages = total > 0 ? Math.ceil(total / limit) : 0;

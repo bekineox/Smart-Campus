@@ -18,6 +18,8 @@ import {
   getSlaHoursForPriority,
   slaPolicyToTargetMap,
 } from '@/features/issues/utils/sla';
+import { getLatestBlockersForIssues } from '@/features/issues/services/work-blocker.service';
+import { isBlockerEligibleStatus } from '@/features/issues/utils/work-blocker';
 
 export class DashboardService {
   /**
@@ -458,11 +460,21 @@ export class DashboardService {
       }),
     ]);
 
+    const blockerMap = await getLatestBlockersForIssues(
+      allActiveIssues.map((issue) => issue.id)
+    );
+    const enrichedActiveIssues = allActiveIssues.map((issue) => ({
+      ...issue,
+      blocker: isBlockerEligibleStatus(issue.status)
+        ? blockerMap.get(issue.id) ?? null
+        : null,
+    }));
+
     return {
       ...stats,
       analytics: analyticsData,
-      activeIssues: allActiveIssues.slice(0, 8),
-      routeIssues: allActiveIssues,
+      activeIssues: enrichedActiveIssues.slice(0, 8),
+      routeIssues: enrichedActiveIssues,
     };
   }
 

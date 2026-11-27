@@ -274,3 +274,58 @@ export const UpdateSlaPolicySchema = z.object({
   autoBumpPriorityOnSweep: z.boolean().default(true),
 });
 export type UpdateSlaPolicyDto = z.infer<typeof UpdateSlaPolicySchema>;
+
+// Work Blockers & Shift Handoff Schemas
+export const WorkBlockerReasonEnum = z.enum([
+  'WAITING_PARTS',
+  'EXTERNAL_VENDOR',
+  'ACCESS_LOCKED',
+  'SAFETY_ISOLATION',
+]);
+export type WorkBlockerReason = z.infer<typeof WorkBlockerReasonEnum>;
+
+export type IssueBlockerInfo = {
+  reason: WorkBlockerReason;
+  label: string;
+  etaNote: string | null;
+  setAt: string;
+  setById?: string | null;
+  setByName?: string | null;
+};
+
+export const SetIssueBlockerSchema = z.object({
+  reason: WorkBlockerReasonEnum.nullable(),
+  etaNote: z
+    .string()
+    .trim()
+    .max(240, 'ETA note must be 240 characters or fewer')
+    .optional()
+    .nullable(),
+});
+export type SetIssueBlockerDto = z.infer<typeof SetIssueBlockerSchema>;
+
+export const ShiftHandoffActionEnum = z.enum(['RELEASE', 'TRANSFER', 'KEEP']);
+export type ShiftHandoffAction = z.infer<typeof ShiftHandoffActionEnum>;
+
+export const ShiftHandoffSchema = z
+  .object({
+    action: ShiftHandoffActionEnum,
+    targetStaffId: z.string().uuid().optional().nullable(),
+    handoffNote: z
+      .string()
+      .trim()
+      .max(500, 'Handoff note must be 500 characters or fewer')
+      .optional()
+      .nullable(),
+    issueIds: z.array(z.string().uuid()).max(100).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.action === 'TRANSFER' && !data.targetStaffId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['targetStaffId'],
+        message: 'Select a teammate to transfer your open tickets to.',
+      });
+    }
+  });
+export type ShiftHandoffDto = z.infer<typeof ShiftHandoffSchema>;

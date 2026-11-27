@@ -35,6 +35,7 @@ import { ErrorState } from '@/components/ui/feedback/error-state';
 import { IssueCard } from '@/features/issues/components/issue-card';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
+import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
 import {
   QueueViewToggle,
   type QueueViewMode,
@@ -331,7 +332,7 @@ function IssuesPageContent() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions className="flex flex-wrap items-center gap-2">
-            <QueueViewToggle value={viewMode} onChange={setViewMode} />
+            <QueueViewToggle value={viewMode} onChange={setViewMode} showRouteOption={false} />
             <Link
               href="/admin/assignments?tab=rules"
               className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-9 gap-1.5')}
@@ -626,7 +627,10 @@ function IssuesPageContent() {
                             </span>
                           </td>
                           <td className="px-3 py-3 align-middle whitespace-nowrap">
-                            <StatusBadge status={issue.status} />
+                            <div className="flex flex-col items-start gap-1">
+                              <StatusBadge status={issue.status} />
+                              {issue.blocker && <WorkBlockerBadge blocker={issue.blocker} compact />}
+                            </div>
                           </td>
                           <td className="py-3 pl-3 pr-4 align-middle text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">

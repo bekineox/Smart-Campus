@@ -1,4 +1,4 @@
-import type { ImpactLevel, StaffAvailability } from '@/shared';
+import type { ImpactLevel, IssueBlockerInfo, StaffAvailability } from '@/shared';
 
 export type CommentItem = {
   id: string;
@@ -43,6 +43,7 @@ export type IssueDetailPermissions = {
   canViewInternalNotes: boolean;
   canUploadAfterPhoto: boolean;
   canClaim?: boolean;
+  canManageBlocker?: boolean;
 };
 
 
@@ -87,6 +88,7 @@ export type IssueDetailData = {
   resolutionFeedback?: string | null;
   rating?: number | null;
   hasUpvoted?: boolean;
+  blocker?: IssueBlockerInfo | null;
 };
 
 export type WorkLog = {

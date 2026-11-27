@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth';
 import { createNotification } from '@/features/notifications/services/notification.service';
 import { createAuditLog } from '@/lib/audit';
 import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
+import { clearBlockerOnTerminalTransition } from '@/features/issues/services/work-blocker.service';
 import { Prisma, IssueStatus } from '@prisma/client';
 
 export async function PATCH(
@@ -40,6 +41,8 @@ export async function PATCH(
       where: { id },
       data: updateData,
     });
+
+    await clearBlockerOnTerminalTransition(id, newStatus, issue.title, user, req);
 
     if (newStatus === 'VERIFICATION') {
       await createNotification(

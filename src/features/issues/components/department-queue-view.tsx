@@ -24,6 +24,7 @@ import { IssueCard } from '@/features/issues/components/issue-card';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import { FieldRouteView } from '@/features/issues/components/FieldRouteView';
 import { SlaUrgencyBadge } from '@/features/issues/components/sla-urgency-badge';
+import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { Button } from '@/components/ui/button';
@@ -43,10 +44,12 @@ export type StaffOption = StaffWorkloadMember;
 export function QueueViewToggle({
   value,
   onChange,
+  showRouteOption = true,
   className,
 }: {
   value: QueueViewMode;
   onChange: (next: QueueViewMode) => void;
+  showRouteOption?: boolean;
   className?: string;
 }) {
   return (
@@ -86,20 +89,22 @@ export function QueueViewToggle({
         <LayoutGrid className="h-3.5 w-3.5" />
         Cards
       </button>
-      <button
-        type="button"
-        onClick={() => onChange('route')}
-        aria-pressed={value === 'route'}
-        className={cn(
-          'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[12px] font-medium transition-colors',
-          value === 'route'
-            ? 'bg-primary text-primary-foreground shadow-xs'
-            : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-        )}
-      >
-        <RouteIcon className="h-3.5 w-3.5" />
-        By Building
-      </button>
+      {showRouteOption && (
+        <button
+          type="button"
+          onClick={() => onChange('route')}
+          aria-pressed={value === 'route'}
+          className={cn(
+            'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[12px] font-medium transition-colors',
+            value === 'route'
+              ? 'bg-primary text-primary-foreground shadow-xs'
+              : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+          )}
+        >
+          <RouteIcon className="h-3.5 w-3.5" />
+          By Building
+        </button>
+      )}
     </div>
   );
 }
@@ -325,7 +330,10 @@ export function DepartmentQueueView({
                   </td>
 
                   <td className="px-3 py-3 whitespace-nowrap align-middle">
-                    <StatusBadge status={issue.status} />
+                    <div className="flex flex-col items-start gap-1">
+                      <StatusBadge status={issue.status} />
+                      {issue.blocker && <WorkBlockerBadge blocker={issue.blocker} compact />}
+                    </div>
                   </td>
 
                   <td className="px-3 py-3 whitespace-nowrap align-middle">

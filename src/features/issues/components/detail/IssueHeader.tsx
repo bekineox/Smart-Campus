@@ -5,12 +5,13 @@ import { formatIssueTicketId } from '@/lib/design-system';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
+import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
 import type { IssueDetailData } from './types';
 
 interface IssueHeaderProps {
   issue: Pick<
     IssueDetailData,
-    'id' | 'category' | 'title' | 'location' | 'impactLevel' | 'status' | 'priority' | 'createdAt'
+    'id' | 'category' | 'title' | 'location' | 'impactLevel' | 'status' | 'priority' | 'createdAt' | 'blocker'
   >;
   backUrl: string;
   onPrintWorkOrder?: () => void;
@@ -33,6 +34,7 @@ export function IssueHeader({ issue, backUrl, onPrintWorkOrder }: IssueHeaderPro
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={issue.status} />
           {issue.priority && <PriorityBadge priority={issue.priority} />}
+          {issue.blocker && <WorkBlockerBadge blocker={issue.blocker} showEta />}
           {onPrintWorkOrder && (
             <Button
               type="button"

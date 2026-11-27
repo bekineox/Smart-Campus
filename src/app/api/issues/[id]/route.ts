@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth';
 import { deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { createAuditLog } from '@/lib/audit';
 import { canViewInternalIssueData, canViewIssue } from '@/features/issues/utils/issue-permissions';
+import { getLatestBlockerForIssue } from '@/features/issues/services/work-blocker.service';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { IssueService, IssueServiceError } from '@/features/issues/services/issue.service';
 import { UpdateIssueSchema } from '@/shared';
@@ -60,6 +61,7 @@ export async function GET(
     : issue.comments?.filter((comment: { isInternal?: boolean }) => !comment.isInternal);
 
   const isAffected = user.id ? (issue.impacts?.length ?? 0) > 0 : undefined;
+  const blocker = await getLatestBlockerForIssue(issue.id, issue.status);
 
   return NextResponse.json({
     id: issue.id,
@@ -90,6 +92,7 @@ export async function GET(
     images: issue.images,
     comments,
     isAffected,
+    blocker,
   });
 }
 

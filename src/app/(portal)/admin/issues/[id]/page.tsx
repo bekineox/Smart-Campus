@@ -32,6 +32,7 @@ export default function AdminIssueDetailPage() {
     routeDepartmentMutation,
     updateStatusMutation,
     uploadAfterPhotoMutation,
+    setBlockerMutation,
   } = useIssueDetail(issueId, token);
 
   const {
@@ -82,6 +83,7 @@ export default function AdminIssueDetailPage() {
         canComment: true,
         canViewInternalNotes: true,
         canUploadAfterPhoto: true,
+        canManageBlocker: true,
       }}
       backUrl="/admin/issues"
       comments={comments}
@@ -99,7 +101,14 @@ export default function AdminIssueDetailPage() {
       isAssigningDepartment={routeDepartmentMutation.isPending}
       isSendingComment={sendMutation.isPending}
       isDeletingComment={deleteMutation.isPending}
+      isSavingBlocker={setBlockerMutation.isPending}
+      blockerError={
+        setBlockerMutation.error instanceof Error
+          ? setBlockerMutation.error.message
+          : null
+      }
       onStatusChange={(status) => updateStatusMutation.mutate(status)}
+      onSaveBlocker={(payload) => setBlockerMutation.mutate(payload)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}
       onAssignDepartment={(deptId) => routeDepartmentMutation.mutate(deptId)}
       onSendComment={(content, imageUrl, isInternal) =>

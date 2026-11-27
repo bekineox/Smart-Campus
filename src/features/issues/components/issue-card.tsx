@@ -10,6 +10,7 @@ import { getSlaInfo } from '@/features/issues/utils/sla';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
+import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
 import { ChevronRight, Clock, MapPin, ThumbsUp } from 'lucide-react';
 
 type IssueCardProps = {
@@ -68,9 +69,10 @@ export function IssueCard({
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex flex-wrap shrink-0 items-center justify-end gap-1.5">
             <PriorityBadge priority={issue.priority} />
             <StatusBadge status={issue.status} />
+            {issue.blocker && <WorkBlockerBadge blocker={issue.blocker} compact />}
           </div>
         </div>
 

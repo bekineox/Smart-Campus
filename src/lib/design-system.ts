@@ -1,4 +1,4 @@
-import type { ImpactLevel } from '@/shared';
+import type { ImpactLevel, IssueBlockerInfo } from '@/shared';
 import { IMPACT_LEVEL_RANK } from '@/shared';
 
 /** Smart Campus brand & status tokens (mirrors globals.css) */
@@ -94,6 +94,7 @@ export type IssueLike = {
   _count?: { upvotes: number };
   hasUpvoted?: boolean;
   author?: { name?: string };
+  blocker?: IssueBlockerInfo | null;
 };
 
 export function computeTrendingScore(issue: IssueLike): number {

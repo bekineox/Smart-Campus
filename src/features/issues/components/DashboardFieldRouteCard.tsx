@@ -22,6 +22,7 @@ import {
 } from '@/features/issues/utils/field-route';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import { SlaUrgencyBadge } from '@/features/issues/components/sla-urgency-badge';
+import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
@@ -209,6 +210,13 @@ export function DashboardFieldRouteCard({
                                 <PriorityBadge priority={issue.priority} className="px-1.5 py-0 text-[10px]" />
                                 <StatusBadge status={issue.status} className="px-1.5 py-0 text-[10px]" />
                                 <SlaUrgencyBadge sla={sla} className="px-1.5 py-0 text-[10px]" />
+                                {issue.blocker && (
+                                  <WorkBlockerBadge
+                                    blocker={issue.blocker}
+                                    compact
+                                    className="px-1.5 py-0 text-[10px]"
+                                  />
+                                )}
                                 <span className="inline-flex items-center gap-0.5 text-[10.5px] text-muted-foreground tabular-nums">
                                   <Clock className="h-2.5 w-2.5" aria-hidden="true" />
                                   {sla.dueLabel} · {toolMeta.label}

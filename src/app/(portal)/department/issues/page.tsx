@@ -9,8 +9,8 @@ import type { StaffAvailability } from '@/shared';
 import {
   buildBalancedAssignments,
   formatTechnicianOptionLabel,
-  getAvailabilityLabel,
 } from '@/features/departments/utils/staff-workload';
+import { ShiftAvailabilityMenu } from '@/features/departments/components/ShiftAvailabilityMenu';
 import { fetchWithAuth } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import Topbar from '@/components/layout/topbar';
@@ -340,27 +340,6 @@ function DepartmentWorkQueueContent() {
     onError: (err: Error) => setActionError(err.message),
   });
 
-  const updateAvailabilityMutation = useMutation({
-    mutationFn: async (availability: StaffAvailability) => {
-      setActionError(null);
-      const response = await fetchWithAuth('/api/auth/profile', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ availability }),
-      });
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to update status');
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user-profile'] });
-      queryClient.invalidateQueries({ queryKey: ['department-staff-members'] });
-    },
-    onError: (err: Error) => setActionError(err.message),
-  });
-
   const staffScopedIssues = useMemo(() => {
     if (!staffIdFilter) return allIssues;
     return allIssues.filter(
@@ -544,22 +523,17 @@ function DepartmentWorkQueueContent() {
           </div>
           <PageHeaderActions>
             {userProfile && (
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-[12px]">
-                <span className="text-muted-foreground">Status:</span>
-                <select
-                  aria-label="My availability status"
-                  value={userProfile.availability ?? 'AVAILABLE'}
-                  disabled={updateAvailabilityMutation.isPending}
-                  onChange={(e) =>
-                    updateAvailabilityMutation.mutate(e.target.value as StaffAvailability)
-                  }
-                  className="bg-transparent font-semibold text-foreground outline-none"
-                >
-                  <option value="AVAILABLE">{getAvailabilityLabel('AVAILABLE')}</option>
-                  <option value="ON_SITE">{getAvailabilityLabel('ON_SITE')}</option>
-                  <option value="OFF_DUTY">{getAvailabilityLabel('OFF_DUTY')}</option>
-                </select>
-              </div>
+              <ShiftAvailabilityMenu
+                availability={userProfile.availability ?? 'AVAILABLE'}
+                onSuccessMessage={(msg) => {
+                  setActionError(null);
+                  setActionSuccess(msg);
+                }}
+                onErrorMessage={(msg) => {
+                  setActionSuccess(null);
+                  setActionError(msg);
+                }}
+              />
             )}
             <Button
               type="button"

@@ -34,6 +34,7 @@ export default function DepartmentIssueDetailPage() {
     claimIssueMutation,
     updateStatusMutation,
     uploadAfterPhotoMutation,
+    setBlockerMutation,
   } = useDepartmentIssue(issueId, token);
 
   const {
@@ -94,6 +95,7 @@ export default function DepartmentIssueDetailPage() {
         canViewInternalNotes: true,
         canUploadAfterPhoto: isLeadOrManager,
         canClaim,
+        canManageBlocker: isLeadOrManager,
       }}
       backUrl="/department/issues"
       comments={comments}
@@ -117,7 +119,14 @@ export default function DepartmentIssueDetailPage() {
       }
       isSendingComment={sendMutation.isPending}
       isDeletingComment={deleteMutation.isPending}
+      isSavingBlocker={setBlockerMutation.isPending}
+      blockerError={
+        setBlockerMutation.error instanceof Error
+          ? setBlockerMutation.error.message
+          : null
+      }
       onStatusChange={(status) => updateStatusMutation.mutate(status)}
+      onSaveBlocker={(payload) => setBlockerMutation.mutate(payload)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}
       onAssignStaff={(staffId) => assignTechnicianMutation.mutate(staffId)}
       onAssignCrew={(assignedStaffId, helperStaffIds) =>

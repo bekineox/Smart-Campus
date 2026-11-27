@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   ClipboardList,
@@ -34,7 +35,9 @@ import {
   ShiftRunSheetModal,
   ShiftRunSheetPrintView,
 } from '@/features/issues/components/ShiftRunSheet';
+import { ShiftAvailabilityMenu } from '@/features/departments/components/ShiftAvailabilityMenu';
 import type { RouteIssueInput } from '@/features/issues/utils/field-route';
+import type { StaffAvailability } from '@/shared';
 import {
   formatResolutionDuration,
   type DashboardMetric,
@@ -46,6 +49,7 @@ export default function DepartmentDashboardPage() {
   const [isRunSheetOpen, setIsRunSheetOpen] = useState(false);
   const [runSheetScopeOverride, setRunSheetScopeOverride] = useState<'mine' | 'all' | null>(null);
   const [routeActionError, setRouteActionError] = useState<string | null>(null);
+  const [routeActionSuccess, setRouteActionSuccess] = useState<string | null>(null);
 
   // Auth is handled by the department layout's verifySession.
   const { data: dashboardData, isLoading } = useQuery({
@@ -68,6 +72,7 @@ export default function DepartmentDashboardPage() {
     id?: string;
     name?: string | null;
     isManager?: boolean;
+    availability?: StaffAvailability;
     department?: { name?: string } | null;
   }>({
     queryKey: ['user-profile'],
@@ -240,6 +245,19 @@ export default function DepartmentDashboardPage() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
+            {userProfile?.id && (
+              <ShiftAvailabilityMenu
+                availability={userProfile.availability ?? 'AVAILABLE'}
+                onSuccessMessage={(msg) => {
+                  setRouteActionError(null);
+                  setRouteActionSuccess(msg);
+                }}
+                onErrorMessage={(msg) => {
+                  setRouteActionSuccess(null);
+                  setRouteActionError(msg);
+                }}
+              />
+            )}
             <Button
               type="button"
               variant="outline"
@@ -324,6 +342,26 @@ export default function DepartmentDashboardPage() {
 
         {/* Recurring Fault / Preventive Suggestions (Managers only, hidden when clear) */}
         <ChronicFaultAlertsCard portal="department" enabled={isManager} />
+
+        {routeActionSuccess && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-[13px] font-medium text-emerald-700"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Check className="h-4 w-4 shrink-0" />
+              {routeActionSuccess}
+            </span>
+            <button
+              type="button"
+              onClick={() => setRouteActionSuccess(null)}
+              className="rounded p-1 hover:bg-emerald-500/15"
+              aria-label="Dismiss message"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {routeActionError && (
           <div
