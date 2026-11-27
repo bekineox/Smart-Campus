@@ -178,3 +178,17 @@ export const UpdatePreventiveScheduleSchema = z.object({
   nextDueAt: z.string().datetime().optional(),
 });
 export type UpdatePreventiveScheduleDto = z.infer<typeof UpdatePreventiveScheduleSchema>;
+
+// Category Auto-Routing & SLA Escalation Schemas
+export const UpsertRoutingRuleSchema = z.object({
+  category: IssueCategoryEnum,
+  departmentId: z.string().uuid().nullable(),
+  autoAssign: z.boolean().default(true),
+});
+export type UpsertRoutingRuleDto = z.infer<typeof UpsertRoutingRuleSchema>;
+
+export const EscalateIssueSchema = z.object({
+  bumpPriority: z.boolean().optional().default(true),
+  note: z.string().trim().max(400).optional(),
+});
+export type EscalateIssueDto = z.infer<typeof EscalateIssueSchema>;

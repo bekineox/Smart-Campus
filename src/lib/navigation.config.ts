@@ -23,6 +23,7 @@ import {
   CalendarClock,
   QrCode,
   ShieldCheck,
+  Route,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -94,6 +95,12 @@ const adminNavigation: PortalConfig = {
           icon: List,
           permission: 'issues:view-all',
           shortcut: 'G then I',
+        },
+        {
+          label: 'Routing & SLA',
+          href: '/admin/assignments',
+          icon: Route,
+          permission: 'issues:view-all',
         },
         {
           label: 'Departments',

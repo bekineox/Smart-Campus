@@ -1,0 +1,269 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, Loader2, Route, Sparkles } from 'lucide-react';
+import { fetchWithAuth } from '@/lib/api';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { TableSkeleton } from '@/components/ui/feedback/loading-state';
+import { useToast } from '@/components/providers/toast-provider';
+
+export interface RoutingRuleView {
+  category: string;
+  departmentId: string | null;
+  departmentName: string | null;
+  autoAssign: boolean;
+  isConfigured: boolean;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+interface RoutingRulesResponse {
+  rules: RoutingRuleView[];
+  departments: Array<{ id: string; name: string; isOperational: boolean }>;
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  ELECTRICITY: 'Electricity & Power',
+  WATER: 'Water & Plumbing',
+  DORMITORY: 'Dormitory & Housing',
+  CLASSROOM: 'Classroom & AV',
+  CAFETERIA: 'Cafeteria & Dining',
+  ENVIRONMENT: 'Environment & Grounds',
+  SECURITY: 'Campus Security',
+};
+
+export function CategoryRoutingRulesPanel() {
+  const queryClient = useQueryClient();
+  const toast = useToast();
+
+  const [draftDeptIds, setDraftDeptIds] = useState<Record<string, string>>({});
+  const [draftAutoAssign, setDraftAutoAssign] = useState<Record<string, boolean>>({});
+  const [savingCategory, setSavingCategory] = useState<string | null>(null);
+
+  const { data, isLoading } = useQuery<RoutingRulesResponse>({
+    queryKey: ['admin-routing-rules'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/admin/routing-rules');
+      if (!res.ok) throw new Error('Failed to load category routing rules');
+      return res.json();
+    },
+  });
+
+  useEffect(() => {
+    if (!data?.rules) return;
+    const deptMap: Record<string, string> = {};
+    const autoMap: Record<string, boolean> = {};
+    for (const rule of data.rules) {
+      deptMap[rule.category] = rule.departmentId ?? '';
+      autoMap[rule.category] = rule.autoAssign;
+    }
+    setDraftDeptIds(deptMap);
+    setDraftAutoAssign(autoMap);
+  }, [data]);
+
+  const saveRuleMutation = useMutation({
+    mutationFn: async (payload: {
+      category: string;
+      departmentId: string | null;
+      autoAssign: boolean;
+    }) => {
+      setSavingCategory(payload.category);
+      const res = await fetchWithAuth('/api/admin/routing-rules', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to save routing rule');
+      }
+      return res.json();
+    },
+    onSuccess: (_res, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-routing-rules'] });
+      toast.success(`Saved routing rule for ${CATEGORY_LABELS[vars.category] ?? vars.category}.`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to save rule');
+    },
+    onSettled: () => setSavingCategory(null),
+  });
+
+  const applyAllMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetchWithAuth('/api/admin/routing-rules/apply', {
+        method: 'POST',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to auto-route queue');
+      }
+      return res.json() as Promise<{ routedCount: number; scannedCount: number }>;
+    },
+    onSuccess: ({ routedCount }) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-issues-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+      if (routedCount > 0) {
+        toast.success(`Auto-routed ${routedCount} unassigned ticket(s) to their configured departments.`);
+      } else {
+        toast.info('No matching unassigned tickets needed routing.');
+      }
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  if (isLoading) {
+    return <TableSkeleton rows={7} columns={4} />;
+  }
+
+  const rules = data?.rules ?? [];
+  const departments = data?.departments ?? [];
+
+  return (
+    <Card className="overflow-hidden py-0 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <div className="flex items-start gap-2.5">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Route className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-[15px] font-semibold text-foreground">
+              Category Auto-Routing Rules
+            </h2>
+            <p className="text-[12px] text-muted-foreground">
+              Automatically route new student reports to the right operational department on arrival, or hold for manual triage.
+            </p>
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={applyAllMutation.isPending}
+          onClick={() => applyAllMutation.mutate()}
+          className="h-8 gap-1.5 text-[12px]"
+        >
+          {applyAllMutation.isPending ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+          )}
+          Apply Rules to Unassigned Backlog
+        </Button>
+      </div>
+
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <th className="py-2.5 pl-5 pr-3">Issue Category</th>
+                <th className="px-3 py-2.5">Target Department</th>
+                <th className="px-3 py-2.5">Auto-Assign Mode</th>
+                <th className="px-3 py-2.5">Rule Source</th>
+                <th className="py-2.5 pl-3 pr-5 text-right">Save</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/60 text-[13px]">
+              {rules.map((rule) => {
+                const draftDeptId = draftDeptIds[rule.category] ?? '';
+                const draftAuto = draftAutoAssign[rule.category] ?? false;
+                const isDirty =
+                  draftDeptId !== (rule.departmentId ?? '') ||
+                  draftAuto !== rule.autoAssign;
+                const isSaving = savingCategory === rule.category && saveRuleMutation.isPending;
+
+                return (
+                  <tr key={rule.category} className="hover:bg-secondary/20">
+                    <td className="py-3.5 pl-5 pr-3 font-medium text-foreground">
+                      <span>{CATEGORY_LABELS[rule.category] ?? rule.category}</span>
+                      <span className="ml-2 font-mono text-[11px] text-muted-foreground">
+                        {rule.category}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <select
+                        aria-label={`Target department for ${rule.category}`}
+                        value={draftDeptId}
+                        onChange={(e) => {
+                          const nextId = e.target.value;
+                          setDraftDeptIds((prev) => ({ ...prev, [rule.category]: nextId }));
+                          if (!nextId) {
+                            setDraftAutoAssign((prev) => ({ ...prev, [rule.category]: false }));
+                          }
+                        }}
+                        className="h-8 w-56 rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary"
+                      >
+                        <option value="">Manual Triage (Unassigned)</option>
+                        {departments.map((dept) => (
+                          <option key={dept.id} value={dept.id}>
+                            {dept.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px]">
+                        <input
+                          type="checkbox"
+                          checked={draftAuto}
+                          disabled={!draftDeptId}
+                          onChange={(e) =>
+                            setDraftAutoAssign((prev) => ({
+                              ...prev,
+                              [rule.category]: e.target.checked,
+                            }))
+                          }
+                          className="h-4 w-4 rounded border-input accent-primary disabled:opacity-40"
+                        />
+                        <span className={draftAuto && draftDeptId ? 'font-medium text-emerald-700' : 'text-muted-foreground'}>
+                          {draftAuto && draftDeptId ? 'Auto-route enabled' : 'Manual review'}
+                        </span>
+                      </label>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <span
+                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${
+                          rule.isConfigured
+                            ? 'border-primary/25 bg-primary/10 text-primary'
+                            : 'border-border bg-secondary text-muted-foreground'
+                        }`}
+                      >
+                        {rule.isConfigured ? 'Custom Rule' : 'Smart Default'}
+                      </span>
+                    </td>
+                    <td className="py-3.5 pl-3 pr-5 text-right">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={(!isDirty && rule.isConfigured) || isSaving}
+                        onClick={() =>
+                          saveRuleMutation.mutate({
+                            category: rule.category,
+                            departmentId: draftDeptId || null,
+                            autoAssign: Boolean(draftDeptId && draftAuto),
+                          })
+                        }
+                        className="h-8 gap-1 px-3 text-[12px]"
+                      >
+                        {isSaving ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Check className="h-3.5 w-3.5" />
+                        )}
+                        Save
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

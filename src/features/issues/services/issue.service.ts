@@ -12,6 +12,7 @@ import {
   getIssueUpdateForbiddenMessage,
 } from '@/features/issues/utils/issue-permissions';
 import { getClientIp } from '@/lib/auth';
+import { RoutingService } from '@/features/routing/services/routing.service';
 
 export const issueInclude = {
   author: { select: { name: true, email: true } },
@@ -80,16 +81,6 @@ export class IssueServiceError extends Error {
   }
 }
 
-const categoryToDeptName: Record<string, string[]> = {
-  DORMITORY: ['Dormitory', 'Housing', 'Dorm Maintenance'],
-  WATER: ['Water', 'Plumbing'],
-  ELECTRICITY: ['Electricity', 'Electrical'],
-  CLASSROOM: ['Classroom', 'Facilities', 'Maintenance'],
-  CAFETERIA: ['Cafeteria', 'Dining'],
-  ENVIRONMENT: ['Environment', 'Landscaping', 'Cleaning'],
-  SECURITY: ['Security', 'Campus Safety'],
-};
-
 export class IssueService {
   /**
    * Creates a new issue, processes any image uploads, and sends notifications.
@@ -106,22 +97,11 @@ export class IssueService {
 
     const validated = CreateIssueSchema.parse(payload);
 
-    let assignedDepartmentId: string | undefined = undefined;
-    let initialStatus = 'REPORTED';
-
-    const targetDeptNames = categoryToDeptName[validated.category] || [];
-    if (targetDeptNames.length > 0) {
-      const departments = await prisma.department.findMany({
-        where: { isOperational: true },
-      });
-      const match = departments.find((d) =>
-        targetDeptNames.some((name) => d.name.toLowerCase() === name.toLowerCase())
-      );
-      if (match) {
-        assignedDepartmentId = match.id;
-        initialStatus = 'ASSIGNED';
-      }
-    }
+    const resolvedDeptId = await RoutingService.resolveDepartmentForCategory(
+      validated.category as IssueCategory
+    );
+    const assignedDepartmentId = resolvedDeptId ?? undefined;
+    const initialStatus = assignedDepartmentId ? 'ASSIGNED' : 'REPORTED';
 
     const newIssue = await prisma.issue.create({
       data: {
