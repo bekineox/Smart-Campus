@@ -20,6 +20,7 @@ import {
   getCategoryToolMeta,
   type RouteIssueInput,
 } from '@/features/issues/utils/field-route';
+import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 import { SlaUrgencyBadge } from '@/features/issues/components/sla-urgency-badge';
 import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
@@ -48,7 +49,8 @@ export function DashboardFieldRouteCard({
   onStartWork,
   onOpenRunSheet,
 }: DashboardFieldRouteCardProps) {
-  const clusters = buildBuildingFieldRoutes(issues, { activeOnly: true });
+  const { buildings: knownBuildings } = useCampusAssets();
+  const clusters = buildBuildingFieldRoutes(issues, { activeOnly: true, knownBuildings });
   const visibleClusters = clusters.slice(0, 4);
   const totalStops = clusters.reduce((acc, c) => acc + c.totalCount, 0);
   const overdueStops = clusters.reduce((acc, c) => acc + c.overdueCount, 0);

@@ -1,4 +1,5 @@
 import type { IssueLike } from '@/lib/design-system';
+import { formatCategoryLabel, toCategoryKey } from '@/features/issues/utils/categories';
 import { getSlaInfo, type SlaInfo, type SlaTargetHoursMap } from '@/features/issues/utils/sla';
 
 export type RouteIssueInput = IssueLike & {
@@ -117,14 +118,43 @@ const PRIORITY_RANK: Record<string, number> = {
   LOW: 3,
 };
 
-export function getCategoryToolMeta(category?: string): CategoryToolMeta {
-  const key = (category ?? '').toUpperCase();
-  return (
-    CATEGORY_TOOL_META[key] ?? {
-      label: category ? category.charAt(0).toUpperCase() + category.slice(1).toLowerCase() : 'Facility',
-      toolHint: 'General inspection kit',
-    }
-  );
+function inferDynamicToolHint(normalizedKey: string): string {
+  if (/IT|TECH|NET|WIFI|COMPUTER|SOFTWARE|AUDIO|VISUAL/.test(normalizedKey)) {
+    return 'Laptop, Ethernet tester & driver kit';
+  }
+  if (/HVAC|AC|AIR|COOL|HEAT|VENT|THERM/.test(normalizedKey)) {
+    return 'Digital thermometer, gauges & filter kit';
+  }
+  if (/PLUMB|DRAIN|SEWER|SANITATION/.test(normalizedKey)) {
+    return 'Pipe wrench, seals & shutoff key';
+  }
+  if (/POWER|SOLAR|GEN|GRID/.test(normalizedKey)) {
+    return 'Multimeter, PPE & breaker kit';
+  }
+  if (/FLEET|TRANSPORT|SHUTTLE|BUS|GATE|ACCESS/.test(normalizedKey)) {
+    return 'Safety vest, access tester & diagnostic kit';
+  }
+  if (/CLEAN|JANITOR|CUSTOD|GROUNDS|LANDSCAPE/.test(normalizedKey)) {
+    return 'Protective gloves, sanitation & utility kit';
+  }
+  return 'Standard inspection & service kit';
+}
+
+export function getCategoryToolMeta(
+  category?: string,
+  customLabels?: Record<string, string>
+): CategoryToolMeta {
+  const key = toCategoryKey(category ?? '');
+  const explicitLabel = key ? customLabels?.[key] : undefined;
+  const preset = key ? CATEGORY_TOOL_META[key] : undefined;
+  if (preset) {
+    return explicitLabel ? { ...preset, label: explicitLabel } : preset;
+  }
+
+  return {
+    label: explicitLabel || (category ? formatCategoryLabel(category) : 'Facility'),
+    toolHint: inferDynamicToolHint(key),
+  };
 }
 
 function extractFloorFromSegment(segment: string): {
@@ -225,7 +255,10 @@ function extractNumericOrder(value: string | null): number {
  * Parses free-form campus location strings (e.g. "Science Building, 2nd Floor, Lab 204")
  * into Building -> Floor -> Room hierarchy for field routing.
  */
-export function parseLocationHierarchy(rawLocation?: string | null): ParsedLocationHierarchy {
+export function parseLocationHierarchy(
+  rawLocation?: string | null,
+  extraKnownBuildings?: string[]
+): ParsedLocationHierarchy {
   const raw = (rawLocation ?? '').trim();
   if (!raw) {
     return {
@@ -253,16 +286,22 @@ export function parseLocationHierarchy(rawLocation?: string | null): ParsedLocat
   let building = '';
   let remainderText = '';
 
-  const matchedKnown = KNOWN_CAMPUS_BUILDINGS.find((b) =>
-    cleaned.toLowerCase().startsWith(b.toLowerCase())
-  );
+  const buildingCandidates = extraKnownBuildings?.length
+    ? Array.from(new Set([...extraKnownBuildings, ...KNOWN_CAMPUS_BUILDINGS])).sort(
+        (a, b) => b.length - a.length
+      )
+    : KNOWN_CAMPUS_BUILDINGS;
+
+  const matchedKnown = buildingCandidates.find((b) => {
+    if (!cleaned.toLowerCase().startsWith(b.toLowerCase())) return false;
+    const tail = cleaned.slice(b.length);
+    return tail === '' || /^[\s,\-—–;]/.test(tail);
+  });
 
   if (matchedKnown) {
-    const afterPrefix = cleaned.slice(matchedKnown.length).trim();
-    if (!afterPrefix || /^[,\-—–;]/.test(afterPrefix)) {
-      building = matchedKnown;
-      remainderText = afterPrefix.replace(/^[,\-—–;\s]+/, '').trim();
-    }
+    const afterPrefix = cleaned.slice(matchedKnown.length);
+    building = matchedKnown;
+    remainderText = afterPrefix.replace(/^[,\-—–;\s]+/, '').trim();
   }
 
   if (!building) {
@@ -341,10 +380,12 @@ export function buildBuildingFieldRoutes<T extends RouteIssueInput>(
   options?: {
     activeOnly?: boolean;
     slaTargets?: SlaTargetHoursMap | null;
+    knownBuildings?: string[];
   }
 ): BuildingRouteCluster<T>[] {
   const activeOnly = options?.activeOnly ?? false;
   const slaTargets = options?.slaTargets ?? null;
+  const knownBuildings = options?.knownBuildings;
 
   const source = activeOnly
     ? issues.filter((i) => isIssueActiveStatus(i.status))
@@ -359,7 +400,7 @@ export function buildBuildingFieldRoutes<T extends RouteIssueInput>(
   >();
 
   for (const issue of source) {
-    const parsedLocation = parseLocationHierarchy(issue.location);
+    const parsedLocation = parseLocationHierarchy(issue.location, knownBuildings);
     const sla = getSlaInfo(
       {
         status: issue.status,

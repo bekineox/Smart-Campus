@@ -28,6 +28,7 @@ import {
   getCategoryToolMeta,
   type RouteIssueInput,
 } from '@/features/issues/utils/field-route';
+import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
 import {
   formatTechnicianOptionLabel,
   type StaffWorkloadMember,
@@ -68,7 +69,8 @@ export function FieldRouteView({
   onClaimIssue,
   onOpenRunSheet,
 }: FieldRouteViewProps) {
-  const clusters = buildBuildingFieldRoutes(issues);
+  const { buildings: knownBuildings } = useCampusAssets();
+  const clusters = buildBuildingFieldRoutes(issues, { knownBuildings });
   const [collapsedBuildings, setCollapsedBuildings] = useState<Set<string>>(new Set());
 
   const totalStops = issues.length;

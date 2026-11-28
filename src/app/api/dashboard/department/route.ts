@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthUser } from '@/lib/auth';
 import { DashboardService } from '@/features/dashboard/services/dashboard.service';
+import { PreventiveService } from '@/features/preventive/services/preventive.service';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
@@ -14,6 +15,12 @@ export async function GET(req: Request) {
   }
 
   try {
+    await PreventiveService.runDueSchedules({
+      departmentId: user.role === 'STAFF' ? user.departmentId ?? undefined : undefined,
+      fallbackActorId: user.id,
+      limit: 10,
+    }).catch(() => null);
+
     const data = await DashboardService.getDepartmentOverview(user);
     return NextResponse.json(data);
   } catch (error) {

@@ -66,6 +66,12 @@ export class PreventiveService {
   static async getOverviewForUser(user: AuthenticatedUser, windowDays = 30) {
     assertManagerOrAdmin(user);
 
+    // Automatically materialize any due ACTIVE preventive schedules before computing alerts/roster
+    await this.runDueSchedules({
+      departmentId: user.role === 'STAFF' ? user.departmentId ?? undefined : undefined,
+      fallbackActorId: user.id,
+    }).catch(() => ({ processedCount: 0, createdIssueIds: [] }));
+
     const safeWindowDays = Math.min(90, Math.max(7, Math.floor(windowDays)));
     const cutoffDate = new Date(Date.now() - safeWindowDays * 24 * 60 * 60 * 1000);
 
@@ -414,6 +420,126 @@ export class PreventiveService {
     );
 
     return { schedule, issue };
+  }
+
+  /**
+   * Idempotently generates `[PM]` work orders for ACTIVE schedules whose `nextDueAt <= now`.
+   * Uses a conditional atomic `updateMany` inside each transaction so concurrent dashboard
+   * loads or cron sweeps never generate duplicate tickets for the same cycle.
+   */
+  static async runDueSchedules(options?: {
+    departmentId?: string;
+    fallbackActorId?: string;
+    limit?: number;
+  }): Promise<{ processedCount: number; createdIssueIds: string[] }> {
+    const scheduleClient = (
+      prisma as unknown as {
+        preventiveSchedule?: {
+          findMany?: typeof prisma.preventiveSchedule.findMany;
+        };
+      }
+    ).preventiveSchedule;
+
+    if (!scheduleClient?.findMany) {
+      return { processedCount: 0, createdIssueIds: [] };
+    }
+
+    const now = new Date();
+    const take = Math.min(Math.max(options?.limit ?? 20, 1), 50);
+
+    const dueSchedules = await scheduleClient.findMany({
+      where: {
+        status: 'ACTIVE',
+        nextDueAt: { lte: now },
+        ...(options?.departmentId ? { departmentId: options.departmentId } : {}),
+      },
+      orderBy: { nextDueAt: 'asc' },
+      take,
+    });
+
+    if (!dueSchedules || dueSchedules.length === 0) {
+      return { processedCount: 0, createdIssueIds: [] };
+    }
+
+    let fallbackUserId = options?.fallbackActorId ?? null;
+    const createdIssueIds: string[] = [];
+
+    for (const due of dueSchedules) {
+      let actorId = due.createdById ?? due.assignedStaffId ?? fallbackUserId;
+      if (!actorId) {
+        const anyUser = await prisma.user.findFirst({
+          where: { role: { in: ['ADMIN', 'STAFF'] }, isActive: true },
+          select: { id: true },
+        });
+        actorId = anyUser?.id ?? null;
+        if (actorId) fallbackUserId = actorId;
+      }
+
+      if (!actorId) continue;
+
+      const nextDueAt = addDays(now, due.intervalDays);
+
+      const created = await prisma.$transaction(async (tx) => {
+        const txSchedule = tx.preventiveSchedule as unknown as {
+          updateMany?: typeof tx.preventiveSchedule.updateMany;
+          update?: typeof tx.preventiveSchedule.update;
+        };
+
+        if (typeof txSchedule.updateMany === 'function') {
+          const claimed = await txSchedule.updateMany({
+            where: {
+              id: due.id,
+              status: 'ACTIVE',
+              nextDueAt: { lte: now },
+            },
+            data: {
+              lastGeneratedAt: now,
+              nextDueAt,
+            },
+          });
+          if (claimed.count !== 1) return null;
+        } else if (typeof txSchedule.update === 'function') {
+          await txSchedule.update({
+            where: { id: due.id },
+            data: { lastGeneratedAt: now, nextDueAt },
+          });
+        } else {
+          return null;
+        }
+
+        return tx.issue.create({
+          data: {
+            title: formatPmIssueTitle(due.title),
+            description: due.description,
+            category: due.category,
+            priority: due.priority,
+            status: due.assignedStaffId ? 'ASSIGNED' : 'REPORTED',
+            location: due.location,
+            latitude: due.latitude,
+            longitude: due.longitude,
+            authorId: actorId,
+            assignedDepartmentId: due.departmentId,
+            assignedStaffId: due.assignedStaffId,
+          },
+          select: { id: true, title: true },
+        });
+      });
+
+      if (created) {
+        createdIssueIds.push(created.id);
+        await this.dispatchWorkOrderNotifications(
+          created.id,
+          created.title,
+          due.departmentId,
+          due.assignedStaffId
+        );
+      }
+    }
+
+    return {
+      processedCount: createdIssueIds.length,
+      createdIssueIds,
+    };
   }
 
   private static async dispatchWorkOrderNotifications(
