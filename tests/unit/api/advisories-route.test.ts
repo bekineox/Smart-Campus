@@ -168,4 +168,33 @@ describe('/api/advisories', () => {
       })
     );
   });
+
+  it('returns specific validation detail message when banner expiry is in the past', async () => {
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'adm-1',
+      role: 'ADMIN',
+      isManager: false,
+      departmentId: null,
+    });
+
+    const pastIso = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const res = await POST(
+      new Request('http://localhost/api/advisories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: 'Campus Wi-Fi Outage',
+          message: 'Please hold off on duplicate tickets.',
+          audience: 'ALL',
+          severity: 'MAINTENANCE',
+          pinBanner: true,
+          expiresAt: pastIso,
+        }),
+      })
+    );
+
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.message).toBe('Banner expiry time must be in the future.');
+  });
 });

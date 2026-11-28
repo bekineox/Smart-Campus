@@ -66,8 +66,8 @@ const SEVERITY_BADGE_MAP: Record<AdvisorySeverity, string> = {
   EMERGENCY: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
 };
 
-function toLocalDateTimeInputValue(hoursFromNow: number): string {
-  const target = new Date(Date.now() + hoursFromNow * 60 * 60 * 1000);
+function toLocalDateTimeInputValue(hoursFromNow: number, baseMs: number = Date.now()): string {
+  const target = new Date(baseMs + hoursFromNow * 60 * 60 * 1000);
   const offsetMs = target.getTimezoneOffset() * 60_000;
   return new Date(target.getTime() - offsetMs).toISOString().slice(0, 16);
 }
@@ -89,6 +89,7 @@ export default function AnnouncementsPage() {
   const [departmentId, setDepartmentId] = useState('');
   const [pinBanner, setPinBanner] = useState(false);
   const [expiresAtLocal, setExpiresAtLocal] = useState('');
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const { data: departments = [] } = useQuery<DepartmentOption[]>({
     queryKey: ['departments'],
@@ -137,7 +138,10 @@ export default function AnnouncementsPage() {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to dispatch advisory');
+        const firstFieldError = Array.isArray(err?.errors)
+          ? (err.errors[0]?.message as string | undefined)
+          : undefined;
+        throw new Error(firstFieldError || err.message || 'Failed to dispatch advisory');
       }
       return res.json();
     },
@@ -211,9 +215,27 @@ export default function AnnouncementsPage() {
   });
 
   const selectedAudienceMeta = ADVISORY_AUDIENCE_OPTIONS.find((a) => a.value === audience);
+  const titleError =
+    title.trim().length > 0 && title.trim().length < 3
+      ? 'Title must be at least 3 characters (or leave blank to auto-generate).'
+      : null;
+
+  const expiryError = (() => {
+    if (!pinBanner || !expiresAtLocal) return null;
+    const parsedTime = new Date(expiresAtLocal).getTime();
+    if (Number.isNaN(parsedTime) || parsedTime <= nowMs) {
+      return 'Banner expiry must be in the future. Choose a future time, use +2h/+6h/+24h, or click Clear.';
+    }
+    return null;
+  })();
+
+  const minExpiryLocal = useMemo(() => toLocalDateTimeInputValue(0, nowMs), [nowMs]);
+
   const canSubmit =
     !dispatchMutation.isPending &&
     message.trim().length >= 5 &&
+    !titleError &&
+    !expiryError &&
     (audience !== 'DEPARTMENT' || Boolean(departmentId));
 
   const handleDispatch = (e: React.FormEvent) => {
@@ -350,6 +372,11 @@ export default function AnnouncementsPage() {
                       placeholder="e.g., Main Library AC Shutdown Until 17:00"
                       maxLength={120}
                     />
+                    {titleError && (
+                      <p role="alert" className="text-[11.5px] font-medium text-destructive">
+                        {titleError}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-1.5">
@@ -406,9 +433,11 @@ export default function AnnouncementsPage() {
                               <button
                                 key={preset.label}
                                 type="button"
-                                onClick={() =>
-                                  setExpiresAtLocal(toLocalDateTimeInputValue(preset.hours))
-                                }
+                                onClick={() => {
+                                  const nextNow = Date.now();
+                                  setNowMs(nextNow);
+                                  setExpiresAtLocal(toLocalDateTimeInputValue(preset.hours, nextNow));
+                                }}
                                 className="rounded border border-border bg-card px-2 py-0.5 text-[11px] font-medium hover:bg-accent/60"
                               >
                                 {preset.label}
@@ -428,10 +457,19 @@ export default function AnnouncementsPage() {
                         <Input
                           id="advisory-expiry"
                           type="datetime-local"
+                          min={minExpiryLocal}
                           value={expiresAtLocal}
-                          onChange={(e) => setExpiresAtLocal(e.target.value)}
-                          className="h-9 text-xs"
+                          onChange={(e) => {
+                            setNowMs(Date.now());
+                            setExpiresAtLocal(e.target.value);
+                          }}
+                          className={cn('h-9 text-xs', expiryError && 'border-destructive focus-visible:ring-destructive')}
                         />
+                        {expiryError && (
+                          <p role="alert" className="text-[11.5px] font-medium text-destructive">
+                            {expiryError}
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>

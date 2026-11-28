@@ -163,8 +163,9 @@ export async function POST(req: Request) {
     );
   } catch (error) {
     if (error instanceof ZodError) {
+      const detail = error.errors[0]?.message;
       return NextResponse.json(
-        { message: 'Validation failed', errors: error.errors },
+        { message: detail || 'Validation failed', errors: error.errors },
         { status: 400 }
       );
     }
