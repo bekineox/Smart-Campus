@@ -126,7 +126,15 @@ export async function getStudentBuildingWatch(
     }
   ).campusAdvisory;
 
-  const [openIssuesRaw, recentResolvedRaw, preventiveRaw, advisoriesRaw] =
+  const assetClient = (
+    prisma as unknown as {
+      campusAsset?: {
+        findMany: (args: unknown) => Promise<Array<{ building: string }>>;
+      };
+    }
+  ).campusAsset;
+
+  const [openIssuesRaw, recentResolvedRaw, preventiveRaw, advisoriesRaw, assetsRaw] =
     await Promise.all([
       prisma.issue.findMany({
         where: {
@@ -201,10 +209,22 @@ export async function getStudentBuildingWatch(
             })
             .catch(() => [])
         : Promise.resolve([]),
+      assetClient?.findMany
+        ? assetClient
+            .findMany({
+              select: { building: true },
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
     ]);
 
-  // Discover buildings from campus issues + presets
+  // Discover buildings from campus assets + issues + presets
   const zoneOptionsSet = new Set<string>(CAMPUS_ZONE_PRESETS);
+  for (const asset of assetsRaw) {
+    if (asset.building?.trim()) {
+      zoneOptionsSet.add(asset.building.trim());
+    }
+  }
   for (const issue of openIssuesRaw) {
     const parsed = parseLocationHierarchy(issue.location);
     if (parsed.building && parsed.building !== 'Unspecified Building') {

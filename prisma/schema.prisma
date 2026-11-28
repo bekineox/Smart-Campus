@@ -37,6 +37,7 @@ model User {
   routingRulesUpdated CategoryRoutingRule[] @relation("RoutingRuleUpdatedBy")
   advisoriesCreated   CampusAdvisory[]      @relation("AdvisoryCreatedBy")
   slaPoliciesUpdated  SlaPolicy[]           @relation("SlaPolicyUpdatedBy")
+  assetsCreated       CampusAsset[]         @relation("AssetCreatedBy")
 }
 
 model Comment {
@@ -278,6 +279,26 @@ model CampusAdvisory {
   @@index([isActive, pinBanner, expiresAt])
   @@index([audience, departmentId])
   @@index([createdAt])
+}
+
+model CampusAsset {
+  id          String   @id @default(uuid())
+  assetId     String   @unique
+  building    String
+  room        String
+  assetLabel  String
+  category    String
+  latitude    Float?
+  longitude   Float?
+  isDefault   Boolean  @default(false)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy   User?    @relation("AssetCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([building])
+  @@index([category])
 }
 
 enum AdvisoryAudience {

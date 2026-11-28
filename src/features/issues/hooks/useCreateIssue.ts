@@ -2,7 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
-import { parseQrScanParams, type QrScanContext } from '@/features/issues/utils/qr-location';
+import {
+  parseQrScanParams,
+  type CampusAssetPreset,
+  type QrScanContext,
+} from '@/features/issues/utils/qr-location';
 import {
   buildQuickSymptomDraft,
   type QuickSymptomPreset,
@@ -99,7 +103,29 @@ export function useCreateIssue() {
     if (urlQrContext.latitude) setLatitude(urlQrContext.latitude);
     if (urlQrContext.longitude) setLongitude(urlQrContext.longitude);
     if (urlQrContext.suggestedTitle) setTitle(urlQrContext.suggestedTitle);
-  }, [urlQrContext]);
+
+    // If navigated with only ?assetId=... (for custom admin-created stickers),
+    // hydrate full building/room/category/GPS details from `/api/assets`.
+    if (urlQrContext.assetId && !urlQrContext.building && typeof fetch === 'function') {
+      fetch('/api/assets', { credentials: 'include' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload: { assets?: CampusAssetPreset[] } | null) => {
+          if (!payload?.assets?.length) return;
+          const resolved = parseQrScanParams(searchParams, payload.assets);
+          if (resolved && resolved.building) {
+            setQrContext(resolved);
+            setCategory(resolved.category);
+            setLocation(resolved.location);
+            if (resolved.latitude) setLatitude(resolved.latitude);
+            if (resolved.longitude) setLongitude(resolved.longitude);
+            if (resolved.suggestedTitle) setTitle(resolved.suggestedTitle);
+          }
+        })
+        .catch(() => {
+          // Retain URL params fallback
+        });
+    }
+  }, [urlQrContext, searchParams]);
 
   const applyQuickSymptom = (symptom: QuickSymptomPreset) => {
     setError('');

@@ -27,12 +27,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { fetchWithAuth } from '@/lib/api';
 import {
   buildQrReportPath,
-  CAMPUS_ASSET_PRESETS,
   type CampusAssetPreset,
   type IssueCategoryValue,
 } from '@/features/issues/utils/qr-location';
+import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
 import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
 
 function QrSvgImage({ url, label }: { url: string; label: string }) {
@@ -79,11 +80,10 @@ function QrSvgImage({ url, label }: { url: string; label: string }) {
 
 export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) {
   const { reportableCategories } = useIssueCategories();
+  const { assets: persistedAssets, setAssets: setPersistedAssets } = useCampusAssets();
   const [origin, setOrigin] = useState('https://smart-campus.app');
-  const [stickers, setStickers] = useState<CampusAssetPreset[]>(CAMPUS_ASSET_PRESETS);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(
-    () => new Set(CAMPUS_ASSET_PRESETS.slice(0, 4).map((p) => p.assetId))
-  );
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [hasInitializedSelection, setHasInitializedSelection] = useState(false);
 
   // Custom sticker builder state
   const [building, setBuilding] = useState('');
@@ -94,6 +94,19 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [isLocating, setIsLocating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [deletingAssetId, setDeletingAssetId] = useState<string | null>(null);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const stickers = persistedAssets;
+
+  useEffect(() => {
+    if (!hasInitializedSelection && stickers.length > 0) {
+      setSelectedIds(new Set(stickers.slice(0, 4).map((p) => p.assetId)));
+      setHasInitializedSelection(true);
+    }
+  }, [hasInitializedSelection, stickers]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.location?.origin) {
@@ -129,39 +142,75 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
     );
   };
 
-  const handleAddCustomSticker = (e: React.FormEvent) => {
+  const handleAddCustomSticker = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!building.trim() || !room.trim()) return;
+    if (!building.trim() || !room.trim() || isSaving) return;
 
-    const cleanCode =
-      assetId.trim().toUpperCase() ||
-      `ASSET-${building.slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+    setSaveError(null);
+    setSaveMessage(null);
+    setIsSaving(true);
 
-    const nextAsset: CampusAssetPreset = {
-      assetId: cleanCode,
-      building: building.trim(),
-      room: room.trim(),
-      assetLabel: assetLabel.trim() || `${room.trim()} Facility`,
-      category,
-      ...(latitude && Number.isFinite(Number(latitude)) ? { latitude: Number(latitude) } : {}),
-      ...(longitude && Number.isFinite(Number(longitude)) ? { longitude: Number(longitude) } : {}),
-    };
-
-    setStickers((prev) => [nextAsset, ...prev.filter((p) => p.assetId !== cleanCode)]);
-    setSelectedIds((prev) => new Set(prev).add(cleanCode));
-    setBuilding('');
-    setRoom('');
-    setAssetId('');
-    setAssetLabel('');
+    try {
+      const res = await fetchWithAuth('/api/assets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assetId: assetId.trim() || undefined,
+          building: building.trim(),
+          room: room.trim(),
+          assetLabel: assetLabel.trim() || `${room.trim()} Facility`,
+          category,
+          latitude: latitude.trim() ? Number(latitude) : null,
+          longitude: longitude.trim() ? Number(longitude) : null,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to save QR sticker');
+      }
+      const created = (await res.json()) as CampusAssetPreset;
+      setPersistedAssets((prev) => [
+        created,
+        ...prev.filter((p) => p.assetId !== created.assetId),
+      ]);
+      setSelectedIds((prev) => new Set(prev).add(created.assetId));
+      setSaveMessage(`Saved sticker ${created.assetId} to campus directory.`);
+      setBuilding('');
+      setRoom('');
+      setAssetId('');
+      setAssetLabel('');
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save QR sticker');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleRemoveSticker = (id: string) => {
-    setStickers((prev) => prev.filter((p) => p.assetId !== id));
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
+  const handleRemoveSticker = async (id: string) => {
+    if (deletingAssetId) return;
+    setSaveError(null);
+    setSaveMessage(null);
+    setDeletingAssetId(id);
+
+    try {
+      const res = await fetchWithAuth(`/api/assets/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to delete sticker');
+      }
+      setPersistedAssets((prev) => prev.filter((p) => p.assetId !== id));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to remove sticker');
+    } finally {
+      setDeletingAssetId(null);
+    }
   };
 
   const handlePrint = () => {
@@ -321,9 +370,20 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                     </div>
                   </div>
 
-                  <Button type="submit" size="sm" className="w-full gap-1.5">
-                    <Plus className="h-3.5 w-3.5" />
-                    Add to Print Sheet
+                  {saveError && (
+                    <p role="alert" className="rounded-md bg-destructive/10 px-2.5 py-1.5 text-[12px] font-medium text-destructive">
+                      {saveError}
+                    </p>
+                  )}
+                  {saveMessage && (
+                    <p role="status" className="rounded-md bg-[var(--surface-mint)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--color-status-open-fg)]">
+                      {saveMessage}
+                    </p>
+                  )}
+
+                  <Button type="submit" size="sm" disabled={isSaving} className="w-full gap-1.5">
+                    {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+                    {isSaving ? 'Saving Sticker...' : 'Save & Add to Print Sheet'}
                   </Button>
                 </form>
               </CardContent>

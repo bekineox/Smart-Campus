@@ -16,12 +16,12 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  CAMPUS_ASSET_PRESETS,
   resolveQrInputToReportParams,
   searchAssetPresets,
   type CampusAssetPreset,
   type ResolvedQrScanResult,
 } from '@/features/issues/utils/qr-location';
+import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
 
 interface QrAssetScannerDialogProps {
   open: boolean;
@@ -49,9 +49,11 @@ export function QrAssetScannerDialog({
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [detectedText, setDetectedText] = useState<string | null>(null);
 
+  const { assets } = useCampusAssets();
+
   const matchingPresets = useMemo(
-    () => searchAssetPresets(manualInput, CAMPUS_ASSET_PRESETS).slice(0, 6),
-    [manualInput]
+    () => searchAssetPresets(manualInput, assets).slice(0, 6),
+    [manualInput, assets]
   );
 
   const stopCamera = useCallback(() => {
@@ -70,7 +72,7 @@ export function QrAssetScannerDialog({
 
   const handleDecodedValue = useCallback(
     (rawValue: string) => {
-      const resolved = resolveQrInputToReportParams(rawValue);
+      const resolved = resolveQrInputToReportParams(rawValue, assets);
       if (resolved.ok) {
         stopCamera();
         setLookupError(null);
@@ -83,7 +85,7 @@ export function QrAssetScannerDialog({
       setLookupError(resolved.error);
       return false;
     },
-    [onScanSuccess, stopCamera]
+    [assets, onScanSuccess, stopCamera]
   );
 
   const startCamera = useCallback(async () => {

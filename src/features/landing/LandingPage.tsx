@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
@@ -313,9 +313,138 @@ export function LandingPage() {
   const [mapStatusFilter, setMapStatusFilter] = useState<'ALL' | 'primary' | 'secondary' | 'error'>('ALL');
   const [activeLifecycleStep, setActiveLifecycleStep] = useState<number>(3);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedCategory, setSelectedCategory] =
-    useState<(typeof BOARD_CATEGORIES)[number]>('All areas');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All areas');
   const [demoStudentVerified, setDemoStudentVerified] = useState<boolean>(false);
+  const [liveOverview, setLiveOverview] = useState<{
+    openCount: number;
+    resolvedCount: number;
+    teamsCount: number;
+    avgResponseLabel: string;
+    categories: string[];
+    issues: BoardIssueCard[];
+  } | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+    let cancelled = false;
+
+    fetch('/api/public/overview')
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          payload: {
+            hasLiveData?: boolean;
+            stats?: {
+              openCount: number;
+              resolvedCount: number;
+              teamsCount: number;
+              avgResponseLabel: string;
+            };
+            categories?: Array<{ value: string; label: string }>;
+            issues?: Array<{
+              id: string;
+              title: string;
+              description: string;
+              category: string;
+              categoryLabel: string;
+              status: string;
+              location: string;
+              supportVotesCount: number;
+              affectedStudentsCount: number;
+              updatedAt: string;
+            }>;
+          } | null
+        ) => {
+          if (cancelled || !payload?.hasLiveData || !payload.stats) return;
+
+          const mappedIssues: BoardIssueCard[] = (payload.issues ?? []).map((item) => {
+            const upperStatus = item.status.toUpperCase();
+            const statusText: BoardIssueCard['status'] =
+              upperStatus === 'RESOLVED'
+                ? 'Resolved'
+                : upperStatus === 'IN_PROGRESS'
+                  ? 'In progress'
+                  : upperStatus === 'ASSIGNED'
+                    ? 'Assigned'
+                    : 'Investigating';
+
+            const statusStyle: BoardIssueCard['statusStyle'] =
+              upperStatus === 'RESOLVED'
+                ? 'primary'
+                : upperStatus === 'IN_PROGRESS' || upperStatus === 'VERIFICATION'
+                  ? 'secondary'
+                  : 'neutral';
+
+            const lowerLoc = item.location.toLowerCase();
+            const icon: BoardIssueCard['icon'] = lowerLoc.includes('library')
+              ? 'library'
+              : lowerLoc.includes('cafeteria') || lowerLoc.includes('dining')
+                ? 'restaurant'
+                : lowerLoc.includes('science') || lowerLoc.includes('lecture') || lowerLoc.includes('lab')
+                  ? 'school'
+                  : 'apartment';
+
+            const followers = Math.max(
+              item.affectedStudentsCount || 0,
+              item.supportVotesCount || 0,
+              1
+            );
+
+            const diffMins = Math.max(
+              1,
+              Math.round((Date.now() - new Date(item.updatedAt).getTime()) / 60000)
+            );
+            const updatedLabel =
+              diffMins < 60
+                ? `Updated ${diffMins} min ago`
+                : diffMins < 1440
+                  ? `Updated ${Math.round(diffMins / 60)}h ago`
+                  : `Updated ${Math.round(diffMins / 1440)}d ago`;
+
+            return {
+              id: item.id,
+              status: statusText,
+              statusStyle,
+              updated: updatedLabel,
+              title: item.title,
+              description: item.description,
+              location: item.location,
+              category: item.categoryLabel as BoardIssueCard['category'],
+              footerMeta:
+                statusText === 'Resolved'
+                  ? 'Verified / Resolved'
+                  : `${followers} student${followers === 1 ? '' : 's'} affected`,
+              isVerified: statusText === 'Resolved',
+              icon,
+            };
+          });
+
+          const liveCategories = Array.from(
+            new Set([
+              'All areas',
+              ...(payload.categories?.map((c) => c.label) ?? []),
+              ...mappedIssues.map((i) => i.category),
+            ])
+          );
+
+          setLiveOverview({
+            openCount: payload.stats.openCount,
+            resolvedCount: payload.stats.resolvedCount,
+            teamsCount: payload.stats.teamsCount,
+            avgResponseLabel: payload.stats.avgResponseLabel,
+            categories: liveCategories,
+            issues: mappedIssues.length > 0 ? mappedIssues : BOARD_ISSUES,
+          });
+        }
+      )
+      .catch(() => {
+        // Retain static preview data when offline or during static unit renders
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const selectedMarker = useMemo(
     () => MAP_MARKERS.find((m) => m.id === selectedMarkerId) ?? MAP_MARKERS[0],
@@ -337,9 +466,12 @@ export function LandingPage() {
     [activeLifecycleStep]
   );
 
+  const boardCategories = liveOverview?.categories ?? [...BOARD_CATEGORIES];
+  const boardIssuesSource = liveOverview?.issues ?? BOARD_ISSUES;
+
   const filteredBoardIssues = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return BOARD_ISSUES.filter((issue) => {
+    return boardIssuesSource.filter((issue) => {
       const matchesCategory =
         selectedCategory === 'All areas' ||
         issue.category === selectedCategory ||
@@ -354,7 +486,7 @@ export function LandingPage() {
 
       return matchesCategory && matchesQuery;
     }).slice(0, 4);
-  }, [searchQuery, selectedCategory]);
+  }, [boardIssuesSource, searchQuery, selectedCategory]);
 
   return (
     <div className="min-h-screen bg-[#F5F9F7] text-[#051F20] antialiased selection:bg-[#CFF5EA] selection:text-[#051F20] [--background:#F5F9F7] [--foreground:#051F20] [--card:#FFFFFF] [--card-foreground:#051F20] [--primary:#0F6B5B] [--primary-hover:#0F3D36] [--primary-foreground:#FFFFFF] [--secondary:#EAF4EE] [--secondary-foreground:#235347] [--muted:#EDF5F0] [--muted-foreground:#3E5C50] [--accent:#CFF5EA] [--accent-foreground:#0B2B26] [--border:#D7E7DE] [--input:#D7E7DE] [--ring:#0F6B5B] [--surface-mint:#DAF1DE] [--surface-mint-border:#8EB69B]">
@@ -800,19 +932,25 @@ export function LandingPage() {
                       <span className="block text-[11px] text-[#3E5C50]">
                         Active Campus Reports
                       </span>
-                      <span className="text-[18px] font-semibold text-[#051F20]">12</span>
+                      <span className="text-[18px] font-semibold text-[#051F20]">
+                        {liveOverview ? liveOverview.openCount : 12}
+                      </span>
                     </div>
                     <div className="rounded-lg border border-[#8EB69B]/50 bg-[#DAF1DE] p-2">
                       <span className="block text-[11px] text-[#235347]">
-                        Avg. Time to Assignment
+                        {liveOverview ? 'Median Resolution' : 'Avg. Time to Assignment'}
                       </span>
-                      <span className="text-[18px] font-semibold text-[#0F3D36]">18m</span>
+                      <span className="text-[18px] font-semibold text-[#0F3D36]">
+                        {liveOverview ? liveOverview.avgResponseLabel : '18m'}
+                      </span>
                     </div>
                     <div className="rounded-lg bg-[#EDF5F0] p-2">
                       <span className="block text-[11px] text-[#3E5C50]">
                         Teams Responding
                       </span>
-                      <span className="text-[18px] font-semibold text-[#051F20]">6</span>
+                      <span className="text-[18px] font-semibold text-[#051F20]">
+                        {liveOverview ? liveOverview.teamsCount : 6}
+                      </span>
                     </div>
                   </div>
 
@@ -1364,7 +1502,7 @@ export function LandingPage() {
                 role="group"
                 aria-label="Filter campus issues by area"
               >
-                {BOARD_CATEGORIES.map((category) => {
+                {boardCategories.map((category) => {
                   const isActive = selectedCategory === category;
                   return (
                     <button

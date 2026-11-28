@@ -3,22 +3,13 @@ import { cn } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
 
 const PRIORITIES = [
   { value: 'LOW', label: 'Low', hint: 'Minor inconvenience' },
   { value: 'MEDIUM', label: 'Medium', hint: 'Standard disruption' },
   { value: 'HIGH', label: 'High', hint: 'Major impact' },
   { value: 'CRITICAL', label: 'Critical', hint: 'Urgent / safety hazard' },
-];
-
-const CAMPUS_BUILDINGS = [
-  'Main Library',
-  'Science Building',
-  'Dormitory Block A',
-  'Dormitory Block B',
-  'Central Cafeteria',
-  'Lecture Hall Complex',
-  'Campus Grounds / Gate',
 ];
 
 interface CreateIssueLocationStepProps {
@@ -46,6 +37,8 @@ export function CreateIssueLocationStep({
   useCurrentLocation,
   isLocating,
 }: CreateIssueLocationStepProps) {
+  const { buildings: campusBuildings } = useCampusAssets();
+
   const handleSelectBuilding = (building: string) => {
     const trimmed = location.trim();
     if (!trimmed) {
@@ -53,7 +46,7 @@ export function CreateIssueLocationStep({
       return;
     }
 
-    const matchedPrefix = CAMPUS_BUILDINGS.find((b) =>
+    const matchedPrefix = campusBuildings.find((b) =>
       trimmed.toLowerCase().startsWith(b.toLowerCase())
     );
     if (matchedPrefix) {
@@ -79,7 +72,7 @@ export function CreateIssueLocationStep({
         </div>
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick campus buildings">
-          {CAMPUS_BUILDINGS.map((building) => {
+          {campusBuildings.map((building) => {
             const isSelected = location.toLowerCase().startsWith(building.toLowerCase());
             return (
               <button

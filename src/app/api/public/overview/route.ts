@@ -1,0 +1,124 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { listDynamicCategories } from '@/features/issues/utils/category-service';
+import { parseLocationHierarchy } from '@/features/issues/utils/field-route';
+
+export const dynamic = 'force-dynamic';
+
+function formatDurationCompact(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return '18m';
+  const mins = Math.round(ms / 60000);
+  if (mins < 60) return `${Math.max(1, mins)}m`;
+  const hours = Math.round(mins / 60);
+  if (hours < 48) return `${hours}h`;
+  const days = Math.round(hours / 24);
+  return `${days}d`;
+}
+
+export async function GET() {
+  try {
+    const [openCount, resolvedCount, recentIssues, resolvedSample, categoryCatalog] =
+      await Promise.all([
+        prisma.issue.count({
+          where: { status: { notIn: ['RESOLVED', 'REJECTED'] } },
+        }),
+        prisma.issue.count({ where: { status: 'RESOLVED' } }),
+        prisma.issue.findMany({
+          where: { status: { not: 'REJECTED' } },
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            category: true,
+            status: true,
+            priority: true,
+            location: true,
+            supportVotesCount: true,
+            affectedStudentsCount: true,
+            createdAt: true,
+            updatedAt: true,
+            assignedDepartment: { select: { name: true } },
+          },
+          orderBy: { updatedAt: 'desc' },
+          take: 12,
+        }),
+        prisma.issue.findMany({
+          where: { status: 'RESOLVED' },
+          select: { createdAt: true, updatedAt: true },
+          orderBy: { updatedAt: 'desc' },
+          take: 40,
+        }),
+        listDynamicCategories(),
+      ]);
+
+    const durationsMs = resolvedSample
+      .map((item) => item.updatedAt.getTime() - item.createdAt.getTime())
+      .filter((ms) => ms > 0)
+      .sort((a, b) => a - b);
+
+    const medianMs =
+      durationsMs.length > 0
+        ? durationsMs[Math.floor(durationsMs.length / 2)]
+        : 18 * 60 * 1000;
+
+    const categoryLabelMap = new Map(
+      categoryCatalog.categories.map((cat) => [cat.value, cat.label])
+    );
+
+    const publicIssues = recentIssues.map((issue) => ({
+      id: issue.id,
+      title: issue.title,
+      description: issue.description,
+      category: issue.category,
+      categoryLabel:
+        issue.assignedDepartment?.name ||
+        categoryLabelMap.get(issue.category) ||
+        issue.category,
+      status: issue.status,
+      priority: issue.priority,
+      location: parseLocationHierarchy(issue.location).building || issue.location,
+      supportVotesCount: issue.supportVotesCount,
+      affectedStudentsCount: issue.affectedStudentsCount,
+      createdAt: issue.createdAt.toISOString(),
+      updatedAt: issue.updatedAt.toISOString(),
+    }));
+
+    return NextResponse.json(
+      {
+        hasLiveData: openCount + resolvedCount > 0,
+        stats: {
+          openCount,
+          resolvedCount,
+          teamsCount: categoryCatalog.reportable.length,
+          avgResponseLabel: formatDurationCompact(medianMs),
+        },
+        categories: categoryCatalog.reportable.map((cat) => ({
+          value: cat.value,
+          label: cat.label,
+        })),
+        issues: publicIssues,
+      },
+      {
+        headers: {
+          'Cache-Control': 'no-store',
+        },
+      }
+    );
+  } catch (error) {
+    console.warn('Public overview fallback:', error);
+    return NextResponse.json(
+      {
+        hasLiveData: false,
+        stats: {
+          openCount: 0,
+          resolvedCount: 0,
+          teamsCount: 0,
+          avgResponseLabel: '18m',
+        },
+        categories: [],
+        issues: [],
+      },
+      { status: 200 }
+    );
+  }
+}
