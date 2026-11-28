@@ -122,10 +122,10 @@ export function CategoryRoutingRulesPanel() {
   const departments = data?.departments ?? [];
 
   return (
-    <Card className="overflow-hidden py-0 shadow-xs">
+    <Card className="overflow-hidden py-0">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div className="flex items-start gap-2.5">
-          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary dark:bg-primary/15 dark:text-[#7FE0C7]">
             <Route className="h-4 w-4" />
           </div>
           <div>
@@ -159,7 +159,7 @@ export function CategoryRoutingRulesPanel() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                 <th className="py-2.5 pl-5 pr-3">Issue Category</th>
                 <th className="px-3 py-2.5">Target Department</th>
                 <th className="px-3 py-2.5">Auto-Assign Mode</th>
@@ -177,7 +177,7 @@ export function CategoryRoutingRulesPanel() {
                 const isSaving = savingCategory === rule.category && saveRuleMutation.isPending;
 
                 return (
-                  <tr key={rule.category} className="hover:bg-secondary/20">
+                  <tr key={rule.category} className="transition-colors hover:bg-[var(--surface-mint)]/25">
                     <td className="py-3.5 pl-5 pr-3 font-medium text-foreground">
                       <span>{CATEGORY_LABELS[rule.category] ?? rule.category}</span>
                       <span className="ml-2 font-mono text-[11px] text-muted-foreground">
@@ -195,7 +195,7 @@ export function CategoryRoutingRulesPanel() {
                             setDraftAutoAssign((prev) => ({ ...prev, [rule.category]: false }));
                           }
                         }}
-                        className="h-8 w-56 rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary"
+                        className="h-8 w-56 rounded-lg border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary"
                       >
                         <option value="">Manual Triage (Unassigned)</option>
                         {departments.map((dept) => (
@@ -219,7 +219,7 @@ export function CategoryRoutingRulesPanel() {
                           }
                           className="h-4 w-4 rounded border-input accent-primary disabled:opacity-40"
                         />
-                        <span className={draftAuto && draftDeptId ? 'font-medium text-emerald-700' : 'text-muted-foreground'}>
+                        <span className={draftAuto && draftDeptId ? 'font-medium text-primary dark:text-[#7FE0C7]' : 'text-muted-foreground'}>
                           {draftAuto && draftDeptId ? 'Auto-route enabled' : 'Manual review'}
                         </span>
                       </label>
@@ -228,7 +228,7 @@ export function CategoryRoutingRulesPanel() {
                       <span
                         className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${
                           rule.isConfigured
-                            ? 'border-primary/25 bg-primary/10 text-primary'
+                            ? 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/70 text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]'
                             : 'border-border bg-secondary text-muted-foreground'
                         }`}
                       >

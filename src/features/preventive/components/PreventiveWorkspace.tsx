@@ -49,15 +49,15 @@ interface PreventiveWorkspaceProps {
 const SEVERITY_BADGE: Record<ChronicFaultAlert['severity'], { label: string; className: string }> = {
   CRITICAL_PATTERN: {
     label: 'Critical Pattern',
-    className: 'border-rose-500/30 bg-rose-500/10 text-rose-700',
+    className: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
   },
   CHRONIC: {
     label: 'Chronic Fault',
-    className: 'border-amber-500/30 bg-amber-500/10 text-amber-700',
+    className: 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
   },
   WATCH: {
     label: 'Recurring Watch',
-    className: 'border-sky-500/30 bg-sky-500/10 text-sky-700',
+    className: 'border-[var(--color-status-verification-fg)]/20 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
   },
 };
 
@@ -247,15 +247,15 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
       label: 'Chronic Alerts Detected',
       value: summary.alertCount,
       icon: Repeat,
-      color: summary.alertCount > 0 ? 'text-amber-600' : 'text-emerald-600',
-      bg: summary.alertCount > 0 ? 'bg-amber-500/10' : 'bg-emerald-500/10',
+      color: summary.alertCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--color-status-resolved-fg)]',
+      bg: summary.alertCount > 0 ? 'bg-amber-500/10' : 'bg-[var(--color-status-resolved)]',
       subtitle: `Patterns in last ${windowDays} days`,
     },
     {
       label: 'Critical Patterns',
       value: summary.criticalPatternCount,
       icon: ShieldAlert,
-      color: summary.criticalPatternCount > 0 ? 'text-rose-600' : 'text-muted-foreground',
+      color: summary.criticalPatternCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground',
       bg: summary.criticalPatternCount > 0 ? 'bg-rose-500/10' : 'bg-secondary',
       subtitle: '3+ repeats or urgent failures',
     },
@@ -263,16 +263,16 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
       label: 'Active PM Schedules',
       value: summary.activeScheduleCount,
       icon: CalendarClock,
-      color: 'text-primary',
-      bg: 'bg-primary/10',
+      color: 'text-primary dark:text-[#7FE0C7]',
+      bg: 'bg-[var(--surface-mint)]',
       subtitle: 'Recurring inspection plans',
     },
     {
       label: 'Checkups Due Soon',
       value: summary.dueSoonCount,
       icon: Wrench,
-      color: summary.dueSoonCount > 0 ? 'text-amber-600' : 'text-emerald-600',
-      bg: summary.dueSoonCount > 0 ? 'bg-amber-500/10' : 'bg-emerald-500/10',
+      color: summary.dueSoonCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--color-status-resolved-fg)]',
+      bg: summary.dueSoonCount > 0 ? 'bg-amber-500/10' : 'bg-[var(--color-status-resolved)]',
       subtitle: 'Due within the next 7 days',
     },
   ];
@@ -302,7 +302,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                 aria-label="Detection lookback window"
                 value={windowDays}
                 onChange={(e) => setWindowDays(Number(e.target.value))}
-                className="h-9 rounded-md border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary"
+                className="h-9 rounded-lg border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary"
               >
                 <option value={14}>Last 14 days</option>
                 <option value={30}>Last 30 days</option>
@@ -359,7 +359,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
             {bannerSuccess && (
               <div
                 role="status"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-[13px] font-medium text-emerald-700"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/60 px-4 py-2.5 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]"
               >
                 <span className="inline-flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -369,7 +369,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                   {bannerSuccess.issueId && (
                     <Link
                       href={`${issueHrefPrefix}/${bannerSuccess.issueId}`}
-                      className="inline-flex items-center gap-1 rounded border border-emerald-500/30 bg-background px-2.5 py-1 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-500/10"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--surface-mint-border)]/50 bg-card px-2.5 py-1 text-[12px] font-semibold text-primary hover:bg-accent/50 dark:text-[#7FE0C7]"
                     >
                       Open Work Order
                       <ArrowRight className="h-3 w-3" />
@@ -379,7 +379,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                     type="button"
                     onClick={() => setBannerSuccess(null)}
                     aria-label="Dismiss message"
-                    className="rounded p-1 hover:bg-emerald-500/15"
+                    className="rounded p-1 hover:bg-[var(--surface-mint-border)]/20"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -388,10 +388,11 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
             )}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {metrics.map((metric) => (
+              {metrics.map((metric, index) => (
                 <OverviewMetricCard
                   key={metric.label}
                   metric={metric}
+                  variant={index === 2 ? 'mint' : 'default'}
                   isLoading={isLoading || profileLoading}
                 />
               ))}
@@ -413,9 +414,9 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
               {isLoading ? (
                 <TableSkeleton rows={3} columns={4} />
               ) : alerts.length === 0 ? (
-                <Card className="py-6 shadow-xs">
+                <Card className="py-6">
                   <CardContent className="text-center">
-                    <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-600" />
+                    <CheckCircle2 className="mx-auto h-7 w-7 text-primary dark:text-[#7FE0C7]" />
                     <p className="mt-2 text-[14px] font-semibold text-foreground">
                       No unhandled chronic faults in this window
                     </p>
@@ -429,7 +430,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                   {alerts.map((alert) => {
                     const badge = SEVERITY_BADGE[alert.severity];
                     return (
-                      <Card key={alert.fingerprintKey} className="py-0 shadow-xs">
+                      <Card key={alert.fingerprintKey} className="py-0">
                         <CardContent className="space-y-3 p-5">
                           <div className="flex items-start justify-between gap-3">
                             <div className="space-y-1">
@@ -454,7 +455,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                               </h3>
                             </div>
 
-                            <div className="shrink-0 rounded-lg border border-border bg-secondary/40 px-2.5 py-1.5 text-center">
+                            <div className="shrink-0 rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/65 px-2.5 py-1.5 text-center">
                               <p className="text-base font-bold tabular-nums text-foreground">
                                 {alert.occurrences}×
                               </p>
@@ -479,7 +480,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                             </span>
                           </div>
 
-                          <div className="space-y-1 rounded-md border border-border/70 bg-secondary/20 p-2.5">
+                          <div className="space-y-1 rounded-lg border border-border/70 bg-secondary/20 p-2.5">
                             <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
                               Triggering Incident History
                             </p>
@@ -567,12 +568,12 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                   description="Convert a chronic fault alert above or create a new schedule to track recurring facility checkups."
                 />
               ) : (
-                <Card className="overflow-hidden py-0 shadow-xs">
+                <Card className="overflow-hidden py-0">
                   <CardContent className="p-0">
                     <div className="overflow-x-auto">
                       <table className="w-full border-collapse text-left">
                         <thead>
-                          <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                             <th className="py-2.5 pl-5 pr-3">Inspection Plan</th>
                             <th className="px-3 py-2.5 whitespace-nowrap">Cadence</th>
                             <th className="px-3 py-2.5 whitespace-nowrap">Lead Technician</th>
@@ -588,7 +589,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                             const isRunning =
                               runNowMutation.isPending && runNowMutation.variables === schedule.id;
                             return (
-                              <tr key={schedule.id} className="hover:bg-secondary/20">
+                              <tr key={schedule.id} className="transition-colors hover:bg-[var(--surface-mint)]/25">
                                 <td className="py-3.5 pl-5 pr-3">
                                   <div className="min-w-[220px] space-y-0.5">
                                     <p className="font-medium text-foreground">{schedule.title}</p>
@@ -613,7 +614,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                   <span
                                     className={
                                       dueSoon
-                                        ? 'font-semibold text-amber-700'
+                                        ? 'font-semibold text-amber-700 dark:text-amber-300'
                                         : 'text-muted-foreground'
                                     }
                                   >
@@ -629,7 +630,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                   <span
                                     className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
                                       schedule.status === 'ACTIVE'
-                                        ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700'
+                                        ? 'border-[var(--color-status-resolved-fg)]/20 bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]'
                                         : 'border-border bg-secondary text-muted-foreground'
                                     }`}
                                   >

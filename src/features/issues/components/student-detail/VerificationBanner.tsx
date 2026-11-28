@@ -68,8 +68,10 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
                 <button
                   key={star}
                   type="button"
+                  aria-label={`Rate ${star} out of 5 stars`}
+                  aria-pressed={rating === star}
                   onClick={() => setRating(star)}
-                  className="text-amber-400 hover:scale-110 transition-transform duration-200 cursor-pointer"
+                  className="rounded-sm text-amber-700 dark:text-amber-400 hover:scale-110 transition-transform duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Star
                     className="h-5 w-5"

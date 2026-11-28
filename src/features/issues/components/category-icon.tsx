@@ -21,20 +21,20 @@ export type CategoryVisual = {
 const CATEGORY_VISUALS: Record<string, CategoryVisual> = {
   DORMITORY: {
     icon: Home,
-    bg: 'bg-[#EBF3FF] dark:bg-blue-500/15',
-    color: 'text-[#1D63DC] dark:text-blue-400',
+    bg: 'bg-[#DAF1DE] dark:bg-emerald-500/15',
+    color: 'text-[#163832] dark:text-emerald-300',
     label: 'Dormitory',
   },
   WATER: {
     icon: Droplets,
-    bg: 'bg-[#E0F2FE] dark:bg-sky-500/15',
-    color: 'text-[#0284C7] dark:text-sky-400',
+    bg: 'bg-[#CFF5EA] dark:bg-teal-500/15',
+    color: 'text-[#0F6B5B] dark:text-[#7FE0C7]',
     label: 'Water',
   },
   ELECTRICITY: {
     icon: Zap,
     bg: 'bg-[#FEF6E6] dark:bg-amber-500/15',
-    color: 'text-[#D97706] dark:text-amber-400',
+    color: 'text-[#B45309] dark:text-amber-400',
     label: 'Electricity',
   },
   CLASSROOM: {

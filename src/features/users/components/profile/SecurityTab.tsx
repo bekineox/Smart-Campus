@@ -31,7 +31,7 @@ export const SecurityTab = ({
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <form
         onSubmit={handlePasswordChange}
-        className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8"
+        className="border border-border/60 rounded-xl overflow-hidden shadow-card bg-card mb-8"
       >
         <div className="p-6 md:p-8 space-y-6">
           <div>

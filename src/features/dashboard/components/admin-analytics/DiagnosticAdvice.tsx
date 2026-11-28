@@ -20,7 +20,7 @@ export function DiagnosticAdvice({ stats }: { stats: AnalyticsStats }) {
       <CardContent className="space-y-3 text-[12.5px] leading-relaxed text-muted-foreground">
         <Link
           href="/admin/assignments"
-          className="group block rounded-lg border border-border bg-secondary/25 p-3.5 transition-colors hover:border-primary/30 hover:bg-secondary/50"
+          className="group block rounded-xl border border-[var(--surface-mint-border)]/45 bg-[var(--surface-mint)]/25 p-3.5 transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/50"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-semibold text-foreground group-hover:text-primary transition-colors">
@@ -38,7 +38,7 @@ export function DiagnosticAdvice({ stats }: { stats: AnalyticsStats }) {
 
         <Link
           href="/admin/issues?status=VERIFICATION"
-          className="group block rounded-lg border border-border bg-secondary/25 p-3.5 transition-colors hover:border-primary/30 hover:bg-secondary/50"
+          className="group block rounded-xl border border-[var(--surface-mint-border)]/45 bg-[var(--surface-mint)]/25 p-3.5 transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/50"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-semibold text-foreground group-hover:text-primary transition-colors">

@@ -188,7 +188,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="border-b border-border/60 bg-secondary/20 pb-4">
+      <CardHeader className="border-b border-border bg-[var(--surface-mint)]/25 pb-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -220,11 +220,11 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
 
         {/* Scorecard Mini-KPI Strip */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-md border border-border/70 bg-background px-3 py-2">
+          <div className="rounded-lg border border-border bg-card px-3 py-2">
             <p className="text-[11px] font-medium text-muted-foreground">Operational Teams</p>
             <p className="mt-0.5 text-lg font-bold tabular-nums">{summary.departmentCount}</p>
           </div>
-          <div className="rounded-md border border-border/70 bg-background px-3 py-2">
+          <div className="rounded-lg border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/45 px-3 py-2">
             <p className="text-[11px] font-medium text-muted-foreground">Campus SLA Compliance</p>
             <p
               className={cn(
@@ -235,13 +235,13 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
               {summary.overallCompliance !== null ? `${summary.overallCompliance}%` : '—'}
             </p>
           </div>
-          <div className="rounded-md border border-border/70 bg-background px-3 py-2">
+          <div className="rounded-lg border border-border bg-card px-3 py-2">
             <p className="text-[11px] font-medium text-muted-foreground">Avg Resolution Time</p>
             <p className="mt-0.5 text-lg font-bold tabular-nums">
               {formatResolutionDurationHours(summary.overallAvgHours)}
             </p>
           </div>
-          <div className="rounded-md border border-border/70 bg-background px-3 py-2">
+          <div className="rounded-lg border border-border bg-card px-3 py-2">
             <p className="text-[11px] font-medium text-muted-foreground">Avg Verification Rating</p>
             <p className="mt-0.5 flex items-center gap-1 text-lg font-bold tabular-nums">
               {summary.overallRating !== null ? (
@@ -270,7 +270,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                   <th className="py-2.5 pl-4 pr-3">
                     <button
                       type="button"
@@ -355,7 +355,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                     <tr
                       key={rowKey}
                       className={cn(
-                        'transition-colors hover:bg-secondary/25',
+                        'transition-colors hover:bg-[var(--surface-mint)]/25',
                         !row.isOperational && 'bg-amber-500/[0.03]'
                       )}
                     >
@@ -368,7 +368,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                             {row.departmentName}
                           </Link>
                           {!row.isOperational && (
-                            <Badge variant="outline" className="text-[10px] border-amber-500/30 text-amber-700">
+                            <Badge variant="outline" className="text-[10px] border-amber-500/30 text-amber-700 dark:text-amber-300">
                               Needs Routing
                             </Badge>
                           )}
@@ -416,13 +416,13 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                         {row.currentlyOverdueCount > 0 ? (
                           <Link
                             href="/admin/issues?tab=breached"
-                            className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20"
+                            className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
                           >
                             <AlertTriangle className="h-3 w-3" />
                             {row.currentlyOverdueCount} overdue
                           </Link>
                         ) : (
-                          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                          <span className="text-xs font-medium text-primary dark:text-[#7FE0C7]">
                             0 overdue
                           </span>
                         )}

@@ -34,7 +34,7 @@ export function TrendChart({
   }
 
   return (
-    <div className="rounded-lg border border-border/80 bg-background/40 px-4 pb-3.5 pt-4">
+    <div className="rounded-xl border border-border/80 bg-secondary/20 px-4 pb-3.5 pt-4">
       <div className="relative flex gap-3">
         <div className="flex h-[168px] flex-col justify-between pb-6 text-right text-[10px] font-medium tabular-nums text-muted-foreground">
           <span>{maxSeriesValue}</span>
@@ -44,8 +44,8 @@ export function TrendChart({
 
         <div className="relative flex-1">
           <div className="pointer-events-none absolute inset-x-0 top-0 bottom-6 flex flex-col justify-between">
-            <div className="border-t border-dashed border-border/70" />
-            <div className="border-t border-dashed border-border/70" />
+            <div className="border-t border-dashed border-border/80" />
+            <div className="border-t border-dashed border-border/80" />
             <div className="border-t border-border/90" />
           </div>
 
@@ -58,12 +58,12 @@ export function TrendChart({
                 <div key={item.label} className="group flex min-w-0 flex-1 flex-col items-center justify-end gap-2">
                   <div className="flex h-[144px] w-full items-end justify-center gap-1">
                     <div
-                      className="w-2.5 rounded-t-[3px] bg-primary transition-opacity group-hover:opacity-90 sm:w-3.5"
+                      className="w-2.5 rounded-t-[4px] bg-primary transition-opacity group-hover:opacity-90 sm:w-3.5"
                       style={{ height: `${openedHeight}px` }}
                       title={`${item.label}: ${item.opened} opened`}
                     />
                     <div
-                      className="w-2.5 rounded-t-[3px] bg-emerald-600 dark:bg-emerald-500 transition-opacity group-hover:opacity-90 sm:w-3.5"
+                      className="w-2.5 rounded-t-[4px] bg-teal-600 dark:bg-[#7FE0C7] transition-opacity group-hover:opacity-90 sm:w-3.5"
                       style={{ height: `${resolvedHeight}px` }}
                       title={`${item.label}: ${item.resolved} resolved`}
                     />
@@ -77,14 +77,14 @@ export function TrendChart({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-[12px] text-muted-foreground">
-        <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-2.5 py-0.5">
             <span className="h-2.5 w-2.5 rounded-[2px] bg-primary" />
             <span>Opened</span>
             <span className="font-semibold tabular-nums text-foreground">{totalOpened}</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-[2px] bg-emerald-600 dark:bg-emerald-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-2.5 py-0.5">
+            <span className="h-2.5 w-2.5 rounded-[2px] bg-teal-600 dark:bg-[#7FE0C7]" />
             <span>Resolved</span>
             <span className="font-semibold tabular-nums text-foreground">{totalResolved}</span>
           </span>

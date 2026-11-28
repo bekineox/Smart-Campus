@@ -120,10 +120,11 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {kpis.map((kpi) => (
+            {kpis.map((kpi, index) => (
               <OverviewMetricCard
                 key={kpi.label}
                 metric={kpi}
+                variant={index === 0 ? "mint" : "default"}
                 isLoading={isLoading}
               />
             ))}
@@ -176,7 +177,7 @@ export default function DashboardPage() {
                 description="Everything looks clear across campus. Submit a report if you spot a maintenance issue."
                 action={
                   <Link href="/student/report-issue">
-                    <Button className="rounded-md">Report an Issue</Button>
+                    <Button>Report an Issue</Button>
                   </Link>
                 }
               />
@@ -217,15 +218,15 @@ export default function DashboardPage() {
               <CardContent className="p-4 space-y-3">
                 {isLoading ? (
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="h-16 animate-pulse rounded-md bg-secondary" />
-                    <div className="h-16 animate-pulse rounded-md bg-secondary" />
+                    <div className="h-16 animate-pulse rounded-lg bg-secondary" />
+                    <div className="h-16 animate-pulse rounded-lg bg-secondary" />
                   </div>
                 ) : (
                   <>
                     <div className="grid grid-cols-2 gap-3">
                       <Link
                         href="/student/issues?status=ACTIVE"
-                        className="rounded-md border border-border bg-secondary/30 p-3 transition-colors hover:border-primary/30 hover:bg-secondary/60"
+                        className="rounded-lg border border-border bg-secondary/30 p-3 transition-colors hover:border-primary/30 hover:bg-secondary/60"
                       >
                         <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                           <Clock3 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
@@ -237,7 +238,7 @@ export default function DashboardPage() {
                       </Link>
                       <Link
                         href="/student/issues?status=RESOLVED"
-                        className="rounded-md border border-border bg-secondary/30 p-3 transition-colors hover:border-primary/30 hover:bg-secondary/60"
+                        className="rounded-lg border border-border bg-secondary/30 p-3 transition-colors hover:border-primary/30 hover:bg-secondary/60"
                       >
                         <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -257,7 +258,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                         <div
-                          className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500 transition-all"
+                          className="h-full rounded-full bg-primary transition-all"
                           style={{ width: `${campusResolutionPct}%` }}
                         />
                       </div>

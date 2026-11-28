@@ -48,9 +48,9 @@ interface ScoreboardMember {
 }
 
 const LOAD_PILL_STYLE: Record<LoadLevel, string> = {
-  available: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700',
-  moderate: 'border-amber-500/25 bg-amber-500/10 text-amber-700',
-  heavy: 'border-rose-500/25 bg-rose-500/10 text-rose-700',
+  available: 'border-[var(--color-status-resolved-fg)]/20 bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]',
+  moderate: 'border-[var(--color-status-progress-fg)]/20 bg-[var(--color-status-progress)] text-[var(--color-status-progress-fg)]',
+  heavy: 'border-[var(--color-status-critical-fg)]/20 bg-[var(--color-status-critical)] text-[var(--color-status-critical-fg)]',
 };
 
 const LOAD_PILL_LABEL: Record<LoadLevel, string> = {
@@ -194,8 +194,8 @@ export default function DepartmentTeamPage() {
       label: 'Department Technicians',
       value: staffMembers.length,
       icon: Users,
-      color: 'text-primary',
-      bg: 'bg-primary/10',
+      color: 'text-primary dark:text-[#7FE0C7]',
+      bg: 'bg-[var(--surface-mint)]',
       subtitle: userProfile?.department?.name
         ? `${userProfile.department.name} roster`
         : 'Active department staff',
@@ -204,7 +204,7 @@ export default function DepartmentTeamPage() {
       label: 'Active Department Queue',
       value: activeIssues.length,
       icon: ClipboardList,
-      color: 'text-amber-600',
+      color: 'text-amber-600 dark:text-amber-400',
       bg: 'bg-amber-500/10',
       subtitle: 'Open, assigned, or in verification',
       href: '/department/issues',
@@ -213,8 +213,8 @@ export default function DepartmentTeamPage() {
       label: 'Unassigned Tickets',
       value: unassignedCount,
       icon: UserMinus,
-      color: unassignedCount > 0 ? 'text-rose-600' : 'text-emerald-600',
-      bg: unassignedCount > 0 ? 'bg-rose-500/10' : 'bg-emerald-500/10',
+      color: unassignedCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-[var(--color-status-resolved-fg)]',
+      bg: unassignedCount > 0 ? 'bg-rose-500/10' : 'bg-[var(--color-status-resolved)]',
       subtitle: unassignedCount > 0 ? 'Need technician dispatch' : 'All tickets assigned',
       href: '/department/issues?tab=unassigned',
     },
@@ -222,8 +222,8 @@ export default function DepartmentTeamPage() {
       label: 'Team Student Rating',
       value: ratingsCount > 0 && avgRating != null ? `${Number(avgRating).toFixed(1)}/5` : '—',
       icon: Star,
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-500/10',
+      color: 'text-primary dark:text-[#7FE0C7]',
+      bg: 'bg-[var(--surface-mint)]',
       subtitle: ratingsCount > 0 ? `From ${ratingsCount} verified fixes` : 'No student ratings yet',
     },
   ];
@@ -263,8 +263,13 @@ export default function DepartmentTeamPage() {
         ) : (
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {metrics.map((metric) => (
-                <OverviewMetricCard key={metric.label} metric={metric} isLoading={isLoading} />
+              {metrics.map((metric, index) => (
+                <OverviewMetricCard
+                  key={metric.label}
+                  metric={metric}
+                  variant={index === 0 ? 'mint' : 'default'}
+                  isLoading={isLoading}
+                />
               ))}
             </div>
 
@@ -294,7 +299,7 @@ export default function DepartmentTeamPage() {
                 description="Ask a campus administrator to assign staff accounts to your department."
               />
             ) : (
-              <Card className="py-0 overflow-hidden shadow-xs">
+              <Card className="py-0 overflow-hidden">
                 <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
                   <div>
                     <h2 className="text-[14px] font-semibold text-foreground">
@@ -309,7 +314,7 @@ export default function DepartmentTeamPage() {
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                       <thead>
-                        <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                           <th className="py-2.5 pl-5 pr-3">Technician &amp; Specialty</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">Availability</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">Active Load</th>
@@ -324,10 +329,10 @@ export default function DepartmentTeamPage() {
                         {teamRows.map((member) => {
                           const isEditingSpecialty = editingSpecialtyId === member.id;
                           return (
-                            <tr key={member.id} className="hover:bg-secondary/25 transition-colors">
+                            <tr key={member.id} className="hover:bg-[var(--surface-mint)]/25 transition-colors">
                               <td className="py-3.5 pl-5 pr-3">
                                 <div className="flex items-start gap-3">
-                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">
+                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-accent-foreground">
                                     {(member.name || member.email).charAt(0).toUpperCase()}
                                   </div>
                                   <div className="min-w-0 space-y-1">
@@ -383,7 +388,7 @@ export default function DepartmentTeamPage() {
                                           setEditingSpecialtyId(member.id);
                                           setSpecialtyDraft(member.specialty ?? '');
                                         }}
-                                        className="inline-flex items-center gap-1 rounded border border-border/80 bg-secondary/40 px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                                        className="inline-flex items-center gap-1 rounded border border-border/80 bg-secondary/40 px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent/50 hover:text-foreground"
                                       >
                                         <Pencil className="h-2.5 w-2.5" />
                                         <span>{member.specialty || 'Add specialty'}</span>
@@ -403,7 +408,7 @@ export default function DepartmentTeamPage() {
                                       availability: e.target.value as StaffAvailability,
                                     })
                                   }
-                                  className="h-8 rounded-md border border-input bg-background px-2 text-[12px] font-medium text-foreground outline-none focus:border-primary"
+                                  className="h-8 rounded-lg border border-input bg-card px-2 text-[12px] font-medium text-foreground outline-none focus:border-primary"
                                 >
                                   <option value="AVAILABLE">{getAvailabilityLabel('AVAILABLE')}</option>
                                   <option value="ON_SITE">{getAvailabilityLabel('ON_SITE')}</option>
@@ -427,7 +432,7 @@ export default function DepartmentTeamPage() {
                               </td>
                               <td className="px-3 py-3.5 tabular-nums">
                                 {member.overdueCount > 0 ? (
-                                  <span className="inline-flex items-center rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+                                  <span className="inline-flex items-center rounded-md border border-[var(--color-status-critical-fg)]/20 bg-[var(--color-status-critical)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-status-critical-fg)]">
                                     {member.overdueCount} overdue
                                   </span>
                                 ) : (
@@ -435,7 +440,7 @@ export default function DepartmentTeamPage() {
                                 )}
                               </td>
                               <td className="px-3 py-3.5 tabular-nums">
-                                <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                                <span className="inline-flex items-center gap-1 font-medium text-primary dark:text-[#7FE0C7]">
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                   {member.resolvedCount}
                                 </span>
@@ -446,7 +451,7 @@ export default function DepartmentTeamPage() {
                               <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                                 <Link
                                   href={`/department/issues?staffId=${member.id}`}
-                                  className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/50 hover:text-accent-foreground"
                                 >
                                   View tasks
                                   <ArrowRight className="h-3 w-3" />

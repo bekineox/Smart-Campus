@@ -77,7 +77,7 @@ export function DepartmentWorkloadWidget({
                 <Link
                   key={dept.id ?? dept.name}
                   href={href}
-                  className="group -mx-2 block rounded-md px-2 py-3 first:pt-1 last:pb-1 transition-colors hover:bg-secondary/40"
+                  className="group -mx-2 block rounded-lg px-2 py-3 first:pt-1 last:pb-1 transition-colors hover:bg-[var(--surface-mint)]/45"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">

@@ -160,7 +160,7 @@ export default function AnalyticsPage() {
         </PageHeader>
 
         {/* Date-Range Filter */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-card">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <CalendarRange className="h-4 w-4 text-primary" />
             <span>Reporting Window</span>
@@ -179,10 +179,10 @@ export default function AnalyticsPage() {
                   aria-pressed={isSelected}
                   onClick={() => setRange(option.value)}
                   className={cn(
-                    'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
+                    'rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
                     isSelected
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                      : 'border-border bg-background text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--surface-mint)]/45 hover:text-foreground'
                   )}
                 >
                   {option.label}

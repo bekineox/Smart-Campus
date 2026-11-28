@@ -8,7 +8,7 @@ type OperationalAdvisoryProps = {
 
 export function OperationalAdvisory({ data, hasIssues }: OperationalAdvisoryProps) {
   return (
-    <Card className="shadow-sm border-border bg-card">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="text-base font-bold text-foreground">Operational Advisory</CardTitle>
         <CardDescription className="text-[12px]">
@@ -23,7 +23,7 @@ export function OperationalAdvisory({ data, hasIssues }: OperationalAdvisoryProp
         ) : (
           <div className="space-y-3.5">
             {/* Insight 1: Queue Backlog */}
-            <div className="p-3 bg-secondary/30 rounded-lg space-y-1">
+            <div className="rounded-xl border border-border/70 bg-secondary/25 p-3.5 space-y-1">
               <h4 className="text-[13px] font-bold text-foreground">Queue Density Advice</h4>
               <p className="text-[12px] text-muted-foreground leading-normal">
                 {data.openIssues > 10
@@ -33,7 +33,7 @@ export function OperationalAdvisory({ data, hasIssues }: OperationalAdvisoryProp
             </div>
 
             {/* Insight 2: SLA & Overdue Risk */}
-            <div className="p-3 bg-secondary/30 rounded-lg space-y-1">
+            <div className="rounded-xl border border-border/70 bg-secondary/25 p-3.5 space-y-1">
               <h4 className="text-[13px] font-bold text-foreground">SLA Breach &amp; Due-Soon Radar</h4>
               <p className="text-[12px] text-muted-foreground leading-normal">
                 {data.overdueIssues > 0
@@ -45,7 +45,7 @@ export function OperationalAdvisory({ data, hasIssues }: OperationalAdvisoryProp
             </div>
 
             {/* Insight 3: First-Time Fix Quality */}
-            <div className="p-3 bg-secondary/30 rounded-lg space-y-1">
+            <div className="rounded-xl border border-border/70 bg-secondary/25 p-3.5 space-y-1">
               <h4 className="text-[13px] font-bold text-foreground">First-Time-Fix Quality</h4>
               <p className="text-[12px] text-muted-foreground leading-normal">
                 {data.firstTimeFix && data.firstTimeFix.evaluatedCount > 0
@@ -55,7 +55,7 @@ export function OperationalAdvisory({ data, hasIssues }: OperationalAdvisoryProp
             </div>
 
             {/* Insight 3: Resolution Speed */}
-            <div className="p-3 bg-secondary/30 rounded-lg space-y-1">
+            <div className="rounded-xl border border-border/70 bg-secondary/25 p-3.5 space-y-1">
               <h4 className="text-[13px] font-bold text-foreground">Resolution Speed Index</h4>
               <p className="text-[12px] text-muted-foreground leading-normal">
                 {data.averageResolutionTimeMs > 5 * 24 * 60 * 60 * 1000

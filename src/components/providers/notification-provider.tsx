@@ -63,7 +63,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
               className="pointer-events-auto cursor-pointer flex items-start gap-3 p-4 bg-card border border-primary/30 text-foreground rounded-xl shadow-2xl backdrop-blur-md hover:border-primary transition-all group relative overflow-hidden"
             >
               {/* Subtle top indicator bar */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-indigo-500 to-blue-500" />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-[var(--teal)] to-[#7FE0C7]" />
 
               {/* Icon Container */}
               <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary flex-shrink-0 mt-0.5">

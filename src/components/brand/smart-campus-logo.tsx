@@ -31,7 +31,7 @@ export function SmartCampusMark({
         MARK_SIZE_MAP[size],
         isPrimary
           ? 'bg-primary text-primary-foreground'
-          : 'bg-white text-[#1D63DC] ring-1 ring-white/25',
+          : 'bg-white text-[#0F6B5B] ring-1 ring-white/25',
         className
       )}
       aria-hidden="true"
@@ -61,7 +61,7 @@ export function SmartCampusMark({
           width="1.75"
           height="6"
           rx="0.875"
-          fill={isPrimary ? '#DBEAFE' : '#60A5FA'}
+          className={isPrimary ? 'fill-[var(--accent)]' : 'fill-[#1CA88A]'}
         />
       </svg>
     </span>
@@ -107,7 +107,7 @@ export function SmartCampusLogo({
             <span
               className={cn(
                 'text-[11px] font-medium whitespace-nowrap',
-                isPrimary ? 'text-muted-foreground' : 'text-blue-100/90'
+                isPrimary ? 'text-muted-foreground' : 'text-[#CFF5EA]/90'
               )}
             >
               {subtitle}

@@ -247,12 +247,12 @@ export default function StudentProfilePage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Feedback Alerts */}
         {successMsg && (
-          <div className="mb-8 p-4 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 rounded-lg text-sm font-medium flex items-center gap-2">
+          <div className="mb-8 p-4 bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)] border border-emerald-600/20 dark:bg-emerald-500/15 dark:text-[#7FE0C7] dark:border-emerald-500/30 rounded-lg text-sm font-medium flex items-center gap-2">
             <Check className="w-4 h-4" /> {successMsg}
           </div>
         )}
         {errorMsg && (
-          <div className="mb-8 p-4 bg-rose-500/10 text-rose-600 border border-rose-500/20 rounded-lg text-sm font-medium flex items-center gap-2">
+          <div className="mb-8 p-4 bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 rounded-lg text-sm font-medium flex items-center gap-2">
             <X className="w-4 h-4" /> {errorMsg}
           </div>
         )}
@@ -265,10 +265,10 @@ export default function StudentProfilePage() {
                   type="button"
                   onClick={() => setActiveTab('general')}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-md transition-colors whitespace-nowrap',
+                    'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
                     activeTab === 'general'
-                      ? 'bg-secondary text-foreground'
-                      : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
                   )}
                   aria-label="General Settings"
                 >
@@ -280,10 +280,10 @@ export default function StudentProfilePage() {
                   type="button"
                   onClick={() => setActiveTab('security')}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-md transition-colors whitespace-nowrap',
+                    'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
                     activeTab === 'security'
-                      ? 'bg-secondary text-foreground'
-                      : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
                   )}
                   aria-label="Security Settings"
                 >
@@ -295,10 +295,10 @@ export default function StudentProfilePage() {
                   type="button"
                   onClick={() => setActiveTab('sessions')}
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-md transition-colors whitespace-nowrap',
+                    'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
                     activeTab === 'sessions'
-                      ? 'bg-secondary text-foreground'
-                      : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground',
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
                   )}
                   aria-label="Active Sessions"
                 >

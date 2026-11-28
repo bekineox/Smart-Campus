@@ -27,7 +27,7 @@ export function RecentIssueRow({
     <article
       className={cn(
         'group relative flex items-start gap-3.5 px-4 py-3.5 transition-colors',
-        isInteractive ? 'hover:bg-secondary/50 focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset' : ''
+        isInteractive ? 'hover:bg-[var(--surface-mint)]/35 focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset' : ''
       )}
     >
       {href ? (

@@ -74,7 +74,7 @@ export const GeneralTab = ({
       )}
 
       {/* Account Overview */}
-      <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+      <div className="border border-border/60 rounded-xl overflow-hidden shadow-card bg-card mb-8">
         <div className="p-6 md:p-8 space-y-6">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -137,7 +137,7 @@ export const GeneralTab = ({
       </div>
 
       {/* Reputation Score */}
-      <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-gradient-to-b from-primary/5 via-card to-card mb-8">
+      <div className="border border-[var(--surface-mint-border)]/50 rounded-xl overflow-hidden shadow-card bg-gradient-to-b from-[var(--surface-mint)]/45 via-card to-card mb-8">
         <div className="p-6 md:p-8">
           <div className="flex items-center gap-2 mb-6">
             <Award className="w-5 h-5 text-primary animate-pulse" />
@@ -161,7 +161,7 @@ export const GeneralTab = ({
                 <ul className="text-[13px] text-muted-foreground space-y-2 max-w-sm">
                   <li className="flex justify-between items-center">
                     <span>Report Resolved</span>
-                    <span className="font-bold text-emerald-500">+50 pts</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">+50 pts</span>
                   </li>
                   <li className="flex justify-between items-center">
                     <span>Upvote received on a report</span>
@@ -175,7 +175,7 @@ export const GeneralTab = ({
 
       {/* Quick Stat Counter Boxes */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-sm">
+        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-card">
           <div>
             <p className="text-[13px] font-semibold text-muted-foreground">Reports Submitted</p>
             <h3 className="text-3xl font-black text-foreground mt-1.5">{reportsSubmitted}</h3>
@@ -185,23 +185,23 @@ export const GeneralTab = ({
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-sm">
+        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-card">
           <div>
             <p className="text-[13px] font-semibold text-muted-foreground">Reports Resolved</p>
-            <h3 className="text-3xl font-black text-emerald-500 mt-1.5">{reportsResolved}</h3>
+            <h3 className="text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1.5">{reportsResolved}</h3>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/15 flex items-center justify-center flex-shrink-0">
+            <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-sm">
+        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-card">
           <div>
             <p className="text-[13px] font-semibold text-muted-foreground">Upvotes Received</p>
-            <h3 className="text-3xl font-black text-purple-500 mt-1.5">{upvotesReceived}</h3>
+            <h3 className="text-3xl font-black text-primary mt-1.5">{upvotesReceived}</h3>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-            <ThumbsUp className="w-5 h-5 text-purple-500" />
+          <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center flex-shrink-0">
+            <ThumbsUp className="w-5 h-5 text-primary" />
           </div>
         </div>
       </div>
@@ -224,9 +224,9 @@ export const GeneralTab = ({
             <p className="text-[13px] text-muted-foreground max-w-xs mt-1">Issues you submit will show up here.</p>
           </div>
         ) : (
-          <div className="bg-card border border-border/60 rounded-xl overflow-hidden shadow-sm">
+          <div className="bg-card border border-border/60 rounded-xl overflow-hidden shadow-card">
             {myIssues.slice(0, 5).map((issue, index) => {
-              const status = statusConfig[issue.status] || { label: 'Reported', class: 'text-blue-500 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' };
+              const status = statusConfig[issue.status] || statusConfig.REPORTED;
               const emoji = categoryEmoji[issue.category] || '📋';
               const deptName = issue.assignedDepartment?.name || 'Not Assigned';
 

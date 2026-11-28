@@ -61,9 +61,9 @@ interface CampusAdvisoryRecord {
 }
 
 const SEVERITY_BADGE_MAP: Record<AdvisorySeverity, string> = {
-  INFO: 'border-sky-500/30 bg-sky-500/10 text-sky-700',
-  MAINTENANCE: 'border-amber-500/30 bg-amber-500/10 text-amber-700',
-  EMERGENCY: 'border-rose-500/30 bg-rose-500/10 text-rose-700',
+  INFO: 'border-[var(--color-status-verification-fg)]/20 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
+  MAINTENANCE: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  EMERGENCY: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
 };
 
 function toLocalDateTimeInputValue(hoursFromNow: number): string {
@@ -263,7 +263,7 @@ export default function AnnouncementsPage() {
                         id="advisory-audience"
                         value={audience}
                         onChange={(e) => setAudience(e.target.value as AdvisoryAudience)}
-                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {ADVISORY_AUDIENCE_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -298,14 +298,14 @@ export default function AnnouncementsPage() {
                               aria-pressed={active}
                               onClick={() => setSeverity(opt.value)}
                               className={cn(
-                                'flex flex-col items-center justify-center gap-1 rounded-md border px-2 py-2 text-[11px] font-semibold transition-colors',
+                                'flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-[11px] font-semibold transition-colors',
                                 active
                                   ? opt.value === 'EMERGENCY'
-                                    ? 'border-rose-500 bg-rose-500/10 text-rose-700'
+                                    ? 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300'
                                     : opt.value === 'MAINTENANCE'
-                                    ? 'border-amber-500 bg-amber-500/10 text-amber-700'
-                                    : 'border-sky-500 bg-sky-500/10 text-sky-700'
-                                  : 'border-border bg-background text-muted-foreground hover:bg-secondary/50'
+                                    ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                    : 'border-primary bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-400 dark:bg-teal-500/15 dark:text-[#7FE0C7]'
+                                  : 'border-border bg-card text-muted-foreground hover:bg-[var(--surface-mint)]/45 hover:text-foreground'
                               )}
                             >
                               <Icon className="h-3.5 w-3.5" />
@@ -327,7 +327,7 @@ export default function AnnouncementsPage() {
                         value={departmentId}
                         onChange={(e) => setDepartmentId(e.target.value)}
                         required
-                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <option value="">Select department...</option>
                         {operationalDepartments.map((dept) => (
@@ -372,7 +372,7 @@ export default function AnnouncementsPage() {
                   </div>
 
                   {/* Pinned Banner Settings */}
-                  <div className="space-y-3 rounded-lg border border-border bg-secondary/20 p-4">
+                  <div className="space-y-3 rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/35 p-4">
                     <label className="flex cursor-pointer items-start gap-3">
                       <input
                         type="checkbox"
@@ -409,7 +409,7 @@ export default function AnnouncementsPage() {
                                 onClick={() =>
                                   setExpiresAtLocal(toLocalDateTimeInputValue(preset.hours))
                                 }
-                                className="rounded border border-border bg-background px-2 py-0.5 text-[11px] font-medium hover:bg-secondary"
+                                className="rounded border border-border bg-card px-2 py-0.5 text-[11px] font-medium hover:bg-accent/60"
                               >
                                 {preset.label}
                               </button>
@@ -418,7 +418,7 @@ export default function AnnouncementsPage() {
                               <button
                                 type="button"
                                 onClick={() => setExpiresAtLocal('')}
-                                className="rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground"
+                                className="rounded border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                               >
                                 Clear
                               </button>
@@ -497,7 +497,7 @@ export default function AnnouncementsPage() {
                                 {formatAudienceLabel(item.audience, item.department?.name)}
                               </Badge>
                               {liveBanner && (
-                                <Badge className="bg-emerald-600 text-[10px] text-white">
+                                <Badge className="bg-primary text-[10px] text-primary-foreground">
                                   Live Banner
                                 </Badge>
                               )}

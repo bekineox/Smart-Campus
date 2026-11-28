@@ -36,13 +36,13 @@ const SEVERITY_STYLES: Record<
   },
   MAINTENANCE: {
     container: 'border-amber-500/35 bg-amber-500/10 text-amber-950 dark:text-amber-100',
-    badge: 'bg-amber-600 text-white',
+    badge: 'bg-amber-700 text-white',
     label: 'Planned Maintenance',
     Icon: Wrench,
   },
   INFO: {
-    container: 'border-sky-500/30 bg-sky-500/10 text-sky-950 dark:text-sky-100',
-    badge: 'bg-sky-600 text-white',
+    container: 'border-[var(--surface-mint-border)]/70 bg-[var(--surface-mint)]/65 text-[#051F20] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#CFF5EA]',
+    badge: 'bg-primary text-primary-foreground',
     label: 'Campus Notice',
     Icon: Info,
   },
@@ -144,7 +144,7 @@ export function ActiveAdvisoryBanner() {
                     return next;
                   })
                 }
-                className="rounded p-1 opacity-70 transition-opacity hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded p-1 opacity-70 transition-opacity hover:bg-foreground/10 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

@@ -7,11 +7,11 @@ import type { AnalyticsStats } from "./types";
 
 const STATUS_BAR_COLORS: Record<string, string> = {
   REPORTED: "bg-primary",
-  ASSIGNED: "bg-violet-600",
-  IN_PROGRESS: "bg-amber-600",
-  VERIFICATION: "bg-sky-600",
-  RESOLVED: "bg-emerald-600",
-  REJECTED: "bg-rose-600",
+  ASSIGNED: "bg-[#235347] dark:bg-[#8EB69B]",
+  IN_PROGRESS: "bg-amber-600 dark:bg-amber-400",
+  VERIFICATION: "bg-teal-600 dark:bg-[#7FE0C7]",
+  RESOLVED: "bg-emerald-600 dark:bg-emerald-400",
+  REJECTED: "bg-rose-600 dark:bg-rose-400",
 };
 
 export function StatusDistribution({ stats }: { stats: AnalyticsStats }) {
@@ -33,7 +33,7 @@ export function StatusDistribution({ stats }: { stats: AnalyticsStats }) {
             <Link
               key={status}
               href={`/admin/issues?status=${status}`}
-              className="group -mx-2 block space-y-1.5 rounded-md px-2 py-1.5 transition-colors hover:bg-secondary/50"
+              className="group -mx-2 block space-y-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--surface-mint)]/45"
             >
               <div className="flex items-center justify-between text-[12.5px]">
                 <span className="font-medium text-foreground group-hover:text-primary transition-colors">

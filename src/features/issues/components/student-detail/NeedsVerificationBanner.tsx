@@ -164,7 +164,7 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
                   onClick={() => setRating(star)}
                   aria-label={`Rate ${star} out of 5 stars`}
                   aria-pressed={rating === star}
-                  className="cursor-pointer p-0.5 text-amber-400 transition-transform hover:scale-110"
+                  className="cursor-pointer p-0.5 text-amber-700 dark:text-amber-400 transition-transform hover:scale-110"
                 >
                   <Star
                     className="h-4 w-4"
@@ -298,13 +298,13 @@ export function NeedsVerificationBanner({
       role="region"
       aria-label="Issues needing your verification"
       className={cn(
-        'rounded-xl border border-sky-500/35 bg-sky-500/[0.06] p-4 shadow-xs space-y-3',
+        'rounded-xl border border-[var(--surface-mint-border)]/70 bg-[var(--surface-mint)]/60 p-4 shadow-card space-y-3 dark:border-teal-400/35 dark:bg-teal-500/[0.08]',
         className
       )}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-600/15 text-sky-700 dark:text-sky-300">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-[#7FE0C7]">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -323,7 +323,7 @@ export function NeedsVerificationBanner({
             size="sm"
             variant="outline"
             onClick={onFilterPending}
-            className="shrink-0 border-sky-500/30 bg-card text-sky-700 hover:bg-sky-500/10 dark:text-sky-300"
+            className="shrink-0 border-primary/30 bg-card text-primary hover:bg-accent/70 hover:text-accent-foreground dark:border-teal-400/35 dark:text-[#7FE0C7] dark:hover:bg-teal-500/15"
           >
             Filter pending tab
           </Button>

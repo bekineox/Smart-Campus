@@ -108,9 +108,9 @@ function getActionBadgeStyle(action: string): string {
     return 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300';
   }
   if (action.includes('preventive')) {
-    return 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+    return 'border-[var(--color-status-resolved-fg)]/20 bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]';
   }
-  return 'border-primary/25 bg-primary/10 text-primary';
+  return 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/70 text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]';
 }
 
 function getTargetHref(targetType: string, targetId: string | null): string | null {
@@ -280,7 +280,7 @@ export function AuditLogsExplorer() {
         )}
 
         {/* Filters */}
-        <Card className="py-0 shadow-xs">
+        <Card className="py-0">
           <CardContent className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 lg:grid-cols-6">
             <div className="relative lg:col-span-2">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -297,7 +297,7 @@ export function AuditLogsExplorer() {
               aria-label="Filter by action"
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
-              className="h-9 rounded-md border border-input bg-background px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
+              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
             >
               <option value="">All Actions</option>
               {actions.map((act) => (
@@ -311,7 +311,7 @@ export function AuditLogsExplorer() {
               aria-label="Filter by target type"
               value={targetTypeFilter}
               onChange={(e) => setTargetTypeFilter(e.target.value)}
-              className="h-9 rounded-md border border-input bg-background px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
+              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
             >
               <option value="">All Targets</option>
               {targetTypes.map((type) => (
@@ -383,7 +383,7 @@ export function AuditLogsExplorer() {
             }
           />
         ) : (
-          <Card className="overflow-hidden py-0 shadow-xs">
+          <Card className="overflow-hidden py-0">
             <CardContent className="divide-y divide-border/70 p-0">
               {logs.map((entry) => {
                 const isExpanded = expandedIds.has(entry.id);
@@ -393,7 +393,7 @@ export function AuditLogsExplorer() {
                 const subjectLabel = entry.metadata?.title ?? entry.metadata?.name;
 
                 return (
-                  <div key={entry.id} className="transition-colors hover:bg-secondary/15">
+                  <div key={entry.id} className="transition-colors hover:bg-[var(--surface-mint)]/20">
                     <div className="flex flex-col gap-3 px-5 py-3.5 md:flex-row md:items-center md:justify-between">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -443,7 +443,7 @@ export function AuditLogsExplorer() {
                         {targetHref && (
                           <Link
                             href={targetHref}
-                            className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11.5px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
+                            className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11.5px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
                           >
                             Open
                             <ExternalLink className="h-3 w-3" />
@@ -476,7 +476,7 @@ export function AuditLogsExplorer() {
                           <div className="overflow-x-auto rounded-md border border-border bg-card">
                             <table className="w-full border-collapse text-left text-[12px]">
                               <thead>
-                                <tr className="border-b border-border bg-secondary/40 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[10.5px] font-semibold uppercase tracking-wider text-secondary-foreground">
                                   <th className="px-3 py-2">Field</th>
                                   <th className="px-3 py-2">Before</th>
                                   <th className="px-3 py-2">After</th>
@@ -486,7 +486,7 @@ export function AuditLogsExplorer() {
                                 {diffRows.map((row) => (
                                   <tr
                                     key={row.key}
-                                    className={row.changed ? 'bg-primary/[0.03]' : undefined}
+                                    className={row.changed ? 'bg-[var(--surface-mint)]/25' : undefined}
                                   >
                                     <td className="px-3 py-2 font-medium text-foreground">
                                       {row.label}
@@ -497,7 +497,7 @@ export function AuditLogsExplorer() {
                                     <td
                                       className={`px-3 py-2 font-mono text-[11.5px] ${
                                         row.changed
-                                          ? 'font-semibold text-emerald-700 dark:text-emerald-300'
+                                          ? 'font-semibold text-primary dark:text-[#7FE0C7]'
                                           : 'text-foreground'
                                       }`}
                                     >

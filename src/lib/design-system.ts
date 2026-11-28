@@ -3,18 +3,22 @@ import { IMPACT_LEVEL_RANK } from '@/shared';
 
 /** Smart Campus brand & status tokens (mirrors globals.css) */
 export const brand = {
-  primary: '#1D63DC',
-  purple: '#7C3AED',
-  teal: '#0284C7',
-  amber: '#D97706',
-  success: '#16A34A',
+  primary: '#0F6B5B',
+  primaryHover: '#0F3D36',
+  purple: '#6D28D9',
+  teal: '#1CA88A',
+  amber: '#B45309',
+  success: '#0F6B5B',
   critical: '#E11D48',
-  background: '#F6F8FC',
+  background: '#F5F9F7',
   surface: '#FFFFFF',
-  border: '#E2E8F0',
-  textPrimary: '#1E293B',
-  textSecondary: '#334155',
-  textMuted: '#4B5B73',
+  surfaceMint: '#DAF1DE',
+  surfaceMintBorder: '#8EB69B',
+  accent: '#CFF5EA',
+  border: '#D7E7DE',
+  textPrimary: '#051F20',
+  textSecondary: '#235347',
+  textMuted: '#3E5C50',
 } as const;
 
 export type IssueStatus =

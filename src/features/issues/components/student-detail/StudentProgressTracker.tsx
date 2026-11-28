@@ -140,15 +140,15 @@ export function StudentProgressTracker({
   });
 
   const barTone = hasBlocker
-    ? 'bg-amber-500'
+    ? 'bg-amber-700 dark:bg-amber-400'
     : sla.state === 'overdue'
       ? 'bg-destructive'
       : sla.state === 'due-soon'
-        ? 'bg-amber-500'
+        ? 'bg-amber-700 dark:bg-amber-400'
         : sla.state === 'resolved'
-          ? 'bg-emerald-500'
+          ? 'bg-emerald-700 dark:bg-emerald-400'
           : sla.state === 'verification'
-            ? 'bg-sky-500'
+            ? 'bg-teal-700 dark:bg-[#7FE0C7]'
             : 'bg-primary';
 
   const statusPillTone = hasBlocker
@@ -158,10 +158,10 @@ export function StudentProgressTracker({
       : sla.state === 'due-soon'
         ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
         : sla.state === 'verification'
-          ? 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+          ? 'border-teal-600/25 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7]'
           : sla.state === 'resolved'
             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-            : 'border-primary/25 bg-primary/10 text-primary';
+            : 'border-primary/25 bg-primary/10 text-primary dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7]';
 
   const blockerMeta = issue.blocker ? getWorkBlockerMeta(issue.blocker.reason) : null;
 
@@ -265,9 +265,9 @@ export function StudentProgressTracker({
                   <span
                     className={cn(
                       'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
-                      isCompleted && 'bg-emerald-600 text-white',
+                      isCompleted && 'bg-emerald-700 text-white',
                       isCurrent && 'bg-primary text-primary-foreground',
-                      isPaused && 'bg-amber-600 text-white',
+                      isPaused && 'bg-amber-700 text-white',
                       step.state === 'upcoming' &&
                         'border border-border bg-muted text-muted-foreground'
                     )}
@@ -344,7 +344,7 @@ export function StudentProgressTracker({
           </div>
           {issue.blocker.etaNote && (
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-amber-500/30 bg-background/80 px-2.5 py-1 text-[11.5px] font-medium text-foreground">
-              <Clock className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               ETA: {issue.blocker.etaNote}
             </span>
           )}

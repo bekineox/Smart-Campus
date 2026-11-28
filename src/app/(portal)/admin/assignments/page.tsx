@@ -372,7 +372,7 @@ function AssignmentsContent() {
               {sweepMutation.isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Zap className="h-3.5 w-3.5 text-amber-600" />
+                <Zap className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
               )}
               Run SLA Sweep{counts.breached > 0 ? ` (${counts.breached})` : ''}
             </Button>
@@ -404,17 +404,17 @@ function AssignmentsContent() {
 
         {/* Triage Toolbar */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-xs">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
                   activeTab === tab.key
                     ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
+                    : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
                 )}
               >
                 <span>{tab.label}</span>
@@ -423,9 +423,9 @@ function AssignmentsContent() {
                     className={cn(
                       'rounded px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none',
                       activeTab === tab.key
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
                         : tab.alert
-                        ? 'bg-rose-500/15 text-rose-700'
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                         : 'bg-secondary text-muted-foreground'
                     )}
                   >
@@ -478,10 +478,10 @@ function AssignmentsContent() {
               onBulkPriority={handleBulkPriority}
               onClearSelection={clearSelection}
             />
-            <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[920px] text-left text-sm">
-                  <thead className="border-b border-border bg-secondary/40">
+                  <thead className="border-b border-border bg-[var(--surface-mint)]/45">
                     <tr>
                       <th className="w-10 py-3 pl-4 pr-1">
                         <input
@@ -500,19 +500,19 @@ function AssignmentsContent() {
                           className="h-4 w-4 cursor-pointer rounded border-input accent-primary"
                         />
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                         Issue
                       </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       Priority &amp; Status
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       Age / SLA
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       Department Assignment
                     </th>
-                    <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       SLA Escalation
                     </th>
                   </tr>
@@ -544,8 +544,8 @@ function AssignmentsContent() {
                         className={cn(
                           'transition-colors',
                           selectedIds.has(issue.id)
-                            ? 'bg-primary/[0.04] hover:bg-primary/[0.07]'
-                            : 'hover:bg-secondary/25'
+                            ? 'bg-[var(--surface-mint)]/45 hover:bg-[var(--surface-mint)]/65'
+                            : 'hover:bg-[var(--surface-mint)]/25'
                         )}
                       >
                         <td className="py-3.5 pl-4 pr-1 align-middle">
@@ -603,7 +603,7 @@ function AssignmentsContent() {
                               </span>
                             )}
                             {escalationCount > 0 && (
-                              <p className="text-[10.5px] font-semibold text-amber-700">
+                              <p className="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300">
                                 Escalated {escalationCount}×{' '}
                                 {issue.escalatedAt ? `(${formatRelativeTime(issue.escalatedAt)})` : ''}
                               </p>
@@ -620,7 +620,7 @@ function AssignmentsContent() {
                               }
                             >
                               <SelectTrigger
-                                className="h-8 w-44 bg-background text-[12.5px]"
+                                className="h-8 w-44 bg-card text-[12.5px]"
                                 aria-label={`Select department for ${issue.title}`}
                               >
                                 <SelectValue placeholder="Select team..." />

@@ -53,7 +53,7 @@ function QrSvgImage({ url, label }: { url: string; label: string }) {
       type: 'svg',
       margin: 1,
       errorCorrectionLevel: 'M',
-      color: { dark: '#0f172a', light: '#ffffff' },
+      color: { dark: '#051F20', light: '#ffffff' },
     })
       .then((svg) => {
         if (!cancelled) {
@@ -71,8 +71,8 @@ function QrSvgImage({ url, label }: { url: string; label: string }) {
 
   if (!src) {
     return (
-      <div className="flex h-28 w-28 items-center justify-center rounded border border-slate-200 bg-slate-50">
-        <Loader2 className="h-4 w-4 animate-spin text-slate-400" />
+      <div className="flex h-28 w-28 items-center justify-center rounded border border-border bg-secondary">
+        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -81,7 +81,7 @@ function QrSvgImage({ url, label }: { url: string; label: string }) {
     <img
       src={src}
       alt={`QR code sticker for ${label}`}
-      className="h-28 w-28 shrink-0 rounded border border-slate-200 bg-white p-1"
+      className="h-28 w-28 shrink-0 rounded border border-[#D7E7DE] bg-white p-1"
     />
   );
 }
@@ -457,31 +457,31 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                 return (
                   <article
                     key={sticker.assetId}
-                    className="flex items-center gap-4 rounded-xl border-2 border-dashed border-slate-300 bg-white p-4 text-slate-900 shadow-xs print:break-inside-avoid print:shadow-none"
+                    className="flex items-center gap-4 rounded-xl border-2 border-dashed border-[#8EB69B] bg-white p-4 text-[#051F20] shadow-xs print:break-inside-avoid print:shadow-none"
                   >
                     <QrSvgImage url={fullUrl} label={`${sticker.building} ${sticker.room}`} />
 
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#3E5C50]">
                           Smart Campus Fix-It
                         </span>
-                        <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white">
+                        <span className="rounded bg-[#0F6B5B] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white">
                           {sticker.category}
                         </span>
                       </div>
 
-                      <h3 className="text-[14px] font-bold leading-snug text-slate-950">
+                      <h3 className="text-[14px] font-bold leading-snug text-[#051F20]">
                         {sticker.building}
                       </h3>
-                      <p className="flex items-center gap-1 text-[12px] font-medium text-slate-700">
-                        <MapPin className="h-3 w-3 shrink-0 text-slate-500" />
+                      <p className="flex items-center gap-1 text-[12px] font-medium text-[#235347]">
+                        <MapPin className="h-3 w-3 shrink-0 text-[#3E5C50]" />
                         <span className="truncate">{sticker.room}</span>
                       </p>
-                      <p className="font-mono text-[10.5px] font-semibold text-slate-600">
+                      <p className="font-mono text-[10.5px] font-semibold text-[#3E5C50]">
                         {sticker.assetId} · {sticker.assetLabel}
                       </p>
-                      <p className="border-t border-slate-200 pt-1.5 text-[10.5px] leading-tight text-slate-600">
+                      <p className="border-t border-[#D7E7DE] pt-1.5 text-[10.5px] leading-tight text-[#3E5C50]">
                         Scan QR to report an issue or support open repairs in 1 tap.
                       </p>
                     </div>

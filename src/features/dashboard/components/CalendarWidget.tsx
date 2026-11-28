@@ -72,7 +72,7 @@ export function CalendarWidget({
           <button
             type="button"
             onClick={() => onMonthChange(new Date(year, month - 1, 1))}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="Previous month"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -80,7 +80,7 @@ export function CalendarWidget({
           <button
             type="button"
             onClick={() => onMonthChange(new Date(year, month + 1, 1))}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-secondary text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="Next month"
           >
             <ChevronRight className="h-4 w-4" />
@@ -101,15 +101,15 @@ export function CalendarWidget({
             count >= 3
               ? 'bg-[#E11D48] text-white'
               : count === 2
-                ? 'bg-[#FEF3C7] text-[#92400E]'
+                ? 'bg-[#FEF3C7] text-[#92400E] dark:bg-amber-500/20 dark:text-amber-300'
                 : count === 1
-                  ? 'bg-[#EBF3FF] text-[#1650B8]'
+                  ? 'bg-[#DAF1DE] text-[#0F3D36] dark:bg-[#163832] dark:text-[#7FE0C7]'
                   : 'bg-secondary text-muted-foreground';
 
           return (
             <div
               key={`${key}-${index}`}
-              className={`flex aspect-square min-h-8 items-center justify-center rounded-md text-[12px] font-bold ${
+              className={`flex aspect-square min-h-8 items-center justify-center rounded-lg text-[12px] font-bold ${
                 cell.inMonth ? activityClass : 'bg-transparent text-muted-foreground/40'
               }`}
               title={cell.inMonth ? `${count} issue${count === 1 ? '' : 's'} reported` : undefined}
@@ -124,7 +124,7 @@ export function CalendarWidget({
         {[
           { label: 'High', value: totals.high, color: 'bg-[#E11D48]' },
           { label: 'Medium', value: totals.medium, color: 'bg-[#F59E0B]' },
-          { label: 'Low', value: totals.low, color: 'bg-[#1D63DC]' },
+          { label: 'Low', value: totals.low, color: 'bg-[#0F6B5B] dark:bg-[#1CA88A]' },
           { label: 'Quiet', value: totals.quiet, color: 'bg-muted-foreground' },
         ].map((item) => (
           <div key={item.label} className="min-w-0 text-center">

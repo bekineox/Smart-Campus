@@ -8,7 +8,7 @@ type StudentSatisfactionCardProps = {
 
 export function StudentSatisfactionCard({ data }: StudentSatisfactionCardProps) {
   return (
-    <Card className="shadow-sm border-border bg-card">
+    <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="text-base font-bold text-foreground">Student Satisfaction Breakdown</CardTitle>
         <CardDescription className="text-[12px]">
@@ -32,21 +32,21 @@ export function StudentSatisfactionCard({ data }: StudentSatisfactionCardProps) 
                 <span className="font-semibold text-foreground">Satisfaction Score</span>
                 <span className="font-black text-primary">{data.studentSatisfaction}%</span>
               </div>
-              <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden">
+              <div className="w-full bg-[var(--surface-mint)]/70 h-2.5 rounded-full overflow-hidden">
                 <div
-                  className="bg-primary h-full rounded-full transition-all duration-500"
+                  className="bg-gradient-to-r from-primary to-teal-600 dark:to-[#7FE0C7] h-full rounded-full transition-all duration-500"
                   style={{ width: `${data.studentSatisfaction}%` }}
                 />
               </div>
             </div>
 
             {/* star visualization */}
-            <div className="p-4 rounded-lg bg-indigo-500/5 border border-indigo-500/10 flex items-center justify-between gap-4">
+            <div className="p-4 rounded-xl bg-[var(--surface-mint)]/65 border border-[var(--surface-mint-border)]/50 flex items-center justify-between gap-4">
               <div className="space-y-0.5">
                 <div className="text-2xl font-black text-foreground">{data.averageRating.toFixed(1)} / 5.0</div>
                 <p className="text-[11px] text-muted-foreground">Based on {data.ratingsCount} verified reviews</p>
               </div>
-              <div className="flex gap-0.5 text-amber-400">
+              <div className="flex gap-0.5 text-amber-500 dark:text-amber-400">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star
                     key={star}

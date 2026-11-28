@@ -128,7 +128,7 @@ export function ScheduleCheckupDialog({
       <div className="w-full max-w-lg rounded-xl border border-border bg-card shadow-xl">
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex items-start gap-2.5">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary dark:bg-primary/15 dark:text-[#7FE0C7]">
               <CalendarClock className="h-4 w-4" />
             </div>
             <div>
@@ -198,7 +198,7 @@ export function ScheduleCheckupDialog({
                 id="pm-cadence"
                 value={intervalDays}
                 onChange={(e) => setIntervalDays(Number(e.target.value))}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 {CADENCES.map((c) => (
                   <option key={c.days} value={c.days}>
@@ -219,7 +219,7 @@ export function ScheduleCheckupDialog({
                 value={category}
                 disabled={Boolean(alert)}
                 onChange={(e) => setCategory(e.target.value as CreateSchedulePayload['category'])}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring disabled:opacity-60"
+                className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring disabled:opacity-60"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -237,7 +237,7 @@ export function ScheduleCheckupDialog({
                 id="pm-priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as CreateSchedulePayload['priority'])}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 {PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -257,7 +257,7 @@ export function ScheduleCheckupDialog({
                 id="pm-dept"
                 value={departmentId}
                 onChange={(e) => setDepartmentId(e.target.value)}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 <option value="">Unassigned</option>
                 {departments.map((dept) => (
@@ -278,7 +278,7 @@ export function ScheduleCheckupDialog({
                 id="pm-staff"
                 value={assignedStaffId}
                 onChange={(e) => setAssignedStaffId(e.target.value)}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 <option value="">Assign later from Work Queue</option>
                 {staffMembers.map((staff) => (

@@ -29,17 +29,17 @@ export function ProfileTab({
   const isManager = profile?.isManager ?? false;
 
   return (
-    <Card className="border-border shadow-xs">
+    <Card className="border-border">
       <CardHeader className="border-b border-border/70 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--surface-mint)] text-lg font-semibold text-primary dark:bg-primary/15 dark:text-[#7FE0C7]">
               {profile?.name ? profile.name.charAt(0).toUpperCase() : 'S'}
             </div>
             <div>
               <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-foreground">
                 {profile?.name}
-                <span className="inline-flex items-center gap-1 rounded border border-border bg-secondary px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-foreground">
+                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-foreground">
                   <Shield className="h-3 w-3 text-primary" />
                   {isManager ? 'Department Manager' : 'Staff Technician'}
                 </span>
@@ -47,12 +47,12 @@ export function ProfileTab({
               <CardDescription className="mt-0.5 flex flex-wrap items-center gap-2 text-[12.5px]">
                 <span>{profile?.department?.name || 'Unassigned'} Department</span>
                 {profile?.availability && (
-                  <span className="rounded border border-border bg-secondary/60 px-1.5 py-0.5 text-[11px] font-medium text-foreground">
+                  <span className="rounded-md border border-border bg-secondary/60 px-1.5 py-0.5 text-[11px] font-medium text-foreground">
                     {getAvailabilityLabel(profile.availability)}
                   </span>
                 )}
                 {profile?.specialty && (
-                  <span className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-[11px] font-medium text-primary">
+                  <span className="rounded-md border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/60 px-2 py-0.5 text-[11px] font-medium text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
                     {profile.specialty}
                   </span>
                 )}

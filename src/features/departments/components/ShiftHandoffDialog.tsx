@@ -174,7 +174,7 @@ export function ShiftHandoffDialog({
                     className={cn(
                       'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors disabled:opacity-50',
                       action === 'TRANSFER'
-                        ? 'border-primary bg-primary/[0.06] ring-1 ring-primary/30'
+                        ? 'border-[var(--surface-mint-border)] bg-[var(--surface-mint)]/45 ring-1 ring-primary/20'
                         : 'border-border bg-background hover:bg-secondary/40'
                     )}
                   >
@@ -202,7 +202,7 @@ export function ShiftHandoffDialog({
                         value={targetStaffId}
                         disabled={isSubmitting}
                         onChange={(e) => setTargetStaffId(e.target.value)}
-                        className="h-9 w-full rounded-md border border-input bg-background px-3 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                        className="h-9 w-full rounded-lg border border-input bg-card px-3 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
                       >
                         <option value="">Choose a teammate...</option>
                         {teammates.map((member) => (
@@ -222,11 +222,11 @@ export function ShiftHandoffDialog({
                     className={cn(
                       'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                       action === 'RELEASE'
-                        ? 'border-primary bg-primary/[0.06] ring-1 ring-primary/30'
+                        ? 'border-[var(--surface-mint-border)] bg-[var(--surface-mint)]/45 ring-1 ring-primary/20'
                         : 'border-border bg-background hover:bg-secondary/40'
                     )}
                   >
-                    <Inbox className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                    <Inbox className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                     <div>
                       <p className="text-[13px] font-semibold text-foreground">
                         Release to Department Queue
@@ -244,7 +244,7 @@ export function ShiftHandoffDialog({
                     className={cn(
                       'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                       action === 'KEEP'
-                        ? 'border-primary bg-primary/[0.06] ring-1 ring-primary/30'
+                        ? 'border-[var(--surface-mint-border)] bg-[var(--surface-mint)]/45 ring-1 ring-primary/20'
                         : 'border-border bg-background hover:bg-secondary/40'
                     )}
                   >

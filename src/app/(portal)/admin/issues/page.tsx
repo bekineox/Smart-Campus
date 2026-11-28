@@ -73,10 +73,10 @@ const TRIAGE_TABS: Array<{ key: TriageTab; label: string }> = [
 ];
 
 const SLA_PILL_STYLES: Record<ReturnType<typeof getSlaInfo>['state'], string> = {
-  overdue: 'border-rose-500/25 bg-rose-500/10 text-rose-700',
-  'due-soon': 'border-amber-500/25 bg-amber-500/10 text-amber-700',
-  'on-track': 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700',
-  verification: 'border-sky-500/20 bg-sky-500/10 text-sky-700',
+  overdue: 'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300',
+  'due-soon': 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
+  'on-track': 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)] text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]',
+  verification: 'border-[var(--color-status-verification-fg)]/20 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
   resolved: 'border-border bg-secondary/70 text-muted-foreground',
   rejected: 'border-border bg-secondary/70 text-muted-foreground',
 };
@@ -376,8 +376,8 @@ function IssuesPageContent() {
                     isActive
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : isAlert
-                      ? 'border-rose-500/30 bg-rose-500/5 text-rose-700 hover:bg-rose-500/10'
-                      : 'border-border bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                      ? 'border-rose-500/30 bg-rose-500/5 text-rose-700 hover:bg-rose-500/10 dark:text-rose-300'
+                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--surface-mint)]/50 hover:text-foreground'
                   )}
                 >
                   <span>{tab.label}</span>
@@ -387,7 +387,7 @@ function IssuesPageContent() {
                       isActive
                         ? 'bg-primary-foreground/20 text-primary-foreground'
                         : isAlert
-                        ? 'bg-rose-500/15 text-rose-700'
+                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                         : 'bg-secondary text-foreground'
                     )}
                   >
@@ -403,7 +403,7 @@ function IssuesPageContent() {
               aria-label="Filter by assigned department"
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="h-9 rounded-md border border-input bg-card px-3 text-xs font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="ALL">All Departments</option>
               <option value="UNASSIGNED">Unassigned Only</option>
@@ -439,7 +439,7 @@ function IssuesPageContent() {
         )}
 
         {bulkSuccess && (
-          <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-700">
+          <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/70 px-4 py-2.5 text-sm text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]">
             <span>{bulkSuccess}</span>
             <button type="button" onClick={clearMessages} className="text-xs underline">
               Dismiss
@@ -489,11 +489,11 @@ function IssuesPageContent() {
               ))}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       <th className="w-10 py-2.5 pl-4 pr-1">
                         <input
                           type="checkbox"
@@ -535,10 +535,10 @@ function IssuesPageContent() {
                           className={cn(
                             'group transition-colors',
                             isSelected
-                              ? 'bg-primary/[0.04] hover:bg-primary/[0.07]'
+                              ? 'bg-[var(--surface-mint)]/45 hover:bg-[var(--surface-mint)]/65'
                               : isOverdue
                               ? 'bg-rose-500/[0.025] hover:bg-rose-500/[0.05]'
-                              : 'hover:bg-secondary/25'
+                              : 'hover:bg-[var(--surface-mint)]/25'
                           )}
                         >
                           <td className="py-3 pl-4 pr-1 align-middle">
@@ -561,7 +561,7 @@ function IssuesPageContent() {
                                   {Boolean(issue.escalationCount && issue.escalationCount > 0) && (
                                     <Badge
                                       variant="outline"
-                                      className="h-4 border-rose-500/30 bg-rose-500/10 px-1.5 text-[10px] text-rose-700"
+                                      className="h-4 border-rose-500/30 bg-rose-500/10 px-1.5 text-[10px] text-rose-700 dark:text-rose-300"
                                     >
                                       Escalated ×{issue.escalationCount}
                                     </Badge>
@@ -597,7 +597,7 @@ function IssuesPageContent() {
                                     departmentId: nextDept,
                                   });
                                 }}
-                                className="h-8 max-w-[170px] rounded-md border border-input bg-background px-2 text-xs font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                                className="h-8 max-w-[170px] rounded-lg border border-input bg-card px-2 text-xs font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
                               >
                                 <option value="">Unassigned</option>
                                 {operationalDepartments.map((dept) => (
@@ -641,7 +641,7 @@ function IssuesPageContent() {
                                   variant="outline"
                                   disabled={isEscalatingThis}
                                   onClick={() => escalateMutation.mutate(issue.id)}
-                                  className="h-7 gap-1 border-rose-500/30 bg-rose-500/5 px-2 text-xs text-rose-700 hover:bg-rose-500/15"
+                                  className="h-7 gap-1 border-rose-500/30 bg-rose-500/5 px-2 text-xs text-rose-700 hover:bg-rose-500/15 dark:text-rose-300"
                                 >
                                   {isEscalatingThis ? (
                                     <Loader2 className="h-3 w-3 animate-spin" />

@@ -78,11 +78,11 @@ export default function Sidebar() {
   // ─── Sidebar Content (shared between desktop & mobile) ───────────────────
 
   const sidebarContent = (
-    <div className="flex flex-1 flex-col bg-card overflow-hidden">
+    <div className="flex flex-1 flex-col bg-[var(--sidebar-bg)] overflow-hidden">
       {/* Compact Brand Header */}
       <div
         className={cn(
-          'flex h-14 items-center border-b border-border shrink-0',
+          'flex h-14 items-center border-b border-[var(--sidebar-border)] shrink-0',
           collapsed && !isMobile ? 'justify-center px-2' : 'px-4 gap-3',
         )}
       >
@@ -96,7 +96,7 @@ export default function Sidebar() {
         {!isMobile && !collapsed && (
           <button
             onClick={toggleCollapsed}
-            className="ml-auto w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+            className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-accent-foreground hover:bg-[var(--sidebar-item-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             title="Collapse sidebar"
             aria-label="Collapse sidebar"
           >
@@ -107,7 +107,7 @@ export default function Sidebar() {
         {isMobile && (
           <button
             onClick={() => setMobileOpen(false)}
-            className="ml-auto w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+            className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-accent-foreground hover:bg-[var(--sidebar-item-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
             aria-label="Close sidebar"
           >
             <X className="w-4 h-4" />
@@ -130,7 +130,7 @@ export default function Sidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-border/50 shrink-0">
+        <div className="border-t border-[var(--sidebar-border)] shrink-0">
           {/* Settings Link */}
           <div className={cn('pt-2', collapsed && !isMobile ? 'px-2' : 'px-3')}>
             <NavLink
@@ -153,15 +153,15 @@ export default function Sidebar() {
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className={cn(
-                  'flex items-center gap-3 w-full rounded-md py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                  'text-foreground hover:bg-secondary/60',
+                  'group flex items-center gap-3 w-full rounded-lg py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                  'text-foreground hover:bg-[var(--sidebar-item-hover)]',
                   collapsed && !isMobile ? 'justify-center px-0' : 'px-3',
                 )}
                 title={collapsed && !isMobile ? user?.name ?? 'User' : undefined}
                 aria-label="User menu"
                 aria-expanded={userMenuOpen}
               >
-                <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-[12px] font-semibold text-primary shrink-0">
+                <div className="w-7 h-7 rounded-full bg-accent ring-1 ring-primary/15 flex items-center justify-center text-[12px] font-semibold text-accent-foreground shrink-0">
                   {user?.name?.charAt(0).toUpperCase() ?? 'U'}
                 </div>
                 {(!collapsed || isMobile) && (
@@ -194,7 +194,7 @@ export default function Sidebar() {
               {/* User Menu Dropdown */}
               {userMenuOpen && (
                 <div className={cn(
-                  'absolute z-50 w-52 rounded-md shadow-lg bg-popover border border-border/60 py-1',
+                  'absolute z-50 w-52 rounded-xl shadow-card-hover bg-popover border border-border py-1',
                   collapsed && !isMobile
                     ? 'left-full bottom-0 ml-2'
                     : 'bottom-full left-0 mb-1',
@@ -207,7 +207,7 @@ export default function Sidebar() {
                     <Link
                       href={config.profileHref}
                       onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
+                      className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors"
                     >
                       <User className="w-4 h-4 text-muted-foreground" /> Profile & Settings
                     </Link>
@@ -231,7 +231,7 @@ export default function Sidebar() {
             <div className="px-2 pb-2">
               <button
                 onClick={toggleCollapsed}
-                className="flex items-center justify-center w-full py-1.5 rounded-md text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex items-center justify-center w-full py-1.5 rounded-lg text-muted-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
               >
@@ -250,7 +250,7 @@ export default function Sidebar() {
     return (
       <aside
         className={cn(
-          'fixed left-0 top-0 h-screen flex flex-col z-40 border-r border-border/60 bg-card transition-[width] duration-200 ease-out',
+          'fixed left-0 top-0 h-screen flex flex-col z-40 border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] transition-[width] duration-200 ease-out',
         )}
         style={{ width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH }}
         role="complementary"
@@ -277,7 +277,7 @@ export default function Sidebar() {
       {/* Drawer */}
       <aside
         className={cn(
-          'fixed left-0 top-0 h-screen flex flex-col z-50 bg-card border-r border-border/60 transition-transform duration-200 ease-out',
+          'fixed left-0 top-0 h-screen flex flex-col z-50 bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] transition-transform duration-200 ease-out',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
         )}
         style={{ width: SIDEBAR_WIDTH }}
@@ -352,18 +352,18 @@ function NavLink({
       href={item.href}
       title={collapsed ? item.label : undefined}
       className={cn(
-        'flex items-center gap-2.5 py-[7px] rounded-md transition-colors relative group',
+        'flex items-center gap-2.5 py-[7px] rounded-lg transition-colors relative group',
         collapsed ? 'justify-center px-0' : 'px-3',
         active
-          ? 'bg-primary/10 text-primary font-semibold'
-          : 'text-secondary-foreground hover:bg-secondary/70 hover:text-foreground',
+          ? 'bg-[var(--sidebar-item-active)] text-[var(--sidebar-text-active)] font-semibold shadow-xs'
+          : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
       )}
       aria-current={active ? 'page' : undefined}
     >
       <Icon
         className={cn(
           'w-[17px] h-[17px] shrink-0 transition-colors',
-          active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground',
+          active ? 'text-[var(--sidebar-text-active)]' : 'text-muted-foreground group-hover:text-foreground',
         )}
       />
 
@@ -372,9 +372,22 @@ function NavLink({
       )}
 
       {!collapsed && shortKeys && (
-        <span className="hidden lg:inline-flex items-center gap-0.5 text-[10px] font-mono text-muted-foreground/60 opacity-0 group-hover:opacity-100 transition-opacity">
+        <span
+          className={cn(
+            'hidden lg:inline-flex items-center gap-0.5 text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity',
+            active ? 'text-white/85' : 'text-muted-foreground/60',
+          )}
+        >
           {shortKeys.map((k) => (
-            <kbd key={k} className="rounded border border-border/80 bg-background/70 px-1 py-0.5 leading-none">
+            <kbd
+              key={k}
+              className={cn(
+                'rounded border px-1 py-0.5 leading-none',
+                active
+                  ? 'border-white/25 bg-white/15 text-white'
+                  : 'border-border/80 bg-background/70',
+              )}
+            >
               {k}
             </kbd>
           ))}
@@ -401,7 +414,7 @@ export function MobileMenuTrigger() {
   return (
     <button
       onClick={() => setMobileOpen(true)}
-      className="w-9 h-9 rounded-md flex items-center justify-center hover:bg-secondary transition-colors md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-[var(--sidebar-item-hover)] transition-colors md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       aria-label="Open navigation menu"
     >
       <Menu className="w-5 h-5 text-foreground" />

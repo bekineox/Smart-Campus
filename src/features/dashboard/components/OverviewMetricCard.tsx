@@ -7,17 +7,20 @@ import { cn } from '@/lib/utils';
 export function OverviewMetricCard({
   metric,
   isLoading,
+  variant = 'default',
 }: {
   metric: DashboardMetric;
   isLoading?: boolean;
+  variant?: 'default' | 'mint';
 }) {
   const Icon = metric.icon;
 
   const cardContent = (
     <Card
+      variant={variant}
       className={cn(
         'group h-full py-0 transition-all duration-150',
-        metric.href ? 'cursor-pointer hover:border-primary/35 hover:shadow-sm' : ''
+        metric.href ? 'cursor-pointer hover:border-primary/35 hover:shadow-card-hover' : ''
       )}
     >
       <CardContent className="flex h-full flex-col justify-between p-5">
@@ -26,7 +29,8 @@ export function OverviewMetricCard({
             <div className="flex items-center gap-1.5">
               <p
                 className={cn(
-                  'text-[13px] font-medium text-muted-foreground',
+                  'text-[13px] font-medium',
+                  variant === 'mint' ? 'text-secondary-foreground' : 'text-muted-foreground',
                   metric.href && 'group-hover:text-foreground transition-colors'
                 )}
               >
@@ -42,8 +46,10 @@ export function OverviewMetricCard({
           </div>
           <div
             className={cn(
-              'flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/60',
-              metric.bg ?? 'bg-secondary'
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border',
+              variant === 'mint'
+                ? 'border-[var(--surface-mint-border)]/50 bg-card/80'
+                : cn('border-border/60', metric.bg ?? 'bg-secondary')
             )}
           >
             <Icon className={cn('h-4 w-4', metric.color)} aria-hidden="true" />
@@ -75,7 +81,7 @@ export function OverviewMetricCard({
 
   if (metric.href) {
     return (
-      <Link href={metric.href} className="block h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+      <Link href={metric.href} className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         {cardContent}
       </Link>
     );

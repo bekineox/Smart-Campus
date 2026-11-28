@@ -89,7 +89,7 @@ export function OnboardUserModal({
       <div className="w-full max-w-lg rounded-xl border border-border bg-card shadow-xl">
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex items-start gap-2.5">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary dark:bg-primary/15 dark:text-[#7FE0C7]">
               <UserPlus className="h-4 w-4" />
             </div>
             <div>
@@ -197,7 +197,7 @@ export function OnboardUserModal({
                   setRole(nextRole);
                   if (nextRole !== 'STAFF') setIsManager(false);
                 }}
-                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-primary"
+                className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary"
               >
                 <option value="STAFF">Staff / Technician</option>
                 <option value="STUDENT">Student</option>
@@ -215,7 +215,7 @@ export function OnboardUserModal({
                   value={departmentId}
                   required
                   onChange={(e) => setDepartmentId(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-primary"
+                  className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary"
                 >
                   <option value="">Select department...</option>
                   {departments.map((dept) => (

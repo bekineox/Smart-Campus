@@ -88,7 +88,7 @@ export function ImpactWidget({
                 <Link
                   key={issue.id}
                   href={href}
-                  className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-secondary/40"
+                  className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[var(--surface-mint)]/35"
                 >
                   <CategoryIconBadge category={issue.category} size="sm" />
                   <div className="min-w-0 flex-1">

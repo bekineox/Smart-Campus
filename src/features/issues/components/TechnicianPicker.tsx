@@ -21,7 +21,7 @@ interface TechnicianPickerProps {
 const AVAILABILITY_DOT: Record<StaffWorkloadMember['availability'], string> = {
   AVAILABLE: 'bg-emerald-500',
   ON_SITE: 'bg-amber-500',
-  OFF_DUTY: 'bg-slate-400',
+  OFF_DUTY: 'bg-muted-foreground/50',
 };
 
 export function TechnicianPicker({

@@ -6,17 +6,30 @@ import { Loader2 } from 'lucide-react';
 
 const clampPercent = (value: number) => Math.max(0, Math.min(100, value));
 
-function RingProgress({ progress, color }: { progress: number; color: string }) {
+function RingProgress({
+  progress,
+  color,
+  variant = 'default',
+}: {
+  progress: number;
+  color: string;
+  variant?: 'default' | 'mint';
+}) {
   const safeProgress = clampPercent(progress);
 
   return (
     <div
       className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full"
       style={{
-        background: `conic-gradient(${color} ${safeProgress * 3.6}deg, rgba(148, 163, 184, 0.22) 0deg)`,
+        background: `conic-gradient(${color || 'var(--primary)'} ${safeProgress * 3.6}deg, var(--secondary) 0deg)`,
       }}
     >
-      <div className="absolute h-[58px] w-[58px] rounded-full bg-card" />
+      <div
+        className={cn(
+          'absolute h-[58px] w-[58px] rounded-full',
+          variant === 'mint' ? 'bg-[var(--surface-mint)]' : 'bg-card'
+        )}
+      />
       <div className="relative text-center">
         <div className="text-[18px] font-bold leading-none text-foreground">{Math.round(safeProgress)}%</div>
         <div className="mt-1 text-[10px] font-semibold text-muted-foreground">live</div>
@@ -33,28 +46,31 @@ export type ProgressMetric = DashboardMetric & {
 export function OverviewMetricProgressCard({
   metric,
   isLoading,
+  variant = 'default',
 }: {
   metric: ProgressMetric;
   isLoading?: boolean;
+  variant?: 'default' | 'mint';
 }) {
   const Icon = metric.icon;
 
   const cardContent = (
     <Card
+      variant={variant}
       className={cn(
-        'min-h-[154px] shadow-sm transition-all h-full',
+        'min-h-[154px] shadow-card transition-all h-full',
         metric.bg,
-        metric.href ? 'cursor-pointer hover:shadow-md hover:border-primary/20 duration-300' : ''
+        metric.href ? 'cursor-pointer hover:shadow-card-hover hover:border-primary/35 duration-300' : ''
       )}>
       <CardContent className="p-5 h-full">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-background/70 ring-1 ring-border">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-card/80 ring-1 ring-border">
             <Icon className="h-4 w-4" style={{ color: metric.color }} />
           </div>
           <p className="text-[13px] font-semibold text-foreground">{metric.label}</p>
         </div>
-        <RingProgress progress={isLoading ? 0 : metric.progress} color={metric.color} />
+        <RingProgress progress={isLoading ? 0 : metric.progress} color={metric.color} variant={variant} />
       </div>
       <div className="mt-4 flex items-end gap-1">
         <span className="text-3xl font-bold leading-none text-foreground">
@@ -71,7 +87,7 @@ export function OverviewMetricProgressCard({
 
   if (metric.href) {
     return (
-      <Link href={metric.href} className="block h-full">
+      <Link href={metric.href} className="block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         {cardContent}
       </Link>
     );

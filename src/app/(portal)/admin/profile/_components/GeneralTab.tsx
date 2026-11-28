@@ -48,7 +48,7 @@ export const GeneralTab = ({
       </SettingsCard>
 
       {/* Email */}
-      <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+      <div className="border border-border rounded-xl overflow-hidden shadow-card bg-card mb-8">
         <div className="p-6 md:p-8 space-y-6">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -67,7 +67,7 @@ export const GeneralTab = ({
             />
           </div>
         </div>
-        <div className="px-6 md:px-8 py-3 bg-secondary/30 border-t border-border/60">
+        <div className="px-6 md:px-8 py-3 bg-secondary/40 border-t border-border">
           <p className="text-[13px] text-muted-foreground">
             To change your email, contact IT Support.
           </p>
@@ -75,7 +75,7 @@ export const GeneralTab = ({
       </div>
 
       {/* Account Overview */}
-      <div className="border border-border/60 rounded-xl overflow-hidden shadow-sm bg-card mb-8">
+      <div className="border border-border rounded-xl overflow-hidden shadow-card bg-card mb-8">
         <div className="p-6 md:p-8 space-y-6">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -120,8 +120,8 @@ export const GeneralTab = ({
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
                 Status
               </p>
-              <div className="flex items-center gap-2 text-[14px] font-medium text-emerald-600">
-                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="flex items-center gap-2 text-[14px] font-medium text-emerald-700 dark:text-emerald-400">
+                <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                 Active
               </div>
             </div>
@@ -134,7 +134,7 @@ export const GeneralTab = ({
         <div className="lg:col-span-2 space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base font-bold text-rose-500">System Mode Configurations</CardTitle>
+                <CardTitle className="text-base font-bold text-foreground">System Mode Configurations</CardTitle>
                 <CardDescription>Parameters for system oversight and maintenance.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-xs text-muted-foreground">
@@ -143,7 +143,7 @@ export const GeneralTab = ({
                     <h4 className="font-semibold text-foreground text-sm">System Maintenance State</h4>
                     <p className="mt-1">Disable general public reports access for scheduled maintenance windows.</p>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--surface-mint)] text-[var(--color-status-open-fg)] border border-[var(--surface-mint-border)]/50 dark:bg-emerald-500/15 dark:text-[#7FE0C7] dark:border-emerald-500/30">
                     Online
                   </span>
                 </div>
@@ -152,7 +152,7 @@ export const GeneralTab = ({
                     <h4 className="font-semibold text-foreground text-sm">Auditing Level</h4>
                     <p className="mt-1">Log level output diagnostics matching active operations scopes.</p>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-500/10 text-slate-600 border border-slate-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-secondary text-secondary-foreground border border-border">
                     Normal
                   </span>
                 </div>
@@ -167,15 +167,15 @@ export const GeneralTab = ({
                 <CardDescription>Diagnostics logs for backend services.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-xs leading-relaxed text-muted-foreground">
-                <div className="p-3 bg-secondary/35 rounded-lg border">
+                <div className="p-3 bg-secondary/45 rounded-lg border border-border/70">
                   <h4 className="font-semibold text-foreground mb-1">Server Latency</h4>
-                  <p>Operational latencies verified: <strong className="text-emerald-500">Optimal (14ms)</strong></p>
+                  <p>Operational latencies verified: <strong className="text-primary">Optimal (14ms)</strong></p>
                 </div>
-                <div className="p-3 bg-secondary/35 rounded-lg border">
+                <div className="p-3 bg-secondary/45 rounded-lg border border-border/70">
                   <h4 className="font-semibold text-foreground mb-1">DB Connection Pool</h4>
                   <p>Active pool status: <strong className="text-foreground">Healthy</strong></p>
                 </div>
-                <div className="p-3 bg-secondary/35 rounded-lg border">
+                <div className="p-3 bg-secondary/45 rounded-lg border border-border/70">
                   <h4 className="font-semibold text-foreground mb-1">API Security Scope</h4>
                   <p>JWT signing status: <strong className="text-foreground">Enforced</strong></p>
                 </div>
@@ -197,7 +197,7 @@ export const GeneralTab = ({
                 ) : (
                   <div className="space-y-3">
                     {auditLogs.map((log) => (
-                      <div key={log.id} className="rounded-lg border bg-secondary/20 p-3">
+                      <div key={log.id} className="rounded-lg border border-border/70 bg-secondary/25 p-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="truncate text-[12px] font-bold text-foreground">{log.action}</p>

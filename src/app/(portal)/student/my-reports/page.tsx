@@ -178,7 +178,7 @@ export default function MyReportsPage() {
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(tab.key)}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                    'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
                     isSelected
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'border border-border bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
@@ -191,7 +191,7 @@ export default function MyReportsPage() {
                       isSelected
                         ? 'bg-primary-foreground/20 text-primary-foreground'
                         : tab.highlight
-                        ? 'bg-sky-500/15 text-sky-700'
+                        ? 'bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-[#7FE0C7]'
                         : 'bg-secondary text-muted-foreground'
                     )}
                   >
@@ -228,7 +228,7 @@ export default function MyReportsPage() {
             }
           />
         ) : (
-          <div className="overflow-hidden rounded-lg border border-border bg-card shadow-xs">
+          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
@@ -253,7 +253,7 @@ export default function MyReportsPage() {
                         className={cn(
                           'group transition-colors',
                           needsVerify
-                            ? 'bg-sky-500/[0.04] hover:bg-sky-500/[0.08]'
+                            ? 'bg-[var(--surface-mint)]/35 hover:bg-[var(--surface-mint)]/60 dark:bg-teal-500/[0.08] dark:hover:bg-teal-500/[0.14]'
                             : 'hover:bg-secondary/30'
                         )}
                       >
@@ -266,7 +266,7 @@ export default function MyReportsPage() {
                                   {formatIssueTicketId(issue.id, issue.category)}
                                 </span>
                                 {needsVerify && (
-                                  <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-700">
+                                  <span className="rounded-md bg-[var(--color-status-verification)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-[#7FE0C7]">
                                     Verify Fix
                                   </span>
                                 )}
@@ -317,7 +317,7 @@ export default function MyReportsPage() {
                             <Link href={href}>
                               <Button
                                 size="sm"
-                                className="h-8 gap-1.5 bg-sky-600 text-[12px] font-semibold text-white hover:bg-sky-700"
+                                className="h-8 gap-1.5 text-[12px] font-semibold"
                               >
                                 <ShieldCheck className="h-3.5 w-3.5" />
                                 Verify Fix
@@ -326,7 +326,7 @@ export default function MyReportsPage() {
                           ) : (
                             <Link
                               href={href}
-                              className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                              className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[12px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/60 hover:text-accent-foreground"
                             >
                               Open
                               <ArrowRight className="h-3 w-3" />

@@ -43,7 +43,7 @@ export function QuickAdminCommandsWidget() {
                 href={cmd.href}
                 className={cn(
                   buttonVariants({ variant: 'outline' }),
-                  'flex h-10 w-full items-center justify-start gap-2 px-3 text-[12px] font-medium hover:bg-secondary/60'
+                  'flex h-10 w-full items-center justify-start gap-2 px-3 text-[12px] font-medium hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/45'
                 )}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />

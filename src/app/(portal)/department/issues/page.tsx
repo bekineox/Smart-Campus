@@ -589,7 +589,7 @@ function DepartmentWorkQueueContent() {
         {actionSuccess && (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-[13px] font-medium text-emerald-700"
+            className="flex items-center justify-between gap-3 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/60 px-4 py-2.5 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]"
           >
             <span className="inline-flex items-center gap-2">
               <Check className="h-4 w-4 shrink-0" />
@@ -598,7 +598,7 @@ function DepartmentWorkQueueContent() {
             <button
               type="button"
               onClick={() => setActionSuccess(null)}
-              className="rounded p-1 hover:bg-emerald-500/15"
+              className="rounded p-1 hover:bg-[var(--surface-mint-border)]/20"
               aria-label="Dismiss message"
             >
               <X className="h-3.5 w-3.5" />
@@ -607,10 +607,10 @@ function DepartmentWorkQueueContent() {
         )}
 
         {selectedTechnicianName && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/25 bg-primary/[0.06] px-4 py-2.5 text-[13px]">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/55 px-4 py-2.5 text-[13px]">
             <span className="font-medium text-foreground">
               Filtered by technician:{' '}
-              <span className="font-semibold text-primary">{selectedTechnicianName}</span>
+              <span className="font-semibold text-primary dark:text-[#7FE0C7]">{selectedTechnicianName}</span>
             </span>
             <Button
               type="button"
@@ -639,10 +639,10 @@ function DepartmentWorkQueueContent() {
                 aria-selected={isSelected}
                 onClick={() => handleSelectTab(tab.key)}
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                  'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
                   isSelected
                     ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'border border-border bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
+                    : 'border border-border bg-card text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground'
                 )}
               >
                 <span>{tab.label}</span>
@@ -652,7 +652,7 @@ function DepartmentWorkQueueContent() {
                     isSelected
                       ? 'bg-primary-foreground/20 text-primary-foreground'
                       : tab.alert
-                      ? 'bg-amber-500/15 text-amber-700'
+                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                       : 'bg-secondary text-muted-foreground'
                   )}
                 >
@@ -676,7 +676,7 @@ function DepartmentWorkQueueContent() {
           <div
             role="region"
             aria-label="Bulk dispatch actions"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/[0.05] px-4 py-3 shadow-xs"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/45 px-4 py-3 shadow-card"
           >
             <div className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
               <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-[12px] font-bold text-primary-foreground tabular-nums">
@@ -693,7 +693,7 @@ function DepartmentWorkQueueContent() {
                 value={bulkStaffId}
                 onChange={(e) => setBulkStaffId(e.target.value)}
                 disabled={isBulkBusy}
-                className="h-8 rounded-md border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                className="h-8 rounded-lg border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 <option value="">Set Unassigned</option>
                 {staffMembers.map((staff) => (
@@ -736,7 +736,7 @@ function DepartmentWorkQueueContent() {
                 {bulkAutoBalanceMutation.isPending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+                  <Sparkles className="h-3.5 w-3.5 text-primary" />
                 )}
                 Auto-Assign Balanced
               </Button>

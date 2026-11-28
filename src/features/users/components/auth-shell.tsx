@@ -22,7 +22,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
       <main className="w-full max-w-[440px]">
         <div
           aria-labelledby="auth-title"
-          className="rounded-xl border border-border bg-card p-7 shadow-sm sm:p-8"
+          className="rounded-xl border border-border bg-card p-7 shadow-card sm:p-8"
         >
           <div className="mb-6">
             <Link href="/" className="inline-flex">

@@ -52,11 +52,11 @@ export function QueueMetricsWidget({
         return (
           <Link key={item.label} href={item.url} className="block h-full">
             <Card
-              className="cursor-pointer hover:border-primary/30 transition-all duration-300 group flex flex-col justify-between h-full p-5"
+              className="cursor-pointer hover:border-primary/35 hover:shadow-card-hover transition-all duration-300 group flex flex-col justify-between h-full p-5"
             >
               <div className="flex items-center justify-between gap-3 mb-3">
                 <p className="text-[13px] font-semibold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</p>
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary ring-1 ring-border">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/60 bg-[var(--surface-mint)]/60">
                   <Icon className={`h-4 w-4 ${item.color}`} />
                 </div>
               </div>

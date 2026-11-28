@@ -169,7 +169,7 @@ export default function IssueDetailPage() {
   );
 
   const rightTopContent = (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-sm space-y-4">
+    <div className="rounded-xl border border-border bg-card p-5 shadow-card space-y-4">
       <div>
         <h3 className="text-[15px] font-bold text-foreground">Support this issue</h3>
         <p className="mt-1 text-[13px] text-muted-foreground">

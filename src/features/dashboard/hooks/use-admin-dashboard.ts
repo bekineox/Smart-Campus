@@ -77,8 +77,8 @@ export function useAdminDashboard() {
         value: dashboard.total,
         subtitle: `${dashboard.active} open · ${dashboard.resolved} resolved`,
         icon: ClipboardList,
-        color: 'text-primary',
-        bg: 'bg-primary/10',
+        color: 'text-primary dark:text-[#7FE0C7]',
+        bg: 'bg-[var(--surface-mint)]',
         href: '/admin/issues',
       },
       {
@@ -86,8 +86,8 @@ export function useAdminDashboard() {
         value: dashboard.active,
         subtitle: `${dashboard.unassigned ?? 0} awaiting department routing`,
         icon: Inbox,
-        color: 'text-violet-600 dark:text-violet-400',
-        bg: 'bg-violet-500/10',
+        color: 'text-amber-700 dark:text-amber-300',
+        bg: 'bg-amber-500/10',
         href: '/admin/assignments',
       },
       {
@@ -95,8 +95,8 @@ export function useAdminDashboard() {
         value: `${dashboard.resolutionRate}%`,
         subtitle: `Avg resolution time: ${avgResolutionLabel}`,
         icon: CheckCircle2,
-        color: 'text-emerald-600 dark:text-emerald-400',
-        bg: 'bg-emerald-500/10',
+        color: 'text-emerald-700 dark:text-[#7FE0C7]',
+        bg: 'bg-[var(--surface-mint)]',
         href: '/admin/analytics',
       },
       {

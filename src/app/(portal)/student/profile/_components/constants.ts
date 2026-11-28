@@ -9,12 +9,36 @@ export type ProfileIssue = Issue & {
 
 // Status config mapping for issues list
 export const statusConfig: Record<string, { label: string; class: string; dot: string }> = {
-  REPORTED: { label: 'Reported', class: 'text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-500/20', dot: 'bg-blue-500' },
-  ASSIGNED: { label: 'Assigned', class: 'text-yellow-600 dark:text-yellow-400 bg-yellow-500/10 border-yellow-500/20', dot: 'bg-yellow-500' },
-  IN_PROGRESS: { label: 'In Progress', class: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20', dot: 'bg-amber-500' },
-  VERIFICATION: { label: 'Verification', class: 'text-purple-600 dark:text-purple-400 bg-purple-500/10 border-purple-500/20', dot: 'bg-purple-500' },
-  RESOLVED: { label: 'Resolved', class: 'text-green-600 dark:text-green-400 bg-green-500/10 border-green-500/20', dot: 'bg-green-500' },
-  REJECTED: { label: 'Rejected', class: 'text-red-600 dark:text-red-400 bg-red-500/10 border-red-500/20', dot: 'bg-red-500' },
+  REPORTED: {
+    label: 'Reported',
+    class: 'text-[var(--color-status-open-fg)] bg-[var(--color-status-open)] border-[var(--color-status-open-fg)]/20 dark:text-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30',
+    dot: 'bg-[var(--color-status-open-fg)] dark:bg-emerald-400',
+  },
+  ASSIGNED: {
+    label: 'Assigned',
+    class: 'text-[var(--color-status-assigned-fg)] bg-[var(--color-status-assigned)] border-[var(--color-status-assigned-fg)]/20 dark:text-violet-300 dark:bg-violet-500/15 dark:border-violet-500/30',
+    dot: 'bg-[var(--color-status-assigned-fg)] dark:bg-violet-400',
+  },
+  IN_PROGRESS: {
+    label: 'In Progress',
+    class: 'text-[var(--color-status-progress-fg)] bg-[var(--color-status-progress)] border-[var(--color-status-progress-fg)]/20 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30',
+    dot: 'bg-[var(--color-status-progress-fg)] dark:bg-amber-400',
+  },
+  VERIFICATION: {
+    label: 'Verification',
+    class: 'text-[var(--color-status-verification-fg)] bg-[var(--color-status-verification)] border-[var(--color-status-verification-fg)]/20 dark:text-[#7FE0C7] dark:bg-teal-500/15 dark:border-teal-400/35',
+    dot: 'bg-[var(--color-status-verification-fg)] dark:bg-[#7FE0C7]',
+  },
+  RESOLVED: {
+    label: 'Resolved',
+    class: 'text-[var(--color-status-resolved-fg)] bg-[var(--color-status-resolved)] border-[var(--color-status-resolved-fg)]/20 dark:text-[#7FE0C7] dark:bg-emerald-500/15 dark:border-emerald-500/30',
+    dot: 'bg-[var(--color-status-resolved-fg)] dark:bg-[#7FE0C7]',
+  },
+  REJECTED: {
+    label: 'Rejected',
+    class: 'text-[var(--color-status-critical-fg)] bg-[var(--color-status-critical)] border-[var(--color-status-critical-fg)]/20 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30',
+    dot: 'bg-[var(--color-status-critical-fg)] dark:bg-rose-400',
+  },
 };
 
 export const categoryEmoji: Record<string, string> = {

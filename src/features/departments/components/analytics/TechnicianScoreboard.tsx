@@ -13,10 +13,10 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
   }
 
   return (
-    <Card className="shadow-sm border-border bg-card">
+    <Card className="border-border bg-card overflow-hidden">
       <CardHeader>
         <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
-          <span className="p-1 bg-amber-500/10 rounded-md text-amber-600">
+          <span className="p-1 bg-amber-500/10 rounded-lg text-amber-600 dark:text-amber-400">
             <Star className="h-4 w-4" />
           </span>
           Technician Performance Scoreboard
@@ -29,19 +29,19 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-border text-muted-foreground font-semibold">
-                <th className="pb-3 pr-4 font-bold uppercase text-[11px] tracking-wider">Technician</th>
-                <th className="pb-3 px-4 font-bold uppercase text-[11px] tracking-wider text-center">Resolved Issues</th>
-                <th className="pb-3 px-4 font-bold uppercase text-[11px] tracking-wider text-center">First-Time Fix</th>
-                <th className="pb-3 pl-4 font-bold uppercase text-[11px] tracking-wider text-right">Satisfaction Score</th>
+              <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-secondary-foreground font-semibold">
+                <th className="py-2.5 pl-3 pr-4 font-bold uppercase text-[11px] tracking-wider">Technician</th>
+                <th className="py-2.5 px-4 font-bold uppercase text-[11px] tracking-wider text-center">Resolved Issues</th>
+                <th className="py-2.5 px-4 font-bold uppercase text-[11px] tracking-wider text-center">First-Time Fix</th>
+                <th className="py-2.5 pl-4 pr-3 font-bold uppercase text-[11px] tracking-wider text-right">Satisfaction Score</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
               {data.scoreboard.map((tech) => (
-                <tr key={tech.id} className="hover:bg-secondary/20 transition-colors">
-                  <td className="py-3.5 pr-4 font-semibold text-foreground">{tech.name}</td>
+                <tr key={tech.id} className="hover:bg-[var(--surface-mint)]/25 transition-colors">
+                  <td className="py-3.5 pl-3 pr-4 font-semibold text-foreground">{tech.name}</td>
                   <td className="py-3.5 px-4 font-bold text-foreground text-center">
-                    <span className="inline-flex items-center justify-center bg-emerald-500/10 text-emerald-700 px-2.5 py-0.5 rounded-full text-[12px] font-bold">
+                    <span className="inline-flex items-center justify-center bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)] px-2.5 py-0.5 rounded-full text-[12px] font-bold">
                       {tech.resolvedCount}
                     </span>
                   </td>
@@ -50,7 +50,7 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
                       <div className="inline-flex items-center gap-1.5">
                         <span className="font-semibold text-foreground">{tech.firstTimeFixRate}%</span>
                         {(tech.disputedCount ?? 0) > 0 && (
-                          <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700">
+                          <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300">
                             {tech.disputedCount} disputed
                           </span>
                         )}
@@ -59,11 +59,11 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
                       <span className="text-muted-foreground text-[12px]">—</span>
                     )}
                   </td>
-                  <td className="py-3.5 pl-4 text-right">
+                  <td className="py-3.5 pl-4 pr-3 text-right">
                     {tech.averageRating !== null ? (
                       <div className="inline-flex items-center gap-1.5 justify-end">
                         <span className="font-bold text-foreground">{tech.averageRating.toFixed(1)}</span>
-                        <div className="flex gap-0.5 text-amber-400">
+                        <div className="flex gap-0.5 text-amber-500 dark:text-amber-400">
                           {[1, 2, 3, 4, 5].map((star) => (
                             <Star
                               key={star}

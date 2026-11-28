@@ -224,7 +224,7 @@ export function MyBuildingsWatchCard({
                     ? 'border-rose-500/35 bg-rose-500/10 text-rose-900 dark:text-rose-100'
                     : adv.severity === 'MAINTENANCE'
                       ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-100'
-                      : 'border-sky-500/30 bg-sky-500/10 text-sky-900 dark:text-sky-100'
+                      : 'border-[var(--surface-mint-border)]/70 bg-[var(--surface-mint)]/60 text-[#0F3D36] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#CFF5EA]'
                 )}
               >
                 <div className="flex items-start gap-2">
@@ -292,7 +292,7 @@ export function MyBuildingsWatchCard({
                           isSelected || isFilteredHere
                             ? 'bg-primary-foreground/20 text-primary-foreground'
                             : entry.summary.openCount > 0
-                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                               : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                         )}
                       >
@@ -457,7 +457,7 @@ export function MyBuildingsWatchCard({
                     {activeEntry.verifiedFixes.length > 0 && (
                       <div className="space-y-1.5 rounded-lg border border-border bg-card p-3">
                         <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                           Recent Verified Fixes
                         </h3>
                         <ul className="divide-y divide-border/50 text-[12px]">
@@ -474,7 +474,7 @@ export function MyBuildingsWatchCard({
                               </Link>
                               <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
                                 {fix.rating ? (
-                                  <span className="inline-flex items-center gap-0.5 text-amber-600 font-semibold">
+                                  <span className="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400 font-semibold">
                                     <Star className="h-3 w-3 fill-current" />
                                     {fix.rating}
                                   </span>

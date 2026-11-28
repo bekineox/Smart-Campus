@@ -34,7 +34,7 @@ export function CategoryDistribution({ stats }: { stats: AnalyticsStats }) {
             <Link
               key={category}
               href={`/admin/issues?category=${category}`}
-              className="group -mx-2 block space-y-1.5 rounded-md px-2 py-1.5 transition-colors hover:bg-secondary/50"
+              className="group -mx-2 block space-y-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--surface-mint)]/45"
             >
               <div className="flex items-center justify-between text-[12.5px]">
                 <span className="font-medium text-foreground group-hover:text-primary transition-colors">

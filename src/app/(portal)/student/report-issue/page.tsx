@@ -111,7 +111,7 @@ function CreateIssueContent() {
           <>
             <CreateIssueStepIndicator step={state.step} />
 
-            <Card className="border-border shadow-xs">
+            <Card className="border-border">
               <CardHeader className="pb-4">
                 <CardTitle className="text-[18px] font-semibold">
                   {state.step === 1 && 'Issue Details'}

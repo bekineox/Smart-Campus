@@ -79,7 +79,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
               alt={`After repair: ${item.title}`}
               className="h-full w-full object-cover"
             />
-            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-emerald-600/90 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
               <CheckCircle2 className="h-2.5 w-2.5" />
               After
             </span>
@@ -94,7 +94,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
           />
           <span
             className={`absolute bottom-2 left-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ${
-              mode === 'before' ? 'bg-black/70' : 'bg-emerald-600/90'
+              mode === 'before' ? 'bg-black/70' : 'bg-emerald-700'
             }`}
           >
             {mode === 'before' ? 'Before' : 'After Fix ✓'}
@@ -163,7 +163,7 @@ export function VerifiedImpactFeed({
           {awaitingVerification.length > 0 && (
             <Link
               href={`/student/issues/${awaitingVerification[0].id}`}
-              className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11.5px] font-semibold text-sky-700 transition-colors hover:bg-sky-500/20 dark:text-sky-300"
+              className="inline-flex items-center gap-1 rounded-full border border-teal-600/25 bg-[var(--color-status-verification)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--color-status-verification-fg)] transition-colors hover:bg-[var(--accent-hover)] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7] dark:hover:bg-teal-500/25"
             >
               {awaitingVerification.length} fix awaiting your verification
               <ArrowRight className="h-3 w-3" />
@@ -186,7 +186,7 @@ export function VerifiedImpactFeed({
           ))}
         </div>
       ) : visibleItems.length === 0 ? (
-        <Card className="py-6 shadow-xs">
+        <Card className="py-6">
           <CardContent className="text-center text-[13px] text-muted-foreground">
             Completed repairs with before/after photos will appear here as campus teams close issues.
           </CardContent>
@@ -198,7 +198,7 @@ export function VerifiedImpactFeed({
             return (
               <Card
                 key={item.id}
-                className="group flex flex-col overflow-hidden py-0 shadow-xs transition-colors hover:border-primary/40"
+                className="group flex flex-col overflow-hidden py-0 transition-all hover:border-primary/40 hover:shadow-card-hover"
               >
                 <BeforeAfterVisual item={item} />
 
@@ -237,7 +237,7 @@ export function VerifiedImpactFeed({
                         {item.affectedStudentsCount} helped
                       </span>
                       {item.rating ? (
-                        <span className="inline-flex items-center gap-0.5 font-semibold text-amber-500">
+                        <span className="inline-flex items-center gap-0.5 font-semibold text-amber-700 dark:text-amber-400">
                           <Star className="h-3 w-3 fill-current" />
                           {item.rating}/5
                         </span>

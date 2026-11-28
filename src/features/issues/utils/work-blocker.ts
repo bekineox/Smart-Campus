@@ -17,7 +17,7 @@ export const WORK_BLOCKER_OPTIONS: WorkBlockerOption[] = [
     description: 'Replacement components or consumables are on order or in procurement.',
     etaPlaceholder: 'e.g. Breaker module arriving Tue 10:00 AM',
     chipClassName:
-      'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
+      'border-amber-500/30 bg-amber-500/10 text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
   },
   {
     reason: 'EXTERNAL_VENDOR',
@@ -35,7 +35,7 @@ export const WORK_BLOCKER_OPTIONS: WorkBlockerOption[] = [
     description: 'Technician could not enter room, lab, or utility shaft; awaiting keyholder.',
     etaPlaceholder: 'e.g. Lab coordinator unlocking tomorrow 8:30 AM',
     chipClassName:
-      'border-sky-500/30 bg-sky-500/10 text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-300',
+      'border-teal-600/30 bg-teal-500/10 text-[#0F3D36] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
   },
   {
     reason: 'SAFETY_ISOLATION',

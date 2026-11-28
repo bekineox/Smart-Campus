@@ -138,7 +138,7 @@ export function ShiftAvailabilityMenu({
 
   return (
     <>
-      <div className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-[12px]">
+      <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-[12px]">
         <span className="text-muted-foreground">Status:</span>
         <select
           aria-label="My availability status"

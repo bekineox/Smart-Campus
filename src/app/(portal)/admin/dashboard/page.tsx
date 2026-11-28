@@ -99,16 +99,16 @@ export default function AdminDashboardPage() {
         <section aria-label="Campus issue lifecycle breakdown" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
             { label: 'Reported', value: dashboard.reported, href: '/admin/issues?status=REPORTED', dot: 'bg-primary' },
-            { label: 'Assigned', value: dashboard.assigned, href: '/admin/issues?status=ASSIGNED', dot: 'bg-violet-600' },
-            { label: 'In Progress', value: dashboard.inProgress, href: '/admin/issues?status=IN_PROGRESS', dot: 'bg-amber-600' },
-            { label: 'Verification', value: dashboard.verification, href: '/admin/issues?status=VERIFICATION', dot: 'bg-sky-600' },
-            { label: 'Resolved', value: dashboard.resolved, href: '/admin/issues?status=RESOLVED', dot: 'bg-emerald-600' },
-            { label: 'Rejected', value: dashboard.rejected, href: '/admin/issues?status=REJECTED', dot: 'bg-rose-600' },
+            { label: 'Assigned', value: dashboard.assigned, href: '/admin/issues?status=ASSIGNED', dot: 'bg-[#235347] dark:bg-[#8EB69B]' },
+            { label: 'In Progress', value: dashboard.inProgress, href: '/admin/issues?status=IN_PROGRESS', dot: 'bg-amber-600 dark:bg-amber-400' },
+            { label: 'Verification', value: dashboard.verification, href: '/admin/issues?status=VERIFICATION', dot: 'bg-teal-600 dark:bg-[#7FE0C7]' },
+            { label: 'Resolved', value: dashboard.resolved, href: '/admin/issues?status=RESOLVED', dot: 'bg-emerald-600 dark:bg-emerald-400' },
+            { label: 'Rejected', value: dashboard.rejected, href: '/admin/issues?status=REJECTED', dot: 'bg-rose-600 dark:bg-rose-400' },
           ].map((stage) => (
             <Link
               key={stage.label}
               href={stage.href}
-              className="group rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/30 hover:bg-secondary/30"
+              className="group rounded-xl border border-border bg-card px-4 py-3 shadow-card transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/45"
             >
               <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
                 <span className={`h-2 w-2 rounded-full ${stage.dot}`} aria-hidden="true" />
@@ -123,8 +123,13 @@ export default function AdminDashboardPage() {
 
         {/* Primary Executive KPIs */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {overviewCards.map((card) => (
-            <OverviewMetricCard key={card.label} metric={card} isLoading={isLoading} />
+          {overviewCards.map((card, index) => (
+            <OverviewMetricCard
+              key={card.label}
+              metric={card}
+              variant={index === 0 ? 'mint' : 'default'}
+              isLoading={isLoading}
+            />
           ))}
         </div>
 
@@ -143,7 +148,7 @@ export default function AdminDashboardPage() {
                     {dashboard.resolutionRate}% campus resolution rate · {dashboard.assignmentRate}% assigned · avg. {avgResolutionLabel} to resolve
                   </p>
                 </div>
-                <div className="inline-flex h-8 items-center gap-1.5 self-start rounded-md border border-border bg-secondary/50 px-2.5 text-[11px] font-medium text-muted-foreground">
+                <div className="inline-flex h-8 items-center gap-1.5 self-start rounded-lg border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/55 px-2.5 text-[11px] font-medium text-secondary-foreground">
                   <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
                   Last 8 months
                 </div>
@@ -194,7 +199,7 @@ export default function AdminDashboardPage() {
                         <Link
                           key={category}
                           href={`/admin/issues?category=${category}`}
-                          className="group -mx-2 block rounded-md px-2 py-1.5 transition-colors hover:bg-secondary/40"
+                          className="group -mx-2 block rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--surface-mint)]/45"
                         >
                           <div className="flex items-center justify-between text-[12.5px]">
                             <span className="font-medium text-foreground group-hover:text-primary transition-colors">

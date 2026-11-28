@@ -259,7 +259,7 @@ export function QrAssetScannerDialog({
 
         <div className="space-y-4 p-5">
           {/* Camera Viewfinder */}
-          <div className="relative overflow-hidden rounded-lg border border-border bg-slate-950 aspect-[16/10] flex items-center justify-center">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-[#051F20] aspect-[16/10] flex items-center justify-center">
             <video
               ref={videoRef}
               playsInline
@@ -277,7 +277,7 @@ export function QrAssetScannerDialog({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 flex items-center justify-center"
                 >
-                  <div className="h-36 w-36 rounded-xl border-2 border-primary/80 shadow-[0_0_0_9999px_rgba(2,6,23,0.35)]" />
+                  <div className="h-36 w-36 rounded-xl border-2 border-primary/80 shadow-[0_0_0_9999px_rgba(5,31,32,0.45)]" />
                 </div>
                 <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white">
                   <Camera className="h-3 w-3 text-emerald-400" aria-hidden="true" />
@@ -287,17 +287,17 @@ export function QrAssetScannerDialog({
             )}
 
             {cameraState === 'starting' && (
-              <div className="flex flex-col items-center gap-2 text-slate-300">
+              <div className="flex flex-col items-center gap-2 text-[#DAF1DE]/80">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
                 <p className="text-[12.5px]">Starting camera scanner...</p>
               </div>
             )}
 
             {cameraState === 'unavailable' && (
-              <div className="flex flex-col items-center gap-2 px-6 text-center text-slate-300">
+              <div className="flex flex-col items-center gap-2 px-6 text-center text-[#DAF1DE]/80">
                 <CameraOff className="h-7 w-7 text-amber-400" aria-hidden="true" />
                 <p className="text-[12.5px] font-medium text-white">Camera preview unavailable</p>
-                <p className="text-[11.5px] text-slate-300">{cameraError}</p>
+                <p className="text-[11.5px] text-[#DAF1DE]/80">{cameraError}</p>
                 <Button
                   type="button"
                   size="sm"

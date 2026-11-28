@@ -18,9 +18,9 @@ const stateStyles = {
   },
   verification: {
     icon: AlertCircle,
-    text: 'text-violet-700 dark:text-violet-400',
-    bg: 'bg-violet-500/5',
-    bar: 'bg-violet-500',
+    text: 'text-[#0F3D36] dark:text-[#7FE0C7]',
+    bg: 'bg-[var(--color-status-verification)]/60 dark:bg-teal-500/10',
+    bar: 'bg-teal-700 dark:bg-[#7FE0C7]',
   },
   overdue: {
     icon: AlertCircle,

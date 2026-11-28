@@ -12,8 +12,8 @@ export function PageHeader({
       className={cn(
         'flex flex-col gap-4 md:flex-row md:items-center md:justify-between',
         variant === 'banner'
-          ? 'rounded-lg border border-border bg-card px-6 py-5 shadow-xs'
-          : 'pb-5 border-b border-border/60',
+          ? 'rounded-xl border border-border bg-card px-6 py-5 shadow-card'
+          : 'pb-5 border-b border-border/80',
         className
       )}
       {...props}

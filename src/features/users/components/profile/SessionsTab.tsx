@@ -29,7 +29,7 @@ export const SessionsTab = ({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-8 overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm">
+      <div className="mb-8 overflow-hidden rounded-xl border border-border/60 bg-card shadow-card">
         <div className="space-y-6 p-6 md:p-8">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -73,14 +73,14 @@ export const SessionsTab = ({
                 {(securityInfo?.loginHistory?.length ?? 0) > 0 ? (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-border/60 bg-secondary/40">
-                        <th className="p-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      <tr className="border-b border-border/60 bg-[var(--surface-mint)]/45">
+                        <th className="p-3 text-left text-xs font-medium uppercase tracking-wider text-secondary-foreground">
                           Device
                         </th>
-                        <th className="p-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <th className="p-3 text-left text-xs font-medium uppercase tracking-wider text-secondary-foreground">
                           IP Address
                         </th>
-                        <th className="p-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <th className="p-3 text-right text-xs font-medium uppercase tracking-wider text-secondary-foreground">
                           Last Active
                         </th>
                       </tr>
@@ -95,7 +95,7 @@ export const SessionsTab = ({
                         const deviceStr = parseUserAgent(entry.userAgent);
 
                         return (
-                          <tr key={entry.id} className="transition-colors hover:bg-secondary/20">
+                          <tr key={entry.id} className="transition-colors hover:bg-[var(--surface-mint)]/25">
                             <td className="p-4">
                               <div className="flex items-center gap-3">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-muted-foreground">

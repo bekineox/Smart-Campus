@@ -19,7 +19,7 @@ export function MapPinInfo({ latitude, longitude, location }: MapPinInfoProps) {
         <MapPin className="h-4 w-4 text-primary" />
         <h3 className="text-[16px] font-bold text-foreground">Map Pin</h3>
       </div>
-      <div className="relative overflow-hidden rounded-lg border border-primary/20 bg-[radial-gradient(circle_at_center,rgba(27,79,216,0.16)_0,rgba(27,79,216,0.16)_2px,transparent_2px)] bg-[length:20px_20px] p-4">
+      <div className="relative overflow-hidden rounded-lg border border-primary/20 bg-[var(--surface-mint)]/25 bg-[radial-gradient(circle_at_center,rgba(15,107,91,0.18)_0,rgba(15,107,91,0.18)_2px,transparent_2px)] bg-[length:20px_20px] p-4">
         <div className="rounded-lg bg-background/90 p-3 backdrop-blur-sm">
           <p className="text-[13px] font-semibold text-foreground">
             {Number(latitude).toFixed(5)}, {Number(longitude).toFixed(5)}

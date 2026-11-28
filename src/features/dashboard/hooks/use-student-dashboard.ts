@@ -91,8 +91,8 @@ export function useStudentDashboard() {
       value: votesContributed,
       subtitle: "Campus reports you endorsed",
       icon: ThumbsUp,
-      color: "text-violet-600 dark:text-violet-400",
-      bg: "bg-violet-500/10",
+      color: "text-[#0F6B5B] dark:text-[#7FE0C7]",
+      bg: "bg-[var(--accent)] dark:bg-[#163832]",
       href: "/student/issues?voted=true",
     },
   ];

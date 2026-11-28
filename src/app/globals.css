@@ -1,21 +1,22 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
 
-  /* Semantic status colors (WCAG compliant) */
-  --color-status-open: #EBF3FF;
-  --color-status-open-fg: #1650B8;
-  --color-status-assigned: #F3EEFF;
-  --color-status-assigned-fg: #6D28D9;
+  /* Semantic status colors (WCAG AA compliant) */
+  --color-status-open: #DAF1DE;
+  --color-status-open-fg: #163832;
+  --color-status-assigned: #EDE9FE;
+  --color-status-assigned-fg: #5B21B6;
   --color-status-progress: #FEF3C7;
   --color-status-progress-fg: #92400E;
-  --color-status-verification: #E0F2FE;
-  --color-status-verification-fg: #0369A1;
-  --color-status-resolved: #DCFCE7;
-  --color-status-resolved-fg: #166534;
+  --color-status-verification: #CFF5EA;
+  --color-status-verification-fg: #0F3D36;
+  --color-status-resolved: #BFEFD9;
+  --color-status-resolved-fg: #0B2B26;
   --color-status-critical: #FFE4E6;
   --color-status-critical-fg: #BE123C;
 
@@ -27,86 +28,98 @@
 
 /* ── Smart Campus Design System ── */
 :root {
-  /* Brand - SRMS Royal Blue */
-  --primary: #1D63DC;
-  --primary-hover: #1650B8;
+  /* Brand - Forest Emerald & Teal */
+  --primary: #0F6B5B;
+  --primary-hover: #0F3D36;
   --primary-foreground: #FFFFFF;
-  
-  /* Accent: Soft Sky Blue wash for interactive highlights */
-  --accent: #EBF3FF;
-  --accent-hover: #DBEAFE;
-  --accent-foreground: #1650B8;
+
+  /* Accent: Soft Mint wash for interactive highlights */
+  --accent: #CFF5EA;
+  --accent-hover: #B5EEDF;
+  --accent-foreground: #0B2B26;
 
   /* Semantic */
-  --success: #16A34A;
-  --warning: #D97706;
+  --success: #0F6B5B;
+  --warning: #B45309;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  --info: #1D63DC;
-  --purple: #7C3AED;
-  --teal: #0284C7;
+  --info: #0F6B5B;
+  --purple: #6D28D9;
+  --teal: #1CA88A;
 
-  /* Neutrals */
-  --background: #F6F8FC; /* Cool airy surface */
-  --foreground: #1E293B; /* Primary Text */
-  --card: #FFFFFF; /* Surface Elevated */
-  --card-foreground: #1E293B;
+  /* Neutrals & Mint Surfaces (3rd Ref SaaS Palette) */
+  --background: #F5F9F7;
+  --foreground: #051F20;
+  --card: #FFFFFF;
+  --card-foreground: #051F20;
   --popover: #FFFFFF;
-  --popover-foreground: #1E293B;
-  
-  --secondary: #EEF2F9;
-  --secondary-foreground: #334155; /* Secondary Text */
-  
-  --muted: #F1F5FB;
-  --muted-foreground: #4B5B73; /* Muted Text (WCAG AA compliant on light & banner surfaces) */
-  
-  --border: #E2E8F0; /* Border */
-  --input: #E2E8F0;
-  --ring: #1D63DC;
-  
-  --radius: 6px; /* Restrained radius */
+  --popover-foreground: #051F20;
+
+  --secondary: #EAF4EE;
+  --secondary-foreground: #235347;
+
+  --muted: #EDF5F0;
+  --muted-foreground: #3E5C50;
+
+  --surface-mint: #DAF1DE;
+  --surface-mint-border: #8EB69B;
+
+  --border: #D7E7DE;
+  --input: #D7E7DE;
+  --ring: #0F6B5B;
+
+  --radius: 8px;
 
   /* Sidebar */
   --sidebar-bg: #FFFFFF;
-  --sidebar-border: #E2E8F0;
-  --sidebar-text: #475569;
+  --sidebar-border: #D7E7DE;
+  --sidebar-text: #235347;
   --sidebar-text-active: #FFFFFF;
-  --sidebar-item-hover: #EEF4FF;
-  --sidebar-item-active: #1D63DC;
+  --sidebar-item-hover: #DAF1DE;
+  --sidebar-item-active: #0F6B5B;
 }
 
 .dark {
-  --background: #0B1120;
-  --foreground: #F8FAFC;
-  --card: #111827;
-  --card-foreground: #F8FAFC;
-  --popover: #111827;
-  --popover-foreground: #F8FAFC;
-  
-  --primary: #2563EB;
-  --primary-hover: #1D4ED8;
-  --primary-foreground: #FFFFFF;
-  
-  --accent: #1E3A8A;
-  --accent-hover: #1D4ED8;
-  --accent-foreground: #DBEAFE;
+  --background: #051F20;
+  --foreground: #DAF1DE;
+  --card: #0B2B26;
+  --card-foreground: #DAF1DE;
+  --popover: #0B2B26;
+  --popover-foreground: #DAF1DE;
 
-  --secondary: #1E293B;
-  --secondary-foreground: #CBD5E1;
-  
-  --muted: #1E293B;
-  --muted-foreground: #94A3B8;
-  
-  --border: #1E293B;
-  --input: #1E293B;
-  --ring: #3B82F6;
+  --primary: #1CA88A;
+  --primary-hover: #7FE0C7;
+  --primary-foreground: #051F20;
 
-  --sidebar-bg: #0F172A;
-  --sidebar-border: #1E293B;
-  --sidebar-text: #94A3B8;
+  --accent: #163832;
+  --accent-hover: #235347;
+  --accent-foreground: #7FE0C7;
+
+  --secondary: #163832;
+  --secondary-foreground: #DAF1DE;
+
+  --muted: #163832;
+  --muted-foreground: #8EB69B;
+
+  --surface-mint: #163832;
+  --surface-mint-border: #235347;
+
+  --destructive: #F87171;
+  --destructive-foreground: #051F20;
+
+  --color-status-resolved: #0F3D36;
+  --color-status-resolved-fg: #7FE0C7;
+
+  --border: #163832;
+  --input: #163832;
+  --ring: #1CA88A;
+
+  --sidebar-bg: #0B2B26;
+  --sidebar-border: #163832;
+  --sidebar-text: #8EB69B;
   --sidebar-text-active: #FFFFFF;
-  --sidebar-item-hover: #1E293B;
-  --sidebar-item-active: #2563EB;
+  --sidebar-item-hover: #163832;
+  --sidebar-item-active: #0F6B5B;
 }
 
 @theme inline {
@@ -124,7 +137,10 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
+  --color-surface-mint: var(--surface-mint);
+  --color-surface-mint-border: var(--surface-mint-border);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -135,6 +151,12 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-text-active: var(--sidebar-text-active);
+  --color-sidebar-item-hover: var(--sidebar-item-hover);
+  --color-sidebar-item-active: var(--sidebar-item-active);
   --radius-sm: 6px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -159,8 +181,8 @@
 
 /* ── Status System (WCAG — dot + text, not color-only) ── */
 @layer utilities {
-  .shadow-card { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03); }
-  .shadow-card-hover { box-shadow: 0 8px 20px rgba(29, 99, 220, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04); }
+  .shadow-card { box-shadow: 0 2px 10px rgba(5, 31, 32, 0.04), 0 1px 2px rgba(15, 107, 91, 0.03); }
+  .shadow-card-hover { box-shadow: 0 8px 20px rgba(15, 107, 91, 0.10), 0 2px 6px rgba(5, 31, 32, 0.04); }
 
   /* Legacy badge aliases (subdued) */
   .badge-open { background-color: var(--color-status-open); color: var(--color-status-open-fg); }
@@ -183,7 +205,7 @@
   }
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #051F20 !important;
   }
   aside,
   header {

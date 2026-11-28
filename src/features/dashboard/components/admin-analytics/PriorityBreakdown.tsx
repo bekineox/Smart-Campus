@@ -9,7 +9,7 @@ const PRIORITY_BAR_COLORS: Record<string, string> = {
   CRITICAL: "bg-rose-600",
   HIGH: "bg-orange-500",
   MEDIUM: "bg-amber-500",
-  LOW: "bg-slate-400",
+  LOW: "bg-[var(--surface-mint-border)] dark:bg-[#8EB69B]",
 };
 
 export function PriorityBreakdown({ stats }: { stats: AnalyticsStats }) {
@@ -34,7 +34,7 @@ export function PriorityBreakdown({ stats }: { stats: AnalyticsStats }) {
             <Link
               key={priority}
               href={`/admin/issues?priority=${priority}`}
-              className="group -mx-2 block space-y-1.5 rounded-md px-2 py-1.5 transition-colors hover:bg-secondary/50"
+              className="group -mx-2 block space-y-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--surface-mint)]/45"
             >
               <div className="flex items-center justify-between gap-2">
                 <PriorityBadge priority={priority} />

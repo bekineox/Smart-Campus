@@ -177,7 +177,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/50 bg-card px-4 md:px-6">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/80 bg-card px-4 md:px-6">
       {/* Left: Mobile menu + Breadcrumbs or Title */}
       <div className="flex items-center gap-3 min-w-0">
         <MobileMenuTrigger />
@@ -225,7 +225,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="Search..."
-              className="pl-9 w-56 h-8 text-[13px] bg-secondary border-transparent focus:bg-card focus:border-primary/40 rounded-lg"
+              className="pl-9 w-56 h-8 text-[13px] bg-secondary border-border/60 focus:bg-card focus:border-ring rounded-lg"
               value={searchQuery || ''}
               onChange={(e) => onSearchQueryChange(e.target.value)}
             />
@@ -236,7 +236,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         <button
           type="button"
           onClick={toggleTheme}
-          className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-secondary/60 transition-colors text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-accent/70 transition-colors text-muted-foreground hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
         >
@@ -251,7 +251,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         <div className="relative" ref={notifRef}>
           <button
             onClick={() => setIsNotifOpen(!isNotifOpen)}
-            className="relative w-8 h-8 rounded-md flex items-center justify-center hover:bg-secondary/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="relative w-8 h-8 rounded-lg flex items-center justify-center hover:bg-accent/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             title="Notifications"
             aria-label={`Notifications${unreadCount > 0 ? ` — ${unreadCount} unread` : ''}`}
             aria-expanded={isNotifOpen}
@@ -266,12 +266,12 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
 
           {/* Notification Dropdown Panel */}
           {isNotifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-lg shadow-lg bg-popover border border-border/60 z-50 overflow-hidden">
+            <div className="absolute right-0 mt-2 w-80 rounded-xl shadow-card-hover bg-popover border border-border z-50 overflow-hidden">
               <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <h3 className="text-[14px] font-semibold text-foreground">Notifications</h3>
                   {unreadCount > 0 && (
-                    <span className="text-[11px] font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-medium text-accent-foreground bg-accent px-2 py-0.5 rounded-full">
                       {unreadCount} new
                     </span>
                   )}
@@ -301,8 +301,8 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                       href={notif.issueId ? `${roleBasePath}/issues/${notif.issueId}` : `${roleBasePath}/notifications`}
                       onClick={() => setIsNotifOpen(false)}
                       className={cn(
-                        'flex items-start gap-3 px-4 py-3 hover:bg-secondary/40 transition-colors border-b border-border/20 last:border-0',
-                        !notif.read && 'bg-secondary/20',
+                        'flex items-start gap-3 px-4 py-3 hover:bg-secondary/60 transition-colors border-b border-border/40 last:border-0',
+                        !notif.read && 'bg-accent/35',
                       )}
                     >
                       <div className="mt-1.5 shrink-0">
@@ -345,7 +345,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[12px] font-semibold text-primary hover:ring-2 hover:ring-primary/25 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="w-8 h-8 rounded-full bg-accent ring-1 ring-primary/15 flex items-center justify-center text-[12px] font-semibold text-accent-foreground hover:ring-2 hover:ring-ring/45 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             title="User Menu"
             aria-label="User menu"
             aria-expanded={isUserMenuOpen}
@@ -354,7 +354,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           </button>
 
           {isUserMenuOpen && (
-            <div className="absolute right-0 mt-2 w-52 rounded-md shadow-lg bg-popover border border-border/60 py-1 z-50">
+            <div className="absolute right-0 mt-2 w-52 rounded-xl shadow-card-hover bg-popover border border-border py-1 z-50">
               <div className="px-3 py-2.5 border-b border-border/40">
                 <p className="text-[13px] font-medium text-foreground truncate">{user?.name || 'Loading...'}</p>
                 <p className="text-[11px] text-muted-foreground truncate">{user?.email || 'Loading...'}</p>
@@ -363,7 +363,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                 <Link
                   href={settingsPath}
                   onClick={() => setIsUserMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-secondary/60 transition-colors"
+                  className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors"
                 >
                   <User className="w-4 h-4 text-muted-foreground" /> Profile & Settings
                 </Link>

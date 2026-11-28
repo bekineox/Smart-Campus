@@ -10,7 +10,7 @@ export const SLA_PILL_STYLES: Record<SlaInfo['state'], string> = {
   'on-track':
     'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
   verification:
-    'border-sky-500/20 bg-sky-500/10 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
+    'border-teal-600/25 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
   resolved: 'border-border bg-secondary/70 text-muted-foreground',
   rejected: 'border-border bg-secondary/70 text-muted-foreground',
 };

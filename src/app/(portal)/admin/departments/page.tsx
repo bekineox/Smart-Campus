@@ -142,13 +142,13 @@ export default function DepartmentsAdminPage() {
                     return (
                       <div
                         key={dept.id}
-                        className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-secondary/30"
+                        className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-[var(--surface-mint)]/30"
                       >
                         <Link
                           href={`/admin/departments/${dept.id}`}
                           className="group flex min-w-0 flex-1 items-center gap-3"
                         >
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--surface-mint-border)]/45 bg-[var(--surface-mint)] text-primary dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
                             <Building2 className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">
@@ -173,7 +173,7 @@ export default function DepartmentsAdminPage() {
                         <div className="flex items-center gap-2">
                           <Link
                             href={`/admin/departments/${dept.id}`}
-                            className="rounded-md border border-border bg-background px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-primary/30 hover:bg-secondary"
+                            className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/45"
                           >
                             View workload
                           </Link>
