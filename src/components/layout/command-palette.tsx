@@ -6,8 +6,11 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import {
   Bell,
   CornerDownLeft,
+  FileText,
+  Loader2,
   LogOut,
   Moon,
+  QrCode,
   Search,
   Settings,
   Sun,
@@ -18,6 +21,14 @@ import { logout } from '@/lib/api';
 import { useSession } from '@/components/providers/session-provider';
 import { useTheme } from '@/components/providers/theme-provider';
 import { getNavigationForRole } from '@/lib/navigation.config';
+import { fetchIssuesPage } from '@/features/issues/utils/fetch-issues';
+import { formatIssueTicketId } from '@/lib/design-system';
+import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
+import {
+  buildStudentQuickReportPath,
+  parseQrScanParams,
+  searchAssetPresets,
+} from '@/features/issues/utils/qr-location';
 
 interface PaletteAction {
   id: string;
@@ -53,10 +64,15 @@ export function CommandPalette() {
   const router = useRouter();
   const { role, isManager, roleBasePath } = useSession();
   const { theme, toggleTheme } = useTheme();
+  const { assets } = useCampusAssets();
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [liveIssues, setLiveIssues] = useState<
+    Array<{ id: string; title: string; category: string; location: string; status: string }>
+  >([]);
+  const [isSearchingIssues, setIsSearchingIssues] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingGRef = useRef(false);
   const chordTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -125,16 +141,94 @@ export function CommandPalette() {
     return items;
   }, [navConfig, roleBasePath, router, theme, toggleTheme]);
 
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!open || trimmed.length < 2) {
+      setLiveIssues([]);
+      setIsSearchingIssues(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsSearchingIssues(true);
+
+    const timer = window.setTimeout(() => {
+      fetchIssuesPage<{
+        id: string;
+        title: string;
+        category: string;
+        location: string;
+        status: string;
+      }>({ search: trimmed, limit: 5 })
+        .then(({ data }) => {
+          if (!cancelled) {
+            setLiveIssues(data);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setLiveIssues([]);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setIsSearchingIssues(false);
+          }
+        });
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [open, query]);
+
   const filteredActions = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return actions;
-    return actions.filter(
-      (action) =>
-        action.label.toLowerCase().includes(trimmed) ||
-        action.group.toLowerCase().includes(trimmed) ||
-        (action.keywords?.toLowerCase().includes(trimmed) ?? false)
-    );
-  }, [actions, query]);
+    const baseMatches = !trimmed
+      ? actions
+      : actions.filter(
+          (action) =>
+            action.label.toLowerCase().includes(trimmed) ||
+            action.group.toLowerCase().includes(trimmed) ||
+            (action.keywords?.toLowerCase().includes(trimmed) ?? false)
+        );
+
+    if (trimmed.length < 2) {
+      return baseMatches;
+    }
+
+    const issueActions: PaletteAction[] = liveIssues.map((issue) => ({
+      id: `issue-${issue.id}`,
+      label: `${formatIssueTicketId(issue.id, issue.category)} · ${issue.title}`,
+      group: 'Matching Tickets',
+      icon: FileText,
+      keywords: `${issue.location} ${issue.status}`,
+      onSelect: () => router.push(`${roleBasePath}/issues/${issue.id}`),
+    }));
+
+    const matchedAssets = searchAssetPresets(trimmed, assets).slice(0, 4);
+    const assetActions: PaletteAction[] = matchedAssets.map((asset) => {
+      const targetUrl =
+        role === 'STUDENT' || !role
+          ? buildStudentQuickReportPath(
+              parseQrScanParams(new URLSearchParams({ assetId: asset.assetId }), assets)!,
+              { quick: true }
+            )
+          : `${roleBasePath}/qr-stickers/preview?assetId=${encodeURIComponent(asset.assetId)}`;
+
+      return {
+        id: `asset-${asset.assetId}`,
+        label: `${asset.assetId} · ${asset.building} (${asset.room})`,
+        group: 'Campus Assets & QR',
+        icon: QrCode,
+        keywords: `${asset.assetLabel} ${asset.category}`,
+        onSelect: () => router.push(targetUrl),
+      };
+    });
+
+    return [...issueActions, ...assetActions, ...baseMatches];
+  }, [actions, assets, liveIssues, query, role, roleBasePath, router]);
 
   const groupedActions = useMemo(() => {
     const groups = new Map<string, PaletteAction[]>();
@@ -267,10 +361,13 @@ export function CommandPalette() {
                   setQuery(e.target.value);
                   setActiveIndex(0);
                 }}
-                placeholder="Type a page or action..."
+                placeholder="Search tickets, QR assets, or pages..."
                 className="h-11 w-full bg-transparent text-[13.5px] text-foreground placeholder:text-muted-foreground focus:outline-none"
-                aria-label="Search navigation and quick actions"
+                aria-label="Search navigation, tickets, and campus assets"
               />
+              {isSearchingIssues && (
+                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
+              )}
               <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                 Esc
               </kbd>

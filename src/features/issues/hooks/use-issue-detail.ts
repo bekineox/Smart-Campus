@@ -2,7 +2,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
 import { uploadIssueAfterPhoto } from '@/features/issues/utils/upload-client';
 import type { DiagnosticSummaryDto, WorkBlockerReason } from '@/shared';
-import type { IssueDetailData, IssueStatus, WorkLog } from '@/features/issues/components/detail/types';
+import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
+import type { IssueDetailData, IssueStatus } from '@/features/issues/components/detail/types';
 
 export function useIssueDetail(issueId: string, token: string | null | undefined) {
   const queryClient = useQueryClient();
@@ -35,7 +36,47 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
     enabled: Boolean(token && issueId),
   });
 
-  const workLogs: WorkLog[] = [];
+  const workLogs = issue?.workLogs ?? [];
+
+  const assignedDepartmentId = issue?.assignedDepartmentId ?? '';
+  const { data: staffMembers = [] } = useQuery<StaffWorkloadMember[]>({
+    queryKey: ['department-staff', assignedDepartmentId, token],
+    queryFn: async () => {
+      const response = await fetchWithAuth(
+        `/api/users/department-staff?departmentId=${encodeURIComponent(assignedDepartmentId)}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      if (!response.ok) return [];
+      return response.json();
+    },
+    enabled: Boolean(token && assignedDepartmentId),
+  });
+
+  const assignStaffMutation = useMutation({
+    mutationFn: async (staffId: string) => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ assignedStaffId: staffId || null }),
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message ?? 'Failed to assign staff member');
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff', assignedDepartmentId] });
+    },
+  });
 
   const { data: profile } = useQuery({
     queryKey: ['profile'],
@@ -134,11 +175,13 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
 
   return {
     departments,
+    staffMembers,
     issue,
     issueLoading,
     workLogs,
     profile,
     routeDepartmentMutation,
+    assignStaffMutation,
     updateStatusMutation,
     uploadAfterPhotoMutation,
     setBlockerMutation,

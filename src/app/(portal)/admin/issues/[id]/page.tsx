@@ -26,10 +26,12 @@ export default function AdminIssueDetailPage() {
 
   const {
     departments,
+    staffMembers,
     issue,
     issueLoading,
     profile,
     routeDepartmentMutation,
+    assignStaffMutation,
     updateStatusMutation,
     uploadAfterPhotoMutation,
     setBlockerMutation,
@@ -78,7 +80,7 @@ export default function AdminIssueDetailPage() {
       permissions={{
         canEdit: true,
         canAssignDepartment: true,
-        canAssignStaff: false,
+        canAssignStaff: Boolean(issue.assignedDepartmentId),
         canChangeStatus: true,
         canComment: true,
         canViewInternalNotes: true,
@@ -91,6 +93,7 @@ export default function AdminIssueDetailPage() {
       currentUserId={currentUserId ?? ''}
       typingUsers={typingUsers}
       departments={departments.filter((d) => d.isOperational)}
+      staffMembers={staffMembers}
       isUpdatingStatus={updateStatusMutation.isPending}
       isUploadingAfterPhoto={uploadAfterPhotoMutation.isPending}
       uploadAfterPhotoError={
@@ -99,6 +102,7 @@ export default function AdminIssueDetailPage() {
           : null
       }
       isAssigningDepartment={routeDepartmentMutation.isPending}
+      isAssigningStaff={assignStaffMutation.isPending}
       isSendingComment={sendMutation.isPending}
       isDeletingComment={deleteMutation.isPending}
       isSavingBlocker={setBlockerMutation.isPending}
@@ -113,6 +117,7 @@ export default function AdminIssueDetailPage() {
       onSaveBlocker={(payload) => setBlockerMutation.mutate(payload)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}
       onAssignDepartment={(deptId) => routeDepartmentMutation.mutate(deptId)}
+      onAssignStaff={(staffId) => assignStaffMutation.mutate(staffId)}
       onSendComment={(content, imageUrl, isInternal) =>
         sendMutation.mutate({ content, imageUrl, isInternal })
       }
