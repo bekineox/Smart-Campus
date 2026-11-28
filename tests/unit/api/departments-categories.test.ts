@@ -17,7 +17,11 @@ const mocks = vi.hoisted(() => {
     routingRuleUpdate: vi.fn(),
     routingRuleDeleteMany: vi.fn(),
     issueGroupBy: vi.fn(),
+    issueFindMany: vi.fn(),
     issueUpdateMany: vi.fn(),
+    userFindMany: vi.fn(),
+    slaPolicyFindUnique: vi.fn(),
+    auditLogFindMany: vi.fn(),
     preventiveUpdateMany: vi.fn(),
   };
 
@@ -40,7 +44,17 @@ const mocks = vi.hoisted(() => {
     },
     issue: {
       groupBy: fns.issueGroupBy,
+      findMany: fns.issueFindMany,
       updateMany: fns.issueUpdateMany,
+    },
+    user: {
+      findMany: fns.userFindMany,
+    },
+    slaPolicy: {
+      findUnique: fns.slaPolicyFindUnique,
+    },
+    auditLog: {
+      findMany: fns.auditLogFindMany,
     },
     preventiveSchedule: {
       updateMany: fns.preventiveUpdateMany,
@@ -65,11 +79,15 @@ vi.mock('@/lib/audit', () => ({
 
 import { GET as getCategories } from '@/app/api/categories/route';
 import { POST as createDepartment } from '@/app/api/users/departments/route';
-import { PATCH as updateDepartment } from '@/app/api/users/departments/[id]/route';
+import {
+  GET as getDepartmentWorkload,
+  PATCH as updateDepartment,
+} from '@/app/api/users/departments/[id]/route';
 
 describe('Dynamic department & category synchronization APIs', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.auditLogFindMany.mockResolvedValue([]);
     mocks.getAuthUser.mockResolvedValue({
       id: 'admin-1',
       email: 'admin@university.edu',
@@ -168,5 +186,64 @@ describe('Dynamic department & category synchronization APIs', () => {
         isOperational: true,
       })
     );
+  });
+
+  it('returns detailed workload summary, staff roster, and queue for GET /api/users/departments/[id]', async () => {
+    mocks.departmentFindUnique.mockResolvedValue({
+      id: 'dept-dorm',
+      name: 'Dormitory',
+      isOperational: true,
+    });
+    mocks.userFindMany.mockResolvedValue([
+      {
+        id: 'staff-1',
+        name: 'Dorm Lead',
+        email: 'lead@university.edu',
+        isManager: true,
+        isActive: true,
+        availability: 'AVAILABLE',
+        specialty: 'Locks',
+      },
+    ]);
+    const now = new Date();
+    mocks.issueFindMany.mockResolvedValue([
+      {
+        id: 'issue-1',
+        title: 'Dorm sink leak',
+        category: 'DORMITORY',
+        status: 'IN_PROGRESS',
+        priority: 'HIGH',
+        location: 'Dorm A',
+        assignedStaffId: 'staff-1',
+        createdAt: now,
+        updatedAt: now,
+        rating: null,
+        affectedStudentsCount: 5,
+        author: { id: 'stu-1', name: 'Alice' },
+        assignedStaff: { id: 'staff-1', name: 'Dorm Lead', availability: 'AVAILABLE' },
+      },
+    ]);
+    mocks.routingRuleFindMany.mockResolvedValue([
+      { category: 'DORMITORY', autoAssign: true },
+    ]);
+    mocks.slaPolicyFindUnique.mockResolvedValue(null);
+
+    const res = await getDepartmentWorkload(
+      new Request('http://localhost/api/users/departments/dept-dorm'),
+      { params: Promise.resolve({ id: 'dept-dorm' }) }
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.department.name).toBe('Dormitory');
+    expect(body.summary).toEqual(
+      expect.objectContaining({
+        totalIssues: 1,
+        openIssues: 1,
+        staffCount: 1,
+        activeStaffCount: 1,
+      })
+    );
+    expect(body.staffWorkload[0].activeCount).toBe(1);
+    expect(body.issues).toHaveLength(1);
   });
 });
