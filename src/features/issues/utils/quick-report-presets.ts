@@ -222,12 +222,165 @@ export const QUICK_SYMPTOMS_BY_CATEGORY: Record<string, QuickSymptomPreset[]> = 
       defaultPriority: 'CRITICAL',
     },
   ],
+  LAB: [
+    {
+      id: 'lab-fume-hood',
+      label: 'Fume hood / ventilation',
+      title: 'Lab fume hood or exhaust alarm',
+      description: 'Laboratory ventilation airflow or fume hood sash alarm requires urgent inspection.',
+      defaultPriority: 'CRITICAL',
+    },
+    {
+      id: 'lab-bench-power',
+      label: 'Bench power / gas valve',
+      title: 'Lab workstation power or utility fault',
+      description: 'Benchtop outlet, circuit breaker, or water/gas valve is unresponsive.',
+      defaultPriority: 'HIGH',
+    },
+    {
+      id: 'lab-equipment',
+      label: 'Lab instrument error',
+      title: 'Shared lab equipment malfunction',
+      description: 'Laboratory instrument or calibration unit is showing a fault or failing to start.',
+      defaultPriority: 'HIGH',
+    },
+    {
+      id: 'lab-safety-shower',
+      label: 'Eyewash / safety fixture',
+      title: 'Lab safety station or spill kit check',
+      description: 'Eyewash station, safety shower, or hazard containment fixture needs servicing.',
+      defaultPriority: 'CRITICAL',
+    },
+  ],
 };
+
+function getDomainSymptomsForKey(key: string): QuickSymptomPreset[] | null {
+  if (/(^|_)(IT|TECH|NETWORK|WIFI|INTERNET|COMPUT|SOFTWARE|AV|MEDIA|HELPDESK)($|_)/.test(key)) {
+    return [
+      {
+        id: `${key.toLowerCase()}-wifi-down`,
+        label: 'Wi-Fi / network down',
+        title: 'Campus Wi-Fi or network outage',
+        description: 'Unable to connect to campus wireless or wired Ethernet in this room.',
+        defaultPriority: 'HIGH',
+      },
+      {
+        id: `${key.toLowerCase()}-av-projector`,
+        label: 'Projector / screen no signal',
+        title: 'Classroom display or AV link unresponsive',
+        description: 'HDMI, wireless casting, or projector output fails to display.',
+        defaultPriority: 'HIGH',
+      },
+      {
+        id: `${key.toLowerCase()}-ethernet-port`,
+        label: 'Dead wall jack / switch',
+        title: 'Inactive Ethernet port or lab terminal',
+        description: 'Workstation jack or wall network port has no link indicator.',
+        defaultPriority: 'MEDIUM',
+      },
+      {
+        id: `${key.toLowerCase()}-printer-login`,
+        label: 'Lab terminal / printer fault',
+        title: 'Shared computer or print station error',
+        description: 'Shared campus terminal or print kiosk is offline or stuck.',
+        defaultPriority: 'MEDIUM',
+      },
+    ];
+  }
+
+  if (/(HVAC|AIR|COOL|HEAT|THERM|VENT)/.test(key)) {
+    return [
+      {
+        id: `${key.toLowerCase()}-no-cool`,
+        label: 'AC not cooling',
+        title: 'Air conditioning unit blowing warm air',
+        description: 'Room climate control fails to cool despite active power.',
+        defaultPriority: 'HIGH',
+      },
+      {
+        id: `${key.toLowerCase()}-no-heat`,
+        label: 'No heating / cold room',
+        title: 'Heating or ventilation unit unresponsive',
+        description: 'Heater or thermostat is not responding in this zone.',
+        defaultPriority: 'HIGH',
+      },
+      {
+        id: `${key.toLowerCase()}-noise-leak`,
+        label: 'Loud fan / condensate drip',
+        title: 'HVAC rattle or ceiling vent water drip',
+        description: 'Air handler is unusually noisy or dripping condensation.',
+        defaultPriority: 'MEDIUM',
+      },
+    ];
+  }
+
+  if (/(CLEAN|CUSTOD|JANITOR|HOUSEKEEP|SANITATION)/.test(key)) {
+    return [
+      {
+        id: `${key.toLowerCase()}-spill`,
+        label: 'Spill / slip hazard',
+        title: 'Floor spill or sanitation cleanup needed',
+        description: 'Wet floor or spill requires prompt custodial cleanup.',
+        defaultPriority: 'HIGH',
+      },
+      {
+        id: `${key.toLowerCase()}-restroom`,
+        label: 'Restroom restock / clean',
+        title: 'Restroom cleaning or supply restock needed',
+        description: 'Restroom stalls or soap/paper dispensers need servicing.',
+        defaultPriority: 'MEDIUM',
+      },
+      {
+        id: `${key.toLowerCase()}-waste`,
+        label: 'Overflowing trash bin',
+        title: 'Overflowing waste or recycling station',
+        description: 'Waste bins in hallway or study zone are full.',
+        defaultPriority: 'LOW',
+      },
+    ];
+  }
+
+  if (/(TRANSPORT|SHUTTLE|BUS|FLEET|PARKING)/.test(key)) {
+    return [
+      {
+        id: `${key.toLowerCase()}-gate-arm`,
+        label: 'Parking gate / barrier fault',
+        title: 'Parking access barrier or card reader stuck',
+        description: 'Entry barrier arm or pass reader is not opening properly.',
+        defaultPriority: 'HIGH',
+      },
+      {
+        id: `${key.toLowerCase()}-shuttle-stop`,
+        label: 'Shuttle stop / sign damage',
+        title: 'Shuttle shelter lighting or signage fault',
+        description: 'Campus transit stop fixture or display sign needs repair.',
+        defaultPriority: 'MEDIUM',
+      },
+      {
+        id: `${key.toLowerCase()}-surface-hazard`,
+        label: 'Pothole / curb damage',
+        title: 'Roadway surface or crosswalk hazard',
+        description: 'Damaged pavement or obscured lane marking near campus lot.',
+        defaultPriority: 'HIGH',
+      },
+    ];
+  }
+
+  if (/(PLUMB|PIPE|DRAIN)/.test(key)) {
+    return QUICK_SYMPTOMS_BY_CATEGORY.WATER;
+  }
+
+  return null;
+}
 
 export function getQuickSymptomsForCategory(category: string): QuickSymptomPreset[] {
   const key = toCategoryKey(category);
   if (QUICK_SYMPTOMS_BY_CATEGORY[key]) {
     return QUICK_SYMPTOMS_BY_CATEGORY[key];
+  }
+  const domainMatch = getDomainSymptomsForKey(key);
+  if (domainMatch) {
+    return domainMatch;
   }
   const label = humanizeCategoryKey(key);
   return [

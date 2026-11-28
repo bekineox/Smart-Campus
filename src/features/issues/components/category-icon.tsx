@@ -1,16 +1,21 @@
 import {
   BookOpen,
+  Bus,
   ClipboardList,
   Droplets,
+  FlaskConical,
   Home,
   ShieldCheck,
+  Sparkles,
   Trees,
   Utensils,
+  Wifi,
+  Wind,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatCategoryLabel } from '@/features/issues/utils/categories';
+import { formatCategoryLabel, toCategoryKey } from '@/features/issues/utils/categories';
 
 export type CategoryVisual = {
   icon: LucideIcon;
@@ -62,6 +67,12 @@ const CATEGORY_VISUALS: Record<string, CategoryVisual> = {
     color: 'text-[#E11D48] dark:text-rose-400',
     label: 'Security',
   },
+  LAB: {
+    icon: FlaskConical,
+    bg: 'bg-[#F3EEFF] dark:bg-violet-500/15',
+    color: 'text-[#7C3AED] dark:text-violet-400',
+    label: 'Lab',
+  },
 };
 
 const FALLBACK_VISUAL: CategoryVisual = {
@@ -72,11 +83,47 @@ const FALLBACK_VISUAL: CategoryVisual = {
 };
 
 export function getCategoryVisual(category?: string): CategoryVisual {
-  const match = category && CATEGORY_VISUALS[category.toUpperCase()];
+  const key = category ? toCategoryKey(category) : '';
+  const match = key ? CATEGORY_VISUALS[key] : undefined;
   if (match) return match;
+
+  const label = formatCategoryLabel(category);
+  if (/(^|_)(IT|TECH|NET|WIFI|COMPUTER|AV)($|_)/.test(key)) {
+    return {
+      icon: Wifi,
+      bg: 'bg-[#E0F2FE] dark:bg-sky-500/15',
+      color: 'text-[#0369A1] dark:text-sky-300',
+      label,
+    };
+  }
+  if (/(HVAC|AIR|COOL|HEAT|VENT)/.test(key)) {
+    return {
+      icon: Wind,
+      bg: 'bg-[#CFF5EA] dark:bg-teal-500/15',
+      color: 'text-[#0F6B5B] dark:text-[#7FE0C7]',
+      label,
+    };
+  }
+  if (/(TRANSPORT|SHUTTLE|BUS|FLEET|PARKING)/.test(key)) {
+    return {
+      icon: Bus,
+      bg: 'bg-[#FEF6E6] dark:bg-amber-500/15',
+      color: 'text-[#B45309] dark:text-amber-400',
+      label,
+    };
+  }
+  if (/(CLEAN|CUSTOD|JANITOR|HOUSEKEEP)/.test(key)) {
+    return {
+      icon: Sparkles,
+      bg: 'bg-[#DAF1DE] dark:bg-emerald-500/15',
+      color: 'text-[#0F3D36] dark:text-emerald-300',
+      label,
+    };
+  }
+
   return {
     ...FALLBACK_VISUAL,
-    label: formatCategoryLabel(category),
+    label,
   };
 }
 

@@ -157,8 +157,17 @@ export function formatCategoryLabel(
 
 export function getCategoryEmoji(category?: string | null): string {
   if (!category) return '🛠️';
-  const core = CORE_META_BY_KEY.get(toCategoryKey(category));
-  return core?.emoji ?? '🛠️';
+  const key = toCategoryKey(category);
+  const core = CORE_META_BY_KEY.get(key);
+  if (core) return core.emoji;
+
+  if (/(^|_)(IT|TECH|NET|WIFI|COMPUTER|AV)($|_)/.test(key)) return '💻';
+  if (/(LAB|CHEM|BIO|PHYS)/.test(key)) return '🔬';
+  if (/(HVAC|AIR|COOL|HEAT|VENT)/.test(key)) return '❄️';
+  if (/(TRANSPORT|SHUTTLE|BUS|FLEET|PARKING)/.test(key)) return '🚌';
+  if (/(CLEAN|CUSTOD|JANITOR|HOUSEKEEP)/.test(key)) return '🧹';
+  if (/(PLUMB|DRAIN|PIPE)/.test(key)) return '💧';
+  return '🛠️';
 }
 
 export function getCategoryTicketPrefix(category?: string | null): string {
