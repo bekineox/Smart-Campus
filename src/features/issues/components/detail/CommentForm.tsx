@@ -1,5 +1,17 @@
+'use client';
+
 import { useEffect, useState, useRef } from 'react';
-import { Globe, Loader2, Lock, Paperclip, Send, Sparkles, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Globe,
+  Loader2,
+  Lock,
+  Paperclip,
+  Send,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   INTERNAL_QUICK_REPLIES,
@@ -28,10 +40,12 @@ export function CommentForm({
 }: CommentFormProps) {
   const [input, setInput] = useState('');
   const [isInternal, setIsInternal] = useState(defaultInternal);
+  const [showTemplates, setShowTemplates] = useState(true);
   const [editBeforeSend, setEditBeforeSend] = useState(false);
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -39,7 +53,29 @@ export function CommentForm({
     setIsInternal(defaultInternal);
   }, [defaultInternal]);
 
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [input]);
+
   const templates = isInternal ? INTERNAL_QUICK_REPLIES : PUBLIC_QUICK_REPLIES;
+
+  const uploadSingleImage = async (file: File) => {
+    if (!onUploadImage) return;
+    try {
+      setUploadError(null);
+      setIsUploading(true);
+      const url = await onUploadImage(file);
+      setPendingImageUrl(url);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Failed to upload image');
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
 
   const handleQuickReply = (template: QuickReplyTemplate) => {
     if (isUploading || isSending) return;
@@ -64,18 +100,27 @@ export function CommentForm({
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !onUploadImage) return;
+    if (!file) return;
+    await uploadSingleImage(file);
+  };
 
-    try {
-      setUploadError(null);
-      setIsUploading(true);
-      const url = await onUploadImage(file);
-      setPendingImageUrl(url);
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Failed to upload image');
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+  const handlePaste = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const imageItem = Array.from(e.clipboardData?.items ?? []).find((item) =>
+      item.type.startsWith('image/')
+    );
+    const file = imageItem?.getAsFile();
+    if (file && onUploadImage) {
+      e.preventDefault();
+      await uploadSingleImage(file);
+    }
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      await uploadSingleImage(file);
     }
   };
 
@@ -98,54 +143,90 @@ export function CommentForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-2.5 border-t border-border bg-card p-3.5"
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDraggingFile(true);
+      }}
+      onDragLeave={() => setIsDraggingFile(false)}
+      onDrop={handleDrop}
+      className={cn(
+        'flex flex-col gap-2.5 border-t border-border bg-card p-3.5 transition-colors',
+        isDraggingFile && 'bg-[var(--surface-mint)]/35'
+      )}
     >
       {permissions.canViewInternalNotes && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div
-            className="inline-flex items-center rounded-md border border-border bg-secondary/40 p-0.5"
-            role="group"
-            aria-label="Reply visibility"
-          >
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex items-center rounded-lg border border-border bg-secondary/50 p-0.5"
+              role="group"
+              aria-label="Reply visibility"
+            >
+              <button
+                type="button"
+                onClick={() => setIsInternal(false)}
+                disabled={isUploading || isSending}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-all',
+                  !isInternal
+                    ? 'bg-card text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Globe className="h-3 w-3 text-primary" aria-hidden="true" />
+                Public Reply
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsInternal(true)}
+                disabled={isUploading || isSending}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-all',
+                  isInternal
+                    ? 'bg-card text-amber-700 shadow-xs dark:text-amber-300'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Lock className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                Internal Note
+              </button>
+            </div>
+
             <button
               type="button"
-              onClick={() => setIsInternal(false)}
-              disabled={isUploading || isSending}
+              onClick={() => setShowTemplates((prev) => !prev)}
+              aria-expanded={showTemplates}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11px] font-medium transition-colors',
-                !isInternal
-                  ? 'bg-card text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+                'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors',
+                showTemplates
+                  ? 'border-primary/40 bg-primary/10 text-primary'
+                  : 'border-border bg-secondary/40 text-muted-foreground hover:text-foreground'
               )}
             >
-              <Globe className="h-3 w-3" />
-              Public Reply
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsInternal(true)}
-              disabled={isUploading || isSending}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[11px] font-medium transition-colors',
-                isInternal
-                  ? 'bg-card text-amber-700 shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              Quick Replies
+              {showTemplates ? (
+                <ChevronUp className="h-3 w-3" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3 w-3" aria-hidden="true" />
               )}
-            >
-              <Lock className="h-3 w-3" />
-              Internal Note
             </button>
           </div>
 
-          <span className="text-[11px] text-muted-foreground">
+          <span
+            className={cn(
+              'text-[11px] font-medium',
+              isInternal ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'
+            )}
+          >
             {isInternal ? 'Private to staff & admins' : 'Visible to student reporter'}
           </span>
         </div>
       )}
 
-      {permissions.canViewInternalNotes && (
+      {permissions.canViewInternalNotes && showTemplates && (
         <div
-          className="space-y-1.5 rounded-md border border-border/70 bg-secondary/20 px-2.5 py-2"
+          className="space-y-2 rounded-lg border border-border/80 bg-secondary/25 px-3 py-2.5"
           aria-label={isInternal ? 'Internal quick reply templates' : 'Public quick reply templates'}
         >
           <div className="flex items-center justify-between gap-2">
@@ -188,99 +269,112 @@ export function CommentForm({
       {uploadError && (
         <div
           role="alert"
-          className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-[12px] font-medium text-destructive"
+          className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-[12px] font-medium text-destructive"
         >
           {uploadError}
         </div>
       )}
 
-      {pendingImageUrl && (
-        <div className="relative inline-block w-max rounded-lg border border-border bg-secondary p-1">
-          <img
-            src={pendingImageUrl}
-            alt="Attachment preview"
-            className="h-16 w-16 rounded object-cover"
-          />
-          <button
-            type="button"
-            onClick={() => setPendingImageUrl(null)}
-            className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow-sm hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
-            title="Remove attachment"
-            aria-label="Remove attachment"
-          >
-            <X className="h-3 w-3" />
-          </button>
-        </div>
-      )}
+      {/* Unified Input Shell */}
+      <div
+        className={cn(
+          'rounded-xl border bg-background p-2 transition-shadow focus-within:ring-2',
+          isInternal
+            ? 'border-amber-500/40 bg-amber-500/[0.02] focus-within:border-amber-600 focus-within:ring-amber-500/20'
+            : 'border-input focus-within:border-primary focus-within:ring-primary/20'
+        )}
+      >
+        {pendingImageUrl && (
+          <div className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-secondary/40 p-1.5 w-fit">
+            <img
+              src={pendingImageUrl}
+              alt="Attachment preview"
+              className="h-12 w-12 rounded-md object-cover"
+            />
+            <div className="pr-1">
+              <p className="text-[11px] font-medium text-foreground">Photo ready</p>
+              <button
+                type="button"
+                onClick={() => setPendingImageUrl(null)}
+                className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-destructive hover:underline"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                Remove
+              </button>
+            </div>
+          </div>
+        )}
 
-      <div className="flex items-end gap-2">
-        <input
-          type="file"
-          ref={fileInputRef}
-          accept="image/*"
-          className="hidden"
-          onChange={handleFileSelect}
+        <textarea
+          ref={textareaRef}
+          value={input}
+          onChange={handleTyping}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          placeholder={
+            isInternal
+              ? 'Write an internal staff note (hidden from students)...'
+              : 'Write an update, question, or @mention...'
+          }
+          className="max-h-[140px] min-h-[40px] w-full resize-none bg-transparent px-2 py-1 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-50"
+          rows={1}
           disabled={isUploading || isSending}
+          aria-label={isInternal ? 'Write an internal staff note' : 'Write a public update'}
         />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="shrink-0 text-muted-foreground hover:bg-secondary"
-          disabled={isUploading || isSending}
-          onClick={() => fileInputRef.current?.click()}
-          title="Attach photo"
-          aria-label="Attach photo"
-        >
-          {isUploading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Paperclip className="h-4 w-4" />
-          )}
-        </Button>
 
-        <div className="relative flex-1">
-          <textarea
-            ref={textareaRef}
-            value={input}
-            onChange={handleTyping}
-            onKeyDown={handleKeyDown}
-            placeholder={
-              isInternal
-                ? 'Write an internal staff note (hidden from students)...'
-                : 'Write a public update or reply...'
-            }
+        <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-border/60 pt-1.5">
+          <div className="flex items-center gap-2">
+            <input
+              type="file"
+              ref={fileInputRef}
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileSelect}
+              disabled={isUploading || isSending}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 gap-1.5 px-2 text-[11.5px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+              disabled={isUploading || isSending}
+              onClick={() => fileInputRef.current?.click()}
+              title="Attach photo (or paste / drag-and-drop)"
+              aria-label="Attach photo"
+            >
+              {isUploading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Paperclip className="h-3.5 w-3.5" />
+              )}
+              <span>{isUploading ? 'Uploading...' : 'Attach Photo'}</span>
+            </Button>
+            <span className="hidden text-[10.5px] text-muted-foreground sm:inline">
+              Enter to send · Shift+Enter new line
+            </span>
+          </div>
+
+          <Button
+            type="submit"
+            size="sm"
+            variant={isInternal ? 'outline' : 'default'}
+            disabled={(!input.trim() && !pendingImageUrl) || isUploading || isSending}
             className={cn(
-              'min-h-[40px] w-full resize-none rounded-md border bg-background px-3.5 py-2 text-[13px] outline-none transition-colors disabled:opacity-50',
-              isInternal
-                ? 'border-amber-500/35 focus:border-amber-600 focus:ring-1 focus:ring-amber-600/40'
-                : 'border-input focus:border-primary focus:ring-1 focus:ring-primary'
+              'h-8 shrink-0 gap-1.5 rounded-lg px-3.5 text-[12px] font-semibold',
+              isInternal &&
+                'border-amber-500/40 bg-amber-500/10 text-amber-800 hover:bg-amber-500/20 dark:text-amber-300'
             )}
-            rows={2}
-            disabled={isUploading || isSending}
-            aria-label={isInternal ? 'Write an internal staff note' : 'Write a public update'}
-          />
+            title={isInternal ? 'Post internal note' : 'Send update'}
+            aria-label={isInternal ? 'Post internal note' : 'Send update'}
+          >
+            {isSending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Send className="h-3.5 w-3.5" />
+            )}
+            {isInternal ? 'Post Note' : 'Send'}
+          </Button>
         </div>
-
-        <Button
-          type="submit"
-          size="sm"
-          variant={isInternal ? 'outline' : 'default'}
-          disabled={(!input.trim() && !pendingImageUrl) || isUploading || isSending}
-          className={cn(
-            'h-10 shrink-0 gap-1.5 px-3.5 text-[12px] font-semibold',
-            isInternal && 'border-amber-500/35 text-amber-800 hover:bg-amber-500/10'
-          )}
-          title={isInternal ? 'Post internal note' : 'Send update'}
-          aria-label={isInternal ? 'Post internal note' : 'Send update'}
-        >
-          {isSending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Send className="h-3.5 w-3.5" />
-          )}
-          {isInternal ? 'Post Note' : 'Send'}
-        </Button>
       </div>
     </form>
   );

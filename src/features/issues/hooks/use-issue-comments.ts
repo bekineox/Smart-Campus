@@ -32,6 +32,8 @@ export function useIssueComments({
       return response.json();
     },
     enabled: !!token && !!issueId,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 
   const sendMutation = useMutation({
