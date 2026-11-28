@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth';
 import { IssueService } from '@/features/issues/services/issue.service';
 import { getLatestBlockersForIssues } from '@/features/issues/services/work-blocker.service';
 import { isBlockerEligibleStatus } from '@/features/issues/utils/work-blocker';
+import { buildIssuesWhereClause } from '@/features/issues/utils/issue-query';
 import { resolveImageUploadError } from '@/lib/cloudinary';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { Prisma } from '@prisma/client';
@@ -19,8 +20,10 @@ export async function GET(req: Request) {
   const sortBy = searchParams.get('sortBy') || undefined;
   const sortOrder = searchParams.get('sortOrder') || 'desc';
   const MAX_LIMIT = 100;
-  const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '50', 10), 1), MAX_LIMIT);
-  const page = Math.max(parseInt(searchParams.get('page') || '1', 10), 1);
+  const parsedLimit = parseInt(searchParams.get('limit') || '50', 10);
+  const limit = Math.min(Math.max(Number.isNaN(parsedLimit) ? 50 : parsedLimit, 1), MAX_LIMIT);
+  const parsedPage = parseInt(searchParams.get('page') || '1', 10);
+  const page = Math.max(Number.isNaN(parsedPage) ? 1 : parsedPage, 1);
   const skip = (page - 1) * limit;
 
   const validSortBy = ['impactLevel', 'affectedStudentsCount', 'supportVotesCount', 'createdAt'] as const;
@@ -28,38 +31,16 @@ export async function GET(req: Request) {
     v !== undefined && validSortBy.includes(v as typeof validSortBy[number]);
 
   const order = sortOrder === 'asc' ? 'asc' : 'desc';
-
-  const where: Record<string, unknown> = {};
-  if (user.role === 'STAFF') {
-    if (user.isManager) {
-      where.assignedDepartmentId = user.departmentId || undefined;
-    } else {
-      const claimableClause = user.departmentId
-        ? [
-            {
-              assignedDepartmentId: user.departmentId,
-              assignedStaffId: null,
-              status: 'REPORTED',
-              priority: { in: ['LOW', 'MEDIUM'] },
-            },
-          ]
-        : [];
-      where.OR = [
-        { assignedStaffId: user.id },
-        { helpers: { some: { userId: user.id } } },
-        ...claimableClause,
-      ];
-    }
-  }
+  const where = buildIssuesWhereClause(user, searchParams);
 
   const orderBy: Prisma.IssueOrderByWithRelationInput = isValidSortBy(sortBy)
     ? { [sortBy]: order }
     : { createdAt: 'desc' };
 
   const [total, issues] = await Promise.all([
-    prisma.issue.count({ where: where as Prisma.IssueWhereInput }),
+    prisma.issue.count({ where }),
     prisma.issue.findMany({
-      where: where as Prisma.IssueWhereInput,
+      where,
       orderBy,
       take: limit,
       skip,

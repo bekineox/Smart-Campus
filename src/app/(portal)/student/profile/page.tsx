@@ -1,6 +1,7 @@
 'use client';
 
 import { fetchWithAuth, clearAuth } from '@/lib/api';
+import { fetchAllIssues } from '@/features/issues/utils/fetch-issues';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { SecurityInfo } from '@/lib/types/security';
 import { useRouter } from 'next/navigation';
@@ -46,15 +47,10 @@ export default function StudentProfilePage() {
     },
   });
 
-  // Fetch all issues to compute user stats & recent activity list
+  // Fetch all issues reported by the current student to compute accurate stats & recent activity
   const { data: issues, isLoading: isIssuesLoading } = useQuery<ProfileIssue[]>({
-    queryKey: ['issues'],
-    queryFn: async () => {
-      const res = await fetchWithAuth('/api/issues');
-      if (!res.ok) throw new Error('Failed to fetch issues');
-      const { data } = await res.json();
-      return data;
-    },
+    queryKey: ['issues', 'mine'],
+    queryFn: () => fetchAllIssues<ProfileIssue>({ scope: 'mine', limit: 100 }),
   });
 
   // Fetch security info for sessions tab

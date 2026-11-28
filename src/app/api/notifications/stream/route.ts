@@ -1,55 +1,18 @@
-import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { notificationEmitter, NotificationPayload } from '@/lib/events';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 25;
 
-const DB_POLL_INTERVAL_MS = 5000;
-const PING_INTERVAL_MS = 15000;
+const PING_INTERVAL_MS = 10000;
+const MAX_STREAM_MS = 20000;
 
-let connectedClients = 0;
-let globalLastSeenAt = new Date();
-let globalPollInterval: NodeJS.Timeout | null = null;
-let isPolling = false;
-
-const startGlobalPolling = () => {
-  if (globalPollInterval) return;
-  globalLastSeenAt = new Date();
-  globalPollInterval = setInterval(async () => {
-    if (connectedClients === 0) {
-      clearInterval(globalPollInterval!);
-      globalPollInterval = null;
-      return;
-    }
-    if (isPolling) return;
-    isPolling = true;
-
-    try {
-      // Use a smaller overlap and larger take to avoid stuck cursors under load
-      const pollSince = new Date(globalLastSeenAt.getTime() - 1000);
-      const notifications = await prisma.notification.findMany({
-        where: { createdAt: { gt: pollSince } },
-        orderBy: { createdAt: 'asc' },
-        take: 2000,
-      });
-      for (let i = 0; i < notifications.length; i += 100) {
-        const chunk = notifications.slice(i, i + 100);
-        for (const notification of chunk) {
-          if (notification.createdAt > globalLastSeenAt) {
-            globalLastSeenAt = notification.createdAt;
-          }
-          notificationEmitter.emit('notification:created', notification);
-        }
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
-    } catch {
-      // Ignore
-    } finally {
-      isPolling = false;
-    }
-  }, DB_POLL_INTERVAL_MS);
-};
-
+/**
+ * Bounded per-request SSE stream for same-instance notifications.
+ * Intentionally avoids global DB polling intervals so serverless instances
+ * (e.g. Vercel) never leak timers across invocations; clients primarily sync
+ * via cursor-based polling on `/api/notifications?since=...`.
+ */
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
   if (!user) {
@@ -61,13 +24,7 @@ export async function GET(req: Request) {
   const stream = new ReadableStream({
     start(controller) {
       let isClosed = false;
-      let lastSeenAt = new Date();
       const deliveredIds = new Set<string>();
-
-      connectedClients++;
-      if (connectedClients === 1) {
-        startGlobalPolling();
-      }
 
       const enqueue = (chunk: string) => {
         if (isClosed) return;
@@ -81,10 +38,6 @@ export async function GET(req: Request) {
       const sendNotification = (payload: NotificationPayload) => {
         if (payload.userId !== user.id || deliveredIds.has(payload.id)) return;
         deliveredIds.add(payload.id);
-        const createdAt = payload.createdAt ? new Date(payload.createdAt) : null;
-        if (createdAt && !Number.isNaN(createdAt.getTime()) && createdAt > lastSeenAt) {
-          lastSeenAt = createdAt;
-        }
         enqueue(`event: notification\ndata: ${JSON.stringify(payload)}\n\n`);
       };
 
@@ -100,17 +53,25 @@ export async function GET(req: Request) {
 
       notificationEmitter.on('notification:created', onNotification);
 
-      req.signal.addEventListener('abort', () => {
+      const cleanup = () => {
+        if (isClosed) return;
         isClosed = true;
         clearInterval(pingInterval);
+        clearTimeout(closeTimeout);
         notificationEmitter.off('notification:created', onNotification);
-
-        connectedClients--;
-        if (connectedClients === 0 && globalPollInterval) {
-          clearInterval(globalPollInterval);
-          globalPollInterval = null;
+        try {
+          controller.close();
+        } catch {
+          // Already closed
         }
-      });
+      };
+
+      const closeTimeout = setTimeout(() => {
+        enqueue(`event: reconnect\ndata: ${JSON.stringify({ reason: 'cycle' })}\n\n`);
+        cleanup();
+      }, MAX_STREAM_MS);
+
+      req.signal.addEventListener('abort', cleanup);
     },
   });
 
@@ -118,8 +79,7 @@ export async function GET(req: Request) {
     headers: {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-cache, no-transform',
-      'Connection': 'keep-alive',
-      'X-Accel-Buffering': 'no',
+      Connection: 'keep-alive',
     },
   });
 }

@@ -12,6 +12,8 @@ import {
 } from '@/features/departments/utils/staff-workload';
 import { ShiftAvailabilityMenu } from '@/features/departments/components/ShiftAvailabilityMenu';
 import { fetchWithAuth } from '@/lib/api';
+import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { cn } from '@/lib/utils';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
@@ -95,6 +97,7 @@ function DepartmentWorkQueueContent() {
   const [bulkStaffId, setBulkStaffId] = useState<string>('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const setViewMode = (nextView: QueueViewMode) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -134,15 +137,11 @@ function DepartmentWorkQueueContent() {
 
   const { data: allIssues = [], isLoading } = useQuery<QueueIssueItem[]>({
     queryKey: ['department-all-issues'],
-    queryFn: async () => {
-      const response = await fetchWithAuth('/api/issues');
-      if (!response.ok) {
-        if (response.status === 401) router.push('/login');
-        throw new Error('Failed to fetch issues');
-      }
-      const { data } = await response.json();
-      return data;
-    },
+    queryFn: () =>
+      fetchAllIssues<QueueIssueItem>(
+        { limit: 100 },
+        { onUnauthorized: () => router.push('/login') }
+      ),
   });
 
   const { data: staffMembers = [] } = useQuery<StaffOption[]>({
@@ -395,10 +394,17 @@ function DepartmentWorkQueueContent() {
   const { filterParams, sortParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } =
     useIssueFilters(tabScopedIssues);
 
-  const visibleIdSet = useMemo(() => new Set(filteredIssues.map((i) => i.id)), [filteredIssues]);
+  const paginatedIssues = useMemo(
+    () => paginateItems(filteredIssues, currentPage, 25),
+    [filteredIssues, currentPage]
+  );
+
+  const displayedIssues = viewMode === 'route' ? filteredIssues : paginatedIssues.items;
+
+  const visibleIdSet = useMemo(() => new Set(displayedIssues.map((i) => i.id)), [displayedIssues]);
   const selectedVisibleIssues = useMemo(
-    () => filteredIssues.filter((i) => selectedIds.has(i.id)),
-    [filteredIssues, selectedIds]
+    () => displayedIssues.filter((i) => selectedIds.has(i.id)),
+    [displayedIssues, selectedIds]
   );
   const selectedAssignedIssues = useMemo(
     () => selectedVisibleIssues.filter((i) => i.status === 'ASSIGNED'),
@@ -421,7 +427,7 @@ function DepartmentWorkQueueContent() {
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (checked) {
-        filteredIssues.forEach((issue) => next.add(issue.id));
+        displayedIssues.forEach((issue) => next.add(issue.id));
       } else {
         visibleIdSet.forEach((id) => next.delete(id));
       }
@@ -788,7 +794,7 @@ function DepartmentWorkQueueContent() {
         </div>
 
         <DepartmentQueueView
-          issues={filteredIssues}
+          issues={displayedIssues}
           viewMode={viewMode}
           isLoading={isLoading}
           getHref={(id) => `/department/issues/${id}`}
@@ -828,6 +834,15 @@ function DepartmentWorkQueueContent() {
             ) : undefined
           }
         />
+        {viewMode !== 'route' && (
+          <PaginationBar
+            page={paginatedIssues.page}
+            totalPages={paginatedIssues.totalPages}
+            totalItems={paginatedIssues.total}
+            pageSize={25}
+            onPageChange={setCurrentPage}
+          />
+        )}
         </div>
 
         <ShiftRunSheetModal

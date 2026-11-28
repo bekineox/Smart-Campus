@@ -15,6 +15,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
 import Topbar from '@/components/layout/topbar';
@@ -82,17 +84,7 @@ const SLA_PILL_STYLES: Record<ReturnType<typeof getSlaInfo>['state'], string> = 
 };
 
 async function fetchIssues(): Promise<AdminIssueRow[]> {
-  const res = await fetchWithAuth('/api/issues?limit=100', {
-    credentials: 'include',
-  });
-  if (!res.ok) {
-    throw new Error('Failed to fetch campus issues');
-  }
-  const payload = await res.json();
-  if (Array.isArray(payload)) {
-    return payload;
-  }
-  return Array.isArray(payload?.data) ? payload.data : [];
+  return fetchAllIssues<AdminIssueRow>({ limit: 100 });
 }
 
 async function fetchDepartments(): Promise<DepartmentOption[]> {
@@ -119,6 +111,7 @@ function IssuesPageContent() {
   );
   const [viewMode, setViewMode] = useState<QueueViewMode>('table');
   const [departmentFilter, setDepartmentFilter] = useState<string>('ALL');
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [routingIssueId, setRoutingIssueId] = useState<string | null>(null);
   const [escalatingIssueId, setEscalatingIssueId] = useState<string | null>(null);
 
@@ -324,9 +317,18 @@ function IssuesPageContent() {
     });
   }, [filteredIssues, activeTab, departmentFilter, slaTargets]);
 
-  const visibleIds = useMemo(() => visibleIssues.map((i) => i.id), [visibleIssues]);
+  const paginatedIssues = useMemo(
+    () => paginateItems(visibleIssues, currentPage, 25),
+    [visibleIssues, currentPage]
+  );
+
+  const visibleIds = useMemo(
+    () => paginatedIssues.items.map((i) => i.id),
+    [paginatedIssues.items]
+  );
   const allVisibleSelected =
-    visibleIssues.length > 0 && visibleIssues.every((issue) => selectedIds.has(issue.id));
+    paginatedIssues.items.length > 0 &&
+    paginatedIssues.items.every((issue) => selectedIds.has(issue.id));
 
   return (
     <div className="min-h-screen bg-background">
@@ -491,13 +493,23 @@ function IssuesPageContent() {
               }
             />
           ) : viewMode === 'cards' ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {visibleIssues.map((issue) => (
-                <IssueCard key={issue.id} issue={issue} href={`/admin/issues/${issue.id}`} />
-              ))}
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {paginatedIssues.items.map((issue) => (
+                  <IssueCard key={issue.id} issue={issue} href={`/admin/issues/${issue.id}`} />
+                ))}
+              </div>
+              <PaginationBar
+                page={paginatedIssues.page}
+                totalPages={paginatedIssues.totalPages}
+                totalItems={paginatedIssues.total}
+                pageSize={25}
+                onPageChange={setCurrentPage}
+              />
             </div>
           ) : (
-            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+            <div className="space-y-4">
+              <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
@@ -520,7 +532,7 @@ function IssuesPageContent() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60 text-[13px]">
-                    {visibleIssues.map((issue) => {
+                    {paginatedIssues.items.map((issue) => {
                       const ticketId = formatIssueTicketId(issue.id, issue.category);
                       const sla = getSlaInfo(
                         {
@@ -675,6 +687,14 @@ function IssuesPageContent() {
                 </table>
               </div>
             </div>
+            <PaginationBar
+              page={paginatedIssues.page}
+              totalPages={paginatedIssues.totalPages}
+              totalItems={paginatedIssues.total}
+              pageSize={25}
+              onPageChange={setCurrentPage}
+            />
+          </div>
           )}
         </div>
       </PageContainer>

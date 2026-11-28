@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { fetchWithAuth } from '@/lib/api';
 
 export interface RealtimeNotification {
   id: string;
@@ -12,14 +13,28 @@ export interface RealtimeNotification {
   createdAt: string;
 }
 
+const POLL_INTERVAL_MS = 10_000;
+
 function hasAuthCookieMarker(): boolean {
   if (typeof document === 'undefined') return false;
   return document.cookie.split(';').some((cookie) => cookie.trim().startsWith('sc_auth_present='));
 }
 
-export function useNotificationStream(onNewNotification?: (notification: RealtimeNotification) => void) {
+/**
+ * Polls `/api/notifications?since=...` cleanly when authenticated and visible.
+ * Replaces stateful long-lived SSE lambdas so multi-instance serverless
+ * deployments (e.g. Vercel) never miss notifications or hit function timeouts.
+ */
+export function useNotificationStream(
+  onNewNotification?: (notification: RealtimeNotification) => void
+) {
   const queryClient = useQueryClient();
   const [hasSession, setHasSession] = useState(false);
+  const callbackRef = useRef(onNewNotification);
+
+  useEffect(() => {
+    callbackRef.current = onNewNotification;
+  }, [onNewNotification]);
 
   useEffect(() => {
     const updateSessionState = () => {
@@ -36,51 +51,83 @@ export function useNotificationStream(onNewNotification?: (notification: Realtim
   useEffect(() => {
     if (!hasSession) return;
 
-    let eventSource: EventSource | null = null;
-    let retryTimeout: ReturnType<typeof setTimeout> | null = null;
     let isCancelled = false;
+    let isFetching = false;
+    let cursorIso = new Date().toISOString();
+    const seenIds = new Set<string>();
 
-    const connect = () => {
-      if (isCancelled) return;
+    const pollUpdates = async () => {
+      if (isCancelled || isFetching) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
 
-      eventSource = new EventSource('/api/notifications/stream', { withCredentials: true });
+      isFetching = true;
+      try {
+        const res = await fetchWithAuth(
+          `/api/notifications?since=${encodeURIComponent(cursorIso)}`,
+          { credentials: 'include' }
+        );
+        if (!res.ok || isCancelled) return;
 
-      eventSource.addEventListener('notification', (event: MessageEvent) => {
-        try {
-          const notification: RealtimeNotification = JSON.parse(event.data);
+        const payload = await res.json();
+        const incoming: RealtimeNotification[] = Array.isArray(payload) ? payload : [];
+        if (incoming.length === 0) return;
 
-          queryClient.setQueryData<RealtimeNotification[]>(['notifications'], (oldData?: RealtimeNotification[]) => {
-            if (!oldData) return [notification];
-            if (oldData.some((n: RealtimeNotification) => n.id === notification.id)) return oldData;
-            return [notification, ...oldData];
-          });
-
-          queryClient.invalidateQueries({ queryKey: ['notifications'] });
-
-          if (onNewNotification) {
-            onNewNotification(notification);
+        const fresh: RealtimeNotification[] = [];
+        for (const item of incoming) {
+          if (item.createdAt && item.createdAt > cursorIso) {
+            cursorIso = item.createdAt;
           }
-        } catch (err) {
-          console.error('Failed to parse SSE notification payload', err);
+          if (!seenIds.has(item.id)) {
+            seenIds.add(item.id);
+            fresh.push(item);
+          }
         }
-      });
 
-      eventSource.onerror = () => {
-        if (eventSource?.readyState === EventSource.CLOSED && !isCancelled) {
-          eventSource.close();
-          retryTimeout = setTimeout(connect, 5000);
+        if (seenIds.size > 500) {
+          seenIds.clear();
+          for (const item of incoming) seenIds.add(item.id);
         }
-      };
+
+        if (fresh.length === 0) return;
+
+        queryClient.setQueryData<RealtimeNotification[]>(['notifications'], (oldData) => {
+          const existing = oldData ?? [];
+          const existingIds = new Set(existing.map((n) => n.id));
+          const uniqueNew = fresh.filter((n) => !existingIds.has(n.id));
+          if (uniqueNew.length === 0) return oldData;
+          return [...uniqueNew.reverse(), ...existing];
+        });
+
+        queryClient.invalidateQueries({ queryKey: ['notifications'] });
+
+        for (const notification of fresh) {
+          callbackRef.current?.(notification);
+        }
+      } catch {
+        // Silent retry on next interval / visibility regain
+      } finally {
+        isFetching = false;
+      }
     };
 
-    connect();
+    const intervalId = window.setInterval(pollUpdates, POLL_INTERVAL_MS);
+
+    const handleWakeup = () => {
+      if (document.visibilityState === 'visible') {
+        void pollUpdates();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleWakeup);
+    window.addEventListener('focus', handleWakeup);
 
     return () => {
       isCancelled = true;
-      if (retryTimeout) clearTimeout(retryTimeout);
-      if (eventSource) {
-        eventSource.close();
-      }
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleWakeup);
+      window.removeEventListener('focus', handleWakeup);
     };
-  }, [hasSession, queryClient, onNewNotification]);
+  }, [hasSession, queryClient]);
 }

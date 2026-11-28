@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import { fetchAllIssues } from '@/features/issues/utils/fetch-issues';
 import type { StaffAvailability } from '@/shared';
 import {
   getAvailabilityLabel,
@@ -123,13 +124,8 @@ export default function DepartmentTeamPage() {
   });
 
   const { data: issues = [], isLoading: issuesLoading } = useQuery<QueueIssueItem[]>({
-    queryKey: ['department-all-issues'],
-    queryFn: async () => {
-      const response = await fetchWithAuth('/api/issues');
-      if (!response.ok) throw new Error('Failed to fetch department issues');
-      const { data } = await response.json();
-      return data;
-    },
+    queryKey: ['department-all-issues', 'active-team'],
+    queryFn: () => fetchAllIssues<QueueIssueItem>({ status: 'ACTIVE', limit: 100 }),
     enabled: isManager,
   });
 

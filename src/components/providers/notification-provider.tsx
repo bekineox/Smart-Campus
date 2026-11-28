@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useNotificationStream, RealtimeNotification } from '@/features/notifications/hooks/use-notification-stream';
+import { useSession } from '@/components/providers/session-provider';
 import { Bell, X, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -9,39 +10,46 @@ import { AnimatePresence, motion } from 'framer-motion';
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<RealtimeNotification[]>([]);
   const router = useRouter();
+  const { roleBasePath } = useSession();
+  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
 
   const handleNewNotification = useCallback((notification: RealtimeNotification) => {
-    setToasts((prev) => [notification, ...prev.slice(0, 4)]); // max 5 active toasts
+    setToasts((prev) => [notification, ...prev.filter((t) => t.id !== notification.id)].slice(0, 5));
 
-    // Auto-remove toast after 7 seconds
-    setTimeout(() => {
+    const existing = timersRef.current.get(notification.id);
+    if (existing) clearTimeout(existing);
+
+    const timer = setTimeout(() => {
+      timersRef.current.delete(notification.id);
       setToasts((prev) => prev.filter((t) => t.id !== notification.id));
     }, 7000);
+    timersRef.current.set(notification.id, timer);
   }, []);
 
   useNotificationStream(handleNewNotification);
 
   const removeToast = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    const timer = timersRef.current.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      timersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
   const handleToastClick = (toast: RealtimeNotification) => {
     removeToast(toast.id);
     if (toast.issueId) {
-      // Determine user role or route directly
-      const storedUser = localStorage.getItem('smartCampusUser');
-      if (storedUser) {
-        try {
-          const role = JSON.parse(storedUser).role;
-          const roleBasePath = role === 'STAFF' ? '/department' : role === 'ADMIN' ? '/admin' : '/student';
-          router.push(`${roleBasePath}/issues/${toast.issueId}`);
-          return;
-        } catch {
-          // fallback
-        }
-      }
-      router.push(`/student/issues/${toast.issueId}`);
+      router.push(`${roleBasePath}/issues/${toast.issueId}`);
     }
   };
 

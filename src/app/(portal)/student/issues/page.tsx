@@ -1,9 +1,11 @@
 'use client';
 
 import { fetchWithAuth } from '@/lib/api';
+import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useMemo } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
@@ -53,21 +55,15 @@ function AllIssuesPageContent() {
     },
   });
 
+  const [currentPage, setCurrentPage] = useState(1);
+
   const { data: issues = [], isLoading } = useQuery<IssueWithUpvotes[]>({
     queryKey: ['issues'],
-    queryFn: async () => {
-      const response = await fetchWithAuth('/api/issues', {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        if (response.status === 401) {
-          router.push('/login');
-        }
-        throw new Error('Failed to fetch issues');
-      }
-      const { data } = await response.json();
-      return data;
-    },
+    queryFn: () =>
+      fetchAllIssues<IssueWithUpvotes>(
+        { limit: 100 },
+        { onUnauthorized: () => router.push('/login') }
+      ),
   });
 
   const { data: profile } = useQuery({
@@ -116,6 +112,11 @@ function AllIssuesPageContent() {
     if (!votedOnly) return filteredIssues;
     return filteredIssues.filter((issue) => isSupportedByUser(issue));
   }, [filteredIssues, votedOnly, isSupportedByUser]);
+
+  const paginatedIssues = useMemo(
+    () => paginateItems(finalFilteredIssues, currentPage, 20),
+    [finalFilteredIssues, currentPage]
+  );
 
   const activeQuickTab: QuickTab = votedOnly
     ? 'supported'
@@ -251,7 +252,7 @@ function AllIssuesPageContent() {
           />
         ) : (
           <div className="space-y-3">
-            {finalFilteredIssues.map((issue) => (
+            {paginatedIssues.items.map((issue) => (
               <IssueCard
                 key={issue.id}
                 issue={issue}
@@ -264,6 +265,13 @@ function AllIssuesPageContent() {
                 hasUpvoted={isSupportedByUser(issue)}
               />
             ))}
+            <PaginationBar
+              page={paginatedIssues.page}
+              totalPages={paginatedIssues.totalPages}
+              totalItems={paginatedIssues.total}
+              pageSize={20}
+              onPageChange={setCurrentPage}
+            />
           </div>
         )}
       </PageContainer>

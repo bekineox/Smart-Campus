@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { fetchWithAuth } from '@/lib/api';
+import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -39,22 +41,15 @@ type ReportTab = 'all' | 'active' | 'verification' | 'resolved';
 export default function MyReportsPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<ReportTab>('all');
+  const [currentPage, setCurrentPage] = useState(1);
 
   const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
-    queryKey: ['issues'],
-    queryFn: async () => {
-      const response = await fetchWithAuth('/api/issues', {
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        if (response.status === 401) {
-          router.push('/login');
-        }
-        throw new Error('Failed to fetch');
-      }
-      const { data } = await response.json();
-      return data;
-    },
+    queryKey: ['issues', 'mine'],
+    queryFn: () =>
+      fetchAllIssues<IssueLike>(
+        { scope: 'mine', limit: 100 },
+        { onUnauthorized: () => router.push('/login') }
+      ),
   });
 
   const { data: profile } = useQuery({
@@ -101,6 +96,11 @@ export default function MyReportsPage() {
         return myReports;
     }
   }, [myReports, activeTab]);
+
+  const paginatedReports = useMemo(
+    () => paginateItems(filteredReports, currentPage, 20),
+    [filteredReports, currentPage]
+  );
 
   const pendingVerificationItems = useMemo<PendingVerificationIssue[]>(
     () =>
@@ -228,22 +228,23 @@ export default function MyReportsPage() {
             }
           />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <th className="py-3 pl-5 pr-3">Issue</th>
-                    <th className="px-3 py-3 whitespace-nowrap">Priority</th>
-                    <th className="px-3 py-3 whitespace-nowrap">Status</th>
-                    <th className="px-3 py-3 whitespace-nowrap">Department</th>
-                    <th className="px-3 py-3 whitespace-nowrap">Impact</th>
-                    <th className="px-3 py-3 whitespace-nowrap">Created</th>
-                    <th className="py-3 pl-3 pr-5 text-right whitespace-nowrap">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60 text-[13px]">
-                  {filteredReports.map((issue) => {
+          <div className="space-y-4">
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <th className="py-3 pl-5 pr-3">Issue</th>
+                      <th className="px-3 py-3 whitespace-nowrap">Priority</th>
+                      <th className="px-3 py-3 whitespace-nowrap">Status</th>
+                      <th className="px-3 py-3 whitespace-nowrap">Department</th>
+                      <th className="px-3 py-3 whitespace-nowrap">Impact</th>
+                      <th className="px-3 py-3 whitespace-nowrap">Created</th>
+                      <th className="py-3 pl-3 pr-5 text-right whitespace-nowrap">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60 text-[13px]">
+                    {paginatedReports.items.map((issue) => {
                     const needsVerify = issue.status === 'VERIFICATION';
                     const href = `/student/issues/${issue.id}`;
 
@@ -339,6 +340,15 @@ export default function MyReportsPage() {
                 </tbody>
               </table>
             </div>
+            </div>
+            <PaginationBar
+              page={paginatedReports.page}
+              totalPages={paginatedReports.totalPages}
+              totalItems={paginatedReports.total}
+              pageSize={20}
+              onPageChange={setCurrentPage}
+              itemLabel="reports"
+            />
           </div>
         )}
       </PageContainer>

@@ -17,6 +17,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { formatIssueTicketId, type IssueStatus } from '@/lib/design-system';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { getSlaInfo, slaPolicyToTargetMap } from '@/features/issues/utils/sla';
@@ -117,6 +119,8 @@ function AssignmentsContent() {
     onError: (msg) => toast.error(msg),
   });
 
+  const [currentPage, setCurrentPage] = useState(1);
+
   const {
     data: issues = [],
     isLoading: isIssuesLoading,
@@ -124,12 +128,7 @@ function AssignmentsContent() {
     isFetching,
   } = useQuery<Issue[]>({
     queryKey: ['admin-issues-assignments'],
-    queryFn: async () => {
-      const res = await fetchWithAuth('/api/issues');
-      if (!res.ok) throw new Error('Failed to fetch issues');
-      const { data } = await res.json();
-      return data;
-    },
+    queryFn: () => fetchAllIssues<Issue>({ status: 'ACTIVE', limit: 100 }),
   });
 
   const { data: departments = [], isLoading: isDeptsLoading } = useQuery<Department[]>({
@@ -311,6 +310,11 @@ function AssignmentsContent() {
     });
   }, [activeIssues, breachedIssues, activeTab, searchQuery]);
 
+  const paginatedIssues = useMemo(
+    () => paginateItems(filteredIssues, currentPage, 25),
+    [filteredIssues, currentPage]
+  );
+
   const isLoading = isIssuesLoading || isDeptsLoading;
 
   const tabs: Array<{ key: QueueTab; label: string; count?: number; alert?: boolean }> = [
@@ -487,12 +491,12 @@ function AssignmentsContent() {
                         <input
                           type="checkbox"
                           checked={
-                            filteredIssues.length > 0 &&
-                            filteredIssues.every((issue) => selectedIds.has(issue.id))
+                            paginatedIssues.items.length > 0 &&
+                            paginatedIssues.items.every((issue) => selectedIds.has(issue.id))
                           }
                           onChange={(e) =>
                             toggleSelectAll(
-                              filteredIssues.map((issue) => issue.id),
+                              paginatedIssues.items.map((issue) => issue.id),
                               e.target.checked
                             )
                           }
@@ -518,7 +522,7 @@ function AssignmentsContent() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
-                  {filteredIssues.map((issue) => {
+                  {paginatedIssues.items.map((issue) => {
                     const currentSelected = selectedDepts[issue.id] ?? issue.assignedDepartmentId ?? '';
                     const isPendingMutation =
                       assignMutation.isPending && assignMutation.variables?.issueId === issue.id;
@@ -669,6 +673,13 @@ function AssignmentsContent() {
               </table>
             </div>
             </div>
+            <PaginationBar
+              page={paginatedIssues.page}
+              totalPages={paginatedIssues.totalPages}
+              totalItems={paginatedIssues.total}
+              pageSize={25}
+              onPageChange={setCurrentPage}
+            />
           </div>
         )}
       </PageContainer>
