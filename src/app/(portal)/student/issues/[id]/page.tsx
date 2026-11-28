@@ -219,7 +219,7 @@ export default function IssueDetailPage() {
       }}
       backUrl="/student/issues"
       comments={comments}
-      workLogs={[]}
+      workLogs={issue.workLogs ?? []}
       currentUserId={userId ?? ''}
       typingUsers={typingUsers}
 

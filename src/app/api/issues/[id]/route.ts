@@ -5,6 +5,10 @@ import { deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { createAuditLog } from '@/lib/audit';
 import { canViewInternalIssueData, canViewIssue } from '@/features/issues/utils/issue-permissions';
 import { getLatestBlockerForIssue } from '@/features/issues/services/work-blocker.service';
+import {
+  formatIssueAuditLogsToWorkLogs,
+  type IssueAuditLogRecord,
+} from '@/features/issues/utils/issue-timeline';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { IssueService, IssueServiceError } from '@/features/issues/services/issue.service';
 import { UpdateIssueSchema } from '@/shared';
@@ -61,7 +65,37 @@ export async function GET(
     : issue.comments?.filter((comment: { isInternal?: boolean }) => !comment.isInternal);
 
   const isAffected = user.id ? (issue.impacts?.length ?? 0) > 0 : undefined;
-  const blocker = await getLatestBlockerForIssue(issue.id, issue.status);
+  const auditClient = (
+    prisma as unknown as {
+      auditLog?: {
+        findMany: (args: unknown) => Promise<IssueAuditLogRecord[]>;
+      };
+    }
+  ).auditLog;
+
+  const [blocker, auditLogs] = await Promise.all([
+    getLatestBlockerForIssue(issue.id, issue.status),
+    auditClient?.findMany
+      ? auditClient
+          .findMany({
+            where: { targetType: 'Issue', targetId: issue.id },
+            orderBy: { createdAt: 'asc' },
+            take: 50,
+            select: {
+              id: true,
+              action: true,
+              createdAt: true,
+              metadata: true,
+              actor: { select: { id: true, name: true, role: true } },
+            },
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
+  ]);
+
+  const workLogs = formatIssueAuditLogsToWorkLogs(auditLogs, {
+    includeInternal: canViewInternal,
+  });
 
   return NextResponse.json({
     id: issue.id,
@@ -93,6 +127,7 @@ export async function GET(
     comments,
     isAffected,
     blocker,
+    workLogs,
   });
 }
 

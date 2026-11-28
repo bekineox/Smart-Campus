@@ -87,7 +87,7 @@ export default function AdminIssueDetailPage() {
       }}
       backUrl="/admin/issues"
       comments={comments}
-      workLogs={[]}
+      workLogs={issue.workLogs ?? []}
       currentUserId={currentUserId ?? ''}
       typingUsers={typingUsers}
       departments={departments.filter((d) => d.isOperational)}

@@ -89,6 +89,7 @@ export type IssueDetailData = {
   rating?: number | null;
   hasUpvoted?: boolean;
   blocker?: IssueBlockerInfo | null;
+  workLogs?: WorkLog[];
 };
 
 export type WorkLog = {

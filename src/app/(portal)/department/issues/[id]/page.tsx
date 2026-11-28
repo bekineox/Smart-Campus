@@ -99,7 +99,7 @@ export default function DepartmentIssueDetailPage() {
       }}
       backUrl="/department/issues"
       comments={comments}
-      workLogs={[]}
+      workLogs={issue.workLogs ?? []}
       currentUserId={currentUserId ?? ''}
       typingUsers={typingUsers}
       staffMembers={staffMembers}

@@ -1,7 +1,8 @@
 'use client';
 
 import { fetchWithAuth } from '@/lib/api';
-import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
+import { fetchIssuesPage } from '@/features/issues/utils/fetch-issues';
+import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -56,15 +57,52 @@ function AllIssuesPageContent() {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
+  const { buildings: assetBuildings } = useCampusAssets();
 
-  const { data: issues = [], isLoading } = useQuery<IssueWithUpvotes[]>({
-    queryKey: ['issues'],
+  const urlStatus = searchParams.get('status') || undefined;
+  const urlCategory = searchParams.get('category') || undefined;
+  const urlPriority = searchParams.get('priority') || undefined;
+  const urlBuilding = searchParams.get('building') || undefined;
+  const urlSearch = searchParams.get('search') || undefined;
+  const urlSortBy = searchParams.get('sortBy') || undefined;
+
+  const { data: issuesPage, isLoading } = useQuery({
+    queryKey: [
+      'issues',
+      'browse',
+      currentPage,
+      votedOnly,
+      urlStatus,
+      urlCategory,
+      urlPriority,
+      urlBuilding,
+      urlSearch,
+      urlSortBy,
+    ],
     queryFn: () =>
-      fetchAllIssues<IssueWithUpvotes>(
-        { limit: 100 },
+      fetchIssuesPage<IssueWithUpvotes>(
+        {
+          page: currentPage,
+          limit: 20,
+          status: votedOnly ? undefined : urlStatus,
+          category: urlCategory,
+          priority: urlPriority,
+          building: urlBuilding,
+          search: urlSearch,
+          scope: votedOnly ? 'supported' : undefined,
+          sortBy: urlSortBy,
+        },
         { onUnauthorized: () => router.push('/login') }
       ),
   });
+
+  const issues = useMemo(() => issuesPage?.data ?? [], [issuesPage?.data]);
+  const meta = issuesPage?.meta ?? {
+    total: issues.length,
+    page: currentPage,
+    limit: 20,
+    totalPages: 1,
+  };
 
   const { data: profile } = useQuery({
     queryKey: ['profile'],
@@ -91,32 +129,26 @@ function AllIssuesPageContent() {
       issues
         ?.map((issue) => parseLocationHierarchy(issue.location).building)
         .filter((b) => b && b !== 'Unspecified Building') || [];
-    return dedupeSavedZones([...discovered, ...CAMPUS_ZONE_PRESETS], 25);
-  }, [issues]);
+    return dedupeSavedZones([...discovered, ...assetBuildings, ...CAMPUS_ZONE_PRESETS], 40);
+  }, [issues, assetBuildings]);
 
-  const tabCounts = useMemo(() => {
-    return {
-      all: issues.length,
-      active: issues.filter(
-        (i) => i.status !== 'RESOLVED' && i.status !== 'REJECTED'
-      ).length,
-      resolved: issues.filter((i) => i.status === 'RESOLVED').length,
-      supported: issues.filter((i) => isSupportedByUser(i)).length,
-    };
-  }, [issues, isSupportedByUser]);
-
-  const { filterParams, hasActiveFilters, updateFilters, clearFilters, filteredIssues } =
+  const { filterParams, hasActiveFilters, updateFilters: rawUpdateFilters, clearFilters: rawClearFilters, filteredIssues } =
     useIssueFilters(issues);
+
+  const updateFilters = (updates: Parameters<typeof rawUpdateFilters>[0]) => {
+    setCurrentPage(1);
+    rawUpdateFilters(updates);
+  };
+
+  const clearFilters = () => {
+    setCurrentPage(1);
+    rawClearFilters();
+  };
 
   const finalFilteredIssues = useMemo(() => {
     if (!votedOnly) return filteredIssues;
     return filteredIssues.filter((issue) => isSupportedByUser(issue));
   }, [filteredIssues, votedOnly, isSupportedByUser]);
-
-  const paginatedIssues = useMemo(
-    () => paginateItems(finalFilteredIssues, currentPage, 20),
-    [finalFilteredIssues, currentPage]
-  );
 
   const activeQuickTab: QuickTab = votedOnly
     ? 'supported'
@@ -127,6 +159,7 @@ function AllIssuesPageContent() {
     : 'all';
 
   const handleQuickTab = (tab: QuickTab) => {
+    setCurrentPage(1);
     const params = new URLSearchParams(searchParams.toString());
     if (tab === 'supported') {
       params.delete('status');
@@ -145,11 +178,11 @@ function AllIssuesPageContent() {
     router.push(qs ? `${pathname}?${qs}` : pathname);
   };
 
-  const quickTabs: Array<{ key: QuickTab; label: string; count: number }> = [
-    { key: 'all', label: 'All', count: tabCounts.all },
-    { key: 'active', label: 'Active', count: tabCounts.active },
-    { key: 'resolved', label: 'Resolved', count: tabCounts.resolved },
-    { key: 'supported', label: 'My Supported', count: tabCounts.supported },
+  const quickTabs: Array<{ key: QuickTab; label: string; count?: number }> = [
+    { key: 'all', label: 'All', count: activeQuickTab === 'all' ? meta.total : undefined },
+    { key: 'active', label: 'Active', count: activeQuickTab === 'active' ? meta.total : undefined },
+    { key: 'resolved', label: 'Resolved', count: activeQuickTab === 'resolved' ? meta.total : undefined },
+    { key: 'supported', label: 'My Supported', count: activeQuickTab === 'supported' ? meta.total : undefined },
   ];
 
   const pageTitle = votedOnly
@@ -217,16 +250,18 @@ function AllIssuesPageContent() {
                 )}
               >
                 <span>{tab.label}</span>
-                <span
-                  className={cn(
-                    'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
-                    isSelected
-                      ? 'bg-primary-foreground/20 text-primary-foreground'
-                      : 'bg-secondary text-muted-foreground'
-                  )}
-                >
-                  {tab.count}
-                </span>
+                {tab.count !== undefined && (
+                  <span
+                    className={cn(
+                      'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
+                      isSelected
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-secondary text-muted-foreground'
+                    )}
+                  >
+                    {tab.count}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -252,7 +287,7 @@ function AllIssuesPageContent() {
           />
         ) : (
           <div className="space-y-3">
-            {paginatedIssues.items.map((issue) => (
+            {finalFilteredIssues.map((issue) => (
               <IssueCard
                 key={issue.id}
                 issue={issue}
@@ -266,10 +301,10 @@ function AllIssuesPageContent() {
               />
             ))}
             <PaginationBar
-              page={paginatedIssues.page}
-              totalPages={paginatedIssues.totalPages}
-              totalItems={paginatedIssues.total}
-              pageSize={20}
+              page={meta.page}
+              totalPages={meta.totalPages}
+              totalItems={meta.total}
+              pageSize={meta.limit}
               onPageChange={setCurrentPage}
             />
           </div>
