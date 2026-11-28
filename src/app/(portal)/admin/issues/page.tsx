@@ -82,13 +82,17 @@ const SLA_PILL_STYLES: Record<ReturnType<typeof getSlaInfo>['state'], string> = 
 };
 
 async function fetchIssues(): Promise<AdminIssueRow[]> {
-  const res = await fetchWithAuth('/api/issues', {
+  const res = await fetchWithAuth('/api/issues?limit=100', {
     credentials: 'include',
   });
   if (!res.ok) {
     throw new Error('Failed to fetch campus issues');
   }
-  return res.json();
+  const payload = await res.json();
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+  return Array.isArray(payload?.data) ? payload.data : [];
 }
 
 async function fetchDepartments(): Promise<DepartmentOption[]> {
@@ -222,15 +226,19 @@ function IssuesPageContent() {
     onSettled: () => setEscalatingIssueId(null),
   });
 
+  const issueList = useMemo(
+    () => (Array.isArray(issues) ? issues : []),
+    [issues]
+  );
+
   const buildings = useMemo(() => {
-    if (!issues) return [];
     const set = new Set<string>();
-    for (const issue of issues) {
+    for (const issue of issueList) {
       const building = issue.location?.split('·')[0]?.trim();
       if (building) set.add(building);
     }
     return Array.from(set).sort();
-  }, [issues]);
+  }, [issueList]);
 
   const {
     filterParams,
@@ -239,7 +247,7 @@ function IssuesPageContent() {
     clearFilters,
     filteredIssues,
     hasActiveFilters,
-  } = useIssueFilters(issues);
+  } = useIssueFilters(issueList);
 
   const tabCounts = useMemo<Record<TriageTab, number>>(() => {
     const counts: Record<TriageTab, number> = {
@@ -248,10 +256,10 @@ function IssuesPageContent() {
       breached: 0,
       critical: 0,
       resolved: 0,
-      all: issues?.length ?? 0,
+      all: issueList.length,
     };
 
-    for (const issue of issues ?? []) {
+    for (const issue of issueList) {
       const closed = isClosedStatus(issue.status);
       if (closed) {
         counts.resolved += 1;

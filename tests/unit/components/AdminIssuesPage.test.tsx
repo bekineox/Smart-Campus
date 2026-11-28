@@ -1,0 +1,89 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import AdminAllIssuesPage from '@/app/(portal)/admin/issues/page';
+
+const fetchMock = vi.fn();
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => '/admin/issues',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+vi.mock('@/lib/api', () => ({
+  fetchWithAuth: (...args: unknown[]) => fetchMock(...args),
+}));
+
+vi.mock('@/components/layout/topbar', () => ({
+  default: () => <div data-testid="topbar" />,
+}));
+
+function renderWithQuery(ui: React.ReactNode) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+}
+
+describe('AdminAllIssuesPage (/admin/issues)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('unwraps paginated { data, meta } payload from /api/issues without crashing', async () => {
+    const now = new Date().toISOString();
+
+    fetchMock.mockImplementation((url: string) => {
+      if (url.startsWith('/api/issues')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: [
+                {
+                  id: 'issue-101',
+                  title: 'Lab centrifuge outlet offline',
+                  description: 'No power at Lab 204 bench 3.',
+                  category: 'LAB',
+                  status: 'ASSIGNED',
+                  priority: 'HIGH',
+                  location: 'Science Building · Lab 204',
+                  assignedDepartmentId: 'dept-lab',
+                  assignedDepartment: { id: 'dept-lab', name: 'Lab' },
+                  createdAt: now,
+                  updatedAt: now,
+                },
+              ],
+              meta: { total: 1, page: 1, limit: 100, totalPages: 1 },
+            }),
+            { status: 200 }
+          )
+        );
+      }
+      if (url === '/api/auth/departments') {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify([{ id: 'dept-lab', name: 'Lab', isOperational: true }]),
+            { status: 200 }
+          )
+        );
+      }
+      if (url === '/api/admin/sla-policy') {
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+      }
+      if (url === '/api/categories') {
+        return Promise.resolve(
+          new Response(JSON.stringify({ categories: [], reportable: [] }), { status: 200 })
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    renderWithQuery(<AdminAllIssuesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Lab centrifuge outlet offline')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Issues & Bulk Triage')).toBeInTheDocument();
+  });
+});

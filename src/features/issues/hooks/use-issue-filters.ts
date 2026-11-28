@@ -49,7 +49,7 @@ export function useIssueFilters<T extends {
   }, [pathname, router]);
 
   const filteredIssues = useMemo(() => {
-    if (!issues) return [];
+    if (!Array.isArray(issues)) return [];
     return filterIssues(issues, filterParams);
   }, [issues, filterParams]);
 
