@@ -76,7 +76,7 @@ model Issue {
   id                    String        @id @default(uuid())
   title                 String
   description           String
-  category              IssueCategory
+  category              String
   status                IssueStatus   @default(REPORTED)
   priority              Priority      @default(MEDIUM)
   location              String
@@ -202,7 +202,7 @@ model PreventiveSchedule {
   fingerprintKey   String           @unique
   title            String
   description      String
-  category         IssueCategory
+  category         String
   priority         Priority         @default(MEDIUM)
   location         String
   latitude         Float?
@@ -228,7 +228,7 @@ model PreventiveSchedule {
 
 model CategoryRoutingRule {
   id           String        @id @default(uuid())
-  category     IssueCategory @unique
+  category     String        @unique
   departmentId String?
   autoAssign   Boolean       @default(true)
   updatedById  String?
@@ -324,16 +324,6 @@ enum Priority {
   MEDIUM
   HIGH
   CRITICAL
-}
-
-enum IssueCategory {
-  DORMITORY
-  WATER
-  ELECTRICITY
-  CLASSROOM
-  CAFETERIA
-  ENVIRONMENT
-  SECURITY
 }
 
 enum IssueStatus {

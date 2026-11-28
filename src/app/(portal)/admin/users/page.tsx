@@ -3,7 +3,8 @@
 import { fetchWithAuth } from '@/lib/api';
 import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { subscribeCategoriesUpdated } from '@/features/issues/utils/categories';
 import {
   Ban,
   CheckCircle2,
@@ -103,6 +104,13 @@ export default function UsersAdminPage() {
     },
   });
 
+  useEffect(() => {
+    return subscribeCategoriesUpdated(() => {
+      queryClient.invalidateQueries({ queryKey: ['admin-depts-dropdown'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
+    });
+  }, [queryClient]);
+
   const updateUserMutation = useMutation({
     mutationFn: async ({
       userId,
@@ -139,6 +147,8 @@ export default function UsersAdminPage() {
     },
     onSuccess: (_updated, variables) => {
       queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-depts-dropdown'] });
       setEditingUserId(null);
       setPendingSuspendUser(null);
       if (variables.isActive === false) {
@@ -172,6 +182,8 @@ export default function UsersAdminPage() {
     },
     onSuccess: (created: User) => {
       queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-depts-dropdown'] });
       setOnboardOpen(false);
       toast.success(`Onboarded ${created.name} (${created.role}).`);
     },

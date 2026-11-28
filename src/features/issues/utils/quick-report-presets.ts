@@ -1,4 +1,5 @@
-import type { IssueCategoryValue, QrScanContext } from '@/features/issues/utils/qr-location';
+import type { QrScanContext } from '@/features/issues/utils/qr-location';
+import { humanizeCategoryKey, toCategoryKey } from '@/features/issues/utils/categories';
 
 export type QuickPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
@@ -10,7 +11,7 @@ export interface QuickSymptomPreset {
   defaultPriority: QuickPriority;
 }
 
-export const QUICK_SYMPTOMS_BY_CATEGORY: Record<IssueCategoryValue, QuickSymptomPreset[]> = {
+export const QUICK_SYMPTOMS_BY_CATEGORY: Record<string, QuickSymptomPreset[]> = {
   ELECTRICITY: [
     {
       id: 'elec-flickering-light',
@@ -224,8 +225,41 @@ export const QUICK_SYMPTOMS_BY_CATEGORY: Record<IssueCategoryValue, QuickSymptom
 };
 
 export function getQuickSymptomsForCategory(category: string): QuickSymptomPreset[] {
-  const key = category.toUpperCase() as IssueCategoryValue;
-  return QUICK_SYMPTOMS_BY_CATEGORY[key] ?? QUICK_SYMPTOMS_BY_CATEGORY.CLASSROOM;
+  const key = toCategoryKey(category);
+  if (QUICK_SYMPTOMS_BY_CATEGORY[key]) {
+    return QUICK_SYMPTOMS_BY_CATEGORY[key];
+  }
+  const label = humanizeCategoryKey(key);
+  return [
+    {
+      id: `${key.toLowerCase()}-equipment-fault`,
+      label: `${label} equipment fault`,
+      title: `${label} equipment or fixture not working`,
+      description: `An essential ${label.toLowerCase()} unit or fixture is malfunctioning and requires inspection.`,
+      defaultPriority: 'HIGH',
+    },
+    {
+      id: `${key.toLowerCase()}-safety-hazard`,
+      label: 'Safety / access hazard',
+      title: `${label} safety or access issue`,
+      description: `A safety hazard, blocked access, or urgent condition was observed in the ${label.toLowerCase()} area.`,
+      defaultPriority: 'CRITICAL',
+    },
+    {
+      id: `${key.toLowerCase()}-power-climate`,
+      label: 'Power / ventilation issue',
+      title: `${label} power or ventilation fault`,
+      description: `Power outlets, lighting, or airflow/temperature controls in ${label.toLowerCase()} need servicing.`,
+      defaultPriority: 'MEDIUM',
+    },
+    {
+      id: `${key.toLowerCase()}-maintenance`,
+      label: 'General repair needed',
+      title: `${label} maintenance & repair request`,
+      description: `Damage or routine facility repair is needed in the ${label.toLowerCase()} area.`,
+      defaultPriority: 'MEDIUM',
+    },
+  ];
 }
 
 export function buildQuickSymptomDraft(

@@ -6,7 +6,7 @@ export const StaffAvailabilityEnum = z.enum(['AVAILABLE', 'ON_SITE', 'OFF_DUTY']
 export type StaffAvailability = z.infer<typeof StaffAvailabilityEnum>;
 export const PriorityEnum = z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
 export const ImpactLevelEnum = z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
-export const IssueCategoryEnum = z.enum([
+export const CORE_ISSUE_CATEGORIES = [
   'DORMITORY',
   'WATER',
   'ELECTRICITY',
@@ -14,7 +14,22 @@ export const IssueCategoryEnum = z.enum([
   'CAFETERIA',
   'ENVIRONMENT',
   'SECURITY',
-]);
+] as const;
+
+export type IssueCategory = string;
+
+export const IssueCategoryEnum = z
+  .string()
+  .trim()
+  .min(2, 'Category is required')
+  .max(64, 'Category name is too long')
+  .transform((val) =>
+    val
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+  )
+  .refine((val) => val.length >= 2, 'Category is required');
 export const IssueStatusEnum = z.enum([
   'REPORTED',
   'ASSIGNED',

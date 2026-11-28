@@ -33,16 +33,7 @@ import {
   type CampusAssetPreset,
   type IssueCategoryValue,
 } from '@/features/issues/utils/qr-location';
-
-const CATEGORIES: Array<{ value: IssueCategoryValue; label: string }> = [
-  { value: 'CLASSROOM', label: 'Classroom' },
-  { value: 'ELECTRICITY', label: 'Electricity' },
-  { value: 'WATER', label: 'Water & Plumbing' },
-  { value: 'DORMITORY', label: 'Dormitory' },
-  { value: 'CAFETERIA', label: 'Cafeteria' },
-  { value: 'ENVIRONMENT', label: 'Environment' },
-  { value: 'SECURITY', label: 'Security' },
-];
+import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
 
 function QrSvgImage({ url, label }: { url: string; label: string }) {
   const [src, setSrc] = useState<string>('');
@@ -87,6 +78,7 @@ function QrSvgImage({ url, label }: { url: string; label: string }) {
 }
 
 export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) {
+  const { reportableCategories } = useIssueCategories();
   const [origin, setOrigin] = useState('https://smart-campus.app');
   const [stickers, setStickers] = useState<CampusAssetPreset[]>(CAMPUS_ASSET_PRESETS);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
@@ -277,7 +269,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                         onChange={(e) => setCategory(e.target.value as IssueCategoryValue)}
                         className="h-9 w-full rounded-md border border-input bg-background px-2 text-[12.5px] text-foreground outline-none focus:border-primary"
                       >
-                        {CATEGORIES.map((c) => (
+                        {reportableCategories.map((c) => (
                           <option key={c.value} value={c.value}>
                             {c.label}
                           </option>

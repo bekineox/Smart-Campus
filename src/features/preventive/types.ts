@@ -1,5 +1,5 @@
-import type { IssueCategory, Priority } from '@prisma/client';
-import type { StaffAvailability, PreventiveStatus } from '@/shared';
+import type { Priority } from '@prisma/client';
+import type { IssueCategory, StaffAvailability, PreventiveStatus } from '@/shared';
 import type { ChronicFaultAlert } from '@/features/preventive/utils/recurring-detector';
 
 export interface PreventiveScheduleRecord {
@@ -49,7 +49,7 @@ export type CreateSchedulePayload = {
   fingerprintKey?: string;
   title: string;
   description: string;
-  category: 'DORMITORY' | 'WATER' | 'ELECTRICITY' | 'CLASSROOM' | 'CAFETERIA' | 'ENVIRONMENT' | 'SECURITY';
+  category: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   location: string;
   latitude?: number | null;

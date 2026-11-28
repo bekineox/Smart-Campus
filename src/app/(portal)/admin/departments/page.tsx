@@ -4,7 +4,7 @@ import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Building2, Plus, Loader2, Trash2, Users } from 'lucide-react';
+import { ArrowUpRight, Building2, Check, Loader2, Pencil, Plus, Trash2, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,6 +15,7 @@ import Topbar from '@/components/layout/topbar';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
 import { useToast } from '@/components/providers/toast-provider';
+import { broadcastCategoriesUpdated } from '@/features/issues/utils/categories';
 
 type Department = {
   id: string;
@@ -31,6 +32,19 @@ export default function DepartmentsAdminPage() {
   const toast = useToast();
   const [newDeptName, setNewDeptName] = useState('');
   const [pendingDeleteDept, setPendingDeleteDept] = useState<Department | null>(null);
+  const [editingDeptId, setEditingDeptId] = useState<string | null>(null);
+  const [editingDeptName, setEditingDeptName] = useState('');
+
+  const invalidateDepartmentConsumers = () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
+    queryClient.invalidateQueries({ queryKey: ['issue-categories'] });
+    queryClient.invalidateQueries({ queryKey: ['departments'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-depts-dropdown'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-routing-rules'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+    queryClient.invalidateQueries({ queryKey: ['admin-analytics'] });
+    broadcastCategoriesUpdated();
+  };
 
   const { data: departments = [], isLoading } = useQuery<Department[]>({
     queryKey: ['admin-departments-list'],
@@ -58,13 +72,38 @@ export default function DepartmentsAdminPage() {
       }
       return res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
+    onSuccess: (created: Department) => {
+      invalidateDepartmentConsumers();
       setNewDeptName('');
-      toast.success('Department created successfully.');
+      toast.success(`"${created.name}" created and synced globally to issue categories & routing.`);
     },
     onError: (err: Error) => {
       toast.error(err.message || 'Failed to create department');
+    },
+  });
+
+  const updateDeptMutation = useMutation({
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+      const res = await fetchWithAuth(`/api/users/departments/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ name }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update department');
+      }
+      return res.json() as Promise<Department>;
+    },
+    onSuccess: (updated: Department) => {
+      invalidateDepartmentConsumers();
+      setEditingDeptId(null);
+      setEditingDeptName('');
+      toast.success(`Department updated to "${updated.name}" across all portals.`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to update department');
     },
   });
 
@@ -81,9 +120,9 @@ export default function DepartmentsAdminPage() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
+      invalidateDepartmentConsumers();
       setPendingDeleteDept(null);
-      toast.success('Department deleted successfully.');
+      toast.success('Department deleted and categories updated globally.');
     },
     onError: (err: Error) => {
       setPendingDeleteDept(null);
@@ -138,56 +177,119 @@ export default function DepartmentsAdminPage() {
                   {departments.map((dept) => {
                     const staffCount = dept._count?.staff ?? 0;
                     const activeCount = dept._count?.issues ?? 0;
+                    const isEditing = editingDeptId === dept.id;
 
                     return (
                       <div
                         key={dept.id}
                         className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-[var(--surface-mint)]/30"
                       >
-                        <Link
-                          href={`/admin/departments/${dept.id}`}
-                          className="group flex min-w-0 flex-1 items-center gap-3"
-                        >
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--surface-mint-border)]/45 bg-[var(--surface-mint)] text-primary dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
-                            <Building2 className="h-4 w-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-                                {dept.name}
-                              </span>
-                              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                            </div>
-                            <div className="mt-0.5 flex items-center gap-3 text-[11.5px] tabular-nums text-muted-foreground">
-                              <span className="inline-flex items-center gap-1">
-                                <Users className="h-3 w-3" aria-hidden="true" />
-                                {staffCount} staff
-                              </span>
-                              <span aria-hidden="true">·</span>
-                              <span className={activeCount > 0 ? 'font-medium text-foreground' : ''}>
-                                {activeCount} active {activeCount === 1 ? 'issue' : 'issues'}
-                              </span>
-                            </div>
-                          </div>
-                        </Link>
-                        <div className="flex items-center gap-2">
+                        {isEditing ? (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              if (!editingDeptName.trim()) return;
+                              updateDeptMutation.mutate({
+                                id: dept.id,
+                                name: editingDeptName.trim(),
+                              });
+                            }}
+                            className="flex flex-1 flex-wrap items-center gap-2"
+                          >
+                            <Input
+                              value={editingDeptName}
+                              onChange={(e) => setEditingDeptName(e.target.value)}
+                              aria-label={`Rename ${dept.name}`}
+                              className="h-8 max-w-xs text-[13px]"
+                              autoFocus
+                            />
+                            <Button
+                              type="submit"
+                              size="sm"
+                              disabled={updateDeptMutation.isPending || editingDeptName.trim().length < 2}
+                              className="h-8 gap-1 px-2.5 text-[12px]"
+                            >
+                              {updateDeptMutation.isPending ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Check className="h-3.5 w-3.5" />
+                              )}
+                              Save
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setEditingDeptId(null);
+                                setEditingDeptName('');
+                              }}
+                              className="h-8 gap-1 px-2 text-[12px]"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                              Cancel
+                            </Button>
+                          </form>
+                        ) : (
                           <Link
                             href={`/admin/departments/${dept.id}`}
-                            className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/45"
+                            className="group flex min-w-0 flex-1 items-center gap-3"
                           >
-                            View workload
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--surface-mint-border)]/45 bg-[var(--surface-mint)] text-primary dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
+                              <Building2 className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                                  {dept.name}
+                                </span>
+                                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                              </div>
+                              <div className="mt-0.5 flex items-center gap-3 text-[11.5px] tabular-nums text-muted-foreground">
+                                <span className="inline-flex items-center gap-1">
+                                  <Users className="h-3 w-3" aria-hidden="true" />
+                                  {staffCount} staff
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span className={activeCount > 0 ? 'font-medium text-foreground' : ''}>
+                                  {activeCount} active {activeCount === 1 ? 'issue' : 'issues'}
+                                </span>
+                              </div>
+                            </div>
                           </Link>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => setPendingDeleteDept(dept)}
-                            disabled={deleteDeptMutation.isPending}
-                            aria-label={`Delete ${dept.name}`}
-                            className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        )}
+                        {!isEditing && (
+                          <div className="flex items-center gap-2">
+                            <Link
+                              href={`/admin/departments/${dept.id}`}
+                              className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/45"
+                            >
+                              View workload
+                            </Link>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => {
+                                setEditingDeptId(dept.id);
+                                setEditingDeptName(dept.name);
+                              }}
+                              aria-label={`Edit ${dept.name}`}
+                              className="h-8 w-8 text-muted-foreground hover:bg-[var(--surface-mint)]/45 hover:text-foreground"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => setPendingDeleteDept(dept)}
+                              disabled={deleteDeptMutation.isPending}
+                              aria-label={`Delete ${dept.name}`}
+                              className="h-8 w-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     );
                   })}

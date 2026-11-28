@@ -27,17 +27,8 @@ import { QuickAdminCommandsWidget } from '@/features/dashboard/components/QuickA
 import { ChronicFaultAlertsCard } from '@/features/preventive/components/ChronicFaultAlertsCard';
 import type { AuditActivityItem } from '@/features/dashboard/components/types';
 import { useAdminDashboard } from '@/features/dashboard/hooks/use-admin-dashboard';
+import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
 import { formatRelativeTime } from '@/lib/utils';
-
-const CATEGORY_LABELS: Record<string, string> = {
-  DORMITORY: 'Dormitory',
-  WATER: 'Water & Plumbing',
-  ELECTRICITY: 'Electricity',
-  CLASSROOM: 'Classroom',
-  CAFETERIA: 'Cafeteria',
-  ENVIRONMENT: 'Environment & Grounds',
-  SECURITY: 'Campus Security',
-};
 
 function formatAuditAction(action: string): string {
   return action
@@ -47,6 +38,7 @@ function formatAuditAction(action: string): string {
 }
 
 export default function AdminDashboardPage() {
+  const { allCategories, getCategoryLabel } = useIssueCategories();
   const {
     dashboard,
     isLoading,
@@ -57,9 +49,15 @@ export default function AdminDashboardPage() {
     setImpactSortBy,
   } = useAdminDashboard();
 
-  const categoryEntries = Object.entries(
-    (dashboard.byCategory ?? {}) as Record<string, number>
-  ).sort(([, a], [, b]) => b - a);
+  const mergedByCategory: Record<string, number> = {};
+  for (const cat of allCategories) {
+    mergedByCategory[cat.value] = 0;
+  }
+  for (const [k, v] of Object.entries((dashboard.byCategory ?? {}) as Record<string, number>)) {
+    mergedByCategory[k] = Number(v) || 0;
+  }
+
+  const categoryEntries = Object.entries(mergedByCategory).sort(([, a], [, b]) => b - a);
 
   const recentActivity: AuditActivityItem[] = dashboard.recentActivity ?? [];
 
@@ -203,7 +201,7 @@ export default function AdminDashboardPage() {
                         >
                           <div className="flex items-center justify-between text-[12.5px]">
                             <span className="font-medium text-foreground group-hover:text-primary transition-colors">
-                              {CATEGORY_LABELS[category] ?? category}
+                              {getCategoryLabel(category)}
                             </span>
                             <span className="tabular-nums text-muted-foreground">
                               <span className="font-semibold text-foreground">{count}</span> ({pct}%)

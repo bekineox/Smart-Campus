@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { IssueCategory, Priority, IssueStatus, Prisma } from '@prisma/client';
+import { Priority, IssueStatus, Prisma } from '@prisma/client';
 import { CreateIssueSchema, UpdateIssueSchema } from '@/shared';
 import { uploadImageBuffer, deleteImagesBulk, CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/features/notifications/services/notification.service';
@@ -98,7 +98,7 @@ export class IssueService {
     const validated = CreateIssueSchema.parse(payload);
 
     const resolvedDeptId = await RoutingService.resolveDepartmentForCategory(
-      validated.category as IssueCategory
+      validated.category
     );
     const assignedDepartmentId = resolvedDeptId ?? undefined;
     const initialStatus = assignedDepartmentId ? 'ASSIGNED' : 'REPORTED';
@@ -127,7 +127,7 @@ export class IssueService {
         data: {
           title: validated.title,
           description: validated.description,
-          category: validated.category as IssueCategory,
+          category: validated.category,
           location: validated.location,
           latitude: validated.latitude,
           longitude: validated.longitude,

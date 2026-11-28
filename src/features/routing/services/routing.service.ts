@@ -1,9 +1,15 @@
-import type { IssueCategory, Priority } from '@prisma/client';
+import type { Priority } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import type { AuthenticatedUser } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
 import { notifyDepartmentManagers } from '@/features/notifications/services/notification.service';
 import type { UpsertRoutingRuleDto } from '@/shared';
+import {
+  findCoreCategoryForDepartmentName,
+  toCategoryKey,
+} from '@/features/issues/utils/categories';
+
+export type IssueCategory = string;
 
 export const CATEGORY_ORDER: IssueCategory[] = [
   'ELECTRICITY',
@@ -15,7 +21,7 @@ export const CATEGORY_ORDER: IssueCategory[] = [
   'SECURITY',
 ];
 
-export const CATEGORY_DEFAULT_DEPT_NAMES: Record<IssueCategory, string[]> = {
+export const CATEGORY_DEFAULT_DEPT_NAMES: Record<string, string[]> = {
   DORMITORY: ['Dormitory', 'Housing', 'Dorm Maintenance'],
   WATER: ['Water', 'Plumbing'],
   ELECTRICITY: ['Electricity', 'Electrical'],
@@ -29,11 +35,19 @@ export function matchDefaultDepartmentId(
   category: IssueCategory,
   departments: Array<{ id: string; name: string }>
 ): string | null {
-  const candidates = CATEGORY_DEFAULT_DEPT_NAMES[category] ?? [];
-  const matched = departments.find((dept) =>
+  const normalized = toCategoryKey(category);
+  const candidates = CATEGORY_DEFAULT_DEPT_NAMES[normalized] ?? [];
+  const aliasMatch = departments.find((dept) =>
     candidates.some((name) => dept.name.toLowerCase() === name.toLowerCase())
   );
-  return matched?.id ?? null;
+  if (aliasMatch) return aliasMatch.id;
+
+  const dynamicMatch = departments.find(
+    (dept) =>
+      toCategoryKey(dept.name) === normalized ||
+      findCoreCategoryForDepartmentName(dept.name) === normalized
+  );
+  return dynamicMatch?.id ?? null;
 }
 
 export function getEscalatedPriority(priority: Priority | string): Priority {
@@ -58,8 +72,9 @@ export class RoutingService {
    * rule has been configured yet.
    */
   static async resolveDepartmentForCategory(category: IssueCategory): Promise<string | null> {
+    const normalized = toCategoryKey(category);
     const rule = await prisma.categoryRoutingRule.findUnique({
-      where: { category },
+      where: { category: normalized },
       include: {
         department: { select: { id: true, isOperational: true } },
       },
@@ -76,7 +91,7 @@ export class RoutingService {
       select: { id: true, name: true },
     });
 
-    return matchDefaultDepartmentId(category, operationalDepts);
+    return matchDefaultDepartmentId(normalized, operationalDepts);
   }
 
   static async listRulesWithDepartments() {
@@ -94,10 +109,28 @@ export class RoutingService {
       }),
     ]);
 
-    const storedMap = new Map(storedRules.map((r) => [r.category, r]));
+    const storedMap = new Map(storedRules.map((r) => [toCategoryKey(r.category), r]));
     const deptNameMap = new Map(operationalDepts.map((d) => [d.id, d.name]));
 
-    const rules = CATEGORY_ORDER.map((category) => {
+    const allCategories: string[] = [...CATEGORY_ORDER];
+    const seenCategories = new Set<string>(CATEGORY_ORDER);
+
+    for (const dept of operationalDepts) {
+      const mapped = findCoreCategoryForDepartmentName(dept.name) ?? toCategoryKey(dept.name);
+      if (mapped && !seenCategories.has(mapped)) {
+        seenCategories.add(mapped);
+        allCategories.push(mapped);
+      }
+    }
+    for (const rule of storedRules) {
+      const normalized = toCategoryKey(rule.category);
+      if (normalized && !seenCategories.has(normalized)) {
+        seenCategories.add(normalized);
+        allCategories.push(normalized);
+      }
+    }
+
+    const rules = allCategories.map((category) => {
       const stored = storedMap.get(category);
       if (stored) {
         const effectiveDeptId =

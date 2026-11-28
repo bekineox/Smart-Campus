@@ -1,4 +1,5 @@
-import type { IssueCategory, IssueStatus, Priority } from '@prisma/client';
+import type { IssueStatus, Priority } from '@prisma/client';
+import type { IssueCategory } from '@/shared';
 import { distanceMeters } from '@/app/api/issues/duplicates/distance';
 
 export type PatternSeverity = 'WATCH' | 'CHRONIC' | 'CRITICAL_PATTERN';

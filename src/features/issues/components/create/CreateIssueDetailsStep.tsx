@@ -7,16 +7,7 @@ import {
   getQuickSymptomsForCategory,
   type QuickSymptomPreset,
 } from '@/features/issues/utils/quick-report-presets';
-
-const CATEGORIES = [
-  { value: 'DORMITORY', label: '🏠 Dormitory' },
-  { value: 'WATER', label: '💧 Water' },
-  { value: 'ELECTRICITY', label: '⚡ Electricity' },
-  { value: 'CLASSROOM', label: '📚 Classroom' },
-  { value: 'CAFETERIA', label: '🍽️ Cafeteria' },
-  { value: 'ENVIRONMENT', label: '🌿 Environment' },
-  { value: 'SECURITY', label: '🔒 Security' },
-];
+import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
 
 interface CreateIssueDetailsStepProps {
   title: string;
@@ -39,7 +30,26 @@ export function CreateIssueDetailsStep({
   selectedSymptomId = null,
   onApplySymptom,
 }: CreateIssueDetailsStepProps) {
+  const { reportableCategories } = useIssueCategories();
   const quickSymptoms = getQuickSymptomsForCategory(category);
+
+  const hasCurrentInList = reportableCategories.some((c) => c.value === category);
+  const categoryOptions = hasCurrentInList
+    ? reportableCategories
+    : [
+        ...reportableCategories,
+        {
+          value: category,
+          label: category,
+          emoji: '🛠️',
+          prefix: 'ISS',
+          departmentId: null,
+          departmentName: null,
+          isOperational: true,
+          isCore: false,
+          isReportable: true,
+        },
+      ];
 
   return (
     <div className="space-y-5">
@@ -50,9 +60,9 @@ export function CreateIssueDetailsStep({
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         >
-          {CATEGORIES.map((c) => (
+          {categoryOptions.map((c) => (
             <option key={c.value} value={c.value}>
-              {c.label}
+              {c.emoji} {c.label}
             </option>
           ))}
         </select>

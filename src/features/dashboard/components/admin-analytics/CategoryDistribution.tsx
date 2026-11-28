@@ -2,20 +2,19 @@
 
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useIssueCategories } from "@/features/issues/hooks/use-issue-categories";
 import type { AnalyticsStats } from "./types";
 
-const CATEGORY_LABELS: Record<string, string> = {
-  DORMITORY: "Dormitory",
-  WATER: "Water & Plumbing",
-  ELECTRICITY: "Electricity",
-  CLASSROOM: "Classroom",
-  CAFETERIA: "Cafeteria",
-  ENVIRONMENT: "Environment & Grounds",
-  SECURITY: "Campus Security",
-};
-
 export function CategoryDistribution({ stats }: { stats: AnalyticsStats }) {
-  const entries = Object.entries(stats.byCategory).sort(([, a], [, b]) => Number(b) - Number(a));
+  const { allCategories, getCategoryLabel } = useIssueCategories();
+  const mergedCounts: Record<string, number> = {};
+  for (const cat of allCategories) {
+    mergedCounts[cat.value] = 0;
+  }
+  for (const [key, val] of Object.entries(stats.byCategory ?? {})) {
+    mergedCounts[key] = Number(val) || 0;
+  }
+  const entries = Object.entries(mergedCounts).sort(([, a], [, b]) => Number(b) - Number(a));
 
   return (
     <Card>
@@ -38,7 +37,7 @@ export function CategoryDistribution({ stats }: { stats: AnalyticsStats }) {
             >
               <div className="flex items-center justify-between text-[12.5px]">
                 <span className="font-medium text-foreground group-hover:text-primary transition-colors">
-                  {CATEGORY_LABELS[category] ?? category}
+                  {getCategoryLabel(category)}
                 </span>
                 <span className="tabular-nums text-muted-foreground">
                   <span className="font-semibold text-foreground">{count}</span> ({percent}%)

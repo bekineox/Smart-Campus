@@ -8,6 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
 import { useToast } from '@/components/providers/toast-provider';
+import {
+  broadcastCategoriesUpdated,
+  formatCategoryLabel,
+  getCoreCategoryMeta,
+} from '@/features/issues/utils/categories';
 
 export interface RoutingRuleView {
   category: string;
@@ -24,15 +29,11 @@ interface RoutingRulesResponse {
   departments: Array<{ id: string; name: string; isOperational: boolean }>;
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  ELECTRICITY: 'Electricity & Power',
-  WATER: 'Water & Plumbing',
-  DORMITORY: 'Dormitory & Housing',
-  CLASSROOM: 'Classroom & AV',
-  CAFETERIA: 'Cafeteria & Dining',
-  ENVIRONMENT: 'Environment & Grounds',
-  SECURITY: 'Campus Security',
-};
+function getRoutingCategoryDisplay(category: string): string {
+  const core = getCoreCategoryMeta(category);
+  if (core) return core.routingLabel;
+  return formatCategoryLabel(category);
+}
 
 export function CategoryRoutingRulesPanel() {
   const queryClient = useQueryClient();
@@ -83,7 +84,9 @@ export function CategoryRoutingRulesPanel() {
     },
     onSuccess: (_res, vars) => {
       queryClient.invalidateQueries({ queryKey: ['admin-routing-rules'] });
-      toast.success(`Saved routing rule for ${CATEGORY_LABELS[vars.category] ?? vars.category}.`);
+      queryClient.invalidateQueries({ queryKey: ['issue-categories'] });
+      broadcastCategoriesUpdated();
+      toast.success(`Saved routing rule for ${getRoutingCategoryDisplay(vars.category)}.`);
     },
     onError: (err: Error) => {
       toast.error(err.message || 'Failed to save rule');
@@ -179,7 +182,7 @@ export function CategoryRoutingRulesPanel() {
                 return (
                   <tr key={rule.category} className="transition-colors hover:bg-[var(--surface-mint)]/25">
                     <td className="py-3.5 pl-5 pr-3 font-medium text-foreground">
-                      <span>{CATEGORY_LABELS[rule.category] ?? rule.category}</span>
+                      <span>{getRoutingCategoryDisplay(rule.category)}</span>
                       <span className="ml-2 font-mono text-[11px] text-muted-foreground">
                         {rule.category}
                       </span>

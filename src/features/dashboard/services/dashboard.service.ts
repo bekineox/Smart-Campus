@@ -1,4 +1,5 @@
 import { IssueStatus, Prisma } from '@prisma/client';
+import { CORE_CATEGORY_KEYS } from '@/features/issues/utils/categories';
 
 import { prisma } from '@/lib/prisma';
 import {
@@ -144,16 +145,13 @@ export class DashboardService {
       else if (g.priority === 'HIGH') high = g._count._all;
     }
 
-    let dormitory = 0, water = 0, electricity = 0, classroom = 0, cafeteria = 0, environment = 0, security = 0;
+    const byCategory: Record<string, number> = {};
+    for (const key of CORE_CATEGORY_KEYS) {
+      byCategory[key] = 0;
+    }
     for (let i = 0; i < categoryGroups.length; i++) {
       const g = categoryGroups[i];
-      if (g.category === 'DORMITORY') dormitory = g._count._all;
-      else if (g.category === 'WATER') water = g._count._all;
-      else if (g.category === 'ELECTRICITY') electricity = g._count._all;
-      else if (g.category === 'CLASSROOM') classroom = g._count._all;
-      else if (g.category === 'CAFETERIA') cafeteria = g._count._all;
-      else if (g.category === 'ENVIRONMENT') environment = g._count._all;
-      else if (g.category === 'SECURITY') security = g._count._all;
+      byCategory[g.category] = (byCategory[g.category] ?? 0) + g._count._all;
     }
 
     const active = reported + assigned + inProgress + verification;
@@ -271,16 +269,6 @@ export class DashboardService {
       REJECTED: rejected,
     };
 
-    const byCategory = {
-      DORMITORY: dormitory,
-      WATER: water,
-      ELECTRICITY: electricity,
-      CLASSROOM: classroom,
-      CAFETERIA: cafeteria,
-      ENVIRONMENT: environment,
-      SECURITY: security,
-    };
-
     const byPriority = {
       LOW: low,
       MEDIUM: medium,
@@ -303,15 +291,10 @@ export class DashboardService {
       RESOLVED: 0,
       REJECTED: 0,
     };
-    const analyticsCategory = {
-      DORMITORY: 0,
-      WATER: 0,
-      ELECTRICITY: 0,
-      CLASSROOM: 0,
-      CAFETERIA: 0,
-      ENVIRONMENT: 0,
-      SECURITY: 0,
-    };
+    const analyticsCategory: Record<string, number> = {};
+    for (const key of CORE_CATEGORY_KEYS) {
+      analyticsCategory[key] = 0;
+    }
     const analyticsPriority = {
       LOW: 0,
       MEDIUM: 0,
@@ -323,9 +306,7 @@ export class DashboardService {
       if (item.status in analyticsStatus) {
         analyticsStatus[item.status as keyof typeof analyticsStatus] += 1;
       }
-      if (item.category in analyticsCategory) {
-        analyticsCategory[item.category as keyof typeof analyticsCategory] += 1;
-      }
+      analyticsCategory[item.category] = (analyticsCategory[item.category] ?? 0) + 1;
       if (item.priority in analyticsPriority) {
         analyticsPriority[item.priority as keyof typeof analyticsPriority] += 1;
       }

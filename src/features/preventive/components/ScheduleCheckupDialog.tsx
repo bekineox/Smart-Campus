@@ -9,6 +9,7 @@ import {
   formatTechnicianOptionLabel,
   type StaffWorkloadMember,
 } from '@/features/departments/utils/staff-workload';
+import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
 import type { ChronicFaultAlert, CreateSchedulePayload } from '../types';
 
 interface ScheduleCheckupDialogProps {
@@ -23,16 +24,6 @@ interface ScheduleCheckupDialogProps {
   onClose: () => void;
   onSubmit: (payload: CreateSchedulePayload) => void | Promise<unknown>;
 }
-
-const CATEGORIES: CreateSchedulePayload['category'][] = [
-  'ELECTRICITY',
-  'WATER',
-  'CLASSROOM',
-  'DORMITORY',
-  'CAFETERIA',
-  'ENVIRONMENT',
-  'SECURITY',
-];
 
 const PRIORITIES: CreateSchedulePayload['priority'][] = [
   'LOW',
@@ -60,6 +51,7 @@ export function ScheduleCheckupDialog({
   onClose,
   onSubmit,
 }: ScheduleCheckupDialogProps) {
+  const { reportableCategories } = useIssueCategories();
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');
   const [category, setCategory] = useState<CreateSchedulePayload['category']>('ELECTRICITY');
@@ -221,9 +213,9 @@ export function ScheduleCheckupDialog({
                 onChange={(e) => setCategory(e.target.value as CreateSchedulePayload['category'])}
                 className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring disabled:opacity-60"
               >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat.replaceAll('_', ' ')}
+                {reportableCategories.map((cat) => (
+                  <option key={cat.value} value={cat.value}>
+                    {cat.label}
                   </option>
                 ))}
               </select>

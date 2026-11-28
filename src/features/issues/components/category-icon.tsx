@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatCategoryLabel } from '@/features/issues/utils/categories';
 
 export type CategoryVisual = {
   icon: LucideIcon;
@@ -71,7 +72,12 @@ const FALLBACK_VISUAL: CategoryVisual = {
 };
 
 export function getCategoryVisual(category?: string): CategoryVisual {
-  return (category && CATEGORY_VISUALS[category.toUpperCase()]) || FALLBACK_VISUAL;
+  const match = category && CATEGORY_VISUALS[category.toUpperCase()];
+  if (match) return match;
+  return {
+    ...FALLBACK_VISUAL,
+    label: formatCategoryLabel(category),
+  };
 }
 
 export function CategoryIconBadge({

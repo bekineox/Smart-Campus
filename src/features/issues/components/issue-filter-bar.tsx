@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { FilterParams, SortParams } from '@/features/issues/utils/issue-filtering';
+import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
 
 const STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Statuses' },
@@ -23,17 +24,6 @@ const STATUS_OPTIONS = [
   { value: 'VERIFICATION', label: 'Verification' },
   { value: 'RESOLVED', label: 'Resolved' },
   { value: 'REJECTED', label: 'Rejected' },
-];
-
-const CATEGORY_OPTIONS = [
-  { value: 'ALL', label: 'All Categories' },
-  { value: 'DORMITORY', label: 'Dormitory' },
-  { value: 'WATER', label: 'Water' },
-  { value: 'ELECTRICITY', label: 'Electricity' },
-  { value: 'CLASSROOM', label: 'Classroom' },
-  { value: 'CAFETERIA', label: 'Cafeteria' },
-  { value: 'ENVIRONMENT', label: 'Environment' },
-  { value: 'SECURITY', label: 'Security' },
 ];
 
 const PRIORITY_OPTIONS = [
@@ -65,6 +55,11 @@ export function IssueFilterBar({
   showSortFilter = false,
   buildings,
 }: IssueFilterBarProps) {
+  const { allCategories } = useIssueCategories();
+  const categoryOptions = [
+    { value: 'ALL', label: 'All Categories' },
+    ...allCategories.map((c) => ({ value: c.value, label: c.label })),
+  ];
   const [searchVal, setSearchVal] = useState(filterParams.search || '');
 
   useEffect(() => {
@@ -182,7 +177,7 @@ export function IssueFilterBar({
               <SelectValue placeholder="Filter by Category" />
             </SelectTrigger>
             <SelectContent>
-              {CATEGORY_OPTIONS.map((option) => (
+              {categoryOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>

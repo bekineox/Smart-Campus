@@ -1,11 +1,6 @@
-export type IssueCategoryValue =
-  | 'DORMITORY'
-  | 'WATER'
-  | 'ELECTRICITY'
-  | 'CLASSROOM'
-  | 'CAFETERIA'
-  | 'ENVIRONMENT'
-  | 'SECURITY';
+import { toCategoryKey } from '@/features/issues/utils/categories';
+
+export type IssueCategoryValue = string;
 
 export interface CampusAssetPreset {
   assetId: string;
@@ -29,16 +24,6 @@ export interface QrScanContext {
   suggestedTitle: string;
   isPreFilled: boolean;
 }
-
-const VALID_CATEGORIES = new Set<string>([
-  'DORMITORY',
-  'WATER',
-  'ELECTRICITY',
-  'CLASSROOM',
-  'CAFETERIA',
-  'ENVIRONMENT',
-  'SECURITY',
-]);
 
 export const CAMPUS_ASSET_PRESETS: CampusAssetPreset[] = [
   {
@@ -175,12 +160,11 @@ export function parseQrScanParams(
   const location =
     rawLocation || formatStickerLocation(building, room, assetId);
 
-  const rawCategory = (params.get('category')?.trim().toUpperCase() ||
-    preset?.category ||
-    '') as string;
-  const category: IssueCategoryValue = VALID_CATEGORIES.has(rawCategory)
-    ? (rawCategory as IssueCategoryValue)
-    : 'DORMITORY';
+  const rawCategory = toCategoryKey(
+    params.get('category')?.trim() || preset?.category || ''
+  );
+  const category: IssueCategoryValue =
+    rawCategory.length >= 2 ? rawCategory : 'DORMITORY';
 
   const rawLat = params.get('lat') ?? params.get('latitude') ?? (preset?.latitude !== undefined ? String(preset.latitude) : '');
   const rawLng = params.get('lng') ?? params.get('longitude') ?? (preset?.longitude !== undefined ? String(preset.longitude) : '');

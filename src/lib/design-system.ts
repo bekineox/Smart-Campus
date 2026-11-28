@@ -1,5 +1,6 @@
 import type { ImpactLevel, IssueBlockerInfo } from '@/shared';
 import { IMPACT_LEVEL_RANK } from '@/shared';
+import { getCategoryTicketPrefix } from '@/features/issues/utils/categories';
 
 /** Smart Campus brand & status tokens (mirrors globals.css) */
 export const brand = {
@@ -61,19 +62,9 @@ export const IMPACT_LEVEL_STYLES: Record<
   CRITICAL: { label: 'Critical Impact', bg: 'bg-[var(--color-status-critical)]', text: 'text-[var(--color-status-critical-fg)]', border: 'border-[var(--color-status-critical-fg)]/20' },
 };
 
-const CATEGORY_PREFIX: Record<string, string> = {
-  DORMITORY: 'DRM',
-  WATER: 'WTR',
-  ELECTRICITY: 'ELE',
-  CLASSROOM: 'CLS',
-  CAFETERIA: 'CAF',
-  ENVIRONMENT: 'ENV',
-  SECURITY: 'SEC',
-};
-
 /** Format a display ticket ID e.g. #WTR-1024 */
 export function formatIssueTicketId(id: string, category?: string): string {
-  const prefix = category ? (CATEGORY_PREFIX[category] ?? 'ISS') : 'ISS';
+  const prefix = getCategoryTicketPrefix(category);
   const suffix = id.replace(/\D/g, '').slice(-4).padStart(4, '0');
   return `#${prefix}-${suffix}`;
 }

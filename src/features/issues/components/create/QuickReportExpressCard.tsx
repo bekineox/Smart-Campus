@@ -20,22 +20,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { IssueCategoryValue, QrScanContext } from '@/features/issues/utils/qr-location';
+import type { QrScanContext } from '@/features/issues/utils/qr-location';
 import {
   getQuickSymptomsForCategory,
   type QuickSymptomPreset,
 } from '@/features/issues/utils/quick-report-presets';
+import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
+import { formatCategoryLabel } from '@/features/issues/utils/categories';
 import type { UploadedFile } from '@/features/issues/hooks/useCreateIssue';
-
-const CATEGORY_TABS: Array<{ value: IssueCategoryValue; label: string }> = [
-  { value: 'CLASSROOM', label: 'Classroom' },
-  { value: 'ELECTRICITY', label: 'Electricity' },
-  { value: 'WATER', label: 'Water' },
-  { value: 'DORMITORY', label: 'Dormitory' },
-  { value: 'CAFETERIA', label: 'Cafeteria' },
-  { value: 'ENVIRONMENT', label: 'Environment' },
-  { value: 'SECURITY', label: 'Security' },
-];
 
 const PRIORITIES: Array<{ value: string; label: string }> = [
   { value: 'LOW', label: 'Low' },
@@ -92,7 +84,24 @@ export function QuickReportExpressCard({
   onSwitchToFullForm,
 }: QuickReportExpressCardProps) {
   const [showCustomDetails, setShowCustomDetails] = useState(false);
+  const { reportableCategories } = useIssueCategories();
   const symptoms = getQuickSymptomsForCategory(category);
+  const categoryTabs = reportableCategories.some((c) => c.value === category)
+    ? reportableCategories
+    : [
+        ...reportableCategories,
+        {
+          value: category,
+          label: formatCategoryLabel(category),
+          emoji: '🛠️',
+          prefix: 'ISS',
+          departmentId: null,
+          departmentName: null,
+          isOperational: true,
+          isCore: false,
+          isReportable: true,
+        },
+      ];
 
   return (
     <Card className="border-primary/30 shadow-xs">
@@ -171,7 +180,7 @@ export function QuickReportExpressCard({
           </div>
 
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Issue category">
-            {CATEGORY_TABS.map((cat) => {
+            {categoryTabs.map((cat) => {
               const active = category === cat.value;
               return (
                 <button
