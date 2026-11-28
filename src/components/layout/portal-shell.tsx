@@ -12,6 +12,12 @@ import { fetchWithAuth, markAuthenticated } from '@/lib/api';
 
 type PortalRole = 'ADMIN' | 'STAFF' | 'STUDENT';
 
+const ROLE_DASHBOARD_HOME: Record<PortalRole, string> = {
+  ADMIN: '/admin/dashboard',
+  STAFF: '/department/dashboard',
+  STUDENT: '/student/dashboard',
+};
+
 interface PortalShellProps {
   requiredRole: PortalRole;
   maxWidth?: boolean;
@@ -43,7 +49,8 @@ export function PortalShell({
       const profile = await response.json();
       if (cancelled) return;
       if (profile.role !== requiredRole) {
-        router.push('/login');
+        const homeRoute = ROLE_DASHBOARD_HOME[profile.role as PortalRole] ?? '/login';
+        router.replace(homeRoute);
         return;
       }
       markAuthenticated(profile);

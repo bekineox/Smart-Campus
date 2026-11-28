@@ -364,7 +364,9 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
               <CardContent className="divide-y divide-border/60 p-0">
                 {stickers.map((item) => {
                   const isChecked = selectedIds.has(item.assetId);
-                  const path = buildQrReportPath(item);
+                  const qrReportPath = buildQrReportPath(item);
+                  const qs = qrReportPath.split('?')[1] ?? '';
+                  const previewHref = `/${portal}/qr-stickers/preview${qs ? `?${qs}` : ''}`;
                   return (
                     <div
                       key={item.assetId}
@@ -400,7 +402,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
 
                       <div className="flex shrink-0 items-center gap-1.5">
                         <Link
-                          href={path}
+                          href={previewHref}
                           target="_blank"
                           className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11.5px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
                         >

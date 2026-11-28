@@ -1,21 +1,72 @@
-import { redirect } from 'next/navigation';
+'use client';
 
-export default async function ReportIssueQrRedirectPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const resolved = await searchParams;
-  const query = new URLSearchParams();
+import { Suspense, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+import { fetchWithAuth } from '@/lib/api';
 
-  for (const [key, value] of Object.entries(resolved)) {
-    if (Array.isArray(value)) {
-      value.forEach((v) => query.append(key, v));
-    } else if (typeof value === 'string') {
-      query.set(key, value);
+function QrReportDispatcher() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const qs = searchParams.toString();
+  const suffix = qs ? `?${qs}` : '';
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function routeByRole() {
+      try {
+        const res = await fetchWithAuth('/api/auth/profile', {
+          credentials: 'include',
+        });
+        if (cancelled) return;
+
+        if (!res.ok) {
+          router.replace('/login');
+          return;
+        }
+
+        const profile = (await res.json()) as { role?: string };
+        if (cancelled) return;
+
+        if (profile.role === 'ADMIN') {
+          router.replace(`/admin/qr-stickers/preview${suffix}`);
+        } else if (profile.role === 'STAFF') {
+          router.replace(`/department/qr-stickers/preview${suffix}`);
+        } else {
+          router.replace(`/student/report-issue${suffix}`);
+        }
+      } catch {
+        if (!cancelled) {
+          router.replace('/login');
+        }
+      }
     }
-  }
 
-  const qs = query.toString();
-  redirect(qs ? `/student/report-issue?${qs}` : '/student/report-issue');
+    void routeByRole();
+    return () => {
+      cancelled = true;
+    };
+  }, [router, suffix]);
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-muted-foreground">
+      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      <p className="text-[13px] font-medium">Opening Smart Campus QR sticker...</p>
+    </div>
+  );
+}
+
+export default function ReportIssueQrRedirectPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-background">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <QrReportDispatcher />
+    </Suspense>
+  );
 }
