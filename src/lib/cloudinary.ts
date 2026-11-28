@@ -2,11 +2,12 @@ import { v2 as cloudinary } from 'cloudinary';
 import { UploadValidationError } from '@/lib/upload-validation';
 
 function getTrimmedEnv(key: string): string | undefined {
-  const value = process.env[key]?.trim();
+  const value = process.env[key]?.trim().replace(/^['"]|['"]$/g, '');
   return value ? value : undefined;
 }
 
-function syncCloudinaryConfig() {
+function syncCloudinaryConfig(): { configured: boolean } {
+  const cloudinaryUrl = getTrimmedEnv('CLOUDINARY_URL');
   const cloudName = getTrimmedEnv('CLOUDINARY_CLOUD_NAME');
   const apiKey = getTrimmedEnv('CLOUDINARY_API_KEY');
   const apiSecret = getTrimmedEnv('CLOUDINARY_API_SECRET');
@@ -18,7 +19,13 @@ function syncCloudinaryConfig() {
       api_secret: apiSecret,
       secure: true,
     });
+  } else if (cloudinaryUrl) {
+    cloudinary.config(true);
   }
+
+  return {
+    configured: Boolean(cloudinaryUrl || (cloudName && apiKey && apiSecret)),
+  };
 }
 
 syncCloudinaryConfig();
@@ -32,7 +39,13 @@ export async function uploadImageBuffer(
   buffer: Buffer,
   folder: string = 'smart-campus/issues'
 ): Promise<CloudinaryUploadResult> {
-  syncCloudinaryConfig();
+  const { configured } = syncCloudinaryConfig();
+  if (!configured) {
+    throw Object.assign(
+      new Error('must supply cloud_name, api_key, and api_secret'),
+      { http_code: 401 }
+    );
+  }
 
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -40,7 +53,16 @@ export async function uploadImageBuffer(
     const fail = (err: unknown) => {
       if (settled) return;
       settled = true;
-      reject(err instanceof Error ? err : new Error(getErrorMessage(err) || 'Cloudinary upload error'));
+      if (err instanceof Error) {
+        reject(err);
+        return;
+      }
+      const wrapped = new Error(getErrorMessage(err) || 'Cloudinary upload error');
+      const code = getCloudinaryHttpCode(err);
+      if (code !== undefined) {
+        (wrapped as Error & { http_code?: number }).http_code = code;
+      }
+      reject(wrapped);
     };
 
     const uploadStream = cloudinary.uploader.upload_stream(

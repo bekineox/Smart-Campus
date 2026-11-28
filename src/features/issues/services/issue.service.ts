@@ -103,25 +103,9 @@ export class IssueService {
     const assignedDepartmentId = resolvedDeptId ?? undefined;
     const initialStatus = assignedDepartmentId ? 'ASSIGNED' : 'REPORTED';
 
-    const newIssue = await prisma.issue.create({
-      data: {
-        title: validated.title,
-        description: validated.description,
-        category: validated.category as IssueCategory,
-        location: validated.location,
-        latitude: validated.latitude,
-        longitude: validated.longitude,
-        priority: (validated.priority || 'MEDIUM') as Priority,
-        authorId: user.id,
-        affectedStudentsCount: 0,
-        supportVotesCount: 0,
-        impactLevel: 'LOW' as const,
-        status: initialStatus as IssueStatus,
-        assignedDepartmentId,
-      },
-      include: issueInclude,
-    });
-
+    // Validate & upload images BEFORE persisting the Issue so a storage
+    // misconfiguration/error never leaves behind an imageless orphan issue.
+    let uploadResults: CloudinaryUploadResult[] = [];
     if (imageFiles.length > 0) {
       const validImageFiles = validateIssueImageFiles(imageFiles);
       const uploadPromises = validImageFiles.map(async (file, index) => {
@@ -134,30 +118,53 @@ export class IssueService {
         return uploadImageBuffer(buffer, 'smart-campus/issues');
       });
 
-      const uploadResults = await Promise.all(uploadPromises);
-
-      // ⚡ Bolt: Optimized to use createMany to avoid N+1 query overhead for multiple images
-      await prisma.issueImage.createMany({
-        data: uploadResults.map((result) => ({
-          secure_url: result.url,
-          public_id: result.publicId,
-          issueId: newIssue.id,
-        })),
-      });
+      uploadResults = await Promise.all(uploadPromises);
     }
 
-    const issueWithImages = await prisma.issue.findUnique({
-      where: { id: newIssue.id },
-      include: issueInclude,
-    });
+    let issueWithImages;
+    try {
+      issueWithImages = await prisma.issue.create({
+        data: {
+          title: validated.title,
+          description: validated.description,
+          category: validated.category as IssueCategory,
+          location: validated.location,
+          latitude: validated.latitude,
+          longitude: validated.longitude,
+          priority: (validated.priority || 'MEDIUM') as Priority,
+          authorId: user.id,
+          affectedStudentsCount: 0,
+          supportVotesCount: 0,
+          impactLevel: 'LOW' as const,
+          status: initialStatus as IssueStatus,
+          assignedDepartmentId,
+          ...(uploadResults.length > 0
+            ? {
+                images: {
+                  create: uploadResults.map((result) => ({
+                    secure_url: result.url,
+                    public_id: result.publicId,
+                  })),
+                },
+              }
+            : {}),
+        },
+        include: issueInclude,
+      });
+    } catch (dbErr) {
+      if (uploadResults.length > 0) {
+        await deleteImagesBulk(uploadResults.map((r) => r.publicId));
+      }
+      throw dbErr;
+    }
 
-    await notifyAdmins(`A new issue "${newIssue.title}" has been reported.`, newIssue.id);
+    await notifyAdmins(`A new issue "${issueWithImages.title}" has been reported.`, issueWithImages.id);
 
     if (assignedDepartmentId) {
       await notifyDepartmentManagers(
         assignedDepartmentId,
-        `A new issue "${newIssue.title}" has been routed to your department.`,
-        newIssue.id
+        `A new issue "${issueWithImages.title}" has been routed to your department.`,
+        issueWithImages.id
       );
     }
 
