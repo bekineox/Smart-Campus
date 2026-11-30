@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { CreateCommentSchema } from '@/shared';
-import { canViewInternalIssueData, canViewIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
+import {
+  canViewInternalIssueData,
+  canViewIssue,
+  getIssueExecuteForbiddenMessage,
+} from '@/features/issues/utils/issue-permissions';
 import { ZodError } from 'zod';
 
 export async function GET(
@@ -70,13 +74,13 @@ export async function POST(
     const body = await req.json();
     const validated = CreateCommentSchema.parse(body);
 
-    if ((user.role === 'STAFF' || user.role === 'ADMIN') && !canViewInternalIssueData(user, issue)) {
-      return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
-    }
-
     const isInternal =
       (user.role === 'STAFF' || user.role === 'ADMIN') &&
       validated.isInternal === true;
+
+    if (isInternal && !canViewInternalIssueData(user, issue)) {
+      return NextResponse.json({ message: getIssueExecuteForbiddenMessage(user) }, { status: 403 });
+    }
 
     const comment = await prisma.comment.create({
       data: {

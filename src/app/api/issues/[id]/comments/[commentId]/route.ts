@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import {
-  canExecuteIssueWork,
+  canViewInternalIssueData,
   canViewIssue,
   getIssueExecuteForbiddenMessage,
 } from '@/features/issues/utils/issue-permissions';
@@ -44,7 +44,7 @@ export async function DELETE(
     return NextResponse.json({ message: 'You can only delete your own comments' }, { status: 403 });
   }
 
-  if (user.role === 'STAFF' && !canExecuteIssueWork(user, issue)) {
+  if (comment.isInternal && user.role === 'STAFF' && !canViewInternalIssueData(user, issue)) {
     return NextResponse.json({ message: getIssueExecuteForbiddenMessage(user) }, { status: 403 });
   }
 
