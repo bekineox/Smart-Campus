@@ -5,6 +5,10 @@ import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { generateTokenPair, getClientIp, setAuthCookies } from '@/lib/auth';
 import { isDatabaseConnectionError, normalizeEmail, serializeAuthUser } from '@/lib/auth-service';
+import {
+  hasUserConfiguredPassword,
+  recordPasswordLifecycleEvent,
+} from '@/lib/password-reset';
 import { RateLimiter } from '@/lib/rate-limit';
 
 const googleRateLimiter = new RateLimiter({ maxRequests: 5, windowMs: 60 * 1000 });
@@ -75,6 +79,7 @@ export async function POST(req: Request) {
       include: { department: true },
     });
 
+    let createdNewAccount = false;
     if (!user) {
       // Create user with a strong random password since they authenticate via OAuth
       const randomPassword = randomBytes(16).toString('hex');
@@ -88,6 +93,13 @@ export async function POST(req: Request) {
           role: 'STUDENT',
         },
         include: { department: true },
+      });
+      createdNewAccount = true;
+      await recordPasswordLifecycleEvent({
+        req,
+        userId: user.id,
+        action: 'auth.google.account_created',
+        metadata: { authProvider: 'google' },
       });
     } else if (user.isActive === false) {
       return NextResponse.json(
@@ -111,9 +123,15 @@ export async function POST(req: Request) {
     }
 
     const tokens = await generateTokenPair(user, ipAddress, userAgent);
+    const hasPassword = createdNewAccount
+      ? false
+      : await hasUserConfiguredPassword(user.id);
 
     const response = NextResponse.json({
-      user: serializeAuthUser(user),
+      user: {
+        ...serializeAuthUser(user),
+        hasPassword,
+      },
     });
 
     setAuthCookies(response, tokens, req);

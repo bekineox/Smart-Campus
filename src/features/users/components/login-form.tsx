@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from './password-input';
 import { GoogleAuthButton } from './google-auth-button';
+import { ForgotPasswordForm } from './forgot-password-form';
 import { useEmailAuth } from '../hooks/use-email-auth';
 
 export type LoginFormProps = {
@@ -85,17 +86,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           />
         </div>
 
-        {showForgotHelp && (
-          <div
-            role="status"
-            className="rounded-lg border border-border bg-secondary/50 p-3 text-[12px] leading-relaxed text-muted-foreground"
-          >
-            Signed up with Google? Use <strong className="text-foreground">Sign in with Google</strong> below.
-            Otherwise, contact your campus IT administrator or change your password under{' '}
-            <strong className="text-foreground">Profile → Security</strong> once signed in.
-          </div>
-        )}
-
         <Button
           type="submit"
           disabled={isPending}
@@ -105,6 +95,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           Continue with Email
         </Button>
       </form>
+
+      {showForgotHelp && (
+        <ForgotPasswordForm
+          initialEmail={email}
+          compact
+          onCancel={() => setShowForgotHelp(false)}
+        />
+      )}
 
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-border" />

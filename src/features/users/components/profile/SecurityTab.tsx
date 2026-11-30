@@ -1,8 +1,9 @@
 import React from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2 } from 'lucide-react';
+import { Info, Loader2 } from 'lucide-react';
 
 interface SecurityTabProps {
   currentPassword: string;
@@ -14,6 +15,8 @@ interface SecurityTabProps {
   handlePasswordChange: (event: React.FormEvent<HTMLFormElement>) => void;
   isPending: boolean;
   description?: string;
+  /** False for Google OAuth accounts that have never set an explicit password yet. */
+  hasPassword?: boolean;
 }
 
 export const SecurityTab = ({
@@ -25,8 +28,15 @@ export const SecurityTab = ({
   setConfirmPassword,
   handlePasswordChange,
   isPending,
-  description = 'Ensure your account is using a strong password to stay secure.',
+  description,
+  hasPassword = true,
 }: SecurityTabProps) => {
+  const effectiveDescription =
+    description ??
+    (hasPassword
+      ? 'Ensure your account is using a strong password to stay secure.'
+      : 'Your account was created with Google Sign-In. Set a password below to enable email & password sign-in.');
+
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <form
@@ -36,25 +46,47 @@ export const SecurityTab = ({
         <div className="p-6 md:p-8 space-y-6">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
-              Change Password
+              {hasPassword ? 'Change Password' : 'Set Account Password'}
             </h3>
             <p className="text-[14px] text-muted-foreground mt-1">
-              {description}
+              {effectiveDescription}
             </p>
           </div>
 
-          <div className="space-y-4 max-w-md">
-            <div className="space-y-2">
-              <Label htmlFor="currentPassword">Current Password</Label>
-              <Input
-                id="currentPassword"
-                type="password"
-                value={currentPassword}
-                onChange={(event) => setCurrentPassword(event.target.value)}
-                autoComplete="current-password"
-                required
-              />
+          {!hasPassword && (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-lg border border-primary/25 bg-primary/5 p-3.5 text-[13px] text-foreground max-w-md"
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>
+                No current password is required because you signed in with Google. Once saved, you can sign in with either Google or your campus email and password.
+              </span>
             </div>
+          )}
+
+          <div className="space-y-4 max-w-md">
+            {hasPassword && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="currentPassword">Current Password</Label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-[12px] font-medium text-primary hover:underline"
+                  >
+                    Forgot current password?
+                  </Link>
+                </div>
+                <Input
+                  id="currentPassword"
+                  type="password"
+                  value={currentPassword}
+                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="newPassword">New Password</Label>
@@ -89,7 +121,7 @@ export const SecurityTab = ({
           </p>
           <Button type="submit" size="sm" disabled={isPending}>
             {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Update Password
+            {hasPassword ? 'Update Password' : 'Set Password'}
           </Button>
         </div>
       </form>

@@ -12,6 +12,7 @@ import {
   getStudentSavedZones,
   setStudentSavedZones,
 } from '@/features/issues/services/building-watch.service';
+import { hasUserConfiguredPassword } from '@/lib/password-reset';
 
 const UpdateProfileSchema = z
   .object({
@@ -44,11 +45,12 @@ export async function GET(req: Request) {
       },
     });
     const baseUser = dbUser ?? user;
+    const hasPassword = await hasUserConfiguredPassword(user.id);
     if (baseUser.role === 'STUDENT') {
       const savedZones = await getStudentSavedZones(user.id);
-      return NextResponse.json({ ...baseUser, savedZones });
+      return NextResponse.json({ ...baseUser, hasPassword, savedZones });
     }
-    return NextResponse.json(baseUser);
+    return NextResponse.json({ ...baseUser, hasPassword });
   } catch {
     return NextResponse.json(user);
   }

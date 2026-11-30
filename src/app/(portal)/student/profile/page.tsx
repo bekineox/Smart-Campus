@@ -112,25 +112,34 @@ export default function StudentProfilePage() {
     },
   });
 
-  // Mutation to change password
+  const hasPassword = profile?.hasPassword !== false;
+
+  // Mutation to change or set initial password (for Google OAuth students)
   const changePasswordMutation = useMutation({
     mutationFn: async () => {
       const res = await fetchWithAuth('/api/auth/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify(
+          hasPassword ? { currentPassword, newPassword } : { newPassword }
+        ),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to change password');
+        throw new Error(err.message || 'Failed to update password');
       }
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data: { mode?: string }) => {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setSuccessMsg('Password changed successfully! Please log in again.');
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      setSuccessMsg(
+        data?.mode === 'set'
+          ? 'Password set successfully! You can now sign in with email or Google. Redirecting...'
+          : 'Password changed successfully! Please log in again.'
+      );
       setTimeout(() => {
         setSuccessMsg('');
         clearAuth();
@@ -175,7 +184,7 @@ export default function StudentProfilePage() {
     e.preventDefault();
     setErrorMsg('');
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
+    if ((hasPassword && !currentPassword) || !newPassword || !confirmPassword) {
       setErrorMsg('Please fill in all password fields.');
       return;
     }
@@ -368,7 +377,12 @@ export default function StudentProfilePage() {
                  setConfirmPassword={setConfirmPassword}
                  handlePasswordChange={handleChangePassword}
                  isPending={changePasswordMutation.isPending}
-                 description="Ensure your account remains secure by updating your password periodically."
+                 hasPassword={hasPassword}
+                 description={
+                   hasPassword
+                     ? 'Ensure your account remains secure by updating your password periodically.'
+                     : undefined
+                 }
                />
              )}
 
