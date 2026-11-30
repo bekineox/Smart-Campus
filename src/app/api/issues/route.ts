@@ -56,6 +56,7 @@ export async function GET(req: Request) {
           },
         },
         images: true,
+        _count: { select: { upvotes: true } },
         upvotes: {
           where: { userId: user.id },
           select: { id: true },

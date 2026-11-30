@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, User, Check, X, Key, Monitor } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-import { ProfileIssue } from './_components/constants';
+import { ProfileIssue, computeStudentProfileStats } from './_components/constants';
 import { GeneralTab } from './_components/GeneralTab';
 import { SecurityTab } from '@/features/users/components/profile/SecurityTab';
 import { SessionsTab } from '@/features/users/components/profile/SessionsTab';
@@ -177,10 +177,12 @@ export default function StudentProfilePage() {
 
   // Computations
   const myIssues = issues?.filter((i) => i.authorId === profile?.id) || [];
-  const reportsSubmitted = myIssues.length;
-  const reportsResolved = myIssues.filter((i) => i.status === 'RESOLVED').length;
-  const upvotesReceived = myIssues.reduce((sum, issue) => sum + (issue.upvotes?.length || 0), 0);
-  const reputationPoints = (upvotesReceived * 10) + (reportsResolved * 50);
+  const {
+    reportsSubmitted,
+    reportsResolved,
+    upvotesReceived,
+    reputationPoints,
+  } = computeStudentProfileStats(myIssues);
   const studentId = profile?.id ? `STU-${profile.id.slice(0, 8).toUpperCase()}` : 'STU-00000000';
 
   const isLoading = isProfileLoading || isIssuesLoading;

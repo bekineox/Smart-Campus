@@ -2,10 +2,53 @@ import { Issue } from '@prisma/client';
 
 export type ProfileIssue = Issue & {
   assignedDepartment?: { name: string } | null;
-  upvotes?: { id: string }[]; // The component expects an array here
+  upvotes?: { id: string }[];
   hasUpvoted?: boolean;
   _count?: { upvotes: number };
 };
+
+export type UpvoteCountSource = {
+  supportVotesCount?: number | null;
+  _count?: { upvotes?: number | null } | null;
+  upvotes?: ReadonlyArray<unknown> | null;
+};
+
+/**
+ * Resolves the total support-vote count for an issue across serialized `/api/issues`
+ * responses (`supportVotesCount` / `_count.upvotes`) and full relation payloads (`upvotes`).
+ */
+export function getIssueUpvoteCount(issue: UpvoteCountSource): number {
+  const supportVotes =
+    typeof issue.supportVotesCount === 'number' && Number.isFinite(issue.supportVotesCount)
+      ? issue.supportVotesCount
+      : 0;
+  const relationCount =
+    typeof issue._count?.upvotes === 'number' && Number.isFinite(issue._count.upvotes)
+      ? issue._count.upvotes
+      : 0;
+  const arrayCount = Array.isArray(issue.upvotes) ? issue.upvotes.length : 0;
+
+  return Math.max(0, supportVotes, relationCount, arrayCount);
+}
+
+export function computeStudentProfileStats(
+  myIssues: ReadonlyArray<UpvoteCountSource & { status: string }>
+) {
+  const reportsSubmitted = myIssues.length;
+  const reportsResolved = myIssues.filter((i) => i.status === 'RESOLVED').length;
+  const upvotesReceived = myIssues.reduce(
+    (sum, issue) => sum + getIssueUpvoteCount(issue),
+    0
+  );
+  const reputationPoints = upvotesReceived * 10 + reportsResolved * 50;
+
+  return {
+    reportsSubmitted,
+    reportsResolved,
+    upvotesReceived,
+    reputationPoints,
+  };
+}
 
 // Status config mapping for issues list
 export const statusConfig: Record<string, { label: string; class: string; dot: string }> = {

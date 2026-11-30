@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Loader2, Hash, User, Mail, Award, TrendingUp, FileText, CheckCircle2, ThumbsUp, ChevronRight, MapPin, Building2 } from 'lucide-react';
 import { SettingsCard } from '@/features/users/components/profile/SettingsCard';
 import { SavedCampusZonesPicker } from '@/features/issues/components/SavedCampusZonesPicker';
-import { ProfileIssue, statusConfig, categoryEmoji } from './constants';
+import { ProfileIssue, statusConfig, categoryEmoji, getIssueUpvoteCount } from './constants';
 import Link from 'next/link';
 import type { AuthenticatedUser } from '@/lib/auth';
 
@@ -271,7 +271,7 @@ export const GeneralTab = ({
 
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <ThumbsUp className="w-3.5 h-3.5" />
-                      <span className="text-[12px] font-semibold">{issue.upvotes?.length || 0}</span>
+                      <span className="text-[12px] font-semibold">{getIssueUpvoteCount(issue)}</span>
                       <ChevronRight className="w-4 h-4 ml-1 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                   </div>
