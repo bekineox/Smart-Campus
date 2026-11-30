@@ -326,7 +326,12 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
           )}
         </PageHeader>
 
-        {!profileLoading && !canAccess ? (
+        {profileLoading ? (
+          <div className="flex items-center justify-center rounded-xl border border-border bg-card py-16 text-[13px] font-medium text-muted-foreground shadow-xs">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Checking department permissions...
+          </div>
+        ) : !canAccess ? (
           <EmptyState
             icon={ShieldAlert}
             title="Manager access required"

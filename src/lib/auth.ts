@@ -180,7 +180,7 @@ export function getCookieValue(req: Request, name: string): string | null {
   return null;
 }
 
-async function userFromAccessToken(token: string): Promise<AuthenticatedUser | null> {
+export async function userFromAccessToken(token: string): Promise<AuthenticatedUser | null> {
   try {
     const payload = jwt.verify(token, getJwtSecret()) as JwtPayload;
 
