@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { SystemEvent, CommentItem as CommentItemType, IssueDetailPermissions } from './types';
+import type { MentionCandidate } from '@/features/issues/utils/comment-mentions';
 import { CommentItem } from './CommentItem';
 import { CommentForm } from './CommentForm';
 
@@ -111,12 +112,14 @@ interface IssueCommentsProps {
   permissions: Pick<IssueDetailPermissions, 'canComment' | 'canViewInternalNotes'>;
   currentUserId?: string;
   typingUsers?: { userId: string; userName: string }[];
+  mentionCandidates?: MentionCandidate[];
+  commentError?: string | null;
   isSending?: boolean;
   isDeleting?: boolean;
   onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
   onDeleteComment?: (commentId: string) => void;
   onUploadImage?: (file: File) => Promise<string>;
-  onTyping?: () => void;
+  onTyping?: (options?: { isInternal?: boolean; isTyping?: boolean }) => void;
 }
 
 export function IssueComments({
@@ -125,6 +128,8 @@ export function IssueComments({
   permissions,
   currentUserId,
   typingUsers = [],
+  mentionCandidates = [],
+  commentError = null,
   isSending = false,
   isDeleting = false,
   onSendComment,
@@ -384,6 +389,8 @@ export function IssueComments({
           permissions={permissions}
           isSending={isSending}
           defaultInternal={permissions.canViewInternalNotes && effectiveTab === 'internal'}
+          mentionCandidates={mentionCandidates}
+          commentError={commentError}
           onSendComment={onSendComment}
           onUploadImage={onUploadImage}
           onTyping={onTyping}

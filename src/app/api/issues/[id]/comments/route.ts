@@ -7,6 +7,8 @@ import {
   canViewIssue,
   getIssueExecuteForbiddenMessage,
 } from '@/features/issues/utils/issue-permissions';
+import { notifyIssueCommentStakeholders } from '@/features/issues/services/comment-collaboration.service';
+import { setIssueTypingStatus } from '@/features/issues/utils/typing-store';
 import { ZodError } from 'zod';
 
 export async function GET(
@@ -61,7 +63,16 @@ export async function POST(
 
   const issue = await prisma.issue.findUnique({
     where: { id: issueId },
-    include: { helpers: { select: { userId: true } } },
+    include: {
+      author: { select: { id: true, name: true, email: true, role: true } },
+      assignedStaff: { select: { id: true, name: true, email: true, role: true } },
+      helpers: {
+        select: {
+          userId: true,
+          user: { select: { id: true, name: true, email: true, role: true } },
+        },
+      },
+    },
   });
   if (!issue) {
     return NextResponse.json({ message: `Issue with ID ${issueId} not found` }, { status: 404 });
@@ -93,6 +104,17 @@ export async function POST(
       include: {
         author: { select: { id: true, name: true, email: true, role: true } },
       },
+    });
+
+    setIssueTypingStatus(issueId, user, { isTyping: false });
+
+    await notifyIssueCommentStakeholders({
+      issue,
+      commentContent: validated.content,
+      isInternal,
+      actor: { id: user.id, name: user.name, role: user.role },
+    }).catch((err) => {
+      console.warn('Comment stakeholder notification dispatch failed:', err);
     });
 
     return NextResponse.json(comment, { status: 201 });

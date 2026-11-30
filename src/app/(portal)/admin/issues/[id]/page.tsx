@@ -40,8 +40,10 @@ export default function AdminIssueDetailPage() {
 
   const {
     comments,
+    mentionCandidates,
     sendMutation,
     deleteMutation,
+    commentError,
     typingUsers,
     notifyTyping,
   } = useIssueComments({
@@ -95,6 +97,8 @@ export default function AdminIssueDetailPage() {
       workLogs={issue.workLogs ?? []}
       currentUserId={currentUserId ?? ''}
       typingUsers={typingUsers}
+      mentionCandidates={mentionCandidates}
+      commentError={commentError}
       departments={departments.filter((d) => d.isOperational)}
       staffMembers={staffMembers}
       isUpdatingStatus={updateStatusMutation.isPending}

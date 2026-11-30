@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -18,6 +18,10 @@ import {
   PUBLIC_QUICK_REPLIES,
   type QuickReplyTemplate,
 } from '@/features/issues/utils/canned-updates';
+import {
+  detectActiveMentionQuery,
+  type MentionCandidate,
+} from '@/features/issues/utils/comment-mentions';
 import type { IssueDetailPermissions } from './types';
 import { Button } from '@/components/ui/button';
 
@@ -25,15 +29,19 @@ interface CommentFormProps {
   permissions: Pick<IssueDetailPermissions, 'canComment' | 'canViewInternalNotes'>;
   isSending?: boolean;
   defaultInternal?: boolean;
+  mentionCandidates?: MentionCandidate[];
+  commentError?: string | null;
   onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
   onUploadImage?: (file: File) => Promise<string>;
-  onTyping?: () => void;
+  onTyping?: (options?: { isInternal?: boolean; isTyping?: boolean }) => void;
 }
 
 export function CommentForm({
   permissions,
   isSending = false,
   defaultInternal = false,
+  mentionCandidates = [],
+  commentError = null,
   onSendComment,
   onUploadImage,
   onTyping,
@@ -46,6 +54,12 @@ export function CommentForm({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [activeMention, setActiveMention] = useState<{
+    query: string;
+    startIndex: number;
+    endIndex: number;
+  } | null>(null);
+  const [mentionIndex, setMentionIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -61,6 +75,59 @@ export function CommentForm({
   }, [input]);
 
   const templates = isInternal ? INTERNAL_QUICK_REPLIES : PUBLIC_QUICK_REPLIES;
+
+  const filteredMentions = useMemo(() => {
+    if (!activeMention) return [];
+    const q = activeMention.query.toLowerCase();
+    return mentionCandidates
+      .filter((c) => {
+        if (isInternal && c.role === 'STUDENT') return false;
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          c.handle.toLowerCase().includes(q) ||
+          c.role.toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 6);
+  }, [activeMention, isInternal, mentionCandidates]);
+
+  const syncMentionTrigger = (value: string, cursorPos: number | null) => {
+    const pos = cursorPos ?? value.length;
+    const detected = detectActiveMentionQuery(value, pos);
+    if (!detected) {
+      setActiveMention(null);
+      return;
+    }
+    setActiveMention({
+      query: detected.query,
+      startIndex: detected.startIndex,
+      endIndex: pos,
+    });
+    setMentionIndex(0);
+  };
+
+  const insertMention = (candidate: MentionCandidate) => {
+    if (!activeMention) return;
+    const before = input.slice(0, activeMention.startIndex);
+    const after = input.slice(activeMention.endIndex);
+    const token = `@${candidate.handle}`;
+    const spacer = after.startsWith(' ') ? '' : ' ';
+    const nextValue = `${before}${token}${spacer}${after}`;
+    const nextCursor = before.length + token.length + spacer.length;
+
+    setInput(nextValue);
+    setActiveMention(null);
+    onTyping?.({ isInternal, isTyping: true });
+
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(nextCursor, nextCursor);
+      }
+    });
+  };
 
   const uploadSingleImage = async (file: File) => {
     if (!onUploadImage) return;
@@ -84,13 +151,16 @@ export function CommentForm({
       return;
     }
     setInput(template.message);
+    setActiveMention(null);
     textareaRef.current?.focus();
-    onTyping?.();
+    onTyping?.({ isInternal: template.isInternal, isTyping: true });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if ((!input.trim() && !pendingImageUrl) || isSending || isUploading) return;
+    setActiveMention(null);
+    onTyping?.({ isInternal, isTyping: false });
     onSendComment?.(input.trim(), pendingImageUrl, isInternal);
     setInput('');
     setPendingImageUrl(null);
@@ -125,6 +195,30 @@ export function CommentForm({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (activeMention && filteredMentions.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setMentionIndex((prev) => (prev + 1) % filteredMentions.length);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setMentionIndex((prev) => (prev - 1 + filteredMentions.length) % filteredMentions.length);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        const selected = filteredMentions[mentionIndex] ?? filteredMentions[0];
+        if (selected) insertMention(selected);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setActiveMention(null);
+        return;
+      }
+    }
+
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e);
@@ -132,8 +226,10 @@ export function CommentForm({
   };
 
   const handleTyping = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInput(e.target.value);
-    onTyping?.();
+    const nextValue = e.target.value;
+    setInput(nextValue);
+    syncMentionTrigger(nextValue, e.target.selectionStart);
+    onTyping?.({ isInternal, isTyping: nextValue.trim().length > 0 });
   };
 
   if (!permissions.canComment) {
@@ -266,24 +362,64 @@ export function CommentForm({
         </div>
       )}
 
-      {uploadError && (
+      {(uploadError || commentError) && (
         <div
           role="alert"
           className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-[12px] font-medium text-destructive"
         >
-          {uploadError}
+          {uploadError || commentError}
         </div>
       )}
 
       {/* Unified Input Shell */}
       <div
         className={cn(
-          'rounded-xl border bg-background p-2 transition-shadow focus-within:ring-2',
+          'relative rounded-xl border bg-background p-2 transition-shadow focus-within:ring-2',
           isInternal
             ? 'border-amber-500/40 bg-amber-500/[0.02] focus-within:border-amber-600 focus-within:ring-amber-500/20'
             : 'border-input focus-within:border-primary focus-within:ring-primary/20'
         )}
       >
+        {activeMention && filteredMentions.length > 0 && (
+          <div
+            role="listbox"
+            aria-label="Mention a participant"
+            className="absolute bottom-full left-0 right-0 z-20 mb-2 overflow-hidden rounded-lg border border-border bg-popover p-1 shadow-lg"
+          >
+            {filteredMentions.map((candidate, idx) => {
+              const selected = idx === mentionIndex;
+              return (
+                <button
+                  key={candidate.id}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    insertMention(candidate);
+                  }}
+                  onMouseEnter={() => setMentionIndex(idx)}
+                  className={cn(
+                    'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
+                    selected
+                      ? 'bg-primary/10 text-primary font-medium'
+                      : 'text-foreground hover:bg-secondary/70'
+                  )}
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <span className="font-mono text-[11.5px] font-semibold text-primary">
+                      @{candidate.handle}
+                    </span>
+                    <span className="truncate text-muted-foreground">{candidate.name}</span>
+                  </span>
+                  <span className="shrink-0 rounded-full border border-border bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground">
+                    {candidate.role}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         {pendingImageUrl && (
           <div className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-secondary/40 p-1.5 w-fit">
             <img
@@ -311,6 +447,9 @@ export function CommentForm({
           onChange={handleTyping}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
+          onBlur={() => {
+            onTyping?.({ isInternal, isTyping: false });
+          }}
           placeholder={
             isInternal
               ? 'Write an internal staff note (hidden from students)...'

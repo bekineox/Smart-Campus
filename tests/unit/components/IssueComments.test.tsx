@@ -111,4 +111,39 @@ describe('IssueComments professional chat UI/UX', () => {
     fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: false });
     expect(onSendComment).toHaveBeenCalledWith('Checking panel voltage now', null, false);
   });
+
+  it('opens @mention autocomplete on @, inserts selected handle, renders typing indicator, and shows comment errors', () => {
+    const onTyping = vi.fn();
+
+    render(
+      <IssueComments
+        comments={comments}
+        systemEvents={systemEvents}
+        permissions={{ canComment: true, canViewInternalNotes: false }}
+        currentUserId="stu-1"
+        typingUsers={[{ userId: 'staff-1', userName: 'Jordan Lee' }]}
+        commentError="Failed to send comment"
+        onTyping={onTyping}
+        mentionCandidates={[
+          { id: 'staff-1', name: 'Jordan Lee', handle: 'Jordan_Lee', role: 'STAFF' },
+          { id: 'admin-1', name: 'Sam Admin', handle: 'Sam_Admin', role: 'ADMIN' },
+        ]}
+      />
+    );
+
+    expect(screen.getByText(/Jordan Lee is typing/i)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Failed to send comment');
+
+    const textarea = screen.getByLabelText(/Write a public update/i) as HTMLTextAreaElement;
+    fireEvent.change(textarea, {
+      target: { value: 'Hi @Jor', selectionStart: 7 },
+    });
+
+    expect(onTyping).toHaveBeenCalledWith({ isInternal: false, isTyping: true });
+    const listbox = screen.getByRole('listbox', { name: 'Mention a participant' });
+    expect(listbox).toBeInTheDocument();
+
+    fireEvent.mouseDown(screen.getByRole('option', { name: /@Jordan_Lee/i }));
+    expect(textarea.value).toBe('Hi @Jordan_Lee ');
+  });
 });

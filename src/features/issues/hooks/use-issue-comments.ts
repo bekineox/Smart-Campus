@@ -1,6 +1,8 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
 import type { CommentItem } from '@/features/issues/components/detail/types';
+import type { MentionCandidate } from '@/features/issues/utils/comment-mentions';
 
 interface UseIssueCommentsProps {
   issueId: string;
@@ -10,8 +12,13 @@ interface UseIssueCommentsProps {
   userName: string;
 }
 
-const EMPTY_TYPING_USERS: { userId: string; userName: string }[] = [];
-const noopNotifyTyping = () => {};
+export interface TypingUser {
+  userId: string;
+  userName: string;
+}
+
+const TYPING_POLL_INTERVAL_MS = 2_500;
+const TYPING_THROTTLE_MS = 2_000;
 
 export function useIssueComments({
   issueId,
@@ -21,6 +28,9 @@ export function useIssueComments({
   userName,
 }: UseIssueCommentsProps) {
   const queryClient = useQueryClient();
+  const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
+  const lastTypingSentAtRef = useRef<number>(0);
+  const typingStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { data: comments = [], isLoading } = useQuery<CommentItem[]>({
     queryKey: ['issue-comments', issueId],
@@ -36,6 +46,115 @@ export function useIssueComments({
     refetchOnWindowFocus: true,
   });
 
+  const { data: mentionData } = useQuery<{ candidates: MentionCandidate[] }>({
+    queryKey: ['issue-mentions', issueId],
+    queryFn: async () => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/mentions`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) return { candidates: [] };
+      return response.json();
+    },
+    enabled: !!token && !!issueId,
+    staleTime: 60_000,
+  });
+
+  const postTypingState = useCallback(
+    async (isTyping: boolean, isInternal = false) => {
+      if (!token || !issueId) return;
+      try {
+        await fetchWithAuth(`/api/issues/${issueId}/typing`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ isTyping, isInternal }),
+        });
+      } catch {
+        // Non-fatal ephemeral indicator
+      }
+    },
+    [issueId, token]
+  );
+
+  const notifyTyping = useCallback(
+    (options?: { isInternal?: boolean; isTyping?: boolean }) => {
+      if (!token || !issueId) return;
+      const isTyping = options?.isTyping ?? true;
+      const isInternal = Boolean(options?.isInternal);
+
+      if (!isTyping) {
+        if (typingStopTimerRef.current) {
+          clearTimeout(typingStopTimerRef.current);
+          typingStopTimerRef.current = null;
+        }
+        lastTypingSentAtRef.current = 0;
+        void postTypingState(false, isInternal);
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastTypingSentAtRef.current >= TYPING_THROTTLE_MS) {
+        lastTypingSentAtRef.current = now;
+        void postTypingState(true, isInternal);
+      }
+
+      if (typingStopTimerRef.current) {
+        clearTimeout(typingStopTimerRef.current);
+      }
+      typingStopTimerRef.current = setTimeout(() => {
+        lastTypingSentAtRef.current = 0;
+        void postTypingState(false, isInternal);
+      }, 3_500);
+    },
+    [issueId, postTypingState, token]
+  );
+
+  useEffect(() => {
+    if (!token || !issueId) {
+      setTypingUsers([]);
+      return;
+    }
+
+    let cancelled = false;
+    let fetching = false;
+
+    const pollTyping = async () => {
+      if (cancelled || fetching) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
+      fetching = true;
+      try {
+        const res = await fetchWithAuth(`/api/issues/${issueId}/typing`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { typingUsers?: TypingUser[] };
+        if (!cancelled && Array.isArray(data.typingUsers)) {
+          setTypingUsers(data.typingUsers);
+        }
+      } catch {
+        // Ignore transient polling failures
+      } finally {
+        fetching = false;
+      }
+    };
+
+    void pollTyping();
+    const intervalId = window.setInterval(pollTyping, TYPING_POLL_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      if (typingStopTimerRef.current) {
+        clearTimeout(typingStopTimerRef.current);
+        typingStopTimerRef.current = null;
+      }
+    };
+  }, [issueId, token]);
+
   const sendMutation = useMutation({
     mutationFn: async ({
       content,
@@ -46,6 +165,7 @@ export function useIssueComments({
       imageUrl?: string | null;
       isInternal?: boolean;
     }) => {
+      notifyTyping({ isTyping: false, isInternal });
       const response = await fetchWithAuth(`/api/issues/${issueId}/comments`, {
         method: 'POST',
         headers: {
@@ -102,6 +222,7 @@ export function useIssueComments({
         return [...cleaned, createdComment];
       });
       queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['issue-mentions', issueId] });
     },
   });
 
@@ -126,12 +247,21 @@ export function useIssueComments({
     },
   });
 
+  const commentError =
+    sendMutation.error instanceof Error
+      ? sendMutation.error.message
+      : deleteMutation.error instanceof Error
+        ? deleteMutation.error.message
+        : null;
+
   return {
     comments,
+    mentionCandidates: mentionData?.candidates ?? [],
     isLoading,
     sendMutation,
     deleteMutation,
-    typingUsers: EMPTY_TYPING_USERS,
-    notifyTyping: noopNotifyTyping,
+    commentError,
+    typingUsers,
+    notifyTyping,
   };
 }

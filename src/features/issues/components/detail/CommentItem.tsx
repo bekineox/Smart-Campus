@@ -14,9 +14,9 @@ import { parseDiagnosticWorkLog } from '@/features/issues/utils/canned-updates';
 import type { CommentItem as CommentItemType, IssueDetailPermissions } from './types';
 
 function renderMentions(text: string) {
-  const parts = text.split(/(@\w+)/g);
+  const parts = text.split(/(@[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*)/g);
   return parts.map((part, i) => {
-    if (part.startsWith('@')) {
+    if (part.startsWith('@') && part.length > 1) {
       return (
         <span
           key={i}

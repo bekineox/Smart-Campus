@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/layout/page-container';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import type { DiagnosticSummaryDto, WorkBlockerReason } from '@/shared';
+import type { MentionCandidate } from '@/features/issues/utils/comment-mentions';
 import { WorkBlockerBanner } from '@/features/issues/components/WorkBlockerBadge';
 import { IssueHeader } from './IssueHeader';
 import { IssueDescriptionCard, IssueMetadata } from './IssueMetadata';
@@ -35,6 +36,8 @@ interface IssueDetailProps {
   workLogs?: WorkLog[];
   currentUserId?: string;
   typingUsers?: { userId: string; userName: string }[];
+  mentionCandidates?: MentionCandidate[];
+  commentError?: string | null;
 
   // Assignment data
   departments?: Array<{ id: string; name: string }>;
@@ -71,7 +74,7 @@ interface IssueDetailProps {
   onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
   onDeleteComment?: (commentId: string) => void;
   onUploadImage?: (file: File) => Promise<string>;
-  onTyping?: () => void;
+  onTyping?: (options?: { isInternal?: boolean; isTyping?: boolean }) => void;
 
   // Custom Slots
   topContent?: React.ReactNode;
@@ -88,6 +91,8 @@ export function IssueDetail({
   workLogs = [],
   currentUserId,
   typingUsers = [],
+  mentionCandidates = [],
+  commentError = null,
   departments = [],
   staffMembers = [],
   isUpdatingStatus = false,
@@ -196,6 +201,8 @@ export function IssueDetail({
                 permissions={permissions}
                 currentUserId={currentUserId}
                 typingUsers={typingUsers}
+                mentionCandidates={mentionCandidates}
+                commentError={commentError}
                 isSending={isSendingComment}
                 isDeleting={isDeletingComment}
                 onSendComment={onSendComment}

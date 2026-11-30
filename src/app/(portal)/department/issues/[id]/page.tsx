@@ -41,8 +41,10 @@ export default function DepartmentIssueDetailPage() {
 
   const {
     comments,
+    mentionCandidates,
     sendMutation,
     deleteMutation,
+    commentError,
     typingUsers,
     notifyTyping,
   } = useIssueComments({
@@ -108,6 +110,8 @@ export default function DepartmentIssueDetailPage() {
       workLogs={issue.workLogs ?? []}
       currentUserId={currentUserId ?? ''}
       typingUsers={typingUsers}
+      mentionCandidates={mentionCandidates}
+      commentError={commentError}
       staffMembers={staffMembers}
       isUpdatingStatus={updateStatusMutation.isPending}
       isUploadingAfterPhoto={uploadAfterPhotoMutation.isPending}

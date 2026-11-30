@@ -99,8 +99,10 @@ export default function IssueDetailPage() {
 
   const {
     comments,
+    mentionCandidates,
     sendMutation,
     deleteMutation,
+    commentError,
     typingUsers,
     notifyTyping,
   } = useIssueComments({
@@ -222,6 +224,8 @@ export default function IssueDetailPage() {
       workLogs={issue.workLogs ?? []}
       currentUserId={userId ?? ''}
       typingUsers={typingUsers}
+      mentionCandidates={mentionCandidates}
+      commentError={commentError}
 
       topContent={topContent}
       bottomContent={bottomContent}
