@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getAuthUser: vi.fn(),
   getClientIp: vi.fn(() => '127.0.0.1'),
+  userFindUnique: vi.fn(),
+  userUpdate: vi.fn(),
   auditLogFindFirst: vi.fn(),
   auditLogFindMany: vi.fn(),
   auditLogCreate: vi.fn(),
@@ -18,6 +20,10 @@ vi.mock('@/lib/auth', () => ({
 
 vi.mock('@/lib/prisma', () => ({
   prisma: {
+    user: {
+      findUnique: mocks.userFindUnique,
+      update: mocks.userUpdate,
+    },
     auditLog: {
       findFirst: mocks.auditLogFindFirst,
       findMany: mocks.auditLogFindMany,
@@ -40,7 +46,11 @@ import { GET, PUT } from '@/app/api/student/building-watch/route';
 describe('GET & PUT /api/student/building-watch', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.userFindUnique.mockResolvedValue({ savedZones: [] });
+    mocks.userUpdate.mockResolvedValue({ savedZones: [] });
+    mocks.auditLogFindFirst.mockResolvedValue(null);
     mocks.auditLogFindMany.mockResolvedValue([]);
+    mocks.auditLogCreate.mockResolvedValue({});
     mocks.preventiveFindMany.mockResolvedValue([]);
     mocks.advisoryFindMany.mockResolvedValue([]);
   });
@@ -57,13 +67,15 @@ describe('GET & PUT /api/student/building-watch', () => {
     ).toBe(403);
   });
 
-  it('aggregates open faults, blockers, advisories, preventive checkups, and verified fixes per saved zone', async () => {
+  it('reads User.savedZones without relying on AuditLog and filters open issues at DB level without a 150 cap', async () => {
     mocks.getAuthUser.mockResolvedValue({ id: 'stu-1', role: 'STUDENT' });
-    mocks.auditLogFindFirst.mockResolvedValue({
-      metadata: { savedZones: ['Dormitory Block A'] },
+    mocks.userFindUnique.mockResolvedValue({
+      savedZones: ['Dormitory Block A'],
     });
+    // Simulate rotated/purged AuditLog
+    mocks.auditLogFindFirst.mockResolvedValue(null);
 
-    // First call: open issues; Second call: recent resolved fixes
+    // First call: zone-scoped open issues; Second call: zone-scoped resolved fixes; Third call: distinct locations
     mocks.issueFindMany
       .mockResolvedValueOnce([
         {
@@ -91,6 +103,9 @@ describe('GET & PUT /api/student/building-watch', () => {
           rating: 5,
           afterImageUrl: null,
         },
+      ])
+      .mockResolvedValueOnce([
+        { location: 'Dormitory Block A, 2nd Floor West Restrooms' },
       ]);
 
     mocks.auditLogFindMany.mockResolvedValue([
@@ -137,6 +152,29 @@ describe('GET & PUT /api/student/building-watch', () => {
     expect(res.status).toBe(200);
     const json = await res.json();
 
+    expect(mocks.userFindUnique).toHaveBeenCalledWith({
+      where: { id: 'stu-1' },
+      select: { savedZones: true },
+    });
+    expect(mocks.auditLogFindFirst).not.toHaveBeenCalled();
+
+    // Open issues query scopes by watched zone aliases in DB and has no take: 150 cap
+    const openQueryArgs = mocks.issueFindMany.mock.calls[0]?.[0] as {
+      where?: { OR?: unknown[] };
+      take?: number;
+    };
+    expect(openQueryArgs.take).toBeUndefined();
+    expect(openQueryArgs.where?.OR).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          location: { contains: 'Dormitory Block A', mode: 'insensitive' },
+        }),
+        expect.objectContaining({
+          location: { contains: 'dorm a', mode: 'insensitive' },
+        }),
+      ])
+    );
+
     expect(json.savedZones).toEqual(['Dormitory Block A']);
     expect(json.highlightedAdvisories).toHaveLength(1);
     expect(json.buildings).toHaveLength(1);
@@ -157,9 +195,11 @@ describe('GET & PUT /api/student/building-watch', () => {
     });
   });
 
-  it('PUT saves pinned campus zones and validates max 3 zones', async () => {
+  it('PUT persists pinned campus zones to User.savedZones and validates max 3 zones', async () => {
     mocks.getAuthUser.mockResolvedValue({ id: 'stu-1', role: 'STUDENT' });
-    mocks.auditLogCreate.mockResolvedValue({});
+    mocks.userUpdate.mockResolvedValue({
+      savedZones: ['Dormitory Block A', 'Science Building'],
+    });
     mocks.issueFindMany.mockResolvedValue([]);
 
     const badRes = await PUT(
@@ -181,13 +221,24 @@ describe('GET & PUT /api/student/building-watch', () => {
       })
     );
     expect(okRes.status).toBe(200);
-    expect(mocks.auditLogCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          action: 'student.preferences.saved_zones',
-          targetId: 'stu-1',
-        }),
-      })
-    );
+    expect(mocks.userUpdate).toHaveBeenCalledWith({
+      where: { id: 'stu-1' },
+      data: { savedZones: ['Dormitory Block A', 'Science Building'] },
+      select: { savedZones: true },
+    });
+  });
+
+  it('falls back to legacy AuditLog rows when User.savedZones is empty', async () => {
+    mocks.getAuthUser.mockResolvedValue({ id: 'stu-legacy', role: 'STUDENT' });
+    mocks.userFindUnique.mockResolvedValue({ savedZones: [] });
+    mocks.auditLogFindFirst.mockResolvedValue({
+      metadata: { savedZones: ['Main Library'] },
+    });
+    mocks.issueFindMany.mockResolvedValue([]);
+
+    const res = await GET(new Request('http://localhost/api/student/building-watch'));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.savedZones).toEqual(['Main Library']);
   });
 });

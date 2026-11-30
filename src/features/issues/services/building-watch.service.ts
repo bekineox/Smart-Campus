@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { getClientIp, type AuthenticatedUser } from '@/lib/auth';
 import {
+  buildZonesLocationWhere,
   CAMPUS_ZONE_PRESETS,
   dedupeSavedZones,
   doesLocationMatchZone,
@@ -18,10 +19,34 @@ export const SAVED_ZONES_AUDIT_ACTION = 'student.preferences.saved_zones';
 
 export async function getStudentSavedZones(userId: string): Promise<string[]> {
   try {
+    const userClient = (
+      prisma as unknown as {
+        user?: {
+          findUnique?: (args: unknown) => Promise<{ savedZones?: unknown } | null>;
+        };
+      }
+    ).user;
+
+    if (userClient?.findUnique) {
+      const userRecord = await userClient.findUnique({
+        where: { id: userId },
+        select: { savedZones: true },
+      });
+      if (userRecord && Array.isArray(userRecord.savedZones)) {
+        const normalizedFromUser = dedupeSavedZones(
+          userRecord.savedZones.filter((z): z is string => typeof z === 'string')
+        );
+        if (normalizedFromUser.length > 0) {
+          return normalizedFromUser;
+        }
+      }
+    }
+
+    // Legacy fallback for pre-migration records or older mocks where AuditLog stored savedZones
     const auditClient = (
       prisma as unknown as {
         auditLog?: {
-          findFirst: (args: unknown) => Promise<{ metadata?: unknown } | null>;
+          findFirst?: (args: unknown) => Promise<{ metadata?: unknown } | null>;
         };
       }
     ).auditLog;
@@ -61,19 +86,60 @@ export async function setStudentSavedZones(
 ): Promise<string[]> {
   const normalized = dedupeSavedZones(zones);
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: user.id,
-      action: SAVED_ZONES_AUDIT_ACTION,
-      targetType: 'User',
-      targetId: user.id,
-      metadata: JSON.parse(JSON.stringify({ savedZones: normalized })),
-      ipAddress: getClientIp(req),
-      userAgent: req.headers.get('user-agent'),
-    },
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { savedZones: normalized },
+    select: { savedZones: true },
   });
 
+  // Record an optional best-effort audit trail without relying on AuditLog as storage
+  const auditClient = (
+    prisma as unknown as {
+      auditLog?: {
+        create?: (args: unknown) => Promise<unknown>;
+      };
+    }
+  ).auditLog;
+
+  if (auditClient?.create) {
+    await auditClient
+      .create({
+        data: {
+          actorId: user.id,
+          action: SAVED_ZONES_AUDIT_ACTION,
+          targetType: 'User',
+          targetId: user.id,
+          metadata: JSON.parse(JSON.stringify({ savedZones: normalized })),
+          ipAddress: getClientIp(req),
+          userAgent: req.headers.get('user-agent'),
+        },
+      })
+      .catch((err) => {
+        console.warn('Unable to log savedZones audit event:', err);
+      });
+  }
+
   return normalized;
+}
+
+function collectAvailableZones(
+  assetsRaw: Array<{ building: string }>,
+  issueLocations: Array<{ location: string }>
+): string[] {
+  const zoneOptionsSet = new Set<string>(CAMPUS_ZONE_PRESETS);
+  for (const asset of assetsRaw) {
+    if (asset.building?.trim()) {
+      zoneOptionsSet.add(asset.building.trim());
+    }
+  }
+  for (const issue of issueLocations) {
+    if (!issue?.location) continue;
+    const parsed = parseLocationHierarchy(issue.location);
+    if (parsed.building && parsed.building !== 'Unspecified Building') {
+      zoneOptionsSet.add(parsed.building);
+    }
+  }
+  return Array.from(zoneOptionsSet);
 }
 
 export async function getStudentBuildingWatch(
@@ -134,113 +200,137 @@ export async function getStudentBuildingWatch(
     }
   ).campusAsset;
 
-  const [openIssuesRaw, recentResolvedRaw, preventiveRaw, advisoriesRaw, assetsRaw] =
-    await Promise.all([
-      prisma.issue.findMany({
-        where: {
-          status: { notIn: ['RESOLVED', 'REJECTED'] },
-        },
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          status: true,
-          priority: true,
-          location: true,
-          affectedStudentsCount: true,
-          supportVotesCount: true,
-          createdAt: true,
-          updatedAt: true,
-          impacts: {
-            where: { studentId: user.id },
-            select: { id: true },
-          },
-          upvotes: {
-            where: { userId: user.id },
-            select: { id: true },
-          },
-        },
-        orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
-        take: 150,
-      }),
-      prisma.issue.findMany({
-        where: {
-          status: 'RESOLVED',
-          updatedAt: { gte: fourteenDaysAgo },
-        },
-        select: {
-          id: true,
-          title: true,
-          category: true,
-          location: true,
-          updatedAt: true,
-          rating: true,
-          afterImageUrl: true,
-        },
-        orderBy: { updatedAt: 'desc' },
-        take: 60,
-      }),
-      preventiveClient?.findMany
-        ? preventiveClient
-            .findMany({
-              where: { status: 'ACTIVE' },
-              select: {
-                id: true,
-                title: true,
-                category: true,
-                location: true,
-                nextDueAt: true,
-                intervalDays: true,
-              },
-              orderBy: { nextDueAt: 'asc' },
-              take: 50,
-            })
-            .catch(() => [])
-        : Promise.resolve([]),
-      advisoryClient?.findMany
-        ? advisoryClient
-            .findMany({
-              where: {
-                isActive: true,
-                OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-              },
-              orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
-              take: 25,
-            })
-            .catch(() => [])
-        : Promise.resolve([]),
+  if (savedZones.length === 0) {
+    const [assetsRaw, discoveredLocationsRaw] = await Promise.all([
       assetClient?.findMany
-        ? assetClient
-            .findMany({
-              select: { building: true },
-            })
-            .catch(() => [])
+        ? assetClient.findMany({ select: { building: true } }).catch(() => [])
         : Promise.resolve([]),
+      prisma.issue
+        .findMany({
+          where: { status: { notIn: ['RESOLVED', 'REJECTED'] } },
+          select: { location: true },
+          distinct: ['location'],
+          take: 200,
+        })
+        .catch(() => []),
     ]);
 
-  // Discover buildings from campus assets + issues + presets
-  const zoneOptionsSet = new Set<string>(CAMPUS_ZONE_PRESETS);
-  for (const asset of assetsRaw) {
-    if (asset.building?.trim()) {
-      zoneOptionsSet.add(asset.building.trim());
-    }
-  }
-  for (const issue of openIssuesRaw) {
-    const parsed = parseLocationHierarchy(issue.location);
-    if (parsed.building && parsed.building !== 'Unspecified Building') {
-      zoneOptionsSet.add(parsed.building);
-    }
-  }
-  const availableZones = Array.from(zoneOptionsSet);
-
-  if (savedZones.length === 0) {
     return {
       savedZones: [],
-      availableZones,
+      availableZones: collectAvailableZones(assetsRaw ?? [], discoveredLocationsRaw ?? []),
       buildings: [],
       highlightedAdvisories: [],
     };
   }
+
+  const zoneLocationWhere = buildZonesLocationWhere(savedZones);
+
+  const [
+    openIssuesRaw,
+    recentResolvedRaw,
+    preventiveRaw,
+    advisoriesRaw,
+    assetsRaw,
+    discoveredLocationsRaw,
+  ] = await Promise.all([
+    prisma.issue.findMany({
+      where: {
+        status: { notIn: ['RESOLVED', 'REJECTED'] },
+        ...(zoneLocationWhere ?? {}),
+      },
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        status: true,
+        priority: true,
+        location: true,
+        affectedStudentsCount: true,
+        supportVotesCount: true,
+        createdAt: true,
+        updatedAt: true,
+        impacts: {
+          where: { studentId: user.id },
+          select: { id: true },
+        },
+        upvotes: {
+          where: { userId: user.id },
+          select: { id: true },
+        },
+      },
+      orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
+    }),
+    prisma.issue.findMany({
+      where: {
+        status: 'RESOLVED',
+        updatedAt: { gte: fourteenDaysAgo },
+        ...(zoneLocationWhere ?? {}),
+      },
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        location: true,
+        updatedAt: true,
+        rating: true,
+        afterImageUrl: true,
+      },
+      orderBy: { updatedAt: 'desc' },
+      take: 60,
+    }),
+    preventiveClient?.findMany
+      ? preventiveClient
+          .findMany({
+            where: {
+              status: 'ACTIVE',
+              ...(zoneLocationWhere ?? {}),
+            },
+            select: {
+              id: true,
+              title: true,
+              category: true,
+              location: true,
+              nextDueAt: true,
+              intervalDays: true,
+            },
+            orderBy: { nextDueAt: 'asc' },
+            take: 50,
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
+    advisoryClient?.findMany
+      ? advisoryClient
+          .findMany({
+            where: {
+              isActive: true,
+              OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+            },
+            orderBy: [{ severity: 'desc' }, { createdAt: 'desc' }],
+            take: 25,
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
+    assetClient?.findMany
+      ? assetClient
+          .findMany({
+            select: { building: true },
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
+    prisma.issue
+      .findMany({
+        where: { status: { notIn: ['RESOLVED', 'REJECTED'] } },
+        select: { location: true },
+        distinct: ['location'],
+        take: 200,
+      })
+      .catch(() => []),
+  ]);
+
+  const availableZones = collectAvailableZones(assetsRaw ?? [], [
+    ...(discoveredLocationsRaw ?? []),
+    ...openIssuesRaw,
+  ]);
 
   const blockerMap = await getLatestBlockersForIssues(
     openIssuesRaw.map((i) => i.id)

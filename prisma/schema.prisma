@@ -20,6 +20,7 @@ model User {
   isManager        Boolean           @default(false)
   availability     StaffAvailability @default(AVAILABLE)
   specialty        String?
+  savedZones       String[]          @default([])
   tokenVersion     Int               @default(0)
   comments         Comment[]
   auditLogs        AuditLog[]        @relation("AuditActor")

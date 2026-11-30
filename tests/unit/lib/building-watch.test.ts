@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildZonesLocationWhere,
   dedupeSavedZones,
   doesLocationMatchZone,
   getZoneVariants,
@@ -74,5 +75,20 @@ describe('building-watch utilities', () => {
     expect(() =>
       SavedCampusZonesSchema.parse(['A1', 'B2', 'C3', 'D4'])
     ).toThrow();
+  });
+
+  it('builds case-insensitive Prisma location OR filter across zones and aliases', () => {
+    expect(buildZonesLocationWhere([])).toBeUndefined();
+    expect(buildZonesLocationWhere(['Science Building'])).toEqual({
+      location: { contains: 'Science Building', mode: 'insensitive' },
+    });
+    expect(buildZonesLocationWhere(['Dormitory Block A'])).toEqual({
+      OR: [
+        { location: { contains: 'Dormitory Block A', mode: 'insensitive' } },
+        { location: { contains: 'dorm a', mode: 'insensitive' } },
+        { location: { contains: 'dormitory a', mode: 'insensitive' } },
+        { location: { contains: 'block a', mode: 'insensitive' } },
+      ],
+    });
   });
 });

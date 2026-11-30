@@ -82,6 +82,37 @@ export function getZoneVariants(zone: string): string[] {
 }
 
 /**
+ * Builds a Prisma-compatible case-insensitive `location` filter matching any
+ * canonical zone name or alias across the provided zones.
+ */
+export function buildZonesLocationWhere(zones: string[]) {
+  const variants: string[] = [];
+  const seen = new Set<string>();
+
+  for (const zone of zones) {
+    for (const rawVariant of getZoneVariants(zone)) {
+      const clean = rawVariant.trim();
+      const key = clean.toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      variants.push(clean);
+    }
+  }
+
+  if (variants.length === 0) return undefined;
+  if (variants.length === 1) {
+    return {
+      location: { contains: variants[0], mode: 'insensitive' as const },
+    };
+  }
+  return {
+    OR: variants.map((variant) => ({
+      location: { contains: variant, mode: 'insensitive' as const },
+    })),
+  };
+}
+
+/**
  * Matches a location string (e.g. "Dorm B, Room 204") against a saved campus zone
  * (e.g. "Dormitory Block B") using parsed building hierarchy and aliases.
  */
