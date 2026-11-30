@@ -4,6 +4,11 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
+import { CampusMapPicker } from '@/features/issues/components/CampusMapPicker';
+import {
+  buildGoogleMapsUrl,
+  isValidCoordinatePair,
+} from '@/features/issues/utils/campus-map';
 
 const PRIORITIES = [
   { value: 'LOW', label: 'Low', hint: 'Minor inconvenience' },
@@ -187,14 +192,30 @@ export function CreateIssueLocationStep({
           </div>
         </div>
 
-        {latitude && longitude && !Number.isNaN(Number(latitude)) && !Number.isNaN(Number(longitude)) && (
+        <CampusMapPicker
+          latitude={latitude}
+          longitude={longitude}
+          onSelectCoordinates={({ latitude: nextLat, longitude: nextLng, landmarkLabel }) => {
+            setLatitude(nextLat);
+            setLongitude(nextLng);
+            if (landmarkLabel && !location.trim()) {
+              setLocation(`${landmarkLabel}, `);
+            }
+          }}
+          onClear={() => {
+            setLatitude('');
+            setLongitude('');
+          }}
+        />
+
+        {isValidCoordinatePair(latitude, longitude) && (
           <div className="flex items-center justify-between gap-3 rounded-md border border-primary/20 bg-primary/[0.04] px-3 py-2">
             <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground tabular-nums">
               <MapPinned className="h-3.5 w-3.5 text-primary" />
               Pin set at {Number(latitude).toFixed(5)}, {Number(longitude).toFixed(5)}
             </span>
             <a
-              href={`https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`}
+              href={buildGoogleMapsUrl(latitude, longitude)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"

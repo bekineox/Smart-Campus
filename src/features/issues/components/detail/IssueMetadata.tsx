@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Building2, Clock, Loader2, Star, User, Users } from 'lucide-react';
+import { Building2, Clock, ExternalLink, Loader2, MapPin, Star, User, Users } from 'lucide-react';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { getSlaInfo } from '@/features/issues/utils/sla';
+import {
+  buildGoogleMapsUrl,
+  isValidCoordinatePair,
+} from '@/features/issues/utils/campus-map';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import { Button } from '@/components/ui/button';
 import { TechnicianPicker } from '../TechnicianPicker';
@@ -76,6 +80,8 @@ interface IssueMetadataProps {
     | 'category'
     | 'status'
     | 'priority'
+    | 'latitude'
+    | 'longitude'
     | 'author'
     | 'assignedDepartment'
     | 'assignedDepartmentId'
@@ -269,6 +275,28 @@ export function IssueMetadata({
             {issue.affectedStudentsCount}
           </dd>
         </div>
+
+        {isValidCoordinatePair(issue.latitude, issue.longitude) && (
+          <div className="flex items-start justify-between gap-3 py-2.5">
+            <dt className="text-[12px] font-medium text-muted-foreground">GPS Pin</dt>
+            <dd className="text-right">
+              <p className="inline-flex items-center gap-1 text-[12px] font-medium tabular-nums text-foreground">
+                <MapPin className="h-3.5 w-3.5 text-primary" />
+                {Number(issue.latitude).toFixed(5)}, {Number(issue.longitude).toFixed(5)}
+              </p>
+              <div>
+                <a
+                  href={buildGoogleMapsUrl(issue.latitude!, issue.longitude!)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-primary hover:underline"
+                >
+                  Open map <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </dd>
+          </div>
+        )}
 
         <div className="flex items-start justify-between gap-3 pt-2.5">
           <dt className="text-[12px] font-medium text-muted-foreground">Timestamps</dt>

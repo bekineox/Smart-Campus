@@ -17,6 +17,7 @@ import { uploadCommentImage } from '@/features/issues/utils/upload-client';
 import { VerificationBanner } from '@/features/issues/components/student-detail/VerificationBanner';
 import { StudentProgressTracker } from '@/features/issues/components/student-detail/StudentProgressTracker';
 import { StudentReporterActionsCard } from '@/features/issues/components/student-detail/StudentReporterActionsCard';
+import { MapPinInfo } from '@/features/issues/components/student-detail/MapPinInfo';
 import { AffectedStatus } from '@/features/issues/components/student-detail/AffectedStatus';
 import { AffectedAreasBreakdown } from '@/features/issues/components/affected-areas-breakdown';
 import { canStudentEditIssue } from '@/features/issues/utils/issue-permissions';
@@ -182,26 +183,34 @@ export default function IssueDetailPage() {
   );
 
   const rightTopContent = (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-card space-y-4">
-      <div>
-        <h3 className="text-[15px] font-bold text-foreground">Support this issue</h3>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          Upvoting helps prioritize this issue for the maintenance teams.
-        </p>
+    <div className="space-y-4">
+      <div className="rounded-xl border border-border bg-card p-5 shadow-card space-y-4">
+        <div>
+          <h3 className="text-[15px] font-bold text-foreground">Support this issue</h3>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Upvoting helps prioritize this issue for the maintenance teams.
+          </p>
+        </div>
+        <Button
+          variant={hasUpvoted ? 'default' : 'outline'}
+          onClick={() => upvoteMutation.mutate()}
+          disabled={upvoteMutation.isPending}
+          className="w-full h-10 font-semibold"
+        >
+          {upvoteMutation.isPending ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <ThumbsUp className={`mr-2 h-4 w-4 ${hasUpvoted ? 'fill-current' : ''}`} />
+          )}
+          {hasUpvoted ? 'Upvoted' : 'Upvote'} ({supportVotesCount})
+        </Button>
       </div>
-      <Button
-        variant={hasUpvoted ? 'default' : 'outline'}
-        onClick={() => upvoteMutation.mutate()}
-        disabled={upvoteMutation.isPending}
-        className="w-full h-10 font-semibold"
-      >
-        {upvoteMutation.isPending ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <ThumbsUp className={`mr-2 h-4 w-4 ${hasUpvoted ? 'fill-current' : ''}`} />
-        )}
-        {hasUpvoted ? 'Upvoted' : 'Upvote'} ({supportVotesCount})
-      </Button>
+
+      <MapPinInfo
+        latitude={issue.latitude}
+        longitude={issue.longitude}
+        location={issue.location}
+      />
     </div>
   );
 
