@@ -27,7 +27,8 @@ import {
 } from '@/features/issues/utils/quick-report-presets';
 import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
 import { formatCategoryLabel } from '@/features/issues/utils/categories';
-import type { UploadedFile } from '@/features/issues/hooks/useCreateIssue';
+import type { DuplicateCandidate, UploadedFile } from '@/features/issues/hooks/useCreateIssue';
+import { DuplicateCandidatesList } from '@/features/issues/components/create/DuplicateCandidatesList';
 
 const PRIORITIES: Array<{ value: string; label: string }> = [
   { value: 'LOW', label: 'Low' },
@@ -55,6 +56,11 @@ interface QuickReportExpressCardProps {
   removeFile: (index: number) => void;
   error: string;
   isSubmitting: boolean;
+  duplicateCandidates?: DuplicateCandidate[];
+  isCheckingDuplicates?: boolean;
+  supportingDuplicateId?: string | null;
+  pendingDuplicateReview?: boolean;
+  onSupportDuplicate?: (issueId: string) => void;
   onOpenScanner: () => void;
   onSubmit: () => void;
   onSwitchToFullForm: () => void;
@@ -79,6 +85,11 @@ export function QuickReportExpressCard({
   removeFile,
   error,
   isSubmitting,
+  duplicateCandidates = [],
+  isCheckingDuplicates = false,
+  supportingDuplicateId = null,
+  pendingDuplicateReview = false,
+  onSupportDuplicate,
   onOpenScanner,
   onSubmit,
   onSwitchToFullForm,
@@ -375,10 +386,31 @@ export function QuickReportExpressCard({
             </div>
           )}
 
+          {isCheckingDuplicates && (
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary/20 p-3 text-[12.5px] text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              Checking for similar active reports...
+            </div>
+          )}
+
+          {duplicateCandidates.length > 0 && (
+            <DuplicateCandidatesList
+              candidates={duplicateCandidates}
+              supportingId={supportingDuplicateId}
+              onSupportDuplicate={onSupportDuplicate}
+            />
+          )}
+
+          {pendingDuplicateReview && duplicateCandidates.length > 0 && (
+            <p className="text-[12px] font-medium text-amber-800 dark:text-amber-300">
+              Similar active issues were found above. Support an existing ticket or submit again if this is a separate issue.
+            </p>
+          )}
+
           <Button
             type="button"
             onClick={onSubmit}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isCheckingDuplicates || Boolean(supportingDuplicateId)}
             className="h-10 w-full gap-2 text-[13.5px] font-semibold"
           >
             {isSubmitting ? (
@@ -386,10 +418,17 @@ export function QuickReportExpressCard({
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Submitting Report...
               </>
+            ) : isCheckingDuplicates ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Checking Duplicates...
+              </>
             ) : (
               <>
                 <Send className="h-4 w-4" aria-hidden="true" />
-                Submit Report Now
+                {pendingDuplicateReview && duplicateCandidates.length > 0
+                  ? 'Submit New Report Anyway'
+                  : 'Submit Report Now'}
               </>
             )}
           </Button>

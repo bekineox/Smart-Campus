@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { toCategoryKey } from '@/features/issues/utils/categories';
+import { getZoneVariants } from '@/features/issues/utils/building-watch';
+import { parseLocationHierarchy } from '@/features/issues/utils/field-route';
 import type { IssueStatus, Prisma } from '@prisma/client';
 
 const ACTIVE_STATUSES: IssueStatus[] = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
@@ -63,6 +65,34 @@ function overlapScore(leftTokens: Set<string>, right: string) {
 }
 
 
+function buildDuplicateSearchTerms(title: string, location: string): {
+  locationTerms: string[];
+  titleTerms: string[];
+} {
+  const locationTermSet = new Set<string>();
+  const trimmedLocation = location.trim();
+  if (trimmedLocation) {
+    const { buildingKey, room } = parseLocationHierarchy(trimmedLocation);
+    if (buildingKey && buildingKey !== 'unspecified building') {
+      for (const variant of getZoneVariants(buildingKey)) {
+        locationTermSet.add(variant.toLowerCase());
+      }
+    }
+    if (room) {
+      locationTermSet.add(room.trim().toLowerCase());
+    }
+    for (const token of tokens(trimmedLocation)) {
+      locationTermSet.add(token);
+    }
+  }
+
+  const titleTerms = Array.from(new Set(tokens(title))).slice(0, 5);
+  return {
+    locationTerms: Array.from(locationTermSet).slice(0, 8),
+    titleTerms,
+  };
+}
+
 function parseCoordinate(value: string | null) {
   if (!value) return undefined;
   const parsed = Number(value);
@@ -98,26 +128,64 @@ export async function GET(req: Request) {
     where.category = { equals: normalizedCategory, mode: 'insensitive' };
   }
 
-  const candidates = (await prisma.issue.findMany({
-    where,
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      status: true,
-      location: true,
-      latitude: true,
-      longitude: true,
-      supportVotesCount: true,
-      affectedStudentsCount: true,
-      upvotes: {
-        where: { userId: user.id },
-        select: { id: true },
-      },
+  const selectFields = {
+    id: true,
+    title: true,
+    description: true,
+    status: true,
+    location: true,
+    latitude: true,
+    longitude: true,
+    supportVotesCount: true,
+    affectedStudentsCount: true,
+    upvotes: {
+      where: { userId: user.id },
+      select: { id: true },
     },
+  } as const;
+
+  const { locationTerms, titleTerms } = buildDuplicateSearchTerms(title, location);
+  const targetedClauses: Prisma.IssueWhereInput[] = [
+    ...locationTerms.map((term) => ({
+      location: { contains: term, mode: 'insensitive' as const },
+    })),
+    ...titleTerms.map((term) => ({
+      title: { contains: term, mode: 'insensitive' as const },
+    })),
+  ];
+
+  const recentPromise = prisma.issue.findMany({
+    where,
+    select: selectFields,
     orderBy: { createdAt: 'desc' },
-    take: 50,
-  })) as CandidateIssue[];
+    take: 150,
+  });
+
+  const targetedPromise =
+    targetedClauses.length > 0
+      ? prisma.issue.findMany({
+          where: {
+            ...where,
+            OR: targetedClauses,
+          },
+          select: selectFields,
+          orderBy: { createdAt: 'desc' },
+          take: 150,
+        })
+      : Promise.resolve([]);
+
+  const [recentCandidates, targetedCandidates] = await Promise.all([
+    recentPromise,
+    targetedPromise,
+  ]);
+
+  const candidateMap = new Map<string, CandidateIssue>();
+  for (const row of [...(targetedCandidates as CandidateIssue[]), ...(recentCandidates as CandidateIssue[])]) {
+    if (!candidateMap.has(row.id)) {
+      candidateMap.set(row.id, row);
+    }
+  }
+  const candidates = Array.from(candidateMap.values());
 
   const titleTokens = new Set(tokens(title));
   const locationTokens = new Set(tokens(location));

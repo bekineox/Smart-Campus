@@ -148,4 +148,49 @@ describe('GET /api/issues/location-history', () => {
       safetyTested: true,
     });
   });
+
+  it('expands search with targeted building-alias queries and deduplicates matches', async () => {
+    mocks.getAuthUser.mockResolvedValue({ id: 'stu-1', role: 'STUDENT' });
+    mocks.issueFindMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        {
+          id: 'older-dorm-open',
+          title: 'Shower drain clogged',
+          category: 'DORMITORY',
+          status: 'ASSIGNED',
+          priority: 'MEDIUM',
+          location: 'Dormitory Block A · Room 204',
+          latitude: null,
+          longitude: null,
+          supportVotesCount: 3,
+          affectedStudentsCount: 6,
+          afterImageUrl: null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          assignedDepartment: { name: 'Dormitory' },
+          upvotes: [],
+        },
+      ]);
+
+    const res = await GET(
+      new Request(
+        'http://localhost/api/issues/location-history?building=Dorm+A&room=Room+204'
+      )
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mocks.issueFindMany).toHaveBeenCalledTimes(2);
+    expect(mocks.issueFindMany.mock.calls[0]?.[0]?.take).toBe(200);
+    expect(mocks.issueFindMany.mock.calls[1]?.[0]?.take).toBe(200);
+    expect(mocks.issueFindMany.mock.calls[1]?.[0]?.where?.OR).toEqual(
+      expect.arrayContaining([
+        { location: { contains: 'dorm a', mode: 'insensitive' } },
+        { location: { contains: 'dormitory block a', mode: 'insensitive' } },
+      ])
+    );
+    expect(body.openIssues).toHaveLength(1);
+    expect(body.openIssues[0].id).toBe('older-dorm-open');
+  });
 });

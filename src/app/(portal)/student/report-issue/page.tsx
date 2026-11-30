@@ -103,6 +103,11 @@ function CreateIssueContent() {
             removeFile={actions.removeFile}
             error={state.error}
             isSubmitting={state.isSubmitting}
+            duplicateCandidates={state.duplicateCandidates}
+            isCheckingDuplicates={state.isCheckingDuplicates}
+            supportingDuplicateId={state.supportingDuplicateId}
+            pendingDuplicateReview={state.pendingDuplicateReview}
+            onSupportDuplicate={actions.supportDuplicate}
             onOpenScanner={() => setScannerOpen(true)}
             onSubmit={() => actions.handleSubmit()}
             onSwitchToFullForm={() => actions.setQuickMode(false)}

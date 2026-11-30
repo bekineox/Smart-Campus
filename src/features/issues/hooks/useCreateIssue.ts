@@ -80,9 +80,26 @@ export function useCreateIssue() {
   const [isLocating, setIsLocating] = useState(false);
   const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
   const [supportingDuplicateId, setSupportingDuplicateId] = useState<string | null>(null);
+  const [pendingDuplicateReview, setPendingDuplicateReview] = useState(false);
+
+  const duplicateCheckSeqRef = useRef(0);
+  const checkedDuplicateKeyRef = useRef<string | null>(null);
+  const duplicateCheckKey = useMemo(
+    () =>
+      JSON.stringify([
+        title.trim(),
+        description.trim(),
+        category,
+        location.trim(),
+        latitude.trim(),
+        longitude.trim(),
+      ]),
+    [title, description, category, location, latitude, longitude]
+  );
 
   const applyQrContext = (nextContext: QrScanContext, enableQuickMode = true) => {
     setError('');
+    setPendingDuplicateReview(false);
     setQrContext(nextContext);
     setCategory(nextContext.category);
     setLocation(nextContext.location);
@@ -132,6 +149,7 @@ export function useCreateIssue() {
 
   const applyQuickSymptom = (symptom: QuickSymptomPreset) => {
     setError('');
+    setPendingDuplicateReview(false);
     setSelectedSymptomId(symptom.id);
     const draft = buildQuickSymptomDraft(symptom, qrContext);
     setTitle(draft.title);
@@ -236,7 +254,8 @@ export function useCreateIssue() {
     );
   };
 
-  const checkDuplicates = async () => {
+  const checkDuplicates = async (targetKey: string = duplicateCheckKey): Promise<DuplicateCandidate[]> => {
+    const seq = ++duplicateCheckSeqRef.current;
     setIsCheckingDuplicates(true);
     try {
       const params = new URLSearchParams({
@@ -249,17 +268,47 @@ export function useCreateIssue() {
       if (longitude) params.set('longitude', longitude);
 
       const response = await fetchWithAuth(`/api/issues/duplicates?${params.toString()}`);
+      if (seq !== duplicateCheckSeqRef.current) {
+        return [];
+      }
+
       if (response.ok) {
-        setDuplicateCandidates(await response.json());
-      } else {
+        const candidates = (await response.json()) as DuplicateCandidate[];
+        const normalized = Array.isArray(candidates) ? candidates : [];
+        setDuplicateCandidates(normalized);
+        checkedDuplicateKeyRef.current = targetKey;
+        return normalized;
+      }
+
+      setDuplicateCandidates([]);
+      checkedDuplicateKeyRef.current = targetKey;
+      return [];
+    } catch {
+      if (seq === duplicateCheckSeqRef.current) {
         setDuplicateCandidates([]);
       }
-    } catch {
-      setDuplicateCandidates([]);
+      return [];
     } finally {
-      setIsCheckingDuplicates(false);
+      if (seq === duplicateCheckSeqRef.current) {
+        setIsCheckingDuplicates(false);
+      }
     }
   };
+
+  useEffect(() => {
+    if (!quickMode) return;
+    if (location.trim().length < 2) return;
+    if (title.trim().length < 5 && description.trim().length < 5) return;
+
+    const currentKey = duplicateCheckKey;
+    const timer = setTimeout(() => {
+      void checkDuplicates(currentKey);
+    }, 400);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [quickMode, duplicateCheckKey]);
 
   const nextStep = async () => {
     setError('');
@@ -341,6 +390,15 @@ export function useCreateIssue() {
       return;
     }
 
+    if (quickMode && checkedDuplicateKeyRef.current !== duplicateCheckKey) {
+      const candidates = await checkDuplicates(duplicateCheckKey);
+      if (candidates.length > 0) {
+        setPendingDuplicateReview(true);
+        return;
+      }
+    }
+
+    setPendingDuplicateReview(false);
     setIsSubmitting(true);
 
     try {
@@ -385,23 +443,43 @@ export function useCreateIssue() {
       isLocating,
       isCheckingDuplicates,
       supportingDuplicateId,
+      pendingDuplicateReview,
       qrContext,
       locationHistory,
       locationHistoryLoading,
     },
     actions: {
       setStep,
-      setQuickMode,
-      setTitle,
-      setDescription,
+      setQuickMode: (nextQuick: boolean) => {
+        setQuickMode(nextQuick);
+        setPendingDuplicateReview(false);
+      },
+      setTitle: (nextTitle: string) => {
+        setTitle(nextTitle);
+        setPendingDuplicateReview(false);
+      },
+      setDescription: (nextDescription: string) => {
+        setDescription(nextDescription);
+        setPendingDuplicateReview(false);
+      },
       setCategory: (nextCat: string) => {
         setCategory(nextCat);
         setSelectedSymptomId(null);
+        setPendingDuplicateReview(false);
       },
       setPriority,
-      setLocation,
-      setLatitude,
-      setLongitude,
+      setLocation: (nextLocation: string) => {
+        setLocation(nextLocation);
+        setPendingDuplicateReview(false);
+      },
+      setLatitude: (nextLat: string) => {
+        setLatitude(nextLat);
+        setPendingDuplicateReview(false);
+      },
+      setLongitude: (nextLng: string) => {
+        setLongitude(nextLng);
+        setPendingDuplicateReview(false);
+      },
       applyQrContext,
       applyQuickSymptom,
       handleFileChange,

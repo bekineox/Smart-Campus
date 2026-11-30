@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { distanceMeters } from '@/app/api/issues/duplicates/distance';
+import { getZoneVariants } from '@/features/issues/utils/building-watch';
 import {
   DIAGNOSTIC_COMMENT_HEADER,
   parseDiagnosticWorkLog,
@@ -67,35 +68,75 @@ export async function GET(req: Request) {
   const targetTokens = locationTokens(queryAnchor);
   const normalizedAsset = assetId.trim().toLowerCase();
 
+  const searchTermsSet = new Set<string>();
+  if (normalizedAsset) searchTermsSet.add(normalizedAsset);
+  if (room.trim()) searchTermsSet.add(room.trim().toLowerCase());
+  if (building.trim()) {
+    for (const variant of getZoneVariants(building)) {
+      searchTermsSet.add(variant.toLowerCase());
+    }
+  }
+  for (const token of targetTokens.slice(0, 6)) {
+    searchTermsSet.add(token);
+  }
+  const searchTerms = Array.from(searchTermsSet).slice(0, 10);
+
+  const baseWhere = {
+    status: { not: 'REJECTED' as const },
+    ...(category ? { category: category as never } : {}),
+  };
+
+  const selectFields = {
+    id: true,
+    title: true,
+    category: true,
+    status: true,
+    priority: true,
+    location: true,
+    latitude: true,
+    longitude: true,
+    supportVotesCount: true,
+    affectedStudentsCount: true,
+    afterImageUrl: true,
+    createdAt: true,
+    updatedAt: true,
+    assignedDepartment: { select: { name: true } },
+    upvotes: {
+      where: { userId: user.id },
+      select: { id: true },
+    },
+  } as const;
+
   try {
-    const candidates = await prisma.issue.findMany({
-      where: {
-        status: { not: 'REJECTED' },
-        ...(category ? { category: category as never } : {}),
-      },
-      select: {
-        id: true,
-        title: true,
-        category: true,
-        status: true,
-        priority: true,
-        location: true,
-        latitude: true,
-        longitude: true,
-        supportVotesCount: true,
-        affectedStudentsCount: true,
-        afterImageUrl: true,
-        createdAt: true,
-        updatedAt: true,
-        assignedDepartment: { select: { name: true } },
-        upvotes: {
-          where: { userId: user.id },
-          select: { id: true },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 150,
-    });
+    const [recentCandidates, targetedCandidates] = await Promise.all([
+      prisma.issue.findMany({
+        where: baseWhere,
+        select: selectFields,
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+      }),
+      searchTerms.length > 0
+        ? prisma.issue.findMany({
+            where: {
+              ...baseWhere,
+              OR: searchTerms.map((term) => ({
+                location: { contains: term, mode: 'insensitive' as const },
+              })),
+            },
+            select: selectFields,
+            orderBy: { createdAt: 'desc' },
+            take: 200,
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const candidateMap = new Map<string, (typeof recentCandidates)[number]>();
+    for (const row of [...targetedCandidates, ...recentCandidates]) {
+      if (!candidateMap.has(row.id)) {
+        candidateMap.set(row.id, row);
+      }
+    }
+    const candidates = Array.from(candidateMap.values());
 
     const matched = candidates.filter((issue) => {
       if (excludeIssueId && issue.id === excludeIssueId) {
