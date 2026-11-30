@@ -92,3 +92,25 @@ export function getIssueExecuteForbiddenMessage(user: AuthenticatedUser) {
 export function canViewInternalIssueData(user: AuthenticatedUser, issue: IssueAccessShape): boolean {
   return canExecuteIssueWork(user, issue);
 }
+
+/**
+ * Only the original student reporter can edit report details while the ticket
+ * is still in `REPORTED` status (before triage or assignment).
+ */
+export function canStudentEditIssue(
+  user: { id: string; role: string },
+  issue: Pick<IssueAccessShape, 'authorId' | 'status'>,
+): boolean {
+  return user.role === 'STUDENT' && Boolean(issue.authorId) && issue.authorId === user.id && issue.status === 'REPORTED';
+}
+
+/**
+ * Only the original student reporter can withdraw/cancel a ticket while it is
+ * still in `REPORTED` status (before triage or assignment).
+ */
+export function canStudentWithdrawIssue(
+  user: { id: string; role: string },
+  issue: Pick<IssueAccessShape, 'authorId' | 'status'>,
+): boolean {
+  return canStudentEditIssue(user, issue);
+}

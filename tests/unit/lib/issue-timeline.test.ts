@@ -40,4 +40,22 @@ describe('formatIssueAuditLogsToWorkLogs', () => {
     expect(entries[1].message).toBe('Department flagged a temporary repair dependency');
     expect(entries[1].staff.name).toBe('Operations Team');
   });
+
+  it('formats student.issue.update entries cleanly with updated field list', () => {
+    const entries = formatIssueAuditLogsToWorkLogs(
+      [
+        {
+          id: 'log-student-edit',
+          action: 'student.issue.update',
+          createdAt: new Date('2026-11-28T13:00:00.000Z'),
+          metadata: { changedFields: ['title', 'location'] },
+          actor: { id: 'stu-1', name: 'Alex Student', role: 'STUDENT' },
+        },
+      ],
+      { includeInternal: false }
+    );
+
+    expect(entries).toHaveLength(1);
+    expect(entries[0].message).toBe('Reporter updated report details (title, location)');
+  });
 });

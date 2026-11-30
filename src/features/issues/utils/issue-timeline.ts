@@ -57,6 +57,15 @@ function summarizeAuditMessage(
       return actionTaken ? `${statusText} — ${actionTaken}` : statusText;
     }
 
+    case 'student.issue.update': {
+      const changed = Array.isArray(meta.changedFields)
+        ? meta.changedFields.filter((f): f is string => typeof f === 'string')
+        : [];
+      return changed.length > 0
+        ? `Reporter updated report details (${changed.join(', ')})`
+        : 'Reporter updated report details';
+    }
+
     case 'student.issue.verification_approved': {
       const rating = typeof meta.rating === 'number' ? ` (${meta.rating}/5 rating)` : '';
       return `Student confirmed and approved resolution${rating}`;

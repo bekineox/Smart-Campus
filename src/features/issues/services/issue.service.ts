@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { Priority, IssueStatus, Prisma } from '@prisma/client';
-import { CreateIssueSchema, UpdateIssueSchema } from '@/shared';
+import { CreateIssueSchema, StudentUpdateIssueSchema, UpdateIssueSchema } from '@/shared';
 import { uploadImageBuffer, deleteImagesBulk, CloudinaryUploadResult } from '@/lib/cloudinary';
 import { notifyAdmins, notifyDepartmentManagers, createNotification } from '@/features/notifications/services/notification.service';
 import {
@@ -205,7 +205,7 @@ export class IssueService {
     this.authorizeUpdate(user, existingIssue, updateData);
 
     // 3. Validate & build sanitized DTO
-    const sanitizedData = await this.validateUpdate(existingIssue, updateData);
+    const sanitizedData = await this.validateUpdate(existingIssue, updateData, user);
 
     // 3b. Validate assignment constraints (requires DB lookups)
     await this.validateAssignments(user, existingIssue, sanitizedData);
@@ -272,6 +272,33 @@ export class IssueService {
     existingIssue: ExistingIssueWithRelations,
     updateData: Record<string, unknown>,
   ) {
+    if (user.role === 'STUDENT') {
+      if (existingIssue.authorId !== user.id) {
+        throw new IssueServiceError('You can only edit issues you reported.', 403);
+      }
+      if (existingIssue.status !== 'REPORTED') {
+        throw new IssueServiceError(
+          'Issues can only be edited while in REPORTED status before triage or assignment.',
+          409
+        );
+      }
+
+      const forbiddenKeys = [
+        'status',
+        'assignedDepartmentId',
+        'assignedStaffId',
+        'helperStaffIds',
+        'internalNotes',
+      ];
+      if (forbiddenKeys.some((key) => updateData[key] !== undefined)) {
+        throw new IssueServiceError(
+          'Students can only edit report title, description, category, location, priority, or photos.',
+          403
+        );
+      }
+      return;
+    }
+
     // General permission check (role + department ownership)
     if (!canUpdateIssue(user as Parameters<typeof canUpdateIssue>[0], existingIssue)) {
       throw new IssueServiceError(getIssueUpdateForbiddenMessage(user as Parameters<typeof getIssueUpdateForbiddenMessage>[0]), 403);
@@ -301,8 +328,12 @@ export class IssueService {
   private static async validateUpdate(
     existingIssue: ExistingIssueWithRelations,
     updateData: Record<string, unknown>,
+    user?: UpdateUser,
   ): Promise<Record<string, unknown>> {
-    const validated = UpdateIssueSchema.parse(updateData);
+    const validated =
+      user?.role === 'STUDENT'
+        ? StudentUpdateIssueSchema.parse(updateData)
+        : UpdateIssueSchema.parse(updateData);
 
     const sanitized: Record<string, unknown> = {};
 
@@ -558,8 +589,8 @@ export class IssueService {
         include: updateIssueInclude,
       });
 
-      // Create audit log for admin and staff mutations (inside transaction for atomicity)
-      if (user.role === 'ADMIN' || user.role === 'STAFF') {
+      // Create audit log for admin, staff, and student edits (inside transaction for atomicity)
+      if (user.role === 'ADMIN' || user.role === 'STAFF' || user.role === 'STUDENT') {
         await this.createAuditLogForUpdate(tx, user, id, sanitizedData, existingIssue, issue, req);
       }
 
@@ -604,7 +635,12 @@ export class IssueService {
     issue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
     req: Request
   ) {
-    const action = user.role === 'ADMIN' ? 'admin.issue.update' : 'staff.issue.update';
+    const action =
+      user.role === 'ADMIN'
+        ? 'admin.issue.update'
+        : user.role === 'STAFF'
+          ? 'staff.issue.update'
+          : 'student.issue.update';
     await tx.auditLog.create({
       data: {
         actorId: user.id,
@@ -615,18 +651,24 @@ export class IssueService {
           title: issue.title,
           changedFields: Object.keys(sanitizedData),
           before: {
+            title: existingIssue.title,
+            category: existingIssue.category,
+            location: existingIssue.location,
             status: existingIssue.status,
             priority: existingIssue.priority,
             assignedDepartmentId: existingIssue.assignedDepartmentId,
             assignedStaffId: existingIssue.assignedStaffId,
-            helperStaffIds: existingIssue.helpers.map((h) => h.userId),
+            helperStaffIds: (existingIssue.helpers ?? []).map((h) => h.userId),
           },
           after: {
+            title: issue.title,
+            category: issue.category,
+            location: issue.location,
             status: issue.status,
             priority: issue.priority,
             assignedDepartmentId: issue.assignedDepartmentId,
             assignedStaffId: issue.assignedStaffId,
-            helperStaffIds: issue.helpers.map((h) => h.userId),
+            helperStaffIds: (issue.helpers ?? []).map((h) => h.userId),
           },
         })),
         ipAddress: getClientIp(req),

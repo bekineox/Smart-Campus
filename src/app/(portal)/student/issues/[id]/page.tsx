@@ -16,8 +16,10 @@ import { uploadCommentImage } from '@/features/issues/utils/upload-client';
 // Student specific components
 import { VerificationBanner } from '@/features/issues/components/student-detail/VerificationBanner';
 import { StudentProgressTracker } from '@/features/issues/components/student-detail/StudentProgressTracker';
+import { StudentReporterActionsCard } from '@/features/issues/components/student-detail/StudentReporterActionsCard';
 import { AffectedStatus } from '@/features/issues/components/student-detail/AffectedStatus';
 import { AffectedAreasBreakdown } from '@/features/issues/components/affected-areas-breakdown';
+import { canStudentEditIssue } from '@/features/issues/utils/issue-permissions';
 
 export default function IssueDetailPage() {
   const router = useRouter();
@@ -164,6 +166,15 @@ export default function IssueDetailPage() {
   const topContent = (
     <div className="space-y-4">
       <StudentProgressTracker issue={presentationIssue} />
+      {isStudent && (
+        <StudentReporterActionsCard
+          issue={presentationIssue}
+          currentUserId={userId ?? ''}
+          currentUserRole={profile?.role}
+          token={token}
+          onWithdrawn={() => router.push('/student/issues')}
+        />
+      )}
       {issue.status === 'VERIFICATION' && issue.authorId === userId && (
         <VerificationBanner issueId={issueId} token={token} />
       )}
@@ -211,7 +222,10 @@ export default function IssueDetailPage() {
     <IssueDetail
       issue={presentationIssue}
       permissions={{
-        canEdit: false,
+        canEdit: canStudentEditIssue(
+          { id: userId ?? '', role: profile?.role ?? 'STUDENT' },
+          presentationIssue
+        ),
         canAssignDepartment: false,
         canAssignStaff: false,
         canChangeStatus: false,

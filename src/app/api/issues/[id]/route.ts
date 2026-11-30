@@ -11,7 +11,7 @@ import {
 } from '@/features/issues/utils/issue-timeline';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { IssueService, IssueServiceError } from '@/features/issues/services/issue.service';
-import { UpdateIssueSchema } from '@/shared';
+import { StudentUpdateIssueSchema, UpdateIssueSchema, WithdrawIssueSchema } from '@/shared';
 import { ZodError } from 'zod';
 
 export async function GET(
@@ -131,12 +131,23 @@ export async function GET(
   });
 }
 
+const STUDENT_EDITABLE_FIELDS = new Set([
+  'title',
+  'description',
+  'category',
+  'location',
+  'priority',
+]);
+
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getAuthUser(req);
-  if (!user || (user.role !== 'ADMIN' && user.role !== 'STAFF')) {
+  if (!user) {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+  }
+  if (user.role !== 'ADMIN' && user.role !== 'STAFF' && user.role !== 'STUDENT') {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -145,33 +156,70 @@ export async function PATCH(
   try {
     // Parse request body
     const contentType = req.headers.get('content-type') || '';
-    let updateData: Record<string, unknown> = {};
+    let rawData: Record<string, unknown> = {};
     let newFiles: File[] = [];
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await req.formData();
-      if (formData.has('status')) updateData.status = formData.get('status');
-      if (formData.has('priority')) updateData.priority = formData.get('priority');
-      if (formData.has('assignedDepartmentId')) updateData.assignedDepartmentId = formData.get('assignedDepartmentId');
-      if (formData.has('assignedStaffId')) updateData.assignedStaffId = formData.get('assignedStaffId');
+      if (formData.has('title')) rawData.title = formData.get('title');
+      if (formData.has('description')) rawData.description = formData.get('description');
+      if (formData.has('category')) rawData.category = formData.get('category');
+      if (formData.has('location')) rawData.location = formData.get('location');
+      if (formData.has('status')) rawData.status = formData.get('status');
+      if (formData.has('priority')) rawData.priority = formData.get('priority');
+      if (formData.has('assignedDepartmentId')) rawData.assignedDepartmentId = formData.get('assignedDepartmentId');
+      if (formData.has('assignedStaffId')) rawData.assignedStaffId = formData.get('assignedStaffId');
       if (formData.has('helperStaffIds')) {
         const rawHelpers = formData.get('helperStaffIds');
         if (typeof rawHelpers === 'string' && rawHelpers.trim().length > 0) {
           try {
-            updateData.helperStaffIds = JSON.parse(rawHelpers);
+            rawData.helperStaffIds = JSON.parse(rawHelpers);
           } catch {
             return NextResponse.json({ message: 'Invalid helperStaffIds format' }, { status: 400 });
           }
         } else {
-          updateData.helperStaffIds = [];
+          rawData.helperStaffIds = [];
         }
       }
       newFiles = formData.getAll('images') as File[];
     } else {
-      updateData = await req.json();
+      try {
+        const parsed = await req.json();
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return NextResponse.json({ message: 'Invalid JSON request body' }, { status: 400 });
+        }
+        rawData = parsed as Record<string, unknown>;
+      } catch {
+        return NextResponse.json({ message: 'Invalid JSON request body' }, { status: 400 });
+      }
     }
 
-    updateData = UpdateIssueSchema.parse(updateData);
+    let updateData: Record<string, unknown>;
+    if (user.role === 'STUDENT') {
+      const hasDisallowedKey = Object.entries(rawData).some(
+        ([key, val]) => val !== undefined && !STUDENT_EDITABLE_FIELDS.has(key)
+      );
+      if (hasDisallowedKey) {
+        return NextResponse.json(
+          {
+            message:
+              'Students can only edit report title, description, category, location, priority, or photos.',
+          },
+          { status: 403 }
+        );
+      }
+
+      updateData = StudentUpdateIssueSchema.parse(rawData);
+      const hasEditableValue = Object.values(updateData).some((v) => v !== undefined);
+      if (!hasEditableValue && newFiles.length === 0) {
+        return NextResponse.json(
+          { message: 'Provide at least one field or photo to update.' },
+          { status: 400 }
+        );
+      }
+    } else {
+      updateData = UpdateIssueSchema.parse(rawData);
+    }
 
     // Delegate to service
     const updatedIssue = await IssueService.updateIssue(id, updateData, newFiles, user, req);
@@ -198,7 +246,10 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user) {
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+  }
+  if (user.role !== 'ADMIN' && user.role !== 'STUDENT') {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -213,27 +264,75 @@ export async function DELETE(
     return NextResponse.json({ message: `Issue with ID ${id} not found` }, { status: 404 });
   }
 
-  const publicIdsToDelete = issue.images.map((img) => img.public_id);
+  let withdrawReason: string | undefined;
+  if (user.role === 'STUDENT') {
+    if (issue.authorId !== user.id) {
+      return NextResponse.json(
+        { message: 'You can only withdraw issues you reported.' },
+        { status: 403 }
+      );
+    }
+    if (issue.status !== 'REPORTED') {
+      return NextResponse.json(
+        { message: 'Only REPORTED issues can be withdrawn before triage or assignment.' },
+        { status: 409 }
+      );
+    }
+
+    try {
+      const contentType = req.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const body = await req.json();
+        const parsed = WithdrawIssueSchema.safeParse(body);
+        if (parsed.success && parsed.data.reason) {
+          withdrawReason = parsed.data.reason;
+        }
+      }
+    } catch {
+      // Ignore empty body on DELETE
+    }
+  }
+
+  const publicIdsToDelete = (issue.images ?? []).map((img) => img.public_id);
   if (issue.afterImagePublicId) {
     publicIdsToDelete.push(issue.afterImagePublicId);
   }
-  await deleteImagesBulk(publicIdsToDelete);
+  if (publicIdsToDelete.length > 0) {
+    await deleteImagesBulk(publicIdsToDelete);
+  }
 
   await prisma.issue.delete({ where: { id } });
+
+  const notificationClient = (
+    prisma as unknown as {
+      notification?: { deleteMany?: (args: unknown) => Promise<unknown> };
+    }
+  ).notification;
+  if (notificationClient?.deleteMany) {
+    await Promise.resolve(notificationClient.deleteMany({ where: { issueId: id } })).catch(() => {});
+  }
 
   await createAuditLog({
     req,
     actor: user,
-    action: 'admin.issue.delete',
+    action: user.role === 'STUDENT' ? 'student.issue.withdraw' : 'admin.issue.delete',
     targetType: 'Issue',
     targetId: id,
     metadata: {
       title: issue.title,
+      category: issue.category,
+      location: issue.location,
       status: issue.status,
       assignedDepartmentId: issue.assignedDepartmentId,
       assignedStaffId: issue.assignedStaffId,
+      ...(withdrawReason ? { reason: withdrawReason } : {}),
     },
   });
 
-  return NextResponse.json({ message: 'Issue deleted successfully' });
+  return NextResponse.json({
+    message:
+      user.role === 'STUDENT'
+        ? 'Issue withdrawn successfully'
+        : 'Issue deleted successfully',
+  });
 }

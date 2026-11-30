@@ -101,6 +101,20 @@ export const UpdateIssueSchema = z.object({
 });
 export type UpdateIssueDto = z.infer<typeof UpdateIssueSchema>;
 
+export const StudentUpdateIssueSchema = z.object({
+  title: z.string().trim().min(5, 'Title must be at least 5 characters').max(100, 'Title must be at most 100 characters').optional(),
+  description: z.string().trim().min(10, 'Description must be at least 10 characters').optional(),
+  category: IssueCategoryEnum.optional(),
+  priority: PriorityEnum.optional(),
+  location: z.string().trim().min(2, 'Location must be at least 2 characters').optional(),
+});
+export type StudentUpdateIssueDto = z.infer<typeof StudentUpdateIssueSchema>;
+
+export const WithdrawIssueSchema = z.object({
+  reason: z.string().trim().max(500, 'Reason must be at most 500 characters').optional(),
+});
+export type WithdrawIssueDto = z.infer<typeof WithdrawIssueSchema>;
+
 export const MarkAffectedSchema = z.object({
   building: z.string().min(1).max(100).optional(),
   floor: z.string().min(1).max(50).optional(),
