@@ -207,3 +207,102 @@ export function getHighestEarnedBadgeTitle(stats: StudentImpactStats): string | 
   }
   return null;
 }
+
+export interface StudentIssueAggregateGroup {
+  authorId: string;
+  status: string;
+  _count: {
+    _all: number;
+    rating?: number;
+  };
+  _sum?: {
+    affectedStudentsCount?: number | null;
+  };
+  _max?: {
+    affectedStudentsCount?: number | null;
+  };
+}
+
+export interface StudentUpvoteAggregateGroup {
+  userId: string;
+  _count: {
+    _all: number;
+  };
+}
+
+export interface RankedContributorScore {
+  id: string;
+  rank: number;
+  impactScore: number;
+  reportsCount: number;
+  resolvedCount: number;
+  studentsHelped: number;
+  topBadgeTitle: string | null;
+}
+
+/**
+ * Computes deterministic, full-campus leaderboard rankings across all student
+ * contributors from SQL-grouped issue and upvote aggregates.
+ */
+export function rankStudentContributors(
+  issueGroups: ReadonlyArray<StudentIssueAggregateGroup>,
+  upvoteGroups: ReadonlyArray<StudentUpvoteAggregateGroup>
+): RankedContributorScore[] {
+  const votesByUser = new Map<string, number>();
+  for (const voteGroup of upvoteGroups) {
+    votesByUser.set(voteGroup.userId, Math.max(0, voteGroup._count._all ?? 0));
+  }
+
+  const statsByStudent = new Map<string, StudentImpactStats>();
+  for (const group of issueGroups) {
+    if (group.status === 'REJECTED') continue;
+    let stats = statsByStudent.get(group.authorId);
+    if (!stats) {
+      stats = {
+        reportsCount: 0,
+        resolvedCount: 0,
+        totalAffectedHelped: 0,
+        maxAffectedOnSingleReport: 0,
+        votesGiven: votesByUser.get(group.authorId) ?? 0,
+        verifiedWithFeedbackCount: 0,
+      };
+      statsByStudent.set(group.authorId, stats);
+    }
+
+    const count = Math.max(0, group._count._all ?? 0);
+    stats.reportsCount += count;
+    stats.totalAffectedHelped += Math.max(0, group._sum?.affectedStudentsCount ?? 0);
+
+    const maxAffected = Math.max(0, group._max?.affectedStudentsCount ?? 0);
+    if (maxAffected > stats.maxAffectedOnSingleReport) {
+      stats.maxAffectedOnSingleReport = maxAffected;
+    }
+
+    if (group.status === 'RESOLVED') {
+      stats.resolvedCount += count;
+      stats.verifiedWithFeedbackCount += Math.max(0, group._count.rating ?? 0);
+    }
+  }
+
+  const scored = Array.from(statsByStudent.entries()).map(([id, stats]) => ({
+    id,
+    impactScore: computeStudentImpactScore(stats),
+    reportsCount: stats.reportsCount,
+    resolvedCount: stats.resolvedCount,
+    studentsHelped: stats.totalAffectedHelped,
+    topBadgeTitle: getHighestEarnedBadgeTitle(stats),
+  }));
+
+  scored.sort((a, b) => {
+    if (b.impactScore !== a.impactScore) return b.impactScore - a.impactScore;
+    if (b.resolvedCount !== a.resolvedCount) return b.resolvedCount - a.resolvedCount;
+    if (b.studentsHelped !== a.studentsHelped) return b.studentsHelped - a.studentsHelped;
+    if (b.reportsCount !== a.reportsCount) return b.reportsCount - a.reportsCount;
+    return a.id.localeCompare(b.id);
+  });
+
+  return scored.map((entry, idx) => ({
+    rank: idx + 1,
+    ...entry,
+  }));
+}

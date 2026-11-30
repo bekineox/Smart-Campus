@@ -7,7 +7,7 @@ import {
   computeStudentImpactScore,
   evaluateStudentBadges,
   formatLeaderboardDisplayName,
-  getHighestEarnedBadgeTitle,
+  rankStudentContributors,
   type LeaderboardEntry,
 } from '@/features/dashboard/utils/campus-impact';
 import {
@@ -552,7 +552,8 @@ export class DashboardService {
       trendingIssues,
       recentlyFixedRaw,
       myIssueImpactRaw,
-      studentContributorsRaw,
+      contributorIssueGroups,
+      contributorUpvoteGroups,
     ] = await Promise.all([
       prisma.issue.count({
         where: {
@@ -680,27 +681,32 @@ export class DashboardService {
         },
       }),
 
-      prisma.user.findMany({
+      prisma.issue.groupBy({
+        by: ['authorId', 'status'],
         where: {
-          role: 'STUDENT',
-          issues: { some: { status: { not: 'REJECTED' } } },
+          status: { not: 'REJECTED' },
+          author: { role: 'STUDENT' },
         },
-        select: {
-          id: true,
-          name: true,
-          issues: {
-            where: { status: { not: 'REJECTED' } },
-            select: {
-              status: true,
-              affectedStudentsCount: true,
-              rating: true,
-            },
-          },
-          _count: {
-            select: { upvotes: true },
-          },
+        _count: {
+          _all: true,
+          rating: true,
         },
-        take: 50,
+        _sum: {
+          affectedStudentsCount: true,
+        },
+        _max: {
+          affectedStudentsCount: true,
+        },
+      }),
+
+      prisma.upvote.groupBy({
+        by: ['userId'],
+        where: {
+          user: { role: 'STUDENT' },
+        },
+        _count: {
+          _all: true,
+        },
       }),
     ]);
 
@@ -782,36 +788,33 @@ export class DashboardService {
     const myBadges = evaluateStudentBadges(myImpactStats);
     const myImpactScore = computeStudentImpactScore(myImpactStats);
 
-    const scoredContributors = studentContributorsRaw
-      .map((student) => {
-        const contribStats = buildStudentImpactStatsFromIssues(
-          student.issues,
-          student._count.upvotes
-        );
+    const rankedContributors = rankStudentContributors(
+      contributorIssueGroups,
+      contributorUpvoteGroups
+    );
 
-        return {
-          id: student.id,
-          displayName: formatLeaderboardDisplayName(student.name),
-          isCurrentUser: student.id === studentId,
-          impactScore: computeStudentImpactScore(contribStats),
-          reportsCount: contribStats.reportsCount,
-          resolvedCount: contribStats.resolvedCount,
-          studentsHelped: contribStats.totalAffectedHelped,
-          topBadgeTitle: getHighestEarnedBadgeTitle(contribStats),
-        };
-      })
-      .sort((a, b) => {
-        if (b.impactScore !== a.impactScore) return b.impactScore - a.impactScore;
-        if (b.resolvedCount !== a.resolvedCount) return b.resolvedCount - a.resolvedCount;
-        return b.studentsHelped - a.studentsHelped;
-      });
+    const myRank = rankedContributors.find((c) => c.id === studentId)?.rank ?? null;
 
-    const myRankIndex = scoredContributors.findIndex((c) => c.id === studentId);
-    const myRank = myRankIndex >= 0 ? myRankIndex + 1 : null;
+    const topFive = rankedContributors.slice(0, 5);
+    const topUsers =
+      topFive.length > 0
+        ? await prisma.user.findMany({
+            where: { id: { in: topFive.map((c) => c.id) } },
+            select: { id: true, name: true },
+          })
+        : [];
+    const userNameById = new Map(topUsers.map((u) => [u.id, u.name]));
 
-    const leaderboard: LeaderboardEntry[] = scoredContributors.slice(0, 5).map((entry, idx) => ({
-      rank: idx + 1,
-      ...entry,
+    const leaderboard: LeaderboardEntry[] = topFive.map((entry) => ({
+      rank: entry.rank,
+      id: entry.id,
+      displayName: formatLeaderboardDisplayName(userNameById.get(entry.id)),
+      isCurrentUser: entry.id === studentId,
+      impactScore: entry.impactScore,
+      reportsCount: entry.reportsCount,
+      resolvedCount: entry.resolvedCount,
+      studentsHelped: entry.studentsHelped,
+      topBadgeTitle: entry.topBadgeTitle,
     }));
 
     return {

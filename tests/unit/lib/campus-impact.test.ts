@@ -5,6 +5,7 @@ import {
   evaluateStudentBadges,
   formatLeaderboardDisplayName,
   getHighestEarnedBadgeTitle,
+  rankStudentContributors,
 } from '@/features/dashboard/utils/campus-impact';
 
 describe('campus-impact utilities', () => {
@@ -85,5 +86,40 @@ describe('campus-impact utilities', () => {
       verifiedWithFeedbackCount: 1,
     });
     expect(computeStudentImpactScore(stats)).toBe(117);
+  });
+
+  it('ranks more than 50 active contributors accurately without truncating tail contributors', () => {
+    const issueGroups = Array.from({ length: 75 }, (_, i) => ({
+      authorId: `stu-${String(i + 1).padStart(3, '0')}`,
+      status: i === 64 ? 'RESOLVED' : 'REPORTED',
+      _count: {
+        _all: i === 64 ? 4 : 1,
+        rating: i === 64 ? 2 : 0,
+      },
+      _sum: {
+        affectedStudentsCount: i === 64 ? 40 : 75 - i,
+      },
+      _max: {
+        affectedStudentsCount: i === 64 ? 25 : 75 - i,
+      },
+    }));
+
+    const upvoteGroups = [
+      { userId: 'stu-065', _count: { _all: 6 } },
+      { userId: 'stu-058', _count: { _all: 1 } },
+    ];
+
+    const ranked = rankStudentContributors(issueGroups, upvoteGroups);
+
+    expect(ranked).toHaveLength(75);
+    expect(ranked[0]).toMatchObject({
+      id: 'stu-065',
+      rank: 1,
+      reportsCount: 4,
+      resolvedCount: 4,
+      studentsHelped: 40,
+      topBadgeTitle: 'Campus Hero',
+    });
+    expect(ranked.find((r) => r.id === 'stu-075')?.rank).toBe(75);
   });
 });
