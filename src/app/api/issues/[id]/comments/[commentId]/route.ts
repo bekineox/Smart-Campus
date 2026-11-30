@@ -9,6 +9,10 @@ import {
   canViewIssue,
   getIssueExecuteForbiddenMessage,
 } from '@/features/issues/utils/issue-permissions';
+import {
+  canViewParticipantEmails,
+  omitEmail,
+} from '@/features/issues/utils/issue-privacy';
 
 async function cleanupCommentAttachmentIfPresent(imageUrl?: string | null) {
   const publicId = extractCommentImagePublicId(imageUrl);
@@ -70,6 +74,7 @@ export async function PATCH(
       );
     }
 
+    const includeEmails = canViewParticipantEmails(user);
     const updated = await prisma.comment.update({
       where: { id: commentId },
       data: {
@@ -77,7 +82,14 @@ export async function PATCH(
         imageUrl: nextImageUrl,
       },
       include: {
-        author: { select: { id: true, name: true, email: true, role: true } },
+        author: {
+          select: {
+            id: true,
+            name: true,
+            ...(includeEmails ? { email: true } : {}),
+            role: true,
+          },
+        },
       },
     });
 
@@ -85,7 +97,9 @@ export async function PATCH(
       await cleanupCommentAttachmentIfPresent(comment.imageUrl);
     }
 
-    return NextResponse.json(updated);
+    return NextResponse.json(
+      includeEmails ? updated : { ...updated, author: omitEmail(updated.author, false) }
+    );
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(

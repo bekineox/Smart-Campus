@@ -5,6 +5,10 @@ import { IssueService } from '@/features/issues/services/issue.service';
 import { getLatestBlockersForIssues } from '@/features/issues/services/work-blocker.service';
 import { isBlockerEligibleStatus } from '@/features/issues/utils/work-blocker';
 import { buildIssuesWhereClause } from '@/features/issues/utils/issue-query';
+import {
+  canViewParticipantEmails,
+  sanitizeIssueParticipants,
+} from '@/features/issues/utils/issue-privacy';
 import { resolveImageUploadError } from '@/lib/cloudinary';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { Prisma } from '@prisma/client';
@@ -38,6 +42,8 @@ export async function GET(req: Request) {
       ? [{ [sortBy]: order }, { createdAt: 'desc' }]
       : [{ createdAt: isValidSortBy(sortBy) ? order : 'desc' }];
 
+  const includeEmails = canViewParticipantEmails(user);
+
   const [total, issues] = await Promise.all([
     prisma.issue.count({ where }),
     prisma.issue.findMany({
@@ -46,13 +52,27 @@ export async function GET(req: Request) {
       take: limit,
       skip,
       include: {
-        author: { select: { name: true, email: true } },
+        author: { select: { name: true, ...(includeEmails ? { email: true } : {}) } },
         assignedDepartment: true,
-        assignedStaff: { select: { id: true, name: true, email: true, availability: true, specialty: true } },
+        assignedStaff: {
+          select: {
+            id: true,
+            name: true,
+            ...(includeEmails ? { email: true } : {}),
+            availability: true,
+            specialty: true,
+          },
+        },
         helpers: {
           include: {
             user: {
-              select: { id: true, name: true, email: true, availability: true, specialty: true },
+              select: {
+                id: true,
+                name: true,
+                ...(includeEmails ? { email: true } : {}),
+                availability: true,
+                specialty: true,
+              },
             },
           },
         },
@@ -68,13 +88,18 @@ export async function GET(req: Request) {
 
   const blockerMap = await getLatestBlockersForIssues(issues.map((i) => i.id));
 
-  const data = issues.map(({ upvotes, ...issue }) => ({
-    ...issue,
-    // ⚡ Bolt: Check nested upvotes array length directly to determine upvote status,
-    // avoiding a separate N+1 query and in-memory set mapping.
-    hasUpvoted: upvotes.length > 0,
-    blocker: isBlockerEligibleStatus(issue.status) ? blockerMap.get(issue.id) ?? null : null,
-  }));
+  const data = issues.map(({ upvotes, ...issue }) =>
+    sanitizeIssueParticipants(
+      {
+        ...issue,
+        // ⚡ Bolt: Check nested upvotes array length directly to determine upvote status,
+        // avoiding a separate N+1 query and in-memory set mapping.
+        hasUpvoted: upvotes.length > 0,
+        blocker: isBlockerEligibleStatus(issue.status) ? blockerMap.get(issue.id) ?? null : null,
+      },
+      includeEmails
+    )
+  );
 
   const totalPages = total > 0 ? Math.ceil(total / limit) : 0;
 

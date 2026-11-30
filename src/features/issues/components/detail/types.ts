@@ -12,7 +12,7 @@ export type CommentItem = {
   author: {
     id: string;
     name: string;
-    email: string;
+    email?: string;
     role: string;
     department?: string | null;
   };
@@ -70,7 +70,7 @@ export type IssueDetailData = {
   assignedStaff?: {
     id: string;
     name: string;
-    email: string;
+    email?: string;
     availability?: StaffAvailability;
     specialty?: string | null;
   } | null;

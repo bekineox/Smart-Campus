@@ -4,6 +4,10 @@ import { getAuthUser } from '@/lib/auth';
 import { deleteImage, deleteImagesBulk } from '@/lib/cloudinary';
 import { createAuditLog } from '@/lib/audit';
 import { canViewInternalIssueData, canViewIssue } from '@/features/issues/utils/issue-permissions';
+import {
+  canViewParticipantEmails,
+  sanitizeIssueParticipants,
+} from '@/features/issues/utils/issue-privacy';
 import { getLatestBlockerForIssue } from '@/features/issues/services/work-blocker.service';
 import {
   formatIssueAuditLogsToWorkLogs,
@@ -24,17 +28,32 @@ export async function GET(
   }
 
   const { id } = await params;
+  const includeEmails = canViewParticipantEmails(user);
 
   const issue = await prisma.issue.findUnique({
     where: { id },
     include: {
-      author: { select: { name: true, email: true } },
+      author: { select: { name: true, ...(includeEmails ? { email: true } : {}) } },
       assignedDepartment: true,
-      assignedStaff: { select: { id: true, name: true, email: true, availability: true, specialty: true } },
+      assignedStaff: {
+        select: {
+          id: true,
+          name: true,
+          ...(includeEmails ? { email: true } : {}),
+          availability: true,
+          specialty: true,
+        },
+      },
       helpers: {
         include: {
           user: {
-            select: { id: true, name: true, email: true, availability: true, specialty: true },
+            select: {
+              id: true,
+              name: true,
+              ...(includeEmails ? { email: true } : {}),
+              availability: true,
+              specialty: true,
+            },
           },
         },
       },
@@ -44,7 +63,14 @@ export async function GET(
       comments: {
         where: user.role !== 'STAFF' && user.role !== 'ADMIN' ? { isInternal: false } : undefined,
         include: {
-          author: { select: { id: true, name: true, email: true, role: true } },
+          author: {
+            select: {
+              id: true,
+              name: true,
+              ...(includeEmails ? { email: true } : {}),
+              role: true,
+            },
+          },
         },
         orderBy: { createdAt: 'asc' },
       },
@@ -97,38 +123,43 @@ export async function GET(
     includeInternal: canViewInternal,
   });
 
-  return NextResponse.json({
-    id: issue.id,
-    title: issue.title,
-    description: issue.description,
-    category: issue.category,
-    status: issue.status,
-    priority: issue.priority,
-    location: issue.location,
-    latitude: issue.latitude,
-    longitude: issue.longitude,
-    authorId: issue.authorId,
-    assignedDepartmentId: issue.assignedDepartmentId,
-    assignedStaffId: issue.assignedStaffId,
-    createdAt: issue.createdAt,
-    updatedAt: issue.updatedAt,
-    affectedStudentsCount: issue.affectedStudentsCount,
-    impactLevel: issue.impactLevel,
-    supportVotesCount: issue.supportVotesCount,
-    afterImageUrl: issue.afterImageUrl,
-    rating: issue.rating,
-    resolutionFeedback: issue.resolutionFeedback,
-    author: issue.author,
-    assignedDepartment: issue.assignedDepartment,
-    assignedStaff: issue.assignedStaff,
-    helpers: issue.helpers,
-    upvotes: issue.upvotes,
-    images: issue.images,
-    comments,
-    isAffected,
-    blocker,
-    workLogs,
-  });
+  return NextResponse.json(
+    sanitizeIssueParticipants(
+      {
+        id: issue.id,
+        title: issue.title,
+        description: issue.description,
+        category: issue.category,
+        status: issue.status,
+        priority: issue.priority,
+        location: issue.location,
+        latitude: issue.latitude,
+        longitude: issue.longitude,
+        authorId: issue.authorId,
+        assignedDepartmentId: issue.assignedDepartmentId,
+        assignedStaffId: issue.assignedStaffId,
+        createdAt: issue.createdAt,
+        updatedAt: issue.updatedAt,
+        affectedStudentsCount: issue.affectedStudentsCount,
+        impactLevel: issue.impactLevel,
+        supportVotesCount: issue.supportVotesCount,
+        afterImageUrl: issue.afterImageUrl,
+        rating: issue.rating,
+        resolutionFeedback: issue.resolutionFeedback,
+        author: issue.author,
+        assignedDepartment: issue.assignedDepartment,
+        assignedStaff: issue.assignedStaff,
+        helpers: issue.helpers,
+        upvotes: issue.upvotes,
+        images: issue.images,
+        comments,
+        isAffected,
+        blocker,
+        workLogs,
+      },
+      includeEmails
+    )
+  );
 }
 
 const STUDENT_EDITABLE_FIELDS = new Set([

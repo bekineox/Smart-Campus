@@ -7,6 +7,10 @@ import {
   canViewIssue,
   getIssueExecuteForbiddenMessage,
 } from '@/features/issues/utils/issue-permissions';
+import {
+  canViewParticipantEmails,
+  omitEmail,
+} from '@/features/issues/utils/issue-privacy';
 import { notifyIssueCommentStakeholders } from '@/features/issues/services/comment-collaboration.service';
 import { setIssueTypingStatus } from '@/features/issues/utils/typing-store';
 import { ZodError } from 'zod';
@@ -35,6 +39,7 @@ export async function GET(
   }
 
   const canViewInternal = canViewInternalIssueData(user, issue);
+  const includeEmails = canViewParticipantEmails(user);
 
   const comments = await prisma.comment.findMany({
     where: {
@@ -42,12 +47,23 @@ export async function GET(
       ...(!canViewInternal ? { isInternal: false } : {}),
     },
     include: {
-      author: { select: { id: true, name: true, email: true, role: true } },
+      author: {
+        select: {
+          id: true,
+          name: true,
+          ...(includeEmails ? { email: true } : {}),
+          role: true,
+        },
+      },
     },
     orderBy: { createdAt: 'asc' },
   });
 
-  return NextResponse.json(comments);
+  return NextResponse.json(
+    includeEmails
+      ? comments
+      : comments.map((c) => ({ ...c, author: omitEmail(c.author, false) }))
+  );
 }
 
 export async function POST(
@@ -93,6 +109,7 @@ export async function POST(
       return NextResponse.json({ message: getIssueExecuteForbiddenMessage(user) }, { status: 403 });
     }
 
+    const includeEmails = canViewParticipantEmails(user);
     const comment = await prisma.comment.create({
       data: {
         issueId,
@@ -102,7 +119,14 @@ export async function POST(
         imageUrl: validated.imageUrl ?? undefined,
       },
       include: {
-        author: { select: { id: true, name: true, email: true, role: true } },
+        author: {
+          select: {
+            id: true,
+            name: true,
+            ...(includeEmails ? { email: true } : {}),
+            role: true,
+          },
+        },
       },
     });
 
@@ -117,7 +141,10 @@ export async function POST(
       console.warn('Comment stakeholder notification dispatch failed:', err);
     });
 
-    return NextResponse.json(comment, { status: 201 });
+    return NextResponse.json(
+      includeEmails ? comment : { ...comment, author: omitEmail(comment.author, false) },
+      { status: 201 }
+    );
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json({ message: 'Validation failed', errors: error.errors }, { status: 400 });
