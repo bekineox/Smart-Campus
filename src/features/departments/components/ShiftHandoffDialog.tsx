@@ -29,6 +29,7 @@ export interface ShiftHandoffTicket {
   status: string;
   priority: string;
   location: string;
+  assignmentRole?: 'LEAD' | 'HELPER';
   createdAt: string;
   updatedAt: string;
 }
@@ -38,6 +39,7 @@ export interface ShiftHandoffTeammate {
   name: string;
   availability: StaffAvailability;
   specialty?: string | null;
+  isManager?: boolean;
   activeCount: number;
 }
 
@@ -186,7 +188,7 @@ export function ShiftHandoffDialog({
                       <p className="text-[11.5px] text-muted-foreground">
                         {teammates.length === 0
                           ? 'No other active teammates available in your department.'
-                          : 'Reassign selected tickets directly to an available technician.'}
+                          : 'Reassign selected tickets or assisting crew roles to an available teammate or manager.'}
                       </p>
                     </div>
                   </button>
@@ -207,7 +209,8 @@ export function ShiftHandoffDialog({
                         <option value="">Choose a teammate...</option>
                         {teammates.map((member) => (
                           <option key={member.id} value={member.id}>
-                            {member.name} · {getAvailabilityLabel(member.availability)} ({member.activeCount} active
+                            {member.name}
+                            {member.isManager ? ' · Manager' : ''} · {getAvailabilityLabel(member.availability)} ({member.activeCount} active
                             {member.specialty ? ` · ${member.specialty}` : ''})
                           </option>
                         ))}
@@ -303,6 +306,15 @@ export function ShiftHandoffDialog({
                             </span>
                             <PriorityBadge priority={ticket.priority} className="px-1.5 py-0 text-[10px]" />
                             <StatusBadge status={ticket.status} className="px-1.5 py-0 text-[10px]" />
+                            {ticket.assignmentRole === 'HELPER' ? (
+                              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                                Assisting
+                              </span>
+                            ) : ticket.assignmentRole === 'LEAD' ? (
+                              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                                Lead
+                              </span>
+                            ) : null}
                           </div>
                           <p className="truncate font-semibold text-foreground">{ticket.title}</p>
                           <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">

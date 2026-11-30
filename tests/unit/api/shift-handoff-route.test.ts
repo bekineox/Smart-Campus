@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   issueFindMany: vi.fn(),
   issueUpdateMany: vi.fn(),
   issueHelperDeleteMany: vi.fn(),
+  issueHelperCreateMany: vi.fn(),
   userFindMany: vi.fn(),
   userFindUnique: vi.fn(),
   userUpdate: vi.fn(),
@@ -28,6 +29,7 @@ vi.mock('@/lib/prisma', () => ({
     },
     issueHelper: {
       deleteMany: mocks.issueHelperDeleteMany,
+      createMany: mocks.issueHelperCreateMany,
     },
     user: {
       findMany: mocks.userFindMany,
@@ -44,7 +46,10 @@ vi.mock('@/lib/prisma', () => ({
       cb({
         user: { update: mocks.userUpdate },
         issue: { updateMany: mocks.issueUpdateMany },
-        issueHelper: { deleteMany: mocks.issueHelperDeleteMany },
+        issueHelper: {
+          deleteMany: mocks.issueHelperDeleteMany,
+          createMany: mocks.issueHelperCreateMany,
+        },
         comment: { createMany: mocks.commentCreateMany },
         auditLog: { create: mocks.auditLogCreate },
       }),
@@ -60,7 +65,9 @@ import { GET, POST } from '@/app/api/auth/shift-handoff/route';
 
 const STAFF_ID = '11111111-1111-4111-8111-111111111111';
 const TEAMMATE_ID = '22222222-2222-4222-8222-222222222222';
+const MANAGER_ID = '44444444-4444-4444-8444-444444444444';
 const TICKET_1 = '33333333-3333-4333-8333-333333333331';
+const TICKET_2 = '33333333-3333-4333-8333-333333333332';
 
 describe('GET & POST /api/auth/shift-handoff', () => {
   beforeEach(() => {
@@ -69,11 +76,12 @@ describe('GET & POST /api/auth/shift-handoff', () => {
     mocks.notifyDepartmentManagers.mockResolvedValue(undefined);
     mocks.issueUpdateMany.mockResolvedValue({ count: 1 });
     mocks.issueHelperDeleteMany.mockResolvedValue({ count: 0 });
+    mocks.issueHelperCreateMany.mockResolvedValue({ count: 1 });
     mocks.commentCreateMany.mockResolvedValue({ count: 1 });
     mocks.auditLogCreate.mockResolvedValue({});
   });
 
-  it('GET returns open ASSIGNED/IN_PROGRESS tickets and sorted department teammates', async () => {
+  it('GET returns LEAD and HELPER open tickets and includes department managers as teammates', async () => {
     mocks.getAuthUser.mockResolvedValue({
       id: STAFF_ID,
       name: 'Alex Tech',
@@ -88,18 +96,31 @@ describe('GET & POST /api/auth/shift-handoff', () => {
         status: 'IN_PROGRESS',
         priority: 'HIGH',
         location: 'Science Building, 2nd Floor',
+        assignedStaffId: STAFF_ID,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: TICKET_2,
+        title: 'Main conduit inspection',
+        category: 'ELECTRICITY',
+        status: 'ASSIGNED',
+        priority: 'MEDIUM',
+        location: 'Engineering Block',
+        assignedStaffId: TEAMMATE_ID,
         createdAt: new Date(),
         updatedAt: new Date(),
       },
     ]);
     mocks.userFindMany.mockResolvedValue([
       {
-        id: 'mgr-1',
+        id: MANAGER_ID,
         name: 'Manager',
         availability: 'AVAILABLE',
         specialty: null,
         isManager: true,
         assignedIssues: [],
+        helpingIssues: [],
       },
       {
         id: TEAMMATE_ID,
@@ -108,25 +129,39 @@ describe('GET & POST /api/auth/shift-handoff', () => {
         specialty: 'HVAC',
         isManager: false,
         assignedIssues: [{ id: 'x' }],
+        helpingIssues: [{ id: 'h-1' }],
       },
     ]);
 
     const res = await GET(new Request('http://localhost:3000/api/auth/shift-handoff'));
     expect(res.status).toBe(200);
     const json = await res.json();
-    expect(json.openTickets).toHaveLength(1);
+    expect(json.openTickets).toHaveLength(2);
+    expect(json.openTickets.map((t: { assignmentRole: string }) => t.assignmentRole)).toEqual([
+      'LEAD',
+      'HELPER',
+    ]);
     expect(json.teammates).toEqual([
       {
         id: TEAMMATE_ID,
         name: 'Sam Tech',
         availability: 'AVAILABLE',
         specialty: 'HVAC',
-        activeCount: 1,
+        isManager: false,
+        activeCount: 2,
+      },
+      {
+        id: MANAGER_ID,
+        name: 'Manager',
+        availability: 'AVAILABLE',
+        specialty: null,
+        isManager: true,
+        activeCount: 0,
       },
     ]);
   });
 
-  it('POST TRANSFER clocks OFF_DUTY, transfers tickets, writes handoff note, and notifies teammate', async () => {
+  it('POST TRANSFER clocks OFF_DUTY, transfers lead tickets, writes handoff note, and notifies teammate', async () => {
     mocks.getAuthUser.mockResolvedValue({
       id: STAFF_ID,
       name: 'Alex Tech',
@@ -139,6 +174,8 @@ describe('GET & POST /api/auth/shift-handoff', () => {
         title: 'Lab 204 breaker',
         status: 'IN_PROGRESS',
         assignedDepartmentId: 'dept-1',
+        assignedStaffId: STAFF_ID,
+        helpers: [],
       },
     ]);
     mocks.userFindUnique.mockResolvedValue({
@@ -208,6 +245,8 @@ describe('GET & POST /api/auth/shift-handoff', () => {
         title: 'Lab 204 breaker',
         status: 'IN_PROGRESS',
         assignedDepartmentId: 'dept-1',
+        assignedStaffId: STAFF_ID,
+        helpers: [],
       },
     ]);
     mocks.userUpdate.mockResolvedValue({
@@ -235,5 +274,93 @@ describe('GET & POST /api/auth/shift-handoff', () => {
       expect.stringContaining('released 1 open ticket(s)'),
       TICKET_1
     );
+  });
+
+  it('POST TRANSFER & RELEASE handle helper assignments without unassigning the Lead Technician', async () => {
+    mocks.getAuthUser.mockResolvedValue({
+      id: STAFF_ID,
+      name: 'Alex Tech',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+    });
+    mocks.issueFindMany.mockResolvedValue([
+      {
+        id: TICKET_2,
+        title: 'Main conduit inspection',
+        status: 'IN_PROGRESS',
+        assignedDepartmentId: 'dept-1',
+        assignedStaffId: TEAMMATE_ID,
+        helpers: [{ userId: STAFF_ID }],
+      },
+    ]);
+    mocks.userFindUnique.mockResolvedValue({
+      id: MANAGER_ID,
+      name: 'Manager',
+      departmentId: 'dept-1',
+      isActive: true,
+      role: 'STAFF',
+    });
+    mocks.userUpdate.mockResolvedValue({
+      id: STAFF_ID,
+      availability: 'OFF_DUTY',
+    });
+
+    const transferRes = await POST(
+      new Request('http://localhost:3000/api/auth/shift-handoff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'TRANSFER',
+          targetStaffId: MANAGER_ID,
+          issueIds: [TICKET_2],
+        }),
+      })
+    );
+    expect(transferRes.status).toBe(200);
+    expect(mocks.issueUpdateMany).not.toHaveBeenCalled();
+    expect(mocks.issueHelperDeleteMany).toHaveBeenCalledWith({
+      where: { issueId: { in: [TICKET_2] }, userId: STAFF_ID },
+    });
+    expect(mocks.issueHelperCreateMany).toHaveBeenCalledWith({
+      data: [{ issueId: TICKET_2, userId: MANAGER_ID }],
+      skipDuplicates: true,
+    });
+
+    vi.clearAllMocks();
+    mocks.getAuthUser.mockResolvedValue({
+      id: STAFF_ID,
+      name: 'Alex Tech',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+    });
+    mocks.issueFindMany.mockResolvedValue([
+      {
+        id: TICKET_2,
+        title: 'Main conduit inspection',
+        status: 'IN_PROGRESS',
+        assignedDepartmentId: 'dept-1',
+        assignedStaffId: TEAMMATE_ID,
+        helpers: [{ userId: STAFF_ID }],
+      },
+    ]);
+    mocks.userUpdate.mockResolvedValue({ id: STAFF_ID, availability: 'OFF_DUTY' });
+    mocks.createNotification.mockResolvedValue(undefined);
+    mocks.notifyDepartmentManagers.mockResolvedValue(undefined);
+
+    const releaseRes = await POST(
+      new Request('http://localhost:3000/api/auth/shift-handoff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'RELEASE',
+          issueIds: [TICKET_2],
+        }),
+      })
+    );
+    expect(releaseRes.status).toBe(200);
+    expect(mocks.issueUpdateMany).not.toHaveBeenCalled();
+    expect(mocks.issueHelperDeleteMany).toHaveBeenCalledWith({
+      where: { issueId: { in: [TICKET_2] }, userId: STAFF_ID },
+    });
   });
 });

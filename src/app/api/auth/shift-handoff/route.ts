@@ -20,11 +20,14 @@ export async function GET(req: Request) {
     );
   }
 
-  const [openTickets, teammatesRaw] = await Promise.all([
+  const [openTicketsRaw, teammatesRaw] = await Promise.all([
     prisma.issue.findMany({
       where: {
-        assignedStaffId: user.id,
         status: { in: ['ASSIGNED', 'IN_PROGRESS'] },
+        OR: [
+          { assignedStaffId: user.id },
+          { helpers: { some: { userId: user.id } } },
+        ],
       },
       select: {
         id: true,
@@ -33,6 +36,7 @@ export async function GET(req: Request) {
         status: true,
         priority: true,
         location: true,
+        assignedStaffId: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -56,26 +60,42 @@ export async function GET(req: Request) {
               where: { status: { notIn: ['RESOLVED', 'REJECTED'] } },
               select: { id: true },
             },
+            helpingIssues: {
+              where: {
+                issue: {
+                  status: { notIn: ['RESOLVED', 'REJECTED'] },
+                },
+              },
+              select: { id: true },
+            },
           },
           orderBy: { name: 'asc' },
         })
       : Promise.resolve([]),
   ]);
 
+  const openTickets = openTicketsRaw.map(({ assignedStaffId, ...ticket }) => ({
+    ...ticket,
+    assignmentRole: (assignedStaffId === user.id || assignedStaffId === undefined ? 'LEAD' : 'HELPER') as
+      | 'LEAD'
+      | 'HELPER',
+  }));
+
   const teammates = teammatesRaw
-    .filter((member) => !member.isManager)
     .map((member) => ({
       id: member.id,
       name: member.name,
       availability: (member.availability ?? 'AVAILABLE') as StaffAvailability,
       specialty: member.specialty,
-      activeCount: member.assignedIssues.length,
+      isManager: Boolean(member.isManager),
+      activeCount: member.assignedIssues.length + (member.helpingIssues?.length ?? 0),
     }))
     .sort((a, b) => {
       const rank = (av: StaffAvailability) =>
         av === 'AVAILABLE' ? 0 : av === 'ON_SITE' ? 1 : 2;
       const diff = rank(a.availability) - rank(b.availability);
       if (diff !== 0) return diff;
+      if (a.isManager !== b.isManager) return a.isManager ? 1 : -1;
       if (a.activeCount !== b.activeCount) return a.activeCount - b.activeCount;
       return a.name.localeCompare(b.name);
     });
@@ -105,8 +125,11 @@ export async function POST(req: Request) {
 
     const openTickets = await prisma.issue.findMany({
       where: {
-        assignedStaffId: user.id,
         status: { in: ['ASSIGNED', 'IN_PROGRESS'] },
+        OR: [
+          { assignedStaffId: user.id },
+          { helpers: { some: { userId: user.id } } },
+        ],
         ...(validated.issueIds && validated.issueIds.length > 0
           ? { id: { in: validated.issueIds } }
           : {}),
@@ -116,6 +139,11 @@ export async function POST(req: Request) {
         title: true,
         status: true,
         assignedDepartmentId: true,
+        assignedStaffId: true,
+        helpers: {
+          where: { userId: user.id },
+          select: { userId: true },
+        },
       },
     });
 
@@ -160,6 +188,13 @@ export async function POST(req: Request) {
       }
     }
 
+    const isHelperTicket = (ticket: (typeof openTickets)[number]) =>
+      ticket.assignedStaffId !== user.id && Boolean(ticket.helpers?.some((h) => h.userId === user.id));
+
+    const leadTickets = openTickets.filter((ticket) => !isHelperTicket(ticket));
+    const helperTickets = openTickets.filter((ticket) => isHelperTicket(ticket));
+    const leadTicketIds = leadTickets.map((t) => t.id);
+    const helperTicketIds = helperTickets.map((t) => t.id);
     const ticketIds = openTickets.map((t) => t.id);
 
     const updatedUser = await prisma.$transaction(async (tx) => {
@@ -181,45 +216,87 @@ export async function POST(req: Request) {
 
       if (ticketIds.length > 0) {
         if (validated.action === 'RELEASE') {
-          await tx.issue.updateMany({
-            where: { id: { in: ticketIds } },
-            data: {
-              assignedStaffId: null,
-              status: 'ASSIGNED',
-            },
-          });
+          if (leadTicketIds.length > 0) {
+            await tx.issue.updateMany({
+              where: { id: { in: leadTicketIds } },
+              data: {
+                assignedStaffId: null,
+                status: 'ASSIGNED',
+              },
+            });
+          }
+          if (helperTicketIds.length > 0) {
+            await tx.issueHelper.deleteMany({
+              where: {
+                issueId: { in: helperTicketIds },
+                userId: user.id,
+              },
+            });
+          }
         } else if (validated.action === 'TRANSFER' && targetTeammate) {
-          await tx.issue.updateMany({
-            where: { id: { in: ticketIds } },
-            data: {
-              assignedStaffId: targetTeammate.id,
-              status: 'ASSIGNED',
-            },
-          });
+          if (leadTicketIds.length > 0) {
+            await tx.issue.updateMany({
+              where: { id: { in: leadTicketIds } },
+              data: {
+                assignedStaffId: targetTeammate.id,
+                status: 'ASSIGNED',
+              },
+            });
 
-          await tx.issueHelper.deleteMany({
-            where: {
-              issueId: { in: ticketIds },
-              userId: targetTeammate.id,
-            },
-          });
+            await tx.issueHelper.deleteMany({
+              where: {
+                issueId: { in: leadTicketIds },
+                userId: targetTeammate.id,
+              },
+            });
+          }
+
+          if (helperTicketIds.length > 0) {
+            await tx.issueHelper.deleteMany({
+              where: {
+                issueId: { in: helperTicketIds },
+                userId: user.id,
+              },
+            });
+
+            const helperTransferRows = helperTickets
+              .filter((ticket) => ticket.assignedStaffId !== targetTeammate!.id)
+              .map((ticket) => ({
+                issueId: ticket.id,
+                userId: targetTeammate!.id,
+              }));
+
+            if (helperTransferRows.length > 0) {
+              await tx.issueHelper.createMany({
+                data: helperTransferRows,
+                skipDuplicates: true,
+              });
+            }
+          }
         }
 
         if (cleanNote) {
-          const actionSummary =
-            validated.action === 'TRANSFER' && targetTeammate
-              ? `Transferred to ${targetTeammate.name}`
-              : validated.action === 'RELEASE'
-                ? 'Released back to department queue'
-                : 'Clocked off duty (kept assigned)';
-
           await tx.comment.createMany({
-            data: ticketIds.map((issueId) => ({
-              issueId,
-              authorId: user.id,
-              isInternal: true,
-              content: `[Shift Handoff — ${actionSummary}] ${cleanNote}`,
-            })),
+            data: openTickets.map((ticket) => {
+              const helperRole = isHelperTicket(ticket);
+              const actionSummary =
+                validated.action === 'TRANSFER' && targetTeammate
+                  ? helperRole
+                    ? `Transferred assisting crew role to ${targetTeammate.name}`
+                    : `Transferred to ${targetTeammate.name}`
+                  : validated.action === 'RELEASE'
+                    ? helperRole
+                      ? 'Stepped off assisting crew'
+                      : 'Released back to department queue'
+                    : 'Clocked off duty (kept assigned)';
+
+              return {
+                issueId: ticket.id,
+                authorId: user.id,
+                isInternal: true,
+                content: `[Shift Handoff — ${actionSummary}] ${cleanNote}`,
+              };
+            }),
           });
         }
       }
@@ -254,13 +331,20 @@ export async function POST(req: Request) {
 
       if (validated.action === 'TRANSFER' && targetTeammate) {
         await Promise.all(
-          openTickets.map((ticket) =>
-            createNotification(
+          openTickets.map((ticket) => {
+            const helperRole = isHelperTicket(ticket);
+            const message = helperRole
+              ? ticket.assignedStaffId === targetTeammate!.id
+                ? `Shift handoff from ${user.name || 'Teammate'}: stepped off assisting crew on "${ticket.title}".${notePreview}`
+                : `Shift handoff from ${user.name || 'Teammate'}: assisting crew role on "${ticket.title}" transferred to you.${notePreview}`
+              : `Shift handoff from ${user.name || 'Teammate'}: "${ticket.title}" transferred to you.${notePreview}`;
+
+            return createNotification(
               targetTeammate!.id,
-              `Shift handoff from ${user.name || 'Teammate'}: "${ticket.title}" transferred to you.${notePreview}`,
+              message,
               ticket.id
-            ).catch((err) => console.warn('Transfer notification skipped:', err))
-          )
+            ).catch((err) => console.warn('Transfer notification skipped:', err));
+          })
         );
       } else if (user.departmentId) {
         const verb =
