@@ -6,7 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
 import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
-import { uploadCommentImage } from '@/features/issues/utils/upload-client';
+import { uploadCommentImage, deleteCommentImage } from '@/features/issues/utils/upload-client';
 import { useDepartmentIssue } from './use-department-issue';
 import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
 import { isPoolClaimableTicket } from '@/features/issues/utils/issue-permissions';
@@ -43,6 +43,7 @@ export default function DepartmentIssueDetailPage() {
     comments,
     mentionCandidates,
     sendMutation,
+    editMutation,
     deleteMutation,
     commentError,
     typingUsers,
@@ -128,6 +129,7 @@ export default function DepartmentIssueDetailPage() {
           : null
       }
       isSendingComment={sendMutation.isPending}
+      isEditingComment={editMutation.isPending}
       isDeletingComment={deleteMutation.isPending}
       isSavingBlocker={setBlockerMutation.isPending}
       blockerError={
@@ -155,9 +157,13 @@ export default function DepartmentIssueDetailPage() {
       onSendComment={(content, imageUrl, isInternal) =>
         sendMutation.mutate({ content, imageUrl, isInternal })
       }
+      onEditComment={(commentId, content, imageUrl) =>
+        editMutation.mutate({ commentId, content, imageUrl })
+      }
       onDeleteComment={(commentId) => deleteMutation.mutate(commentId)}
       onTyping={notifyTyping}
       onUploadImage={uploadCommentImage}
+      onRemoveUploadedImage={deleteCommentImage}
     />
   );
 }

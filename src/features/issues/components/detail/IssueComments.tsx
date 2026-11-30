@@ -115,10 +115,13 @@ interface IssueCommentsProps {
   mentionCandidates?: MentionCandidate[];
   commentError?: string | null;
   isSending?: boolean;
+  isEditing?: boolean;
   isDeleting?: boolean;
   onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
+  onEditComment?: (commentId: string, content: string, imageUrl?: string | null) => void;
   onDeleteComment?: (commentId: string) => void;
   onUploadImage?: (file: File) => Promise<string>;
+  onRemoveUploadedImage?: (imageUrl: string) => void | Promise<void>;
   onTyping?: (options?: { isInternal?: boolean; isTyping?: boolean }) => void;
 }
 
@@ -131,10 +134,13 @@ export function IssueComments({
   mentionCandidates = [],
   commentError = null,
   isSending = false,
+  isEditing = false,
   isDeleting = false,
   onSendComment,
+  onEditComment,
   onDeleteComment,
   onUploadImage,
+  onRemoveUploadedImage,
   onTyping,
 }: IssueCommentsProps) {
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -360,6 +366,8 @@ export function IssueComments({
                         permissions={permissions}
                         currentUserId={currentUserId}
                         isDeleting={isDeleting}
+                        isEditing={isEditing}
+                        onEditComment={onEditComment}
                         onDeleteComment={onDeleteComment}
                         setLightboxUrl={setLightboxUrl}
                       />
@@ -393,6 +401,7 @@ export function IssueComments({
           commentError={commentError}
           onSendComment={onSendComment}
           onUploadImage={onUploadImage}
+          onRemoveUploadedImage={onRemoveUploadedImage}
           onTyping={onTyping}
         />
       </section>

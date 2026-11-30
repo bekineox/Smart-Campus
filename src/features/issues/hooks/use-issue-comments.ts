@@ -226,6 +226,42 @@ export function useIssueComments({
     },
   });
 
+  const editMutation = useMutation({
+    mutationFn: async ({
+      commentId,
+      content,
+      imageUrl,
+    }: {
+      commentId: string;
+      content: string;
+      imageUrl?: string | null;
+    }) => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/comments/${commentId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          content,
+          ...(imageUrl !== undefined ? { imageUrl } : {}),
+        }),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to edit comment');
+      }
+      return response.json() as Promise<CommentItem>;
+    },
+    onSuccess: (updatedComment) => {
+      queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) => {
+        if (!old) return [updatedComment];
+        return old.map((c) => (c.id === updatedComment.id ? updatedComment : c));
+      });
+      queryClient.invalidateQueries({ queryKey: ['issue-comments', issueId] });
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (commentId: string) => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/comments/${commentId}`, {
@@ -250,15 +286,18 @@ export function useIssueComments({
   const commentError =
     sendMutation.error instanceof Error
       ? sendMutation.error.message
-      : deleteMutation.error instanceof Error
-        ? deleteMutation.error.message
-        : null;
+      : editMutation.error instanceof Error
+        ? editMutation.error.message
+        : deleteMutation.error instanceof Error
+          ? deleteMutation.error.message
+          : null;
 
   return {
     comments,
     mentionCandidates: mentionData?.candidates ?? [],
     isLoading,
     sendMutation,
+    editMutation,
     deleteMutation,
     commentError,
     typingUsers,

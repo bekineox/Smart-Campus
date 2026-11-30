@@ -22,6 +22,7 @@ import {
   detectActiveMentionQuery,
   type MentionCandidate,
 } from '@/features/issues/utils/comment-mentions';
+import { deleteCommentImage } from '@/features/issues/utils/upload-client';
 import type { IssueDetailPermissions } from './types';
 import { Button } from '@/components/ui/button';
 
@@ -33,6 +34,7 @@ interface CommentFormProps {
   commentError?: string | null;
   onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
   onUploadImage?: (file: File) => Promise<string>;
+  onRemoveUploadedImage?: (imageUrl: string) => void | Promise<void>;
   onTyping?: (options?: { isInternal?: boolean; isTyping?: boolean }) => void;
 }
 
@@ -44,6 +46,7 @@ export function CommentForm({
   commentError = null,
   onSendComment,
   onUploadImage,
+  onRemoveUploadedImage,
   onTyping,
 }: CommentFormProps) {
   const [input, setInput] = useState('');
@@ -431,7 +434,13 @@ export function CommentForm({
               <p className="text-[11px] font-medium text-foreground">Photo ready</p>
               <button
                 type="button"
-                onClick={() => setPendingImageUrl(null)}
+                onClick={() => {
+                  const urlToRemove = pendingImageUrl;
+                  setPendingImageUrl(null);
+                  if (urlToRemove) {
+                    void (onRemoveUploadedImage ?? deleteCommentImage)(urlToRemove);
+                  }
+                }}
                 className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-destructive hover:underline"
               >
                 <X className="h-3 w-3" aria-hidden="true" />

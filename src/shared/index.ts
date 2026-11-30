@@ -199,6 +199,20 @@ export const CreateCommentSchema = z.object({
 });
 export type CreateCommentDto = z.infer<typeof CreateCommentSchema>;
 
+export const UpdateCommentSchema = z.object({
+  content: z.string().max(2000, 'Comment is too long').optional(),
+  imageUrl: z.string().nullable().optional(),
+}).superRefine((data, ctx) => {
+  if (data.content === undefined && data.imageUrl === undefined) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Provide updated comment text or attachment',
+      path: ['content'],
+    });
+  }
+});
+export type UpdateCommentDto = z.infer<typeof UpdateCommentSchema>;
+
 // Preventive Maintenance Schemas
 export const PreventiveStatusEnum = z.enum(['ACTIVE', 'PAUSED', 'DISMISSED']);
 export type PreventiveStatus = z.infer<typeof PreventiveStatusEnum>;

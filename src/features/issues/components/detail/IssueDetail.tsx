@@ -52,6 +52,7 @@ interface IssueDetailProps {
   isClaiming?: boolean;
   claimError?: string | null;
   isSendingComment?: boolean;
+  isEditingComment?: boolean;
   isDeletingComment?: boolean;
   isSavingBlocker?: boolean;
   blockerError?: string | null;
@@ -72,8 +73,10 @@ interface IssueDetailProps {
   onAssignCrew?: (leadStaffId: string | null, helperStaffIds: string[]) => void;
   onClaim?: () => void;
   onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
+  onEditComment?: (commentId: string, content: string, imageUrl?: string | null) => void;
   onDeleteComment?: (commentId: string) => void;
   onUploadImage?: (file: File) => Promise<string>;
+  onRemoveUploadedImage?: (imageUrl: string) => void | Promise<void>;
   onTyping?: (options?: { isInternal?: boolean; isTyping?: boolean }) => void;
 
   // Custom Slots
@@ -103,6 +106,7 @@ export function IssueDetail({
   isClaiming = false,
   claimError = null,
   isSendingComment = false,
+  isEditingComment = false,
   isDeletingComment = false,
   isSavingBlocker = false,
   blockerError = null,
@@ -117,8 +121,10 @@ export function IssueDetail({
   onAssignCrew,
   onClaim,
   onSendComment,
+  onEditComment,
   onDeleteComment,
   onUploadImage,
+  onRemoveUploadedImage,
   onTyping,
   topContent,
   bottomContent,
@@ -204,10 +210,13 @@ export function IssueDetail({
                 mentionCandidates={mentionCandidates}
                 commentError={commentError}
                 isSending={isSendingComment}
+                isEditing={isEditingComment}
                 isDeleting={isDeletingComment}
                 onSendComment={onSendComment}
+                onEditComment={onEditComment}
                 onDeleteComment={onDeleteComment}
                 onUploadImage={onUploadImage}
+                onRemoveUploadedImage={onRemoveUploadedImage}
                 onTyping={onTyping}
               />
             </div>

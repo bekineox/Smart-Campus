@@ -47,3 +47,16 @@ export async function uploadCommentImage(file: File): Promise<string> {
 
   throw new Error('Invalid upload response');
 }
+
+export async function deleteCommentImage(imageUrl: string): Promise<void> {
+  if (!imageUrl) return;
+  try {
+    await fetchWithAuth('/api/issues/upload', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageUrl }),
+    });
+  } catch {
+    // Non-fatal best-effort cleanup when user removes a pending attachment
+  }
+}

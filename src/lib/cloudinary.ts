@@ -111,6 +111,32 @@ export async function deleteImagesBulk(publicIds: string[]): Promise<void> {
   }
 }
 
+/**
+ * Extracts a Cloudinary `public_id` ONLY for uploaded comment attachments inside
+ * the `smart-campus/comments/` folder so arbitrary asset deletion is impossible.
+ */
+export function extractCommentImagePublicId(imageUrl?: string | null): string | null {
+  if (!imageUrl || typeof imageUrl !== 'string') return null;
+  try {
+    const parsed = new URL(imageUrl);
+    if (!parsed.hostname.endsWith('cloudinary.com')) return null;
+    const uploadMarker = '/upload/';
+    const uploadIdx = parsed.pathname.indexOf(uploadMarker);
+    if (uploadIdx === -1) return null;
+
+    const rest = parsed.pathname.slice(uploadIdx + uploadMarker.length);
+    const folderMarker = 'smart-campus/comments/';
+    const folderIdx = rest.indexOf(folderMarker);
+    if (folderIdx === -1) return null;
+
+    const assetPath = rest.slice(folderIdx);
+    const lastDot = assetPath.lastIndexOf('.');
+    return lastDot > folderMarker.length ? assetPath.slice(0, lastDot) : assetPath;
+  } catch {
+    return null;
+  }
+}
+
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   if (error && typeof error === 'object' && 'message' in error) {

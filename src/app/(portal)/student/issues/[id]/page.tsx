@@ -11,7 +11,7 @@ import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
 import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
-import { uploadCommentImage } from '@/features/issues/utils/upload-client';
+import { uploadCommentImage, deleteCommentImage } from '@/features/issues/utils/upload-client';
 
 // Student specific components
 import { VerificationBanner } from '@/features/issues/components/student-detail/VerificationBanner';
@@ -104,6 +104,7 @@ export default function IssueDetailPage() {
     comments,
     mentionCandidates,
     sendMutation,
+    editMutation,
     deleteMutation,
     commentError,
     typingUsers,
@@ -255,13 +256,18 @@ export default function IssueDetailPage() {
       rightTopContent={rightTopContent}
 
       isSendingComment={sendMutation.isPending}
+      isEditingComment={editMutation.isPending}
       isDeletingComment={deleteMutation.isPending}
       onSendComment={(content, imageUrl, isInternal) =>
         sendMutation.mutate({ content, imageUrl, isInternal })
       }
+      onEditComment={(commentId, content, imageUrl) =>
+        editMutation.mutate({ commentId, content, imageUrl })
+      }
       onDeleteComment={(commentId) => deleteMutation.mutate(commentId)}
       onTyping={notifyTyping}
       onUploadImage={uploadCommentImage}
+      onRemoveUploadedImage={deleteCommentImage}
     />
   );
 }

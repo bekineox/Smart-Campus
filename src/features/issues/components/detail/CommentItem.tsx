@@ -6,7 +6,9 @@ import {
   ClipboardCheck,
   Clock,
   Lock,
+  Pencil,
   Trash2,
+  X,
   ZoomIn,
 } from 'lucide-react';
 import { cn, formatRelativeTime } from '@/lib/utils';
@@ -61,6 +63,8 @@ interface CommentItemProps {
   permissions: Pick<IssueDetailPermissions, 'canComment' | 'canViewInternalNotes'>;
   currentUserId?: string;
   isDeleting?: boolean;
+  isEditing?: boolean;
+  onEditComment?: (commentId: string, content: string, imageUrl?: string | null) => void;
   onDeleteComment?: (commentId: string) => void;
   setLightboxUrl: (url: string) => void;
 }
@@ -70,14 +74,23 @@ export function CommentItem({
   permissions,
   currentUserId,
   isDeleting,
+  isEditing = false,
+  onEditComment,
   onDeleteComment,
   setLightboxUrl,
 }: CommentItemProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draftContent, setDraftContent] = useState(comment.content);
+  const [draftImageUrl, setDraftImageUrl] = useState<string | null | undefined>(comment.imageUrl);
 
   if (comment.isInternal && !permissions.canViewInternalNotes) return null;
 
   const isOwn = Boolean(currentUserId && currentUserId === comment.authorId);
+  const isDiagnostic = Boolean(comment.content && parseDiagnosticWorkLog(comment.content));
+  const wasEdited =
+    Boolean(comment.updatedAt) &&
+    new Date(comment.updatedAt).getTime() - new Date(comment.createdAt).getTime() > 1_000;
   const roleMeta = getRoleMeta(comment.author.role);
   const exactTime = new Date(comment.createdAt).toLocaleString();
   const initials = (comment.author.name?.trim() || 'U')
@@ -159,6 +172,9 @@ export function CommentItem({
               ) : (
                 formatRelativeTime(comment.createdAt)
               )}
+              {wasEdited && !comment.isOptimistic && (
+                <span className="text-[10px] italic text-muted-foreground/80">(edited)</span>
+              )}
             </time>
 
             {isOwn && permissions.canComment && !comment.isOptimistic && (
@@ -184,23 +200,104 @@ export function CommentItem({
                     Cancel
                   </button>
                 </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmingDelete(true)}
-                  disabled={isDeleting}
-                  className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 disabled:opacity-50 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  title="Delete comment"
-                  aria-label="Delete comment"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              )
+              ) : !editing ? (
+                <div className="inline-flex items-center gap-0.5">
+                  {onEditComment && !isDiagnostic && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmingDelete(false);
+                        setDraftContent(comment.content);
+                        setDraftImageUrl(comment.imageUrl ?? null);
+                        setEditing(true);
+                      }}
+                      disabled={isDeleting || isEditing}
+                      className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-secondary hover:text-foreground group-hover:opacity-100 disabled:opacity-50 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      title="Edit comment"
+                      aria-label="Edit comment"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingDelete(true)}
+                    disabled={isDeleting || isEditing}
+                    className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 disabled:opacity-50 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    title="Delete comment"
+                    aria-label="Delete comment"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : null
             )}
           </div>
         </div>
 
-        {comment.imageUrl && (
+        {editing ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const nextContent = draftContent.trim();
+              const nextImage = draftImageUrl ?? null;
+              if (!nextContent && !nextImage) return;
+              onEditComment?.(
+                comment.id,
+                nextContent,
+                nextImage !== (comment.imageUrl ?? null) ? nextImage : undefined
+              );
+              setEditing(false);
+            }}
+            className="space-y-2 pt-1"
+          >
+            {draftImageUrl && (
+              <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/80 px-2.5 py-1.5 text-[11px]">
+                <span className="truncate text-muted-foreground">Attached photo</span>
+                <button
+                  type="button"
+                  onClick={() => setDraftImageUrl(null)}
+                  className="inline-flex items-center gap-0.5 font-semibold text-destructive hover:underline"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  Remove photo
+                </button>
+              </div>
+            )}
+            <textarea
+              aria-label="Edit comment text"
+              value={draftContent}
+              onChange={(e) => setDraftContent(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  setEditing(false);
+                }
+              }}
+              rows={2}
+              maxLength={2000}
+              className="w-full resize-none rounded-lg border border-input bg-background px-2.5 py-1.5 text-[13px] text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setEditing(false)}
+                className="rounded-md px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isEditing || (!draftContent.trim() && !draftImageUrl)}
+                className="rounded-md bg-primary px-2.5 py-1 text-[11.5px] font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              >
+                {isEditing ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            {comment.imageUrl && (
           <button
             type="button"
             onClick={() => setLightboxUrl(comment.imageUrl!)}
@@ -264,6 +361,8 @@ export function CommentItem({
             </p>
           );
         })()}
+          </>
+        )}
       </article>
     </div>
   );

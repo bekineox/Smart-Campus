@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { IssueComments } from '@/features/issues/components/detail/IssueComments';
 import type { CommentItem, SystemEvent } from '@/features/issues/components/detail/types';
@@ -145,5 +145,59 @@ describe('IssueComments professional chat UI/UX', () => {
 
     fireEvent.mouseDown(screen.getByRole('option', { name: /@Jordan_Lee/i }));
     expect(textarea.value).toBe('Hi @Jordan_Lee ');
+  });
+
+  it('supports editing own comment with (edited) indicator and cleans up removed pending upload', async () => {
+    const onEditComment = vi.fn();
+    const onRemoveUploadedImage = vi.fn();
+    const onUploadImage = vi
+      .fn()
+      .mockResolvedValue('https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/temp.jpg');
+
+    const editedComments: CommentItem[] = [
+      {
+        ...comments[2],
+        updatedAt: new Date(new Date(now).getTime() + 60_000).toISOString(),
+      },
+    ];
+
+    render(
+      <IssueComments
+        comments={editedComments}
+        systemEvents={[]}
+        permissions={{ canComment: true, canViewInternalNotes: false }}
+        currentUserId="stu-1"
+        onEditComment={onEditComment}
+        onUploadImage={onUploadImage}
+        onRemoveUploadedImage={onRemoveUploadedImage}
+      />
+    );
+
+    expect(screen.getByText('(edited)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit comment' }));
+    const editBox = screen.getByLabelText('Edit comment text');
+    fireEvent.change(editBox, { target: { value: 'Updated: lights and fan both work!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(onEditComment).toHaveBeenCalledWith(
+      'c-3',
+      'Updated: lights and fan both work!',
+      undefined
+    );
+
+    // Upload a pending comment photo then remove it before sending
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(['img'], 'test.png', { type: 'image/png' });
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getByText('Photo ready')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onRemoveUploadedImage).toHaveBeenCalledWith(
+      'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/temp.jpg'
+    );
   });
 });
