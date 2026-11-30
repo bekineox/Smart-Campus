@@ -76,6 +76,10 @@ export default function DepartmentIssueDetailPage() {
   }
 
   const isLeadOrManager = isManager || issue.assignedStaffId === currentUserId;
+  const isHelper = Boolean(
+    currentUserId && issue.helpers?.some((h) => h.userId === currentUserId),
+  );
+  const canExecuteWork = isLeadOrManager || isHelper;
   const canClaim =
     !isManager &&
     Boolean(profile.departmentId) &&
@@ -86,15 +90,15 @@ export default function DepartmentIssueDetailPage() {
     <IssueDetail
       issue={issue}
       permissions={{
-        canEdit: true,
+        canEdit: isLeadOrManager,
         canAssignDepartment: false, // Only admins can route to departments
         canAssignStaff: isManager,  // Managers can assign staff
-        canChangeStatus: isLeadOrManager,
+        canChangeStatus: canExecuteWork,
         canComment: true,
-        canViewInternalNotes: true,
-        canUploadAfterPhoto: isLeadOrManager,
+        canViewInternalNotes: canExecuteWork,
+        canUploadAfterPhoto: canExecuteWork,
         canClaim,
-        canManageBlocker: isLeadOrManager,
+        canManageBlocker: canExecuteWork,
       }}
       backUrl="/department/issues"
       comments={comments}

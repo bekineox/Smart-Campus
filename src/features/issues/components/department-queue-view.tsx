@@ -263,7 +263,7 @@ export function DepartmentQueueView({
               const canStartWork = Boolean(
                 onStartWork &&
                   issue.status === 'ASSIGNED' &&
-                  (canAssignStaff || (!currentUserId && Boolean(leadId)) || isLeadForUser)
+                  (canAssignStaff || (!currentUserId && Boolean(leadId)) || isLeadForUser || isHelperForUser)
               );
               const isSelected = Boolean(selectable && selectedIds?.has(issue.id));
 

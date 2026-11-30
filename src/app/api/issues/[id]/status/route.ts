@@ -5,7 +5,10 @@ import { getAuthUser } from '@/lib/auth';
 import { UpdateIssueStatusSchema } from '@/shared';
 import { createNotification } from '@/features/notifications/services/notification.service';
 import { createAuditLog } from '@/lib/audit';
-import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
+import {
+  canExecuteIssueWork,
+  getIssueExecuteForbiddenMessage,
+} from '@/features/issues/utils/issue-permissions';
 import { clearBlockerOnTerminalTransition } from '@/features/issues/services/work-blocker.service';
 import {
   formatDiagnosticWorkLog,
@@ -30,13 +33,16 @@ export async function PATCH(
     const newStatus = parsed.status;
     const diagnosticSummary = parsed.diagnosticSummary ?? null;
 
-    const issue = await prisma.issue.findUnique({ where: { id } });
+    const issue = await prisma.issue.findUnique({
+      where: { id },
+      include: { helpers: { select: { userId: true } } },
+    });
     if (!issue) {
       return NextResponse.json({ message: `Issue with ID ${id} not found` }, { status: 404 });
     }
 
-    if (!canUpdateIssue(user, issue)) {
-      return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
+    if (!canExecuteIssueWork(user, issue)) {
+      return NextResponse.json({ message: getIssueExecuteForbiddenMessage(user) }, { status: 403 });
     }
 
     if (newStatus === 'VERIFICATION' && !issue.afterImageUrl) {

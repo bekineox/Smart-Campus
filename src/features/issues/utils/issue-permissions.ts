@@ -47,11 +47,20 @@ export function canUpdateIssue(user: AuthenticatedUser, issue: IssueAccessShape)
   return false;
 }
 
+/**
+ * Determines whether a user can execute field work on an issue (status progression,
+ * completion photo uploads, work blockers, and own-comment cleanup).
+ * Grants access to leads, managers, admins, and assigned assisting crew (helpers).
+ */
+export function canExecuteIssueWork(user: AuthenticatedUser, issue: IssueAccessShape): boolean {
+  if (canUpdateIssue(user, issue)) return true;
+  return user.role === 'STAFF' && isHelperOnIssue(user, issue);
+}
+
 export function canViewIssue(user: AuthenticatedUser, issue: IssueAccessShape): boolean {
   if (user.role === 'ADMIN' || user.role === 'STUDENT') return true;
-  if (canUpdateIssue(user, issue)) return true;
-  if (canClaimIssue(user, issue)) return true;
-  return user.role === 'STAFF' && isHelperOnIssue(user, issue);
+  if (canExecuteIssueWork(user, issue)) return true;
+  return canClaimIssue(user, issue);
 }
 
 export function canClaimIssue(user: AuthenticatedUser, issue: IssueAccessShape): boolean {
@@ -70,7 +79,16 @@ export function getIssueUpdateForbiddenMessage(user: AuthenticatedUser) {
   return 'Only the assigned lead technician or a department manager can update this issue.';
 }
 
+export function getIssueExecuteForbiddenMessage(user: AuthenticatedUser) {
+  if (user.role !== 'STAFF' && user.role !== 'ADMIN') {
+    return 'Only department staff and admins can update issue work progress.';
+  }
+  if (user.role === 'STAFF' && user.isManager) {
+    return 'Managers can only update issues assigned to their department or directly to them.';
+  }
+  return 'Only the assigned lead technician, assisting crew, or a department manager can perform work on this issue.';
+}
+
 export function canViewInternalIssueData(user: AuthenticatedUser, issue: IssueAccessShape): boolean {
-  if (canUpdateIssue(user, issue)) return true;
-  return user.role === 'STAFF' && isHelperOnIssue(user, issue);
+  return canExecuteIssueWork(user, issue);
 }

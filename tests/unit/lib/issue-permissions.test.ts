@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
   canUpdateIssue,
+  canExecuteIssueWork,
   canViewIssue,
   canClaimIssue,
   isHelperOnIssue,
   isPoolClaimableTicket,
   getIssueUpdateForbiddenMessage,
+  getIssueExecuteForbiddenMessage,
   canViewInternalIssueData,
 } from '@/features/issues/utils/issue-permissions';
 import type { AuthenticatedUser } from '@/lib/auth';
@@ -82,6 +84,26 @@ describe('issue-permissions', () => {
 
     it('allows manager to update issue assigned to them', () => {
       expect(canUpdateIssue(managerUser, { assignedStaffId: 'manager-1', assignedDepartmentId: 'dept-2' })).toBe(true);
+    });
+  });
+
+  describe('canExecuteIssueWork', () => {
+    it('allows lead, manager, admin, and assigned assisting crew (helpers)', () => {
+      expect(canExecuteIssueWork(adminUser, {})).toBe(true);
+      expect(canExecuteIssueWork(managerUser, { assignedDepartmentId: 'dept-1' })).toBe(true);
+      expect(canExecuteIssueWork(staffUser, { assignedStaffId: 'staff-1' })).toBe(true);
+      expect(
+        canExecuteIssueWork(staffUser, {
+          assignedStaffId: 'staff-2',
+          helpers: [{ userId: 'staff-1' }],
+        })
+      ).toBe(true);
+    });
+
+    it('denies unassigned staff, wrong-dept managers, and students', () => {
+      expect(canExecuteIssueWork(studentUser, { helpers: [{ userId: 'student-1' }] })).toBe(false);
+      expect(canExecuteIssueWork(staffUser, { assignedStaffId: 'staff-2' })).toBe(false);
+      expect(canExecuteIssueWork(managerUser, { assignedDepartmentId: 'dept-2' })).toBe(false);
     });
   });
 
@@ -242,6 +264,14 @@ describe('issue-permissions', () => {
 
     it('returns message for manager staff', () => {
       expect(getIssueUpdateForbiddenMessage(managerUser)).toBe('Managers can only update issues assigned to their department or directly to them.');
+    });
+  });
+
+  describe('getIssueExecuteForbiddenMessage', () => {
+    it('explains lead, assisting crew, and manager access boundaries', () => {
+      expect(getIssueExecuteForbiddenMessage(studentUser)).toBe('Only department staff and admins can update issue work progress.');
+      expect(getIssueExecuteForbiddenMessage(staffUser)).toBe('Only the assigned lead technician, assisting crew, or a department manager can perform work on this issue.');
+      expect(getIssueExecuteForbiddenMessage(managerUser)).toBe('Managers can only update issues assigned to their department or directly to them.');
     });
   });
 

@@ -183,4 +183,42 @@ describe('PATCH & DELETE /api/issues/[id]/blocker', () => {
       })
     );
   });
+
+  it('allows assigned assisting crew (helpers) to set and clear blockers', async () => {
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'helper-1',
+      name: 'Helper Tech',
+      role: 'STAFF',
+      isManager: false,
+      departmentId: 'dept-1',
+    });
+    mocks.issueFindUnique.mockResolvedValue({
+      id: 'issue-1',
+      title: 'Broken switch',
+      status: 'IN_PROGRESS',
+      authorId: 'stu-1',
+      assignedDepartmentId: 'dept-1',
+      assignedStaffId: 'tech-1',
+      helpers: [{ userId: 'helper-1' }],
+    });
+    mocks.auditLogCreate.mockResolvedValue({
+      action: 'issue.blocker.set',
+      targetId: 'issue-1',
+      createdAt: new Date('2026-11-27T10:00:00.000Z'),
+      actorId: 'helper-1',
+      actor: { id: 'helper-1', name: 'Helper Tech' },
+      metadata: {
+        reason: 'ACCESS_LOCKED',
+        label: 'Room / Access Locked',
+        etaNote: null,
+        setByName: 'Helper Tech',
+      },
+    });
+
+    const patchRes = await PATCH(makePatchReq({ reason: 'ACCESS_LOCKED' }), makeParams());
+    expect(patchRes.status).toBe(200);
+
+    const deleteRes = await DELETE(makeDeleteReq(), makeParams());
+    expect(deleteRes.status).toBe(200);
+  });
 });

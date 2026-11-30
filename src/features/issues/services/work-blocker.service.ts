@@ -2,8 +2,8 @@ import { prisma } from '@/lib/prisma';
 import { getClientIp, type AuthenticatedUser } from '@/lib/auth';
 import type { IssueBlockerInfo, SetIssueBlockerDto } from '@/shared';
 import {
-  canUpdateIssue,
-  getIssueUpdateForbiddenMessage,
+  canExecuteIssueWork,
+  getIssueExecuteForbiddenMessage,
 } from '@/features/issues/utils/issue-permissions';
 import {
   BLOCKER_CLEARED_ACTION,
@@ -104,8 +104,8 @@ export async function setIssueBlocker(
     throw new WorkBlockerError(`Issue with ID ${issueId} not found`, 404);
   }
 
-  if (!canUpdateIssue(user, issue)) {
-    throw new WorkBlockerError(getIssueUpdateForbiddenMessage(user), 403);
+  if (!canExecuteIssueWork(user, issue)) {
+    throw new WorkBlockerError(getIssueExecuteForbiddenMessage(user), 403);
   }
 
   if (!isBlockerEligibleStatus(issue.status)) {

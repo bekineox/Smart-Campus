@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { canUpdateIssue, canViewIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
+import {
+  canExecuteIssueWork,
+  canViewIssue,
+  getIssueExecuteForbiddenMessage,
+} from '@/features/issues/utils/issue-permissions';
 
 export async function DELETE(
   req: Request,
@@ -14,7 +18,10 @@ export async function DELETE(
 
   const { id: issueId, commentId } = await params;
 
-  const issue = await prisma.issue.findUnique({ where: { id: issueId } });
+  const issue = await prisma.issue.findUnique({
+    where: { id: issueId },
+    include: { helpers: { select: { userId: true } } },
+  });
   if (!issue) {
     return NextResponse.json({ message: `Issue with ID ${issueId} not found` }, { status: 404 });
   }
@@ -37,8 +44,8 @@ export async function DELETE(
     return NextResponse.json({ message: 'You can only delete your own comments' }, { status: 403 });
   }
 
-  if (user.role === 'STAFF' && !canUpdateIssue(user, issue)) {
-    return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
+  if (user.role === 'STAFF' && !canExecuteIssueWork(user, issue)) {
+    return NextResponse.json({ message: getIssueExecuteForbiddenMessage(user) }, { status: 403 });
   }
 
   await prisma.comment.delete({ where: { id: commentId } });

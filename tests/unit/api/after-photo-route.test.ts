@@ -4,7 +4,7 @@ const {
   getAuthUser,
   findUniqueIssue,
   updateIssue,
-  canUpdateIssue,
+  canExecuteIssueWork,
   validateImageUpload,
   uploadImageBuffer,
   deleteImage,
@@ -12,7 +12,7 @@ const {
   getAuthUser: vi.fn(),
   findUniqueIssue: vi.fn(),
   updateIssue: vi.fn(),
-  canUpdateIssue: vi.fn(),
+  canExecuteIssueWork: vi.fn(),
   validateImageUpload: vi.fn(),
   uploadImageBuffer: vi.fn(),
   deleteImage: vi.fn(),
@@ -28,8 +28,8 @@ vi.mock('@/lib/prisma', () => ({
   },
 }));
 vi.mock('@/features/issues/utils/issue-permissions', () => ({
-  canUpdateIssue,
-  getIssueUpdateForbiddenMessage: vi.fn().mockReturnValue('Forbidden'),
+  canExecuteIssueWork,
+  getIssueExecuteForbiddenMessage: vi.fn().mockReturnValue('Forbidden'),
 }));
 vi.mock('@/lib/upload-validation', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/upload-validation')>();
@@ -59,7 +59,7 @@ describe('POST /api/issues/[id]/after-photo', () => {
       afterImagePublicId: 'smart-campus/issues/old',
       assignedDepartmentId: 'dept-1',
     });
-    canUpdateIssue.mockReturnValue(true);
+    canExecuteIssueWork.mockReturnValue(true);
     validateImageUpload.mockResolvedValue(Buffer.from('valid-png'));
   });
 

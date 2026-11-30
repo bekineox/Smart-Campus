@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { uploadImageBuffer, deleteImage, resolveImageUploadError } from '@/lib/cloudinary';
-import { canUpdateIssue, getIssueUpdateForbiddenMessage } from '@/features/issues/utils/issue-permissions';
+import {
+  canExecuteIssueWork,
+  getIssueExecuteForbiddenMessage,
+} from '@/features/issues/utils/issue-permissions';
 import { validateImageUpload } from '@/lib/upload-validation';
 
 export async function POST(
@@ -17,13 +20,16 @@ export async function POST(
   try {
     const { id } = await params;
 
-    const issue = await prisma.issue.findUnique({ where: { id } });
+    const issue = await prisma.issue.findUnique({
+      where: { id },
+      include: { helpers: { select: { userId: true } } },
+    });
     if (!issue) {
       return NextResponse.json({ message: `Issue with ID ${id} not found` }, { status: 404 });
     }
 
-    if (!canUpdateIssue(user, issue)) {
-      return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
+    if (!canExecuteIssueWork(user, issue)) {
+      return NextResponse.json({ message: getIssueExecuteForbiddenMessage(user) }, { status: 403 });
     }
 
     const formData = await req.formData();

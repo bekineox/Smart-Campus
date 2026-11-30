@@ -166,4 +166,41 @@ describe('PATCH /api/issues/[id]/status with diagnostic summary', () => {
     expect(res.status).toBe(200);
     expect(mocks.commentCreate).not.toHaveBeenCalled();
   });
+
+  it('allows an assisting crew helper to advance ticket status and denies unrelated staff', async () => {
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'helper-1',
+      name: 'Helper Tech',
+      role: 'STAFF',
+      isManager: false,
+      departmentId: 'dept-1',
+    });
+    mocks.issueFindUnique.mockResolvedValue({
+      id: 'issue-1',
+      title: 'Leaky pipe',
+      status: 'ASSIGNED',
+      authorId: 'stu-1',
+      assignedStaffId: 'tech-1',
+      assignedDepartmentId: 'dept-1',
+      helpers: [{ userId: 'helper-1' }],
+      afterImageUrl: null,
+    });
+    mocks.issueUpdate.mockResolvedValue({
+      id: 'issue-1',
+      status: 'IN_PROGRESS',
+    });
+
+    const allowedRes = await PATCH(makeReq({ status: 'IN_PROGRESS' }), makeParams());
+    expect(allowedRes.status).toBe(200);
+
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'other-tech',
+      name: 'Other Tech',
+      role: 'STAFF',
+      isManager: false,
+      departmentId: 'dept-1',
+    });
+    const deniedRes = await PATCH(makeReq({ status: 'IN_PROGRESS' }), makeParams());
+    expect(deniedRes.status).toBe(403);
+  });
 });
