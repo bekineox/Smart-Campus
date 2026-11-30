@@ -121,4 +121,35 @@ describe('Canned Field Updates & Pre-Verification Checklist', () => {
     expect(screen.getByText(/Worn seal \/ gasket/)).toBeInTheDocument();
     expect(screen.getByText(/Replaced seal and tested pressure/)).toBeInTheDocument();
   });
+
+  it('IssueActions allows rejecting ASSIGNED/IN_PROGRESS tickets with confirmation & reason and hides it when canReject is false', () => {
+    const onStatusChange = vi.fn();
+    const { rerender } = render(
+      <IssueActions
+        status="ASSIGNED"
+        permissions={{ canChangeStatus: true, canReject: true }}
+        onStatusChange={onStatusChange}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Reject Ticket/i }));
+    expect(screen.getByText(/Reject & Close Ticket/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate report' }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Rejection/i }));
+
+    expect(onStatusChange).toHaveBeenCalledWith('REJECTED', null, 'Duplicate report');
+
+    rerender(
+      <IssueActions
+        status="IN_PROGRESS"
+        permissions={{ canChangeStatus: true, canReject: false }}
+        hasPhoto={true}
+        onStatusChange={onStatusChange}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: /Mark as verification/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Reject Ticket/i })).not.toBeInTheDocument();
+  });
 });

@@ -94,6 +94,7 @@ export default function DepartmentIssueDetailPage() {
         canAssignDepartment: false, // Only admins can route to departments
         canAssignStaff: isManager,  // Managers can assign staff
         canChangeStatus: canExecuteWork,
+        canReject: isLeadOrManager,
         canComment: true,
         canViewInternalNotes: canExecuteWork,
         canUploadAfterPhoto: canExecuteWork,
@@ -128,8 +129,8 @@ export default function DepartmentIssueDetailPage() {
           ? setBlockerMutation.error.message
           : null
       }
-      onStatusChange={(status, diagnosticSummary) =>
-        updateStatusMutation.mutate({ status, diagnosticSummary })
+      onStatusChange={(status, diagnosticSummary, rejectionReason) =>
+        updateStatusMutation.mutate({ status, diagnosticSummary, rejectionReason })
       }
       onSaveBlocker={(payload) => setBlockerMutation.mutate(payload)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}

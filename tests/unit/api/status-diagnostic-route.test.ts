@@ -203,4 +203,98 @@ describe('PATCH /api/issues/[id]/status with diagnostic summary', () => {
     const deniedRes = await PATCH(makeReq({ status: 'IN_PROGRESS' }), makeParams());
     expect(deniedRes.status).toBe(403);
   });
+
+  it('rejects ASSIGNED/IN_PROGRESS tickets with reason comment, notification, blocker clear, and denies helpers/resolved tickets', async () => {
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'tech-1',
+      name: 'Alex Tech',
+      role: 'STAFF',
+      isManager: false,
+      departmentId: 'dept-1',
+    });
+    mocks.issueFindUnique.mockResolvedValue({
+      id: 'issue-1',
+      title: 'Leaky pipe',
+      status: 'ASSIGNED',
+      authorId: 'stu-1',
+      assignedStaffId: 'tech-1',
+      assignedDepartmentId: 'dept-1',
+      helpers: [],
+      afterImageUrl: null,
+    });
+    mocks.issueUpdate.mockResolvedValue({
+      id: 'issue-1',
+      status: 'REJECTED',
+    });
+
+    const res = await PATCH(
+      makeReq({ status: 'REJECTED', rejectionReason: 'Duplicate report' }),
+      makeParams()
+    );
+
+    expect(res.status).toBe(200);
+    expect(mocks.commentCreate).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        issueId: 'issue-1',
+        authorId: 'tech-1',
+        isInternal: false,
+        content: '[Ticket Rejected] Duplicate report',
+      }),
+    });
+    expect(mocks.createNotification).toHaveBeenCalledWith(
+      'stu-1',
+      expect.stringContaining('Reason: Duplicate report'),
+      'issue-1'
+    );
+    expect(mocks.clearBlockerOnTerminalTransition).toHaveBeenCalledWith(
+      'issue-1',
+      'REJECTED',
+      'Leaky pipe',
+      expect.objectContaining({ id: 'tech-1' }),
+      expect.any(Request)
+    );
+
+    // Assisting crew (helper) cannot reject ticket
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'helper-1',
+      name: 'Helper Tech',
+      role: 'STAFF',
+      isManager: false,
+      departmentId: 'dept-1',
+    });
+    mocks.issueFindUnique.mockResolvedValue({
+      id: 'issue-1',
+      title: 'Leaky pipe',
+      status: 'IN_PROGRESS',
+      authorId: 'stu-1',
+      assignedStaffId: 'tech-1',
+      assignedDepartmentId: 'dept-1',
+      helpers: [{ userId: 'helper-1' }],
+    });
+    const helperRejectRes = await PATCH(
+      makeReq({ status: 'REJECTED', rejectionReason: 'Duplicate' }),
+      makeParams()
+    );
+    expect(helperRejectRes.status).toBe(403);
+
+    // Cannot reject a ticket already in RESOLVED state
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'mgr-1',
+      name: 'Manager',
+      role: 'STAFF',
+      isManager: true,
+      departmentId: 'dept-1',
+    });
+    mocks.issueFindUnique.mockResolvedValue({
+      id: 'issue-1',
+      title: 'Leaky pipe',
+      status: 'RESOLVED',
+      authorId: 'stu-1',
+      assignedStaffId: 'tech-1',
+      assignedDepartmentId: 'dept-1',
+      helpers: [],
+    });
+    const resolvedRejectRes = await PATCH(makeReq({ status: 'REJECTED' }), makeParams());
+    expect(resolvedRejectRes.status).toBe(400);
+  });
 });

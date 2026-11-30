@@ -82,6 +82,7 @@ export default function AdminIssueDetailPage() {
         canAssignDepartment: true,
         canAssignStaff: Boolean(issue.assignedDepartmentId),
         canChangeStatus: true,
+        canReject: true,
         canComment: true,
         canViewInternalNotes: true,
         canUploadAfterPhoto: true,
@@ -111,8 +112,8 @@ export default function AdminIssueDetailPage() {
           ? setBlockerMutation.error.message
           : null
       }
-      onStatusChange={(status, diagnosticSummary) =>
-        updateStatusMutation.mutate({ status, diagnosticSummary })
+      onStatusChange={(status, diagnosticSummary, rejectionReason) =>
+        updateStatusMutation.mutate({ status, diagnosticSummary, rejectionReason })
       }
       onSaveBlocker={(payload) => setBlockerMutation.mutate(payload)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}

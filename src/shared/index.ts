@@ -364,6 +364,7 @@ export type DiagnosticSummaryDto = z.infer<typeof DiagnosticSummarySchema>;
 export const UpdateIssueStatusSchema = z.object({
   status: IssueStatusEnum,
   diagnosticSummary: DiagnosticSummarySchema.optional().nullable(),
+  rejectionReason: z.string().trim().max(400).optional().nullable(),
 });
 export type UpdateIssueStatusDto = z.infer<typeof UpdateIssueStatusSchema>;
 

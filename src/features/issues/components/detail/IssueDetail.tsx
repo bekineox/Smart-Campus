@@ -56,7 +56,8 @@ interface IssueDetailProps {
   // Callbacks
   onStatusChange?: (
     status: IssueStatus,
-    diagnosticSummary?: DiagnosticSummaryDto | null
+    diagnosticSummary?: DiagnosticSummaryDto | null,
+    rejectionReason?: string | null
   ) => void;
   onSaveBlocker?: (payload: { reason: WorkBlockerReason | null; etaNote?: string | null }) => void;
   onUploadAfterPhoto?: (file: File) => void;

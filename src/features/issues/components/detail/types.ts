@@ -39,6 +39,7 @@ export type IssueDetailPermissions = {
   canAssignDepartment: boolean;
   canAssignStaff: boolean;
   canChangeStatus: boolean;
+  canReject?: boolean;
   canComment: boolean;
   canViewInternalNotes: boolean;
   canUploadAfterPhoto: boolean;

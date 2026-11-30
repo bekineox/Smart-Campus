@@ -112,7 +112,11 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
     mutationFn: async (
       input:
         | IssueStatus
-        | { status: IssueStatus; diagnosticSummary?: DiagnosticSummaryDto | null }
+        | {
+            status: IssueStatus;
+            diagnosticSummary?: DiagnosticSummaryDto | null;
+            rejectionReason?: string | null;
+          }
     ) => {
       const payload = typeof input === 'string' ? { status: input } : input;
       const response = await fetchWithAuth(`/api/issues/${issueId}/status`, {

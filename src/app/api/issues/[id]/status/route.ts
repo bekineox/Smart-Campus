@@ -7,7 +7,9 @@ import { createNotification } from '@/features/notifications/services/notificati
 import { createAuditLog } from '@/lib/audit';
 import {
   canExecuteIssueWork,
+  canUpdateIssue,
   getIssueExecuteForbiddenMessage,
+  getIssueUpdateForbiddenMessage,
 } from '@/features/issues/utils/issue-permissions';
 import { clearBlockerOnTerminalTransition } from '@/features/issues/services/work-blocker.service';
 import {
@@ -32,6 +34,7 @@ export async function PATCH(
     const parsed = UpdateIssueStatusSchema.parse(body);
     const newStatus = parsed.status;
     const diagnosticSummary = parsed.diagnosticSummary ?? null;
+    const rejectionReason = parsed.rejectionReason?.trim() || null;
 
     const issue = await prisma.issue.findUnique({
       where: { id },
@@ -43,6 +46,18 @@ export async function PATCH(
 
     if (!canExecuteIssueWork(user, issue)) {
       return NextResponse.json({ message: getIssueExecuteForbiddenMessage(user) }, { status: 403 });
+    }
+
+    if (newStatus === 'REJECTED') {
+      if (!canUpdateIssue(user, issue)) {
+        return NextResponse.json({ message: getIssueUpdateForbiddenMessage(user) }, { status: 403 });
+      }
+      if (issue.status === 'RESOLVED' || issue.status === 'VERIFICATION') {
+        return NextResponse.json(
+          { message: 'Resolved or verification-stage tickets cannot be rejected.' },
+          { status: 400 }
+        );
+      }
     }
 
     if (newStatus === 'VERIFICATION' && !issue.afterImageUrl) {
@@ -69,6 +84,15 @@ export async function PATCH(
           content: formatDiagnosticWorkLog(diagnosticSummary),
         },
       });
+    } else if (newStatus === 'REJECTED' && rejectionReason) {
+      await prisma.comment.create({
+        data: {
+          issueId: id,
+          authorId: user.id,
+          isInternal: false,
+          content: `[Ticket Rejected] ${rejectionReason}`,
+        },
+      });
     }
 
     await clearBlockerOnTerminalTransition(id, newStatus, issue.title, user, req);
@@ -83,6 +107,13 @@ export async function PATCH(
       await createNotification(
         issue.authorId,
         'Your report is now in progress.',
+        id
+      );
+    } else if (newStatus === 'REJECTED') {
+      const reasonSuffix = rejectionReason ? ` Reason: ${rejectionReason}` : '';
+      await createNotification(
+        issue.authorId,
+        `Your report "${issue.title}" was closed as rejected.${reasonSuffix}`,
         id
       );
     }
@@ -101,6 +132,7 @@ export async function PATCH(
           ...(diagnosticSummary && hasDiagnosticContent(diagnosticSummary)
             ? { diagnosticSummary }
             : {}),
+          ...(newStatus === 'REJECTED' && rejectionReason ? { rejectionReason } : {}),
         },
       });
     }

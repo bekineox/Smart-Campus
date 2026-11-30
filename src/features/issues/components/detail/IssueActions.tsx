@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-react';
+import { AlertTriangle, Ban, CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-react';
 import type { DiagnosticSummaryDto } from '@/shared';
 import { ROOT_CAUSE_PRESETS } from '@/features/issues/utils/canned-updates';
 import { Button } from '@/components/ui/button';
@@ -12,21 +12,29 @@ import type { IssueStatus, IssueDetailPermissions } from './types';
 
 const STATUS_TRANSITIONS: Record<IssueStatus, IssueStatus[]> = {
   REPORTED: ['ASSIGNED', 'REJECTED'],
-  ASSIGNED: ['IN_PROGRESS'],
-  IN_PROGRESS: ['VERIFICATION'],
+  ASSIGNED: ['IN_PROGRESS', 'REJECTED'],
+  IN_PROGRESS: ['VERIFICATION', 'REJECTED'],
   VERIFICATION: [],
   RESOLVED: [],
   REJECTED: [],
 };
 
+const REJECTION_REASON_PRESETS = [
+  'Duplicate report',
+  'Outside campus scope',
+  'Insufficient location details',
+  'Already resolved on arrival',
+] as const;
+
 interface IssueActionsProps {
   status: IssueStatus;
-  permissions: Pick<IssueDetailPermissions, 'canChangeStatus'>;
+  permissions: Pick<IssueDetailPermissions, 'canChangeStatus' | 'canReject'>;
   isUpdating?: boolean;
   hasPhoto?: boolean;
   onStatusChange?: (
     status: IssueStatus,
-    diagnosticSummary?: DiagnosticSummaryDto | null
+    diagnosticSummary?: DiagnosticSummaryDto | null,
+    rejectionReason?: string | null
   ) => void;
 }
 
@@ -42,8 +50,15 @@ export function IssueActions({
   const [actionTaken, setActionTaken] = useState('');
   const [partsUsed, setPartsUsed] = useState('');
   const [safetyTested, setSafetyTested] = useState(true);
+  const [showRejectForm, setShowRejectForm] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
 
-  const nextStatuses = permissions.canChangeStatus ? (STATUS_TRANSITIONS[status] ?? []) : [];
+  const canReject = permissions.canReject ?? permissions.canChangeStatus;
+  const nextStatuses = permissions.canChangeStatus
+    ? (STATUS_TRANSITIONS[status] ?? []).filter(
+        (next) => next !== 'REJECTED' || canReject
+      )
+    : [];
 
   if (nextStatuses.length === 0) {
     return null;
@@ -58,6 +73,13 @@ export function IssueActions({
       safetyTested,
     });
     setShowChecklist(false);
+  };
+
+  const handleSubmitRejection = (e: React.FormEvent) => {
+    e.preventDefault();
+    onStatusChange?.('REJECTED', null, rejectionReason.trim() || null);
+    setShowRejectForm(false);
+    setRejectionReason('');
   };
 
   return (
@@ -194,6 +216,73 @@ export function IssueActions({
               );
             }
 
+            if (nextStatus === 'REJECTED' && showRejectForm) {
+              return (
+                <form
+                  key={nextStatus}
+                  onSubmit={handleSubmitRejection}
+                  className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/[0.04] p-3.5"
+                >
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold text-destructive">
+                    <Ban className="h-4 w-4" aria-hidden="true" />
+                    <span>Reject &amp; Close Ticket</span>
+                  </div>
+                  <p className="text-[11.5px] leading-snug text-muted-foreground">
+                    Use this for duplicate, invalid, or non-actionable reports. The student will be notified.
+                  </p>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="reject-reason" className="text-[11.5px] text-muted-foreground">
+                      Rejection Reason (Optional)
+                    </Label>
+                    <div className="flex flex-wrap gap-1">
+                      {REJECTION_REASON_PRESETS.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setRejectionReason(preset)}
+                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive"
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+                    <Input
+                      id="reject-reason"
+                      value={rejectionReason}
+                      onChange={(e) => setRejectionReason(e.target.value)}
+                      maxLength={400}
+                      placeholder="e.g. Duplicate of #ELEC-1042 already in progress"
+                      className="h-8 text-[12px]"
+                    />
+                  </div>
+
+                  <div className="flex gap-1.5 pt-1">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="destructive"
+                      disabled={isUpdating}
+                      className="flex-1 text-[12px] font-semibold"
+                    >
+                      {isUpdating && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                      Confirm Rejection
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={isUpdating}
+                      onClick={() => setShowRejectForm(false)}
+                      className="text-[11.5px]"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              );
+            }
+
             return (
               <div key={nextStatus} className="flex w-full flex-col gap-1.5">
                 <Button
@@ -201,16 +290,26 @@ export function IssueActions({
                   size="sm"
                   onClick={() => {
                     if (nextStatus === 'VERIFICATION') {
+                      setShowRejectForm(false);
                       setShowChecklist(true);
+                    } else if (nextStatus === 'REJECTED') {
+                      setShowChecklist(false);
+                      setShowRejectForm(true);
                     } else {
                       onStatusChange?.(nextStatus);
                     }
                   }}
                   disabled={isUpdating || needsPhoto}
-                  className="w-full justify-start text-[12.5px] font-semibold capitalize"
+                  className={
+                    nextStatus === 'REJECTED'
+                      ? 'w-full justify-start border-destructive/30 text-[12.5px] font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive'
+                      : 'w-full justify-start text-[12.5px] font-semibold capitalize'
+                  }
                 >
                   {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
-                  Mark as {nextStatus.replaceAll('_', ' ').toLowerCase()}
+                  {nextStatus === 'REJECTED'
+                    ? 'Reject Ticket'
+                    : `Mark as ${nextStatus.replaceAll('_', ' ').toLowerCase()}`}
                 </Button>
                 {needsPhoto && (
                   <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
