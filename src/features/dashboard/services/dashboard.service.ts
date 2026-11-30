@@ -403,8 +403,10 @@ export class DashboardService {
     }
 
     const where: Prisma.IssueWhereInput = {};
+    const analyticsScope: 'department' | 'personal' =
+      user.isManager && user.departmentId ? 'department' : 'personal';
 
-    if (user.isManager && user.departmentId) {
+    if (analyticsScope === 'department' && user.departmentId) {
       where.assignedDepartmentId = user.departmentId;
     } else {
       where.OR = [
@@ -1209,7 +1211,11 @@ export class DashboardService {
       });
     }
 
+    const analyticsScope: 'department' | 'personal' =
+      isManager && departmentId ? 'department' : 'personal';
+
     return {
+      scope: analyticsScope,
       openIssues,
       resolvedIssues,
       overdueIssues,

@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { DueSoonRescueWidget } from '@/features/departments/components/DueSoonRescueWidget';
 import { FirstTimeFixCard } from '@/features/departments/components/analytics/FirstTimeFixCard';
 import { PerformanceMetrics } from '@/features/departments/components/analytics/PerformanceMetrics';
+import { OperationalAdvisory } from '@/features/departments/components/analytics/OperationalAdvisory';
 import { TechnicianScoreboard } from '@/features/departments/components/analytics/TechnicianScoreboard';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import type { AnalyticsData } from '@/features/departments/types';
@@ -153,5 +154,33 @@ describe('Due-Soon SLA Rescue & First-Time-Fix components', () => {
     expect(screen.getByText(/Drip returned after 1 hour/)).toBeInTheDocument();
     expect(screen.getByText('83%')).toBeInTheDocument();
     expect(screen.getByText('1 disputed')).toBeInTheDocument();
+  });
+
+  it('PerformanceMetrics and OperationalAdvisory display personal scope labels for technicians', () => {
+    const personalAnalytics: AnalyticsData = {
+      scope: 'personal',
+      openIssues: 2,
+      resolvedIssues: 4,
+      averageResolutionTimeMs: 3 * 60 * 60 * 1000,
+      overdueIssues: 0,
+      dueSoonIssues: 1,
+      studentSatisfaction: 90,
+      averageRating: 4.5,
+      ratingsCount: 4,
+      scoreboard: [],
+    };
+
+    render(
+      <div>
+        <PerformanceMetrics data={personalAnalytics} scope="personal" />
+        <OperationalAdvisory data={personalAnalytics} hasIssues={true} scope="personal" />
+      </div>
+    );
+
+    expect(screen.getByText('My Open Issues')).toBeInTheDocument();
+    expect(screen.getByText('My Resolved')).toBeInTheDocument();
+    expect(screen.getByText('Workload Advisory')).toBeInTheDocument();
+    expect(screen.getByText('Personal Workload Advice')).toBeInTheDocument();
+    expect(screen.getByText(/prioritize them in your queue/i)).toBeInTheDocument();
   });
 });

@@ -62,6 +62,9 @@ describe('navigation.config', () => {
 
       const teamGroup = staffNav.groups.find((g) => g.label === 'Team');
       expect(teamGroup).toBeUndefined();
+
+      const insightsGroup = staffNav.groups.find((g) => g.label === 'Insights');
+      expect(insightsGroup?.items.map((i) => i.label)).toEqual(['My Analytics']);
     });
 
     it('injects Team & Workload group for manager STAFF role', () => {
@@ -79,6 +82,9 @@ describe('navigation.config', () => {
       expect(teamGroup?.items.map((i) => i.href)).toContain('/department/team');
       expect(teamGroup?.items.map((i) => i.href)).toContain('/department/preventive');
       expect(teamGroup?.items.map((i) => i.href)).toContain('/department/qr-stickers');
+
+      const insightsGroup = managerNav.groups.find((g) => g.label === 'Insights');
+      expect(insightsGroup?.items.map((i) => i.label)).toEqual(['Department Analytics']);
     });
   });
 

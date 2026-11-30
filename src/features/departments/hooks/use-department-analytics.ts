@@ -26,10 +26,13 @@ export function useDepartmentAnalytics() {
     },
   });
 
+  const scope: 'department' | 'personal' = data?.scope ?? (isManager ? 'department' : 'personal');
+
   return {
     data,
     isLoading,
     error,
     isManager,
+    scope,
   };
 }

@@ -14,9 +14,12 @@ function formatResolutionTime(ms: number) {
 
 type PerformanceMetricsProps = {
   data: AnalyticsData;
+  scope?: 'department' | 'personal';
 };
 
-export function PerformanceMetrics({ data }: PerformanceMetricsProps) {
+export function PerformanceMetrics({ data, scope }: PerformanceMetricsProps) {
+  const effectiveScope = scope ?? data.scope ?? 'department';
+  const isPersonal = effectiveScope === 'personal';
   const overduePercent = data.openIssues ? Math.round((data.overdueIssues / data.openIssues) * 100) : 0;
   const ftf = data.firstTimeFix;
 
@@ -26,12 +29,16 @@ export function PerformanceMetrics({ data }: PerformanceMetricsProps) {
       <Card className="hover:shadow-card-hover hover:border-amber-500/30 transition-all duration-300 relative overflow-hidden bg-card">
         <div className="absolute top-0 left-0 w-full h-[3px] bg-amber-500" />
         <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-          <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">Open Issues</span>
+          <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">
+            {isPersonal ? 'My Open Issues' : 'Open Issues'}
+          </span>
           <Inbox className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         </CardHeader>
         <CardContent>
           <div className="text-3xl font-black text-foreground">{data.openIssues}</div>
-          <p className="text-[11px] text-muted-foreground mt-1">Pending action/in progress</p>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            {isPersonal ? 'Assigned or assisting tasks' : 'Department pending & active queue'}
+          </p>
         </CardContent>
       </Card>
 
@@ -39,12 +46,16 @@ export function PerformanceMetrics({ data }: PerformanceMetricsProps) {
       <Card className="hover:shadow-card-hover hover:border-emerald-500/30 transition-all duration-300 relative overflow-hidden bg-card">
         <div className="absolute top-0 left-0 w-full h-[3px] bg-emerald-500" />
         <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-          <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">Resolved</span>
+          <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">
+            {isPersonal ? 'My Resolved' : 'Resolved'}
+          </span>
           <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
         </CardHeader>
         <CardContent>
           <div className="text-3xl font-black text-foreground">{data.resolvedIssues}</div>
-          <p className="text-[11px] text-muted-foreground mt-1">Issues successfully resolved</p>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            {isPersonal ? 'Tasks you led or assisted resolving' : 'Department issues resolved'}
+          </p>
         </CardContent>
       </Card>
 
@@ -72,7 +83,9 @@ export function PerformanceMetrics({ data }: PerformanceMetricsProps) {
         </CardHeader>
         <CardContent>
           <div className="text-3xl font-black text-foreground">{data.overdueIssues}</div>
-          <p className="text-[11px] text-muted-foreground mt-1">{overduePercent}% of open queue overdue</p>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            {overduePercent}% of {isPersonal ? 'your open tasks' : 'open queue'} overdue
+          </p>
         </CardContent>
       </Card>
 

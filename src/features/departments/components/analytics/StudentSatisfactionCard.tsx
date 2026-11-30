@@ -4,15 +4,20 @@ import type { AnalyticsData } from '../../types';
 
 type StudentSatisfactionCardProps = {
   data: AnalyticsData;
+  scope?: 'department' | 'personal';
 };
 
-export function StudentSatisfactionCard({ data }: StudentSatisfactionCardProps) {
+export function StudentSatisfactionCard({ data, scope }: StudentSatisfactionCardProps) {
+  const isPersonal = (scope ?? data.scope ?? 'department') === 'personal';
+
   return (
     <Card className="border-border bg-card">
       <CardHeader>
         <CardTitle className="text-base font-bold text-foreground">Student Satisfaction Breakdown</CardTitle>
         <CardDescription className="text-[12px]">
-          Student-submitted feedback reviews for verified resolutions.
+          {isPersonal
+            ? 'Student-submitted feedback reviews on your verified resolutions.'
+            : 'Student-submitted feedback reviews for department-verified resolutions.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">

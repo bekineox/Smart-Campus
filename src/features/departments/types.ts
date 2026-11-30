@@ -11,6 +11,7 @@ export type TechnicianScore = {
 };
 
 export type AnalyticsData = {
+  scope?: 'department' | 'personal';
   openIssues: number;
   resolvedIssues: number;
   averageResolutionTimeMs: number;

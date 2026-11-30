@@ -203,7 +203,7 @@ const staffNavigation: PortalConfig = {
       label: 'Insights',
       items: [
         {
-          label: 'Analytics',
+          label: 'My Analytics',
           href: '/department/analytics',
           icon: BarChart3,
           permission: 'analytics:view',
@@ -362,7 +362,22 @@ export function getNavigationForRole(
 
     case 'STAFF': {
       if (!options?.isManager) return staffNavigation;
-      return injectManagerExtras(staffNavigation, staffManagerTeamGroup.items);
+      const managerConfig = injectManagerExtras(staffNavigation, staffManagerTeamGroup.items);
+      return {
+        ...managerConfig,
+        groups: managerConfig.groups.map((group) =>
+          group.label === 'Insights'
+            ? {
+                ...group,
+                items: group.items.map((item) =>
+                  item.href === '/department/analytics'
+                    ? { ...item, label: 'Department Analytics' }
+                    : item
+                ),
+              }
+            : group
+        ),
+      };
     }
 
     default:

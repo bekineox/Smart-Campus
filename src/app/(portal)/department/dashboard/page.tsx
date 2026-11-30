@@ -333,7 +333,7 @@ export default function DepartmentDashboardPage() {
             ) : (
               <Link href="/department/analytics">
                 <Button variant="outline" className="h-9">
-                  Analytics
+                  My Analytics
                 </Button>
               </Link>
             )}
@@ -500,15 +500,17 @@ export default function DepartmentDashboardPage() {
           </div>
 
           <div className="space-y-6">
-            {/* Department Response Performance */}
+            {/* Response Performance */}
             <Card className="py-0">
               <div className="flex items-center justify-between border-b border-border px-5 py-4">
                 <div>
                   <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
-                    Response Performance
+                    {isManager ? 'Department Response Performance' : 'My Response Performance'}
                   </h2>
                   <p className="mt-0.5 text-[12px] text-muted-foreground">
-                    Live service-level metrics from resolved issues
+                    {isManager
+                      ? 'Live service-level metrics across department issues'
+                      : 'Live service-level metrics across your assigned & assisted issues'}
                   </p>
                 </div>
                 <Timer className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
@@ -542,7 +544,9 @@ export default function DepartmentDashboardPage() {
 
                     <div className="space-y-2 border-t border-border/70 pt-3 text-[12.5px]">
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground">Open Backlog</span>
+                        <span className="text-muted-foreground">
+                          {isManager ? 'Open Backlog' : 'My Open Tasks'}
+                        </span>
                         <span className="font-semibold tabular-nums text-foreground">
                           {analytics.openIssues ?? 0}
                         </span>
@@ -575,7 +579,7 @@ export default function DepartmentDashboardPage() {
                     <Link href="/department/analytics" className="block pt-1">
                       <Button variant="outline" className="h-9 w-full text-[12px]">
                         <ClipboardCheck className="mr-1.5 h-3.5 w-3.5" />
-                        View Department Analytics
+                        {isManager ? 'View Department Analytics' : 'View My Analytics'}
                       </Button>
                     </Link>
                   </>

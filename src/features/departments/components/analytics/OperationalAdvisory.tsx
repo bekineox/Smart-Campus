@@ -4,31 +4,46 @@ import type { AnalyticsData } from '../../types';
 type OperationalAdvisoryProps = {
   data: AnalyticsData;
   hasIssues: boolean;
+  scope?: 'department' | 'personal';
 };
 
-export function OperationalAdvisory({ data, hasIssues }: OperationalAdvisoryProps) {
+export function OperationalAdvisory({ data, hasIssues, scope }: OperationalAdvisoryProps) {
+  const isPersonal = (scope ?? data.scope ?? 'department') === 'personal';
+
   return (
     <Card className="border-border bg-card">
       <CardHeader>
-        <CardTitle className="text-base font-bold text-foreground">Operational Advisory</CardTitle>
+        <CardTitle className="text-base font-bold text-foreground">
+          {isPersonal ? 'Workload Advisory' : 'Operational Advisory'}
+        </CardTitle>
         <CardDescription className="text-[12px]">
-          Calculated insights and recommendation notes based on queue metrics.
+          {isPersonal
+            ? 'Calculated insights based on your assigned and assisted queue metrics.'
+            : 'Calculated insights and recommendation notes based on department queue metrics.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {!hasIssues ? (
           <p className="text-[13px] text-muted-foreground">
-            No issues recorded for this department yet. Metrics will start calculating once reports are assigned.
+            {isPersonal
+              ? 'No tickets have been assigned to you yet. Metrics will populate once you claim or receive tasks.'
+              : 'No issues recorded for this department yet. Metrics will start calculating once reports are assigned.'}
           </p>
         ) : (
           <div className="space-y-3.5">
             {/* Insight 1: Queue Backlog */}
             <div className="rounded-xl border border-border/70 bg-secondary/25 p-3.5 space-y-1">
-              <h4 className="text-[13px] font-bold text-foreground">Queue Density Advice</h4>
+              <h4 className="text-[13px] font-bold text-foreground">
+                {isPersonal ? 'Personal Workload Advice' : 'Queue Density Advice'}
+              </h4>
               <p className="text-[12px] text-muted-foreground leading-normal">
                 {data.openIssues > 10
-                  ? 'Backlog density is high. Consider delegating pending tasks to extra staff members to prevent delays.'
-                  : 'Open queue size is within normal limits. Staff workflows are operating efficiently.'}
+                  ? isPersonal
+                    ? 'Your active workload is high. Coordinate with your manager or hand off lower-priority tasks if SLA targets are at risk.'
+                    : 'Backlog density is high. Consider delegating pending tasks to extra staff members to prevent delays.'
+                  : isPersonal
+                    ? 'Your active workload is within normal limits.'
+                    : 'Open queue size is within normal limits. Staff workflows are operating efficiently.'}
               </p>
             </div>
 
@@ -39,7 +54,9 @@ export function OperationalAdvisory({ data, hasIssues }: OperationalAdvisoryProp
                 {data.overdueIssues > 0
                   ? `${data.overdueIssues} task(s) are already overdue${(data.dueSoonIssues ?? 0) > 0 ? ` and ${data.dueSoonIssues} more are in the final 25% due-soon window` : ''}.`
                   : (data.dueSoonIssues ?? 0) > 0
-                    ? `0 tasks overdue, but ${data.dueSoonIssues} task(s) are due soon—reassign or add helper crew from the dashboard rescue queue.`
+                    ? isPersonal
+                      ? `0 tasks overdue, but ${data.dueSoonIssues} task(s) are due soon—prioritize them in your queue or flag a blocker if parts/access are needed.`
+                      : `0 tasks overdue, but ${data.dueSoonIssues} task(s) are due soon—reassign or add helper crew from the dashboard rescue queue.`
                     : 'No active tasks are overdue or approaching SLA breach. Excellent response discipline!'}
               </p>
             </div>
