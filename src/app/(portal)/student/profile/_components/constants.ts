@@ -1,4 +1,8 @@
 import { Issue } from '@prisma/client';
+import {
+  buildStudentImpactStatsFromIssues,
+  computeStudentImpactScore,
+} from '@/features/dashboard/utils/campus-impact';
 
 export type ProfileIssue = Issue & {
   assignedDepartment?: { name: string } | null;
@@ -31,8 +35,18 @@ export function getIssueUpvoteCount(issue: UpvoteCountSource): number {
   return Math.max(0, supportVotes, relationCount, arrayCount);
 }
 
+export type ProfileStatsInput = UpvoteCountSource & {
+  status: string;
+  affectedStudentsCount?: number | null;
+  rating?: number | null;
+};
+
 export function computeStudentProfileStats(
-  myIssues: ReadonlyArray<UpvoteCountSource & { status: string }>
+  myIssues: ReadonlyArray<ProfileStatsInput>,
+  options?: {
+    votesGiven?: number;
+    impactScoreOverride?: number | null;
+  }
 ) {
   const reportsSubmitted = myIssues.length;
   const reportsResolved = myIssues.filter((i) => i.status === 'RESOLVED').length;
@@ -40,13 +54,23 @@ export function computeStudentProfileStats(
     (sum, issue) => sum + getIssueUpvoteCount(issue),
     0
   );
-  const reputationPoints = upvotesReceived * 10 + reportsResolved * 50;
+  const impactStats = buildStudentImpactStatsFromIssues(
+    myIssues,
+    options?.votesGiven ?? 0
+  );
+  const computedImpactScore = computeStudentImpactScore(impactStats);
+  const reputationPoints =
+    typeof options?.impactScoreOverride === 'number' &&
+    Number.isFinite(options.impactScoreOverride)
+      ? options.impactScoreOverride
+      : computedImpactScore;
 
   return {
     reportsSubmitted,
     reportsResolved,
     upvotesReceived,
     reputationPoints,
+    impactStats,
   };
 }
 

@@ -53,6 +53,24 @@ export default function StudentProfilePage() {
     queryFn: () => fetchAllIssues<ProfileIssue>({ scope: 'mine', limit: 100 }),
   });
 
+  // Share dashboard impact summary so Campus Impact Score matches Dashboard & Leaderboard
+  const { data: dashboardOverview } = useQuery<{
+    stats?: { votesContributed?: number };
+    impactSummary?: {
+      impactScore?: number;
+      rank?: number | null;
+      studentsHelped?: number;
+      badges?: Array<{ earned?: boolean }>;
+    };
+  }>({
+    queryKey: ['student-dashboard'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/dashboard/student');
+      if (!res.ok) return {};
+      return res.json();
+    },
+  });
+
   // Fetch security info for sessions tab
   const { data: securityInfo, isLoading: isSecurityLoading } = useQuery<SecurityInfo>({
     queryKey: ['securityInfo'],
@@ -177,12 +195,23 @@ export default function StudentProfilePage() {
 
   // Computations
   const myIssues = issues?.filter((i) => i.authorId === profile?.id) || [];
+  const votesGiven = dashboardOverview?.stats?.votesContributed ?? 0;
+  const dashboardImpactScore = dashboardOverview?.impactSummary?.impactScore;
   const {
     reportsSubmitted,
     reportsResolved,
     upvotesReceived,
     reputationPoints,
-  } = computeStudentProfileStats(myIssues);
+  } = computeStudentProfileStats(myIssues, {
+    votesGiven,
+    impactScoreOverride: dashboardImpactScore,
+  });
+  const impactRank = dashboardOverview?.impactSummary?.rank ?? null;
+  const badgesList = dashboardOverview?.impactSummary?.badges;
+  const earnedBadgesCount = badgesList
+    ? badgesList.filter((b) => b.earned).length
+    : undefined;
+  const totalBadgesCount = badgesList ? badgesList.length : undefined;
   const studentId = profile?.id ? `STU-${profile.id.slice(0, 8).toUpperCase()}` : 'STU-00000000';
 
   const isLoading = isProfileLoading || isIssuesLoading;
@@ -318,6 +347,9 @@ export default function StudentProfilePage() {
                  isUpdating={updateProfileMutation.isPending}
                  studentId={studentId}
                  reputationPoints={reputationPoints}
+                 rank={impactRank}
+                 earnedBadgesCount={earnedBadgesCount}
+                 totalBadgesCount={totalBadgesCount}
                  reportsSubmitted={reportsSubmitted}
                  reportsResolved={reportsResolved}
                  upvotesReceived={upvotesReceived}

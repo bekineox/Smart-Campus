@@ -36,24 +36,51 @@ describe('Student profile upvote count & reputation helpers', () => {
     expect(getIssueUpvoteCount({})).toBe(0);
   });
 
-  it('computes upvotesReceived and reputationPoints when serialized issues omit upvotes array', () => {
-    const stats = computeStudentProfileStats([
-      { status: 'RESOLVED', supportVotesCount: 5, _count: { upvotes: 5 } },
-      { status: 'IN_PROGRESS', supportVotesCount: 3, _count: { upvotes: 3 } },
-      { status: 'REPORTED', supportVotesCount: 0 },
-    ]);
+  it('computes unified Campus Impact Score matching Dashboard formula and counts upvotesReceived', () => {
+    const stats = computeStudentProfileStats(
+      [
+        {
+          status: 'RESOLVED',
+          supportVotesCount: 5,
+          _count: { upvotes: 5 },
+          affectedStudentsCount: 10,
+          rating: 5,
+        },
+        {
+          status: 'IN_PROGRESS',
+          supportVotesCount: 3,
+          _count: { upvotes: 3 },
+          affectedStudentsCount: 2,
+          rating: null,
+        },
+        {
+          status: 'REPORTED',
+          supportVotesCount: 0,
+          affectedStudentsCount: 0,
+        },
+      ],
+      { votesGiven: 4 }
+    );
 
-    expect(stats).toEqual({
-      reportsSubmitted: 3,
-      reportsResolved: 1,
-      upvotesReceived: 8,
-      reputationPoints: 8 * 10 + 1 * 50,
-    });
+    // 3*10 (reports) + 1*20 (resolved) + 12*2 (helped) + 4*3 (votes given) + 1*15 (verified) = 101
+    expect(stats.reportsSubmitted).toBe(3);
+    expect(stats.reportsResolved).toBe(1);
+    expect(stats.upvotesReceived).toBe(8);
+    expect(stats.reputationPoints).toBe(101);
+  });
+
+  it('uses authoritative impactScoreOverride when provided from dashboard summary', () => {
+    const stats = computeStudentProfileStats(
+      [{ status: 'REPORTED', supportVotesCount: 1 }],
+      { votesGiven: 0, impactScoreOverride: 245 }
+    );
+
+    expect(stats.reputationPoints).toBe(245);
   });
 });
 
 describe('Student profile GeneralTab', () => {
-  it('displays supportVotesCount on recent reports instead of 0 when upvotes array is stripped', () => {
+  it('displays unified Campus Impact Score, rules, rank, and supportVotesCount when upvotes array is stripped', () => {
     const myIssues = [
       {
         id: 'issue-1',
@@ -85,7 +112,8 @@ describe('Student profile GeneralTab', () => {
       },
     ] as unknown as ProfileIssue[];
 
-    const stats = computeStudentProfileStats(myIssues);
+    const stats = computeStudentProfileStats(myIssues, { votesGiven: 2 });
+    // 1*10 + 1*20 + 12*2 + 2*3 + 1*15 = 75
 
     render(
       <GeneralTab
@@ -100,6 +128,9 @@ describe('Student profile GeneralTab', () => {
         isUpdating={false}
         studentId="STU-12345678"
         reputationPoints={stats.reputationPoints}
+        rank={2}
+        earnedBadgesCount={3}
+        totalBadgesCount={5}
         reportsSubmitted={stats.reportsSubmitted}
         reportsResolved={stats.reportsResolved}
         upvotesReceived={stats.upvotesReceived}
@@ -108,7 +139,11 @@ describe('Student profile GeneralTab', () => {
       />
     );
 
-    expect(screen.getByText('140')).toBeInTheDocument();
+    expect(screen.getByText('Campus Impact Score')).toBeInTheDocument();
+    expect(screen.getByText('75')).toBeInTheDocument();
+    expect(screen.getByText('Rank #2')).toBeInTheDocument();
+    expect(screen.getByText('3/5 badges')).toBeInTheDocument();
+    expect(screen.getByText('Support vote given')).toBeInTheDocument();
     expect(screen.getAllByText('9').length).toBeGreaterThanOrEqual(2);
   });
 });

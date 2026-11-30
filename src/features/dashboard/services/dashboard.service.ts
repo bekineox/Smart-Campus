@@ -3,12 +3,12 @@ import { CORE_CATEGORY_KEYS } from '@/features/issues/utils/categories';
 
 import { prisma } from '@/lib/prisma';
 import {
+  buildStudentImpactStatsFromIssues,
   computeStudentImpactScore,
   evaluateStudentBadges,
   formatLeaderboardDisplayName,
   getHighestEarnedBadgeTitle,
   type LeaderboardEntry,
-  type StudentImpactStats,
 } from '@/features/dashboard/utils/campus-impact';
 import {
   buildDepartmentScorecard,
@@ -749,9 +749,6 @@ export class DashboardService {
       reporterDisplayName: formatLeaderboardDisplayName(item.author?.name),
     }));
 
-    let myTotalAffectedHelped = 0;
-    let myMaxAffectedOnSingleReport = 0;
-    let myVerifiedWithFeedbackCount = 0;
     const awaitingVerification: Array<{
       id: string;
       title: string;
@@ -763,13 +760,6 @@ export class DashboardService {
     }> = [];
 
     for (const item of myIssueImpactRaw) {
-      myTotalAffectedHelped += item.affectedStudentsCount;
-      if (item.affectedStudentsCount > myMaxAffectedOnSingleReport) {
-        myMaxAffectedOnSingleReport = item.affectedStudentsCount;
-      }
-      if (item.status === 'RESOLVED' && (item.rating !== null || item.affectedStudentsCount > 0)) {
-        if (item.rating !== null) myVerifiedWithFeedbackCount += 1;
-      }
       if (item.status === 'VERIFICATION' && awaitingVerification.length < 10) {
         awaitingVerification.push({
           id: item.id,
@@ -783,54 +773,30 @@ export class DashboardService {
       }
     }
 
-    const myImpactStats: StudentImpactStats = {
-      reportsCount: myReports,
-      resolvedCount: myResolvedIssues,
-      totalAffectedHelped: myTotalAffectedHelped,
-      maxAffectedOnSingleReport: myMaxAffectedOnSingleReport,
-      votesGiven: votesContributed,
-      verifiedWithFeedbackCount: myVerifiedWithFeedbackCount,
-    };
+    const myImpactStats = buildStudentImpactStatsFromIssues(
+      myIssueImpactRaw,
+      votesContributed
+    );
+    const myTotalAffectedHelped = myImpactStats.totalAffectedHelped;
 
     const myBadges = evaluateStudentBadges(myImpactStats);
     const myImpactScore = computeStudentImpactScore(myImpactStats);
 
     const scoredContributors = studentContributorsRaw
       .map((student) => {
-        const reportsCount = student.issues.length;
-        let resolvedCount = 0;
-        let totalAffectedHelped = 0;
-        let maxAffectedOnSingleReport = 0;
-        let verifiedWithFeedbackCount = 0;
-
-        for (const iss of student.issues) {
-          totalAffectedHelped += iss.affectedStudentsCount;
-          if (iss.affectedStudentsCount > maxAffectedOnSingleReport) {
-            maxAffectedOnSingleReport = iss.affectedStudentsCount;
-          }
-          if (iss.status === 'RESOLVED') {
-            resolvedCount += 1;
-            if (iss.rating !== null) verifiedWithFeedbackCount += 1;
-          }
-        }
-
-        const contribStats: StudentImpactStats = {
-          reportsCount,
-          resolvedCount,
-          totalAffectedHelped,
-          maxAffectedOnSingleReport,
-          votesGiven: student._count.upvotes,
-          verifiedWithFeedbackCount,
-        };
+        const contribStats = buildStudentImpactStatsFromIssues(
+          student.issues,
+          student._count.upvotes
+        );
 
         return {
           id: student.id,
           displayName: formatLeaderboardDisplayName(student.name),
           isCurrentUser: student.id === studentId,
           impactScore: computeStudentImpactScore(contribStats),
-          reportsCount,
-          resolvedCount,
-          studentsHelped: totalAffectedHelped,
+          reportsCount: contribStats.reportsCount,
+          resolvedCount: contribStats.resolvedCount,
+          studentsHelped: contribStats.totalAffectedHelped,
           topBadgeTitle: getHighestEarnedBadgeTitle(contribStats),
         };
       })

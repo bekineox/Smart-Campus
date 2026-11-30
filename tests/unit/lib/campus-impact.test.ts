@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildStudentImpactStatsFromIssues,
   computeStudentImpactScore,
   evaluateStudentBadges,
   formatLeaderboardDisplayName,
@@ -63,5 +64,26 @@ describe('campus-impact utilities', () => {
 
     // 2*10 + 1*20 + 25*2 + 4*3 + 1*15 = 20 + 20 + 50 + 12 + 15 = 117
     expect(score).toBe(117);
+  });
+
+  it('builds canonical impact stats from issue records while excluding rejected reports', () => {
+    const stats = buildStudentImpactStatsFromIssues(
+      [
+        { status: 'RESOLVED', affectedStudentsCount: 20, rating: 5 },
+        { status: 'IN_PROGRESS', affectedStudentsCount: 5, rating: null },
+        { status: 'REJECTED', affectedStudentsCount: 99, rating: 5 },
+      ],
+      4
+    );
+
+    expect(stats).toEqual({
+      reportsCount: 2,
+      resolvedCount: 1,
+      totalAffectedHelped: 25,
+      maxAffectedOnSingleReport: 20,
+      votesGiven: 4,
+      verifiedWithFeedbackCount: 1,
+    });
+    expect(computeStudentImpactScore(stats)).toBe(117);
   });
 });

@@ -5,6 +5,7 @@ import { Loader2, Hash, User, Mail, Award, TrendingUp, FileText, CheckCircle2, T
 import { SettingsCard } from '@/features/users/components/profile/SettingsCard';
 import { SavedCampusZonesPicker } from '@/features/issues/components/SavedCampusZonesPicker';
 import { ProfileIssue, statusConfig, categoryEmoji, getIssueUpvoteCount } from './constants';
+import { CAMPUS_IMPACT_SCORE_RULES } from '@/features/dashboard/utils/campus-impact';
 import Link from 'next/link';
 import type { AuthenticatedUser } from '@/lib/auth';
 
@@ -15,6 +16,9 @@ interface GeneralTabProps {
   isUpdating: boolean;
   studentId: string;
   reputationPoints: number;
+  rank?: number | null;
+  earnedBadgesCount?: number;
+  totalBadgesCount?: number;
   reportsSubmitted: number;
   reportsResolved: number;
   upvotesReceived: number;
@@ -29,6 +33,9 @@ export const GeneralTab = ({
   isUpdating,
   studentId,
   reputationPoints,
+  rank = null,
+  earnedBadgesCount,
+  totalBadgesCount,
   reportsSubmitted,
   reportsResolved,
   upvotesReceived,
@@ -136,14 +143,30 @@ export const GeneralTab = ({
         </div>
       </div>
 
-      {/* Reputation Score */}
+      {/* Campus Impact Score */}
       <div className="border border-[var(--surface-mint-border)]/50 rounded-xl overflow-hidden shadow-card bg-gradient-to-b from-[var(--surface-mint)]/45 via-card to-card mb-8">
         <div className="p-6 md:p-8">
-          <div className="flex items-center gap-2 mb-6">
-            <Award className="w-5 h-5 text-primary animate-pulse" />
-            <h3 className="text-lg font-semibold tracking-tight text-foreground">
-              Reputation Score
-            </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div className="flex items-center gap-2">
+              <Award className="w-5 h-5 text-primary animate-pulse" />
+              <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                Campus Impact Score
+              </h3>
+            </div>
+            {(rank || totalBadgesCount !== undefined) && (
+              <div className="flex items-center gap-2 text-[12px]">
+                {rank && (
+                  <span className="inline-flex items-center rounded-full border border-[var(--surface-mint-border)]/60 bg-card/85 px-2.5 py-0.5 font-semibold text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
+                    Rank #{rank}
+                  </span>
+                )}
+                {totalBadgesCount !== undefined && earnedBadgesCount !== undefined && (
+                  <span className="text-muted-foreground font-medium">
+                    {earnedBadgesCount}/{totalBadgesCount} badges
+                  </span>
+                )}
+              </div>
+            )}
           </div>
           <div className="space-y-6">
             <div className="flex items-center gap-4">
@@ -151,7 +174,9 @@ export const GeneralTab = ({
                 {reputationPoints}
                 <span className="text-[16px] font-bold text-primary">pts</span>
               </div>
-              <p className="text-[13px] text-muted-foreground font-medium mt-2">Overall Student Reputation</p>
+              <p className="text-[13px] text-muted-foreground font-medium mt-2">
+                Unified Campus Impact &amp; Reputation
+              </p>
             </div>
 
             <div className="border-t border-border/60 pt-6">
@@ -159,14 +184,20 @@ export const GeneralTab = ({
                   <TrendingUp className="w-3.5 h-3.5 text-primary" /> How it is calculated
                 </h4>
                 <ul className="text-[13px] text-muted-foreground space-y-2 max-w-sm">
-                  <li className="flex justify-between items-center">
-                    <span>Report Resolved</span>
-                    <span className="font-bold text-emerald-700 dark:text-emerald-400">+50 pts</span>
-                  </li>
-                  <li className="flex justify-between items-center">
-                    <span>Upvote received on a report</span>
-                    <span className="font-bold text-primary">+10 pts</span>
-                  </li>
+                  {CAMPUS_IMPACT_SCORE_RULES.map((rule) => (
+                    <li key={rule.label} className="flex justify-between items-center">
+                      <span>{rule.label}</span>
+                      <span
+                        className={
+                          rule.tone === 'emerald'
+                            ? 'font-bold text-emerald-700 dark:text-emerald-400'
+                            : 'font-bold text-primary'
+                        }
+                      >
+                        {rule.unitLabel}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
             </div>
           </div>

@@ -14,6 +14,97 @@ export interface StudentImpactStats {
   verifiedWithFeedbackCount: number;
 }
 
+export const CAMPUS_IMPACT_WEIGHTS = {
+  reportSubmitted: 10,
+  reportResolved: 20,
+  studentHelped: 2,
+  voteGiven: 3,
+  verifiedWithFeedback: 15,
+} as const;
+
+export const CAMPUS_IMPACT_SCORE_RULES: ReadonlyArray<{
+  label: string;
+  points: number;
+  unitLabel: string;
+  tone: 'primary' | 'emerald';
+}> = [
+  {
+    label: 'Report submitted',
+    points: CAMPUS_IMPACT_WEIGHTS.reportSubmitted,
+    unitLabel: `+${CAMPUS_IMPACT_WEIGHTS.reportSubmitted} pts`,
+    tone: 'primary',
+  },
+  {
+    label: 'Report resolved',
+    points: CAMPUS_IMPACT_WEIGHTS.reportResolved,
+    unitLabel: `+${CAMPUS_IMPACT_WEIGHTS.reportResolved} pts`,
+    tone: 'emerald',
+  },
+  {
+    label: 'Fix verified with rating',
+    points: CAMPUS_IMPACT_WEIGHTS.verifiedWithFeedback,
+    unitLabel: `+${CAMPUS_IMPACT_WEIGHTS.verifiedWithFeedback} pts`,
+    tone: 'emerald',
+  },
+  {
+    label: 'Support vote given',
+    points: CAMPUS_IMPACT_WEIGHTS.voteGiven,
+    unitLabel: `+${CAMPUS_IMPACT_WEIGHTS.voteGiven} pts`,
+    tone: 'primary',
+  },
+  {
+    label: 'Affected student helped',
+    points: CAMPUS_IMPACT_WEIGHTS.studentHelped,
+    unitLabel: `+${CAMPUS_IMPACT_WEIGHTS.studentHelped} pts`,
+    tone: 'primary',
+  },
+];
+
+export type ImpactIssueRecord = {
+  status: string;
+  affectedStudentsCount?: number | null;
+  rating?: number | null;
+};
+
+/**
+ * Builds canonical `StudentImpactStats` from a student's non-rejected issues and votes cast.
+ */
+export function buildStudentImpactStatsFromIssues(
+  issues: ReadonlyArray<ImpactIssueRecord>,
+  votesGiven = 0
+): StudentImpactStats {
+  let reportsCount = 0;
+  let resolvedCount = 0;
+  let totalAffectedHelped = 0;
+  let maxAffectedOnSingleReport = 0;
+  let verifiedWithFeedbackCount = 0;
+
+  for (const issue of issues) {
+    if (issue.status === 'REJECTED') continue;
+    reportsCount += 1;
+    const affected = Math.max(0, issue.affectedStudentsCount ?? 0);
+    totalAffectedHelped += affected;
+    if (affected > maxAffectedOnSingleReport) {
+      maxAffectedOnSingleReport = affected;
+    }
+    if (issue.status === 'RESOLVED') {
+      resolvedCount += 1;
+      if (issue.rating !== null && issue.rating !== undefined) {
+        verifiedWithFeedbackCount += 1;
+      }
+    }
+  }
+
+  return {
+    reportsCount,
+    resolvedCount,
+    totalAffectedHelped,
+    maxAffectedOnSingleReport,
+    votesGiven: Math.max(0, votesGiven),
+    verifiedWithFeedbackCount,
+  };
+}
+
 export interface StudentBadge {
   id: BadgeId;
   title: string;
@@ -44,11 +135,11 @@ export function formatLeaderboardDisplayName(fullName?: string | null): string {
 
 export function computeStudentImpactScore(stats: StudentImpactStats): number {
   return (
-    stats.reportsCount * 10 +
-    stats.resolvedCount * 20 +
-    stats.totalAffectedHelped * 2 +
-    stats.votesGiven * 3 +
-    stats.verifiedWithFeedbackCount * 15
+    stats.reportsCount * CAMPUS_IMPACT_WEIGHTS.reportSubmitted +
+    stats.resolvedCount * CAMPUS_IMPACT_WEIGHTS.reportResolved +
+    stats.totalAffectedHelped * CAMPUS_IMPACT_WEIGHTS.studentHelped +
+    stats.votesGiven * CAMPUS_IMPACT_WEIGHTS.voteGiven +
+    stats.verifiedWithFeedbackCount * CAMPUS_IMPACT_WEIGHTS.verifiedWithFeedback
   );
 }
 
