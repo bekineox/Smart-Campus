@@ -2,17 +2,22 @@ import { distanceMeters } from "./distance";
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { toCategoryKey } from '@/features/issues/utils/categories';
+import type { IssueStatus, Prisma } from '@prisma/client';
 
-const ACTIVE_STATUSES = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'] as const;
+const ACTIVE_STATUSES: IssueStatus[] = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
 
 type CandidateIssue = {
   id: string;
   title: string;
   description: string;
+  status: IssueStatus;
   location: string;
   latitude?: number | null;
   longitude?: number | null;
-  [key: string]: unknown;
+  supportVotesCount: number;
+  affectedStudentsCount: number;
+  upvotes?: Array<{ id: string }>;
 };
 
 type ScoredDuplicate = {
@@ -85,26 +90,34 @@ export async function GET(req: Request) {
     return NextResponse.json([]);
   }
 
-  const where: Record<string, unknown> = {
+  const where: Prisma.IssueWhereInput = {
     status: { in: ACTIVE_STATUSES },
   };
-  if (category) where.category = category;
+  const normalizedCategory = category ? toCategoryKey(category) : '';
+  if (normalizedCategory) {
+    where.category = { equals: normalizedCategory, mode: 'insensitive' };
+  }
 
-  const query = {
+  const candidates = (await prisma.issue.findMany({
     where,
     select: {
       id: true,
       title: true,
       description: true,
+      status: true,
       location: true,
       latitude: true,
       longitude: true,
+      supportVotesCount: true,
+      affectedStudentsCount: true,
+      upvotes: {
+        where: { userId: user.id },
+        select: { id: true },
+      },
     },
     orderBy: { createdAt: 'desc' },
     take: 50,
-  };
-
-  const candidates = (await prisma.issue.findMany(query as never)) as CandidateIssue[];
+  })) as CandidateIssue[];
 
   const titleTokens = new Set(tokens(title));
   const locationTokens = new Set(tokens(location));
@@ -138,9 +151,13 @@ export async function GET(req: Request) {
       id: item.issue.id,
       title: item.issue.title,
       description: item.issue.description,
+      status: item.issue.status,
       location: item.issue.location,
       latitude: item.issue.latitude,
       longitude: item.issue.longitude,
+      supportVotesCount: item.issue.supportVotesCount ?? 0,
+      affectedStudentsCount: item.issue.affectedStudentsCount ?? 0,
+      hasUpvoted: Boolean(item.issue.upvotes && item.issue.upvotes.length > 0),
       duplicateScore: Math.round(item.score * 100),
       duplicateReasons: item.reasons,
       distanceMeters: item.distanceMeters,

@@ -50,16 +50,24 @@ export function DuplicateCandidatesList({
                     >
                       {candidate.title}
                     </Link>
-                    <StatusBadge status={candidate.status as IssueStatus} />
+                    {candidate.status && (
+                      <StatusBadge status={candidate.status as IssueStatus} />
+                    )}
                   </div>
                   <p className="text-[12px] text-muted-foreground">{candidate.location}</p>
                   <p className="text-[11px] font-medium text-muted-foreground">
                     {(candidate.duplicateReasons ?? []).join(' • ')}
                     {candidate.distanceMeters != null ? ` • ${candidate.distanceMeters}m away` : ''}
+                    {typeof candidate.supportVotesCount === 'number'
+                      ? ` • ${candidate.supportVotesCount} vote${candidate.supportVotesCount === 1 ? '' : 's'}`
+                      : ''}
+                    {typeof candidate.affectedStudentsCount === 'number' && candidate.affectedStudentsCount > 0
+                      ? ` • ${candidate.affectedStudentsCount} affected`
+                      : ''}
                   </p>
                 </div>
 
-                <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 tabular-nums">
+                <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                   {candidate.duplicateScore}% match
                 </span>
               </div>
@@ -70,7 +78,7 @@ export function DuplicateCandidatesList({
                     type="button"
                     size="sm"
                     onClick={() => onSupportDuplicate(candidate.id)}
-                    disabled={Boolean(supportingId)}
+                    disabled={Boolean(supportingId) || Boolean(candidate.hasUpvoted)}
                     className="h-8 gap-1.5 text-[12px] font-semibold"
                   >
                     {isSupporting ? (
@@ -78,7 +86,11 @@ export function DuplicateCandidatesList({
                     ) : (
                       <ThumbsUp className="h-3.5 w-3.5" />
                     )}
-                    {isSupporting ? 'Adding support...' : 'Support existing issue instead'}
+                    {isSupporting
+                      ? 'Adding support...'
+                      : candidate.hasUpvoted
+                        ? 'Already supported'
+                        : 'Support existing issue instead'}
                   </Button>
                 ) : null}
 

@@ -47,6 +47,9 @@ export type DuplicateCandidate = {
   title: string;
   status: string;
   location: string;
+  supportVotesCount?: number;
+  affectedStudentsCount?: number;
+  hasUpvoted?: boolean;
   duplicateScore: number;
   duplicateReasons?: string[];
   distanceMeters?: number | null;
