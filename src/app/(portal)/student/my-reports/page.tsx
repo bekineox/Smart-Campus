@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { fetchWithAuth } from '@/lib/api';
 import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
 import { PaginationBar } from '@/components/ui/pagination-bar';
@@ -22,6 +22,7 @@ import {
   PageHeaderActions,
 } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { ErrorState } from '@/components/ui/feedback/error-state';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
 import { cn } from '@/lib/utils';
 import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
@@ -34,16 +35,26 @@ import {
   NeedsVerificationBanner,
   type PendingVerificationIssue,
 } from '@/features/issues/components/student-detail/NeedsVerificationBanner';
+import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
+import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
+import { dedupeSavedZones } from '@/features/issues/utils/building-watch';
+import { parseLocationHierarchy } from '@/features/issues/utils/field-route';
 import { Button } from '@/components/ui/button';
 
 type ReportTab = 'all' | 'active' | 'verification' | 'resolved';
 
-export default function MyReportsPage() {
+function MyReportsPageContent() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<ReportTab>('all');
   const [currentPage, setCurrentPage] = useState(1);
 
-  const { data: issues = [], isLoading } = useQuery<IssueLike[]>({
+  const {
+    data: issues = [],
+    isLoading: isIssuesLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<IssueLike[]>({
     queryKey: ['issues', 'mine'],
     queryFn: () =>
       fetchAllIssues<IssueLike>(
@@ -52,7 +63,7 @@ export default function MyReportsPage() {
       ),
   });
 
-  const { data: profile } = useQuery({
+  const { data: profile, isLoading: isProfileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/auth/profile', {
@@ -63,10 +74,22 @@ export default function MyReportsPage() {
     },
   });
 
+  const isLoading = isIssuesLoading || (isProfileLoading && !profile);
+
   const myReports = useMemo(
-    () => issues.filter((issue) => issue.authorId === profile?.id),
+    () =>
+      profile?.id
+        ? issues.filter((issue) => issue.authorId === profile.id)
+        : [],
     [issues, profile?.id]
   );
+
+  const buildings = useMemo(() => {
+    const discovered = myReports
+      .map((issue) => parseLocationHierarchy(issue.location).building)
+      .filter((b) => b && b !== 'Unspecified Building');
+    return dedupeSavedZones(discovered, 30);
+  }, [myReports]);
 
   const counts = useMemo(() => {
     const active = myReports.filter(
@@ -82,7 +105,7 @@ export default function MyReportsPage() {
     };
   }, [myReports]);
 
-  const filteredReports = useMemo(() => {
+  const tabFilteredReports = useMemo(() => {
     switch (activeTab) {
       case 'active':
         return myReports.filter(
@@ -96,6 +119,30 @@ export default function MyReportsPage() {
         return myReports;
     }
   }, [myReports, activeTab]);
+
+  const {
+    filterParams,
+    sortParams,
+    hasActiveFilters,
+    updateFilters: rawUpdateFilters,
+    clearFilters: rawClearFilters,
+    filteredIssues: filteredReports,
+  } = useIssueFilters(tabFilteredReports, { defaultSort: 'createdAt' });
+
+  const handleTabChange = (nextTab: ReportTab) => {
+    setActiveTab(nextTab);
+    setCurrentPage(1);
+  };
+
+  const updateFilters = (updates: Parameters<typeof rawUpdateFilters>[0]) => {
+    setCurrentPage(1);
+    rawUpdateFilters(updates);
+  };
+
+  const clearFilters = () => {
+    setCurrentPage(1);
+    rawClearFilters();
+  };
 
   const paginatedReports = useMemo(
     () => paginateItems(filteredReports, currentPage, 20),
@@ -157,54 +204,80 @@ export default function MyReportsPage() {
           items={pendingVerificationItems}
           onFilterPending={
             activeTab !== 'verification'
-              ? () => setActiveTab('verification')
+              ? () => handleTabChange('verification')
               : undefined
           }
         />
 
         {!isLoading && myReports.length > 0 && (
-          <div
-            className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3"
-            role="tablist"
-            aria-label="Filter your reports by status"
-          >
-            {tabs.map((tab) => {
-              const isSelected = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={cn(
-                    'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
-                    isSelected
-                      ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'border border-border bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-                  )}
-                >
-                  <span>{tab.label}</span>
-                  <span
+          <div className="space-y-3">
+            <div
+              className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3"
+              role="tablist"
+              aria-label="Filter your reports by status"
+            >
+              {tabs.map((tab) => {
+                const isSelected = activeTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => handleTabChange(tab.key)}
                     className={cn(
-                      'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
+                      'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
                       isSelected
-                        ? 'bg-primary-foreground/20 text-primary-foreground'
-                        : tab.highlight
-                        ? 'bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-[#7FE0C7]'
-                        : 'bg-secondary text-muted-foreground'
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'border border-border bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
                     )}
                   >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{tab.label}</span>
+                    <span
+                      className={cn(
+                        'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
+                        isSelected
+                          ? 'bg-primary-foreground/20 text-primary-foreground'
+                          : tab.highlight
+                          ? 'bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-[#7FE0C7]'
+                          : 'bg-secondary text-muted-foreground'
+                      )}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <IssueFilterBar
+              filterParams={filterParams}
+              sortParams={sortParams}
+              hasActiveFilters={hasActiveFilters}
+              updateFilters={updateFilters}
+              clearFilters={clearFilters}
+              showSortFilter
+              buildings={buildings.length > 0 ? buildings : undefined}
+            />
           </div>
         )}
 
         {isLoading ? (
           <TableSkeleton rows={5} columns={6} />
+        ) : isError && myReports.length === 0 ? (
+          <ErrorState
+            title="Unable to load your reports"
+            description={
+              error instanceof Error
+                ? error.message
+                : 'Could not fetch your submitted reports. Please try again.'
+            }
+            action={
+              <Button type="button" onClick={() => void refetch()}>
+                Try again
+              </Button>
+            }
+          />
         ) : myReports.length === 0 ? (
           <EmptyState
             icon={CheckCircle2}
@@ -219,12 +292,22 @@ export default function MyReportsPage() {
         ) : filteredReports.length === 0 ? (
           <EmptyState
             icon={CheckCircle2}
-            title="No reports in this category"
-            description="Switch tabs above to view your other submitted reports."
+            title={hasActiveFilters ? 'No matching reports' : 'No reports in this category'}
+            description={
+              hasActiveFilters
+                ? 'No submitted reports match your search or selected filters.'
+                : 'Switch tabs above to view your other submitted reports.'
+            }
             action={
-              <Button variant="outline" size="sm" onClick={() => setActiveTab('all')}>
-                View all reports
-              </Button>
+              hasActiveFilters ? (
+                <Button variant="outline" size="sm" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => handleTabChange('all')}>
+                  View all reports
+                </Button>
+              )
             }
           />
         ) : (
@@ -353,5 +436,22 @@ export default function MyReportsPage() {
         )}
       </PageContainer>
     </div>
+  );
+}
+
+export default function MyReportsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <Topbar title="My Reports" subtitle="Track the status of issues you have reported." />
+          <PageContainer>
+            <TableSkeleton rows={5} columns={6} />
+          </PageContainer>
+        </div>
+      }
+    >
+      <MyReportsPageContent />
+    </Suspense>
   );
 }

@@ -10,7 +10,7 @@ import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 
 interface VerificationBannerProps {
   issueId: string;
-  token: string;
+  token?: string | null;
 }
 
 export function VerificationBanner({ issueId, token }: VerificationBannerProps) {
@@ -22,12 +22,16 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
 
   const verifyMutation = useMutation({
     mutationFn: async (data: { resolved: boolean; reason?: string; rating?: number; feedback?: string }) => {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (token && token !== '__smart_campus_cookie_auth__') {
+        headers.Authorization = `Bearer ${token}`;
+      }
       const response = await fetchWithAuth(`/api/issues/${issueId}/verify`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
+        headers,
         body: JSON.stringify(data),
       });
       if (!response.ok) {

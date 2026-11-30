@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Hash, User, Mail, Award, TrendingUp, FileText, CheckCircle2, ThumbsUp, ChevronRight, MapPin, Building2 } from 'lucide-react';
@@ -10,11 +10,12 @@ import Link from 'next/link';
 import type { AuthenticatedUser } from '@/lib/auth';
 
 interface GeneralTabProps {
-  profile: AuthenticatedUser & { savedZones?: string[] };
+  profile: AuthenticatedUser & { savedZones?: string[]; studentId?: string | null };
   handleSaveProfile: (event: React.FormEvent<HTMLFormElement>, name: string) => void;
   onSaveZones?: (zones: string[]) => void;
   isUpdating: boolean;
-  studentId: string;
+  studentId?: string | null;
+  accountId?: string;
   reputationPoints: number;
   rank?: number | null;
   earnedBadgesCount?: number;
@@ -32,6 +33,7 @@ export const GeneralTab = ({
   onSaveZones,
   isUpdating,
   studentId,
+  accountId,
   reputationPoints,
   rank = null,
   earnedBadgesCount,
@@ -43,6 +45,10 @@ export const GeneralTab = ({
   router,
 }: GeneralTabProps) => {
   const [editName, setEditName] = useState(profile?.name || '');
+
+  useEffect(() => {
+    setEditName(profile?.name || '');
+  }, [profile?.name]);
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -124,14 +130,16 @@ export const GeneralTab = ({
               </div>
             </div>
 
-            {/* Student ID */}
+            {/* Campus / Account ID */}
             <div>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
-                Student ID
+                {studentId ? 'Student ID' : 'Account Reference'}
               </p>
-              <div className="flex items-center gap-1.5 text-[14px] font-mono font-medium">
-                <Hash className="w-4 h-4 text-muted-foreground" />
-                {studentId}
+              <div className="flex items-center gap-1.5 text-[13px] font-mono font-medium">
+                <Hash className="w-4 h-4 shrink-0 text-muted-foreground" />
+                <span className="truncate" title={studentId || accountId || profile?.id}>
+                  {studentId || accountId || profile?.id || 'University Email Verified'}
+                </span>
               </div>
             </div>
           </div>

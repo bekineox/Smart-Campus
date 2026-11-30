@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
+import { validateImageCount, validateImageFileResult } from '@/lib/upload-validation';
 import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-invalidation';
 import { parseLocationHierarchy } from '@/features/issues/utils/field-route';
 import {
@@ -216,18 +217,38 @@ export function useCreateIssue() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
+    setError('');
     const filesArray = Array.from(e.target.files);
+    const validFiles: File[] = [];
 
-    const newFiles = filesArray.map((file) => {
-      const type = file.type.startsWith('video/') ? 'video' : 'image';
-      return {
-        file,
-        previewUrl: URL.createObjectURL(file),
-        type: type as 'image' | 'video',
-      };
-    });
+    for (const file of filesArray) {
+      const check = validateImageFileResult(file);
+      if (!check.valid) {
+        setError(check.error || 'Invalid image file selected.');
+        e.target.value = '';
+        return;
+      }
+      validFiles.push(file);
+    }
+
+    const countCheck = validateImageCount([
+      ...selectedFiles.map((item) => item.file),
+      ...validFiles,
+    ]);
+    if (!countCheck.valid) {
+      setError(countCheck.error || 'Too many images attached.');
+      e.target.value = '';
+      return;
+    }
+
+    const newFiles: UploadedFile[] = validFiles.map((file) => ({
+      file,
+      previewUrl: URL.createObjectURL(file),
+      type: 'image',
+    }));
 
     setSelectedFiles((prev) => [...prev, ...newFiles]);
+    e.target.value = '';
   };
 
   const removeFile = (index: number) => {
@@ -404,12 +425,21 @@ export function useCreateIssue() {
       setError('Title must be at least 5 characters (or tap a quick symptom chip above).');
       return;
     }
+    if (title.trim().length > 100) {
+      setError('Title must be at most 100 characters.');
+      return;
+    }
     if (description.trim().length < 10) {
       setError('Description must be at least 10 characters (or tap a quick symptom chip).');
       return;
     }
     if (location.trim().length < 2) {
       setError('Please scan a room QR sticker or enter the building/location.');
+      return;
+    }
+    const countCheck = validateImageCount(selectedFiles.map((item) => item.file));
+    if (!countCheck.valid) {
+      setError(countCheck.error || 'Too many images attached.');
       return;
     }
 

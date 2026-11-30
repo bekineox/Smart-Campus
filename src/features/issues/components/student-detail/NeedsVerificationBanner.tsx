@@ -14,8 +14,10 @@ import {
   Star,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import { readApiErrorMessage } from '@/lib/api-error';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 
 export interface PendingVerificationIssue {
@@ -43,6 +45,7 @@ const QUICK_REOPEN_REASONS = [
 function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
   const queryClient = useQueryClient();
   const [rating, setRating] = useState(5);
+  const [resolutionFeedback, setResolutionFeedback] = useState('');
   const [reopening, setReopening] = useState(false);
   const [reason, setReason] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -52,6 +55,7 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
     mutationFn: async (payload: {
       resolved: boolean;
       rating?: number;
+      feedback?: string;
       reason?: string;
     }) => {
       const response = await fetchWithAuth(`/api/issues/${item.id}/verify`, {
@@ -63,8 +67,7 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
       });
 
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.error || err.message || 'Failed to submit verification');
+        throw new Error(await readApiErrorMessage(response, 'Failed to submit verification'));
       }
       return response.json();
     },
@@ -151,7 +154,7 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
               : 'Reopened for repair'}
           </div>
         ) : !reopening ? (
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <div
               className="inline-flex items-center gap-0.5 rounded-md border border-border bg-secondary/40 px-2 py-1"
               role="group"
@@ -174,11 +177,29 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
               ))}
             </div>
 
+            <input
+              type="text"
+              value={resolutionFeedback}
+              onChange={(e) => setResolutionFeedback(e.target.value)}
+              placeholder="Optional feedback (e.g. Problem solved quickly)"
+              aria-label={`Satisfaction feedback for ${item.title}`}
+              maxLength={500}
+              className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring sm:w-52"
+            />
+
             <Button
               type="button"
               size="sm"
               disabled={mutation.isPending}
-              onClick={() => mutation.mutate({ resolved: true, rating })}
+              onClick={() =>
+                mutation.mutate({
+                  resolved: true,
+                  rating,
+                  ...(resolutionFeedback.trim()
+                    ? { feedback: resolutionFeedback.trim() }
+                    : {}),
+                })
+              }
               className="h-8 gap-1.5 px-3 text-[12px] font-semibold"
             >
               {mutation.isPending ? (
@@ -194,7 +215,10 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
               size="sm"
               variant="outline"
               disabled={mutation.isPending}
-              onClick={() => setReopening(true)}
+              onClick={() => {
+                setErrorMessage(null);
+                setReopening(true);
+              }}
               className="h-8 gap-1.5 border-border px-3 text-[12px] font-semibold"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -275,11 +299,11 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
         </div>
       )}
 
-      {errorMessage && (
-        <p role="alert" className="mt-2 text-[12px] font-medium text-destructive">
-          {errorMessage}
-        </p>
-      )}
+      <InlineErrorAlert
+        message={errorMessage}
+        className="mt-2 py-1.5 text-[12px]"
+        onDismiss={() => setErrorMessage(null)}
+      />
     </div>
   );
 }

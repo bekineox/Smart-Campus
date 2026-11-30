@@ -229,7 +229,9 @@ export default function StudentProfilePage() {
     ? badgesList.filter((b) => b.earned).length
     : undefined;
   const totalBadgesCount = badgesList ? badgesList.length : undefined;
-  const studentId = profile?.id ? `STU-${profile.id.slice(0, 8).toUpperCase()}` : 'STU-00000000';
+  const campusStudentId =
+    (profile as { studentId?: string | null } | undefined)?.studentId ?? null;
+  const accountId = profile?.id;
 
   const isLoading = isProfileLoading || isIssuesLoading;
 
@@ -377,7 +379,8 @@ export default function StudentProfilePage() {
                    updateProfileMutation.mutate({ savedZones })
                  }
                  isUpdating={updateProfileMutation.isPending}
-                 studentId={studentId}
+                 studentId={campusStudentId}
+                accountId={accountId}
                  reputationPoints={reputationPoints}
                  rank={impactRank}
                  earnedBadgesCount={earnedBadgesCount}

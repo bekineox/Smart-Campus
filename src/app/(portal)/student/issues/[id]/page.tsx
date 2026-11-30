@@ -2,10 +2,9 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
 import { Loader2, ThumbsUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
+import { useSession } from '@/components/providers/session-provider';
 import { fetchWithAuth } from '@/lib/api';
 import { readApiErrorMessage } from '@/lib/api-error';
 import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
@@ -28,71 +27,65 @@ import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-inva
 export default function IssueDetailPage() {
   const router = useRouter();
   const params = useParams();
-  const token = useAuthToken();
-  const userId = useMemo(() => getUserIdFromToken(token), [token]);
+  const { user: sessionUser } = useSession();
   const queryClient = useQueryClient();
 
   const issueId = typeof params.id === 'string' ? params.id : '';
-
-  useEffect(() => {
-    if (token === null) {
-      router.push('/login');
-    }
-  }, [router, token]);
 
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/auth/profile', {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('Failed to fetch profile');
       return res.json();
     },
-    enabled: !!token,
   });
+
+  const userId = profile?.id ?? sessionUser?.id ?? null;
 
   const { data: issue, isLoading: issueLoading, error } = useQuery({
     queryKey: ['issue', issueId],
     queryFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to fetch issue');
       return response.json();
     },
-    enabled: Boolean(token && issueId),
+    enabled: Boolean(issueId),
   });
 
   const { data: impact } = useQuery({
     queryKey: ['issue-impact', issueId],
     queryFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/impact`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to fetch impact info');
       return response.json();
     },
-    enabled: Boolean(token && issueId),
+    enabled: Boolean(issueId),
   });
 
   const { data: breakdown = [] } = useQuery({
     queryKey: ['issue-breakdown', issueId],
     queryFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/affected-breakdown`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to fetch breakdown');
       return response.json();
     },
-    enabled: Boolean(token && issueId),
+    enabled: Boolean(issueId),
   });
 
   const upvoteMutation = useMutation({
     mutationFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!response.ok) {
         throw new Error(await readApiErrorMessage(response, 'Failed to update vote'));
@@ -116,13 +109,10 @@ export default function IssueDetailPage() {
     notifyTyping,
   } = useIssueComments({
     issueId,
-    token,
     userId: userId ?? '',
-    userRole: profile?.role ?? 'STUDENT',
-    userName: profile?.name ?? 'Student',
+    userRole: profile?.role ?? sessionUser?.role ?? 'STUDENT',
+    userName: profile?.name ?? sessionUser?.name ?? 'Student',
   });
-
-  if (!token) return null;
 
   if (issueLoading || profileLoading) {
     return (
@@ -178,12 +168,11 @@ export default function IssueDetailPage() {
           issue={presentationIssue}
           currentUserId={userId ?? ''}
           currentUserRole={profile?.role}
-          token={token}
           onWithdrawn={() => router.push('/student/issues')}
         />
       )}
       {issue.status === 'VERIFICATION' && issue.authorId === userId && (
-        <VerificationBanner issueId={issueId} token={token} />
+        <VerificationBanner issueId={issueId} />
       )}
     </div>
   );
@@ -235,7 +224,6 @@ export default function IssueDetailPage() {
       {isStudent && (
         <AffectedStatus
           issueId={issueId}
-          token={token}
           isAffected={isAffected}
         />
       )}

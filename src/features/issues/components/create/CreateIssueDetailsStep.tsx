@@ -99,12 +99,21 @@ export function CreateIssueDetailsStep({
       )}
 
       <div className="space-y-2">
-        <Label className="text-[13px] font-medium">Issue Title</Label>
+        <div className="flex items-center justify-between">
+          <Label htmlFor="issue-title-input" className="text-[13px] font-medium">
+            Issue Title
+          </Label>
+          <span className="text-[11px] tabular-nums text-muted-foreground">
+            {title.length}/100
+          </span>
+        </div>
         <Input
+          id="issue-title-input"
           placeholder="e.g. Broken AC in Library Room 3"
           className="h-10"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          maxLength={100}
           required
         />
       </div>

@@ -286,13 +286,19 @@ export function QuickReportExpressCard({
           {showCustomDetails && (
             <div className="space-y-3 rounded-lg border border-border bg-secondary/20 p-3.5">
               <div className="space-y-1">
-                <Label htmlFor="quick-title-input" className="text-[12px] font-medium">
-                  Issue Title
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="quick-title-input" className="text-[12px] font-medium">
+                    Issue Title
+                  </Label>
+                  <span className="text-[11px] tabular-nums text-muted-foreground">
+                    {title.length}/100
+                  </span>
+                </div>
                 <Input
                   id="quick-title-input"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
+                  maxLength={100}
                   placeholder="Short problem title"
                   className="h-9 text-[13px]"
                 />
@@ -345,7 +351,7 @@ export function QuickReportExpressCard({
                 Take Photo
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
                   capture="environment"
                   onChange={handleFileChange}
                   className="hidden"

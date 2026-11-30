@@ -7,10 +7,23 @@ import type { MentionCandidate } from '@/features/issues/utils/comment-mentions'
 
 interface UseIssueCommentsProps {
   issueId: string;
-  token: string | null | undefined;
+  token?: string | null;
   userId: string;
   userRole: string;
   userName: string;
+}
+
+const COOKIE_AUTH_MARKER = '__smart_campus_cookie_auth__';
+
+function buildAuthHeaders(
+  token: string | null | undefined,
+  extra?: Record<string, string>
+): Record<string, string> {
+  const headers: Record<string, string> = { ...(extra ?? {}) };
+  if (token && token !== COOKIE_AUTH_MARKER) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
 }
 
 export interface TypingUser {
@@ -33,6 +46,8 @@ export function useIssueComments({
   const lastTypingSentAtRef = useRef<number>(0);
   const typingStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const hasAuth = token !== null;
+
   const {
     data: comments = [],
     isLoading,
@@ -41,14 +56,15 @@ export function useIssueComments({
     queryKey: ['issue-comments', issueId],
     queryFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/comments`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: buildAuthHeaders(token),
       });
       if (!response.ok) {
         throw new Error(await readApiErrorMessage(response, 'Failed to fetch comments'));
       }
       return response.json();
     },
-    enabled: !!token && !!issueId,
+    enabled: Boolean(hasAuth && issueId),
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
   });
@@ -57,37 +73,36 @@ export function useIssueComments({
     queryKey: ['issue-mentions', issueId],
     queryFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/mentions`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: buildAuthHeaders(token),
       });
       if (!response.ok) return { candidates: [] };
       return response.json();
     },
-    enabled: !!token && !!issueId,
+    enabled: Boolean(hasAuth && issueId),
     staleTime: 60_000,
   });
 
   const postTypingState = useCallback(
     async (isTyping: boolean, isInternal = false) => {
-      if (!token || !issueId) return;
+      if (!hasAuth || !issueId) return;
       try {
         await fetchWithAuth(`/api/issues/${issueId}/typing`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: 'include',
+          headers: buildAuthHeaders(token, { 'Content-Type': 'application/json' }),
           body: JSON.stringify({ isTyping, isInternal }),
         });
       } catch {
         // Non-fatal ephemeral indicator
       }
     },
-    [issueId, token]
+    [hasAuth, issueId, token]
   );
 
   const notifyTyping = useCallback(
     (options?: { isInternal?: boolean; isTyping?: boolean }) => {
-      if (!token || !issueId) return;
+      if (!hasAuth || !issueId) return;
       const isTyping = options?.isTyping ?? true;
       const isInternal = Boolean(options?.isInternal);
 
@@ -115,11 +130,11 @@ export function useIssueComments({
         void postTypingState(false, isInternal);
       }, 3_500);
     },
-    [issueId, postTypingState, token]
+    [hasAuth, issueId, postTypingState]
   );
 
   useEffect(() => {
-    if (!token || !issueId) {
+    if (!hasAuth || !issueId) {
       setTypingUsers([]);
       return;
     }
@@ -135,7 +150,8 @@ export function useIssueComments({
       fetching = true;
       try {
         const res = await fetchWithAuth(`/api/issues/${issueId}/typing`, {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
+          headers: buildAuthHeaders(token),
         });
         if (!res.ok || cancelled) return;
         const data = (await res.json()) as { typingUsers?: TypingUser[] };
@@ -175,10 +191,8 @@ export function useIssueComments({
       notifyTyping({ isTyping: false, isInternal });
       const response = await fetchWithAuth(`/api/issues/${issueId}/comments`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
+        headers: buildAuthHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ content, imageUrl, isInternal }),
       });
       if (!response.ok) {
@@ -248,10 +262,8 @@ export function useIssueComments({
     }) => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/comments/${commentId}`, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
+        headers: buildAuthHeaders(token, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           content,
           ...(imageUrl !== undefined ? { imageUrl } : {}),
@@ -275,7 +287,8 @@ export function useIssueComments({
     mutationFn: async (commentId: string) => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/comments/${commentId}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: buildAuthHeaders(token),
       });
       if (!response.ok) {
         throw new Error(await readApiErrorMessage(response, 'Failed to delete comment'));

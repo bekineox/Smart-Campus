@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Building2, Check, Loader2, Plus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { MAX_SAVED_CAMPUS_ZONES } from '@/shared';
@@ -30,6 +30,12 @@ export function SavedCampusZonesPicker({
     dedupeSavedZones(savedZones)
   );
   const [customZone, setCustomZone] = useState('');
+
+  const normalizedSavedZones = dedupeSavedZones(savedZones);
+  const savedZonesKey = normalizedSavedZones.join('\u0000');
+  useEffect(() => {
+    setDraftZones(savedZonesKey ? savedZonesKey.split('\u0000') : []);
+  }, [savedZonesKey]);
 
   const effectiveZones = submitLabel ? draftZones : savedZones;
   const optionList = dedupeSavedZones(

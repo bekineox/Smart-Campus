@@ -13,7 +13,7 @@ import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-inva
 
 interface AffectedStatusProps {
   issueId: string;
-  token: string;
+  token?: string | null;
   isAffected: boolean;
 }
 
@@ -27,14 +27,20 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
     void invalidateStudentIssueCaches(queryClient, issueId);
   };
 
+  const authHeaders = (extra?: Record<string, string>) => {
+    const headers: Record<string, string> = { ...(extra ?? {}) };
+    if (token && token !== '__smart_campus_cookie_auth__') {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    return headers;
+  };
+
   const markAffectedMutation = useMutation({
     mutationFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/affected`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           building: building.trim() || undefined,
           floor: floor.trim() || undefined,
@@ -57,7 +63,8 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
     mutationFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/affected`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
+        headers: authHeaders(),
       });
       if (!response.ok) {
         throw new Error(await readApiErrorMessage(response, 'Failed to remove affected status'));
