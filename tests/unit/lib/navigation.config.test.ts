@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { isRouteActive, getNavigationForRole, injectManagerExtras, type PortalConfig, type NavItem } from '@/lib/navigation.config';
+import {
+  isRouteActive,
+  getNavigationForRole,
+  injectManagerExtras,
+  isStaffManagerOnlyRoute,
+  type PortalConfig,
+  type NavItem,
+} from '@/lib/navigation.config';
 import { LayoutDashboard } from 'lucide-react';
 
 describe('navigation.config', () => {
@@ -133,6 +140,17 @@ describe('navigation.config', () => {
       expect(items.length).toBe(2);
       expect(items[0].label).toBe('Dashboard');
       expect(items[1].label).toBe('Extra'); // Inserted at the end
+    });
+  });
+
+  describe('isStaffManagerOnlyRoute', () => {
+    it('flags manager-only department routes while allowing scanned QR preview for all technicians', () => {
+      expect(isStaffManagerOnlyRoute('/department/team')).toBe(true);
+      expect(isStaffManagerOnlyRoute('/department/preventive')).toBe(true);
+      expect(isStaffManagerOnlyRoute('/department/qr-stickers')).toBe(true);
+      expect(isStaffManagerOnlyRoute('/department/qr-stickers/preview')).toBe(false);
+      expect(isStaffManagerOnlyRoute('/department/issues')).toBe(false);
+      expect(isStaffManagerOnlyRoute('/department/dashboard')).toBe(false);
     });
   });
 });

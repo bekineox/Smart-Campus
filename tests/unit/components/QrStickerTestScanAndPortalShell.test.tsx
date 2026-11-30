@@ -2,12 +2,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortalShell } from '@/components/layout/portal-shell';
+import { STAFF_MANAGER_ROUTES } from '@/lib/navigation.config';
 import ReportIssueQrRedirectPage from '@/app/report-issue/page';
 import { QrStickerPreviewClient } from '@/features/issues/components/QrStickerPreviewClient';
+import { QrStickerStudio } from '@/features/issues/components/QrStickerStudio';
 
 const fetchMock = vi.fn();
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
+let currentPathname = '/admin/qr-stickers/preview';
 let currentSearchParams = new URLSearchParams(
   'building=Science+Building&room=Lab+204&assetId=ASSET-SCI-204&category=CLASSROOM&lat=9.0348&lng=38.7621'
 );
@@ -15,7 +18,7 @@ let currentSearchParams = new URLSearchParams(
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: pushMock, replace: replaceMock }),
   useSearchParams: () => currentSearchParams,
-  usePathname: () => '/admin/qr-stickers/preview',
+  usePathname: () => currentPathname,
 }));
 
 vi.mock('@/lib/api', () => ({
@@ -47,6 +50,7 @@ function renderWithQuery(ui: React.ReactNode) {
 describe('QR Test Scan role routing & PortalShell session preservation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    currentPathname = '/admin/qr-stickers/preview';
     currentSearchParams = new URLSearchParams(
       'building=Science+Building&room=Lab+204&assetId=ASSET-SCI-204&category=CLASSROOM&lat=9.0348&lng=38.7621'
     );
@@ -166,5 +170,108 @@ describe('QR Test Scan role routing & PortalShell session preservation', () => {
     await waitFor(() => {
       expect(screen.getByText('Projector bulb dim in Lab 204')).toBeInTheDocument();
     });
+  });
+
+  it('PortalShell blocks non-manager technicians from manager-only department routes and redirects', async () => {
+    currentPathname = '/department/qr-stickers';
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ id: 'tech-1', role: 'STAFF', isManager: false, name: 'Alex Tech' }),
+        { status: 200 }
+      )
+    );
+
+    render(
+      <PortalShell
+        requiredRole="STAFF"
+        managerOnlyRoutes={STAFF_MANAGER_ROUTES}
+        nonManagerFallbackRoute="/department/dashboard"
+      >
+        <div>Secret Sticker Studio</div>
+      </PortalShell>
+    );
+
+    expect(screen.queryByText('Secret Sticker Studio')).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(replaceMock).toHaveBeenCalledWith('/department/dashboard');
+    });
+    expect(screen.queryByText('Secret Sticker Studio')).not.toBeInTheDocument();
+  });
+
+  it('PortalShell allows managers on /department/qr-stickers and regular technicians on /department/qr-stickers/preview', async () => {
+    currentPathname = '/department/qr-stickers';
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ id: 'mgr-1', role: 'STAFF', isManager: true, name: 'Manager' }),
+        { status: 200 }
+      )
+    );
+
+    const { unmount } = render(
+      <PortalShell
+        requiredRole="STAFF"
+        managerOnlyRoutes={STAFF_MANAGER_ROUTES}
+        nonManagerFallbackRoute="/department/dashboard"
+      >
+        <div>Manager Sticker Studio</div>
+      </PortalShell>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Manager Sticker Studio')).toBeInTheDocument();
+    });
+    expect(replaceMock).not.toHaveBeenCalled();
+    unmount();
+
+    vi.clearAllMocks();
+    currentPathname = '/department/qr-stickers/preview';
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ id: 'tech-1', role: 'STAFF', isManager: false, name: 'Alex Tech' }),
+        { status: 200 }
+      )
+    );
+
+    render(
+      <PortalShell
+        requiredRole="STAFF"
+        managerOnlyRoutes={STAFF_MANAGER_ROUTES}
+        nonManagerFallbackRoute="/department/dashboard"
+      >
+        <div>Field Scan Preview</div>
+      </PortalShell>
+    );
+
+    expect(screen.getByText('Field Scan Preview')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalled();
+    });
+    expect(replaceMock).not.toHaveBeenCalled();
+  });
+
+  it('QrStickerStudio hides creation form and shows manager guard when technician is not a manager', async () => {
+    currentPathname = '/department/qr-stickers';
+    fetchMock.mockImplementation((url: string) => {
+      if (url === '/api/auth/profile') {
+        return Promise.resolve(
+          new Response(JSON.stringify({ id: 'tech-1', role: 'STAFF', isManager: false }), { status: 200 })
+        );
+      }
+      if (url === '/api/categories') {
+        return Promise.resolve(new Response(JSON.stringify({ categories: [], reportable: [] }), { status: 200 }));
+      }
+      if (url === '/api/assets') {
+        return Promise.resolve(new Response(JSON.stringify({ assets: [], buildings: [] }), { status: 200 }));
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    render(<QrStickerStudio portal="department" />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Manager access required')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Create Room / Asset Sticker')).not.toBeInTheDocument();
   });
 });

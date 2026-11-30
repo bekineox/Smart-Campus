@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Loader2, ShieldAlert } from 'lucide-react';
 import Sidebar from '@/components/layout/sidebar';
 import {
   useSidebar,
@@ -9,6 +10,7 @@ import {
   SIDEBAR_COLLAPSED_WIDTH,
 } from '@/components/layout/sidebar-context';
 import { fetchWithAuth, markAuthenticated } from '@/lib/api';
+import { isRouteActive } from '@/lib/navigation.config';
 
 type PortalRole = 'ADMIN' | 'STAFF' | 'STUDENT';
 
@@ -18,9 +20,16 @@ const ROLE_DASHBOARD_HOME: Record<PortalRole, string> = {
   STUDENT: '/student/dashboard',
 };
 
+interface ManagerRouteRule {
+  href: string;
+  exact?: boolean;
+}
+
 interface PortalShellProps {
   requiredRole: PortalRole;
   maxWidth?: boolean;
+  managerOnlyRoutes?: ReadonlyArray<ManagerRouteRule>;
+  nonManagerFallbackRoute?: string;
   children: React.ReactNode;
 }
 
@@ -30,10 +39,26 @@ interface PortalShellProps {
 export function PortalShell({
   requiredRole,
   maxWidth = false,
+  managerOnlyRoutes,
+  nonManagerFallbackRoute,
   children,
 }: PortalShellProps) {
   const router = useRouter();
+  const routerRef = useRef(router);
+  useEffect(() => {
+    routerRef.current = router;
+  }, [router]);
+  const pathname = usePathname() || '';
   const { collapsed, isMobile } = useSidebar();
+
+  const [verifiedAccess, setVerifiedAccess] = useState<{
+    role: string;
+    isManager: boolean;
+  } | null>(null);
+
+  const isManagerOnlyPath = Boolean(
+    managerOnlyRoutes?.some((route) => isRouteActive(pathname, route.href, route.exact)),
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -43,30 +68,65 @@ export function PortalShell({
         credentials: 'include',
       });
       if (!response.ok) {
-        router.push('/login');
+        routerRef.current.push('/login');
         return;
       }
       const profile = await response.json();
       if (cancelled) return;
+      const isManager = Boolean(profile.isManager);
+      setVerifiedAccess({ role: profile.role, isManager });
+
       if (profile.role !== requiredRole) {
         const homeRoute = ROLE_DASHBOARD_HOME[profile.role as PortalRole] ?? '/login';
-        router.replace(homeRoute);
+        routerRef.current.replace(homeRoute);
         return;
       }
+
       markAuthenticated(profile);
+
+      if (isManagerOnlyPath && !isManager) {
+        routerRef.current.replace(nonManagerFallbackRoute ?? ROLE_DASHBOARD_HOME[requiredRole]);
+      }
     }
 
-    verifySession().catch(() => router.push('/login'));
+    verifySession().catch(() => routerRef.current.push('/login'));
     return () => {
       cancelled = true;
     };
-  }, [router, requiredRole]);
+  }, [requiredRole, isManagerOnlyPath, nonManagerFallbackRoute]);
 
   const marginLeft = isMobile
     ? 0
     : collapsed
       ? SIDEBAR_COLLAPSED_WIDTH
       : SIDEBAR_WIDTH;
+
+  const isCheckingManagerAccess = isManagerOnlyPath && verifiedAccess === null;
+  const isDeniedManagerAccess =
+    isManagerOnlyPath &&
+    verifiedAccess !== null &&
+    (verifiedAccess.role !== requiredRole || !verifiedAccess.isManager);
+
+  const content = isCheckingManagerAccess ? (
+    <div className="flex min-h-[60vh] items-center justify-center p-6">
+      <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        Verifying manager access...
+      </div>
+    </div>
+  ) : isDeniedManagerAccess ? (
+    <div className="flex min-h-[60vh] items-center justify-center p-6">
+      <div className="max-w-sm rounded-xl border border-border bg-card p-6 text-center shadow-xs space-y-2">
+        <ShieldAlert className="mx-auto h-7 w-7 text-amber-600" />
+        <h2 className="text-[15px] font-semibold text-foreground">Manager access required</h2>
+        <p className="text-[12.5px] text-muted-foreground">
+          Redirecting you back to your department workspace...
+        </p>
+      </div>
+    </div>
+  ) : (
+    children
+  );
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -76,9 +136,9 @@ export function PortalShell({
         style={{ marginLeft }}
       >
         {maxWidth ? (
-          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+          <div className="mx-auto w-full max-w-[1440px]">{content}</div>
         ) : (
-          children
+          content
         )}
       </main>
     </div>

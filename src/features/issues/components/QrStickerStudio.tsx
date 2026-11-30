@@ -12,6 +12,7 @@ import {
   Plus,
   Printer,
   QrCode,
+  ShieldAlert,
   Square,
   Trash2,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ import {
 } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { fetchWithAuth } from '@/lib/api';
@@ -79,8 +81,36 @@ function QrSvgImage({ url, label }: { url: string; label: string }) {
 }
 
 export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) {
+  const [canManageStickers, setCanManageStickers] = useState(portal === 'admin');
+  const [checkingAccess, setCheckingAccess] = useState(portal === 'department');
   const { reportableCategories } = useIssueCategories();
   const { assets: persistedAssets, setAssets: setPersistedAssets } = useCampusAssets();
+
+  useEffect(() => {
+    if (portal === 'admin') {
+      setCanManageStickers(true);
+      setCheckingAccess(false);
+      return;
+    }
+
+    let cancelled = false;
+    fetchWithAuth('/api/auth/profile')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((profile) => {
+        if (cancelled) return;
+        setCanManageStickers(Boolean(profile?.isManager));
+      })
+      .catch(() => {
+        if (!cancelled) setCanManageStickers(false);
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingAccess(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [portal]);
   const [origin, setOrigin] = useState('https://smart-campus.app');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [hasInitializedSelection, setHasInitializedSelection] = useState(false);
@@ -243,20 +273,39 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
               </PageHeaderDescription>
             </div>
             <PageHeaderActions>
-              <Button
-                type="button"
-                size="sm"
-                disabled={visibleStickers.length === 0}
-                onClick={handlePrint}
-                className="h-9 gap-1.5"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                Print Selected Stickers ({visibleStickers.length})
-              </Button>
+              {canManageStickers && (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={visibleStickers.length === 0}
+                  onClick={handlePrint}
+                  className="h-9 gap-1.5"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Print Selected Stickers ({visibleStickers.length})
+                </Button>
+              )}
             </PageHeaderActions>
           </PageHeader>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+          {checkingAccess ? (
+            <div className="flex items-center justify-center rounded-xl border border-border bg-card py-16 text-[13px] font-medium text-muted-foreground shadow-xs">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Checking department permissions...
+            </div>
+          ) : !canManageStickers ? (
+            <EmptyState
+              icon={ShieldAlert}
+              title="Manager access required"
+              description="QR room sticker management is restricted to department managers and campus administrators."
+              action={
+                <Link href="/department/issues">
+                  <Button size="sm">Back to Work Queue</Button>
+                </Link>
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
             {/* Custom Room Sticker Creator */}
             <Card className="h-fit py-0 shadow-xs">
               <div className="border-b border-border px-5 py-3.5">
@@ -484,9 +533,11 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
               </CardContent>
             </Card>
           </div>
+          )}
         </div>
 
         {/* Printable Cut-Out Sticker Grid (Visible on screen as live preview AND in @media print) */}
+        {!checkingAccess && canManageStickers && (
         <section aria-label="Printable QR sticker sheet" className="space-y-3">
           <div className="flex items-center justify-between print:hidden">
             <h2 className="flex items-center gap-2 text-[15px] font-semibold text-foreground">
@@ -545,6 +596,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
             </div>
           )}
         </section>
+        )}
       </PageContainer>
     </div>
   );

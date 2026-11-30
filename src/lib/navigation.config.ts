@@ -254,6 +254,23 @@ const staffManagerTeamGroup: NavGroup = {
 
 // ─── Student Navigation ──────────────────────────────────────────────────────
 
+/**
+ * Routes under /department that require `isManager === true`.
+ * `/department/qr-stickers` uses exact matching so all technicians can still
+ * open `/department/qr-stickers/preview` after scanning a room QR code.
+ */
+export const STAFF_MANAGER_ROUTES: ReadonlyArray<{ href: string; exact?: boolean }> =
+  staffManagerTeamGroup.items.map((item) => ({
+    href: item.href,
+    ...(item.href === '/department/qr-stickers' ? { exact: true } : {}),
+  }));
+
+export function isStaffManagerOnlyRoute(pathname: string): boolean {
+  return STAFF_MANAGER_ROUTES.some((route) =>
+    isRouteActive(pathname, route.href, route.exact),
+  );
+}
+
 const studentNavigation: PortalConfig = {
   logoIcon: GraduationCap,
   logoText: 'Student Portal',
