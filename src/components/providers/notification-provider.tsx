@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef, useContext } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
+import { fetchWithAuth } from '@/lib/api';
 import { useNotificationStream, RealtimeNotification } from '@/features/notifications/hooks/use-notification-stream';
 import { useSession } from '@/components/providers/session-provider';
 import { Bell, X, ExternalLink } from 'lucide-react';
@@ -10,6 +12,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<RealtimeNotification[]>([]);
   const router = useRouter();
+  const queryClient = useContext(QueryClientContext);
   const { roleBasePath } = useSession();
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -48,6 +51,19 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
   const handleToastClick = (toast: RealtimeNotification) => {
     removeToast(toast.id);
+    if (!toast.read) {
+      queryClient?.setQueryData<RealtimeNotification[]>(['notifications'], (old) =>
+        old ? old.map((n) => (n.id === toast.id ? { ...n, read: true } : n)) : old
+      );
+      void fetchWithAuth(`/api/notifications/${toast.id}/read`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+        .then(() => {
+          queryClient?.invalidateQueries({ queryKey: ['notifications'] });
+        })
+        .catch(() => {});
+    }
     if (toast.issueId) {
       router.push(`${roleBasePath}/issues/${toast.issueId}`);
     }

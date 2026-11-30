@@ -73,16 +73,33 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
   const unreadNotifications = notifications?.filter((n) => !n.read) ?? [];
   const unreadCount = unreadNotifications.length;
 
+  const markReadMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetchWithAuth(`/api/notifications/${id}/read`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error('Failed to mark notification as read');
+      return res.json();
+    },
+    onMutate: (id: string) => {
+      queryClient.setQueryData<Notification[]>(['notifications'], (old) =>
+        old ? old.map((n) => (n.id === id ? { ...n, read: true } : n)) : old
+      );
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
   const markAllReadMutation = useMutation({
     mutationFn: async () => {
-      await Promise.all(
-        unreadNotifications.map((n) =>
-          fetchWithAuth(`/api/notifications/${n.id}/read`, {
-            method: 'POST',
-            credentials: 'include',
-          })
-        )
-      );
+      const res = await fetchWithAuth('/api/notifications/read-all', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error('Failed to mark all notifications as read');
+      return res.json();
     },
     onSuccess: () => {
       queryClient.setQueryData<Notification[]>(['notifications'], (old) =>
@@ -299,7 +316,12 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                     <Link
                       key={notif.id}
                       href={notif.issueId ? `${roleBasePath}/issues/${notif.issueId}` : `${roleBasePath}/notifications`}
-                      onClick={() => setIsNotifOpen(false)}
+                      onClick={() => {
+                        if (!notif.read) {
+                          markReadMutation.mutate(notif.id);
+                        }
+                        setIsNotifOpen(false);
+                      }}
                       className={cn(
                         'flex items-start gap-3 px-4 py-3 hover:bg-secondary/60 transition-colors border-b border-border/40 last:border-0',
                         !notif.read && 'bg-accent/35',

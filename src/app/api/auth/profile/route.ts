@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import {
   normalizeStaffSpecialty,
+  NotificationPreferencesSchema,
   SavedCampusZonesSchema,
   StaffAvailabilityEnum,
   StaffSpecialtySchema,
@@ -12,6 +13,10 @@ import {
   getStudentSavedZones,
   setStudentSavedZones,
 } from '@/features/issues/services/building-watch.service';
+import {
+  getStudentNotificationPreferences,
+  setStudentNotificationPreferences,
+} from '@/features/notifications/services/notification-preferences.service';
 import { hasUserConfiguredPassword } from '@/lib/password-reset';
 
 const UpdateProfileSchema = z
@@ -20,6 +25,7 @@ const UpdateProfileSchema = z
     availability: StaffAvailabilityEnum.optional(),
     specialty: StaffSpecialtySchema,
     savedZones: SavedCampusZonesSchema.optional(),
+    notificationPreferences: NotificationPreferencesSchema.partial().optional(),
   })
   .strict();
 
@@ -47,8 +53,16 @@ export async function GET(req: Request) {
     const baseUser = dbUser ?? user;
     const hasPassword = await hasUserConfiguredPassword(user.id);
     if (baseUser.role === 'STUDENT') {
-      const savedZones = await getStudentSavedZones(user.id);
-      return NextResponse.json({ ...baseUser, hasPassword, savedZones });
+      const [savedZones, notificationPreferences] = await Promise.all([
+        getStudentSavedZones(user.id),
+        getStudentNotificationPreferences(user.id),
+      ]);
+      return NextResponse.json({
+        ...baseUser,
+        hasPassword,
+        savedZones,
+        notificationPreferences,
+      });
     }
     return NextResponse.json({ ...baseUser, hasPassword });
   } catch {
@@ -93,14 +107,25 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const { savedZones, specialty, ...restFields } = parsed.data;
+    if (parsed.data.notificationPreferences !== undefined && user.role !== 'STUDENT') {
+      return NextResponse.json(
+        { message: 'Notification preferences are only supported for student profiles.' },
+        { status: 403 }
+      );
+    }
+
+    const { savedZones, notificationPreferences, specialty, ...restFields } = parsed.data;
     const normalizedSpecialty = normalizeStaffSpecialty(specialty);
     const userFields = {
       ...restFields,
       ...(normalizedSpecialty !== undefined ? { specialty: normalizedSpecialty } : {}),
     };
 
-    if (Object.keys(userFields).length === 0 && savedZones === undefined) {
+    if (
+      Object.keys(userFields).length === 0 &&
+      savedZones === undefined &&
+      notificationPreferences === undefined
+    ) {
       return NextResponse.json(
         { message: 'No valid profile fields provided' },
         { status: 400 }
@@ -110,6 +135,15 @@ export async function PATCH(req: Request) {
     let nextSavedZones: string[] | undefined;
     if (savedZones !== undefined) {
       nextSavedZones = await setStudentSavedZones(user, savedZones, req);
+    }
+
+    let nextNotificationPreferences;
+    if (notificationPreferences !== undefined) {
+      nextNotificationPreferences = await setStudentNotificationPreferences(
+        user,
+        notificationPreferences,
+        req
+      );
     }
 
     const updatedUser =
@@ -145,9 +179,17 @@ export async function PATCH(req: Request) {
           });
 
     if (user.role === 'STUDENT') {
-      const resolvedZones =
-        nextSavedZones ?? (await getStudentSavedZones(user.id));
-      return NextResponse.json({ ...(updatedUser ?? user), savedZones: resolvedZones });
+      const [resolvedZones, resolvedPrefs] = await Promise.all([
+        nextSavedZones !== undefined ? Promise.resolve(nextSavedZones) : getStudentSavedZones(user.id),
+        nextNotificationPreferences !== undefined
+          ? Promise.resolve(nextNotificationPreferences)
+          : getStudentNotificationPreferences(user.id),
+      ]);
+      return NextResponse.json({
+        ...(updatedUser ?? user),
+        savedZones: resolvedZones,
+        notificationPreferences: resolvedPrefs,
+      });
     }
 
     return NextResponse.json(updatedUser);

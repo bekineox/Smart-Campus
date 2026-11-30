@@ -1,10 +1,11 @@
 'use client';
 
-import { fetchWithAuth } from '@/lib/api';
+import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, Bell, Check, CheckCheck, Clock } from 'lucide-react';
+import { ArrowRight, Bell, Check, CheckCheck, Clock, Trash2 } from 'lucide-react';
+import { fetchWithAuth } from '@/lib/api';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
@@ -13,6 +14,7 @@ import {
   PageHeaderDescription,
   PageHeaderActions,
 } from '@/components/layout/page-header';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
 import { Button } from '@/components/ui/button';
@@ -27,19 +29,34 @@ export interface NotificationItem {
   createdAt: string;
 }
 
+interface PaginatedNotificationsResponse {
+  data: NotificationItem[];
+  meta: {
+    total: number;
+    unreadCount: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
 interface NotificationsPageClientProps {
   getIssueUrl: (issueId: string) => string;
 }
+
+const PAGE_LIMIT = 20;
 
 function NotificationRow({
   notification,
   getIssueUrl,
   onMarkRead,
+  onDelete,
   onNavigate,
 }: {
   notification: NotificationItem;
   getIssueUrl: (issueId: string) => string;
   onMarkRead: (id: string) => void;
+  onDelete: (id: string) => void;
   onNavigate?: (issueId: string) => void;
 }) {
   const href = notification.issueId ? getIssueUrl(notification.issueId) : null;
@@ -112,7 +129,7 @@ function NotificationRow({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         {!notification.read && (
           <>
             <span className="h-2 w-2 rounded-full bg-primary" aria-label="Unread" />
@@ -129,6 +146,17 @@ function NotificationRow({
             </Button>
           </>
         )}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => onDelete(notification.id)}
+          className="h-8 w-8 text-muted-foreground opacity-80 transition-opacity hover:bg-destructive/10 hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+          title="Delete notification"
+          aria-label="Delete notification"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
       </div>
     </div>
   );
@@ -138,12 +166,18 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data: notifications = [], isLoading } = useQuery<NotificationItem[]>({
-    queryKey: ['notifications'],
+  const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const { data: responsePayload, isLoading } = useQuery<
+    PaginatedNotificationsResponse | NotificationItem[]
+  >({
+    queryKey: ['notifications', 'paginated', currentPage, filter],
     queryFn: async () => {
-      const response = await fetchWithAuth('/api/notifications', {
-        credentials: 'include',
-      });
+      const response = await fetchWithAuth(
+        `/api/notifications?paginated=true&page=${currentPage}&limit=${PAGE_LIMIT}&filter=${filter}`,
+        { credentials: 'include' }
+      );
       if (!response.ok) {
         if (response.status === 401) {
           router.push('/login');
@@ -154,6 +188,40 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
     },
   });
 
+  const normalized: PaginatedNotificationsResponse = Array.isArray(responsePayload)
+    ? (() => {
+        const unreadCount = responsePayload.filter((n) => !n.read).length;
+        const filtered =
+          filter === 'unread' ? responsePayload.filter((n) => !n.read) : responsePayload;
+        return {
+          data: filtered,
+          meta: {
+            total: filtered.length,
+            unreadCount,
+            page: currentPage,
+            limit: PAGE_LIMIT,
+            totalPages: Math.max(1, Math.ceil(filtered.length / PAGE_LIMIT)),
+          },
+        };
+      })()
+    : responsePayload ?? {
+        data: [],
+        meta: {
+          total: 0,
+          unreadCount: 0,
+          page: currentPage,
+          limit: PAGE_LIMIT,
+          totalPages: 0,
+        },
+      };
+
+  const notifications = normalized.data;
+  const meta = normalized.meta;
+
+  const invalidateAllNotificationQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['notifications'] });
+  };
+
   const readMutation = useMutation({
     mutationFn: async (id: string) => {
       const response = await fetchWithAuth(`/api/notifications/${id}/read`, {
@@ -163,31 +231,52 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
       if (!response.ok) throw new Error('Failed to mark as read');
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    },
+    onSuccess: invalidateAllNotificationQueries,
   });
 
   const markAllMutation = useMutation({
     mutationFn: async () => {
-      const unread = notifications.filter((n) => !n.read);
-      await Promise.all(
-        unread.map((n) =>
-          fetchWithAuth(`/api/notifications/${n.id}/read`, {
-            method: 'POST',
-            credentials: 'include',
-          })
-        )
-      );
+      const response = await fetchWithAuth('/api/notifications/read-all', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!response.ok) throw new Error('Failed to mark all as read');
+      return response.json();
+    },
+    onSuccess: invalidateAllNotificationQueries,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await fetchWithAuth(`/api/notifications/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (!response.ok) throw new Error('Failed to delete notification');
+      return response.json();
+    },
+    onSuccess: invalidateAllNotificationQueries,
+  });
+
+  const clearReadMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetchWithAuth('/api/notifications?readOnly=true', {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (!response.ok) throw new Error('Failed to clear read notifications');
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      setCurrentPage(1);
+      invalidateAllNotificationQueries();
     },
   });
 
   const unreadNotifications = notifications.filter((n) => !n.read);
   const earlierNotifications = notifications.filter((n) => n.read);
-  const unreadCount = unreadNotifications.length;
+  const unreadCount = meta.unreadCount;
+  const hasReadItems = earlierNotifications.length > 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -202,8 +291,8 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
             </PageHeaderDescription>
           </div>
 
-          {unreadCount > 0 && (
-            <PageHeaderActions>
+          <PageHeaderActions>
+            {unreadCount > 0 && (
               <Button
                 variant="outline"
                 size="sm"
@@ -214,17 +303,86 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
                 <CheckCheck className="mr-1.5 h-4 w-4" />
                 Mark all as read ({unreadCount})
               </Button>
-            </PageHeaderActions>
-          )}
+            )}
+            {hasReadItems && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => clearReadMutation.mutate()}
+                disabled={clearReadMutation.isPending}
+                className="h-9 text-muted-foreground hover:text-destructive"
+              >
+                <Trash2 className="mr-1.5 h-4 w-4" />
+                Clear read
+              </Button>
+            )}
+          </PageHeaderActions>
         </PageHeader>
+
+        <div
+          className="mb-5 flex flex-wrap items-center gap-1.5"
+          role="tablist"
+          aria-label="Filter notifications"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'all'}
+            onClick={() => {
+              setFilter('all');
+              setCurrentPage(1);
+            }}
+            className={cn(
+              'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer',
+              filter === 'all'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'border border-border bg-card text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+            )}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'unread'}
+            onClick={() => {
+              setFilter('unread');
+              setCurrentPage(1);
+            }}
+            className={cn(
+              'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer',
+              filter === 'unread'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'border border-border bg-card text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+            )}
+          >
+            <span>Unread</span>
+            {unreadCount > 0 && (
+              <span
+                className={cn(
+                  'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
+                  filter === 'unread'
+                    ? 'bg-primary-foreground/20 text-primary-foreground'
+                    : 'bg-secondary text-muted-foreground'
+                )}
+              >
+                {unreadCount}
+              </span>
+            )}
+          </button>
+        </div>
 
         {isLoading ? (
           <CardSkeletonList count={4} columns="grid-cols-1" />
         ) : notifications.length === 0 ? (
           <EmptyState
             icon={Bell}
-            title="All caught up"
-            description="No notifications right now. We will alert you when there are updates on campus issues."
+            title={filter === 'unread' ? 'No unread notifications' : 'All caught up'}
+            description={
+              filter === 'unread'
+                ? 'Every notification has been read. Switch to All to review earlier updates.'
+                : 'No notifications right now. We will alert you when there are updates on campus issues.'
+            }
           />
         ) : (
           <div className="space-y-6">
@@ -246,6 +404,7 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
                         notification={notification}
                         getIssueUrl={getIssueUrl}
                         onMarkRead={(id) => readMutation.mutate(id)}
+                        onDelete={(id) => deleteMutation.mutate(id)}
                       />
                     ))}
                   </CardContent>
@@ -271,12 +430,21 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
                         notification={notification}
                         getIssueUrl={getIssueUrl}
                         onMarkRead={(id) => readMutation.mutate(id)}
+                        onDelete={(id) => deleteMutation.mutate(id)}
                       />
                     ))}
                   </CardContent>
                 </Card>
               </section>
             )}
+
+            <PaginationBar
+              page={meta.page}
+              totalPages={meta.totalPages}
+              totalItems={meta.total}
+              pageSize={meta.limit}
+              onPageChange={setCurrentPage}
+            />
           </div>
         )}
       </PageContainer>

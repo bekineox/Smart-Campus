@@ -8,20 +8,22 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
-import { Loader2, User, Check, X, Key, Monitor } from 'lucide-react';
+import { Loader2, User, Check, X, Key, Monitor, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 import { ProfileIssue, computeStudentProfileStats } from './_components/constants';
 import { GeneralTab } from './_components/GeneralTab';
 import { SecurityTab } from '@/features/users/components/profile/SecurityTab';
 import { SessionsTab } from '@/features/users/components/profile/SessionsTab';
+import { NotificationPreferencesCard } from '@/features/notifications/components/NotificationPreferencesCard';
+import type { NotificationPreferences } from '@/shared';
 
 export default function StudentProfilePage() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
   // Tab State
-  const [activeTab, setActiveTab] = useState<'general' | 'security' | 'sessions'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'notifications' | 'security' | 'sessions'>('general');
 
   // Notifications
   const [errorMsg, setErrorMsg] = useState('');
@@ -82,9 +84,13 @@ export default function StudentProfilePage() {
     enabled: activeTab === 'sessions',
   });
 
-  // Mutation to update profile details or saved campus zones
+  // Mutation to update profile details, saved campus zones, or notification preferences
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: { name?: string; savedZones?: string[] }) => {
+    mutationFn: async (data: {
+      name?: string;
+      savedZones?: string[];
+      notificationPreferences?: Partial<NotificationPreferences>;
+    }) => {
       const res = await fetchWithAuth('/api/auth/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -101,6 +107,8 @@ export default function StudentProfilePage() {
       if (variables.savedZones !== undefined) {
         queryClient.invalidateQueries({ queryKey: ['student-building-watch'] });
         setSuccessMsg('Saved campus buildings updated!');
+      } else if (variables.notificationPreferences !== undefined) {
+        setSuccessMsg('Notification preferences updated!');
       } else {
         setSuccessMsg('Profile updated successfully!');
       }
@@ -314,6 +322,21 @@ export default function StudentProfilePage() {
 
                 <button
                   type="button"
+                  onClick={() => setActiveTab('notifications')}
+                  className={cn(
+                    'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
+                    activeTab === 'notifications'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+                  )}
+                  aria-label="Notification Settings"
+                >
+                  <Bell className="w-4 h-4" />
+                  Notifications
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setActiveTab('security')}
                   className={cn(
                     'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
@@ -364,6 +387,16 @@ export default function StudentProfilePage() {
                  upvotesReceived={upvotesReceived}
                  myIssues={myIssues}
                  router={router}
+               />
+             )}
+
+             {activeTab === 'notifications' && (
+               <NotificationPreferencesCard
+                 initialPreferences={profile?.notificationPreferences}
+                 isSaving={updateProfileMutation.isPending}
+                 onSave={(notificationPreferences) =>
+                   updateProfileMutation.mutate({ notificationPreferences })
+                 }
                />
              )}
 

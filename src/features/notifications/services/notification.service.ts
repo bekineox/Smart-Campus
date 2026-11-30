@@ -1,11 +1,21 @@
 import { prisma } from '@/lib/prisma';
 import { notificationEmitter } from '@/lib/events';
+import {
+  classifyNotificationPreferenceCategory,
+  getStudentNotificationPreferences,
+} from '@/features/notifications/services/notification-preferences.service';
 
 export async function createNotification(
   userId: string,
   message: string,
   issueId?: string,
 ) {
+  const prefs = await getStudentNotificationPreferences(userId);
+  const category = classifyNotificationPreferenceCategory(message);
+  if (prefs[category] === false) {
+    return null;
+  }
+
   const notification = await prisma.notification.create({
     data: {
       userId,

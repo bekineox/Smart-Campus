@@ -126,6 +126,23 @@ export const WithdrawIssueSchema = z.object({
 });
 export type WithdrawIssueDto = z.infer<typeof WithdrawIssueSchema>;
 
+export const NotificationPreferencesSchema = z.object({
+  issueStatusUpdates: z.boolean().default(true),
+  commentAndMentionAlerts: z.boolean().default(true),
+  buildingWatchAlerts: z.boolean().default(true),
+  verificationReminders: z.boolean().default(true),
+  emailDigestAlerts: z.boolean().default(false),
+});
+export type NotificationPreferences = z.infer<typeof NotificationPreferencesSchema>;
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  issueStatusUpdates: true,
+  commentAndMentionAlerts: true,
+  buildingWatchAlerts: true,
+  verificationReminders: true,
+  emailDigestAlerts: false,
+};
+
 export const MarkAffectedSchema = z.object({
   building: z.string().min(1).max(100).optional(),
   floor: z.string().min(1).max(50).optional(),
