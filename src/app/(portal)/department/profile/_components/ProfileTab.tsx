@@ -1,4 +1,4 @@
-import { Building2, Check, Edit2, Loader2, Mail, Shield, User, X } from 'lucide-react';
+import { Building2, Check, Edit2, Loader2, Mail, Shield, User, Wrench, X } from 'lucide-react';
 import { getAvailabilityLabel } from '@/features/departments/utils/staff-workload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,9 +11,16 @@ interface ProfileTabProps {
   profile: Profile | undefined;
   isEditing: boolean;
   editName: string;
-  updateProfileMutation: UseMutationResult<Profile, Error, { name: string }, unknown>;
+  editSpecialty: string;
+  updateProfileMutation: UseMutationResult<
+    Profile,
+    Error,
+    { name: string; specialty: string | null },
+    unknown
+  >;
   handleSaveProfile: (e: React.FormEvent<HTMLFormElement>) => void;
   setEditName: (name: string) => void;
+  setEditSpecialty: (specialty: string) => void;
   setIsEditing: (editing: boolean) => void;
 }
 
@@ -21,9 +28,11 @@ export function ProfileTab({
   profile,
   isEditing,
   editName,
+  editSpecialty,
   updateProfileMutation,
   handleSaveProfile,
   setEditName,
+  setEditSpecialty,
   setIsEditing,
 }: ProfileTabProps) {
   const isManager = profile?.isManager ?? false;
@@ -66,6 +75,7 @@ export function ProfileTab({
               size="sm"
               onClick={() => {
                 setEditName(profile?.name || '');
+                setEditSpecialty(profile?.specialty || '');
                 setIsEditing(true);
               }}
               className="h-9 gap-1.5"
@@ -94,6 +104,23 @@ export function ProfileTab({
               />
             </div>
 
+            <div className="space-y-1.5">
+              <Label htmlFor="specialty" className="text-[13px] font-medium text-foreground">
+                Trade Specialty <span className="font-normal text-muted-foreground">(Optional)</span>
+              </Label>
+              <Input
+                id="specialty"
+                value={editSpecialty}
+                onChange={(e) => setEditSpecialty(e.target.value)}
+                placeholder="e.g. Plumbing, High-Voltage Electrical, HVAC"
+                maxLength={80}
+                className="h-10"
+              />
+              <p className="text-[11.5px] text-muted-foreground">
+                Shown in team rosters and dispatch pickers. Leave blank to clear.
+              </p>
+            </div>
+
             <div className="flex gap-2 pt-1">
               <Button
                 type="submit"
@@ -114,6 +141,7 @@ export function ProfileTab({
                 size="sm"
                 onClick={() => {
                   setEditName(profile?.name || '');
+                  setEditSpecialty(profile?.specialty || '');
                   setIsEditing(false);
                 }}
                 className="h-9 px-3"
@@ -124,7 +152,7 @@ export function ProfileTab({
             </div>
           </form>
         ) : (
-          <dl className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-1">
               <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <User className="h-3.5 w-3.5" />
@@ -150,6 +178,18 @@ export function ProfileTab({
               </dt>
               <dd className="text-[14px] font-medium text-foreground">
                 {profile?.department?.name || 'Unassigned'}
+              </dd>
+            </div>
+
+            <div className="space-y-1">
+              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <Wrench className="h-3.5 w-3.5" />
+                Trade Specialty
+              </dt>
+              <dd className="text-[14px] font-medium text-foreground">
+                {profile?.specialty || (
+                  <span className="font-normal text-muted-foreground">Not specified</span>
+                )}
               </dd>
             </div>
           </dl>

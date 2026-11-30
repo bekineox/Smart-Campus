@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { SavedCampusZonesSchema, StaffAvailabilityEnum } from '@/shared';
+import {
+  normalizeStaffSpecialty,
+  SavedCampusZonesSchema,
+  StaffAvailabilityEnum,
+  StaffSpecialtySchema,
+} from '@/shared';
 import {
   getStudentSavedZones,
   setStudentSavedZones,
@@ -12,6 +17,7 @@ const UpdateProfileSchema = z
   .object({
     name: z.string().trim().min(2).max(100).optional(),
     availability: StaffAvailabilityEnum.optional(),
+    specialty: StaffSpecialtySchema,
     savedZones: SavedCampusZonesSchema.optional(),
   })
   .strict();
@@ -71,6 +77,13 @@ export async function PATCH(req: Request) {
       );
     }
 
+    if (parsed.data.specialty !== undefined && user.role !== 'STAFF') {
+      return NextResponse.json(
+        { message: 'Only department staff can set trade specialties.' },
+        { status: 403 }
+      );
+    }
+
     if (parsed.data.savedZones !== undefined && user.role !== 'STUDENT') {
       return NextResponse.json(
         { message: 'Saved campus zones are only supported for student profiles.' },
@@ -78,7 +91,12 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const { savedZones, ...userFields } = parsed.data;
+    const { savedZones, specialty, ...restFields } = parsed.data;
+    const normalizedSpecialty = normalizeStaffSpecialty(specialty);
+    const userFields = {
+      ...restFields,
+      ...(normalizedSpecialty !== undefined ? { specialty: normalizedSpecialty } : {}),
+    };
 
     if (Object.keys(userFields).length === 0 && savedZones === undefined) {
       return NextResponse.json(

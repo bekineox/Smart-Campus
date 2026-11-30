@@ -208,6 +208,13 @@ export const EscalateIssueSchema = z.object({
 });
 export type EscalateIssueDto = z.infer<typeof EscalateIssueSchema>;
 
+export const StaffSpecialtySchema = z.string().trim().max(80).nullable().optional();
+
+export function normalizeStaffSpecialty(raw: string | null | undefined): string | null | undefined {
+  if (raw === undefined) return undefined;
+  return raw?.trim() || null;
+}
+
 export const AdminCreateUserSchema = z.object({
   name: z.string().trim().min(2, 'Full name is required').max(100),
   email: z.string().trim().email('Valid email is required'),
@@ -215,7 +222,7 @@ export const AdminCreateUserSchema = z.object({
   role: RoleEnum.default('STAFF'),
   departmentId: z.string().uuid().nullable().optional(),
   isManager: z.boolean().optional().default(false),
-  specialty: z.string().trim().max(80).nullable().optional(),
+  specialty: StaffSpecialtySchema,
 });
 export type AdminCreateUserDto = z.infer<typeof AdminCreateUserSchema>;
 

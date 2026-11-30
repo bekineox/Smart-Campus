@@ -3,12 +3,16 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
-import { StaffAvailabilityEnum } from '@/shared';
+import {
+  normalizeStaffSpecialty,
+  StaffAvailabilityEnum,
+  StaffSpecialtySchema,
+} from '@/shared';
 
 const UpdateStaffDispatchProfileSchema = z
   .object({
     availability: StaffAvailabilityEnum.optional(),
-    specialty: z.string().trim().max(80).nullable().optional(),
+    specialty: StaffSpecialtySchema,
   })
   .strict();
 
@@ -63,10 +67,7 @@ export async function PATCH(
       );
     }
 
-    const normalizedSpecialty =
-      parsed.data.specialty !== undefined
-        ? parsed.data.specialty?.trim() || null
-        : undefined;
+    const normalizedSpecialty = normalizeStaffSpecialty(parsed.data.specialty);
 
     const updated = await prisma.user.update({
       where: { id },

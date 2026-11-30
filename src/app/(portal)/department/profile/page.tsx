@@ -25,6 +25,7 @@ export default function StaffProfilePage() {
   const [activeTab, setActiveTab] = useState<'profile' | 'settings'>('profile');
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
+  const [editSpecialty, setEditSpecialty] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -48,6 +49,7 @@ export default function StaffProfilePage() {
       }
       const data = await res.json();
       setEditName(data.name || '');
+      setEditSpecialty(data.specialty || '');
       return data;
     },
   });
@@ -63,7 +65,7 @@ export default function StaffProfilePage() {
   });
 
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: { name: string }) => {
+    mutationFn: async (data: { name: string; specialty: string | null }) => {
       const res = await fetchWithAuth('/api/auth/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -77,6 +79,11 @@ export default function StaffProfilePage() {
     },
     onSuccess: (updatedProfile: Profile) => {
       queryClient.setQueryData(['profile'], updatedProfile);
+      queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff-members'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff'] });
+      setEditName(updatedProfile.name || '');
+      setEditSpecialty(updatedProfile.specialty || '');
       setIsEditing(false);
       setSuccessMsg('Profile updated successfully.');
       setTimeout(() => setSuccessMsg(''), 3000);
@@ -138,7 +145,10 @@ export default function StaffProfilePage() {
       setErrorMsg('Name cannot be empty.');
       return;
     }
-    updateProfileMutation.mutate({ name: editName.trim() });
+    updateProfileMutation.mutate({
+      name: editName.trim(),
+      specialty: editSpecialty.trim() || null,
+    });
   };
 
   const handleChangePassword = (e: React.FormEvent<HTMLFormElement>) => {
@@ -235,9 +245,11 @@ export default function StaffProfilePage() {
                 profile={profile}
                 isEditing={isEditing}
                 editName={editName}
+                editSpecialty={editSpecialty}
                 updateProfileMutation={updateProfileMutation}
                 handleSaveProfile={handleSaveProfile}
                 setEditName={setEditName}
+                setEditSpecialty={setEditSpecialty}
                 setIsEditing={setIsEditing}
               />
             ) : (
