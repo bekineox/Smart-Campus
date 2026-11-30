@@ -33,9 +33,10 @@ export async function GET(req: Request) {
   const order = sortOrder === 'asc' ? 'asc' : 'desc';
   const where = buildIssuesWhereClause(user, searchParams);
 
-  const orderBy: Prisma.IssueOrderByWithRelationInput = isValidSortBy(sortBy)
-    ? { [sortBy]: order }
-    : { createdAt: 'desc' };
+  const orderBy: Prisma.IssueOrderByWithRelationInput[] =
+    isValidSortBy(sortBy) && sortBy !== 'createdAt'
+      ? [{ [sortBy]: order }, { createdAt: 'desc' }]
+      : [{ createdAt: isValidSortBy(sortBy) ? order : 'desc' }];
 
   const [total, issues] = await Promise.all([
     prisma.issue.count({ where }),

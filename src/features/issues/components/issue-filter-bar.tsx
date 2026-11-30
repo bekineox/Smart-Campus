@@ -34,6 +34,13 @@ const PRIORITY_OPTIONS = [
   { value: 'CRITICAL', label: 'Critical' },
 ];
 
+const SORT_OPTIONS = [
+  { value: 'createdAt', label: 'Newest First' },
+  { value: 'supportVotesCount', label: 'Most Supported' },
+  { value: 'impactLevel', label: 'Sort by Impact' },
+  { value: 'affectedStudentsCount', label: 'Sort by Affected' },
+];
+
 interface IssueFilterBarProps {
   filterParams: FilterParams;
   sortParams?: SortParams;
@@ -60,6 +67,12 @@ export function IssueFilterBar({
     { value: 'ALL', label: 'All Categories' },
     ...allCategories.map((c) => ({ value: c.value, label: c.label })),
   ];
+  const buildingOptions = buildings
+    ? [
+        { value: 'ALL', label: 'All Buildings' },
+        ...buildings.map((b) => ({ value: b, label: b })),
+      ]
+    : [];
   const [searchVal, setSearchVal] = useState(filterParams.search || '');
 
   useEffect(() => {
@@ -154,6 +167,7 @@ export function IssueFilterBar({
           )}
 
           <Select 
+            items={STATUS_OPTIONS}
             value={filterParams.status || undefined}
             onValueChange={(value) => updateFilters({ status: value || undefined })}
           >
@@ -170,6 +184,7 @@ export function IssueFilterBar({
           </Select>
 
           <Select 
+            items={categoryOptions}
             value={filterParams.category || undefined}
             onValueChange={(value) => updateFilters({ category: value || undefined })}
           >
@@ -186,6 +201,7 @@ export function IssueFilterBar({
           </Select>
 
           <Select 
+            items={PRIORITY_OPTIONS}
             value={filterParams.priority || undefined}
             onValueChange={(value) => updateFilters({ priority: value || undefined })}
           >
@@ -203,6 +219,7 @@ export function IssueFilterBar({
 
           {buildings && buildings.length > 0 && (
             <Select 
+              items={buildingOptions}
               value={filterParams.building || undefined}
               onValueChange={(value) => updateFilters({ building: value || undefined })}
             >
@@ -210,9 +227,10 @@ export function IssueFilterBar({
                 <SelectValue placeholder="Filter by Building" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">All Buildings</SelectItem>
-                {buildings.map((b) => (
-                  <SelectItem key={b} value={b}>{b}</SelectItem>
+                {buildingOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -220,15 +238,19 @@ export function IssueFilterBar({
 
           {showSortFilter && sortParams && (
             <Select 
+              items={SORT_OPTIONS}
               value={sortParams.sortBy || 'impactLevel'} 
               onValueChange={(value) => updateFilters({ sortBy: (value as SortParams['sortBy']) || undefined })}
             >
-              <SelectTrigger className="w-[180px] cursor-pointer">
+              <SelectTrigger aria-label="Sort issues" className="w-[180px] cursor-pointer">
                 <SelectValue placeholder="Sort By" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="impactLevel">Sort by Impact</SelectItem>
-                <SelectItem value="affectedStudentsCount">Sort by Affected</SelectItem>
+                {SORT_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           )}

@@ -60,7 +60,7 @@ describe('buildIssuesWhereClause', () => {
     });
   });
 
-  it('supports scope=mine and departmentId=UNASSIGNED for students and admins', () => {
+  it('supports scope=mine, zone aliases, and departmentId=UNASSIGNED for students and admins', () => {
     const studentWhere = buildIssuesWhereClause(
       { id: 'stu-1', role: 'STUDENT' },
       new URLSearchParams({ scope: 'mine', building: 'Dormitory Block A' })
@@ -69,7 +69,37 @@ describe('buildIssuesWhereClause', () => {
     expect(studentWhere).toEqual({
       AND: [
         { authorId: 'stu-1' },
-        { location: { contains: 'Dormitory Block A', mode: 'insensitive' } },
+        {
+          OR: [
+            { location: { contains: 'Dormitory Block A', mode: 'insensitive' } },
+            { location: { contains: 'dorm a', mode: 'insensitive' } },
+            { location: { contains: 'dormitory a', mode: 'insensitive' } },
+            { location: { contains: 'block a', mode: 'insensitive' } },
+          ],
+        },
+      ],
+    });
+
+    const plainBuildingWhere = buildIssuesWhereClause(
+      { id: 'stu-1', role: 'STUDENT' },
+      new URLSearchParams({ building: 'Science Building' })
+    );
+
+    expect(plainBuildingWhere).toEqual({
+      location: { contains: 'Science Building', mode: 'insensitive' },
+    });
+
+    const reverseAliasWhere = buildIssuesWhereClause(
+      { id: 'stu-1', role: 'STUDENT' },
+      new URLSearchParams({ building: 'Dorm A' })
+    );
+
+    expect(reverseAliasWhere).toEqual({
+      OR: [
+        { location: { contains: 'Dorm A', mode: 'insensitive' } },
+        { location: { contains: 'dormitory block a', mode: 'insensitive' } },
+        { location: { contains: 'dormitory a', mode: 'insensitive' } },
+        { location: { contains: 'block a', mode: 'insensitive' } },
       ],
     });
 

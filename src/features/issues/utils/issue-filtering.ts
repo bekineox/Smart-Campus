@@ -10,7 +10,7 @@ export type FilterParams = {
 };
 
 export type SortParams = {
-  sortBy?: 'impactLevel' | 'affectedStudentsCount';
+  sortBy?: 'createdAt' | 'impactLevel' | 'affectedStudentsCount' | 'supportVotesCount';
 };
 
 export function filterIssues<T extends { 
@@ -72,6 +72,9 @@ export function filterIssues<T extends {
 export function sortIssues<T extends { 
   impactLevel?: string; 
   affectedStudentsCount?: number;
+  supportVotesCount?: number;
+  _count?: { upvotes?: number };
+  createdAt?: string | Date;
 }>(issues: T[], params: SortParams): T[] {
   if (!params.sortBy) return issues;
 
@@ -83,6 +86,14 @@ export function sortIssues<T extends {
       return rankB - rankA;
     } else if (params.sortBy === 'affectedStudentsCount') {
       return (b.affectedStudentsCount ?? 0) - (a.affectedStudentsCount ?? 0);
+    } else if (params.sortBy === 'supportVotesCount') {
+      const votesA = a.supportVotesCount ?? a._count?.upvotes ?? 0;
+      const votesB = b.supportVotesCount ?? b._count?.upvotes ?? 0;
+      return votesB - votesA;
+    } else if (params.sortBy === 'createdAt') {
+      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return (Number.isNaN(timeB) ? 0 : timeB) - (Number.isNaN(timeA) ? 0 : timeA);
     }
     return 0;
   });

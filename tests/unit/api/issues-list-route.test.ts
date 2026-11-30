@@ -60,5 +60,18 @@ describe('GET /api/issues', () => {
     expect(body.data[0]._count).toEqual({ upvotes: 6 });
     expect(body.data[0].hasUpvoted).toBe(true);
     expect(body.data[0].upvotes).toBeUndefined();
+    expect(findManyCall.orderBy).toEqual([{ createdAt: 'desc' }]);
+  });
+
+  it('applies deterministic tie-broken orderBy when sorting by supportVotesCount', async () => {
+    issueCount.mockResolvedValue(0);
+    issueFindMany.mockResolvedValue([]);
+
+    const req = new NextRequest('http://localhost/api/issues?sortBy=supportVotesCount');
+    const res = await GET(req);
+    expect(res.status).toBe(200);
+
+    const findManyCall = issueFindMany.mock.calls[0]?.[0];
+    expect(findManyCall.orderBy).toEqual([{ supportVotesCount: 'desc' }, { createdAt: 'desc' }]);
   });
 });

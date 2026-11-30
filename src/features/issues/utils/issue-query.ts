@@ -1,5 +1,6 @@
 import type { IssueStatus, Priority, Prisma } from '@prisma/client';
 import { toCategoryKey } from '@/features/issues/utils/categories';
+import { getZoneVariants } from '@/features/issues/utils/building-watch';
 import {
   CLAIMABLE_POOL_PRIORITIES,
   CLAIMABLE_POOL_STATUSES,
@@ -133,9 +134,18 @@ export function buildIssuesWhereClause(
 
   const building = searchParams.get('building')?.trim();
   if (building && building.toUpperCase() !== 'ALL') {
-    clauses.push({
-      location: { contains: building, mode: 'insensitive' },
-    });
+    const variants = getZoneVariants(building);
+    if (variants.length === 1) {
+      clauses.push({
+        location: { contains: variants[0], mode: 'insensitive' },
+      });
+    } else if (variants.length > 1) {
+      clauses.push({
+        OR: variants.map((variant) => ({
+          location: { contains: variant, mode: 'insensitive' },
+        })),
+      });
+    }
   }
 
   const search = searchParams.get('search')?.trim();

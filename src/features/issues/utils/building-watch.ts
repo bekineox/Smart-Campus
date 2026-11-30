@@ -43,11 +43,42 @@ export function dedupeSavedZones(
   return result;
 }
 
-function getZoneVariants(zone: string): string[] {
-  const lower = zone.trim().toLowerCase();
-  if (!lower) return [];
-  const aliases = ZONE_ALIASES[lower] ?? [];
-  return [lower, ...aliases];
+/**
+ * Returns the canonical zone name along with known aliases (trimmed, case-insensitively deduplicated)
+ * so both client-side filters and server-side Prisma queries match building aliases consistently.
+ */
+export function getZoneVariants(zone: string): string[] {
+  const trimmed = zone.trim();
+  if (!trimmed) return [];
+
+  const lower = trimmed.toLowerCase();
+  const variants: string[] = [trimmed];
+  const seen = new Set<string>([lower]);
+
+  const addVariant = (candidate: string) => {
+    const key = candidate.trim().toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    variants.push(key);
+  };
+
+  if (ZONE_ALIASES[lower]) {
+    for (const alias of ZONE_ALIASES[lower]) {
+      addVariant(alias);
+    }
+    return variants;
+  }
+
+  for (const [canonical, aliases] of Object.entries(ZONE_ALIASES)) {
+    if (aliases.includes(lower)) {
+      addVariant(canonical);
+      for (const alias of aliases) {
+        addVariant(alias);
+      }
+    }
+  }
+
+  return variants;
 }
 
 /**
@@ -63,7 +94,8 @@ export function doesLocationMatchZone(location: string, zone: string): boolean {
   const fullLower = location.toLowerCase();
   const variants = getZoneVariants(cleanZone);
 
-  for (const variant of variants) {
+  for (const rawVariant of variants) {
+    const variant = rawVariant.toLowerCase();
     if (
       buildingLower === variant ||
       buildingLower.includes(variant) ||
@@ -88,7 +120,7 @@ export function isAdvisoryRelevantToZone(
 ): boolean {
   const haystack = `${advisory.title} ${advisory.message}`.toLowerCase();
   const variants = getZoneVariants(zone);
-  return variants.some((variant) => haystack.includes(variant));
+  return variants.some((variant) => haystack.includes(variant.toLowerCase()));
 }
 
 export interface BuildingWatchFault {

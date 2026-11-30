@@ -84,7 +84,7 @@ function AllIssuesPageContent() {
         {
           page: currentPage,
           limit: 20,
-          status: votedOnly ? undefined : urlStatus,
+          status: urlStatus,
           category: urlCategory,
           priority: urlPriority,
           building: urlBuilding,
@@ -132,8 +132,14 @@ function AllIssuesPageContent() {
     return dedupeSavedZones([...discovered, ...assetBuildings, ...CAMPUS_ZONE_PRESETS], 40);
   }, [issues, assetBuildings]);
 
-  const { filterParams, hasActiveFilters, updateFilters: rawUpdateFilters, clearFilters: rawClearFilters, filteredIssues } =
-    useIssueFilters(issues);
+  const {
+    filterParams,
+    sortParams,
+    hasActiveFilters,
+    updateFilters: rawUpdateFilters,
+    clearFilters: rawClearFilters,
+    filteredIssues,
+  } = useIssueFilters(issues, { defaultSort: 'createdAt', serverSide: true });
 
   const updateFilters = (updates: Parameters<typeof rawUpdateFilters>[0]) => {
     setCurrentPage(1);
@@ -269,11 +275,13 @@ function AllIssuesPageContent() {
 
         <IssueFilterBar
           filterParams={filterParams}
+          sortParams={sortParams}
           hasActiveFilters={hasActiveFilters || votedOnly}
           updateFilters={updateFilters}
           clearFilters={() => {
             clearFilters();
           }}
+          showSortFilter
           buildings={buildings}
         />
 

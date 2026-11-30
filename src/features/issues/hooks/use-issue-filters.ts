@@ -2,6 +2,15 @@ import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import { filterIssues, sortIssues, FilterParams, SortParams } from '@/features/issues/utils/issue-filtering';
 
+export interface UseIssueFiltersOptions {
+  defaultSort?: SortParams['sortBy'];
+  /**
+   * When true, `filteredIssues` preserves the server-filtered and server-sorted page
+   * instead of re-filtering or re-sorting a single paginated slice on the client.
+   */
+  serverSide?: boolean;
+}
+
 export function useIssueFilters<T extends { 
   title: string; 
   location: string; 
@@ -12,7 +21,20 @@ export function useIssueFilters<T extends {
   assignedStaffId?: string | null;
   impactLevel?: string;
   affectedStudentsCount?: number;
-}>(issues: T[] | undefined, defaultSort: SortParams['sortBy'] = 'impactLevel') {
+  supportVotesCount?: number;
+  _count?: { upvotes?: number };
+  createdAt?: string | Date;
+}>(
+  issues: T[] | undefined,
+  defaultSortOrOptions: SortParams['sortBy'] | UseIssueFiltersOptions = 'impactLevel'
+) {
+  const options: UseIssueFiltersOptions =
+    typeof defaultSortOrOptions === 'string'
+      ? { defaultSort: defaultSortOrOptions }
+      : defaultSortOrOptions;
+  const defaultSort = options.defaultSort ?? 'impactLevel';
+  const serverSide = Boolean(options.serverSide);
+
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -41,7 +63,8 @@ export function useIssueFilters<T extends {
       }
     });
 
-    router.push(`${pathname}?${params.toString()}`);
+    const qs = params.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname);
   }, [searchParams, pathname, router]);
 
   const clearFilters = useCallback(() => {
@@ -50,12 +73,14 @@ export function useIssueFilters<T extends {
 
   const filteredIssues = useMemo(() => {
     if (!Array.isArray(issues)) return [];
+    if (serverSide) return issues;
     return filterIssues(issues, filterParams);
-  }, [issues, filterParams]);
+  }, [issues, filterParams, serverSide]);
 
   const sortedAndFilteredIssues = useMemo(() => {
+    if (serverSide) return filteredIssues;
     return sortIssues(filteredIssues, sortParams);
-  }, [filteredIssues, sortParams]);
+  }, [filteredIssues, sortParams, serverSide]);
 
   return {
     filterParams,

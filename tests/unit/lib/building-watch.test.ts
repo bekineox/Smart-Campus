@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dedupeSavedZones,
   doesLocationMatchZone,
+  getZoneVariants,
   isAdvisoryRelevantToZone,
 } from '@/features/issues/utils/building-watch';
 import { SavedCampusZonesSchema } from '@/shared';
@@ -29,6 +30,19 @@ describe('building-watch utilities', () => {
     expect(
       doesLocationMatchZone('Science Building, Lab 204', 'Main Library')
     ).toBe(false);
+    expect(getZoneVariants('Dormitory Block A')).toEqual([
+      'Dormitory Block A',
+      'dorm a',
+      'dormitory a',
+      'block a',
+    ]);
+    expect(getZoneVariants('Dorm A')).toEqual([
+      'Dorm A',
+      'dormitory block a',
+      'dormitory a',
+      'block a',
+    ]);
+    expect(getZoneVariants('Science Building')).toEqual(['Science Building']);
   });
 
   it('matches campus advisories relevant to saved zones', () => {

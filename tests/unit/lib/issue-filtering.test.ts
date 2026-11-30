@@ -105,5 +105,27 @@ describe('issue-filtering utility functions', () => {
       const result = sortIssues([], { sortBy: 'impactLevel' });
       expect(result).toEqual([]);
     });
+
+    it('sorts by supportVotesCount descending using _count fallback', () => {
+      const issues = [
+        { id: 1, supportVotesCount: 3 },
+        { id: 2, _count: { upvotes: 12 } },
+        { id: 3, supportVotesCount: 7 },
+      ];
+
+      const result = sortIssues(issues, { sortBy: 'supportVotesCount' });
+      expect(result.map((i) => i.id)).toEqual([2, 3, 1]);
+    });
+
+    it('sorts by createdAt newest first', () => {
+      const issues = [
+        { id: 1, createdAt: '2026-01-01T10:00:00Z' },
+        { id: 2, createdAt: '2026-03-01T10:00:00Z' },
+        { id: 3, createdAt: '2026-02-01T10:00:00Z' },
+      ];
+
+      const result = sortIssues(issues, { sortBy: 'createdAt' });
+      expect(result.map((i) => i.id)).toEqual([2, 3, 1]);
+    });
   });
 });
