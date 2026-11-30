@@ -5,6 +5,7 @@ import { getAuthUser, getClientIp } from '@/lib/auth';
 import { EscalateIssueSchema } from '@/shared';
 import { getEscalatedPriority } from '@/features/routing/services/routing.service';
 import {
+  createNotification,
   notifyAdmins,
   notifyDepartmentManagers,
 } from '@/features/notifications/services/notification.service';
@@ -14,8 +15,11 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
-    return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+  if (!user || (user.role !== 'ADMIN' && (user.role !== 'STAFF' || !user.isManager))) {
+    return NextResponse.json(
+      { message: 'Only administrators and department managers can escalate issues.' },
+      { status: 403 }
+    );
   }
 
   const { id } = await params;
@@ -32,6 +36,7 @@ export async function POST(
         status: true,
         priority: true,
         assignedDepartmentId: true,
+        assignedStaffId: true,
         assignedDepartment: { select: { name: true } },
         escalationCount: true,
       },
@@ -39,6 +44,16 @@ export async function POST(
 
     if (!existing) {
       return NextResponse.json({ message: `Issue with ID ${id} not found` }, { status: 404 });
+    }
+
+    if (
+      user.role === 'STAFF' &&
+      (!user.departmentId || existing.assignedDepartmentId !== user.departmentId)
+    ) {
+      return NextResponse.json(
+        { message: 'Managers can only escalate issues within their own department.' },
+        { status: 403 }
+      );
     }
 
     if (existing.status === 'RESOLVED' || existing.status === 'REJECTED') {
@@ -76,13 +91,20 @@ export async function POST(
       await tx.auditLog.create({
         data: {
           actorId: user.id,
-          action: 'admin.issue.escalate',
+          action:
+            user.role === 'ADMIN'
+              ? 'admin.issue.escalate'
+              : 'staff.manager.issue.escalate',
           targetType: 'Issue',
           targetId: id,
           metadata: JSON.parse(
             JSON.stringify({
               title: existing.title,
-              note: validated.note ?? 'SLA breach escalation triggered by Admin',
+              note:
+                validated.note ??
+                (user.role === 'ADMIN'
+                  ? 'SLA breach escalation triggered by Admin'
+                  : 'SLA breach escalation triggered by Department Manager'),
               before: {
                 priority: existing.priority,
                 escalationCount: existing.escalationCount,
@@ -103,15 +125,31 @@ export async function POST(
 
     const escalationMsg = `SLA Escalation: "${existing.title}" requires immediate attention (Priority: ${updated.priority}).`;
 
-    if (existing.assignedDepartmentId) {
-      await notifyDepartmentManagers(existing.assignedDepartmentId, escalationMsg, id).catch(
-        (err) => console.warn('Escalation department notification skipped:', err)
-      );
-    } else {
-      await notifyAdmins(escalationMsg, id).catch((err) =>
-        console.warn('Escalation admin notification skipped:', err)
+    const notificationTasks: Promise<unknown>[] = [];
+
+    if (existing.assignedStaffId) {
+      notificationTasks.push(
+        createNotification(existing.assignedStaffId, escalationMsg, id).catch((err) =>
+          console.warn('Escalation technician notification skipped:', err)
+        )
       );
     }
+
+    if (user.role === 'ADMIN' && existing.assignedDepartmentId) {
+      notificationTasks.push(
+        notifyDepartmentManagers(existing.assignedDepartmentId, escalationMsg, id).catch((err) =>
+          console.warn('Escalation department notification skipped:', err)
+        )
+      );
+    } else {
+      notificationTasks.push(
+        notifyAdmins(escalationMsg, id).catch((err) =>
+          console.warn('Escalation admin notification skipped:', err)
+        )
+      );
+    }
+
+    await Promise.all(notificationTasks);
 
     return NextResponse.json(updated);
   } catch (error) {

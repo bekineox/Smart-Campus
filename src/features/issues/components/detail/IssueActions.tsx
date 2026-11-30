@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, Ban, CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Ban, CheckCircle2, ClipboardCheck, Loader2 } from 'lucide-react';
 import type { DiagnosticSummaryDto } from '@/shared';
 import { ROOT_CAUSE_PRESETS } from '@/features/issues/utils/canned-updates';
 import { Button } from '@/components/ui/button';
@@ -28,22 +28,30 @@ const REJECTION_REASON_PRESETS = [
 
 interface IssueActionsProps {
   status: IssueStatus;
-  permissions: Pick<IssueDetailPermissions, 'canChangeStatus' | 'canReject'>;
+  permissions: Pick<IssueDetailPermissions, 'canChangeStatus' | 'canReject' | 'canEscalate'>;
   isUpdating?: boolean;
+  isEscalating?: boolean;
+  escalationError?: string | null;
+  escalationCount?: number;
   hasPhoto?: boolean;
   onStatusChange?: (
     status: IssueStatus,
     diagnosticSummary?: DiagnosticSummaryDto | null,
     rejectionReason?: string | null
   ) => void;
+  onEscalate?: (note?: string) => void;
 }
 
 export function IssueActions({
   status,
   permissions,
   isUpdating = false,
+  isEscalating = false,
+  escalationError = null,
+  escalationCount = 0,
   hasPhoto = false,
   onStatusChange,
+  onEscalate,
 }: IssueActionsProps) {
   const [showChecklist, setShowChecklist] = useState(false);
   const [rootCause, setRootCause] = useState('');
@@ -52,17 +60,32 @@ export function IssueActions({
   const [safetyTested, setSafetyTested] = useState(true);
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [showEscalateForm, setShowEscalateForm] = useState(false);
+  const [escalationNote, setEscalationNote] = useState('');
 
   const canReject = permissions.canReject ?? permissions.canChangeStatus;
+  const canEscalate = Boolean(
+    permissions.canEscalate &&
+      onEscalate &&
+      status !== 'RESOLVED' &&
+      status !== 'REJECTED'
+  );
   const nextStatuses = permissions.canChangeStatus
     ? (STATUS_TRANSITIONS[status] ?? []).filter(
         (next) => next !== 'REJECTED' || canReject
       )
     : [];
 
-  if (nextStatuses.length === 0) {
+  if (nextStatuses.length === 0 && !canEscalate) {
     return null;
   }
+
+  const handleSubmitEscalation = (e: React.FormEvent) => {
+    e.preventDefault();
+    onEscalate?.(escalationNote.trim() || undefined);
+    setShowEscalateForm(false);
+    setEscalationNote('');
+  };
 
   const handleSubmitVerification = (e: React.FormEvent) => {
     e.preventDefault();
@@ -320,6 +343,98 @@ export function IssueActions({
               </div>
             );
           })}
+
+          {canEscalate && (
+            <div className={nextStatuses.length > 0 ? 'mt-2 border-t border-border/60 pt-3' : ''}>
+              {showEscalateForm ? (
+                <form
+                  onSubmit={handleSubmitEscalation}
+                  className="space-y-2.5 rounded-lg border border-amber-500/35 bg-amber-500/[0.04] p-3.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[12px] font-semibold text-amber-800 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-1.5">
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      Escalate SLA &amp; Bump Priority
+                    </span>
+                    {escalationCount > 0 && (
+                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold">
+                        ×{escalationCount}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11.5px] leading-snug text-muted-foreground">
+                    Raises urgency one priority tier (up to Critical) and alerts the assigned technician and campus administrators.
+                  </p>
+                  <div className="space-y-1">
+                    <Label htmlFor="escalate-note" className="text-[11.5px] text-muted-foreground">
+                      Escalation Note (Optional)
+                    </Label>
+                    <Input
+                      id="escalate-note"
+                      value={escalationNote}
+                      onChange={(e) => setEscalationNote(e.target.value)}
+                      maxLength={400}
+                      placeholder="e.g. Approaching SLA breach — needs immediate dispatch"
+                      className="h-8 text-[12px]"
+                    />
+                  </div>
+                  <div className="flex gap-1.5 pt-1">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={isEscalating}
+                      className="flex-1 bg-amber-600 text-[12px] font-semibold text-white hover:bg-amber-700"
+                    >
+                      {isEscalating && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+                      Confirm Escalation
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={isEscalating}
+                      onClick={() => setShowEscalateForm(false)}
+                      className="text-[11.5px]"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isEscalating}
+                    onClick={() => {
+                      setShowChecklist(false);
+                      setShowRejectForm(false);
+                      setShowEscalateForm(true);
+                    }}
+                    className="w-full justify-between border-amber-500/35 bg-amber-500/[0.05] text-[12.5px] font-semibold text-amber-800 hover:bg-amber-500/15 dark:text-amber-300"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      {isEscalating ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      )}
+                      Escalate SLA &amp; Priority
+                    </span>
+                    {escalationCount > 0 && (
+                      <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums">
+                        ×{escalationCount}
+                      </span>
+                    )}
+                  </Button>
+                  {escalationError && (
+                    <p className="text-[11px] font-medium text-destructive">{escalationError}</p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

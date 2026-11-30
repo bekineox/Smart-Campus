@@ -176,6 +176,32 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
     },
   });
 
+  const escalateIssueMutation = useMutation({
+    mutationFn: async (note?: string) => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}/escalate`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          bumpPriority: true,
+          ...(note?.trim() ? { note: note.trim() } : {}),
+        }),
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message ?? 'Failed to escalate issue');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['department-all-issues'] });
+      queryClient.invalidateQueries({ queryKey: ['department-dashboard'] });
+    },
+  });
+
   return {
     userProfile,
     isManager,
@@ -188,5 +214,6 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
     updateStatusMutation,
     uploadAfterPhotoMutation,
     setBlockerMutation,
+    escalateIssueMutation,
   };
 }

@@ -40,6 +40,7 @@ export type IssueDetailPermissions = {
   canAssignStaff: boolean;
   canChangeStatus: boolean;
   canReject?: boolean;
+  canEscalate?: boolean;
   canComment: boolean;
   canViewInternalNotes: boolean;
   canUploadAfterPhoto: boolean;
@@ -90,6 +91,8 @@ export type IssueDetailData = {
   rating?: number | null;
   hasUpvoted?: boolean;
   blocker?: IssueBlockerInfo | null;
+  escalationCount?: number;
+  escalatedAt?: string | null;
   workLogs?: WorkLog[];
 };
 

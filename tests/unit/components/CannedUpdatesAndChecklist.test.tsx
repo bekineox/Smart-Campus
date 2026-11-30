@@ -152,4 +152,24 @@ describe('Canned Field Updates & Pre-Verification Checklist', () => {
     expect(screen.getByRole('button', { name: /Mark as verification/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Reject Ticket/i })).not.toBeInTheDocument();
   });
+
+  it('IssueActions exposes SLA Escalation panel for managers/admins and submits optional note', () => {
+    const onEscalate = vi.fn();
+    render(
+      <IssueActions
+        status="IN_PROGRESS"
+        permissions={{ canChangeStatus: true, canReject: true, canEscalate: true }}
+        escalationCount={1}
+        onEscalate={onEscalate}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Escalate SLA & Priority/i }));
+    fireEvent.change(screen.getByLabelText(/Escalation Note/i), {
+      target: { value: 'Due soon — needs urgent backup' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Escalation/i }));
+
+    expect(onEscalate).toHaveBeenCalledWith('Due soon — needs urgent backup');
+  });
 });

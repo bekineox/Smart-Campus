@@ -90,6 +90,8 @@ export type IssueLike = {
   hasUpvoted?: boolean;
   author?: { name?: string };
   blocker?: IssueBlockerInfo | null;
+  escalationCount?: number;
+  escalatedAt?: string | null;
 };
 
 export function computeTrendingScore(issue: IssueLike): number {

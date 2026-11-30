@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {
   ArrowRight,
+  ArrowUpRight,
   Hand,
   LayoutGrid,
   LayoutList,
@@ -127,6 +128,8 @@ interface DepartmentQueueViewProps {
   onStartWork?: (issueId: string) => void;
   claimingIssueId?: string | null;
   onClaimIssue?: (issueId: string) => void;
+  escalatingIssueId?: string | null;
+  onEscalateIssue?: (issueId: string) => void;
   selectable?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (issueId: string) => void;
@@ -151,6 +154,8 @@ export function DepartmentQueueView({
   onStartWork,
   claimingIssueId = null,
   onClaimIssue,
+  escalatingIssueId = null,
+  onEscalateIssue,
   selectable = false,
   selectedIds,
   onToggleSelect,
@@ -255,6 +260,8 @@ export function DepartmentQueueView({
               const isAssigning = assigningIssueId === issue.id;
               const isStarting = updatingStatusIssueId === issue.id;
               const isClaiming = claimingIssueId === issue.id;
+              const isEscalating = escalatingIssueId === issue.id;
+              const escalationCount = issue.escalationCount ?? 0;
               const isClaimable = Boolean(
                 onClaimIssue &&
                   !canAssignStaff &&
@@ -264,6 +271,12 @@ export function DepartmentQueueView({
                 onStartWork &&
                   issue.status === 'ASSIGNED' &&
                   (canAssignStaff || (!currentUserId && Boolean(leadId)) || isLeadForUser || isHelperForUser)
+              );
+              const canEscalateRow = Boolean(
+                canAssignStaff &&
+                  onEscalateIssue &&
+                  issue.status !== 'RESOLVED' &&
+                  issue.status !== 'REJECTED'
               );
               const isSelected = Boolean(selectable && selectedIds?.has(issue.id));
 
@@ -304,6 +317,11 @@ export function DepartmentQueueView({
                           <span className="font-mono font-semibold text-foreground/75">
                             {ticketId}
                           </span>
+                          {escalationCount > 0 && (
+                            <span className="rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.2 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                              Escalated ×{escalationCount}
+                            </span>
+                          )}
                           <span className="inline-flex items-center gap-1 max-w-[220px] truncate">
                             <MapPin className="h-3 w-3 shrink-0" />
                             <span className="truncate">{issue.location}</span>
@@ -436,6 +454,23 @@ export function DepartmentQueueView({
                             <Play className="h-3 w-3" />
                           )}
                           Start
+                        </Button>
+                      )}
+                      {canEscalateRow && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={isEscalating}
+                          onClick={() => onEscalateIssue?.(issue.id)}
+                          className="h-7 gap-1 border-amber-500/35 bg-amber-500/10 px-2 text-[11.5px] font-semibold text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
+                        >
+                          {isEscalating ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <ArrowUpRight className="h-3 w-3" />
+                          )}
+                          Escalate
                         </Button>
                       )}
                       <Link

@@ -36,6 +36,7 @@ export default function DepartmentIssueDetailPage() {
     updateStatusMutation,
     uploadAfterPhotoMutation,
     setBlockerMutation,
+    escalateIssueMutation,
   } = useDepartmentIssue(issueId, token);
 
   const {
@@ -95,6 +96,7 @@ export default function DepartmentIssueDetailPage() {
         canAssignStaff: isManager,  // Managers can assign staff
         canChangeStatus: canExecuteWork,
         canReject: isLeadOrManager,
+        canEscalate: isManager,
         canComment: true,
         canViewInternalNotes: canExecuteWork,
         canUploadAfterPhoto: canExecuteWork,
@@ -129,9 +131,16 @@ export default function DepartmentIssueDetailPage() {
           ? setBlockerMutation.error.message
           : null
       }
+      isEscalating={escalateIssueMutation.isPending}
+      escalationError={
+        escalateIssueMutation.error instanceof Error
+          ? escalateIssueMutation.error.message
+          : null
+      }
       onStatusChange={(status, diagnosticSummary, rejectionReason) =>
         updateStatusMutation.mutate({ status, diagnosticSummary, rejectionReason })
       }
+      onEscalate={(note) => escalateIssueMutation.mutate(note)}
       onSaveBlocker={(payload) => setBlockerMutation.mutate(payload)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}
       onAssignStaff={(staffId) => assignTechnicianMutation.mutate(staffId)}

@@ -288,6 +288,30 @@ function DepartmentWorkQueueContent() {
     onError: (err: Error) => setActionError(err.message),
   });
 
+  const escalateIssueMutation = useMutation({
+    mutationFn: async (issueId: string) => {
+      setActionError(null);
+      setActionSuccess(null);
+      const response = await fetchWithAuth(`/api/issues/${issueId}/escalate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bumpPriority: true }),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to escalate ticket');
+      }
+      return response.json() as Promise<{ id: string; priority: string; escalationCount: number }>;
+    },
+    onSuccess: (updated) => {
+      invalidateQueueQueries();
+      setActionSuccess(
+        `Escalated SLA (Priority: ${updated.priority} · Escalated ${updated.escalationCount}×).`
+      );
+    },
+    onError: (err: Error) => setActionError(err.message),
+  });
+
   const bulkAutoBalanceMutation = useMutation({
     mutationFn: async (issueIds: string[]) => {
       setActionError(null);
@@ -807,6 +831,10 @@ function DepartmentWorkQueueContent() {
             claimIssueMutation.isPending ? claimIssueMutation.variables ?? null : null
           }
           onClaimIssue={(issueId) => claimIssueMutation.mutate(issueId)}
+          escalatingIssueId={
+            escalateIssueMutation.isPending ? escalateIssueMutation.variables ?? null : null
+          }
+          onEscalateIssue={isManager ? (issueId) => escalateIssueMutation.mutate(issueId) : undefined}
           selectable={isManager && viewMode === 'table'}
           selectedIds={selectedIds}
           onToggleSelect={handleToggleSelect}

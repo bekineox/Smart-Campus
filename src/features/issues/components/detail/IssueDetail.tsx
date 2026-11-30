@@ -52,6 +52,8 @@ interface IssueDetailProps {
   isDeletingComment?: boolean;
   isSavingBlocker?: boolean;
   blockerError?: string | null;
+  isEscalating?: boolean;
+  escalationError?: string | null;
 
   // Callbacks
   onStatusChange?: (
@@ -59,6 +61,7 @@ interface IssueDetailProps {
     diagnosticSummary?: DiagnosticSummaryDto | null,
     rejectionReason?: string | null
   ) => void;
+  onEscalate?: (note?: string) => void;
   onSaveBlocker?: (payload: { reason: WorkBlockerReason | null; etaNote?: string | null }) => void;
   onUploadAfterPhoto?: (file: File) => void;
   onAssignDepartment?: (departmentId: string) => void;
@@ -98,7 +101,10 @@ export function IssueDetail({
   isDeletingComment = false,
   isSavingBlocker = false,
   blockerError = null,
+  isEscalating = false,
+  escalationError = null,
   onStatusChange,
+  onEscalate,
   onSaveBlocker,
   onUploadAfterPhoto,
   onAssignDepartment,
@@ -240,8 +246,12 @@ export function IssueDetail({
                 status={issue.status}
                 permissions={permissions}
                 isUpdating={isUpdatingStatus}
+                isEscalating={isEscalating}
+                escalationError={escalationError}
+                escalationCount={issue.escalationCount ?? 0}
                 hasPhoto={!!issue.afterImageUrl}
                 onStatusChange={onStatusChange}
+                onEscalate={onEscalate}
               />
 
               {onSaveBlocker && (
