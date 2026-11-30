@@ -4,12 +4,14 @@ import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import { buildLoginRedirectUrl } from '@/lib/auth-redirect';
 
 function QrReportDispatcher() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const qs = searchParams.toString();
   const suffix = qs ? `?${qs}` : '';
+  const loginRedirectUrl = buildLoginRedirectUrl(`/report-issue${suffix}`);
 
   useEffect(() => {
     let cancelled = false;
@@ -22,7 +24,7 @@ function QrReportDispatcher() {
         if (cancelled) return;
 
         if (!res.ok) {
-          router.replace('/login');
+          router.replace(loginRedirectUrl);
           return;
         }
 
@@ -38,7 +40,7 @@ function QrReportDispatcher() {
         }
       } catch {
         if (!cancelled) {
-          router.replace('/login');
+          router.replace(loginRedirectUrl);
         }
       }
     }
@@ -47,7 +49,7 @@ function QrReportDispatcher() {
     return () => {
       cancelled = true;
     };
-  }, [router, suffix]);
+  }, [router, suffix, loginRedirectUrl]);
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-muted-foreground">

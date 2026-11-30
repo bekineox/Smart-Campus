@@ -108,6 +108,8 @@ function CreateIssueContent() {
             supportingDuplicateId={state.supportingDuplicateId}
             pendingDuplicateReview={state.pendingDuplicateReview}
             onSupportDuplicate={actions.supportDuplicate}
+            markAffectedOnSupport={state.markAffectedOnSupport}
+            onMarkAffectedChange={actions.setMarkAffectedOnSupport}
             onOpenScanner={() => setScannerOpen(true)}
             onSubmit={() => actions.handleSubmit()}
             onSwitchToFullForm={() => actions.setQuickMode(false)}
@@ -180,6 +182,8 @@ function CreateIssueContent() {
                       candidates={state.duplicateCandidates}
                       supportingId={state.supportingDuplicateId}
                       onSupportDuplicate={actions.supportDuplicate}
+                      markAffected={state.markAffectedOnSupport}
+                      onMarkAffectedChange={actions.setMarkAffectedOnSupport}
                     />
                   )}
                   <CreateIssueEvidenceStep

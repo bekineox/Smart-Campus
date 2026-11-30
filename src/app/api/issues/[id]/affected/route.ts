@@ -1,32 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { calculateImpactLevel } from '@/features/issues/utils/impact-utils';
-
-async function recalculateAndReturnImpact(issueId: string, userId?: string) {
-  const count = await prisma.issueImpact.count({ where: { issueId } });
-  const impactLevel = calculateImpactLevel(count);
-
-  const updated = await prisma.issue.update({
-    where: { id: issueId },
-    data: { affectedStudentsCount: count, impactLevel },
-    select: {
-      affectedStudentsCount: true,
-      supportVotesCount: true,
-      impactLevel: true,
-    },
-  });
-
-  let isAffected: boolean | undefined;
-  if (userId) {
-    const record = await prisma.issueImpact.findUnique({
-      where: { studentId_issueId: { studentId: userId, issueId } },
-    });
-    isAffected = !!record;
-  }
-
-  return { ...updated, isAffected };
-}
+import {
+  ensureStudentIssueImpact,
+  recalculateIssueImpact,
+} from '@/features/issues/services/issue-impact.service';
 
 export async function POST(
   req: Request,
@@ -44,14 +22,6 @@ export async function POST(
     return NextResponse.json({ message: `Issue with ID ${issueId} not found` }, { status: 404 });
   }
 
-  const existing = await prisma.issueImpact.findUnique({
-    where: { studentId_issueId: { studentId: user.id, issueId } },
-  });
-
-  if (existing) {
-    return NextResponse.json({ message: 'You have already marked yourself as affected by this issue.' }, { status: 400 });
-  }
-
   let building: string | undefined;
   let floor: string | undefined;
   try {
@@ -62,17 +32,20 @@ export async function POST(
     // Body optional
   }
 
-  await prisma.issueImpact.create({
-    data: {
-      issueId,
-      studentId: user.id,
-      building,
-      floor,
-    },
-  });
+  const result = await ensureStudentIssueImpact(issueId, user.id, { building, floor });
+  if (result.affectedStatus === 'already_affected') {
+    return NextResponse.json(
+      { message: 'You have already marked yourself as affected by this issue.' },
+      { status: 400 }
+    );
+  }
 
-  const result = await recalculateAndReturnImpact(issueId, user.id);
-  return NextResponse.json(result);
+  return NextResponse.json({
+    affectedStudentsCount: result.affectedStudentsCount,
+    supportVotesCount: result.supportVotesCount,
+    impactLevel: result.impactLevel,
+    isAffected: result.isAffected,
+  });
 }
 
 export async function DELETE(
@@ -96,6 +69,6 @@ export async function DELETE(
 
   await prisma.issueImpact.delete({ where: { id: existing.id } });
 
-  const result = await recalculateAndReturnImpact(issueId, user.id);
+  const result = await recalculateIssueImpact(issueId, user.id);
   return NextResponse.json(result);
 }

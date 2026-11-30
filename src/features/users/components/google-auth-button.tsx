@@ -8,6 +8,7 @@ import { useGoogleAuth } from '../hooks/use-google-auth';
 interface GoogleAuthButtonProps {
   onSuccess?: (user: { role: string; [key: string]: unknown }) => void;
   isRegister?: boolean;
+  redirectTo?: string | null;
 }
 
 interface GoogleAccountsId {
@@ -46,13 +47,18 @@ const gsiHandlers: {
 /**
  * Shared 1-click Google OAuth button with configuration & error handling.
  */
-export function GoogleAuthButton({ onSuccess, isRegister = false }: GoogleAuthButtonProps) {
+export function GoogleAuthButton({
+  onSuccess,
+  isRegister = false,
+  redirectTo,
+}: GoogleAuthButtonProps) {
   const isConfigured = useIsGoogleAuthConfigured();
   const { clientId, locale, scriptLoadedSuccessfully } = useGoogleOAuth();
   const btnContainerRef = useRef<HTMLDivElement>(null);
   const { error, setError, handleGoogleSuccess } = useGoogleAuth({
     onSuccess,
     isRegister,
+    redirectTo,
   });
 
   const failureMessage = isRegister ? 'Google Registration Failed' : 'Google Login Failed';

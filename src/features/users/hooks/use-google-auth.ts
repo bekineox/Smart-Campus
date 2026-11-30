@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { markAuthenticated } from '@/lib/api';
+import { resolvePostAuthDestination, ROLE_HOME } from '@/lib/auth-redirect';
 import { formatAuthClientError } from './use-email-auth';
 
-export const ROLE_HOME: Record<string, string> = {
-  ADMIN: '/admin/dashboard',
-  STAFF: '/department/dashboard',
-  STUDENT: '/student/dashboard',
-};
+export { ROLE_HOME };
 
-export function redirectToRoleHome(role?: string) {
+export function redirectToRoleHome(role?: string, redirectTo?: string | null) {
   if (typeof window !== 'undefined') {
-    window.location.assign(ROLE_HOME[role ?? ''] ?? '/student/dashboard');
+    window.location.assign(resolvePostAuthDestination(role, redirectTo));
   }
 }
 
@@ -21,6 +18,7 @@ interface GoogleCredentialResponse {
 export function useGoogleAuth(options?: {
   onSuccess?: (user: { role: string; [key: string]: unknown }) => void;
   isRegister?: boolean;
+  redirectTo?: string | null;
 }) {
   const [error, setError] = useState('');
 
@@ -53,7 +51,7 @@ export function useGoogleAuth(options?: {
       if (options?.onSuccess) {
         options.onSuccess(data.user);
       } else {
-        redirectToRoleHome(data.user.role);
+        redirectToRoleHome(data.user.role, options?.redirectTo);
       }
     } catch (err) {
       setError(formatAuthClientError(err, `Google ${actionName} failed`));

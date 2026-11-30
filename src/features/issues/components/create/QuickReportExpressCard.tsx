@@ -61,6 +61,8 @@ interface QuickReportExpressCardProps {
   supportingDuplicateId?: string | null;
   pendingDuplicateReview?: boolean;
   onSupportDuplicate?: (issueId: string) => void;
+  markAffectedOnSupport?: boolean;
+  onMarkAffectedChange?: (next: boolean) => void;
   onOpenScanner: () => void;
   onSubmit: () => void;
   onSwitchToFullForm: () => void;
@@ -90,6 +92,8 @@ export function QuickReportExpressCard({
   supportingDuplicateId = null,
   pendingDuplicateReview = false,
   onSupportDuplicate,
+  markAffectedOnSupport = true,
+  onMarkAffectedChange,
   onOpenScanner,
   onSubmit,
   onSwitchToFullForm,
@@ -398,6 +402,8 @@ export function QuickReportExpressCard({
               candidates={duplicateCandidates}
               supportingId={supportingDuplicateId}
               onSupportDuplicate={onSupportDuplicate}
+              markAffected={markAffectedOnSupport}
+              onMarkAffectedChange={onMarkAffectedChange}
             />
           )}
 

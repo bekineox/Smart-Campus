@@ -9,23 +9,33 @@ import { Label } from '@/components/ui/label';
 import { PasswordInput } from './password-input';
 import { GoogleAuthButton } from './google-auth-button';
 import { useEmailAuth } from '../hooks/use-email-auth';
+import { buildLoginRedirectUrl } from '@/lib/auth-redirect';
 
 export type RegisterFormProps = {
   onSuccess?: (user: { role: string; [key: string]: unknown }) => void;
+  redirectTo?: string | null;
 };
 
 /**
  * Self-contained registration form supporting Email/Password (`/api/auth/register`)
  * and Google OAuth (`/api/auth/google`).
  */
-export function RegisterForm({ onSuccess }: RegisterFormProps) {
+export function RegisterForm({ onSuccess, redirectTo }: RegisterFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  const effectiveRedirect =
+    redirectTo !== undefined
+      ? redirectTo
+      : typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('redirect')
+        : null;
+
   const { error, isPending, submit } = useEmailAuth({
     mode: 'register',
     onSuccess,
+    redirectTo: effectiveRedirect,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -115,11 +125,14 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
         <div className="flex-grow border-t border-border" />
       </div>
 
-      <GoogleAuthButton isRegister onSuccess={onSuccess} />
+      <GoogleAuthButton isRegister onSuccess={onSuccess} redirectTo={effectiveRedirect} />
 
       <p className="pt-1 text-center text-[13px] text-muted-foreground">
         Already have an account?{' '}
-        <Link href="/login" className="font-semibold text-primary hover:underline">
+        <Link
+          href={buildLoginRedirectUrl(effectiveRedirect)}
+          className="font-semibold text-primary hover:underline"
+        >
           Sign in
         </Link>
       </p>

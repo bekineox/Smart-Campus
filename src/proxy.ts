@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { buildLoginRedirectUrl } from '@/lib/auth-redirect';
 
 export function proxy(request: NextRequest) {
   const hasAuthCookie =
@@ -8,7 +9,10 @@ export function proxy(request: NextRequest) {
     request.cookies.has('sc_auth_present');
 
   if (!hasAuthCookie) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    const target = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    return NextResponse.redirect(
+      new URL(buildLoginRedirectUrl(target), request.url)
+    );
   }
 
   return NextResponse.next();

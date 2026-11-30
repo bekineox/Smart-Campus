@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
+import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-invalidation';
 
 interface AffectedStatusProps {
   issueId: string;
@@ -21,10 +22,7 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
   const [floor, setFloor] = useState('');
 
   const invalidateImpactQueries = () => {
-    queryClient.invalidateQueries({ queryKey: ['issue', issueId] });
-    queryClient.invalidateQueries({ queryKey: ['issue-impact', issueId] });
-    queryClient.invalidateQueries({ queryKey: ['issue-breakdown', issueId] });
-    queryClient.invalidateQueries({ queryKey: ['issues'] });
+    void invalidateStudentIssueCaches(queryClient, issueId);
   };
 
   const markAffectedMutation = useMutation({

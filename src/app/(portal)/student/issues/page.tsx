@@ -3,8 +3,9 @@
 import { fetchWithAuth } from '@/lib/api';
 import { fetchIssuesPage } from '@/features/issues/utils/fetch-issues';
 import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
+import { useUpvoteIssue } from '@/features/issues/hooks/use-upvote-issue';
 import { PaginationBar } from '@/components/ui/pagination-bar';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import Topbar from '@/components/layout/topbar';
@@ -38,23 +39,10 @@ function AllIssuesPageContent() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const queryClient = useQueryClient();
 
   const votedOnly = searchParams.get('voted') === 'true';
 
-  const upvoteMutation = useMutation({
-    mutationFn: async (issueId: string) => {
-      const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
-        method: 'POST',
-        credentials: 'include',
-      });
-      if (!response.ok) throw new Error('Failed to toggle upvote');
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['issues'] });
-    },
-  });
+  const upvoteMutation = useUpvoteIssue();
 
   const [currentPage, setCurrentPage] = useState(1);
   const { buildings: assetBuildings } = useCampusAssets();

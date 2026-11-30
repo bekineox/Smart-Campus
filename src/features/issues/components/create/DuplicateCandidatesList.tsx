@@ -9,12 +9,16 @@ interface DuplicateCandidatesListProps {
   candidates: DuplicateCandidate[];
   supportingId?: string | null;
   onSupportDuplicate?: (issueId: string) => void;
+  markAffected?: boolean;
+  onMarkAffectedChange?: (next: boolean) => void;
 }
 
 export function DuplicateCandidatesList({
   candidates,
   supportingId,
   onSupportDuplicate,
+  markAffected = true,
+  onMarkAffectedChange,
 }: DuplicateCandidatesListProps) {
   if (!candidates || candidates.length === 0) return null;
 
@@ -22,13 +26,26 @@ export function DuplicateCandidatesList({
     <div className="mb-5 space-y-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
       <div className="flex items-start gap-2.5">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-        <div>
-          <p className="text-[13px] font-semibold text-foreground">
-            Similar active issue{candidates.length > 1 ? 's' : ''} already reported
-          </p>
-          <p className="mt-0.5 text-[12px] text-muted-foreground">
-            Supporting an existing ticket boosts its campus priority immediately without creating a duplicate.
-          </p>
+        <div className="space-y-1.5">
+          <div>
+            <p className="text-[13px] font-semibold text-foreground">
+              Similar active issue{candidates.length > 1 ? 's' : ''} already reported
+            </p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              Supporting an existing ticket boosts its campus priority immediately without creating a duplicate.
+            </p>
+          </div>
+          {onSupportDuplicate && onMarkAffectedChange && (
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] font-medium text-foreground">
+              <input
+                type="checkbox"
+                checked={markAffected}
+                onChange={(e) => onMarkAffectedChange(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-border accent-primary"
+              />
+              Also mark me as affected at this location
+            </label>
+          )}
         </div>
       </div>
 

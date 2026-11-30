@@ -21,6 +21,7 @@ import { MapPinInfo } from '@/features/issues/components/student-detail/MapPinIn
 import { AffectedStatus } from '@/features/issues/components/student-detail/AffectedStatus';
 import { AffectedAreasBreakdown } from '@/features/issues/components/affected-areas-breakdown';
 import { canStudentEditIssue } from '@/features/issues/utils/issue-permissions';
+import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-invalidation';
 
 export default function IssueDetailPage() {
   const router = useRouter();
@@ -95,8 +96,7 @@ export default function IssueDetailPage() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['issue', issueId] });
-      queryClient.invalidateQueries({ queryKey: ['issue-impact', issueId] });
+      void invalidateStudentIssueCaches(queryClient, issueId);
     },
   });
 

@@ -10,6 +10,7 @@ import {
   SIDEBAR_COLLAPSED_WIDTH,
 } from '@/components/layout/sidebar-context';
 import { fetchWithAuth, markAuthenticated } from '@/lib/api';
+import { buildLoginRedirectUrl } from '@/lib/auth-redirect';
 import { isRouteActive } from '@/lib/navigation.config';
 
 type PortalRole = 'ADMIN' | 'STAFF' | 'STUDENT';
@@ -63,12 +64,17 @@ export function PortalShell({
   useEffect(() => {
     let cancelled = false;
 
+    const getLoginUrl = () => {
+      const search = typeof window !== 'undefined' ? window.location.search : '';
+      return buildLoginRedirectUrl(`${pathname}${search}`);
+    };
+
     async function verifySession() {
       const response = await fetchWithAuth('/api/auth/profile', {
         credentials: 'include',
       });
       if (!response.ok) {
-        routerRef.current.push('/login');
+        routerRef.current.push(getLoginUrl());
         return;
       }
       const profile = await response.json();
@@ -89,11 +95,11 @@ export function PortalShell({
       }
     }
 
-    verifySession().catch(() => routerRef.current.push('/login'));
+    verifySession().catch(() => routerRef.current.push(getLoginUrl()));
     return () => {
       cancelled = true;
     };
-  }, [requiredRole, isManagerOnlyPath, nonManagerFallbackRoute]);
+  }, [requiredRole, isManagerOnlyPath, nonManagerFallbackRoute, pathname]);
 
   const marginLeft = isMobile
     ? 0

@@ -10,24 +10,35 @@ import { PasswordInput } from './password-input';
 import { GoogleAuthButton } from './google-auth-button';
 import { ForgotPasswordForm } from './forgot-password-form';
 import { useEmailAuth } from '../hooks/use-email-auth';
+import { buildRegisterRedirectUrl } from '@/lib/auth-redirect';
 
 export type LoginFormProps = {
   /** Override the default role-based redirect after a successful sign in. */
   onSuccess?: (user: { role: string; [key: string]: unknown }) => void;
+  /** Optional relative path to return to after successful sign in. */
+  redirectTo?: string | null;
 };
 
 /**
  * Self-contained login form supporting Email/Password (`/api/auth/login`)
  * and Google OAuth (`/api/auth/google`).
  */
-export function LoginForm({ onSuccess }: LoginFormProps) {
+export function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showForgotHelp, setShowForgotHelp] = useState(false);
 
+  const effectiveRedirect =
+    redirectTo !== undefined
+      ? redirectTo
+      : typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('redirect')
+        : null;
+
   const { error, isPending, submit } = useEmailAuth({
     mode: 'login',
     onSuccess,
+    redirectTo: effectiveRedirect,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -112,11 +123,14 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         <div className="flex-grow border-t border-border" />
       </div>
 
-      <GoogleAuthButton onSuccess={onSuccess} />
+      <GoogleAuthButton onSuccess={onSuccess} redirectTo={effectiveRedirect} />
 
       <p className="pt-1 text-center text-[13px] text-muted-foreground">
         Don&apos;t have an account?{' '}
-        <Link href="/register" className="font-semibold text-primary hover:underline">
+        <Link
+          href={buildRegisterRedirectUrl(effectiveRedirect)}
+          className="font-semibold text-primary hover:underline"
+        >
           Sign up
         </Link>
       </p>

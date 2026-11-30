@@ -58,4 +58,52 @@ describe('LoginForm', () => {
       ).toBeInTheDocument();
     });
   });
+
+  it('preserves redirect query target across Sign up link and post-login redirect', async () => {
+    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          user: { id: 'stu-1', email: 'student@campus.edu', name: 'Sam', role: 'STUDENT' },
+        }),
+        { status: 200 }
+      )
+    );
+    const assignSpy = vi.fn();
+    const originalLocation = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...originalLocation, assign: assignSpy },
+    });
+
+    try {
+      const qrPath = '/report-issue?assetId=ASSET-SCI-204&building=Science+Building';
+      renderWithGoogle(<LoginForm redirectTo={qrPath} />);
+
+      expect(screen.getByRole('link', { name: /sign up/i })).toHaveAttribute(
+        'href',
+        `/register?redirect=${encodeURIComponent(qrPath)}`
+      );
+
+      fireEvent.change(screen.getByLabelText(/^email$/i), {
+        target: { value: 'student@campus.edu' },
+      });
+      fireEvent.change(screen.getByLabelText(/^password$/i), {
+        target: { value: 'StrongPass123!' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /continue with email/i }));
+
+      await waitFor(() => {
+        expect(fetchSpy).toHaveBeenCalledWith(
+          '/api/auth/login',
+          expect.objectContaining({ method: 'POST' })
+        );
+        expect(assignSpy).toHaveBeenCalledWith(qrPath);
+      });
+    } finally {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
+  });
 });

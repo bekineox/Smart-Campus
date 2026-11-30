@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
+import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-invalidation';
+import { parseLocationHierarchy } from '@/features/issues/utils/field-route';
 import {
   parseQrScanParams,
   type CampusAssetPreset,
@@ -58,6 +60,7 @@ export type DuplicateCandidate = {
 export function useCreateIssue() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
   const urlQrContext = useMemo(() => parseQrScanParams(searchParams), [searchParams]);
   const urlQuickParam = searchParams.get('quick') === '1';
   const appliedQrRef = useRef(false);
@@ -80,6 +83,7 @@ export function useCreateIssue() {
   const [isLocating, setIsLocating] = useState(false);
   const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
   const [supportingDuplicateId, setSupportingDuplicateId] = useState<string | null>(null);
+  const [markAffectedOnSupport, setMarkAffectedOnSupport] = useState(true);
   const [pendingDuplicateReview, setPendingDuplicateReview] = useState(false);
 
   const duplicateCheckSeqRef = useRef(0);
@@ -200,7 +204,10 @@ export function useCreateIssue() {
       }
       return response.json();
     },
-    onSuccess: () => router.push('/student/dashboard'),
+    onSuccess: async () => {
+      await invalidateStudentIssueCaches(queryClient);
+      router.push('/student/dashboard');
+    },
     onError: (err: Error) => {
       setError(err.message);
       setIsSubmitting(false);
@@ -348,24 +355,40 @@ export function useCreateIssue() {
     setStep((prev) => prev - 1);
   };
 
-  const supportDuplicate = async (issueId: string) => {
+  const supportDuplicate = async (
+    issueId: string,
+    options?: { markAffected?: boolean }
+  ) => {
     setError('');
     setSupportingDuplicateId(issueId);
     try {
+      const shouldMarkAffected = options?.markAffected ?? markAffectedOnSupport;
+      const parsedLocation = parseLocationHierarchy(
+        location.trim() || qrContext?.location || ''
+      );
+      const building =
+        qrContext?.building?.trim() ||
+        (parsedLocation.building !== 'Unspecified Building'
+          ? parsedLocation.building
+          : undefined);
+      const floor = parsedLocation.floor ?? undefined;
+
       const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'ensure',
+          markAffected: shouldMarkAffected,
+          ...(building ? { building } : {}),
+          ...(floor ? { floor } : {}),
+        }),
       });
       if (!response.ok) {
         if (response.status === 401) router.push('/login');
         const err = await response.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to support existing issue');
       }
-      const result = await response.json().catch(() => ({}));
-      if (result.status === 'removed') {
-        await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
-          method: 'POST',
-        });
-      }
+      await invalidateStudentIssueCaches(queryClient, issueId);
       router.push(`/student/issues/${issueId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to support existing issue');
@@ -443,6 +466,7 @@ export function useCreateIssue() {
       isLocating,
       isCheckingDuplicates,
       supportingDuplicateId,
+      markAffectedOnSupport,
       pendingDuplicateReview,
       qrContext,
       locationHistory,
@@ -488,6 +512,7 @@ export function useCreateIssue() {
       nextStep,
       prevStep,
       supportDuplicate,
+      setMarkAffectedOnSupport,
       handleSubmit,
     },
   };

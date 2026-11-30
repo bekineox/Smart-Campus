@@ -33,6 +33,7 @@ export function formatAuthClientError(err: unknown, fallback: string): string {
 export function useEmailAuth(options: {
   mode: 'login' | 'register';
   onSuccess?: (user: { role: string; [key: string]: unknown }) => void;
+  redirectTo?: string | null;
 }) {
   const [error, setError] = useState('');
   const [isPending, setIsPending] = useState(false);
@@ -82,7 +83,7 @@ export function useEmailAuth(options: {
       if (options.onSuccess) {
         options.onSuccess(data.user);
       } else {
-        redirectToRoleHome(data.user?.role);
+        redirectToRoleHome(data.user?.role, options.redirectTo);
       }
     } catch (err) {
       setError(formatAuthClientError(err, fallbackError));
