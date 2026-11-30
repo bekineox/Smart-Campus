@@ -242,6 +242,7 @@ export default function IssueDetailPage() {
         canComment: true,
         canViewInternalNotes: false,
         canUploadAfterPhoto: false,
+        canPrintWorkOrder: false,
       }}
       backUrl="/student/issues"
       comments={comments}

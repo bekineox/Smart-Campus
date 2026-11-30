@@ -46,6 +46,7 @@ export type IssueDetailPermissions = {
   canUploadAfterPhoto: boolean;
   canClaim?: boolean;
   canManageBlocker?: boolean;
+  canPrintWorkOrder?: boolean;
 };
 
 

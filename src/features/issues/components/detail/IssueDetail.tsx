@@ -154,6 +154,10 @@ export function IssueDetail({
     });
   });
 
+  const canPrintWorkOrder = Boolean(
+    permissions.canPrintWorkOrder ?? permissions.canViewInternalNotes
+  );
+
   const handlePrintWorkOrder = () => {
     if (typeof window !== 'undefined' && typeof window.print === 'function') {
       window.print();
@@ -170,7 +174,7 @@ export function IssueDetail({
           <IssueHeader
             issue={issue}
             backUrl={backUrl}
-            onPrintWorkOrder={handlePrintWorkOrder}
+            onPrintWorkOrder={canPrintWorkOrder ? handlePrintWorkOrder : undefined}
           />
 
           {issue.blocker && <WorkBlockerBanner blocker={issue.blocker} />}
@@ -296,7 +300,7 @@ export function IssueDetail({
           </div>
         </div>
 
-        <WorkOrderPrintSheet issue={issue} />
+        {canPrintWorkOrder && <WorkOrderPrintSheet issue={issue} />}
       </PageContainer>
     </div>
   );

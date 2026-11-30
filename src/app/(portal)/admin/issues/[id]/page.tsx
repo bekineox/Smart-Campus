@@ -92,6 +92,7 @@ export default function AdminIssueDetailPage() {
         canViewInternalNotes: true,
         canUploadAfterPhoto: true,
         canManageBlocker: true,
+        canPrintWorkOrder: true,
       }}
       backUrl="/admin/issues"
       comments={comments}

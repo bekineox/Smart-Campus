@@ -105,6 +105,7 @@ export default function DepartmentIssueDetailPage() {
         canUploadAfterPhoto: canExecuteWork,
         canClaim,
         canManageBlocker: canExecuteWork,
+        canPrintWorkOrder: true,
       }}
       backUrl="/department/issues"
       comments={comments}
