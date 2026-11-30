@@ -17,6 +17,7 @@ import {
   PageHeaderActions,
 } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { ErrorState, InlineErrorAlert } from '@/components/ui/feedback/error-state';
 import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, PlusCircle } from 'lucide-react';
@@ -54,7 +55,13 @@ function AllIssuesPageContent() {
   const urlSearch = searchParams.get('search') || undefined;
   const urlSortBy = searchParams.get('sortBy') || undefined;
 
-  const { data: issuesPage, isLoading } = useQuery({
+  const {
+    data: issuesPage,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: [
       'issues',
       'browse',
@@ -273,8 +280,33 @@ function AllIssuesPageContent() {
           buildings={buildings}
         />
 
+        {upvoteMutation.isError && (
+          <InlineErrorAlert
+            message={
+              upvoteMutation.error instanceof Error
+                ? upvoteMutation.error.message
+                : 'Failed to update vote. Please try again.'
+            }
+            onDismiss={() => upvoteMutation.reset()}
+          />
+        )}
+
         {isLoading ? (
           <CardSkeletonList count={4} columns="grid-cols-1" />
+        ) : isError && !issuesPage ? (
+          <ErrorState
+            title="Unable to load campus issues"
+            description={
+              error instanceof Error
+                ? error.message
+                : 'Could not load campus issues right now. Please try again.'
+            }
+            action={
+              <Button type="button" onClick={() => void refetch()}>
+                Try again
+              </Button>
+            }
+          />
         ) : !finalFilteredIssues || finalFilteredIssues.length === 0 ? (
           <EmptyState
             icon={AlertTriangle}

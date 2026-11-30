@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
+import { readApiErrorMessage } from '@/lib/api-error';
 import type { CommentItem } from '@/features/issues/components/detail/types';
 import type { MentionCandidate } from '@/features/issues/utils/comment-mentions';
 
@@ -32,13 +33,19 @@ export function useIssueComments({
   const lastTypingSentAtRef = useRef<number>(0);
   const typingStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const { data: comments = [], isLoading } = useQuery<CommentItem[]>({
+  const {
+    data: comments = [],
+    isLoading,
+    error: commentsQueryError,
+  } = useQuery<CommentItem[]>({
     queryKey: ['issue-comments', issueId],
     queryFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}/comments`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error('Failed to fetch comments');
+      if (!response.ok) {
+        throw new Error(await readApiErrorMessage(response, 'Failed to fetch comments'));
+      }
       return response.json();
     },
     enabled: !!token && !!issueId,
@@ -175,8 +182,7 @@ export function useIssueComments({
         body: JSON.stringify({ content, imageUrl, isInternal }),
       });
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to send comment');
+        throw new Error(await readApiErrorMessage(response, 'Failed to send comment'));
       }
       return response.json() as Promise<CommentItem>;
     },
@@ -211,8 +217,12 @@ export function useIssueComments({
       return { previousComments };
     },
     onError: (_err, _newComment, context) => {
-      if (context?.previousComments) {
+      if (context?.previousComments !== undefined) {
         queryClient.setQueryData(['issue-comments', issueId], context.previousComments);
+      } else if (context?.tempId) {
+        queryClient.setQueryData<CommentItem[]>(['issue-comments', issueId], (old) =>
+          old ? old.filter((c) => c.id !== context.tempId) : []
+        );
       }
     },
     onSuccess: (createdComment) => {
@@ -248,8 +258,7 @@ export function useIssueComments({
         }),
       });
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to edit comment');
+        throw new Error(await readApiErrorMessage(response, 'Failed to edit comment'));
       }
       return response.json() as Promise<CommentItem>;
     },
@@ -269,8 +278,7 @@ export function useIssueComments({
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to delete comment');
+        throw new Error(await readApiErrorMessage(response, 'Failed to delete comment'));
       }
       return response.json();
     },
@@ -290,7 +298,15 @@ export function useIssueComments({
         ? editMutation.error.message
         : deleteMutation.error instanceof Error
           ? deleteMutation.error.message
-          : null;
+          : commentsQueryError instanceof Error
+            ? commentsQueryError.message
+            : null;
+
+  const clearCommentError = useCallback(() => {
+    sendMutation.reset();
+    editMutation.reset();
+    deleteMutation.reset();
+  }, [sendMutation, editMutation, deleteMutation]);
 
   return {
     comments,
@@ -300,6 +316,7 @@ export function useIssueComments({
     editMutation,
     deleteMutation,
     commentError,
+    clearCommentError,
     typingUsers,
     notifyTyping,
   };

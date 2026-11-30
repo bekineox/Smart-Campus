@@ -45,6 +45,7 @@ export default function AdminIssueDetailPage() {
     editMutation,
     deleteMutation,
     commentError,
+    clearCommentError,
     typingUsers,
     notifyTyping,
   } = useIssueComments({
@@ -101,6 +102,7 @@ export default function AdminIssueDetailPage() {
       typingUsers={typingUsers}
       mentionCandidates={mentionCandidates}
       commentError={commentError}
+      onClearCommentError={clearCommentError}
       departments={departments.filter((d) => d.isOperational)}
       staffMembers={staffMembers}
       isUpdatingStatus={updateStatusMutation.isPending}
@@ -136,7 +138,7 @@ export default function AdminIssueDetailPage() {
       onAssignDepartment={(deptId) => routeDepartmentMutation.mutate(deptId)}
       onAssignStaff={(staffId) => assignStaffMutation.mutate(staffId)}
       onSendComment={(content, imageUrl, isInternal) =>
-        sendMutation.mutate({ content, imageUrl, isInternal })
+        sendMutation.mutateAsync({ content, imageUrl, isInternal })
       }
       onEditComment={(commentId, content, imageUrl) =>
         editMutation.mutate({ commentId, content, imageUrl })

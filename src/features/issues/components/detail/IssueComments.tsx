@@ -21,6 +21,7 @@ import type { SystemEvent, CommentItem as CommentItemType, IssueDetailPermission
 import type { MentionCandidate } from '@/features/issues/utils/comment-mentions';
 import { CommentItem } from './CommentItem';
 import { CommentForm } from './CommentForm';
+import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 
 export type TimelineItem =
   | { kind: 'comment'; data: CommentItemType }
@@ -114,10 +115,15 @@ interface IssueCommentsProps {
   typingUsers?: { userId: string; userName: string }[];
   mentionCandidates?: MentionCandidate[];
   commentError?: string | null;
+  onClearCommentError?: () => void;
   isSending?: boolean;
   isEditing?: boolean;
   isDeleting?: boolean;
-  onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
+  onSendComment?: (
+    content: string,
+    imageUrl?: string | null,
+    isInternal?: boolean
+  ) => void | Promise<unknown>;
   onEditComment?: (commentId: string, content: string, imageUrl?: string | null) => void;
   onDeleteComment?: (commentId: string) => void;
   onUploadImage?: (file: File) => Promise<string>;
@@ -133,6 +139,7 @@ export function IssueComments({
   typingUsers = [],
   mentionCandidates = [],
   commentError = null,
+  onClearCommentError,
   isSending = false,
   isEditing = false,
   isDeleting = false,
@@ -393,12 +400,18 @@ export function IssueComments({
         </div>
 
         {/* Sticky Composer */}
+        {!permissions.canComment && commentError && (
+          <div className="border-t border-border bg-card px-3.5 py-2.5">
+            <InlineErrorAlert message={commentError} onDismiss={onClearCommentError} />
+          </div>
+        )}
         <CommentForm
           permissions={permissions}
           isSending={isSending}
           defaultInternal={permissions.canViewInternalNotes && effectiveTab === 'internal'}
           mentionCandidates={mentionCandidates}
           commentError={commentError}
+          onClearCommentError={onClearCommentError}
           onSendComment={onSendComment}
           onUploadImage={onUploadImage}
           onRemoveUploadedImage={onRemoveUploadedImage}

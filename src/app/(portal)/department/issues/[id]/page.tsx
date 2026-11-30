@@ -46,6 +46,7 @@ export default function DepartmentIssueDetailPage() {
     editMutation,
     deleteMutation,
     commentError,
+    clearCommentError,
     typingUsers,
     notifyTyping,
   } = useIssueComments({
@@ -114,6 +115,7 @@ export default function DepartmentIssueDetailPage() {
       typingUsers={typingUsers}
       mentionCandidates={mentionCandidates}
       commentError={commentError}
+      onClearCommentError={clearCommentError}
       staffMembers={staffMembers}
       isUpdatingStatus={updateStatusMutation.isPending}
       isUploadingAfterPhoto={uploadAfterPhotoMutation.isPending}
@@ -156,7 +158,7 @@ export default function DepartmentIssueDetailPage() {
       }
       onClaim={() => claimIssueMutation.mutate()}
       onSendComment={(content, imageUrl, isInternal) =>
-        sendMutation.mutate({ content, imageUrl, isInternal })
+        sendMutation.mutateAsync({ content, imageUrl, isInternal })
       }
       onEditComment={(commentId, content, imageUrl) =>
         editMutation.mutate({ commentId, content, imageUrl })

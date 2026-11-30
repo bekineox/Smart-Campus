@@ -7,6 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
+import { readApiErrorMessage } from '@/lib/api-error';
+import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-invalidation';
 
 interface AffectedStatusProps {
@@ -39,8 +41,7 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
         }),
       });
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to mark as affected');
+        throw new Error(await readApiErrorMessage(response, 'Failed to mark as affected'));
       }
       return response.json();
     },
@@ -59,8 +60,7 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to remove affected status');
+        throw new Error(await readApiErrorMessage(response, 'Failed to remove affected status'));
       }
       return response.json();
     },
@@ -120,17 +120,23 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
                 </Button>
                 <Button
                   variant="ghost"
-                  onClick={() => setShowAffectedForm(false)}
+                  onClick={() => {
+                    markAffectedMutation.reset();
+                    setShowAffectedForm(false);
+                  }}
                   className="h-9 rounded-lg text-[13px]"
                 >
                   Cancel
                 </Button>
               </div>
-              {markAffectedMutation.isError && (
-                <p className="text-[12px] text-destructive">
-                  {(markAffectedMutation.error as Error).message}
-                </p>
-              )}
+              <InlineErrorAlert
+                message={
+                  markAffectedMutation.isError
+                    ? (markAffectedMutation.error as Error).message
+                    : null
+                }
+                onDismiss={() => markAffectedMutation.reset()}
+              />
             </div>
           )}
         </div>
@@ -150,6 +156,14 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
             ) : null}
             Remove My Affected Status
           </Button>
+          <InlineErrorAlert
+            message={
+              removeAffectedMutation.isError
+                ? (removeAffectedMutation.error as Error).message
+                : null
+            }
+            onDismiss={() => removeAffectedMutation.reset()}
+          />
         </div>
       )}
     </div>

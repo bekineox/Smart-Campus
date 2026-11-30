@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchWithAuth } from "@/lib/api";
+import { readApiErrorMessage } from "@/lib/api-error";
 import { invalidateStudentIssueCaches } from "@/features/issues/utils/cache-invalidation";
 
 export function useUpvoteIssue() {
@@ -11,7 +12,9 @@ export function useUpvoteIssue() {
         method: "POST",
         credentials: "include",
       });
-      if (!response.ok) throw new Error("Failed to toggle upvote");
+      if (!response.ok) {
+        throw new Error(await readApiErrorMessage(response, "Failed to update vote"));
+      }
       return response.json();
     },
     onSuccess: (_data, issueId) => {

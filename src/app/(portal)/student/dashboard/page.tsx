@@ -17,6 +17,7 @@ import { MyBuildingsWatchCard } from "@/features/issues/components/MyBuildingsWa
 import { NeedsVerificationBanner } from "@/features/issues/components/student-detail/NeedsVerificationBanner";
 import { QrAssetScannerDialog } from "@/features/issues/components/QrAssetScannerDialog";
 import { EmptyState } from "@/components/ui/feedback/empty-state";
+import { ErrorState, InlineErrorAlert } from "@/components/ui/feedback/error-state";
 import { CardSkeletonList } from "@/components/ui/feedback/loading-state";
 import { PageContainer } from "@/components/layout/page-container";
 import {
@@ -45,6 +46,10 @@ export default function DashboardPage() {
   const upvoteMutation = useUpvoteIssue();
   const {
     isLoading,
+    isError,
+    error,
+    refetch,
+    dashboardData,
     kpis,
     campusStats,
     recentIssues,
@@ -103,6 +108,30 @@ export default function DashboardPage() {
         </PageHeader>
 
         {/* Student-specific metrics */}
+        {isError && !dashboardData ? (
+          <ErrorState
+            title="Unable to load your dashboard"
+            description={
+              error ||
+              "We could not load your student activity and campus metrics right now. Please try again."
+            }
+            action={
+              <Button type="button" onClick={() => void refetch()}>
+                Try again
+              </Button>
+            }
+          />
+        ) : (
+        <>
+        {isError && (
+          <InlineErrorAlert
+            message={
+              error ||
+              "Could not refresh dashboard metrics. Showing last loaded data."
+            }
+            onRetry={() => void refetch()}
+          />
+        )}
         <section aria-labelledby="student-activity-heading" className="space-y-3">
           <div className="flex items-center justify-between">
             <h2
@@ -167,6 +196,17 @@ export default function DashboardPage() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
+
+            {upvoteMutation.isError && (
+              <InlineErrorAlert
+                message={
+                  upvoteMutation.error instanceof Error
+                    ? upvoteMutation.error.message
+                    : "Failed to update vote. Please try again."
+                }
+                onDismiss={() => upvoteMutation.reset()}
+              />
+            )}
 
             {isLoading ? (
               <CardSkeletonList count={3} columns="grid-cols-1" />
@@ -361,6 +401,8 @@ export default function DashboardPage() {
             </Card>
           </div>
         </div>
+        </>
+        )}
       </PageContainer>
 
       <QrAssetScannerDialog

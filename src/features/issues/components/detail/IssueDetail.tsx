@@ -38,6 +38,7 @@ interface IssueDetailProps {
   typingUsers?: { userId: string; userName: string }[];
   mentionCandidates?: MentionCandidate[];
   commentError?: string | null;
+  onClearCommentError?: () => void;
 
   // Assignment data
   departments?: Array<{ id: string; name: string }>;
@@ -72,7 +73,11 @@ interface IssueDetailProps {
   onAssignStaff?: (staffId: string) => void;
   onAssignCrew?: (leadStaffId: string | null, helperStaffIds: string[]) => void;
   onClaim?: () => void;
-  onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
+  onSendComment?: (
+    content: string,
+    imageUrl?: string | null,
+    isInternal?: boolean
+  ) => void | Promise<unknown>;
   onEditComment?: (commentId: string, content: string, imageUrl?: string | null) => void;
   onDeleteComment?: (commentId: string) => void;
   onUploadImage?: (file: File) => Promise<string>;
@@ -96,6 +101,7 @@ export function IssueDetail({
   typingUsers = [],
   mentionCandidates = [],
   commentError = null,
+  onClearCommentError,
   departments = [],
   staffMembers = [],
   isUpdatingStatus = false,
@@ -213,6 +219,7 @@ export function IssueDetail({
                 typingUsers={typingUsers}
                 mentionCandidates={mentionCandidates}
                 commentError={commentError}
+                onClearCommentError={onClearCommentError}
                 isSending={isSendingComment}
                 isEditing={isEditingComment}
                 isDeleting={isDeletingComment}

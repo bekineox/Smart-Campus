@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchWithAuth } from "@/lib/api";
+import { readApiErrorMessage } from "@/lib/api-error";
 import { type IssueLike } from "@/lib/design-system";
 import { useRouter } from "next/navigation";
 import {
@@ -25,7 +26,13 @@ export interface AwaitingVerificationItem {
 export function useStudentDashboard() {
   const router = useRouter();
 
-  const { data: dashboardData, isLoading, isError } = useQuery({
+  const {
+    data: dashboardData,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["student-dashboard"],
     queryFn: async () => {
       const response = await fetchWithAuth("/api/dashboard/student");
@@ -33,7 +40,9 @@ export function useStudentDashboard() {
         if (response.status === 401) {
           router.push("/login");
         }
-        throw new Error("Failed to fetch dashboard data");
+        throw new Error(
+          await readApiErrorMessage(response, "Failed to fetch dashboard data")
+        );
       }
       return response.json();
     },
@@ -124,6 +133,8 @@ export function useStudentDashboard() {
   return {
     isLoading,
     isError,
+    error: error instanceof Error ? error.message : null,
+    refetch,
     dashboardData,
     kpis: personalKpis,
     campusStats: {

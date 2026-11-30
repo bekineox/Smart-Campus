@@ -5,6 +5,8 @@ import { HelpCircle, Star, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
+import { readApiErrorMessage } from '@/lib/api-error';
+import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 
 interface VerificationBannerProps {
   issueId: string;
@@ -29,8 +31,7 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
         body: JSON.stringify(data),
       });
       if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to verify issue');
+        throw new Error(await readApiErrorMessage(response, 'Failed to verify issue'));
       }
       return response.json();
     },
@@ -103,17 +104,19 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
             </Button>
             <Button
               variant="outline"
-              onClick={() => setShowReasonForm(true)}
+              onClick={() => {
+                verifyMutation.reset();
+                setShowReasonForm(true);
+              }}
               className="h-9 rounded-lg px-4 text-[13px] font-semibold border-border hover:bg-secondary cursor-pointer"
             >
               No, Still Broken
             </Button>
           </div>
-          {verifyMutation.isError && (
-            <p role="alert" className="text-[12px] font-medium text-destructive">
-              {(verifyMutation.error as Error).message}
-            </p>
-          )}
+          <InlineErrorAlert
+            message={verifyMutation.isError ? (verifyMutation.error as Error).message : null}
+            onDismiss={() => verifyMutation.reset()}
+          />
         </div>
       ) : (
         <div className="pl-13 space-y-3 max-w-md">
@@ -141,17 +144,19 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
             </Button>
             <Button
               variant="ghost"
-              onClick={() => setShowReasonForm(false)}
+              onClick={() => {
+                verifyMutation.reset();
+                setShowReasonForm(false);
+              }}
               className="h-8 rounded-lg px-3 text-[12px]"
             >
               Cancel
             </Button>
           </div>
-          {verifyMutation.isError && (
-            <p role="alert" className="text-[12px] font-medium text-destructive">
-              {(verifyMutation.error as Error).message}
-            </p>
-          )}
+          <InlineErrorAlert
+            message={verifyMutation.isError ? (verifyMutation.error as Error).message : null}
+            onDismiss={() => verifyMutation.reset()}
+          />
         </div>
       )}
     </div>

@@ -7,6 +7,8 @@ import { Loader2, ThumbsUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
 import { fetchWithAuth } from '@/lib/api';
+import { readApiErrorMessage } from '@/lib/api-error';
+import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
@@ -92,7 +94,9 @@ export default function IssueDetailPage() {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error('Failed to upvote');
+      if (!response.ok) {
+        throw new Error(await readApiErrorMessage(response, 'Failed to update vote'));
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -107,6 +111,7 @@ export default function IssueDetailPage() {
     editMutation,
     deleteMutation,
     commentError,
+    clearCommentError,
     typingUsers,
     notifyTyping,
   } = useIssueComments({
@@ -205,6 +210,16 @@ export default function IssueDetailPage() {
           )}
           {hasUpvoted ? 'Upvoted' : 'Upvote'} ({supportVotesCount})
         </Button>
+        <InlineErrorAlert
+          message={
+            upvoteMutation.isError
+              ? upvoteMutation.error instanceof Error
+                ? upvoteMutation.error.message
+                : 'Failed to update vote. Please try again.'
+              : null
+          }
+          onDismiss={() => upvoteMutation.reset()}
+        />
       </div>
 
       <MapPinInfo
@@ -251,6 +266,7 @@ export default function IssueDetailPage() {
       typingUsers={typingUsers}
       mentionCandidates={mentionCandidates}
       commentError={commentError}
+      onClearCommentError={clearCommentError}
 
       topContent={topContent}
       bottomContent={bottomContent}
@@ -260,7 +276,7 @@ export default function IssueDetailPage() {
       isEditingComment={editMutation.isPending}
       isDeletingComment={deleteMutation.isPending}
       onSendComment={(content, imageUrl, isInternal) =>
-        sendMutation.mutate({ content, imageUrl, isInternal })
+        sendMutation.mutateAsync({ content, imageUrl, isInternal })
       }
       onEditComment={(commentId, content, imageUrl) =>
         editMutation.mutate({ commentId, content, imageUrl })

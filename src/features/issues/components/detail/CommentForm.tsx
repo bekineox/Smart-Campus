@@ -25,6 +25,7 @@ import {
 import { deleteCommentImage } from '@/features/issues/utils/upload-client';
 import type { IssueDetailPermissions } from './types';
 import { Button } from '@/components/ui/button';
+import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 
 interface CommentFormProps {
   permissions: Pick<IssueDetailPermissions, 'canComment' | 'canViewInternalNotes'>;
@@ -32,7 +33,12 @@ interface CommentFormProps {
   defaultInternal?: boolean;
   mentionCandidates?: MentionCandidate[];
   commentError?: string | null;
-  onSendComment?: (content: string, imageUrl?: string | null, isInternal?: boolean) => void;
+  onClearCommentError?: () => void;
+  onSendComment?: (
+    content: string,
+    imageUrl?: string | null,
+    isInternal?: boolean
+  ) => void | Promise<unknown>;
   onUploadImage?: (file: File) => Promise<string>;
   onRemoveUploadedImage?: (imageUrl: string) => void | Promise<void>;
   onTyping?: (options?: { isInternal?: boolean; isTyping?: boolean }) => void;
@@ -44,6 +50,7 @@ export function CommentForm({
   defaultInternal = false,
   mentionCandidates = [],
   commentError = null,
+  onClearCommentError,
   onSendComment,
   onUploadImage,
   onRemoveUploadedImage,
@@ -147,10 +154,14 @@ export function CommentForm({
     }
   };
 
-  const handleQuickReply = (template: QuickReplyTemplate) => {
+  const handleQuickReply = async (template: QuickReplyTemplate) => {
     if (isUploading || isSending) return;
     if (!editBeforeSend && onSendComment) {
-      onSendComment(template.message, null, template.isInternal);
+      try {
+        await onSendComment(template.message, null, template.isInternal);
+      } catch {
+        // Error surfaced via commentError
+      }
       return;
     }
     setInput(template.message);
@@ -159,16 +170,22 @@ export function CommentForm({
     onTyping?.({ isInternal: template.isInternal, isTyping: true });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if ((!input.trim() && !pendingImageUrl) || isSending || isUploading) return;
+    const trimmed = input.trim();
+    const imageToSend = pendingImageUrl;
     setActiveMention(null);
     onTyping?.({ isInternal, isTyping: false });
-    onSendComment?.(input.trim(), pendingImageUrl, isInternal);
-    setInput('');
-    setPendingImageUrl(null);
-    setUploadError(null);
-    setIsInternal(defaultInternal);
+    try {
+      await onSendComment?.(trimmed, imageToSend, isInternal);
+      setInput('');
+      setPendingImageUrl(null);
+      setUploadError(null);
+      setIsInternal(defaultInternal);
+    } catch {
+      // Preserve draft comment & attachment so user can retry on failure
+    }
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -365,14 +382,14 @@ export function CommentForm({
         </div>
       )}
 
-      {(uploadError || commentError) && (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-[12px] font-medium text-destructive"
-        >
-          {uploadError || commentError}
-        </div>
-      )}
+      <InlineErrorAlert
+        message={uploadError || commentError}
+        className="py-1.5 text-[12px]"
+        onDismiss={() => {
+          setUploadError(null);
+          onClearCommentError?.();
+        }}
+      />
 
       {/* Unified Input Shell */}
       <div

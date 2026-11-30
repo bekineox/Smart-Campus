@@ -19,7 +19,9 @@ import {
   Wrench,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import { readApiErrorMessage } from '@/lib/api-error';
 import { cn, formatRelativeTime } from '@/lib/utils';
+import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 import type {
   BuildingWatchEntry,
   StudentBuildingWatchResponse,
@@ -57,17 +59,18 @@ export function MyBuildingsWatchCard({
   const [selectedZoneTab, setSelectedZoneTab] = useState<string | null>(null);
   const [pendingAffectedId, setPendingAffectedId] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery<StudentBuildingWatchResponse>({
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<StudentBuildingWatchResponse>({
     queryKey: ['student-building-watch'],
     queryFn: async () => {
       const res = await fetchWithAuth('/api/student/building-watch');
       if (!res.ok) {
-        return {
-          savedZones: [],
-          availableZones: [],
-          buildings: [],
-          highlightedAdvisories: [],
-        };
+        throw new Error(await readApiErrorMessage(res, 'Failed to load building watch'));
       }
       return res.json();
     },
@@ -81,8 +84,7 @@ export function MyBuildingsWatchCard({
         body: JSON.stringify({ savedZones }),
       });
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to update saved buildings');
+        throw new Error(await readApiErrorMessage(res, 'Failed to update saved buildings'));
       }
       return res.json() as Promise<StudentBuildingWatchResponse>;
     },
@@ -116,8 +118,7 @@ export function MyBuildingsWatchCard({
             }),
       });
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to update affected status');
+        throw new Error(await readApiErrorMessage(res, 'Failed to update affected status'));
       }
       return res.json();
     },
@@ -187,6 +188,15 @@ export function MyBuildingsWatchCard({
             <div className="h-20 animate-pulse rounded-lg bg-secondary/50" />
             <div className="h-24 animate-pulse rounded-lg bg-secondary/40" />
           </div>
+        ) : isError && !data ? (
+          <InlineErrorAlert
+            message={
+              error instanceof Error
+                ? error.message
+                : 'Unable to load your pinned buildings right now.'
+            }
+            onRetry={() => void refetch()}
+          />
         ) : savedZones.length === 0 || isEditingZones ? (
           <div className="space-y-3 rounded-lg border border-dashed border-primary/30 bg-primary/[0.02] p-4">
             <div className="flex items-start gap-2.5">
@@ -209,8 +219,30 @@ export function MyBuildingsWatchCard({
               isSaving={saveZonesMutation.isPending}
               onChangeZones={(nextZones) => saveZonesMutation.mutate(nextZones)}
             />
+
+            <InlineErrorAlert
+              message={
+                saveZonesMutation.isError
+                  ? saveZonesMutation.error instanceof Error
+                    ? saveZonesMutation.error.message
+                    : 'Failed to save building selection.'
+                  : null
+              }
+              onDismiss={() => saveZonesMutation.reset()}
+            />
           </div>
         ) : null}
+
+        {!isLoading && isError && data && (
+          <InlineErrorAlert
+            message={
+              error instanceof Error
+                ? error.message
+                : 'Could not refresh building watch data.'
+            }
+            onRetry={() => void refetch()}
+          />
+        )}
 
         {/* Highlighted Campus Advisories relevant to saved buildings */}
         {!isLoading && highlightedAdvisories.length > 0 && (
@@ -349,6 +381,16 @@ export function MyBuildingsWatchCard({
                     <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Live Open Faults
                     </h3>
+                    <InlineErrorAlert
+                      message={
+                        toggleAffectedMutation.isError
+                          ? toggleAffectedMutation.error instanceof Error
+                            ? toggleAffectedMutation.error.message
+                            : 'Failed to update affected status.'
+                          : null
+                      }
+                      onDismiss={() => toggleAffectedMutation.reset()}
+                    />
                     <div className="divide-y divide-border/60 rounded-lg border border-border bg-card">
                       {activeEntry.openFaults.slice(0, 5).map((fault) => {
                         const isToggling = pendingAffectedId === fault.id;
