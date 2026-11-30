@@ -4,6 +4,7 @@ import {
   canViewIssue,
   canClaimIssue,
   isHelperOnIssue,
+  isPoolClaimableTicket,
   getIssueUpdateForbiddenMessage,
   canViewInternalIssueData,
 } from '@/features/issues/utils/issue-permissions';
@@ -117,13 +118,46 @@ describe('issue-permissions', () => {
       ).toBe(true);
     });
 
+    it('allows staff to view unassigned LOW or MEDIUM claimable pool tickets in their department', () => {
+      expect(
+        canViewIssue(staffUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: null,
+          status: 'REPORTED',
+          priority: 'LOW',
+        })
+      ).toBe(true);
+      expect(
+        canViewIssue(staffUser, {
+          assignedDepartmentId: 'dept-1',
+          assignedStaffId: null,
+          status: 'ASSIGNED',
+          priority: 'MEDIUM',
+        })
+      ).toBe(true);
+    });
+
     it('denies staff to view issue they cannot update and are not helping', () => {
       expect(canViewIssue(staffUser, { assignedStaffId: 'staff-2' })).toBe(false);
     });
   });
 
+  describe('isPoolClaimableTicket', () => {
+    it('returns true for unassigned REPORTED or ASSIGNED tickets with LOW or MEDIUM priority', () => {
+      expect(isPoolClaimableTicket({ assignedStaffId: null, status: 'REPORTED', priority: 'LOW' })).toBe(true);
+      expect(isPoolClaimableTicket({ assignedStaffId: null, status: 'ASSIGNED', priority: 'MEDIUM' })).toBe(true);
+    });
+
+    it('returns false when assigned, wrong status, or HIGH/CRITICAL priority', () => {
+      expect(isPoolClaimableTicket({ assignedStaffId: 'staff-1', status: 'ASSIGNED', priority: 'LOW' })).toBe(false);
+      expect(isPoolClaimableTicket({ assignedStaff: { id: 'staff-1' }, status: 'ASSIGNED', priority: 'LOW' })).toBe(false);
+      expect(isPoolClaimableTicket({ assignedStaffId: null, status: 'IN_PROGRESS', priority: 'LOW' })).toBe(false);
+      expect(isPoolClaimableTicket({ assignedStaffId: null, status: 'ASSIGNED', priority: 'HIGH' })).toBe(false);
+    });
+  });
+
   describe('canClaimIssue', () => {
-    it('allows non-manager staff to claim unassigned LOW or MEDIUM ticket in their department', () => {
+    it('allows non-manager staff to claim unassigned LOW or MEDIUM ticket in REPORTED or ASSIGNED status', () => {
       expect(
         canClaimIssue(staffUser, {
           assignedDepartmentId: 'dept-1',
@@ -136,7 +170,7 @@ describe('issue-permissions', () => {
         canClaimIssue(staffUser, {
           assignedDepartmentId: 'dept-1',
           assignedStaffId: null,
-          status: 'REPORTED',
+          status: 'ASSIGNED',
           priority: 'MEDIUM',
         })
       ).toBe(true);

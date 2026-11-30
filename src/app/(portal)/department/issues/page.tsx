@@ -36,6 +36,7 @@ import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
 import { getSlaInfo } from '@/features/issues/utils/sla';
 import { exportIssuesCsv } from '@/features/issues/utils/export-issues-csv';
+import { isPoolClaimableTicket } from '@/features/issues/utils/issue-permissions';
 import {
   ShiftRunSheetModal,
   ShiftRunSheetPrintView,
@@ -50,15 +51,6 @@ type QueueTab =
   | 'verification'
   | 'resolved'
   | 'all';
-
-function isPoolClaimableIssue(issue: QueueIssueItem) {
-  return (
-    !issue.assignedStaffId &&
-    !issue.assignedStaff?.id &&
-    issue.status === 'REPORTED' &&
-    (issue.priority === 'LOW' || issue.priority === 'MEDIUM')
-  );
-}
 
 function isIssueActive(issue: QueueIssueItem) {
   return issue.status !== 'RESOLVED' && issue.status !== 'REJECTED';
@@ -349,7 +341,7 @@ function DepartmentWorkQueueContent() {
   }, [allIssues, staffIdFilter]);
 
   const personalIssues = useMemo(
-    () => (isManager ? staffScopedIssues : staffScopedIssues.filter((i) => !isPoolClaimableIssue(i))),
+    () => (isManager ? staffScopedIssues : staffScopedIssues.filter((i) => !isPoolClaimableTicket(i))),
     [isManager, staffScopedIssues]
   );
 
@@ -359,7 +351,7 @@ function DepartmentWorkQueueContent() {
       unassigned: staffScopedIssues.filter(
         (i) => isIssueActive(i) && !(i.assignedStaffId || i.assignedStaff?.id)
       ).length,
-      pool: staffScopedIssues.filter(isPoolClaimableIssue).length,
+      pool: staffScopedIssues.filter(isPoolClaimableTicket).length,
       overdue: personalIssues.filter(isIssueOverdueOrUrgent).length,
       in_progress: personalIssues.filter((i) => i.status === 'IN_PROGRESS').length,
       verification: personalIssues.filter((i) => i.status === 'VERIFICATION').length,
@@ -377,7 +369,7 @@ function DepartmentWorkQueueContent() {
           (i) => isIssueActive(i) && !(i.assignedStaffId || i.assignedStaff?.id)
         );
       case 'pool':
-        return staffScopedIssues.filter(isPoolClaimableIssue);
+        return staffScopedIssues.filter(isPoolClaimableTicket);
       case 'overdue':
         return personalIssues.filter(isIssueOverdueOrUrgent);
       case 'in_progress':

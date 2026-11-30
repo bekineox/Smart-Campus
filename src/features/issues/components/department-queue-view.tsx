@@ -16,6 +16,7 @@ import {
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
 import { getSlaInfo } from '@/features/issues/utils/sla';
+import { isPoolClaimableTicket } from '@/features/issues/utils/issue-permissions';
 import {
   formatTechnicianOptionLabel,
   type StaffWorkloadMember,
@@ -257,14 +258,12 @@ export function DepartmentQueueView({
               const isClaimable = Boolean(
                 onClaimIssue &&
                   !canAssignStaff &&
-                  !leadId &&
-                  issue.status === 'REPORTED' &&
-                  (issue.priority === 'LOW' || issue.priority === 'MEDIUM')
+                  isPoolClaimableTicket(issue)
               );
               const canStartWork = Boolean(
                 onStartWork &&
                   issue.status === 'ASSIGNED' &&
-                  (canAssignStaff || !currentUserId || isLeadForUser)
+                  (canAssignStaff || (!currentUserId && Boolean(leadId)) || isLeadForUser)
               );
               const isSelected = Boolean(selectable && selectedIds?.has(issue.id));
 

@@ -163,4 +163,37 @@ describe('POST /api/issues/[id]/claim', () => {
       'issue-1'
     );
   });
+
+  it('allows claiming an unassigned ASSIGNED department ticket with LOW or MEDIUM priority', async () => {
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'tech-1',
+      name: 'Dawit',
+      role: 'STAFF',
+      isManager: false,
+      departmentId: 'dept-1',
+    });
+    mocks.issueFindUnique
+      .mockResolvedValueOnce({
+        id: 'issue-1',
+        title: 'Flickering hallway lamp',
+        authorId: 'stu-1',
+        assignedDepartmentId: 'dept-1',
+        assignedStaffId: null,
+        status: 'ASSIGNED',
+        priority: 'LOW',
+      })
+      .mockResolvedValueOnce({
+        id: 'issue-1',
+        title: 'Flickering hallway lamp',
+        assignedStaffId: 'tech-1',
+        status: 'ASSIGNED',
+      });
+    mocks.issueUpdateMany.mockResolvedValue({ count: 1 });
+
+    const res = await POST(makeReq(), makeParams());
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.assignedStaffId).toBe('tech-1');
+  });
 });

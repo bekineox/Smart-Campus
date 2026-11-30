@@ -9,6 +9,7 @@ import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
 import { uploadCommentImage } from '@/features/issues/utils/upload-client';
 import { useDepartmentIssue } from './use-department-issue';
 import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
+import { isPoolClaimableTicket } from '@/features/issues/utils/issue-permissions';
 
 export default function DepartmentIssueDetailPage() {
   const router = useRouter();
@@ -79,9 +80,7 @@ export default function DepartmentIssueDetailPage() {
     !isManager &&
     Boolean(profile.departmentId) &&
     issue.assignedDepartmentId === profile.departmentId &&
-    !issue.assignedStaffId &&
-    issue.status === 'REPORTED' &&
-    (issue.priority === 'LOW' || issue.priority === 'MEDIUM');
+    isPoolClaimableTicket(issue);
 
   return (
     <IssueDetail

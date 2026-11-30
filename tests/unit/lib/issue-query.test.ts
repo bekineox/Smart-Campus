@@ -50,7 +50,7 @@ describe('buildIssuesWhereClause', () => {
             {
               assignedDepartmentId: 'dept-water',
               assignedStaffId: null,
-              status: 'REPORTED',
+              status: { in: ['REPORTED', 'ASSIGNED'] },
               priority: { in: ['LOW', 'MEDIUM'] },
             },
           ],

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { canClaimIssue } from '@/features/issues/utils/issue-permissions';
+import {
+  CLAIMABLE_POOL_STATUSES,
+  canClaimIssue,
+} from '@/features/issues/utils/issue-permissions';
 import { issueInclude } from '@/features/issues/services/issue.service';
 import { createNotification } from '@/features/notifications/services/notification.service';
 
@@ -63,7 +66,7 @@ export async function POST(
         id,
         assignedStaffId: null,
         assignedDepartmentId: user.departmentId,
-        status: { in: ['REPORTED', 'ASSIGNED'] },
+        status: { in: [...CLAIMABLE_POOL_STATUSES] },
       },
       data: {
         assignedStaffId: user.id,

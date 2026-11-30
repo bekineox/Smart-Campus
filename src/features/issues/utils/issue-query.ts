@@ -1,5 +1,9 @@
 import type { IssueStatus, Priority, Prisma } from '@prisma/client';
 import { toCategoryKey } from '@/features/issues/utils/categories';
+import {
+  CLAIMABLE_POOL_PRIORITIES,
+  CLAIMABLE_POOL_STATUSES,
+} from '@/features/issues/utils/issue-permissions';
 
 export interface IssueQueryUser {
   id: string;
@@ -46,8 +50,8 @@ export function buildIssuesWhereClause(
             {
               assignedDepartmentId: user.departmentId,
               assignedStaffId: null,
-              status: 'REPORTED',
-              priority: { in: ['LOW', 'MEDIUM'] },
+              status: { in: [...CLAIMABLE_POOL_STATUSES] },
+              priority: { in: [...CLAIMABLE_POOL_PRIORITIES] },
             },
           ]
         : [];

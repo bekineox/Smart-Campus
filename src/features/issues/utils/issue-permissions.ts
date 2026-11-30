@@ -1,13 +1,31 @@
 import type { AuthenticatedUser } from '@/lib/auth';
 
+export const CLAIMABLE_POOL_STATUSES = ['REPORTED', 'ASSIGNED'] as const;
+export const CLAIMABLE_POOL_PRIORITIES = ['LOW', 'MEDIUM'] as const;
+
 export type IssueAccessShape = {
   authorId?: string | null;
   assignedDepartmentId?: string | null;
   assignedStaffId?: string | null;
+  assignedStaff?: { id?: string | null } | null;
   helpers?: Array<{ userId: string }>;
   status?: string | null;
   priority?: string | null;
 };
+
+/**
+ * Checks whether a ticket's intrinsic state (unassigned, REPORTED or ASSIGNED,
+ * LOW or MEDIUM priority) qualifies it for the technician self-claim pool.
+ */
+export function isPoolClaimableTicket(
+  issue: Pick<IssueAccessShape, 'assignedStaffId' | 'assignedStaff' | 'status' | 'priority'>,
+): boolean {
+  if (issue.assignedStaffId || issue.assignedStaff?.id) return false;
+  const status = (issue.status ?? '').toUpperCase();
+  if (status !== 'REPORTED' && status !== 'ASSIGNED') return false;
+  const priority = (issue.priority ?? 'MEDIUM').toUpperCase();
+  return priority === 'LOW' || priority === 'MEDIUM';
+}
 
 export function isHelperOnIssue(
   user: Pick<AuthenticatedUser, 'id'>,
@@ -32,17 +50,14 @@ export function canUpdateIssue(user: AuthenticatedUser, issue: IssueAccessShape)
 export function canViewIssue(user: AuthenticatedUser, issue: IssueAccessShape): boolean {
   if (user.role === 'ADMIN' || user.role === 'STUDENT') return true;
   if (canUpdateIssue(user, issue)) return true;
+  if (canClaimIssue(user, issue)) return true;
   return user.role === 'STAFF' && isHelperOnIssue(user, issue);
 }
 
 export function canClaimIssue(user: AuthenticatedUser, issue: IssueAccessShape): boolean {
   if (user.role !== 'STAFF' || user.isManager) return false;
   if (!user.departmentId || issue.assignedDepartmentId !== user.departmentId) return false;
-  if (issue.assignedStaffId) return false;
-  const status = issue.status ?? '';
-  if (status !== 'REPORTED' && status !== 'ASSIGNED') return false;
-  const priority = (issue.priority ?? 'MEDIUM').toUpperCase();
-  return priority === 'LOW' || priority === 'MEDIUM';
+  return isPoolClaimableTicket(issue);
 }
 
 export function getIssueUpdateForbiddenMessage(user: AuthenticatedUser) {
