@@ -109,6 +109,11 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
               No, Still Broken
             </Button>
           </div>
+          {verifyMutation.isError && (
+            <p role="alert" className="text-[12px] font-medium text-destructive">
+              {(verifyMutation.error as Error).message}
+            </p>
+          )}
         </div>
       ) : (
         <div className="pl-13 space-y-3 max-w-md">
@@ -142,6 +147,11 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
               Cancel
             </Button>
           </div>
+          {verifyMutation.isError && (
+            <p role="alert" className="text-[12px] font-medium text-destructive">
+              {(verifyMutation.error as Error).message}
+            </p>
+          )}
         </div>
       )}
     </div>

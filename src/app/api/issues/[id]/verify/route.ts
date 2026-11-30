@@ -1,8 +1,56 @@
 import { NextResponse } from 'next/server';
+import { ZodError } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
-import { createNotification } from '@/features/notifications/services/notification.service';
+import {
+  createNotification,
+  notifyAdmins,
+  notifyDepartmentManagers,
+} from '@/features/notifications/services/notification.service';
+import { VerifyIssueSchema } from '@/shared';
+
+async function notifyVerificationStakeholders(
+  issue: {
+    id: string;
+    assignedStaffId: string | null;
+    assignedDepartmentId: string | null;
+    helpers?: Array<{ userId: string }>;
+  },
+  actorId: string,
+  message: string
+) {
+  const tasks: Array<Promise<unknown>> = [];
+  const notifiedUserIds = new Set<string>([actorId]);
+
+  if (issue.assignedStaffId && !notifiedUserIds.has(issue.assignedStaffId)) {
+    notifiedUserIds.add(issue.assignedStaffId);
+    tasks.push(createNotification(issue.assignedStaffId, message, issue.id));
+  }
+
+  for (const helper of issue.helpers ?? []) {
+    if (helper.userId && !notifiedUserIds.has(helper.userId)) {
+      notifiedUserIds.add(helper.userId);
+      tasks.push(createNotification(helper.userId, message, issue.id));
+    }
+  }
+
+  if (issue.assignedDepartmentId && typeof notifyDepartmentManagers === 'function') {
+    tasks.push(notifyDepartmentManagers(issue.assignedDepartmentId, message, issue.id));
+  }
+
+  if (
+    !issue.assignedStaffId &&
+    !issue.assignedDepartmentId &&
+    typeof notifyAdmins === 'function'
+  ) {
+    tasks.push(notifyAdmins(message, issue.id));
+  }
+
+  if (tasks.length > 0) {
+    await Promise.allSettled(tasks);
+  }
+}
 
 export async function POST(
   req: Request,
@@ -17,7 +65,10 @@ export async function POST(
 
   const issue = await prisma.issue.findUnique({
     where: { id },
-    include: { author: true },
+    include: {
+      author: true,
+      helpers: { select: { userId: true } },
+    },
   });
 
   if (!issue) {
@@ -32,19 +83,31 @@ export async function POST(
     return NextResponse.json({ message: 'Issue is not in VERIFICATION state.' }, { status: 400 });
   }
 
+  let rawBody: unknown;
   try {
-    const body = await req.json();
-    const { resolved, reason, rating, feedback } = body;
+    rawBody = await req.json();
+  } catch {
+    return NextResponse.json({ message: 'Invalid JSON request body' }, { status: 400 });
+  }
+
+  try {
+    const parsed = VerifyIssueSchema.parse(rawBody);
+    const { resolved, rating, feedback, reason } = parsed;
 
     if (resolved) {
+      const normalizedRating = rating ?? undefined;
+      const normalizedFeedback =
+        feedback !== undefined && feedback !== null ? feedback : undefined;
+
       const updated = await prisma.issue.update({
         where: { id },
         data: {
           status: 'RESOLVED',
-          rating: rating !== undefined ? rating : undefined,
-          resolutionFeedback: feedback !== undefined ? feedback : undefined,
+          rating: normalizedRating,
+          resolutionFeedback: normalizedFeedback,
         },
       });
+
       await createAuditLog({
         req,
         actor: user,
@@ -53,23 +116,59 @@ export async function POST(
         targetId: id,
         metadata: {
           title: issue.title,
-          rating: rating ?? null,
+          rating: normalizedRating ?? null,
           assignedStaffId: issue.assignedStaffId,
           assignedDepartmentId: issue.assignedDepartmentId,
         },
       });
-      await createNotification(updated.authorId, 'Your report has been resolved.', id);
+
+      const ratingSuffix = normalizedRating ? ` (${normalizedRating}/5 rating)` : '';
+      await notifyVerificationStakeholders(
+        {
+          id,
+          assignedStaffId: issue.assignedStaffId,
+          assignedDepartmentId: issue.assignedDepartmentId,
+          helpers: issue.helpers,
+        },
+        user.id,
+        `Student verified resolution for "${issue.title}"${ratingSuffix}.`
+      );
+
       return NextResponse.json(updated);
     }
 
-    const updatedDescription = reason
-      ? `${issue.description}\n\n❌ Verification Failed: ${reason}`
-      : issue.description;
+    const cleanReason = reason!.trim();
 
     const updated = await prisma.issue.update({
       where: { id },
-      data: { status: 'IN_PROGRESS', description: updatedDescription },
+      data: { status: 'IN_PROGRESS' },
     });
+
+    const commentClient = (
+      prisma as unknown as {
+        comment?: {
+          create?: (args: {
+            data: {
+              issueId: string;
+              authorId: string;
+              isInternal: boolean;
+              content: string;
+            };
+          }) => Promise<unknown>;
+        };
+      }
+    ).comment;
+
+    if (commentClient?.create) {
+      await commentClient.create({
+        data: {
+          issueId: id,
+          authorId: user.id,
+          isInternal: false,
+          content: `[Verification Reopened] ${cleanReason}`,
+        },
+      });
+    }
 
     await createAuditLog({
       req,
@@ -79,17 +178,31 @@ export async function POST(
       targetId: id,
       metadata: {
         title: issue.title,
-        reason: reason ?? null,
+        reason: cleanReason,
         assignedStaffId: issue.assignedStaffId,
         assignedDepartmentId: issue.assignedDepartmentId,
       },
     });
 
-    await createNotification(updated.authorId, 'Your report is now in progress.', id);
+    await notifyVerificationStakeholders(
+      {
+        id,
+        assignedStaffId: issue.assignedStaffId,
+        assignedDepartmentId: issue.assignedDepartmentId,
+        helpers: issue.helpers,
+      },
+      user.id,
+      `Verification disputed: "${issue.title}" was reopened by the reporter (${cleanReason}).`
+    );
+
     return NextResponse.json(updated);
   } catch (error) {
-    if (error instanceof Error) {
-      return NextResponse.json({ message: 'Failed to verify issue' }, { status: 500 });
+    if (error instanceof ZodError) {
+      const detail = error.errors[0]?.message;
+      return NextResponse.json(
+        { message: detail || 'Validation failed', errors: error.errors },
+        { status: 400 }
+      );
     }
     return NextResponse.json({ message: 'Failed to verify issue' }, { status: 500 });
   }

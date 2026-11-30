@@ -373,3 +373,38 @@ export const MAX_SAVED_CAMPUS_ZONES = 3;
 export const SavedCampusZonesSchema = z
   .array(z.string().trim().min(2, 'Building name is too short').max(80))
   .max(MAX_SAVED_CAMPUS_ZONES, `You can pin up to ${MAX_SAVED_CAMPUS_ZONES} campus buildings.`);
+
+// Student Resolution Verification Schema
+export const VerifyIssueSchema = z
+  .object({
+    resolved: z.boolean(),
+    rating: z.coerce
+      .number()
+      .int('Rating must be a whole number')
+      .min(1, 'Rating must be between 1 and 5')
+      .max(5, 'Rating must be between 1 and 5')
+      .optional()
+      .nullable(),
+    feedback: z
+      .string()
+      .trim()
+      .max(500, 'Feedback must be 500 characters or fewer')
+      .optional()
+      .nullable(),
+    reason: z
+      .string()
+      .trim()
+      .max(500, 'Reason must be 500 characters or fewer')
+      .optional()
+      .nullable(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.resolved && (!data.reason || data.reason.trim().length === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['reason'],
+        message: 'Please provide a reason when reopening an issue.',
+      });
+    }
+  });
+export type VerifyIssueDto = z.infer<typeof VerifyIssueSchema>;
