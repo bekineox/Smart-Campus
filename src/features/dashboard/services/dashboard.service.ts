@@ -27,6 +27,7 @@ import {
   computeFirstTimeFixMetrics,
   type DisputeAuditLogInput,
 } from '@/features/departments/utils/first-time-fix';
+import { CLAIMABLE_POOL_PRIORITIES } from '@/features/issues/utils/issue-permissions';
 
 export class DashboardService {
   /**
@@ -415,6 +416,26 @@ export class DashboardService {
       ];
     }
 
+    const reportedWhere: Prisma.IssueWhereInput =
+      analyticsScope === 'department' && user.departmentId
+        ? { ...where, status: 'REPORTED' }
+        : {
+            status: 'REPORTED',
+            OR: [
+              { assignedStaffId: user.id },
+              { helpers: { some: { userId: user.id } } },
+              ...(user.departmentId
+                ? [
+                    {
+                      assignedDepartmentId: user.departmentId,
+                      assignedStaffId: null,
+                      priority: { in: [...CLAIMABLE_POOL_PRIORITIES] },
+                    },
+                  ]
+                : []),
+            ],
+          };
+
     const slaPolicyClient = (
       prisma as unknown as {
         slaPolicy?: {
@@ -437,7 +458,7 @@ export class DashboardService {
       analyticsData,
       allActiveIssues,
     ] = await Promise.all([
-      this.getDepartmentStats(where),
+      this.getDepartmentStats(where, reportedWhere),
 
       this.getDepartmentAnalytics(
         where,
@@ -860,6 +881,7 @@ export class DashboardService {
 
   private static async getDepartmentStats(
     where: Prisma.IssueWhereInput,
+    reportedWhere: Prisma.IssueWhereInput,
   ) {
     const now = new Date();
 
@@ -949,9 +971,7 @@ export class DashboardService {
       }),
 
       prisma.issue.count({
-        where: {
-          status: 'REPORTED',
-        },
+        where: reportedWhere,
       }),
     ]);
 

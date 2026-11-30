@@ -243,8 +243,8 @@ export default function DepartmentDashboardPage() {
       step: '01',
       label: 'Reported',
       count: campusReported,
-      hint: 'Campus intake',
-      href: '/department/issues?status=REPORTED',
+      hint: isManager ? 'Department intake' : 'Open in dept pool',
+      href: isManager ? '/department/issues?status=REPORTED' : '/department/issues?tab=pool',
       dot: 'bg-primary',
     },
     {
