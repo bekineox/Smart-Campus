@@ -60,7 +60,10 @@ function getRoleMeta(role?: string) {
 
 interface CommentItemProps {
   comment: CommentItemType;
-  permissions: Pick<IssueDetailPermissions, 'canComment' | 'canViewInternalNotes'>;
+  permissions: Pick<
+    IssueDetailPermissions,
+    'canComment' | 'canViewInternalNotes' | 'canDeleteAnyComment'
+  >;
   currentUserId?: string;
   isDeleting?: boolean;
   isEditing?: boolean;
@@ -177,7 +180,8 @@ export function CommentItem({
               )}
             </time>
 
-            {isOwn && permissions.canComment && !comment.isOptimistic && (
+            {((isOwn && permissions.canComment) || permissions.canDeleteAnyComment) &&
+              !comment.isOptimistic && (
               confirmingDelete ? (
                 <div className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-card px-1.5 py-0.5 text-[10.5px]">
                   <button
@@ -202,7 +206,7 @@ export function CommentItem({
                 </div>
               ) : !editing ? (
                 <div className="inline-flex items-center gap-0.5">
-                  {onEditComment && !isDiagnostic && (
+                  {isOwn && permissions.canComment && onEditComment && !isDiagnostic && (
                     <button
                       type="button"
                       onClick={() => {
@@ -224,8 +228,8 @@ export function CommentItem({
                     onClick={() => setConfirmingDelete(true)}
                     disabled={isDeleting || isEditing}
                     className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 disabled:opacity-50 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    title="Delete comment"
-                    aria-label="Delete comment"
+                    title={isOwn ? 'Delete comment' : 'Remove comment (Admin moderation)'}
+                    aria-label={isOwn ? 'Delete comment' : 'Moderate delete comment'}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

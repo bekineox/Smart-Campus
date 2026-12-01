@@ -37,12 +37,14 @@ export type IssueStatus =
 
 export type IssueDetailPermissions = {
   canEdit: boolean;
+  canDelete?: boolean;
   canAssignDepartment: boolean;
   canAssignStaff: boolean;
   canChangeStatus: boolean;
   canReject?: boolean;
   canEscalate?: boolean;
   canComment: boolean;
+  canDeleteAnyComment?: boolean;
   canViewInternalNotes: boolean;
   canUploadAfterPhoto: boolean;
   canClaim?: boolean;

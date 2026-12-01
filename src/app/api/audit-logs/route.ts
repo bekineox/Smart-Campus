@@ -71,7 +71,17 @@ export async function GET(req: Request) {
     ];
   }
 
-  const [logs, totalCount, distinctActions, distinctTargets] = await Promise.all([
+  const userClient = (
+    prisma as unknown as {
+      user?: {
+        findMany: (args: unknown) => Promise<
+          Array<{ id: string; name: string; email: string; role: string }>
+        >;
+      };
+    }
+  ).user;
+
+  const [logs, totalCount, distinctActions, distinctTargets, distinctActors] = await Promise.all([
     prisma.auditLog.findMany({
       where,
       orderBy: { createdAt: 'desc' },
@@ -93,6 +103,16 @@ export async function GET(req: Request) {
       orderBy: { targetType: 'asc' },
       take: 50,
     }),
+    userClient?.findMany
+      ? userClient
+          .findMany({
+            where: { auditLogs: { some: {} } },
+            select: { id: true, name: true, email: true, role: true },
+            orderBy: { name: 'asc' },
+            take: 100,
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
   ]);
 
   return NextResponse.json({
@@ -101,6 +121,7 @@ export async function GET(req: Request) {
     facets: {
       actions: distinctActions.map((a) => a.action),
       targetTypes: distinctTargets.map((t) => t.targetType),
+      actors: distinctActors,
     },
   });
 }

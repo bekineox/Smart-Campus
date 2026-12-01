@@ -110,7 +110,10 @@ function TypingIndicator({ names }: { names: string[] }) {
 interface IssueCommentsProps {
   comments: CommentItemType[];
   systemEvents: SystemEvent[];
-  permissions: Pick<IssueDetailPermissions, 'canComment' | 'canViewInternalNotes'>;
+  permissions: Pick<
+    IssueDetailPermissions,
+    'canComment' | 'canViewInternalNotes' | 'canDeleteAnyComment'
+  >;
   currentUserId?: string;
   typingUsers?: { userId: string; userName: string }[];
   mentionCandidates?: MentionCandidate[];

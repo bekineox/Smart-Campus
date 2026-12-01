@@ -113,7 +113,9 @@ function AssignmentsContent() {
     clearSelection,
     isBulkPending,
     handleBulkRoute,
+    handleBulkUnassign,
     handleBulkPriority,
+    handleBulkStatus,
   } = useAdminBulkTriage({
     onSuccess: (msg) => toast.success(msg),
     onError: (msg) => toast.error(msg),
@@ -479,7 +481,9 @@ function AssignmentsContent() {
               departments={departments}
               isSubmitting={isBulkPending}
               onBulkRoute={handleBulkRoute}
+              onBulkUnassign={handleBulkUnassign}
               onBulkPriority={handleBulkPriority}
+              onBulkStatus={handleBulkStatus}
               onClearSelection={clearSelection}
             />
             <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">

@@ -200,4 +200,28 @@ describe('IssueComments professional chat UI/UX', () => {
       'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/temp.jpg'
     );
   });
+
+  it('allows admin moderation delete on other users comments without allowing edit', () => {
+    const onDeleteComment = vi.fn();
+
+    render(
+      <IssueComments
+        comments={[comments[0]]}
+        systemEvents={[]}
+        permissions={{
+          canComment: true,
+          canViewInternalNotes: true,
+          canDeleteAnyComment: true,
+        }}
+        currentUserId="admin-1"
+        onEditComment={vi.fn()}
+        onDeleteComment={onDeleteComment}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: 'Edit comment' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Moderate delete comment' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onDeleteComment).toHaveBeenCalledWith('c-1');
+  });
 });

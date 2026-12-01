@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminAllIssuesPage from '@/app/(portal)/admin/issues/page';
 
@@ -142,5 +142,70 @@ describe('AdminAllIssuesPage (/admin/issues)', () => {
       'aria-selected',
       'true'
     );
+  });
+
+  it('confirms and deletes a ticket via DELETE /api/issues/[id]', async () => {
+    const now = new Date().toISOString();
+
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      if (url === '/api/issues/issue-del-1' && init?.method === 'DELETE') {
+        return Promise.resolve(new Response(JSON.stringify({ message: 'Issue deleted' }), { status: 200 }));
+      }
+      if (url.startsWith('/api/issues')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: [
+                {
+                  id: 'issue-del-1',
+                  title: 'Spam test ticket',
+                  description: 'Invalid entry.',
+                  category: 'ELECTRICITY',
+                  status: 'REPORTED',
+                  priority: 'LOW',
+                  location: 'Main Gate',
+                  assignedDepartmentId: null,
+                  assignedDepartment: null,
+                  createdAt: now,
+                  updatedAt: now,
+                },
+              ],
+              meta: { total: 1, page: 1, limit: 100, totalPages: 1 },
+            }),
+            { status: 200 }
+          )
+        );
+      }
+      if (url === '/api/auth/departments') {
+        return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+      }
+      if (url === '/api/admin/sla-policy') {
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+      }
+      if (url === '/api/categories') {
+        return Promise.resolve(
+          new Response(JSON.stringify({ categories: [], reportable: [] }), { status: 200 })
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    renderWithQuery(<AdminAllIssuesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Spam test ticket')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Spam test ticket' }));
+    expect(screen.getByText('Delete Issue Permanently?')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Ticket' }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/issues/issue-del-1',
+        expect.objectContaining({ method: 'DELETE' })
+      );
+    });
   });
 });

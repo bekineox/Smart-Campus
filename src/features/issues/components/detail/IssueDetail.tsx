@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { Hand, Loader2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PageContainer } from '@/components/layout/page-container';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import type { DiagnosticSummaryDto, WorkBlockerReason } from '@/shared';
@@ -60,6 +62,8 @@ interface IssueDetailProps {
   blockerError?: string | null;
   isEscalating?: boolean;
   escalationError?: string | null;
+  isDeletingIssue?: boolean;
+  deleteIssueError?: string | null;
 
   // Callbacks
   onStatusChange?: (
@@ -68,6 +72,7 @@ interface IssueDetailProps {
     rejectionReason?: string | null
   ) => void;
   onEscalate?: (note?: string) => void;
+  onDeleteIssue?: () => void | Promise<unknown>;
   onSaveBlocker?: (payload: { reason: WorkBlockerReason | null; etaNote?: string | null }) => void;
   onUploadAfterPhoto?: (file: File) => void;
   onAssignDepartment?: (departmentId: string) => void;
@@ -120,8 +125,11 @@ export function IssueDetail({
   blockerError = null,
   isEscalating = false,
   escalationError = null,
+  isDeletingIssue = false,
+  deleteIssueError = null,
   onStatusChange,
   onEscalate,
+  onDeleteIssue,
   onSaveBlocker,
   onUploadAfterPhoto,
   onAssignDepartment,
@@ -138,6 +146,8 @@ export function IssueDetail({
   bottomContent,
   rightTopContent,
 }: IssueDetailProps) {
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
   if (!issue) {
     return (
       <div className="min-h-screen bg-background">
@@ -183,7 +193,22 @@ export function IssueDetail({
             issue={issue}
             backUrl={backUrl}
             onPrintWorkOrder={canPrintWorkOrder ? handlePrintWorkOrder : undefined}
+            onRequestDelete={
+              permissions.canDelete && onDeleteIssue
+                ? () => setConfirmDeleteOpen(true)
+                : undefined
+            }
+            isDeleting={isDeletingIssue}
           />
+
+          {deleteIssueError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-[13px] font-medium text-destructive"
+            >
+              {deleteIssueError}
+            </div>
+          )}
 
           {issue.blocker && <WorkBlockerBanner blocker={issue.blocker} />}
 
@@ -312,6 +337,22 @@ export function IssueDetail({
 
         {canPrintWorkOrder && <WorkOrderPrintSheet issue={issue} />}
       </PageContainer>
+
+      {permissions.canDelete && onDeleteIssue && (
+        <ConfirmDialog
+          open={confirmDeleteOpen}
+          onOpenChange={setConfirmDeleteOpen}
+          title="Delete Issue Permanently?"
+          description={`This will permanently delete "${issue.title}" along with its comments, images, and notifications.`}
+          confirmLabel="Delete Ticket"
+          variant="destructive"
+          isPending={isDeletingIssue}
+          onConfirm={async () => {
+            await onDeleteIssue();
+            setConfirmDeleteOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

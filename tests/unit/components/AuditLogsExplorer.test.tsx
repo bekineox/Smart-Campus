@@ -116,4 +116,37 @@ describe('AuditLogsExplorer & diff builder', () => {
     fireEvent.click(exportBtn);
     expect(mocks.downloadCsv).toHaveBeenCalledTimes(1);
   });
+
+  it('filters audit logs by actorId when an actor is selected', async () => {
+    mocks.fetchWithAuth.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        logs: [],
+        totalCount: 0,
+        facets: {
+          actions: ['admin.issue.update'],
+          targetTypes: ['Issue'],
+          actors: [
+            { id: 'admin-1', name: 'Alice Admin', email: 'alice@campus.edu', role: 'ADMIN' },
+          ],
+        },
+      }),
+    });
+
+    renderWithQuery(<AuditLogsExplorer />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('option', { name: 'Alice Admin (ADMIN)' })).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByLabelText('Filter by actor'), {
+      target: { value: 'admin-1' },
+    });
+
+    await waitFor(() => {
+      expect(mocks.fetchWithAuth).toHaveBeenCalledWith(
+        expect.stringContaining('actorId=admin-1')
+      );
+    });
+  });
 });

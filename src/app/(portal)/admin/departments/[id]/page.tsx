@@ -127,6 +127,7 @@ export default function AdminDepartmentWorkloadPage() {
   const departmentId = typeof params.id === 'string' ? params.id : '';
   const [activeTab, setActiveTab] = useState<QueueTab>('active');
   const [assigningIssueId, setAssigningIssueId] = useState<string | null>(null);
+  const [updatingStaffId, setUpdatingStaffId] = useState<string | null>(null);
 
   const { data, isLoading, isError, refetch } = useQuery<DepartmentWorkloadDetailResponse>({
     queryKey: ['admin-department-workload', departmentId],
@@ -176,6 +177,39 @@ export default function AdminDepartmentWorkloadPage() {
       toast.error(err.message || 'Could not update assignment');
     },
     onSettled: () => setAssigningIssueId(null),
+  });
+
+  const updateStaffAvailabilityMutation = useMutation({
+    mutationFn: async ({
+      staffId,
+      availability,
+    }: {
+      staffId: string;
+      availability: StaffAvailability;
+    }) => {
+      setUpdatingStaffId(staffId);
+      const res = await fetchWithAuth(`/api/users/department-staff/${staffId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ availability }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update staff availability');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-department-workload', departmentId] });
+      queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff'] });
+      toast.success('Technician shift availability updated.');
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Could not update availability');
+    },
+    onSettled: () => setUpdatingStaffId(null),
   });
 
   const filteredIssues = useMemo(() => {
@@ -574,14 +608,37 @@ export default function AdminDepartmentWorkloadPage() {
                               </span>
                             </div>
 
-                            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                               <span>{member.resolvedCount} resolved</span>
-                              {member.overdueCount > 0 && (
-                                <span className="inline-flex items-center gap-1 font-semibold text-destructive">
-                                  <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                                  {member.overdueCount} overdue
-                                </span>
-                              )}
+                              <div className="flex items-center gap-2">
+                                {member.overdueCount > 0 && (
+                                  <span className="inline-flex items-center gap-1 font-semibold text-destructive">
+                                    <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                                    {member.overdueCount} overdue
+                                  </span>
+                                )}
+                                {member.isActive && (
+                                  <select
+                                    aria-label={`Shift availability for ${member.name}`}
+                                    value={member.availability}
+                                    disabled={
+                                      updatingStaffId === member.id &&
+                                      updateStaffAvailabilityMutation.isPending
+                                    }
+                                    onChange={(e) =>
+                                      updateStaffAvailabilityMutation.mutate({
+                                        staffId: member.id,
+                                        availability: e.target.value as StaffAvailability,
+                                      })
+                                    }
+                                    className="h-6 rounded border border-input bg-card px-1.5 text-[10.5px] font-medium text-foreground outline-none focus:border-primary"
+                                  >
+                                    <option value="AVAILABLE">Available</option>
+                                    <option value="ON_SITE">On Site</option>
+                                    <option value="OFF_DUTY">Off Shift</option>
+                                  </select>
+                                )}
+                              </div>
                             </div>
                           </li>
                         ))}

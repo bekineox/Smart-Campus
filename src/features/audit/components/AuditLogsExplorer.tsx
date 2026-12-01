@@ -55,12 +55,20 @@ export interface AuditLogEntry {
   } | null;
 }
 
+export interface AuditActorFacet {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
 export interface AuditLogsPagedResponse {
   logs: AuditLogEntry[];
   totalCount: number;
   facets: {
     actions: string[];
     targetTypes: string[];
+    actors?: AuditActorFacet[];
   };
 }
 
@@ -144,6 +152,7 @@ export function AuditLogsExplorer() {
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('');
   const [targetTypeFilter, setTargetTypeFilter] = useState('');
+  const [actorIdFilter, setActorIdFilter] = useState('');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
@@ -154,10 +163,11 @@ export function AuditLogsExplorer() {
     if (search.trim()) params.set('search', search.trim());
     if (actionFilter) params.set('action', actionFilter);
     if (targetTypeFilter) params.set('targetType', targetTypeFilter);
+    if (actorIdFilter) params.set('actorId', actorIdFilter);
     if (fromDate) params.set('from', fromDate);
     if (toDate) params.set('to', toDate);
     return params.toString();
-  }, [search, actionFilter, targetTypeFilter, fromDate, toDate]);
+  }, [search, actionFilter, targetTypeFilter, actorIdFilter, fromDate, toDate]);
 
   const { data, isLoading, isError, error } = useQuery<AuditLogsPagedResponse>({
     queryKey: ['admin-audit-logs', queryString],
@@ -175,8 +185,22 @@ export function AuditLogsExplorer() {
   const totalCount = data?.totalCount ?? 0;
   const actions = data?.facets.actions ?? [];
   const targetTypes = data?.facets.targetTypes ?? [];
+  const actors = useMemo(() => {
+    const map = new Map<string, AuditActorFacet>();
+    for (const actor of data?.facets.actors ?? []) {
+      map.set(actor.id, actor);
+    }
+    for (const entry of logs) {
+      if (entry.actor && !map.has(entry.actor.id)) {
+        map.set(entry.actor.id, entry.actor);
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [data?.facets.actors, logs]);
 
-  const hasFilters = Boolean(search || actionFilter || targetTypeFilter || fromDate || toDate);
+  const hasFilters = Boolean(
+    search || actionFilter || targetTypeFilter || actorIdFilter || fromDate || toDate
+  );
 
   const toggleExpand = (id: string) => {
     setExpandedIds((prev) => {
@@ -191,6 +215,7 @@ export function AuditLogsExplorer() {
     setSearch('');
     setActionFilter('');
     setTargetTypeFilter('');
+    setActorIdFilter('');
     setFromDate('');
     setToDate('');
     setExportNotice(null);
@@ -281,7 +306,7 @@ export function AuditLogsExplorer() {
 
         {/* Filters */}
         <Card className="py-0">
-          <CardContent className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 lg:grid-cols-6">
+          <CardContent className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 lg:grid-cols-7">
             <div className="relative lg:col-span-2">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -317,6 +342,20 @@ export function AuditLogsExplorer() {
               {targetTypes.map((type) => (
                 <option key={type} value={type}>
                   {type}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter by actor"
+              value={actorIdFilter}
+              onChange={(e) => setActorIdFilter(e.target.value)}
+              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
+            >
+              <option value="">All Actors</option>
+              {actors.map((actor) => (
+                <option key={actor.id} value={actor.id}>
+                  {actor.name} ({actor.role})
                 </option>
               ))}
             </select>

@@ -41,6 +41,8 @@ import {
   OnboardUserModal,
   type OnboardUserPayload,
 } from '@/features/users/components/OnboardUserModal';
+import { getAvailabilityLabel } from '@/features/departments/utils/staff-workload';
+import type { StaffAvailability } from '@/shared';
 
 type User = {
   id: string;
@@ -51,6 +53,7 @@ type User = {
   department?: { name: string } | null;
   isManager: boolean;
   isActive: boolean;
+  availability?: StaffAvailability;
   specialty?: string | null;
   _count?: {
     refreshTokens?: number;
@@ -77,6 +80,7 @@ export default function UsersAdminPage() {
   const [editDeptId, setEditDeptId] = useState<string>('');
   const [editIsManager, setEditIsManager] = useState<boolean>(false);
   const [editSpecialty, setEditSpecialty] = useState<string>('');
+  const [editAvailability, setEditAvailability] = useState<StaffAvailability>('AVAILABLE');
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -118,6 +122,7 @@ export default function UsersAdminPage() {
       departmentId,
       isManager,
       specialty,
+      availability,
       isActive,
     }: {
       userId: string;
@@ -125,30 +130,62 @@ export default function UsersAdminPage() {
       departmentId?: string | null;
       isManager?: boolean;
       specialty?: string | null;
+      availability?: StaffAvailability;
       isActive?: boolean;
     }) => {
-      const res = await fetchWithAuth(`/api/users/${userId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          ...(role !== undefined ? { role } : {}),
-          ...(departmentId !== undefined ? { departmentId } : {}),
-          ...(isManager !== undefined ? { isManager } : {}),
-          ...(specialty !== undefined ? { specialty } : {}),
-          ...(isActive !== undefined ? { isActive } : {}),
-        }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'Failed to update user');
+      const hasScopeUpdates =
+        role !== undefined ||
+        departmentId !== undefined ||
+        isManager !== undefined ||
+        specialty !== undefined ||
+        isActive !== undefined;
+
+      let updatedUser: User | null = null;
+      if (hasScopeUpdates) {
+        const res = await fetchWithAuth(`/api/users/${userId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            ...(role !== undefined ? { role } : {}),
+            ...(departmentId !== undefined ? { departmentId } : {}),
+            ...(isManager !== undefined ? { isManager } : {}),
+            ...(specialty !== undefined ? { specialty } : {}),
+            ...(isActive !== undefined ? { isActive } : {}),
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || 'Failed to update user');
+        }
+        updatedUser = (await res.json()) as User;
       }
-      return res.json() as Promise<User>;
+
+      if (availability !== undefined && role === 'STAFF') {
+        const availRes = await fetchWithAuth(`/api/users/department-staff/${userId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ availability }),
+        });
+        if (!availRes.ok) {
+          const err = await availRes.json().catch(() => ({}));
+          throw new Error(err.message || 'Failed to update technician availability');
+        }
+        const availJson = await availRes.json();
+        updatedUser = updatedUser
+          ? { ...updatedUser, availability: availJson.availability }
+          : (availJson as User);
+      }
+
+      return updatedUser as User;
     },
     onSuccess: (_updated, variables) => {
       queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
       queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
       queryClient.invalidateQueries({ queryKey: ['admin-depts-dropdown'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-department-workload'] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff'] });
       setEditingUserId(null);
       setPendingSuspendUser(null);
       if (variables.isActive === false) {
@@ -156,7 +193,7 @@ export default function UsersAdminPage() {
       } else if (variables.isActive === true) {
         toast.success('Account reactivated.');
       } else {
-        toast.success('User role and department scope updated.');
+        toast.success('User role, department scope, and availability updated.');
       }
     },
     onError: (err: Error) => {
@@ -219,15 +256,20 @@ export default function UsersAdminPage() {
     setEditDeptId(user.departmentId || '');
     setEditIsManager(user.isManager || false);
     setEditSpecialty(user.specialty || '');
+    setEditAvailability(user.availability || 'AVAILABLE');
   };
 
-  const handleSave = (userId: string) => {
+  const handleSave = (user: User) => {
     updateUserMutation.mutate({
-      userId,
+      userId: user.id,
       role: editRole,
       departmentId: editRole === 'STAFF' && editDeptId ? editDeptId : null,
       isManager: editRole === 'STAFF' ? editIsManager : false,
       specialty: editRole === 'STAFF' ? editSpecialty.trim() || null : null,
+      availability:
+        editRole === 'STAFF' && editAvailability !== (user.availability || 'AVAILABLE')
+          ? editAvailability
+          : undefined,
     });
   };
 
@@ -485,6 +527,21 @@ export default function UsersAdminPage() {
                               </Select>
                               {editRole === 'STAFF' && (
                                 <>
+                                  <Select
+                                    value={editAvailability}
+                                    onValueChange={(value) =>
+                                      setEditAvailability((value as StaffAvailability) ?? 'AVAILABLE')
+                                    }
+                                  >
+                                    <SelectTrigger className="h-8 w-44 bg-card text-[12px]" aria-label={`Availability for ${user.name}`}>
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="AVAILABLE">Available</SelectItem>
+                                      <SelectItem value="ON_SITE">On Site</SelectItem>
+                                      <SelectItem value="OFF_DUTY">Off Shift</SelectItem>
+                                    </SelectContent>
+                                  </Select>
                                   <Input
                                     placeholder="Specialty (optional)"
                                     value={editSpecialty}
@@ -514,9 +571,10 @@ export default function UsersAdminPage() {
                                   </span>
                                 )}
                               </span>
-                              {user.specialty && (
+                              {user.role === 'STAFF' && (
                                 <p className="text-[11px] text-muted-foreground">
-                                  Specialty: {user.specialty}
+                                  Shift: {getAvailabilityLabel(user.availability)}
+                                  {user.specialty ? ` · ${user.specialty}` : ''}
                                 </p>
                               )}
                             </div>
@@ -528,7 +586,7 @@ export default function UsersAdminPage() {
                               <Button
                                 size="sm"
                                 disabled={isPending}
-                                onClick={() => handleSave(user.id)}
+                                onClick={() => handleSave(user)}
                                 className="h-8 px-3 text-[11px] font-semibold"
                               >
                                 {isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save'}

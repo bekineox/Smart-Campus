@@ -4,7 +4,8 @@ import { fetchWithAuth } from '@/lib/api';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Building2, Check, Loader2, Pencil, Plus, Trash2, Users, X } from 'lucide-react';
+import { Archive, ArrowUpRight, Building2, Check, Loader2, Pencil, Plus, RotateCcw, Trash2, Users, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,7 +32,9 @@ export default function DepartmentsAdminPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [newDeptName, setNewDeptName] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'operational' | 'archived' | 'all'>('all');
   const [pendingDeleteDept, setPendingDeleteDept] = useState<Department | null>(null);
+  const [pendingArchiveDept, setPendingArchiveDept] = useState<Department | null>(null);
   const [editingDeptId, setEditingDeptId] = useState<string | null>(null);
   const [editingDeptName, setEditingDeptName] = useState('');
 
@@ -53,10 +56,19 @@ export default function DepartmentsAdminPage() {
         credentials: 'include',
       });
       if (!res.ok) throw new Error('Failed to fetch departments');
-      const allDepts = await res.json();
-      return allDepts.filter((dept: Department) => dept.isOperational);
+      return res.json();
     },
   });
+
+  const operationalCount = departments.filter((d) => d.isOperational).length;
+  const archivedCount = departments.length - operationalCount;
+  const visibleDepartments = departments
+    .filter((d) => {
+      if (statusFilter === 'operational') return d.isOperational;
+      if (statusFilter === 'archived') return !d.isOperational;
+      return true;
+    })
+    .sort((a, b) => Number(b.isOperational) - Number(a.isOperational));
 
   const createDeptMutation = useMutation({
     mutationFn: async (name: string) => {
@@ -83,12 +95,23 @@ export default function DepartmentsAdminPage() {
   });
 
   const updateDeptMutation = useMutation({
-    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+    mutationFn: async ({
+      id,
+      name,
+      isOperational,
+    }: {
+      id: string;
+      name?: string;
+      isOperational?: boolean;
+    }) => {
       const res = await fetchWithAuth(`/api/users/departments/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({
+          ...(name !== undefined ? { name } : {}),
+          ...(isOperational !== undefined ? { isOperational } : {}),
+        }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -96,13 +119,21 @@ export default function DepartmentsAdminPage() {
       }
       return res.json() as Promise<Department>;
     },
-    onSuccess: (updated: Department) => {
+    onSuccess: (updated: Department, variables) => {
       invalidateDepartmentConsumers();
       setEditingDeptId(null);
       setEditingDeptName('');
-      toast.success(`Department updated to "${updated.name}" across all portals.`);
+      setPendingArchiveDept(null);
+      if (variables.isOperational === false) {
+        toast.success(`"${updated.name}" archived. Historical data is preserved.`);
+      } else if (variables.isOperational === true) {
+        toast.success(`"${updated.name}" reactivated for campus routing and staff assignment.`);
+      } else {
+        toast.success(`Department updated to "${updated.name}" across all portals.`);
+      }
     },
     onError: (err: Error) => {
+      setPendingArchiveDept(null);
       toast.error(err.message || 'Failed to update department');
     },
   });
@@ -165,16 +196,46 @@ export default function DepartmentsAdminPage() {
               />
             ) : (
               <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
-                <div className="border-b border-border px-6 py-5">
-                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
-                    Registered Departments
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Operational teams responding to campus service reports.
-                  </p>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-5">
+                  <div>
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                      Registered Departments
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Operational teams responding to campus service reports.
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-secondary/35 p-1">
+                    {(
+                      [
+                        { key: 'all', label: `All (${departments.length})` },
+                        { key: 'operational', label: `Operational (${operationalCount})` },
+                        { key: 'archived', label: `Archived (${archivedCount})` },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setStatusFilter(tab.key)}
+                        className={cn(
+                          'rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors',
+                          statusFilter === tab.key
+                            ? 'bg-primary text-primary-foreground shadow-2xs'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+                {visibleDepartments.length === 0 ? (
+                  <p className="px-6 py-10 text-center text-sm text-muted-foreground">
+                    No departments match the selected filter.
+                  </p>
+                ) : (
                 <div className="divide-y divide-border/60">
-                  {departments.map((dept) => {
+                  {visibleDepartments.map((dept) => {
                     const staffCount = dept._count?.staff ?? 0;
                     const activeCount = dept._count?.issues ?? 0;
                     const isEditing = editingDeptId === dept.id;
@@ -243,6 +304,16 @@ export default function DepartmentsAdminPage() {
                                 <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                                   {dept.name}
                                 </span>
+                                <span
+                                  className={cn(
+                                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                                    dept.isOperational
+                                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                      : 'border-border bg-secondary text-muted-foreground'
+                                  )}
+                                >
+                                  {dept.isOperational ? 'Operational' : 'Archived'}
+                                </span>
                                 <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                               </div>
                               <div className="mt-0.5 flex items-center gap-3 text-[11.5px] tabular-nums text-muted-foreground">
@@ -278,6 +349,33 @@ export default function DepartmentsAdminPage() {
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </Button>
+                            {dept.isOperational ? (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setPendingArchiveDept(dept)}
+                                disabled={updateDeptMutation.isPending}
+                                title={`Archive ${dept.name}`}
+                                aria-label={`Archive ${dept.name}`}
+                                className="h-8 w-8 text-amber-700 hover:bg-amber-500/10 dark:text-amber-300"
+                              >
+                                <Archive className="h-3.5 w-3.5" />
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  updateDeptMutation.mutate({ id: dept.id, isOperational: true })
+                                }
+                                disabled={updateDeptMutation.isPending}
+                                aria-label={`Reactivate ${dept.name}`}
+                                className="h-8 gap-1 px-2.5 text-[11.5px] font-medium text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                Reactivate
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="icon"
@@ -294,6 +392,7 @@ export default function DepartmentsAdminPage() {
                     );
                   })}
                 </div>
+                )}
               </div>
             )}
           </div>
@@ -338,6 +437,29 @@ export default function DepartmentsAdminPage() {
           </div>
         </div>
       </PageContainer>
+
+      <ConfirmDialog
+        open={Boolean(pendingArchiveDept)}
+        onOpenChange={(open) => {
+          if (!open) setPendingArchiveDept(null);
+        }}
+        title="Archive Department?"
+        description={
+          pendingArchiveDept
+            ? `Archiving "${pendingArchiveDept.name}" hides it from new routing rules and staff onboarding while preserving all historical tickets and analytics.`
+            : ''
+        }
+        confirmLabel="Archive Department"
+        isPending={updateDeptMutation.isPending}
+        onConfirm={() => {
+          if (pendingArchiveDept) {
+            updateDeptMutation.mutate({
+              id: pendingArchiveDept.id,
+              isOperational: false,
+            });
+          }
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(pendingDeleteDept)}

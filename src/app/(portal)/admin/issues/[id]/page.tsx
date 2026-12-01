@@ -36,6 +36,7 @@ export default function AdminIssueDetailPage() {
     uploadAfterPhotoMutation,
     setBlockerMutation,
     escalateIssueMutation,
+    deleteIssueMutation,
   } = useIssueDetail(issueId, token);
 
   const {
@@ -84,12 +85,14 @@ export default function AdminIssueDetailPage() {
       issue={issue}
       permissions={{
         canEdit: true,
+        canDelete: true,
         canAssignDepartment: true,
         canAssignStaff: Boolean(issue.assignedDepartmentId),
         canChangeStatus: true,
         canReject: true,
         canEscalate: true,
         canComment: true,
+        canDeleteAnyComment: true,
         canViewInternalNotes: true,
         canUploadAfterPhoto: true,
         canManageBlocker: true,
@@ -134,14 +137,27 @@ export default function AdminIssueDetailPage() {
           ? escalateIssueMutation.error.message
           : null
       }
+      isDeletingIssue={deleteIssueMutation.isPending}
+      deleteIssueError={
+        deleteIssueMutation.error instanceof Error
+          ? deleteIssueMutation.error.message
+          : null
+      }
       onStatusChange={(status, diagnosticSummary, rejectionReason) =>
         updateStatusMutation.mutate({ status, diagnosticSummary, rejectionReason })
       }
       onEscalate={(note) => escalateIssueMutation.mutate(note)}
+      onDeleteIssue={async () => {
+        await deleteIssueMutation.mutateAsync();
+        router.push('/admin/issues');
+      }}
       onSaveBlocker={(payload) => setBlockerMutation.mutate(payload)}
       onUploadAfterPhoto={(file) => uploadAfterPhotoMutation.mutate(file)}
       onAssignDepartment={(deptId) => routeDepartmentMutation.mutate(deptId)}
       onAssignStaff={(staffId) => assignStaffMutation.mutate(staffId)}
+      onAssignCrew={(assignedStaffId, helperStaffIds) =>
+        assignStaffMutation.mutate({ assignedStaffId, helperStaffIds })
+      }
       onSendComment={(content, imageUrl, isInternal) =>
         sendMutation.mutateAsync({ content, imageUrl, isInternal })
       }

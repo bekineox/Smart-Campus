@@ -55,14 +55,26 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
   });
 
   const assignStaffMutation = useMutation({
-    mutationFn: async (staffId: string) => {
+    mutationFn: async (
+      payload: string | { assignedStaffId: string | null; helperStaffIds?: string[] }
+    ) => {
+      const bodyPayload =
+        typeof payload === 'string'
+          ? { assignedStaffId: payload || null }
+          : {
+              assignedStaffId: payload.assignedStaffId || null,
+              ...(payload.helperStaffIds !== undefined
+                ? { helperStaffIds: payload.helperStaffIds }
+                : {}),
+            };
+
       const response = await fetchWithAuth(`/api/issues/${issueId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ assignedStaffId: staffId || null }),
+        body: JSON.stringify(bodyPayload),
       });
 
       if (!response.ok) {
@@ -75,6 +87,28 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
       queryClient.invalidateQueries({ queryKey: ['department-staff', assignedDepartmentId] });
+      queryClient.invalidateQueries({ queryKey: ['adminIssues'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-issues-assignments'] });
+    },
+  });
+
+  const deleteIssueMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message ?? 'Failed to delete issue');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminIssues'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-issues-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
     },
   });
 
@@ -220,5 +254,6 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
     uploadAfterPhotoMutation,
     setBlockerMutation,
     escalateIssueMutation,
+    deleteIssueMutation,
   };
 }

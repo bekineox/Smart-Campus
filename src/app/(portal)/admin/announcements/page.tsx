@@ -8,6 +8,7 @@ import {
   Info,
   Loader2,
   Megaphone,
+  Pencil,
   Pin,
   PinOff,
   PowerOff,
@@ -15,6 +16,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { fetchWithAuth } from '@/lib/api';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { AdvisoryAudience, AdvisorySeverity } from '@/shared';
@@ -72,6 +74,14 @@ function toLocalDateTimeInputValue(hoursFromNow: number, baseMs: number = Date.n
   return new Date(target.getTime() - offsetMs).toISOString().slice(0, 16);
 }
 
+function isoToLocalDateTimeInputValue(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const target = new Date(iso);
+  if (Number.isNaN(target.getTime())) return '';
+  const offsetMs = target.getTimezoneOffset() * 60_000;
+  return new Date(target.getTime() - offsetMs).toISOString().slice(0, 16);
+}
+
 function isBannerCurrentlyLive(advisory: CampusAdvisoryRecord): boolean {
   if (!advisory.isActive || !advisory.pinBanner) return false;
   if (!advisory.expiresAt) return true;
@@ -90,6 +100,12 @@ export default function AnnouncementsPage() {
   const [pinBanner, setPinBanner] = useState(false);
   const [expiresAtLocal, setExpiresAtLocal] = useState('');
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [editingAdvisoryId, setEditingAdvisoryId] = useState<string | null>(null);
+  const [editPinBanner, setEditPinBanner] = useState(false);
+  const [editExpiresAtLocal, setEditExpiresAtLocal] = useState('');
+  const [pendingDeleteAdvisory, setPendingDeleteAdvisory] = useState<CampusAdvisoryRecord | null>(
+    null
+  );
 
   const { data: departments = [] } = useQuery<DepartmentOption[]>({
     queryKey: ['departments'],
@@ -170,7 +186,7 @@ export default function AnnouncementsPage() {
       updates,
     }: {
       id: string;
-      updates: { isActive?: boolean; pinBanner?: boolean };
+      updates: { isActive?: boolean; pinBanner?: boolean; expiresAt?: string | null };
     }) => {
       const res = await fetchWithAuth(`/api/advisories/${id}`, {
         method: 'PATCH',
@@ -184,9 +200,10 @@ export default function AnnouncementsPage() {
       return res.json();
     },
     onSuccess: () => {
+      setEditingAdvisoryId(null);
       queryClient.invalidateQueries({ queryKey: ['admin-advisories'] });
       queryClient.invalidateQueries({ queryKey: ['active-advisories'] });
-      toast.success('Advisory banner status updated.');
+      toast.success('Advisory banner settings updated.');
     },
     onError: (err: Error) => {
       toast.error(err.message || 'Failed to update advisory');
@@ -205,11 +222,13 @@ export default function AnnouncementsPage() {
       return res.json();
     },
     onSuccess: () => {
+      setPendingDeleteAdvisory(null);
       queryClient.invalidateQueries({ queryKey: ['admin-advisories'] });
       queryClient.invalidateQueries({ queryKey: ['active-advisories'] });
       toast.success('Advisory deleted.');
     },
     onError: (err: Error) => {
+      setPendingDeleteAdvisory(null);
       toast.error(err.message || 'Failed to delete advisory');
     },
   });
@@ -574,9 +593,29 @@ export default function AnnouncementsPage() {
                                 type="button"
                                 size="xs"
                                 variant="ghost"
+                                title="Edit banner pin & expiry"
+                                aria-label={`Edit ${item.title}`}
+                                onClick={() => {
+                                  if (editingAdvisoryId === item.id) {
+                                    setEditingAdvisoryId(null);
+                                  } else {
+                                    setEditingAdvisoryId(item.id);
+                                    setEditPinBanner(item.pinBanner);
+                                    setEditExpiresAtLocal(isoToLocalDateTimeInputValue(item.expiresAt));
+                                  }
+                                }}
+                                className="h-7 px-1.5 text-muted-foreground hover:text-foreground"
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </Button>
+                              <Button
+                                type="button"
+                                size="xs"
+                                variant="ghost"
                                 title="Delete advisory"
+                                aria-label={`Delete ${item.title}`}
                                 disabled={deleteAdvisoryMutation.isPending}
-                                onClick={() => deleteAdvisoryMutation.mutate(item.id)}
+                                onClick={() => setPendingDeleteAdvisory(item)}
                                 className="h-7 px-1.5 text-muted-foreground hover:text-destructive"
                               >
                                 <Trash2 className="h-3 w-3" />
@@ -592,6 +631,96 @@ export default function AnnouncementsPage() {
                               {item.message}
                             </p>
                           </div>
+
+                          {editingAdvisoryId === item.id && (
+                            <div className="space-y-2.5 rounded-lg border border-border bg-secondary/25 p-3">
+                              <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-foreground">
+                                <input
+                                  type="checkbox"
+                                  checked={editPinBanner}
+                                  onChange={(e) => setEditPinBanner(e.target.checked)}
+                                  className="h-3.5 w-3.5 rounded border-input accent-primary"
+                                />
+                                <span>Pin as persistent portal banner</span>
+                              </label>
+                              {editPinBanner && (
+                                <div className="space-y-1.5">
+                                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                    <span className="text-[11px] font-medium text-muted-foreground">
+                                      Expiry (optional)
+                                    </span>
+                                    <div className="flex gap-1">
+                                      {[
+                                        { label: '+2h', hours: 2 },
+                                        { label: '+6h', hours: 6 },
+                                        { label: '+24h', hours: 24 },
+                                      ].map((preset) => (
+                                        <button
+                                          key={preset.label}
+                                          type="button"
+                                          onClick={() =>
+                                            setEditExpiresAtLocal(
+                                              toLocalDateTimeInputValue(preset.hours)
+                                            )
+                                          }
+                                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-medium hover:bg-accent/60"
+                                        >
+                                          {preset.label}
+                                        </button>
+                                      ))}
+                                      {editExpiresAtLocal && (
+                                        <button
+                                          type="button"
+                                          onClick={() => setEditExpiresAtLocal('')}
+                                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] text-muted-foreground hover:text-foreground"
+                                        >
+                                          Clear
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <Input
+                                    type="datetime-local"
+                                    aria-label={`Expiry for ${item.title}`}
+                                    value={editExpiresAtLocal}
+                                    onChange={(e) => setEditExpiresAtLocal(e.target.value)}
+                                    className="h-8 text-[11.5px]"
+                                  />
+                                </div>
+                              )}
+                              <div className="flex justify-end gap-1.5">
+                                <Button
+                                  type="button"
+                                  size="xs"
+                                  variant="ghost"
+                                  onClick={() => setEditingAdvisoryId(null)}
+                                  className="h-7 px-2 text-[11px]"
+                                >
+                                  Cancel
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="xs"
+                                  disabled={updateAdvisoryMutation.isPending}
+                                  onClick={() =>
+                                    updateAdvisoryMutation.mutate({
+                                      id: item.id,
+                                      updates: {
+                                        pinBanner: editPinBanner,
+                                        expiresAt:
+                                          editPinBanner && editExpiresAtLocal
+                                            ? new Date(editExpiresAtLocal).toISOString()
+                                            : null,
+                                      },
+                                    })
+                                  }
+                                  className="h-7 px-2.5 text-[11px]"
+                                >
+                                  Save Banner
+                                </Button>
+                              </div>
+                            </div>
+                          )}
 
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                             <span className="inline-flex items-center gap-1 tabular-nums">
@@ -618,6 +747,27 @@ export default function AnnouncementsPage() {
           </div>
         </div>
       </PageContainer>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteAdvisory)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteAdvisory(null);
+        }}
+        title="Delete Advisory?"
+        description={
+          pendingDeleteAdvisory
+            ? `Are you sure you want to delete "${pendingDeleteAdvisory.title}"? Pinned banners will be removed immediately.`
+            : ''
+        }
+        confirmLabel="Delete Advisory"
+        variant="destructive"
+        isPending={deleteAdvisoryMutation.isPending}
+        onConfirm={() => {
+          if (pendingDeleteAdvisory) {
+            deleteAdvisoryMutation.mutate(pendingDeleteAdvisory.id);
+          }
+        }}
+      />
     </div>
   );
 }

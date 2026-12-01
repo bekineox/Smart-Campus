@@ -3,12 +3,16 @@
 import { useCallback, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
-import type { TriagePriority } from '@/features/issues/components/AdminBulkTriageBar';
+import type {
+  TriagePriority,
+  TriageStatus,
+} from '@/features/issues/components/AdminBulkTriageBar';
 
 interface BulkTriagePayload {
   issueIds: string[];
   assignedDepartmentId?: string | null;
   priority?: TriagePriority;
+  status?: TriageStatus;
 }
 
 interface BulkTriageResponse {
@@ -92,6 +96,10 @@ export function useAdminBulkTriage(options?: UseAdminBulkTriageOptions) {
       let message = `Updated ${data.updatedCount} issue(s).`;
       if (variables.assignedDepartmentId && data.departmentName) {
         message = `Routed ${data.updatedCount} issue(s) to ${data.departmentName} and notified department managers.`;
+      } else if (variables.assignedDepartmentId === null) {
+        message = `Unassigned ${data.updatedCount} issue(s) back to triage.`;
+      } else if (variables.status) {
+        message = `Updated status to ${variables.status.replaceAll('_', ' ')} for ${data.updatedCount} issue(s).`;
       } else if (variables.priority) {
         message = `Updated priority to ${variables.priority} for ${data.updatedCount} issue(s).`;
       }
@@ -127,6 +135,25 @@ export function useAdminBulkTriage(options?: UseAdminBulkTriageOptions) {
     [selectedIds, bulkTriageMutation]
   );
 
+  const handleBulkUnassign = useCallback(async () => {
+    if (selectedIds.size === 0) return;
+    await bulkTriageMutation.mutateAsync({
+      issueIds: Array.from(selectedIds),
+      assignedDepartmentId: null,
+    });
+  }, [selectedIds, bulkTriageMutation]);
+
+  const handleBulkStatus = useCallback(
+    async (status: TriageStatus) => {
+      if (selectedIds.size === 0) return;
+      await bulkTriageMutation.mutateAsync({
+        issueIds: Array.from(selectedIds),
+        status,
+      });
+    },
+    [selectedIds, bulkTriageMutation]
+  );
+
   return {
     selectedIds,
     setSelectedIds,
@@ -140,6 +167,8 @@ export function useAdminBulkTriage(options?: UseAdminBulkTriageOptions) {
     clearMessages,
     isBulkPending: bulkTriageMutation.isPending,
     handleBulkRoute,
+    handleBulkUnassign,
     handleBulkPriority,
+    handleBulkStatus,
   };
 }

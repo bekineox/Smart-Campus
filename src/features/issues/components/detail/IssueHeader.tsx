@@ -1,4 +1,4 @@
-import { ArrowLeft, Calendar, MapPin, Printer } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Printer, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { formatRelativeTime } from '@/lib/utils';
 import { formatIssueTicketId } from '@/lib/design-system';
@@ -15,9 +15,17 @@ interface IssueHeaderProps {
   >;
   backUrl: string;
   onPrintWorkOrder?: () => void;
+  onRequestDelete?: () => void;
+  isDeleting?: boolean;
 }
 
-export function IssueHeader({ issue, backUrl, onPrintWorkOrder }: IssueHeaderProps) {
+export function IssueHeader({
+  issue,
+  backUrl,
+  onPrintWorkOrder,
+  onRequestDelete,
+  isDeleting = false,
+}: IssueHeaderProps) {
   const ticketId = formatIssueTicketId(issue.id, issue.category);
 
   return (
@@ -45,6 +53,19 @@ export function IssueHeader({ issue, backUrl, onPrintWorkOrder }: IssueHeaderPro
             >
               <Printer className="h-3.5 w-3.5" />
               Print Work Order
+            </Button>
+          )}
+          {onRequestDelete && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isDeleting}
+              onClick={onRequestDelete}
+              className="h-7 gap-1.5 border-destructive/30 px-2.5 text-[12px] font-medium text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete Ticket
             </Button>
           )}
         </div>

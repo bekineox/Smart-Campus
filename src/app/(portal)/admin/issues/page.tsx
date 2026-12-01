@@ -12,8 +12,10 @@ import {
   Loader2,
   MapPin,
   Route,
+  Trash2,
   Zap,
 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { fetchWithAuth } from '@/lib/api';
 import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
 import { PaginationBar } from '@/components/ui/pagination-bar';
@@ -136,6 +138,7 @@ function IssuesPageContent() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [routingIssueId, setRoutingIssueId] = useState<string | null>(null);
   const [escalatingIssueId, setEscalatingIssueId] = useState<string | null>(null);
+  const [pendingDeleteIssue, setPendingDeleteIssue] = useState<AdminIssueRow | null>(null);
 
   useEffect(() => {
     if (!tabParam && !statusParam) return;
@@ -186,7 +189,9 @@ function IssuesPageContent() {
     clearMessages,
     isBulkPending,
     handleBulkRoute,
+    handleBulkUnassign,
     handleBulkPriority,
+    handleBulkStatus,
   } = useAdminBulkTriage();
 
   const routeSingleMutation = useMutation({
@@ -245,6 +250,32 @@ function IssuesPageContent() {
       setBulkError(err.message);
     },
     onSettled: () => setEscalatingIssueId(null),
+  });
+
+  const deleteIssueMutation = useMutation({
+    mutationFn: async (issueId: string) => {
+      clearMessages();
+      const res = await fetchWithAuth(`/api/issues/${issueId}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to delete issue');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminIssues'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-issues-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+      setPendingDeleteIssue(null);
+      setBulkSuccess('Ticket permanently deleted.');
+    },
+    onError: (err: Error) => {
+      setPendingDeleteIssue(null);
+      setBulkError(err.message);
+    },
   });
 
   const issueList = useMemo(
@@ -503,7 +534,9 @@ function IssuesPageContent() {
               departments={operationalDepartments}
               isSubmitting={isBulkPending}
               onBulkRoute={handleBulkRoute}
+              onBulkUnassign={handleBulkUnassign}
               onBulkPriority={handleBulkPriority}
+              onBulkStatus={handleBulkStatus}
               onClearSelection={clearSelection}
             />
           </div>
@@ -717,6 +750,17 @@ function IssuesPageContent() {
                                 Inspect
                                 <ArrowRight className="ml-1 h-3 w-3" />
                               </Link>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                aria-label={`Delete ${issue.title}`}
+                                title="Delete ticket"
+                                onClick={() => setPendingDeleteIssue(issue)}
+                                className="h-7 w-7 p-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
                             </div>
                           </td>
                         </tr>
@@ -737,6 +781,27 @@ function IssuesPageContent() {
           )}
         </div>
       </PageContainer>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteIssue)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteIssue(null);
+        }}
+        title="Delete Issue Permanently?"
+        description={
+          pendingDeleteIssue
+            ? `Are you sure you want to permanently delete "${pendingDeleteIssue.title}"? All comments, photos, and notifications for this ticket will be removed.`
+            : ''
+        }
+        confirmLabel="Delete Ticket"
+        variant="destructive"
+        isPending={deleteIssueMutation.isPending}
+        onConfirm={() => {
+          if (pendingDeleteIssue) {
+            deleteIssueMutation.mutate(pendingDeleteIssue.id);
+          }
+        }}
+      />
     </div>
   );
 }

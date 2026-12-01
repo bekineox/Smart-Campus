@@ -60,4 +60,33 @@ describe('AdminBulkTriageBar', () => {
     fireEvent.click(screen.getByRole('button', { name: /Clear/i }));
     expect(onClearSelection).toHaveBeenCalledTimes(1);
   });
+
+  it('supports bulk unassign and bulk status updates when handlers are provided', () => {
+    const onBulkUnassign = vi.fn();
+    const onBulkStatus = vi.fn();
+
+    render(
+      <AdminBulkTriageBar
+        selectedCount={2}
+        departments={DEPARTMENTS}
+        onBulkRoute={vi.fn()}
+        onBulkUnassign={onBulkUnassign}
+        onBulkPriority={vi.fn()}
+        onBulkStatus={onBulkStatus}
+        onClearSelection={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText('Bulk route department'), {
+      target: { value: '__UNASSIGN__' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Unassign Selected/i }));
+    expect(onBulkUnassign).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(screen.getByLabelText('Bulk status'), {
+      target: { value: 'REJECTED' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Set Status/i }));
+    expect(onBulkStatus).toHaveBeenCalledWith('REJECTED');
+  });
 });
