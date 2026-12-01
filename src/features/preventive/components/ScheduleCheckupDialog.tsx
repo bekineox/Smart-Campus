@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { CalendarClock, Loader2, ShieldCheck, X } from 'lucide-react';
+import { fetchWithAuth } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,11 +12,16 @@ import {
   type StaffWorkloadMember,
 } from '@/features/departments/utils/staff-workload';
 import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
-import type { ChronicFaultAlert, CreateSchedulePayload } from '../types';
+import type {
+  ChronicFaultAlert,
+  CreateSchedulePayload,
+  PreventiveScheduleRecord,
+} from '../types';
 
 interface ScheduleCheckupDialogProps {
   open: boolean;
   alert: ChronicFaultAlert | null;
+  editingSchedule?: PreventiveScheduleRecord | null;
   staffMembers?: StaffWorkloadMember[];
   departments?: Array<{ id: string; name: string }>;
   defaultDepartmentId?: string | null;
@@ -42,6 +49,7 @@ const CADENCES = [
 export function ScheduleCheckupDialog({
   open,
   alert,
+  editingSchedule = null,
   staffMembers = [],
   departments = [],
   defaultDepartmentId = null,
@@ -62,9 +70,39 @@ export function ScheduleCheckupDialog({
   const [description, setDescription] = useState('');
   const [createWorkOrderNow, setCreateWorkOrderNow] = useState(true);
 
+  const isEditing = Boolean(editingSchedule);
+
+  const { data: adminDepartmentStaff = [] } = useQuery<StaffWorkloadMember[]>({
+    queryKey: ['department-staff', departmentId],
+    queryFn: async () => {
+      const res = await fetchWithAuth(
+        `/api/users/department-staff?departmentId=${encodeURIComponent(departmentId)}`
+      );
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: Boolean(open && isAdmin && departmentId),
+  });
+
+  const effectiveStaffMembers = isAdmin ? adminDepartmentStaff : staffMembers;
+
   useEffect(() => {
     if (!open) return;
-    if (alert) {
+    if (editingSchedule) {
+      setTitle(editingSchedule.title);
+      setLocation(editingSchedule.location);
+      setCategory(editingSchedule.category);
+      setPriority(
+        (PRIORITIES.includes(editingSchedule.priority as CreateSchedulePayload['priority'])
+          ? editingSchedule.priority
+          : 'MEDIUM') as CreateSchedulePayload['priority']
+      );
+      setDepartmentId(editingSchedule.departmentId ?? '');
+      setAssignedStaffId(editingSchedule.assignedStaffId ?? '');
+      setIntervalDays(editingSchedule.intervalDays);
+      setDescription(editingSchedule.description);
+      setCreateWorkOrderNow(false);
+    } else if (alert) {
       setTitle(alert.suggestedTitle);
       setLocation(alert.locationSummary);
       setCategory(alert.category as CreateSchedulePayload['category']);
@@ -87,7 +125,7 @@ export function ScheduleCheckupDialog({
       );
       setCreateWorkOrderNow(true);
     }
-  }, [open, alert, defaultDepartmentId]);
+  }, [open, alert, editingSchedule, defaultDepartmentId]);
 
   if (!open) return null;
 
@@ -125,12 +163,18 @@ export function ScheduleCheckupDialog({
             </div>
             <div>
               <h2 id="schedule-pm-title" className="text-[15px] font-semibold text-foreground">
-                {alert ? 'Convert Chronic Fault to Preventive Checkup' : 'New Preventive Maintenance Schedule'}
+                {isEditing
+                  ? 'Edit Preventive Maintenance Schedule'
+                  : alert
+                    ? 'Convert Chronic Fault to Preventive Checkup'
+                    : 'New Preventive Maintenance Schedule'}
               </h2>
               <p className="mt-0.5 text-[12px] text-muted-foreground">
-                {alert
-                  ? `Detected ${alert.occurrences} reports in ${alert.windowDays} days at ${alert.locationSummary}.`
-                  : 'Create a recurring facility inspection schedule and optional immediate work order.'}
+                {isEditing
+                  ? 'Adjust schedule cadence, checklist, assigned department, or lead technician.'
+                  : alert
+                    ? `Detected ${alert.occurrences} reports in ${alert.windowDays} days at ${alert.locationSummary}.`
+                    : 'Create a recurring facility inspection schedule and optional immediate work order.'}
               </p>
             </div>
           </div>
@@ -248,7 +292,10 @@ export function ScheduleCheckupDialog({
               <select
                 id="pm-dept"
                 value={departmentId}
-                onChange={(e) => setDepartmentId(e.target.value)}
+                onChange={(e) => {
+                  setDepartmentId(e.target.value);
+                  setAssignedStaffId('');
+                }}
                 className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 <option value="">Unassigned</option>
@@ -261,7 +308,7 @@ export function ScheduleCheckupDialog({
             </div>
           )}
 
-          {!isAdmin && staffMembers.length > 0 && (
+          {(!isAdmin ? staffMembers.length > 0 : Boolean(departmentId)) && (
             <div className="space-y-1.5">
               <Label htmlFor="pm-staff" className="text-[12.5px]">
                 Lead Technician (Optional)
@@ -273,7 +320,7 @@ export function ScheduleCheckupDialog({
                 className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 <option value="">Assign later from Work Queue</option>
-                {staffMembers.map((staff) => (
+                {effectiveStaffMembers.map((staff) => (
                   <option key={staff.id} value={staff.id}>
                     {formatTechnicianOptionLabel(staff)}
                   </option>
@@ -296,20 +343,22 @@ export function ScheduleCheckupDialog({
             />
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-secondary/25 px-3 py-2.5 text-[12.5px]">
-            <input
-              type="checkbox"
-              checked={createWorkOrderNow}
-              onChange={(e) => setCreateWorkOrderNow(e.target.checked)}
-              className="h-4 w-4 rounded border-input accent-primary"
-            />
-            <span>
-              <span className="font-medium text-foreground">Create first [PM] inspection work order now</span>
-              <span className="block text-[11px] text-muted-foreground">
-                Places an actionable inspection ticket in the Work Queue immediately.
+          {!isEditing && (
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-secondary/25 px-3 py-2.5 text-[12.5px]">
+              <input
+                type="checkbox"
+                checked={createWorkOrderNow}
+                onChange={(e) => setCreateWorkOrderNow(e.target.checked)}
+                className="h-4 w-4 rounded border-input accent-primary"
+              />
+              <span>
+                <span className="font-medium text-foreground">Create first [PM] inspection work order now</span>
+                <span className="block text-[11px] text-muted-foreground">
+                  Places an actionable inspection ticket in the Work Queue immediately.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+          )}
 
           <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
             <Button type="button" variant="ghost" size="sm" onClick={onClose} disabled={isSubmitting}>
@@ -321,7 +370,7 @@ export function ScheduleCheckupDialog({
               ) : (
                 <ShieldCheck className="h-3.5 w-3.5" />
               )}
-              Save Preventive Checkup
+              {isEditing ? 'Save Schedule Changes' : 'Save Preventive Checkup'}
             </Button>
           </div>
         </form>

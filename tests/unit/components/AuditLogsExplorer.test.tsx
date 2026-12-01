@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   AuditLogsExplorer,
   buildAuditDiffRows,
+  getTargetHref,
 } from '@/features/audit/components/AuditLogsExplorer';
 
 const mocks = vi.hoisted(() => ({
@@ -148,5 +149,17 @@ describe('AuditLogsExplorer & diff builder', () => {
         expect.stringContaining('actorId=admin-1')
       );
     });
+  });
+
+  it('resolves deep links for User, CampusAdvisory, CategoryRoutingRule, SlaPolicy, and CampusAsset', () => {
+    expect(getTargetHref('Issue', 'iss-1')).toBe('/admin/issues/iss-1');
+    expect(getTargetHref('Department', 'dept-1')).toBe('/admin/departments/dept-1');
+    expect(getTargetHref('PreventiveSchedule', 'pm-1')).toBe('/admin/preventive');
+    expect(getTargetHref('User', 'usr-1')).toBe('/admin/users?search=usr-1');
+    expect(getTargetHref('CampusAdvisory', 'adv-1')).toBe('/admin/announcements');
+    expect(getTargetHref('CategoryRoutingRule', 'rule-1')).toBe('/admin/assignments?tab=rules');
+    expect(getTargetHref('SlaPolicy', 'default')).toBe('/admin/assignments?tab=sla-policy');
+    expect(getTargetHref('CampusAsset', 'ENG-302')).toBe('/admin/qr-stickers?assetId=ENG-302');
+    expect(getTargetHref('SystemConfig', 'default')).toBe('/admin/profile');
   });
 });

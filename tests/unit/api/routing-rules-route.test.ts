@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   getAuthUser: vi.fn(),
   listRulesWithDepartments: vi.fn(),
   upsertRule: vi.fn(),
+  deleteRule: vi.fn(),
   applyRulesToUnassigned: vi.fn(),
 }));
 
@@ -15,11 +16,12 @@ vi.mock('@/features/routing/services/routing.service', () => ({
   RoutingService: {
     listRulesWithDepartments: mocks.listRulesWithDepartments,
     upsertRule: mocks.upsertRule,
+    deleteRule: mocks.deleteRule,
     applyRulesToUnassigned: mocks.applyRulesToUnassigned,
   },
 }));
 
-import { GET, PUT } from '@/app/api/admin/routing-rules/route';
+import { GET, PUT, DELETE } from '@/app/api/admin/routing-rules/route';
 import { POST } from '@/app/api/admin/routing-rules/apply/route';
 
 describe('Admin routing-rules endpoints', () => {
@@ -77,5 +79,41 @@ describe('Admin routing-rules endpoints', () => {
     const body = await postRes.json();
     expect(postRes.status).toBe(200);
     expect(body.routedCount).toBe(3);
+  });
+
+  it('deletes custom routing rules and enforces admin role', async () => {
+    mocks.getAuthUser.mockResolvedValueOnce({ id: 'stu-1', role: 'STUDENT' });
+    const forbidden = await DELETE(
+      new Request('http://localhost/api/admin/routing-rules?category=LAB_EQUIPMENT', {
+        method: 'DELETE',
+      })
+    );
+    expect(forbidden.status).toBe(403);
+
+    mocks.getAuthUser.mockResolvedValue({ id: 'admin-1', role: 'ADMIN' });
+    mocks.deleteRule.mockResolvedValueOnce({
+      deleted: false,
+      notFound: true,
+      category: 'LAB_EQUIPMENT',
+    });
+    const missing = await DELETE(
+      new Request('http://localhost/api/admin/routing-rules?category=LAB_EQUIPMENT', {
+        method: 'DELETE',
+      })
+    );
+    expect(missing.status).toBe(404);
+
+    mocks.deleteRule.mockResolvedValueOnce({
+      deleted: true,
+      notFound: false,
+      category: 'LAB_EQUIPMENT',
+    });
+    const okRes = await DELETE(
+      new Request('http://localhost/api/admin/routing-rules?category=Lab%20Equipment', {
+        method: 'DELETE',
+      })
+    );
+    expect(okRes.status).toBe(200);
+    expect(await okRes.json()).toEqual({ deleted: true, category: 'LAB_EQUIPMENT' });
   });
 });

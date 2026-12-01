@@ -121,12 +121,32 @@ function getActionBadgeStyle(action: string): string {
   return 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/70 text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]';
 }
 
-function getTargetHref(targetType: string, targetId: string | null): string | null {
-  if (!targetId) return null;
-  if (targetType === 'Issue') return `/admin/issues/${targetId}`;
-  if (targetType === 'Department') return `/admin/departments/${targetId}`;
-  if (targetType === 'PreventiveSchedule') return '/admin/preventive';
-  return null;
+export function getTargetHref(targetType: string, targetId: string | null): string | null {
+  switch (targetType) {
+    case 'Issue':
+      return targetId ? `/admin/issues/${targetId}` : '/admin/issues';
+    case 'Department':
+      return targetId ? `/admin/departments/${targetId}` : '/admin/departments';
+    case 'PreventiveSchedule':
+      return '/admin/preventive';
+    case 'User':
+      return targetId ? `/admin/users?search=${encodeURIComponent(targetId)}` : '/admin/users';
+    case 'CampusAdvisory':
+    case 'Announcement':
+      return '/admin/announcements';
+    case 'CategoryRoutingRule':
+      return '/admin/assignments?tab=rules';
+    case 'SlaPolicy':
+      return '/admin/assignments?tab=sla-policy';
+    case 'CampusAsset':
+      return targetId
+        ? `/admin/qr-stickers?assetId=${encodeURIComponent(targetId)}`
+        : '/admin/qr-stickers';
+    case 'SystemConfig':
+      return '/admin/profile';
+    default:
+      return null;
+  }
 }
 
 export function buildAuditDiffRows(metadata: AuditLogEntry['metadata']) {

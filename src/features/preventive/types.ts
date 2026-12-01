@@ -36,6 +36,7 @@ export interface PreventiveScheduleRecord {
 export interface PreventiveOverviewResponse {
   alerts: ChronicFaultAlert[];
   schedules: PreventiveScheduleRecord[];
+  dismissedSchedules?: PreventiveScheduleRecord[];
   dismissedCount: number;
   summary: {
     alertCount: number;
@@ -44,6 +45,18 @@ export interface PreventiveOverviewResponse {
     dueSoonCount: number;
   };
 }
+
+export type UpdateSchedulePayload = {
+  title?: string;
+  description?: string;
+  category?: string;
+  location?: string;
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  departmentId?: string | null;
+  assignedStaffId?: string | null;
+  intervalDays?: number;
+  status?: 'ACTIVE' | 'PAUSED' | 'DISMISSED';
+};
 
 export type CreateSchedulePayload = {
   fingerprintKey?: string;

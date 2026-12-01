@@ -115,6 +115,26 @@ export function SlaPolicyPanel() {
     return <TableSkeleton rows={5} columns={4} />;
   }
 
+  const slaValidationError = (() => {
+    if (criticalHours > highHours) {
+      return 'SLA targets must follow Critical <= High <= Medium <= Low (Critical exceeds High).';
+    }
+    if (highHours > mediumHours) {
+      return 'SLA targets must follow Critical <= High <= Medium <= Low (High exceeds Medium).';
+    }
+    if (mediumHours > lowHours) {
+      return 'SLA targets must follow Critical <= High <= Medium <= Low (Medium exceeds Low).';
+    }
+    if (
+      verificationReminderHours > 0 &&
+      autoCloseVerificationHours > 0 &&
+      verificationReminderHours >= autoCloseVerificationHours
+    ) {
+      return 'Verification reminder window must be strictly shorter than the auto-close verification window.';
+    }
+    return null;
+  })();
+
   return (
     <div className="space-y-6">
       <Card>
@@ -147,7 +167,7 @@ export function SlaPolicyPanel() {
             </Button>
             <Button
               type="button"
-              disabled={savePolicyMutation.isPending}
+              disabled={savePolicyMutation.isPending || Boolean(slaValidationError)}
               onClick={() => savePolicyMutation.mutate()}
               className="h-9 gap-1.5"
             >
@@ -162,6 +182,15 @@ export function SlaPolicyPanel() {
         </CardHeader>
 
         <CardContent className="space-y-6">
+          {slaValidationError && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive"
+            >
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{slaValidationError}</span>
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1.5 rounded-xl border border-rose-500/20 bg-rose-500/[0.03] p-3.5">
               <Label htmlFor="sla-critical" className="text-xs font-semibold text-rose-700 dark:text-rose-300">

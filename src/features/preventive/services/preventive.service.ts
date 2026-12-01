@@ -128,6 +128,7 @@ export class PreventiveService {
     const soonThresholdMs = nowMs + 7 * 24 * 60 * 60 * 1000;
 
     const visibleSchedules = schedules.filter((s) => s.status !== 'DISMISSED');
+    const dismissedSchedules = schedules.filter((s) => s.status === 'DISMISSED');
     const activeScheduleCount = visibleSchedules.filter((s) => s.status === 'ACTIVE').length;
     const dueSoonCount = visibleSchedules.filter(
       (s) => s.status === 'ACTIVE' && new Date(s.nextDueAt).getTime() <= soonThresholdMs
@@ -136,7 +137,8 @@ export class PreventiveService {
     return {
       alerts,
       schedules: visibleSchedules,
-      dismissedCount: schedules.filter((s) => s.status === 'DISMISSED').length,
+      dismissedSchedules,
+      dismissedCount: dismissedSchedules.length,
       summary: {
         alertCount: alerts.length,
         criticalPatternCount: alerts.filter((a) => a.severity === 'CRITICAL_PATTERN').length,
@@ -301,18 +303,55 @@ export class PreventiveService {
       );
     }
 
-    if (input.assignedStaffId) {
+    if (
+      user.role === 'STAFF' &&
+      input.departmentId !== undefined &&
+      input.departmentId !== existing.departmentId
+    ) {
+      throw new PreventiveServiceError(
+        'Only campus administrators can reassign preventive schedules across departments.',
+        403
+      );
+    }
+
+    const nextDepartmentId =
+      input.departmentId !== undefined ? input.departmentId : existing.departmentId;
+
+    if (input.departmentId) {
+      const dept = await prisma.department.findFirst({
+        where: { id: input.departmentId, isOperational: true },
+        select: { id: true },
+      });
+      if (!dept) {
+        throw new PreventiveServiceError(
+          'Selected department must exist and be operational.',
+          400
+        );
+      }
+    }
+
+    let nextAssignedStaffId = input.assignedStaffId;
+    if (
+      input.departmentId !== undefined &&
+      input.departmentId !== existing.departmentId &&
+      input.assignedStaffId === undefined
+    ) {
+      nextAssignedStaffId = null;
+    }
+
+    if (nextAssignedStaffId) {
       const staff = await prisma.user.findFirst({
         where: {
-          id: input.assignedStaffId,
+          id: nextAssignedStaffId,
           role: 'STAFF',
-          ...(existing.departmentId ? { departmentId: existing.departmentId } : {}),
+          isActive: true,
+          ...(nextDepartmentId ? { departmentId: nextDepartmentId } : {}),
         },
         select: { id: true },
       });
       if (!staff) {
         throw new PreventiveServiceError(
-          'Assigned technician must belong to the schedule department.',
+          'Assigned technician must be an active staff member in the schedule department.',
           400
         );
       }
@@ -323,8 +362,11 @@ export class PreventiveService {
       data: {
         ...(input.title !== undefined ? { title: input.title.trim() } : {}),
         ...(input.description !== undefined ? { description: input.description.trim() } : {}),
+        ...(input.category !== undefined ? { category: input.category } : {}),
+        ...(input.location !== undefined ? { location: input.location.trim() } : {}),
         ...(input.priority !== undefined ? { priority: input.priority } : {}),
-        ...(input.assignedStaffId !== undefined ? { assignedStaffId: input.assignedStaffId } : {}),
+        ...(input.departmentId !== undefined ? { departmentId: nextDepartmentId } : {}),
+        ...(nextAssignedStaffId !== undefined ? { assignedStaffId: nextAssignedStaffId } : {}),
         ...(input.intervalDays !== undefined ? { intervalDays: input.intervalDays } : {}),
         ...(input.status !== undefined ? { status: input.status } : {}),
         ...(input.nextDueAt !== undefined ? { nextDueAt: new Date(input.nextDueAt) } : {}),

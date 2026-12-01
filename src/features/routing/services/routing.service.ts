@@ -219,6 +219,48 @@ export class RoutingService {
     return saved;
   }
 
+  static async deleteRule(
+    actor: AuthenticatedUser,
+    category: string,
+    req: Request
+  ) {
+    const normalized = toCategoryKey(category);
+    if (!normalized) {
+      throw new Error('Category key is required.');
+    }
+
+    const existing = await prisma.categoryRoutingRule.findUnique({
+      where: { category: normalized },
+      select: { id: true, departmentId: true, autoAssign: true },
+    });
+
+    if (!existing) {
+      return { deleted: false, notFound: true as const, category: normalized };
+    }
+
+    await prisma.categoryRoutingRule.delete({
+      where: { category: normalized },
+    });
+
+    await createAuditLog({
+      req,
+      actor,
+      action: 'admin.routing_rule.delete',
+      targetType: 'CategoryRoutingRule',
+      targetId: existing.id,
+      metadata: {
+        title: `Removed custom routing rule for ${normalized}`,
+        before: {
+          departmentId: existing.departmentId,
+          autoAssign: existing.autoAssign,
+        },
+        after: { departmentId: null, autoAssign: false },
+      },
+    });
+
+    return { deleted: true, notFound: false as const, category: normalized };
+  }
+
   static async applyRulesToUnassigned(actor: AuthenticatedUser, req: Request) {
     const [{ rules }, unassignedIssues] = await Promise.all([
       this.listRulesWithDepartments(),

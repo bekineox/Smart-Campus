@@ -234,4 +234,42 @@ describe('/api/admin/sla-policy & /sweep', () => {
       })
     );
   });
+
+  it('rejects non-monotonic SLA hour targets and invalid verification windows with 400', async () => {
+    mocks.getAuthUser.mockResolvedValue({ id: 'admin-1', role: 'ADMIN' });
+
+    const badOrder = await PUT(
+      new Request('http://localhost/api/admin/sla-policy', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          criticalHours: 30,
+          highHours: 24,
+          mediumHours: 72,
+          lowHours: 168,
+          verificationReminderHours: 48,
+          autoCloseVerificationHours: 120,
+          autoBumpPriorityOnSweep: true,
+        }),
+      })
+    );
+    expect(badOrder.status).toBe(400);
+
+    const badVerifyWindow = await PUT(
+      new Request('http://localhost/api/admin/sla-policy', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          criticalHours: 4,
+          highHours: 24,
+          mediumHours: 72,
+          lowHours: 168,
+          verificationReminderHours: 120,
+          autoCloseVerificationHours: 96,
+          autoBumpPriorityOnSweep: true,
+        }),
+      })
+    );
+    expect(badVerifyWindow.status).toBe(400);
+  });
 });

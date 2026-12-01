@@ -260,9 +260,12 @@ export const CreatePreventiveScheduleSchema = z.object({
 export type CreatePreventiveScheduleDto = z.infer<typeof CreatePreventiveScheduleSchema>;
 
 export const UpdatePreventiveScheduleSchema = z.object({
-  title: z.string().min(4).max(120).optional(),
-  description: z.string().min(10).max(2000).optional(),
+  title: z.string().trim().min(4).max(120).optional(),
+  description: z.string().trim().min(10).max(2000).optional(),
+  category: IssueCategoryEnum.optional(),
+  location: z.string().trim().min(2).max(160).optional(),
   priority: PriorityEnum.optional(),
+  departmentId: z.string().uuid().optional().nullable(),
   assignedStaffId: z.string().uuid().optional().nullable(),
   intervalDays: z.number().int().min(1).max(365).optional(),
   status: PreventiveStatusEnum.optional(),
@@ -362,15 +365,51 @@ export const UpdateCampusAdvisorySchema = z.object({
 });
 export type UpdateCampusAdvisoryDto = z.infer<typeof UpdateCampusAdvisorySchema>;
 
-export const UpdateSlaPolicySchema = z.object({
-  criticalHours: z.coerce.number().int().min(1).max(168),
-  highHours: z.coerce.number().int().min(1).max(336),
-  mediumHours: z.coerce.number().int().min(1).max(720),
-  lowHours: z.coerce.number().int().min(1).max(1440),
-  verificationReminderHours: z.coerce.number().int().min(0).max(720),
-  autoCloseVerificationHours: z.coerce.number().int().min(0).max(1440),
-  autoBumpPriorityOnSweep: z.boolean().default(true),
-});
+export const UpdateSlaPolicySchema = z
+  .object({
+    criticalHours: z.coerce.number().int().min(1).max(168),
+    highHours: z.coerce.number().int().min(1).max(336),
+    mediumHours: z.coerce.number().int().min(1).max(720),
+    lowHours: z.coerce.number().int().min(1).max(1440),
+    verificationReminderHours: z.coerce.number().int().min(0).max(720),
+    autoCloseVerificationHours: z.coerce.number().int().min(0).max(1440),
+    autoBumpPriorityOnSweep: z.boolean().default(true),
+  })
+  .superRefine((data, ctx) => {
+    if (data.criticalHours > data.highHours) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['highHours'],
+        message: 'SLA targets must be non-decreasing: Critical hours cannot exceed High hours.',
+      });
+    }
+    if (data.highHours > data.mediumHours) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['mediumHours'],
+        message: 'SLA targets must be non-decreasing: High hours cannot exceed Medium hours.',
+      });
+    }
+    if (data.mediumHours > data.lowHours) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['lowHours'],
+        message: 'SLA targets must be non-decreasing: Medium hours cannot exceed Low hours.',
+      });
+    }
+    if (
+      data.verificationReminderHours > 0 &&
+      data.autoCloseVerificationHours > 0 &&
+      data.verificationReminderHours >= data.autoCloseVerificationHours
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['verificationReminderHours'],
+        message:
+          'Verification reminder window must be shorter than the auto-close verification window.',
+      });
+    }
+  });
 export type UpdateSlaPolicyDto = z.infer<typeof UpdateSlaPolicySchema>;
 
 // Work Blockers & Shift Handoff Schemas

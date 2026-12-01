@@ -37,7 +37,7 @@ export async function PUT(req: Request) {
   } catch (error) {
     if (error instanceof ZodError) {
       return NextResponse.json(
-        { message: 'Validation failed', errors: error.errors },
+        { message: error.errors[0]?.message || 'Validation failed', errors: error.errors },
         { status: 400 }
       );
     }

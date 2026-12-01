@@ -13,6 +13,7 @@ import {
   LogOut,
   Search,
   ShieldAlert,
+  Trash2,
   UserPlus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -76,6 +77,9 @@ export default function UsersAdminPage() {
   const toast = useToast();
 
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editName, setEditName] = useState<string>('');
+  const [editEmail, setEditEmail] = useState<string>('');
+  const [editNewPassword, setEditNewPassword] = useState<string>('');
   const [editRole, setEditRole] = useState<'STUDENT' | 'STAFF' | 'ADMIN'>('STUDENT');
   const [editDeptId, setEditDeptId] = useState<string>('');
   const [editIsManager, setEditIsManager] = useState<boolean>(false);
@@ -88,6 +92,16 @@ export default function UsersAdminPage() {
   const [onboardError, setOnboardError] = useState<string | null>(null);
   const [pendingSuspendUser, setPendingSuspendUser] = useState<User | null>(null);
   const [pendingRevokeUser, setPendingRevokeUser] = useState<User | null>(null);
+  const [pendingDeleteUser, setPendingDeleteUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const initialSearch = params.get('search') || params.get('userId') || '';
+    if (initialSearch) {
+      setSearchQuery(initialSearch);
+    }
+  }, []);
 
   const { data: users = [], isLoading: isUsersLoading } = useQuery<User[]>({
     queryKey: ['admin-users-list'],
@@ -115,9 +129,20 @@ export default function UsersAdminPage() {
     });
   }, [queryClient]);
 
+  type UserUpdateResponse = User & {
+    cleanupSummary?: {
+      unassignedIssuesCount: number;
+      unassignedHelpersCount: number;
+      unassignedSchedulesCount: number;
+    };
+  };
+
   const updateUserMutation = useMutation({
     mutationFn: async ({
       userId,
+      name,
+      email,
+      newPassword,
       role,
       departmentId,
       isManager,
@@ -126,6 +151,9 @@ export default function UsersAdminPage() {
       isActive,
     }: {
       userId: string;
+      name?: string;
+      email?: string;
+      newPassword?: string;
       role?: string;
       departmentId?: string | null;
       isManager?: boolean;
@@ -134,19 +162,25 @@ export default function UsersAdminPage() {
       isActive?: boolean;
     }) => {
       const hasScopeUpdates =
+        name !== undefined ||
+        email !== undefined ||
+        newPassword !== undefined ||
         role !== undefined ||
         departmentId !== undefined ||
         isManager !== undefined ||
         specialty !== undefined ||
         isActive !== undefined;
 
-      let updatedUser: User | null = null;
+      let updatedUser: UserUpdateResponse | null = null;
       if (hasScopeUpdates) {
         const res = await fetchWithAuth(`/api/users/${userId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({
+            ...(name !== undefined ? { name } : {}),
+            ...(email !== undefined ? { email } : {}),
+            ...(newPassword ? { newPassword } : {}),
             ...(role !== undefined ? { role } : {}),
             ...(departmentId !== undefined ? { departmentId } : {}),
             ...(isManager !== undefined ? { isManager } : {}),
@@ -158,7 +192,7 @@ export default function UsersAdminPage() {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.message || 'Failed to update user');
         }
-        updatedUser = (await res.json()) as User;
+        updatedUser = (await res.json()) as UserUpdateResponse;
       }
 
       if (availability !== undefined && role === 'STAFF') {
@@ -175,30 +209,69 @@ export default function UsersAdminPage() {
         const availJson = await availRes.json();
         updatedUser = updatedUser
           ? { ...updatedUser, availability: availJson.availability }
-          : (availJson as User);
+          : (availJson as UserUpdateResponse);
       }
 
-      return updatedUser as User;
+      return updatedUser as UserUpdateResponse;
     },
-    onSuccess: (_updated, variables) => {
+    onSuccess: (updated, variables) => {
       queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
       queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
       queryClient.invalidateQueries({ queryKey: ['admin-depts-dropdown'] });
       queryClient.invalidateQueries({ queryKey: ['admin-department-workload'] });
       queryClient.invalidateQueries({ queryKey: ['department-staff'] });
+      queryClient.invalidateQueries({ queryKey: ['preventive-overview'] });
       setEditingUserId(null);
+      setEditNewPassword('');
       setPendingSuspendUser(null);
+
+      const cleanup = updated?.cleanupSummary;
+      const cleanupTotal =
+        (cleanup?.unassignedIssuesCount ?? 0) +
+        (cleanup?.unassignedHelpersCount ?? 0) +
+        (cleanup?.unassignedSchedulesCount ?? 0);
+      const cleanupNote =
+        cleanupTotal > 0
+          ? ` Cleared ${cleanup!.unassignedIssuesCount} ticket(s), ${cleanup!.unassignedHelpersCount} crew assignment(s), and ${cleanup!.unassignedSchedulesCount} preventive schedule(s).`
+          : '';
+
       if (variables.isActive === false) {
-        toast.success('Account suspended and active sessions revoked.');
+        toast.success(`Account suspended and active sessions revoked.${cleanupNote}`);
       } else if (variables.isActive === true) {
         toast.success('Account reactivated.');
+      } else if (variables.newPassword) {
+        toast.success(`User updated and temporary password assigned.${cleanupNote}`);
       } else {
-        toast.success('User role, department scope, and availability updated.');
+        toast.success(`User details, role, and scope updated.${cleanupNote}`);
       }
     },
     onError: (err: Error) => {
       setPendingSuspendUser(null);
       toast.error(err.message || 'Failed to update user');
+    },
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const res = await fetchWithAuth(`/api/users/${userId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to delete user');
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-users-list'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-departments-list'] });
+      setPendingDeleteUser(null);
+      toast.success('User account deleted permanently.');
+    },
+    onError: (err: Error) => {
+      setPendingDeleteUser(null);
+      toast.error(err.message || 'Failed to delete user');
     },
   });
 
@@ -252,6 +325,9 @@ export default function UsersAdminPage() {
 
   const startEditing = (user: User) => {
     setEditingUserId(user.id);
+    setEditName(user.name);
+    setEditEmail(user.email);
+    setEditNewPassword('');
     setEditRole(user.role);
     setEditDeptId(user.departmentId || '');
     setEditIsManager(user.isManager || false);
@@ -262,6 +338,11 @@ export default function UsersAdminPage() {
   const handleSave = (user: User) => {
     updateUserMutation.mutate({
       userId: user.id,
+      ...(editName.trim() !== user.name ? { name: editName.trim() } : {}),
+      ...(editEmail.trim().toLowerCase() !== user.email.toLowerCase()
+        ? { email: editEmail.trim() }
+        : {}),
+      ...(editNewPassword ? { newPassword: editNewPassword } : {}),
       role: editRole,
       departmentId: editRole === 'STAFF' && editDeptId ? editDeptId : null,
       isManager: editRole === 'STAFF' ? editIsManager : false,
@@ -296,6 +377,7 @@ export default function UsersAdminPage() {
       }
       if (!q) return true;
       return (
+        user.id.toLowerCase() === q ||
         user.name.toLowerCase().includes(q) ||
         user.email.toLowerCase().includes(q) ||
         (user.department?.name?.toLowerCase().includes(q) ?? false) ||
@@ -448,29 +530,70 @@ export default function UsersAdminPage() {
                         )}
                       >
                         <td className="p-4">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-semibold text-foreground">{user.name}</span>
-                            {isSuspended ? (
-                              <span className="rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300">
-                                Suspended
-                              </span>
-                            ) : (
-                              <span className="rounded border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
-                                Active
-                              </span>
-                            )}
-                            {isSelf && (
-                              <span className="rounded-full bg-[var(--surface-mint)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-[#7FE0C7]">
-                                You
-                              </span>
-                            )}
-                          </div>
+                          {isEditing ? (
+                            <Input
+                              value={editName}
+                              onChange={(e) => setEditName(e.target.value)}
+                              aria-label={`Full name for ${user.name}`}
+                              placeholder="Full name"
+                              maxLength={100}
+                              className="h-8 w-44 text-[12px]"
+                            />
+                          ) : (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-foreground">{user.name}</span>
+                              {isSuspended ? (
+                                <span className="rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300">
+                                  Suspended
+                                </span>
+                              ) : (
+                                <span className="rounded border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                  Active
+                                </span>
+                              )}
+                              {isSelf && (
+                                <span className="rounded-full bg-[var(--surface-mint)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-[#7FE0C7]">
+                                  You
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </td>
                         <td className="p-4">
-                          <p className="text-muted-foreground">{user.email}</p>
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
-                            {sessionCount} active session{sessionCount === 1 ? '' : 's'}
-                          </p>
+                          {isEditing ? (
+                            <div className="space-y-1.5">
+                              <Input
+                                type="email"
+                                value={editEmail}
+                                onChange={(e) => setEditEmail(e.target.value)}
+                                aria-label={`Email for ${user.name}`}
+                                placeholder="Email address"
+                                maxLength={160}
+                                className="h-8 w-48 text-[12px]"
+                              />
+                              <Input
+                                type="password"
+                                value={editNewPassword}
+                                onChange={(e) => setEditNewPassword(e.target.value)}
+                                aria-label={`Temporary password for ${user.name}`}
+                                placeholder="Reset password (8+ chars, optional)"
+                                maxLength={100}
+                                className="h-8 w-48 text-[12px]"
+                              />
+                              {editNewPassword.length > 0 && editNewPassword.length < 8 && (
+                                <p className="text-[10.5px] font-medium text-destructive">
+                                  Min 8 characters for password reset.
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <>
+                              <p className="text-muted-foreground">{user.email}</p>
+                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                {sessionCount} active session{sessionCount === 1 ? '' : 's'}
+                              </p>
+                            </>
+                          )}
                         </td>
                         <td className="p-4">
                           {isEditing ? (
@@ -525,6 +648,11 @@ export default function UsersAdminPage() {
                                   ))}
                                 </SelectContent>
                               </Select>
+                              {editRole === 'STAFF' && !editDeptId && (
+                                <p className="text-[10.5px] font-medium text-amber-700 dark:text-amber-300">
+                                  Select an operational department to save Staff role.
+                                </p>
+                              )}
                               {editRole === 'STAFF' && (
                                 <>
                                   <Select
@@ -585,7 +713,13 @@ export default function UsersAdminPage() {
                             <div className="flex justify-end gap-2">
                               <Button
                                 size="sm"
-                                disabled={isPending}
+                                disabled={
+                                  isPending ||
+                                  editName.trim().length < 2 ||
+                                  !editEmail.includes('@') ||
+                                  (editRole === 'STAFF' && !editDeptId) ||
+                                  (editNewPassword.length > 0 && editNewPassword.length < 8)
+                                }
                                 onClick={() => handleSave(user)}
                                 className="h-8 px-3 text-[11px] font-semibold"
                               >
@@ -594,7 +728,10 @@ export default function UsersAdminPage() {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                onClick={() => setEditingUserId(null)}
+                                onClick={() => {
+                                  setEditingUserId(null);
+                                  setEditNewPassword('');
+                                }}
                                 className="h-8 px-3 text-[11px]"
                               >
                                 Cancel
@@ -652,6 +789,21 @@ export default function UsersAdminPage() {
                                   Suspend
                                 </Button>
                               )}
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={isSelf || deleteUserMutation.isPending}
+                                onClick={() => setPendingDeleteUser(user)}
+                                title={
+                                  isSelf
+                                    ? 'You cannot delete your own account'
+                                    : 'Delete user permanently'
+                                }
+                                aria-label={`Delete ${user.name}`}
+                                className="h-8 px-2 text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
                             </div>
                           )}
                         </td>
@@ -704,6 +856,23 @@ export default function UsersAdminPage() {
         onConfirm={() => {
           if (pendingRevokeUser) {
             revokeSessionsMutation.mutate(pendingRevokeUser.id);
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteUser)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteUser(null);
+        }}
+        title={`Delete ${pendingDeleteUser?.name ?? 'user'} permanently?`}
+        description="Accounts with reported campus issues cannot be deleted and must be suspended instead. Clean accounts without reported history will be removed permanently."
+        confirmLabel="Delete User"
+        variant="destructive"
+        isPending={deleteUserMutation.isPending}
+        onConfirm={() => {
+          if (pendingDeleteUser) {
+            deleteUserMutation.mutate(pendingDeleteUser.id);
           }
         }}
       />

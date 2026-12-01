@@ -89,4 +89,18 @@ describe('SlaPolicyPanel', () => {
       );
     });
   });
+
+  it('displays inline validation error and disables Save when SLA hours are out of order', async () => {
+    mocks.fetchWithAuth.mockResolvedValueOnce({ ok: true, json: async () => SAMPLE_POLICY });
+
+    renderWithQuery(<SlaPolicyPanel />);
+
+    const criticalInput = await screen.findByLabelText(/Critical Target/i);
+    fireEvent.change(criticalInput, { target: { value: '40' } });
+
+    expect(
+      screen.getByText(/SLA targets must follow Critical <= High <= Medium <= Low/i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Save SLA Policy/i })).toBeDisabled();
+  });
 });

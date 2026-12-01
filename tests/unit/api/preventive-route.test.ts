@@ -54,6 +54,7 @@ vi.mock('@/features/notifications/services/notification.service', () => ({
 }));
 
 import { GET, POST } from '@/app/api/preventive/route';
+import { PATCH as patchSchedule } from '@/app/api/preventive/[id]/route';
 import { POST as triggerRun } from '@/app/api/preventive/[id]/run/route';
 
 const managerUser = {
@@ -227,5 +228,65 @@ describe('Preventive Maintenance API routes', () => {
     expect(res.status).toBe(201);
     expect(body.issue.id).toBe('pm-issue-2');
     expect(mocks.notifyDepartmentManagers).toHaveBeenCalled();
+  });
+
+  it('updates schedule departmentId, location, category, and clears stale technician when ADMIN transfers departments', async () => {
+    mocks.getAuthUser.mockResolvedValue({
+      id: 'admin-1',
+      name: 'Root Admin',
+      email: 'admin@campus.edu',
+      role: 'ADMIN',
+    });
+    const newDeptId = '55555555-5555-4555-8555-555555555555';
+    mocks.scheduleFindUnique.mockResolvedValue({
+      id: 'sched-1',
+      title: 'Old Checkup',
+      description: 'Old detailed checklist here.',
+      category: 'ELECTRICITY',
+      priority: 'MEDIUM',
+      location: 'Building A',
+      departmentId: '22222222-2222-4222-8222-222222222222',
+      assignedStaffId: 'staff-old',
+      intervalDays: 30,
+      status: 'ACTIVE',
+    });
+    mocks.departmentFindFirst.mockResolvedValue({ id: newDeptId });
+    mocks.scheduleUpdate.mockResolvedValue({
+      id: 'sched-1',
+      title: 'Updated Checkup',
+      category: 'WATER',
+      location: 'Building B Pump Room',
+      departmentId: newDeptId,
+      assignedStaffId: null,
+      status: 'ACTIVE',
+    });
+
+    const res = await patchSchedule(
+      new Request('http://localhost/api/preventive/sched-1', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: 'Updated Checkup',
+          category: 'WATER',
+          location: 'Building B Pump Room',
+          departmentId: newDeptId,
+        }),
+      }),
+      { params: Promise.resolve({ id: 'sched-1' }) }
+    );
+
+    expect(res.status).toBe(200);
+    expect(mocks.scheduleUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'sched-1' },
+        data: expect.objectContaining({
+          title: 'Updated Checkup',
+          category: 'WATER',
+          location: 'Building B Pump Room',
+          departmentId: newDeptId,
+          assignedStaffId: null,
+        }),
+      })
+    );
   });
 });

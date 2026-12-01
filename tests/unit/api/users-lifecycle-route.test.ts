@@ -6,9 +6,15 @@ const mocks = vi.hoisted(() => ({
   userFindUnique: vi.fn(),
   userCreate: vi.fn(),
   userUpdate: vi.fn(),
+  userDelete: vi.fn(),
   userCount: vi.fn(),
   deptFindFirst: vi.fn(),
   refreshTokenUpdateMany: vi.fn(),
+  issueCount: vi.fn(),
+  issueUpdateMany: vi.fn(),
+  issueHelperDeleteMany: vi.fn(),
+  preventiveScheduleUpdateMany: vi.fn(),
+  notifyDepartmentManagers: vi.fn(),
   transaction: vi.fn(),
   createAuditLog: vi.fn(),
 }));
@@ -27,6 +33,10 @@ vi.mock('@/lib/audit', () => ({
   createAuditLog: mocks.createAuditLog,
 }));
 
+vi.mock('@/features/notifications/services/notification.service', () => ({
+  notifyDepartmentManagers: mocks.notifyDepartmentManagers,
+}));
+
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     user: {
@@ -34,6 +44,7 @@ vi.mock('@/lib/prisma', () => ({
       findUnique: mocks.userFindUnique,
       create: mocks.userCreate,
       update: mocks.userUpdate,
+      delete: mocks.userDelete,
       count: mocks.userCount,
     },
     department: {
@@ -42,12 +53,22 @@ vi.mock('@/lib/prisma', () => ({
     refreshToken: {
       updateMany: mocks.refreshTokenUpdateMany,
     },
+    issue: {
+      count: mocks.issueCount,
+      updateMany: mocks.issueUpdateMany,
+    },
+    issueHelper: {
+      deleteMany: mocks.issueHelperDeleteMany,
+    },
+    preventiveSchedule: {
+      updateMany: mocks.preventiveScheduleUpdateMany,
+    },
     $transaction: mocks.transaction,
   },
 }));
 
 import { POST as onboardUser } from '@/app/api/users/route';
-import { PATCH as updateUser } from '@/app/api/users/[id]/route';
+import { PATCH as updateUser, DELETE as deleteUser } from '@/app/api/users/[id]/route';
 import { POST as revokeSessions } from '@/app/api/users/[id]/revoke-sessions/route';
 
 const adminUser = {
@@ -61,10 +82,18 @@ describe('Admin user lifecycle & security endpoints', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.createAuditLog.mockResolvedValue(null);
+    mocks.notifyDepartmentManagers.mockResolvedValue(undefined);
+    mocks.issueCount.mockResolvedValue(0);
+    mocks.issueUpdateMany.mockResolvedValue({ count: 0 });
+    mocks.issueHelperDeleteMany.mockResolvedValue({ count: 0 });
+    mocks.preventiveScheduleUpdateMany.mockResolvedValue({ count: 0 });
     mocks.transaction.mockImplementation(async (cb: (tx: unknown) => Promise<unknown>) =>
       cb({
-        user: { update: mocks.userUpdate },
+        user: { update: mocks.userUpdate, delete: mocks.userDelete },
         refreshToken: { updateMany: mocks.refreshTokenUpdateMany },
+        issue: { updateMany: mocks.issueUpdateMany },
+        issueHelper: { deleteMany: mocks.issueHelperDeleteMany },
+        preventiveSchedule: { updateMany: mocks.preventiveScheduleUpdateMany },
       })
     );
   });
@@ -197,6 +226,95 @@ describe('Admin user lifecycle & security endpoints', () => {
     expect(body).toEqual({ revokedSessions: 3, tokenVersion: 4 });
     expect(mocks.createAuditLog).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'admin.user.revoke_sessions', targetId })
+    );
+  });
+
+  it('updates name/email/temporary password and cleans up active assignments on staff separation', async () => {
+    mocks.getAuthUser.mockResolvedValue(adminUser);
+    const targetId = '33333333-3333-4333-8333-333333333333';
+    mocks.userFindUnique.mockResolvedValue({
+      id: targetId,
+      name: 'Dawit T.',
+      email: 'dawit@campus.edu',
+      role: 'STAFF',
+      departmentId: '22222222-2222-4222-8222-222222222222',
+      isManager: false,
+      isActive: true,
+      specialty: 'Electrical',
+      tokenVersion: 1,
+    });
+    mocks.userFindFirst.mockResolvedValue(null);
+    mocks.userUpdate.mockResolvedValue({
+      id: targetId,
+      name: 'Dawit Tesfaye',
+      email: 'dawit.tesfaye@campus.edu',
+      role: 'STUDENT',
+      departmentId: null,
+      isManager: false,
+      isActive: true,
+      specialty: null,
+    });
+    mocks.refreshTokenUpdateMany.mockResolvedValue({ count: 1 });
+    mocks.issueUpdateMany.mockResolvedValue({ count: 2 });
+    mocks.issueHelperDeleteMany.mockResolvedValue({ count: 1 });
+    mocks.preventiveScheduleUpdateMany.mockResolvedValue({ count: 1 });
+
+    const res = await updateUser(
+      new Request(`http://localhost/api/users/${targetId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Dawit Tesfaye',
+          email: 'Dawit.Tesfaye@Campus.edu',
+          newPassword: 'ResetTempPassword1!',
+          role: 'STUDENT',
+          departmentId: null,
+        }),
+      }),
+      { params: Promise.resolve({ id: targetId }) }
+    );
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.cleanupSummary).toEqual({
+      unassignedIssuesCount: 2,
+      unassignedHelpersCount: 1,
+      unassignedSchedulesCount: 1,
+    });
+    expect(mocks.notifyDepartmentManagers).toHaveBeenCalledWith(
+      '22222222-2222-4222-8222-222222222222',
+      expect.stringContaining('2 active ticket(s)')
+    );
+  });
+
+  it('blocks deleting a user with reported issues (409) and deletes clean user accounts', async () => {
+    mocks.getAuthUser.mockResolvedValue(adminUser);
+    const targetId = '44444444-4444-4444-8444-444444444444';
+    mocks.userFindUnique.mockResolvedValue({
+      id: targetId,
+      name: 'Clean User',
+      email: 'clean@campus.edu',
+      role: 'STUDENT',
+      isActive: true,
+    });
+
+    mocks.issueCount.mockResolvedValueOnce(3);
+    const conflictRes = await deleteUser(
+      new Request(`http://localhost/api/users/${targetId}`, { method: 'DELETE' }),
+      { params: Promise.resolve({ id: targetId }) }
+    );
+    expect(conflictRes.status).toBe(409);
+
+    mocks.issueCount.mockResolvedValueOnce(0);
+    mocks.userDelete.mockResolvedValueOnce({ id: targetId });
+    const deleteRes = await deleteUser(
+      new Request(`http://localhost/api/users/${targetId}`, { method: 'DELETE' }),
+      { params: Promise.resolve({ id: targetId }) }
+    );
+    expect(deleteRes.status).toBe(200);
+    expect(mocks.userDelete).toHaveBeenCalledWith({ where: { id: targetId } });
+    expect(mocks.createAuditLog).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'admin.user.delete', targetId })
     );
   });
 });

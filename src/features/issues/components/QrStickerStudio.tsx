@@ -9,13 +9,17 @@ import {
   Loader2,
   MapPin,
   Navigation,
+  Pencil,
   Plus,
   Printer,
   QrCode,
+  Search,
   ShieldAlert,
   Square,
   Trash2,
+  X,
 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
@@ -116,6 +120,10 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
   const [hasInitializedSelection, setHasInitializedSelection] = useState(false);
 
   // Custom sticker builder state
+  const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
+  const [stickerSearch, setStickerSearch] = useState('');
+  const [stickerCategoryFilter, setStickerCategoryFilter] = useState<string>('ALL');
+  const [pendingDeleteAsset, setPendingDeleteAsset] = useState<CampusAssetPreset | null>(null);
   const [building, setBuilding] = useState('');
   const [room, setRoom] = useState('');
   const [assetId, setAssetId] = useState('');
@@ -130,6 +138,31 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const stickers = persistedAssets;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const assetParam = new URLSearchParams(window.location.search).get('assetId');
+    if (assetParam) {
+      setStickerSearch(assetParam);
+    }
+  }, []);
+
+  const filteredCatalogStickers = useMemo(() => {
+    const q = stickerSearch.trim().toLowerCase();
+    return stickers.filter((item) => {
+      if (stickerCategoryFilter !== 'ALL' && item.category !== stickerCategoryFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        item.assetId.toLowerCase().includes(q) ||
+        item.building.toLowerCase().includes(q) ||
+        item.room.toLowerCase().includes(q) ||
+        item.assetLabel.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
+      );
+    });
+  }, [stickers, stickerSearch, stickerCategoryFilter]);
 
   useEffect(() => {
     if (!hasInitializedSelection && stickers.length > 0) {
@@ -172,6 +205,30 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
     );
   };
 
+  const resetBuilderForm = () => {
+    setEditingAssetId(null);
+    setBuilding('');
+    setRoom('');
+    setAssetId('');
+    setAssetLabel('');
+    setCategory('CLASSROOM');
+    setLatitude('');
+    setLongitude('');
+  };
+
+  const handleStartEditSticker = (item: CampusAssetPreset) => {
+    setSaveError(null);
+    setSaveMessage(null);
+    setEditingAssetId(item.assetId);
+    setBuilding(item.building);
+    setRoom(item.room);
+    setAssetId(item.assetId);
+    setAssetLabel(item.assetLabel);
+    setCategory(item.category);
+    setLatitude(item.latitude !== undefined && item.latitude !== null ? String(item.latitude) : '');
+    setLongitude(item.longitude !== undefined && item.longitude !== null ? String(item.longitude) : '');
+  };
+
   const handleAddCustomSticker = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!building.trim() || !room.trim() || isSaving) return;
@@ -180,12 +237,14 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
     setSaveMessage(null);
     setIsSaving(true);
 
+    const isEditing = Boolean(editingAssetId);
+
     try {
       const res = await fetchWithAuth('/api/assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          assetId: assetId.trim() || undefined,
+          assetId: (editingAssetId || assetId).trim() || undefined,
           building: building.trim(),
           room: room.trim(),
           assetLabel: assetLabel.trim() || `${room.trim()} Facility`,
@@ -198,17 +257,18 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
         const err = await res.json().catch(() => ({}));
         throw new Error(err.message || 'Failed to save QR sticker');
       }
-      const created = (await res.json()) as CampusAssetPreset;
+      const saved = (await res.json()) as CampusAssetPreset;
       setPersistedAssets((prev) => [
-        created,
-        ...prev.filter((p) => p.assetId !== created.assetId),
+        saved,
+        ...prev.filter((p) => p.assetId !== saved.assetId),
       ]);
-      setSelectedIds((prev) => new Set(prev).add(created.assetId));
-      setSaveMessage(`Saved sticker ${created.assetId} to campus directory.`);
-      setBuilding('');
-      setRoom('');
-      setAssetId('');
-      setAssetLabel('');
+      setSelectedIds((prev) => new Set(prev).add(saved.assetId));
+      setSaveMessage(
+        isEditing
+          ? `Updated sticker ${saved.assetId} in campus directory.`
+          : `Saved sticker ${saved.assetId} to campus directory.`
+      );
+      resetBuilderForm();
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save QR sticker');
     } finally {
@@ -236,7 +296,12 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
         next.delete(id);
         return next;
       });
+      if (editingAssetId === id) {
+        resetBuilderForm();
+      }
+      setPendingDeleteAsset(null);
     } catch (err) {
+      setPendingDeleteAsset(null);
       setSaveError(err instanceof Error ? err.message : 'Failed to remove sticker');
     } finally {
       setDeletingAssetId(null);
@@ -308,13 +373,31 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
             {/* Custom Room Sticker Creator */}
             <Card className="h-fit py-0 shadow-xs">
-              <div className="border-b border-border px-5 py-3.5">
-                <h2 className="text-[14px] font-semibold text-foreground">
-                  Create Room / Asset Sticker
-                </h2>
-                <p className="text-[12px] text-muted-foreground">
-                  Add any campus room, hallway, or equipment asset tag.
-                </p>
+              <div className="flex items-start justify-between gap-2 border-b border-border px-5 py-3.5">
+                <div>
+                  <h2 className="text-[14px] font-semibold text-foreground">
+                    {editingAssetId
+                      ? `Edit Sticker (${editingAssetId})`
+                      : 'Create Room / Asset Sticker'}
+                  </h2>
+                  <p className="text-[12px] text-muted-foreground">
+                    {editingAssetId
+                      ? 'Update room details, category, or GPS pin for this QR sticker.'
+                      : 'Add any campus room, hallway, or equipment asset tag.'}
+                  </p>
+                </div>
+                {editingAssetId && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={resetBuilderForm}
+                    className="h-7 gap-1 px-2 text-[11.5px]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Cancel
+                  </Button>
+                )}
               </div>
               <CardContent className="p-5">
                 <form onSubmit={handleAddCustomSticker} className="space-y-3.5">
@@ -353,6 +436,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                         id="qr-asset-id"
                         placeholder="Auto if blank"
                         value={assetId}
+                        disabled={Boolean(editingAssetId)}
                         onChange={(e) => setAssetId(e.target.value)}
                       />
                     </div>
@@ -431,8 +515,18 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                   )}
 
                   <Button type="submit" size="sm" disabled={isSaving} className="w-full gap-1.5">
-                    {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-                    {isSaving ? 'Saving Sticker...' : 'Save & Add to Print Sheet'}
+                    {isSaving ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : editingAssetId ? (
+                      <Pencil className="h-3.5 w-3.5" />
+                    ) : (
+                      <Plus className="h-3.5 w-3.5" />
+                    )}
+                    {isSaving
+                      ? 'Saving Sticker...'
+                      : editingAssetId
+                        ? 'Update Sticker'
+                        : 'Save & Add to Print Sheet'}
                   </Button>
                 </form>
               </CardContent>
@@ -440,96 +534,148 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
 
             {/* Available Stickers Selection Roster */}
             <Card className="py-0 shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
-                <div>
-                  <h2 className="text-[14px] font-semibold text-foreground">
-                    Campus Sticker Catalog ({stickers.length})
-                  </h2>
-                  <p className="text-[12px] text-muted-foreground">
-                    Select stickers to include on your printable sheet or test their scan links.
-                  </p>
+              <div className="space-y-3 border-b border-border px-5 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-[14px] font-semibold text-foreground">
+                      Campus Sticker Catalog ({filteredCatalogStickers.length}
+                      {filteredCatalogStickers.length !== stickers.length
+                        ? ` of ${stickers.length}`
+                        : ''}
+                      )
+                    </h2>
+                    <p className="text-[12px] text-muted-foreground">
+                      Select stickers to include on your printable sheet, edit tags, or test their scan links.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        setSelectedIds((prev) => {
+                          const next = new Set(prev);
+                          filteredCatalogStickers.forEach((s) => next.add(s.assetId));
+                          return next;
+                        })
+                      }
+                      className="h-7 text-[11.5px]"
+                    >
+                      Select Visible
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setSelectedIds(new Set())}
+                      className="h-7 text-[11.5px]"
+                    >
+                      Clear
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setSelectedIds(new Set(stickers.map((s) => s.assetId)))}
-                    className="h-7 text-[11.5px]"
+
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="relative flex-1">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={stickerSearch}
+                      onChange={(e) => setStickerSearch(e.target.value)}
+                      placeholder="Search building, room, asset ID, or label..."
+                      aria-label="Search QR stickers"
+                      className="h-8 pl-8 text-[12.5px]"
+                    />
+                  </div>
+                  <select
+                    aria-label="Filter stickers by category"
+                    value={stickerCategoryFilter}
+                    onChange={(e) => setStickerCategoryFilter(e.target.value)}
+                    className="h-8 rounded-md border border-input bg-background px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
                   >
-                    Select All
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setSelectedIds(new Set())}
-                    className="h-7 text-[11.5px]"
-                  >
-                    Clear
-                  </Button>
+                    <option value="ALL">All Categories</option>
+                    {reportableCategories.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
               <CardContent className="divide-y divide-border/60 p-0">
-                {stickers.map((item) => {
-                  const isChecked = selectedIds.has(item.assetId);
-                  const qrReportPath = buildQrReportPath(item);
-                  const qs = qrReportPath.split('?')[1] ?? '';
-                  const previewHref = `/${portal}/qr-stickers/preview${qs ? `?${qs}` : ''}`;
-                  return (
-                    <div
-                      key={item.assetId}
-                      className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-secondary/20"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleSelect(item.assetId)}
-                        className="flex min-w-0 flex-1 items-start gap-3 text-left"
+                {filteredCatalogStickers.length === 0 ? (
+                  <div className="px-5 py-8 text-center text-[13px] text-muted-foreground">
+                    No stickers match your search or category filter.
+                  </div>
+                ) : (
+                  filteredCatalogStickers.map((item) => {
+                    const isChecked = selectedIds.has(item.assetId);
+                    const qrReportPath = buildQrReportPath(item);
+                    const qs = qrReportPath.split('?')[1] ?? '';
+                    const previewHref = `/${portal}/qr-stickers/preview${qs ? `?${qs}` : ''}`;
+                    return (
+                      <div
+                        key={item.assetId}
+                        className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-secondary/20"
                       >
-                        {isChecked ? (
-                          <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        ) : (
-                          <Square className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                        )}
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[13px] font-semibold text-foreground">
-                              {item.building} · {item.room}
-                            </span>
-                            <span className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-foreground">
-                              {item.assetId}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-                            {item.assetLabel} · {item.category}
-                            {item.latitude !== undefined && item.longitude !== undefined
-                              ? ` · GPS (${item.latitude.toFixed(4)}, ${item.longitude.toFixed(4)})`
-                              : ''}
-                          </p>
-                        </div>
-                      </button>
-
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <Link
-                          href={previewHref}
-                          target="_blank"
-                          className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11.5px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
-                        >
-                          Test Scan
-                          <ExternalLink className="h-3 w-3" />
-                        </Link>
                         <button
                           type="button"
-                          onClick={() => handleRemoveSticker(item.assetId)}
-                          aria-label={`Remove ${item.assetId}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => toggleSelect(item.assetId)}
+                          className="flex min-w-0 flex-1 items-start gap-3 text-left"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          {isChecked ? (
+                            <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                          ) : (
+                            <Square className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                          )}
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-[13px] font-semibold text-foreground">
+                                {item.building} · {item.room}
+                              </span>
+                              <span className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-foreground">
+                                {item.assetId}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+                              {item.assetLabel} · {item.category}
+                              {item.latitude !== undefined && item.longitude !== undefined
+                                ? ` · GPS (${item.latitude.toFixed(4)}, ${item.longitude.toFixed(4)})`
+                                : ''}
+                            </p>
+                          </div>
                         </button>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <Link
+                            href={previewHref}
+                            target="_blank"
+                            className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11.5px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
+                          >
+                            Test Scan
+                            <ExternalLink className="h-3 w-3" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditSticker(item)}
+                            aria-label={`Edit ${item.assetId}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingDeleteAsset(item)}
+                            aria-label={`Remove ${item.assetId}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </CardContent>
             </Card>
           </div>
@@ -598,6 +744,27 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
         </section>
         )}
       </PageContainer>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteAsset)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteAsset(null);
+        }}
+        title="Delete QR Sticker?"
+        description={
+          pendingDeleteAsset
+            ? `Remove "${pendingDeleteAsset.building} · ${pendingDeleteAsset.room}" (${pendingDeleteAsset.assetId}) from the campus QR directory? Previously printed stickers will no longer prefill this asset.`
+            : ''
+        }
+        confirmLabel="Delete Sticker"
+        variant="destructive"
+        isPending={Boolean(deletingAssetId)}
+        onConfirm={() => {
+          if (pendingDeleteAsset) {
+            void handleRemoveSticker(pendingDeleteAsset.assetId);
+          }
+        }}
+      />
     </div>
   );
 }

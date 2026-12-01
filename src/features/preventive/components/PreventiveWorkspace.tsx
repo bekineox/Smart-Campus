@@ -10,14 +10,17 @@ import {
   CheckCircle2,
   Loader2,
   Pause,
+  Pencil,
   Play,
   Plus,
   Repeat,
+  RotateCcw,
   ShieldAlert,
   Trash2,
   Wrench,
   X,
 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { fetchWithAuth } from '@/lib/api';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
@@ -39,6 +42,7 @@ import type {
   CreateSchedulePayload,
   PreventiveOverviewResponse,
   PreventiveScheduleRecord,
+  UpdateSchedulePayload,
 } from '../types';
 import { ScheduleCheckupDialog } from './ScheduleCheckupDialog';
 
@@ -83,6 +87,11 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
   const [windowDays, setWindowDays] = useState<number>(30);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState<ChronicFaultAlert | null>(null);
+  const [editingSchedule, setEditingSchedule] = useState<PreventiveScheduleRecord | null>(null);
+  const [pendingDeleteSchedule, setPendingDeleteSchedule] = useState<PreventiveScheduleRecord | null>(
+    null
+  );
+  const [showDismissed, setShowDismissed] = useState(false);
   const [bannerSuccess, setBannerSuccess] = useState<{ text: string; issueId?: string } | null>(null);
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
@@ -194,8 +203,45 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
     onError: (err: Error) => setBannerError(err.message),
   });
 
+  const updateScheduleMutation = useMutation({
+    mutationFn: async ({ id, data: updates }: { id: string; data: UpdateSchedulePayload }) => {
+      setDialogError(null);
+      setBannerError(null);
+      const res = await fetchWithAuth(`/api/preventive/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Failed to update preventive schedule');
+      }
+      return res.json();
+    },
+    onSuccess: (_res, vars) => {
+      setDialogOpen(false);
+      setEditingSchedule(null);
+      invalidateAll();
+      setBannerSuccess({
+        text:
+          vars.data.status === 'ACTIVE'
+            ? 'Preventive schedule activated.'
+            : 'Preventive schedule updated.',
+      });
+    },
+    onError: (err: Error) => {
+      if (dialogOpen) setDialogError(err.message);
+      else setBannerError(err.message);
+    },
+  });
+
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async ({
+      id,
+    }: {
+      id: string;
+      mode?: 'delete' | 'restore-alert';
+    }) => {
       setBannerError(null);
       const res = await fetchWithAuth(`/api/preventive/${id}`, { method: 'DELETE' });
       if (!res.ok) {
@@ -204,11 +250,20 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
       }
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (_res, vars) => {
+      setPendingDeleteSchedule(null);
       invalidateAll();
-      setBannerSuccess({ text: 'Removed preventive schedule.' });
+      setBannerSuccess({
+        text:
+          vars.mode === 'restore-alert'
+            ? 'Dismissed pattern restored to chronic fault monitoring.'
+            : 'Removed preventive schedule.',
+      });
     },
-    onError: (err: Error) => setBannerError(err.message),
+    onError: (err: Error) => {
+      setPendingDeleteSchedule(null);
+      setBannerError(err.message);
+    },
   });
 
   const runNowMutation = useMutation({
@@ -235,6 +290,8 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
 
   const alerts = data?.alerts ?? [];
   const schedules: PreventiveScheduleRecord[] = data?.schedules ?? [];
+  const dismissedSchedules: PreventiveScheduleRecord[] = data?.dismissedSchedules ?? [];
+  const dismissedCount = data?.dismissedCount ?? dismissedSchedules.length;
   const summary = data?.summary ?? {
     alertCount: 0,
     criticalPatternCount: 0,
@@ -316,6 +373,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                 onClick={() => {
                   setDialogError(null);
                   setSelectedAlert(null);
+                  setEditingSchedule(null);
                   setDialogOpen(true);
                 }}
               >
@@ -405,7 +463,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
 
             {/* Section 1: Auto-Detected Chronic Fault Alerts */}
             <section className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-[15px] font-semibold text-foreground">
                     Detected Chronic Fault Patterns
@@ -414,6 +472,20 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                     Locations or assets with 2+ related failure reports within the last {windowDays} days.
                   </p>
                 </div>
+                {dismissedCount > 0 && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShowDismissed((prev) => !prev)}
+                    className="h-8 gap-1.5 text-[12px]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    {showDismissed
+                      ? `Hide Dismissed (${dismissedCount})`
+                      : `View Dismissed (${dismissedCount})`}
+                  </Button>
+                )}
               </div>
 
               {isLoading ? (
@@ -536,6 +608,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                               size="sm"
                               onClick={() => {
                                 setDialogError(null);
+                                setEditingSchedule(null);
                                 setSelectedAlert(alert);
                                 setDialogOpen(true);
                               }}
@@ -663,6 +736,21 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                       type="button"
                                       size="sm"
                                       variant="ghost"
+                                      aria-label={`Edit ${schedule.title}`}
+                                      onClick={() => {
+                                        setDialogError(null);
+                                        setSelectedAlert(null);
+                                        setEditingSchedule(schedule);
+                                        setDialogOpen(true);
+                                      }}
+                                      className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+                                    >
+                                      <Pencil className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
                                       aria-label={
                                         schedule.status === 'ACTIVE'
                                           ? 'Pause schedule'
@@ -690,7 +778,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                       variant="ghost"
                                       aria-label="Delete schedule"
                                       disabled={deleteMutation.isPending}
-                                      onClick={() => deleteMutation.mutate(schedule.id)}
+                                      onClick={() => setPendingDeleteSchedule(schedule)}
                                       className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
@@ -707,6 +795,69 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                 </Card>
               )}
             </section>
+            {/* Section 3: Dismissed Chronic Patterns */}
+            {showDismissed && dismissedSchedules.length > 0 && (
+              <section className="space-y-3">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-foreground">
+                    Dismissed Chronic Fault Patterns ({dismissedSchedules.length})
+                  </h2>
+                  <p className="text-[12px] text-muted-foreground">
+                    Patterns hidden from active detection. Restore one to re-enable alerts or promote it to an active PM schedule.
+                  </p>
+                </div>
+
+                <Card className="overflow-hidden py-0">
+                  <CardContent className="divide-y divide-border/60 p-0">
+                    {dismissedSchedules.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="text-[13px] font-semibold text-foreground">{item.title}</p>
+                          <p className="text-[11.5px] text-muted-foreground">
+                            {item.location} · {item.category}
+                            {item.department?.name ? ` · ${item.department.name}` : ''}
+                            {item.sourceIssueCount > 0 ? ` · ${item.sourceIssueCount} incident(s)` : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={deleteMutation.isPending}
+                            onClick={() =>
+                              deleteMutation.mutate({ id: item.id, mode: 'restore-alert' })
+                            }
+                            className="h-8 gap-1.5 text-[12px]"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Restore Alert
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={updateScheduleMutation.isPending}
+                            onClick={() =>
+                              updateScheduleMutation.mutate({
+                                id: item.id,
+                                data: { status: 'ACTIVE' },
+                              })
+                            }
+                            className="h-8 gap-1.5 text-[12px]"
+                          >
+                            <Play className="h-3.5 w-3.5" />
+                            Activate PM Schedule
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              </section>
+            )}
           </>
         )}
       </PageContainer>
@@ -714,17 +865,57 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
       <ScheduleCheckupDialog
         open={dialogOpen}
         alert={selectedAlert}
+        editingSchedule={editingSchedule}
         staffMembers={staffMembers}
         departments={departments.filter((d) => d.isOperational !== false)}
         defaultDepartmentId={userProfile?.departmentId ?? null}
         isAdmin={isAdmin}
-        isSubmitting={createMutation.isPending}
+        isSubmitting={createMutation.isPending || updateScheduleMutation.isPending}
         errorMessage={dialogError}
         onClose={() => {
           setDialogOpen(false);
           setSelectedAlert(null);
+          setEditingSchedule(null);
         }}
-        onSubmit={(payload) => createMutation.mutate(payload)}
+        onSubmit={(payload) => {
+          if (editingSchedule) {
+            return updateScheduleMutation.mutateAsync({
+              id: editingSchedule.id,
+              data: {
+                title: payload.title,
+                location: payload.location,
+                category: payload.category,
+                priority: payload.priority,
+                departmentId: payload.departmentId ?? null,
+                assignedStaffId: payload.assignedStaffId ?? null,
+                intervalDays: payload.intervalDays,
+                description: payload.description,
+              },
+            });
+          }
+          return createMutation.mutate(payload);
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteSchedule)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteSchedule(null);
+        }}
+        title="Delete Preventive Schedule?"
+        description={
+          pendingDeleteSchedule
+            ? `This removes "${pendingDeleteSchedule.title}" (${pendingDeleteSchedule.location}). Existing generated work orders are preserved.`
+            : ''
+        }
+        confirmLabel="Delete Schedule"
+        variant="destructive"
+        isPending={deleteMutation.isPending}
+        onConfirm={() => {
+          if (pendingDeleteSchedule) {
+            deleteMutation.mutate({ id: pendingDeleteSchedule.id, mode: 'delete' });
+          }
+        }}
       />
     </div>
   );
