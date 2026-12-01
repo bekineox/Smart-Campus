@@ -36,6 +36,7 @@ export default function AdminIssueDetailPage() {
     uploadAfterPhotoMutation,
     setBlockerMutation,
     escalateIssueMutation,
+    editIssueMutation,
     deleteIssueMutation,
   } = useIssueDetail(issueId, token);
 
@@ -137,6 +138,12 @@ export default function AdminIssueDetailPage() {
           ? escalateIssueMutation.error.message
           : null
       }
+      isEditingIssue={editIssueMutation.isPending}
+      editIssueError={
+        editIssueMutation.error instanceof Error
+          ? editIssueMutation.error.message
+          : null
+      }
       isDeletingIssue={deleteIssueMutation.isPending}
       deleteIssueError={
         deleteIssueMutation.error instanceof Error
@@ -147,6 +154,7 @@ export default function AdminIssueDetailPage() {
         updateStatusMutation.mutate({ status, diagnosticSummary, rejectionReason })
       }
       onEscalate={(note) => escalateIssueMutation.mutate(note)}
+      onEditIssue={(payload) => editIssueMutation.mutateAsync(payload)}
       onDeleteIssue={async () => {
         await deleteIssueMutation.mutateAsync();
         router.push('/admin/issues');

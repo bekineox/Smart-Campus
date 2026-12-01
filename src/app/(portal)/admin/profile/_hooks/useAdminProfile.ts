@@ -5,7 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { clearAuth, fetchWithAuth } from '@/lib/api';
 import type { SecurityInfo } from '@/lib/types/security';
-import { AdminProfile, AuditLog } from '../_components/types';
+import {
+  AdminProfile,
+  AuditingLevel,
+  AuditLog,
+  SystemSettingsPayload,
+} from '../_components/types';
 
 export function useAdminProfile() {
   const router = useRouter();
@@ -220,6 +225,56 @@ export function useAdminProfile() {
     enabled: activeTab === 'general',
   });
 
+  const {
+    data: systemSettings,
+    isLoading: isSystemSettingsLoading,
+    isFetching: isSystemSettingsFetching,
+    refetch: refetchSystemSettings,
+  } = useQuery<SystemSettingsPayload>({
+    queryKey: ['admin-system-settings'],
+    queryFn: async () => {
+      const res = await fetchWithAuth('/api/admin/system-settings');
+      if (!res.ok) throw new Error('Failed to fetch system settings');
+      return res.json();
+    },
+    enabled: activeTab === 'general',
+  });
+
+  const updateSystemConfigMutation = useMutation({
+    mutationFn: async (payload: {
+      maintenanceMode?: boolean;
+      maintenanceMessage?: string | null;
+      auditingLevel?: AuditingLevel;
+    }) => {
+      const response = await fetchWithAuth('/api/admin/system-settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.message || 'Failed to update system settings');
+      }
+
+      return response.json() as Promise<SystemSettingsPayload>;
+    },
+    onSuccess: (updated: SystemSettingsPayload) => {
+      queryClient.setQueryData(['admin-system-settings'], updated);
+      queryClient.invalidateQueries({ queryKey: ['auditLogs'] });
+      setSuccessMsg('System settings updated successfully.');
+      window.setTimeout(() => {
+        setSuccessMsg('');
+      }, 3000);
+    },
+    onError: (error: Error) => {
+      setErrorMsg(error.message);
+      window.setTimeout(() => {
+        setErrorMsg('');
+      }, 5000);
+    },
+  });
+
   /*
    * Handlers
    */
@@ -309,16 +364,26 @@ export function useAdminProfile() {
     securityInfo,
     isSecurityLoading,
     auditLogs,
+    systemSettings,
+    isSystemSettingsLoading,
+    isSystemSettingsFetching,
     adminId,
 
     // mutations status
     updateProfileMutationPending: updateProfileMutation.isPending,
     changePasswordMutationPending: changePasswordMutation.isPending,
     logoutAllPending: logoutAllMutation.isPending,
+    systemSettingsSaving: updateSystemConfigMutation.isPending,
 
     // handlers
     handleSaveProfile,
     handlePasswordChange,
     onLogoutAll: () => logoutAllMutation.mutate(),
+    onUpdateSystemConfig: (payload: {
+      maintenanceMode?: boolean;
+      maintenanceMessage?: string | null;
+      auditingLevel?: AuditingLevel;
+    }) => updateSystemConfigMutation.mutateAsync(payload),
+    onRefreshSystemSettings: () => refetchSystemSettings(),
   };
 }

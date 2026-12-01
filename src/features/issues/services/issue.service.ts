@@ -13,6 +13,7 @@ import {
 } from '@/features/issues/utils/issue-permissions';
 import { getClientIp } from '@/lib/auth';
 import { RoutingService } from '@/features/routing/services/routing.service';
+import { SystemConfigService } from '@/features/admin/services/system-config.service';
 
 export const issueInclude = {
   author: { select: { name: true, email: true } },
@@ -93,6 +94,15 @@ export class IssueService {
   ) {
     if (user.role !== 'STUDENT') {
       throw new IssueServiceError('Only students can report new issues.', 403);
+    }
+
+    const sysConfig = await SystemConfigService.getConfig();
+    if (sysConfig.maintenanceMode) {
+      throw new IssueServiceError(
+        sysConfig.maintenanceMessage ||
+          'Issue reporting is temporarily paused for scheduled system maintenance.',
+        503
+      );
     }
 
     const validated = CreateIssueSchema.parse(payload);
@@ -305,6 +315,18 @@ export class IssueService {
     }
 
     if (user.role === 'STAFF') {
+      if (
+        'title' in updateData ||
+        'description' in updateData ||
+        'category' in updateData ||
+        'location' in updateData
+      ) {
+        throw new IssueServiceError(
+          'Only admins or the original reporter before triage can edit report details.',
+          403
+        );
+      }
+
       // Staff cannot route issues between departments
       if (
         'assignedDepartmentId' in updateData &&

@@ -38,6 +38,7 @@ model User {
   routingRulesUpdated CategoryRoutingRule[] @relation("RoutingRuleUpdatedBy")
   advisoriesCreated   CampusAdvisory[]      @relation("AdvisoryCreatedBy")
   slaPoliciesUpdated  SlaPolicy[]           @relation("SlaPolicyUpdatedBy")
+  systemConfigsUpdated SystemConfig[]       @relation("SystemConfigUpdatedBy")
   assetsCreated       CampusAsset[]         @relation("AssetCreatedBy")
 }
 
@@ -257,6 +258,24 @@ model SlaPolicy {
   updatedAt                  DateTime  @updatedAt
 
   updatedBy User? @relation("SlaPolicyUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model SystemConfig {
+  id                 String        @id @default("default")
+  maintenanceMode    Boolean       @default(false)
+  maintenanceMessage String?
+  auditingLevel      AuditingLevel @default(NORMAL)
+  updatedById        String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  updatedBy User? @relation("SystemConfigUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+enum AuditingLevel {
+  MINIMAL
+  NORMAL
+  VERBOSE
 }
 
 model CampusAdvisory {

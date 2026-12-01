@@ -92,6 +92,37 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
     },
   });
 
+  const editIssueMutation = useMutation({
+    mutationFn: async (payload: {
+      title: string;
+      description: string;
+      category: string;
+      location: string;
+      priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+    }) => {
+      const response = await fetchWithAuth(`/api/issues/${issueId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message ?? 'Failed to update issue details');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['adminIssues'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-issues'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-issues-assignments'] });
+      queryClient.invalidateQueries({ queryKey: ['issues'] });
+    },
+  });
+
   const deleteIssueMutation = useMutation({
     mutationFn: async () => {
       const response = await fetchWithAuth(`/api/issues/${issueId}`, {
@@ -254,6 +285,7 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
     uploadAfterPhotoMutation,
     setBlockerMutation,
     escalateIssueMutation,
+    editIssueMutation,
     deleteIssueMutation,
   };
 }

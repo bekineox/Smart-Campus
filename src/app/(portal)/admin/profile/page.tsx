@@ -37,15 +37,21 @@ export default function AdminProfilePage() {
     securityInfo,
     isSecurityLoading,
     auditLogs,
+    systemSettings,
+    isSystemSettingsLoading,
+    isSystemSettingsFetching,
     adminId,
 
     updateProfileMutationPending,
     changePasswordMutationPending,
     logoutAllPending,
+    systemSettingsSaving,
 
     handleSaveProfile,
     handlePasswordChange,
     onLogoutAll,
+    onUpdateSystemConfig,
+    onRefreshSystemSettings,
   } = useAdminProfile();
 
   if (isLoading) {
@@ -186,6 +192,12 @@ export default function AdminProfilePage() {
                 isUpdating={updateProfileMutationPending}
                 adminId={adminId}
                 auditLogs={auditLogs}
+                systemSettings={systemSettings}
+                isSystemSettingsLoading={isSystemSettingsLoading}
+                isSystemSettingsFetching={isSystemSettingsFetching}
+                isSavingSystemSettings={systemSettingsSaving}
+                onUpdateSystemConfig={onUpdateSystemConfig}
+                onRefreshSystemSettings={onRefreshSystemSettings}
               />
             )}
 

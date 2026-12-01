@@ -28,10 +28,6 @@ export interface PlatformStatsResult {
   }>;
 }
 
-let cachedStats: PlatformStatsResult | null = null;
-let cacheExpiry: number = 0;
-const CACHE_TTL = 1000 * 60 * 5; // 5 minutes
-
 const getDepartmentIcon = (name: string) => {
   if (name.includes("water")) return "🚰";
   if (name.includes("elect")) return "⚡";
@@ -46,9 +42,22 @@ const getDepartmentIcon = (name: string) => {
 
 export class AdminService {
   static async getPlatformStats() {
-    if (cachedStats && Date.now() < cacheExpiry) {
-      return cachedStats;
-    }
+    const campusAdvisoryClient = (
+      prisma as unknown as {
+        campusAdvisory?: { count?: () => Promise<number> };
+      }
+    ).campusAdvisory;
+    const auditLogClient = (
+      prisma as unknown as {
+        auditLog?: {
+          findMany?: (args: {
+            orderBy: { createdAt: 'desc' };
+            take: number;
+            select: { action: true; targetType: true; createdAt: true };
+          }) => Promise<Array<{ action: string; targetType: string; createdAt: Date }>>;
+        };
+      }
+    ).auditLog;
 
     const [
       totalIssues,
@@ -60,7 +69,8 @@ export class AdminService {
       deptAvgResolutionRaw,
       globalAvgRaw,
       ratingAgg,
-      notificationsCount,
+      announcementsCount,
+      recentAuditLogs,
       recentIssues,
     ] = await Promise.all([
       prisma.issue.count(),
@@ -75,7 +85,9 @@ export class AdminService {
       prisma.issue.count({
         where: { priority: { in: ["HIGH", "CRITICAL"] } },
       }),
-      prisma.user.count({ where: { role: { in: ["STAFF", "ADMIN"] } } }),
+      prisma.user.count({
+        where: { role: { in: ["STAFF", "ADMIN"] }, isActive: true },
+      }),
       prisma.department.findMany({
         where: { isOperational: true },
         include: {
@@ -111,21 +123,16 @@ export class AdminService {
         _sum: { rating: true },
         _count: { rating: true },
       }),
-      prisma.notification
-        .groupBy({
-          by: ["message", "createdAt"],
-          where: {
-            issueId: null,
-            NOT: {
-              OR: [
-                { message: { startsWith: "Your report" } },
-                { message: { startsWith: "You have been assigned" } },
-                { message: { startsWith: "New issue assigned" } },
-              ],
-            },
-          },
-        })
-        .then((res) => res.length),
+      typeof campusAdvisoryClient?.count === "function"
+        ? campusAdvisoryClient.count()
+        : Promise.resolve(0),
+      typeof auditLogClient?.findMany === "function"
+        ? auditLogClient.findMany({
+            orderBy: { createdAt: "desc" },
+            take: 5,
+            select: { action: true, targetType: true, createdAt: true },
+          })
+        : Promise.resolve([]),
       prisma.issue.findMany({
         orderBy: { createdAt: "desc" },
         take: 5,
@@ -175,19 +182,26 @@ export class AdminService {
       studentSatisfaction = Math.round((totalRating / maxPossible) * 100) + "%";
     }
 
-    const recentActivity = recentIssues.map((issue) => ({
-      text: `Issue ${issue.status}: ${issue.title}`,
-      time: issue.createdAt,
-      category: issue.category,
-    }));
+    const recentActivity =
+      recentAuditLogs.length > 0
+        ? recentAuditLogs.map((log) => ({
+            text: `${log.action} (${log.targetType})`,
+            time: log.createdAt,
+            category: log.targetType,
+          }))
+        : recentIssues.map((issue) => ({
+            text: `Issue ${issue.status}: ${issue.title}`,
+            time: issue.createdAt,
+            category: issue.category,
+          }));
 
-    const result = {
+    return {
       platformStats: {
         totalIssues,
         resolvedIssues,
         departments: departmentsCount,
         activeStaff: activeStaffCount,
-        announcementsSent: notificationsCount,
+        announcementsSent: announcementsCount,
       },
       health: {
         openIssues: openIssuesCount,
@@ -198,10 +212,5 @@ export class AdminService {
       departmentOversight: mappedDepartments,
       recentActivity,
     };
-
-    cachedStats = result;
-    cacheExpiry = Date.now() + CACHE_TTL;
-
-    return result;
   }
 }

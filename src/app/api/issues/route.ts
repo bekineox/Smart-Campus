@@ -160,8 +160,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: imageErr.message }, { status: imageErr.status });
     }
     if (error instanceof Error) {
-      if ('status' in error && (error as Record<string, unknown>).status === 403) {
+      const status = 'status' in error ? (error as Record<string, unknown>).status : undefined;
+      if (status === 403) {
         return NextResponse.json({ message: 'Failed to create issue: Forbidden' }, { status: 403 });
+      }
+      if (status === 503) {
+        return NextResponse.json({ message: error.message }, { status: 503 });
       }
       return NextResponse.json({ message: 'Failed to create issue' }, { status: 500 });
     }

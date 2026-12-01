@@ -18,6 +18,7 @@ import { IssueActions } from './IssueActions';
 import { IssueBlockerCard } from './IssueBlockerCard';
 import { RoomRepairMemoryCard } from './RoomRepairMemoryCard';
 import { WorkOrderPrintSheet } from './WorkOrderPrintSheet';
+import { EditIssueDialog, type EditIssuePayload } from './EditIssueDialog';
 import type {
   IssueDetailData,
   IssueDetailPermissions,
@@ -62,6 +63,8 @@ interface IssueDetailProps {
   blockerError?: string | null;
   isEscalating?: boolean;
   escalationError?: string | null;
+  isEditingIssue?: boolean;
+  editIssueError?: string | null;
   isDeletingIssue?: boolean;
   deleteIssueError?: string | null;
 
@@ -72,6 +75,7 @@ interface IssueDetailProps {
     rejectionReason?: string | null
   ) => void;
   onEscalate?: (note?: string) => void;
+  onEditIssue?: (payload: EditIssuePayload) => Promise<unknown>;
   onDeleteIssue?: () => void | Promise<unknown>;
   onSaveBlocker?: (payload: { reason: WorkBlockerReason | null; etaNote?: string | null }) => void;
   onUploadAfterPhoto?: (file: File) => void;
@@ -125,10 +129,13 @@ export function IssueDetail({
   blockerError = null,
   isEscalating = false,
   escalationError = null,
+  isEditingIssue = false,
+  editIssueError = null,
   isDeletingIssue = false,
   deleteIssueError = null,
   onStatusChange,
   onEscalate,
+  onEditIssue,
   onDeleteIssue,
   onSaveBlocker,
   onUploadAfterPhoto,
@@ -147,6 +154,7 @@ export function IssueDetail({
   rightTopContent,
 }: IssueDetailProps) {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   if (!issue) {
     return (
@@ -193,6 +201,11 @@ export function IssueDetail({
             issue={issue}
             backUrl={backUrl}
             onPrintWorkOrder={canPrintWorkOrder ? handlePrintWorkOrder : undefined}
+            onRequestEdit={
+              permissions.canEdit && onEditIssue
+                ? () => setEditDialogOpen(true)
+                : undefined
+            }
             onRequestDelete={
               permissions.canDelete && onDeleteIssue
                 ? () => setConfirmDeleteOpen(true)
@@ -337,6 +350,17 @@ export function IssueDetail({
 
         {canPrintWorkOrder && <WorkOrderPrintSheet issue={issue} />}
       </PageContainer>
+
+      {permissions.canEdit && onEditIssue && (
+        <EditIssueDialog
+          open={editDialogOpen}
+          onOpenChange={setEditDialogOpen}
+          issue={issue}
+          isPending={isEditingIssue}
+          errorMessage={editIssueError}
+          onSubmit={onEditIssue}
+        />
+      )}
 
       {permissions.canDelete && onDeleteIssue && (
         <ConfirmDialog

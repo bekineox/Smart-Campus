@@ -102,7 +102,27 @@ export const CreateIssueSchema = z.object({
 });
 export type CreateIssueDto = z.infer<typeof CreateIssueSchema>;
 
+export const AuditingLevelEnum = z.enum(['MINIMAL', 'NORMAL', 'VERBOSE']);
+export type AuditingLevel = z.infer<typeof AuditingLevelEnum>;
+
+export const UpdateSystemConfigSchema = z.object({
+  maintenanceMode: z.boolean().optional(),
+  maintenanceMessage: z.string().trim().max(240).nullable().optional(),
+  auditingLevel: AuditingLevelEnum.optional(),
+}).refine(
+  (data) =>
+    data.maintenanceMode !== undefined ||
+    data.maintenanceMessage !== undefined ||
+    data.auditingLevel !== undefined,
+  { message: 'Provide at least one system configuration setting to update.' }
+);
+export type UpdateSystemConfigDto = z.infer<typeof UpdateSystemConfigSchema>;
+
 export const UpdateIssueSchema = z.object({
+  title: z.string().trim().min(5, 'Title must be at least 5 characters').max(100, 'Title must be at most 100 characters').optional(),
+  description: z.string().trim().min(10, 'Description must be at least 10 characters').optional(),
+  category: IssueCategoryEnum.optional(),
+  location: z.string().trim().min(2, 'Location must be at least 2 characters').optional(),
   status: IssueStatusEnum.optional(),
   priority: PriorityEnum.optional(),
   assignedDepartmentId: z.string().uuid().optional().nullable(),

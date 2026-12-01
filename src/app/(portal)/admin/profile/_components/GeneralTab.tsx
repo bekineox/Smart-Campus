@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, ShieldAlert, Activity, Shield } from 'lucide-react';
+import { Loader2, ShieldAlert, Activity, Shield, RefreshCw, AlertTriangle } from 'lucide-react';
 import { SettingsCard } from '@/features/users/components/profile/SettingsCard';
-import { AdminProfile, AuditLog } from './types';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import {
+  AdminProfile,
+  AuditingLevel,
+  AuditLog,
+  SystemSettingsPayload,
+} from './types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface GeneralTabProps {
@@ -14,6 +20,16 @@ interface GeneralTabProps {
   isUpdating: boolean;
   adminId: string;
   auditLogs: AuditLog[];
+  systemSettings?: SystemSettingsPayload;
+  isSystemSettingsLoading: boolean;
+  isSystemSettingsFetching: boolean;
+  isSavingSystemSettings: boolean;
+  onUpdateSystemConfig: (payload: {
+    maintenanceMode?: boolean;
+    maintenanceMessage?: string | null;
+    auditingLevel?: AuditingLevel;
+  }) => Promise<unknown>;
+  onRefreshSystemSettings: () => void;
 }
 
 export const GeneralTab = ({
@@ -24,7 +40,53 @@ export const GeneralTab = ({
   isUpdating,
   adminId,
   auditLogs,
+  systemSettings,
+  isSystemSettingsLoading,
+  isSystemSettingsFetching,
+  isSavingSystemSettings,
+  onUpdateSystemConfig,
+  onRefreshSystemSettings,
 }: GeneralTabProps) => {
+  const savedConfig = systemSettings?.config;
+  const diagnostics = systemSettings?.diagnostics;
+
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState('');
+  const [auditingLevel, setAuditingLevel] = useState<AuditingLevel>('NORMAL');
+  const [confirmMaintenanceOpen, setConfirmMaintenanceOpen] = useState(false);
+
+  useEffect(() => {
+    if (!savedConfig) return;
+    setMaintenanceMode(savedConfig.maintenanceMode);
+    setMaintenanceMessage(savedConfig.maintenanceMessage ?? '');
+    setAuditingLevel(savedConfig.auditingLevel);
+  }, [
+    savedConfig?.maintenanceMode,
+    savedConfig?.maintenanceMessage,
+    savedConfig?.auditingLevel,
+  ]);
+
+  const hasConfigChanges =
+    Boolean(savedConfig) &&
+    (maintenanceMode !== savedConfig!.maintenanceMode ||
+      (maintenanceMessage.trim() || '') !== (savedConfig!.maintenanceMessage || '') ||
+      auditingLevel !== savedConfig!.auditingLevel);
+
+  const persistSystemConfig = async () => {
+    await onUpdateSystemConfig({
+      maintenanceMode,
+      maintenanceMessage: maintenanceMessage.trim() || null,
+      auditingLevel,
+    });
+  };
+
+  const handleSaveSystemConfig = async () => {
+    if (maintenanceMode && !savedConfig?.maintenanceMode) {
+      setConfirmMaintenanceOpen(true);
+      return;
+    }
+    await persistSystemConfig();
+  };
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
       <SettingsCard
@@ -132,55 +194,236 @@ export const GeneralTab = ({
       {/* Settings cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base font-bold text-foreground">System Mode Configurations</CardTitle>
-                <CardDescription>Parameters for system oversight and maintenance.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4 text-xs text-muted-foreground">
-                <div className="flex items-center justify-between border-b pb-3 border-border/50">
-                  <div>
-                    <h4 className="font-semibold text-foreground text-sm">System Maintenance State</h4>
-                    <p className="mt-1">Disable general public reports access for scheduled maintenance windows.</p>
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--surface-mint)] text-[var(--color-status-open-fg)] border border-[var(--surface-mint-border)]/50 dark:bg-emerald-500/15 dark:text-[#7FE0C7] dark:border-emerald-500/30">
-                    Online
-                  </span>
+          <Card>
+            <CardHeader>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base font-bold text-foreground">
+                    System Mode Configurations
+                  </CardTitle>
+                  <CardDescription>
+                    Live operational controls for reporting intake and audit logging.
+                  </CardDescription>
                 </div>
-                <div className="flex items-center justify-between pt-1">
-                  <div>
-                    <h4 className="font-semibold text-foreground text-sm">Auditing Level</h4>
-                    <p className="mt-1">Log level output diagnostics matching active operations scopes.</p>
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-secondary text-secondary-foreground border border-border">
-                    Normal
-                  </span>
+                <span
+                  className={
+                    savedConfig?.maintenanceMode
+                      ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                      : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--surface-mint)] text-[var(--color-status-open-fg)] border border-[var(--surface-mint-border)]/50 dark:bg-emerald-500/15 dark:text-[#7FE0C7] dark:border-emerald-500/30'
+                  }
+                >
+                  {savedConfig?.maintenanceMode ? 'Maintenance' : 'Online'}
+                </span>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4 text-xs text-muted-foreground">
+              {isSystemSettingsLoading && !savedConfig ? (
+                <div className="flex items-center gap-2 py-4 text-xs text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Loading system configuration...
                 </div>
-              </CardContent>
-            </Card>
+              ) : (
+                <>
+                  <div className="flex flex-col gap-3 border-b pb-4 border-border/50">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h4 className="font-semibold text-foreground text-sm">
+                          System Maintenance State
+                        </h4>
+                        <p className="mt-1">
+                          Pause new student issue submissions during scheduled maintenance windows.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={maintenanceMode}
+                        aria-label="Toggle system maintenance mode"
+                        disabled={isSavingSystemSettings}
+                        onClick={() => setMaintenanceMode((prev) => !prev)}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
+                          maintenanceMode
+                            ? 'bg-amber-500 border-amber-600'
+                            : 'bg-secondary border-border'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                            maintenanceMode ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                        />
+                      </button>
+                    </div>
 
-            <Card className="h-full min-h-[300px]">
-              <CardHeader>
-                <CardTitle className="text-base font-bold flex items-center gap-1.5">
-                  <Shield className="w-4.5 h-4.5 text-primary" /> Admin Parameters
-                </CardTitle>
-                <CardDescription>Diagnostics logs for backend services.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4 text-xs leading-relaxed text-muted-foreground">
-                <div className="p-3 bg-secondary/45 rounded-lg border border-border/70">
-                  <h4 className="font-semibold text-foreground mb-1">Server Latency</h4>
-                  <p>Operational latencies verified: <strong className="text-primary">Optimal (14ms)</strong></p>
+                    {maintenanceMode && (
+                      <div className="space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+                        <label
+                          htmlFor="maintenance-message"
+                          className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200"
+                        >
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                          Maintenance Notice Shown to Reporters
+                        </label>
+                        <Input
+                          id="maintenance-message"
+                          value={maintenanceMessage}
+                          onChange={(e) => setMaintenanceMessage(e.target.value)}
+                          maxLength={240}
+                          placeholder="Issue reporting is temporarily paused for scheduled system maintenance."
+                          className="bg-background text-xs"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                    <div>
+                      <h4 className="font-semibold text-foreground text-sm">
+                        Auditing Level
+                      </h4>
+                      <p className="mt-1">
+                        Controls which events and request details are written to the audit log.
+                      </p>
+                    </div>
+                    <select
+                      aria-label="Auditing level"
+                      value={auditingLevel}
+                      disabled={isSavingSystemSettings}
+                      onChange={(e) => setAuditingLevel(e.target.value as AuditingLevel)}
+                      className="h-9 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground"
+                    >
+                      <option value="MINIMAL">Minimal (Security &amp; Admin Only)</option>
+                      <option value="NORMAL">Normal (All Mutations)</option>
+                      <option value="VERBOSE">Verbose (+ Request Metadata)</option>
+                    </select>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3">
+                    <span className="text-[11px] text-muted-foreground">
+                      {savedConfig?.updatedAt
+                        ? `Last updated ${new Date(savedConfig.updatedAt).toLocaleString()}${
+                            savedConfig.updatedBy ? ` by ${savedConfig.updatedBy}` : ''
+                          }`
+                        : 'Using default platform policy'}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!hasConfigChanges || isSavingSystemSettings}
+                      onClick={handleSaveSystemConfig}
+                    >
+                      {isSavingSystemSettings && (
+                        <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                      )}
+                      Save Configuration
+                    </Button>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base font-bold flex items-center gap-1.5">
+                    <Shield className="w-4 h-4 text-primary" /> Live System Diagnostics
+                  </CardTitle>
+                  <CardDescription>
+                    Real-time health telemetry for database, sessions, and security secrets.
+                  </CardDescription>
                 </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSystemSettingsFetching}
+                  onClick={onRefreshSystemSettings}
+                  className="h-8 gap-1.5 text-xs"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${isSystemSettingsFetching ? 'animate-spin' : ''}`}
+                  />
+                  Refresh
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3 text-xs leading-relaxed text-muted-foreground">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3 bg-secondary/45 rounded-lg border border-border/70">
-                  <h4 className="font-semibold text-foreground mb-1">DB Connection Pool</h4>
-                  <p>Active pool status: <strong className="text-foreground">Healthy</strong></p>
+                  <h4 className="font-semibold text-foreground mb-1">Database Latency &amp; Health</h4>
+                  <p>
+                    Status:{' '}
+                    <strong
+                      className={
+                        diagnostics?.dbStatus === 'Healthy'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-destructive'
+                      }
+                    >
+                      {diagnostics?.dbStatus ?? 'Checking...'}
+                    </strong>
+                    {diagnostics?.dbLatencyMs !== null && diagnostics?.dbLatencyMs !== undefined && (
+                      <span> ({diagnostics.dbLatencyMs}ms round-trip)</span>
+                    )}
+                  </p>
                 </div>
+
                 <div className="p-3 bg-secondary/45 rounded-lg border border-border/70">
-                  <h4 className="font-semibold text-foreground mb-1">API Security Scope</h4>
-                  <p>JWT signing status: <strong className="text-foreground">Enforced</strong></p>
+                  <h4 className="font-semibold text-foreground mb-1">Active Platform Footprint</h4>
+                  <p>
+                    <strong className="text-foreground">
+                      {diagnostics ? diagnostics.activeSessions : '—'}
+                    </strong>{' '}
+                    active sessions ·{' '}
+                    <strong className="text-foreground">
+                      {diagnostics ? diagnostics.activeUsers : '—'}
+                    </strong>{' '}
+                    active users
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+
+              <div className="p-3 bg-secondary/45 rounded-lg border border-border/70 space-y-2">
+                <h4 className="font-semibold text-foreground">API Security &amp; Runtime Scope</h4>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { label: 'JWT Signing', ok: diagnostics?.jwtConfigured },
+                    { label: 'Refresh Tokens', ok: diagnostics?.refreshSecretConfigured },
+                    { label: 'Cron Secret', ok: diagnostics?.cronConfigured },
+                    { label: 'Media Upload', ok: diagnostics?.cloudinaryConfigured },
+                  ].map((item) => (
+                    <span
+                      key={item.label}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                        item.ok
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                          : 'bg-secondary text-muted-foreground border-border'
+                      }`}
+                    >
+                      {item.label}: {diagnostics ? (item.ok ? 'Enforced' : 'Not set') : 'Checking'}
+                    </span>
+                  ))}
+                </div>
+                {diagnostics?.checkedAt && (
+                  <p className="text-[11px] text-muted-foreground">
+                    Checked at {new Date(diagnostics.checkedAt).toLocaleTimeString()}
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <ConfirmDialog
+            open={confirmMaintenanceOpen}
+            onOpenChange={setConfirmMaintenanceOpen}
+            title="Enable System Maintenance Mode?"
+            description="New issue reporting from students will be paused until maintenance mode is turned off. Admin and staff operations continue normally."
+            confirmLabel="Enable Maintenance Mode"
+            variant="destructive"
+            onConfirm={persistSystemConfig}
+          />
         </div>
 
         <div className="space-y-6">

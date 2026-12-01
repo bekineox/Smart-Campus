@@ -2,10 +2,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { POST } from '@/app/api/notifications/announcement/route';
 import { NextRequest } from 'next/server';
 
-const { getAuthUser, prismaUserFindMany, prismaNotificationCreateManyAndReturn, createAuditLog, notificationEmitterEmit } = vi.hoisted(() => ({
+const {
+  getAuthUser,
+  prismaUserFindMany,
+  prismaNotificationCreateManyAndReturn,
+  prismaCampusAdvisoryCreate,
+  createAuditLog,
+  notificationEmitterEmit,
+} = vi.hoisted(() => ({
   getAuthUser: vi.fn(),
   prismaUserFindMany: vi.fn(),
   prismaNotificationCreateManyAndReturn: vi.fn(),
+  prismaCampusAdvisoryCreate: vi.fn(),
   createAuditLog: vi.fn(),
   notificationEmitterEmit: vi.fn(),
 }));
@@ -21,6 +29,9 @@ vi.mock('@/lib/prisma', () => ({
     },
     notification: {
       createManyAndReturn: prismaNotificationCreateManyAndReturn,
+    },
+    campusAdvisory: {
+      create: prismaCampusAdvisoryCreate,
     },
   },
 }));
@@ -96,6 +107,10 @@ describe('announcement api', () => {
         { id: 'notif-2', userId: 'user-2', message: 'Hello Campus!' }
       ]);
 
+      prismaCampusAdvisoryCreate.mockResolvedValue({
+        id: 'adv-1',
+      });
+
       const req = new NextRequest('http://localhost/api/notifications/announcement', {
         method: 'POST',
         body: JSON.stringify({ message: 'Hello Campus!' }),
@@ -106,13 +121,29 @@ describe('announcement api', () => {
 
       const json = await res.json();
       expect(json.count).toBe(2);
+      expect(json.advisoryId).toBe('adv-1');
 
-      expect(prismaUserFindMany).toHaveBeenCalledWith({ select: { id: true } });
+      expect(prismaUserFindMany).toHaveBeenCalledWith({
+        where: { isActive: true },
+        select: { id: true },
+      });
       expect(prismaNotificationCreateManyAndReturn).toHaveBeenCalledWith({
         data: [
           { userId: 'user-1', message: 'Hello Campus!' },
           { userId: 'user-2', message: 'Hello Campus!' },
         ]
+      });
+      expect(prismaCampusAdvisoryCreate).toHaveBeenCalledWith({
+        data: {
+          title: 'Campus Announcement',
+          message: 'Hello Campus!',
+          audience: 'ALL',
+          severity: 'INFO',
+          pinBanner: false,
+          isActive: true,
+          recipientCount: 2,
+          createdById: 'admin-1',
+        },
       });
 
       expect(notificationEmitterEmit).toHaveBeenCalledTimes(2);
@@ -123,8 +154,10 @@ describe('announcement api', () => {
         actor: { id: 'admin-1', role: 'ADMIN' },
         action: 'admin.announcement.create',
         targetType: 'Announcement',
+        targetId: 'adv-1',
         metadata: {
           recipients: 2,
+          advisoryId: 'adv-1',
           messagePreview: 'Hello Campus!',
         }
       }));

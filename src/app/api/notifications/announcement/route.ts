@@ -22,7 +22,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: 'Validation failed', errors: parsed.error.errors }, { status: 400 });
     }
 
-    const users: Array<{ id: string }> = await prisma.user.findMany({ select: { id: true } });
+    const users: Array<{ id: string }> = await prisma.user.findMany({
+      where: { isActive: true },
+      select: { id: true },
+    });
 
     // Performance optimization: Bulk insert notifications instead of N+1 queries
     const result = await prisma.notification.createManyAndReturn({
@@ -31,6 +34,41 @@ export async function POST(req: Request) {
         message: parsed.data.message,
       })),
     });
+
+    const campusAdvisoryClient = (
+      prisma as unknown as {
+        campusAdvisory?: {
+          create?: (args: {
+            data: {
+              title: string;
+              message: string;
+              audience: string;
+              severity: string;
+              pinBanner: boolean;
+              isActive: boolean;
+              recipientCount: number;
+              createdById: string;
+            };
+          }) => Promise<{ id: string }>;
+        };
+      }
+    ).campusAdvisory;
+
+    const advisory =
+      typeof campusAdvisoryClient?.create === 'function'
+        ? await campusAdvisoryClient.create({
+            data: {
+              title: 'Campus Announcement',
+              message: parsed.data.message,
+              audience: 'ALL',
+              severity: 'INFO',
+              pinBanner: false,
+              isActive: true,
+              recipientCount: result.length,
+              createdById: user.id,
+            },
+          })
+        : null;
 
     // Emit events sequentially to preserve existing behavior without N+1 queries
     for (const notification of result) {
@@ -42,13 +80,18 @@ export async function POST(req: Request) {
       actor: user,
       action: 'admin.announcement.create',
       targetType: 'Announcement',
+      targetId: advisory?.id ?? null,
       metadata: {
         recipients: result.length,
+        advisoryId: advisory?.id ?? null,
         messagePreview: parsed.data.message.slice(0, 500),
       },
     });
 
-    return NextResponse.json({ count: result.length }, { status: 201 });
+    return NextResponse.json(
+      { count: result.length, ...(advisory?.id ? { advisoryId: advisory.id } : {}) },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json(
       { message: 'Failed to create announcement' },
