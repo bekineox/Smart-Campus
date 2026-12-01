@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Copy, KeyRound, Loader2, UserPlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,6 +52,18 @@ export function OnboardUserModal({
   const [isManager, setIsManager] = useState(false);
   const [specialty, setSpecialty] = useState('');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setName('');
+    setEmail('');
+    setPassword(generateStrongPassword());
+    setRole('STAFF');
+    setDepartmentId('');
+    setIsManager(false);
+    setSpecialty('');
+    setCopied(false);
+  }, [open]);
 
   if (!open) return null;
 

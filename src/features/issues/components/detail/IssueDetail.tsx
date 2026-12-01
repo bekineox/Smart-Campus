@@ -49,6 +49,7 @@ interface IssueDetailProps {
   isUploadingAfterPhoto?: boolean;
   uploadAfterPhotoError?: string | null;
   isAssigningDepartment?: boolean;
+  routeDepartmentError?: string | null;
   isAssigningStaff?: boolean;
   isClaiming?: boolean;
   claimError?: string | null;
@@ -108,6 +109,7 @@ export function IssueDetail({
   isUploadingAfterPhoto = false,
   uploadAfterPhotoError = null,
   isAssigningDepartment = false,
+  routeDepartmentError = null,
   isAssigningStaff = false,
   isClaiming = false,
   claimError = null,
@@ -298,6 +300,7 @@ export function IssueDetail({
                 departments={departments}
                 staffMembers={staffMembers}
                 isAssigningDepartment={isAssigningDepartment}
+                routeDepartmentError={routeDepartmentError}
                 isAssigningStaff={isAssigningStaff}
                 onAssignDepartment={onAssignDepartment}
                 onAssignStaff={onAssignStaff}

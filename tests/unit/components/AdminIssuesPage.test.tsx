@@ -4,11 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminAllIssuesPage from '@/app/(portal)/admin/issues/page';
 
 const fetchMock = vi.fn();
+let currentSearchParams = new URLSearchParams();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/admin/issues',
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => currentSearchParams,
 }));
 
 vi.mock('@/lib/api', () => ({
@@ -29,6 +30,7 @@ function renderWithQuery(ui: React.ReactNode) {
 describe('AdminAllIssuesPage (/admin/issues)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    currentSearchParams = new URLSearchParams();
   });
 
   it('unwraps paginated { data, meta } payload from /api/issues without crashing', async () => {
@@ -85,5 +87,60 @@ describe('AdminAllIssuesPage (/admin/issues)', () => {
       expect(screen.getByText('Lab centrifuge outlet offline')).toBeInTheDocument();
     });
     expect(screen.getByText('Issues & Bulk Triage')).toBeInTheDocument();
+  });
+
+  it('activates the resolved tab when ?status=RESOLVED is in the URL', async () => {
+    const now = new Date().toISOString();
+    currentSearchParams = new URLSearchParams('status=RESOLVED');
+
+    fetchMock.mockImplementation((url: string) => {
+      if (url.startsWith('/api/issues')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: [
+                {
+                  id: 'issue-resolved-1',
+                  title: 'Fixed HVAC chiller',
+                  description: 'Chiller restarted and calibrated.',
+                  category: 'ELECTRICITY',
+                  status: 'RESOLVED',
+                  priority: 'MEDIUM',
+                  location: 'Library · Roof',
+                  assignedDepartmentId: 'dept-elec',
+                  assignedDepartment: { id: 'dept-elec', name: 'Electrical' },
+                  createdAt: now,
+                  updatedAt: now,
+                },
+              ],
+              meta: { total: 1, page: 1, limit: 100, totalPages: 1 },
+            }),
+            { status: 200 }
+          )
+        );
+      }
+      if (url === '/api/auth/departments') {
+        return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+      }
+      if (url === '/api/admin/sla-policy') {
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+      }
+      if (url === '/api/categories') {
+        return Promise.resolve(
+          new Response(JSON.stringify({ categories: [], reportable: [] }), { status: 200 })
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    renderWithQuery(<AdminAllIssuesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Fixed HVAC chiller')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('tab', { name: /Resolved & Closed/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
   });
 });

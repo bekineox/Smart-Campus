@@ -5,9 +5,12 @@ const mocks = vi.hoisted(() => ({
   departmentFindFirst: vi.fn(),
   issueFindMany: vi.fn(),
   issueUpdateMany: vi.fn(),
+  issueHelperDeleteMany: vi.fn(),
   auditCreate: vi.fn(),
   transaction: vi.fn(),
   notifyDepartmentManagers: vi.fn(),
+  createNotification: vi.fn(),
+  clearBlockerOnTerminalTransition: vi.fn(),
 }));
 
 vi.mock('@/lib/auth', () => ({
@@ -33,6 +36,11 @@ vi.mock('@/lib/prisma', () => ({
 
 vi.mock('@/features/notifications/services/notification.service', () => ({
   notifyDepartmentManagers: mocks.notifyDepartmentManagers,
+  createNotification: mocks.createNotification,
+}));
+
+vi.mock('@/features/issues/services/work-blocker.service', () => ({
+  clearBlockerOnTerminalTransition: mocks.clearBlockerOnTerminalTransition,
 }));
 
 import { POST } from '@/app/api/admin/issues/bulk/route';
@@ -45,11 +53,15 @@ describe('POST /api/admin/issues/bulk', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.notifyDepartmentManagers.mockResolvedValue(undefined);
+    mocks.createNotification.mockResolvedValue(undefined);
+    mocks.clearBlockerOnTerminalTransition.mockResolvedValue(undefined);
     mocks.issueUpdateMany.mockResolvedValue({ count: 1 });
+    mocks.issueHelperDeleteMany.mockResolvedValue({ count: 0 });
     mocks.auditCreate.mockResolvedValue({ id: 'audit-1' });
     mocks.transaction.mockImplementation(async (cb: (tx: unknown) => Promise<unknown>) =>
       cb({
         issue: { updateMany: mocks.issueUpdateMany },
+        issueHelper: { deleteMany: mocks.issueHelperDeleteMany },
         auditLog: { create: mocks.auditCreate },
       })
     );
@@ -92,12 +104,30 @@ describe('POST /api/admin/issues/bulk', () => {
     expect(inactiveDeptRes.status).toBe(400);
   });
 
-  it('bulk routes issues, promotes REPORTED -> ASSIGNED, logs AuditLog, and notifies managers', async () => {
+  it('bulk routes issues, promotes REPORTED -> ASSIGNED, clears stale staff on dept change, logs AuditLog, and notifies managers', async () => {
     mocks.getAuthUser.mockResolvedValue({ id: 'admin-1', role: 'ADMIN', name: 'Admin' });
     mocks.departmentFindFirst.mockResolvedValue({ id: DEPT_UUID, name: 'Electrical' });
     mocks.issueFindMany.mockResolvedValue([
-      { id: UUID_1, status: 'REPORTED', priority: 'MEDIUM', assignedDepartmentId: null },
-      { id: UUID_2, status: 'IN_PROGRESS', priority: 'HIGH', assignedDepartmentId: 'other-dept' },
+      {
+        id: UUID_1,
+        title: 'Broken switch',
+        status: 'REPORTED',
+        priority: 'MEDIUM',
+        authorId: 'stu-1',
+        afterImageUrl: null,
+        assignedDepartmentId: null,
+        assignedStaffId: null,
+      },
+      {
+        id: UUID_2,
+        title: 'Panel outage',
+        status: 'IN_PROGRESS',
+        priority: 'HIGH',
+        authorId: 'stu-2',
+        afterImageUrl: null,
+        assignedDepartmentId: 'other-dept',
+        assignedStaffId: 'old-tech-1',
+      },
     ]);
 
     const res = await POST(
@@ -120,6 +150,9 @@ describe('POST /api/admin/issues/bulk', () => {
       departmentName: 'Electrical',
     });
 
+    expect(mocks.issueHelperDeleteMany).toHaveBeenCalledWith({
+      where: { issueId: { in: [UUID_1, UUID_2] } },
+    });
     expect(mocks.issueUpdateMany).toHaveBeenNthCalledWith(1, {
       where: { id: { in: [UUID_1] } },
       data: {
@@ -132,6 +165,7 @@ describe('POST /api/admin/issues/bulk', () => {
       where: { id: { in: [UUID_2] } },
       data: {
         assignedDepartmentId: DEPT_UUID,
+        assignedStaffId: null,
         priority: 'CRITICAL',
       },
     });
@@ -172,5 +206,84 @@ describe('POST /api/admin/issues/bulk', () => {
       data: { priority: 'HIGH' },
     });
     expect(mocks.notifyDepartmentManagers).not.toHaveBeenCalled();
+  });
+
+  it('enforces bulk status workflow guards and clears blockers/notifies on terminal transitions', async () => {
+    mocks.getAuthUser.mockResolvedValue({ id: 'admin-1', role: 'ADMIN', name: 'Admin' });
+
+    mocks.issueFindMany.mockResolvedValueOnce([
+      {
+        id: UUID_1,
+        title: 'Leaky tap',
+        status: 'IN_PROGRESS',
+        priority: 'MEDIUM',
+        authorId: 'stu-1',
+        afterImageUrl: null,
+        assignedDepartmentId: DEPT_UUID,
+        assignedStaffId: 'tech-1',
+      },
+    ]);
+    const noPhotoRes = await POST(
+      new Request('http://localhost/api/admin/issues/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ issueIds: [UUID_1], status: 'VERIFICATION' }),
+      })
+    );
+    expect(noPhotoRes.status).toBe(400);
+
+    mocks.issueFindMany.mockResolvedValueOnce([
+      {
+        id: UUID_1,
+        title: 'Duplicate report',
+        status: 'RESOLVED',
+        priority: 'LOW',
+        authorId: 'stu-1',
+        afterImageUrl: null,
+        assignedDepartmentId: DEPT_UUID,
+        assignedStaffId: 'tech-1',
+      },
+    ]);
+    const reopenRes = await POST(
+      new Request('http://localhost/api/admin/issues/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ issueIds: [UUID_1], status: 'IN_PROGRESS' }),
+      })
+    );
+    expect(reopenRes.status).toBe(400);
+
+    mocks.issueFindMany.mockResolvedValueOnce([
+      {
+        id: UUID_1,
+        title: 'Duplicate report',
+        status: 'ASSIGNED',
+        priority: 'LOW',
+        authorId: 'stu-1',
+        afterImageUrl: null,
+        assignedDepartmentId: DEPT_UUID,
+        assignedStaffId: 'tech-1',
+      },
+    ]);
+    const rejectRes = await POST(
+      new Request('http://localhost/api/admin/issues/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ issueIds: [UUID_1], status: 'REJECTED' }),
+      })
+    );
+    expect(rejectRes.status).toBe(200);
+    expect(mocks.clearBlockerOnTerminalTransition).toHaveBeenCalledWith(
+      UUID_1,
+      'REJECTED',
+      'Duplicate report',
+      expect.objectContaining({ id: 'admin-1' }),
+      expect.any(Request)
+    );
+    expect(mocks.createNotification).toHaveBeenCalledWith(
+      'stu-1',
+      'Your report "Duplicate report" was closed as rejected.',
+      UUID_1
+    );
   });
 });

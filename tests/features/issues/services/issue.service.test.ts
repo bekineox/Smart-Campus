@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { IssueService } from '@/features/issues/services/issue.service';
+import { prisma } from '@/lib/prisma';
 import { Prisma } from '@prisma/client';
 
 // Since the method is private, we can bypass TypeScript's access modifier for testing
@@ -89,5 +90,30 @@ describe('IssueService.isIdenticalUpdate', () => {
 
     expect(isIdenticalUpdate(existingIssue, { helperStaffIds: ['u1', 'u2'] }, [])).toBe(false);
     expect(isIdenticalUpdate(existingIssue, { helperStaffIds: [] }, [])).toBe(false);
+  });
+});
+
+describe('IssueService.validateAssignments', () => {
+  const validateAssignments = (IssueService as any).validateAssignments.bind(IssueService);
+
+  it('clears previous assignedStaffId when ADMIN reassigns to a new department', async () => {
+    const deptSpy = vi
+      .spyOn(prisma.department, 'findFirst')
+      .mockResolvedValueOnce({ id: 'dept-new' } as any);
+
+    const sanitized: Record<string, unknown> = { assignedDepartmentId: 'dept-new' };
+    await validateAssignments(
+      { id: 'admin-1', role: 'ADMIN' },
+      {
+        assignedDepartmentId: 'dept-old',
+        assignedStaffId: 'staff-old',
+        helpers: [],
+      },
+      sanitized
+    );
+
+    expect(sanitized.assignedDepartmentId).toBe('dept-new');
+    expect(sanitized.assignedStaffId).toBeNull();
+    deptSpy.mockRestore();
   });
 });

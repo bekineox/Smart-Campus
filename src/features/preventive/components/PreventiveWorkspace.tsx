@@ -126,7 +126,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
   const { data: departments = [] } = useQuery<Array<{ id: string; name: string; isOperational?: boolean }>>({
     queryKey: ['departments'],
     queryFn: async () => {
-      const res = await fetchWithAuth('/api/users/departments');
+      const res = await fetchWithAuth('/api/auth/departments');
       if (!res.ok) return [];
       return res.json();
     },

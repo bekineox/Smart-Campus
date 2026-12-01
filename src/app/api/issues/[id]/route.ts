@@ -13,6 +13,7 @@ import {
   formatIssueAuditLogsToWorkLogs,
   type IssueAuditLogRecord,
 } from '@/features/issues/utils/issue-timeline';
+import { slaPolicyToTargetMap } from '@/features/issues/utils/sla';
 import { UploadValidationError } from '@/lib/upload-validation';
 import { IssueService, IssueServiceError } from '@/features/issues/services/issue.service';
 import { StudentUpdateIssueSchema, UpdateIssueSchema, WithdrawIssueSchema } from '@/shared';
@@ -98,8 +99,20 @@ export async function GET(
       };
     }
   ).auditLog;
+  const slaPolicyClient = (
+    prisma as unknown as {
+      slaPolicy?: {
+        findUnique: (args: { where: { id: string } }) => Promise<{
+          criticalHours: number;
+          highHours: number;
+          mediumHours: number;
+          lowHours: number;
+        } | null>;
+      };
+    }
+  ).slaPolicy;
 
-  const [blocker, auditLogs] = await Promise.all([
+  const [blocker, auditLogs, slaPolicy] = await Promise.all([
     getLatestBlockerForIssue(issue.id, issue.status),
     auditClient?.findMany
       ? auditClient
@@ -117,7 +130,12 @@ export async function GET(
           })
           .catch(() => [])
       : Promise.resolve([]),
+    slaPolicyClient?.findUnique
+      ? slaPolicyClient.findUnique({ where: { id: 'default' } }).catch(() => null)
+      : Promise.resolve(null),
   ]);
+
+  const slaTargets = slaPolicyToTargetMap(slaPolicy);
 
   const workLogs = formatIssueAuditLogsToWorkLogs(auditLogs, {
     includeInternal: canViewInternal,
@@ -156,6 +174,7 @@ export async function GET(
         isAffected,
         blocker,
         workLogs,
+        slaTargets,
       },
       includeEmails
     )

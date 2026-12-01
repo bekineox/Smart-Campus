@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -99,21 +99,49 @@ function isClosedStatus(status: string) {
   return status === 'RESOLVED' || status === 'REJECTED';
 }
 
+function resolveTabFromSearchParams(params: URLSearchParams): TriageTab {
+  const tabParam = params.get('tab') as TriageTab | null;
+  if (tabParam && TRIAGE_TABS.some((t) => t.key === tabParam)) {
+    return tabParam;
+  }
+
+  const rawStatus = params.get('status')?.trim().toUpperCase();
+  if (!rawStatus) return 'active';
+  if (rawStatus === 'ALL') return 'all';
+
+  const statuses = rawStatus
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (statuses.length === 0) return 'active';
+
+  const hasClosed = statuses.some(isClosedStatus);
+  const hasOpen = statuses.some((s) => !isClosedStatus(s));
+  if (hasClosed && !hasOpen) return 'resolved';
+  if (hasClosed && hasOpen) return 'all';
+  return 'active';
+}
+
 function IssuesPageContent() {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
 
-  const initialTabParam = searchParams.get('tab') as TriageTab | null;
-  const [activeTab, setActiveTab] = useState<TriageTab>(
-    initialTabParam && TRIAGE_TABS.some((t) => t.key === initialTabParam)
-      ? initialTabParam
-      : 'active'
+  const tabParam = searchParams.get('tab');
+  const statusParam = searchParams.get('status');
+  const [activeTab, setActiveTab] = useState<TriageTab>(() =>
+    resolveTabFromSearchParams(searchParams)
   );
   const [viewMode, setViewMode] = useState<QueueViewMode>('table');
   const [departmentFilter, setDepartmentFilter] = useState<string>('ALL');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [routingIssueId, setRoutingIssueId] = useState<string | null>(null);
   const [escalatingIssueId, setEscalatingIssueId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!tabParam && !statusParam) return;
+    setActiveTab(resolveTabFromSearchParams(searchParams));
+    setCurrentPage(1);
+  }, [tabParam, statusParam, searchParams]);
 
   const {
     data: issues,
@@ -330,6 +358,14 @@ function IssuesPageContent() {
     paginatedIssues.items.length > 0 &&
     paginatedIssues.items.every((issue) => selectedIds.has(issue.id));
 
+  const handleTabChange = (nextTab: TriageTab) => {
+    setActiveTab(nextTab);
+    setCurrentPage(1);
+    if (filterParams.status) {
+      updateFilters({ status: undefined });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Topbar />
@@ -380,7 +416,7 @@ function IssuesPageContent() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.key)}
+                  onClick={() => handleTabChange(tab.key)}
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
                     isActive
@@ -412,7 +448,10 @@ function IssuesPageContent() {
             <select
               aria-label="Filter by assigned department"
               value={departmentFilter}
-              onChange={(e) => setDepartmentFilter(e.target.value)}
+              onChange={(e) => {
+                setDepartmentFilter(e.target.value);
+                setCurrentPage(1);
+              }}
               className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="ALL">All Departments</option>
@@ -486,7 +525,7 @@ function IssuesPageContent() {
               description="No tickets match your current triage tab and filters. Switch tabs or clear filters to view other issues."
               action={
                 activeTab !== 'all' ? (
-                  <Button type="button" variant="outline" size="sm" onClick={() => setActiveTab('all')}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => handleTabChange('all')}>
                     Show All Tickets
                   </Button>
                 ) : undefined

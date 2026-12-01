@@ -1,4 +1,5 @@
 import type { ImpactLevel, IssueBlockerInfo, StaffAvailability } from '@/shared';
+import type { SlaTargetHoursMap } from '@/features/issues/utils/sla';
 
 export type CommentItem = {
   id: string;
@@ -95,6 +96,7 @@ export type IssueDetailData = {
   escalationCount?: number;
   escalatedAt?: string | null;
   workLogs?: WorkLog[];
+  slaTargets?: SlaTargetHoursMap;
 };
 
 export type WorkLog = {

@@ -102,13 +102,17 @@ export function useIssueDetail(issueId: string, token: string | null | undefined
       });
 
       if (!response.ok) {
-        throw new Error('Failed to route issue to department');
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message ?? 'Failed to route issue to department');
       }
 
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['department-issue', issueId] });
+      queryClient.invalidateQueries({ queryKey: ['department-staff'] });
+      queryClient.invalidateQueries({ queryKey: ['adminIssues'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-issues-assignments'] });
     },
   });
 

@@ -92,11 +92,13 @@ interface IssueMetadataProps {
     | 'impactLevel'
     | 'createdAt'
     | 'updatedAt'
+    | 'slaTargets'
   >;
   permissions: Pick<IssueDetailPermissions, 'canAssignStaff' | 'canAssignDepartment'>;
   departments?: Array<{ id: string; name: string }>;
   staffMembers?: StaffWorkloadMember[];
   isAssigningDepartment?: boolean;
+  routeDepartmentError?: string | null;
   isAssigningStaff?: boolean;
   onAssignDepartment?: (departmentId: string) => void;
   onAssignStaff?: (staffId: string) => void;
@@ -118,6 +120,7 @@ export function IssueMetadata({
   departments = [],
   staffMembers = [],
   isAssigningDepartment = false,
+  routeDepartmentError = null,
   isAssigningStaff = false,
   onAssignDepartment,
   onAssignStaff,
@@ -130,12 +133,15 @@ export function IssueMetadata({
     setSelectedDeptId(currentDeptId);
   }, [currentDeptId]);
 
-  const sla = getSlaInfo({
-    status: issue.status,
-    priority: issue.priority,
-    createdAt: issue.createdAt,
-    updatedAt: issue.updatedAt,
-  });
+  const sla = getSlaInfo(
+    {
+      status: issue.status,
+      priority: issue.priority,
+      createdAt: issue.createdAt,
+      updatedAt: issue.updatedAt,
+    },
+    issue.slaTargets
+  );
 
   return (
     <section className="rounded-lg border border-border bg-card p-5 shadow-xs space-y-3">
@@ -198,6 +204,11 @@ export function IssueMetadata({
               </Button>
             </dd>
           )}
+          {routeDepartmentError && (
+            <p role="alert" className="text-[11.5px] font-medium text-destructive">
+              {routeDepartmentError}
+            </p>
+          )}
         </div>
 
         <div className="py-2.5 space-y-2">
@@ -241,6 +252,7 @@ export function IssueMetadata({
                     {staffMembers.map((staff) => (
                       <option key={staff.id} value={staff.id}>
                         {staff.name || staff.email}
+                        {staff.isManager ? ' (Manager)' : ''}
                       </option>
                     ))}
                   </select>

@@ -404,16 +404,21 @@ export class IssueService {
         'assignedDepartmentId' in sanitized
           ? (sanitized.assignedDepartmentId || null)
           : existingIssue.assignedDepartmentId;
+      const departmentChanged =
+        'assignedDepartmentId' in sanitized &&
+        nextDepartmentId !== existingIssue.assignedDepartmentId;
       const nextStaffId =
         'assignedStaffId' in sanitized
           ? (sanitized.assignedStaffId || null)
-          : existingIssue.assignedStaffId;
+          : departmentChanged
+            ? null
+            : existingIssue.assignedStaffId;
 
       // Normalize the values exactly as the existing route does
       if ('assignedDepartmentId' in sanitized) {
         sanitized.assignedDepartmentId = nextDepartmentId;
       }
-      if ('assignedStaffId' in sanitized) {
+      if ('assignedStaffId' in sanitized || (departmentChanged && existingIssue.assignedStaffId)) {
         sanitized.assignedStaffId = nextStaffId;
       }
 

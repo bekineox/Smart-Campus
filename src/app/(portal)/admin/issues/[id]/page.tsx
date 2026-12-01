@@ -113,6 +113,11 @@ export default function AdminIssueDetailPage() {
           : null
       }
       isAssigningDepartment={routeDepartmentMutation.isPending}
+      routeDepartmentError={
+        routeDepartmentMutation.error instanceof Error
+          ? routeDepartmentMutation.error.message
+          : null
+      }
       isAssigningStaff={assignStaffMutation.isPending}
       isSendingComment={sendMutation.isPending}
       isEditingComment={editMutation.isPending}

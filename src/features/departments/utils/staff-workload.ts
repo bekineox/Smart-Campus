@@ -6,6 +6,7 @@ export interface StaffWorkloadMember {
   id: string;
   name: string;
   email: string;
+  isManager?: boolean;
   availability: StaffAvailability;
   specialty?: string | null;
   activeCount: number;

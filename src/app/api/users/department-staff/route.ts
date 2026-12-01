@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
-import { getSlaInfo } from '@/features/issues/utils/sla';
+import { getSlaInfo, slaPolicyToTargetMap } from '@/features/issues/utils/sla';
 import { getLoadLevel, type StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import type { StaffAvailability } from '@/shared';
 
@@ -20,6 +20,8 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const requestedDeptId = searchParams.get('departmentId');
+  const includeManagers =
+    searchParams.get('includeManagers') === 'true' || user.role === 'ADMIN';
   const targetDepartmentId =
     user.role === 'ADMIN' ? requestedDeptId || user.departmentId : user.departmentId;
 
@@ -27,52 +29,73 @@ export async function GET(req: Request) {
     return NextResponse.json([]);
   }
 
-  const staff = await prisma.user.findMany({
-    where: {
-      role: 'STAFF',
-      departmentId: targetDepartmentId,
-      isManager: false,
-      isActive: true,
-    },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      availability: true,
-      specialty: true,
-      assignedIssues: {
-        where: {
-          status: { notIn: ['RESOLVED', 'REJECTED'] },
-        },
-        select: {
-          id: true,
-          status: true,
-          priority: true,
-          createdAt: true,
-          updatedAt: true,
-        },
+  const slaPolicyClient = (
+    prisma as unknown as {
+      slaPolicy?: {
+        findUnique: (args: { where: { id: string } }) => Promise<{
+          criticalHours: number;
+          highHours: number;
+          mediumHours: number;
+          lowHours: number;
+        } | null>;
+      };
+    }
+  ).slaPolicy;
+
+  const [staff, slaPolicy] = await Promise.all([
+    prisma.user.findMany({
+      where: {
+        role: 'STAFF',
+        departmentId: targetDepartmentId,
+        ...(includeManagers ? {} : { isManager: false }),
+        isActive: true,
       },
-      helpingIssues: {
-        where: {
-          issue: {
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        isManager: true,
+        availability: true,
+        specialty: true,
+        assignedIssues: {
+          where: {
             status: { notIn: ['RESOLVED', 'REJECTED'] },
           },
+          select: {
+            id: true,
+            status: true,
+            priority: true,
+            createdAt: true,
+            updatedAt: true,
+          },
         },
-        select: {
-          issue: {
-            select: {
-              id: true,
-              status: true,
-              priority: true,
-              createdAt: true,
-              updatedAt: true,
+        helpingIssues: {
+          where: {
+            issue: {
+              status: { notIn: ['RESOLVED', 'REJECTED'] },
+            },
+          },
+          select: {
+            issue: {
+              select: {
+                id: true,
+                status: true,
+                priority: true,
+                createdAt: true,
+                updatedAt: true,
+              },
             },
           },
         },
       },
-    },
-    orderBy: { name: 'asc' },
-  });
+      orderBy: { name: 'asc' },
+    }),
+    slaPolicyClient
+      ? slaPolicyClient.findUnique({ where: { id: 'default' } }).catch(() => null)
+      : Promise.resolve(null),
+  ]);
+
+  const slaTargets = slaPolicyToTargetMap(slaPolicy);
 
   const payload: StaffWorkloadMember[] = staff.map((member) => {
     const uniqueIssues = new Map<
@@ -90,12 +113,15 @@ export async function GET(req: Request) {
     const activeList = Array.from(uniqueIssues.values());
     const activeCount = activeList.length;
     const overdueCount = activeList.filter((issue) => {
-      const sla = getSlaInfo({
-        status: issue.status,
-        priority: issue.priority,
-        createdAt: issue.createdAt,
-        updatedAt: issue.updatedAt,
-      });
+      const sla = getSlaInfo(
+        {
+          status: issue.status,
+          priority: issue.priority,
+          createdAt: issue.createdAt,
+          updatedAt: issue.updatedAt,
+        },
+        slaTargets
+      );
       return sla.state === 'overdue';
     }).length;
 
@@ -103,6 +129,7 @@ export async function GET(req: Request) {
       id: member.id,
       name: member.name,
       email: member.email,
+      isManager: Boolean(member.isManager),
       availability: (member.availability ?? 'AVAILABLE') as StaffAvailability,
       specialty: member.specialty,
       activeCount,

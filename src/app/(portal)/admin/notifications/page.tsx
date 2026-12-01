@@ -4,7 +4,7 @@ import { NotificationsPageClient } from '@/features/notifications/components/not
 export default function NotificationsPage() {
   return (
     <NotificationsPageClient
-      getIssueUrl={() => '/admin/issues'}
+      getIssueUrl={(issueId) => `/admin/issues/${issueId}`}
     />
   );
 }
