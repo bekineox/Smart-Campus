@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowRight,
@@ -17,7 +17,14 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { fetchWithAuth } from '@/lib/api';
-import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
+import {
+  fetchAllIssues,
+  fetchIssuesPage,
+  type FetchIssuesParams,
+  type IssuesPageMeta,
+  type IssueTabCounts,
+} from '@/features/issues/utils/fetch-issues';
+import { CAMPUS_ZONE_PRESETS } from '@/features/issues/utils/building-watch';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
@@ -85,9 +92,7 @@ const SLA_PILL_STYLES: Record<ReturnType<typeof getSlaInfo>['state'], string> = 
   rejected: 'border-border bg-secondary/70 text-muted-foreground',
 };
 
-async function fetchIssues(): Promise<AdminIssueRow[]> {
-  return fetchAllIssues<AdminIssueRow>({ limit: 100 });
-}
+const PAGE_SIZE = 25;
 
 async function fetchDepartments(): Promise<DepartmentOption[]> {
   const res = await fetchWithAuth('/api/auth/departments');
@@ -139,6 +144,7 @@ function IssuesPageContent() {
   const [routingIssueId, setRoutingIssueId] = useState<string | null>(null);
   const [escalatingIssueId, setEscalatingIssueId] = useState<string | null>(null);
   const [pendingDeleteIssue, setPendingDeleteIssue] = useState<AdminIssueRow | null>(null);
+  const [isExportingCsv, setIsExportingCsv] = useState(false);
 
   useEffect(() => {
     if (!tabParam && !statusParam) return;
@@ -147,13 +153,99 @@ function IssuesPageContent() {
   }, [tabParam, statusParam, searchParams]);
 
   const {
-    data: issues,
+    filterParams,
+    sortParams,
+    updateFilters,
+    clearFilters,
+    hasActiveFilters,
+  } = useIssueFilters<AdminIssueRow>(undefined, {
+    defaultSort: 'createdAt',
+    serverSide: true,
+  });
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    filterParams.search,
+    filterParams.status,
+    filterParams.category,
+    filterParams.priority,
+    filterParams.assignment,
+    filterParams.building,
+    sortParams.sortBy,
+  ]);
+
+  const serverQueryParams = useMemo<Omit<FetchIssuesParams, 'page' | 'limit'>>(() => {
+    const params: Omit<FetchIssuesParams, 'page' | 'limit'> = {};
+
+    if (activeTab === 'resolved') {
+      params.status =
+        filterParams.status && isClosedStatus(filterParams.status.toUpperCase())
+          ? filterParams.status.toUpperCase()
+          : 'RESOLVED,REJECTED';
+    } else if (activeTab === 'all') {
+      if (filterParams.status && filterParams.status !== 'ALL') {
+        params.status = filterParams.status;
+      }
+    } else {
+      params.status =
+        filterParams.status &&
+        filterParams.status !== 'ALL' &&
+        !isClosedStatus(filterParams.status.toUpperCase())
+          ? filterParams.status.toUpperCase()
+          : 'ACTIVE';
+    }
+
+    if (activeTab === 'unassigned') {
+      params.unassigned = true;
+    } else if (departmentFilter !== 'ALL') {
+      params.departmentId = departmentFilter;
+    }
+
+    if (activeTab === 'breached') {
+      params.breached = true;
+    }
+
+    if (activeTab === 'critical') {
+      params.priority = 'CRITICAL';
+    } else if (filterParams.priority && filterParams.priority !== 'ALL') {
+      params.priority = filterParams.priority;
+    }
+
+    if (filterParams.category && filterParams.category !== 'ALL') {
+      params.category = filterParams.category;
+    }
+    if (filterParams.assignment && filterParams.assignment !== 'all') {
+      params.assignment = filterParams.assignment;
+    }
+    if (filterParams.building && filterParams.building !== 'ALL') {
+      params.building = filterParams.building;
+    }
+    if (filterParams.search?.trim()) {
+      params.search = filterParams.search.trim();
+    }
+    if (sortParams.sortBy) {
+      params.sortBy = sortParams.sortBy;
+    }
+
+    return params;
+  }, [activeTab, departmentFilter, filterParams, sortParams.sortBy]);
+
+  const {
+    data: issuesPage,
     isLoading,
     isError,
     error,
-  } = useQuery<AdminIssueRow[], Error>({
-    queryKey: ['adminIssues'],
-    queryFn: fetchIssues,
+  } = useQuery<{ data: AdminIssueRow[]; meta: IssuesPageMeta; counts?: IssueTabCounts }, Error>({
+    queryKey: ['adminIssues', currentPage, serverQueryParams],
+    queryFn: () =>
+      fetchIssuesPage<AdminIssueRow>({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        includeCounts: true,
+        ...serverQueryParams,
+      }),
+    placeholderData: keepPreviousData,
   });
 
   const { data: departments = [] } = useQuery<DepartmentOption[], Error>({
@@ -279,12 +371,12 @@ function IssuesPageContent() {
   });
 
   const issueList = useMemo(
-    () => (Array.isArray(issues) ? issues : []),
-    [issues]
+    () => (Array.isArray(issuesPage?.data) ? issuesPage.data : []),
+    [issuesPage]
   );
 
   const buildings = useMemo(() => {
-    const set = new Set<string>();
+    const set = new Set<string>(CAMPUS_ZONE_PRESETS);
     for (const issue of issueList) {
       const building = issue.location?.split('·')[0]?.trim();
       if (building) set.add(building);
@@ -292,94 +384,34 @@ function IssuesPageContent() {
     return Array.from(set).sort();
   }, [issueList]);
 
-  const {
-    filterParams,
-    sortParams,
-    updateFilters,
-    clearFilters,
-    filteredIssues,
-    hasActiveFilters,
-  } = useIssueFilters(issueList);
-
   const tabCounts = useMemo<Record<TriageTab, number>>(() => {
-    const counts: Record<TriageTab, number> = {
-      active: 0,
-      unassigned: 0,
-      breached: 0,
-      critical: 0,
-      resolved: 0,
-      all: issueList.length,
-    };
-
-    for (const issue of issueList) {
-      const closed = isClosedStatus(issue.status);
-      if (closed) {
-        counts.resolved += 1;
-        continue;
-      }
-      counts.active += 1;
-      if (!issue.assignedDepartmentId) counts.unassigned += 1;
-      if (issue.priority === 'CRITICAL') counts.critical += 1;
-      const sla = getSlaInfo(
-        {
-          status: issue.status,
-          priority: issue.priority,
-          createdAt: issue.createdAt,
-          updatedAt: issue.updatedAt,
-        },
-        slaTargets
-      );
-      if (sla.state === 'overdue') counts.breached += 1;
+    if (issuesPage?.counts) {
+      return issuesPage.counts;
     }
+    const totalFallback = issuesPage?.meta?.total ?? issueList.length;
+    return {
+      active: activeTab === 'active' ? totalFallback : 0,
+      unassigned: activeTab === 'unassigned' ? totalFallback : 0,
+      breached: activeTab === 'breached' ? totalFallback : 0,
+      critical: activeTab === 'critical' ? totalFallback : 0,
+      resolved: activeTab === 'resolved' ? totalFallback : 0,
+      all: totalFallback,
+    };
+  }, [issuesPage, activeTab, issueList.length]);
 
-    return counts;
-  }, [issues, slaTargets]);
-
-  const visibleIssues = useMemo(() => {
-    return filteredIssues.filter((issue) => {
-      if (departmentFilter === 'UNASSIGNED' && issue.assignedDepartmentId) return false;
-      if (
-        departmentFilter !== 'ALL' &&
-        departmentFilter !== 'UNASSIGNED' &&
-        issue.assignedDepartmentId !== departmentFilter
-      ) {
-        return false;
-      }
-
-      const closed = isClosedStatus(issue.status);
-      switch (activeTab) {
-        case 'active':
-          return !closed;
-        case 'unassigned':
-          return !closed && !issue.assignedDepartmentId;
-        case 'breached':
-          return (
-            !closed &&
-            getSlaInfo(
-              {
-                status: issue.status,
-                priority: issue.priority,
-                createdAt: issue.createdAt,
-                updatedAt: issue.updatedAt,
-              },
-              slaTargets
-            ).state === 'overdue'
-          );
-        case 'critical':
-          return !closed && issue.priority === 'CRITICAL';
-        case 'resolved':
-          return closed;
-        case 'all':
-        default:
-          return true;
-      }
-    });
-  }, [filteredIssues, activeTab, departmentFilter, slaTargets]);
-
-  const paginatedIssues = useMemo(
-    () => paginateItems(visibleIssues, currentPage, 25),
-    [visibleIssues, currentPage]
-  );
+  const visibleIssues = issueList;
+  const paginationMeta = issuesPage?.meta ?? {
+    total: visibleIssues.length,
+    page: currentPage,
+    limit: PAGE_SIZE,
+    totalPages: Math.max(1, Math.ceil(visibleIssues.length / PAGE_SIZE)),
+  };
+  const paginatedIssues = {
+    items: visibleIssues,
+    total: paginationMeta.total,
+    page: paginationMeta.page,
+    totalPages: Math.max(1, paginationMeta.totalPages || 1),
+  };
 
   const visibleIds = useMemo(
     () => paginatedIssues.items.map((i) => i.id),
@@ -388,6 +420,22 @@ function IssuesPageContent() {
   const allVisibleSelected =
     paginatedIssues.items.length > 0 &&
     paginatedIssues.items.every((issue) => selectedIds.has(issue.id));
+
+  const handleExportCsv = async () => {
+    if (isExportingCsv) return;
+    setIsExportingCsv(true);
+    try {
+      const allMatching = await fetchAllIssues<AdminIssueRow>({
+        ...serverQueryParams,
+        limit: 100,
+      });
+      exportIssuesCsv('campus-issues', allMatching);
+    } catch (err) {
+      setBulkError(err instanceof Error ? err.message : 'Failed to export CSV');
+    } finally {
+      setIsExportingCsv(false);
+    }
+  };
 
   const handleTabChange = (nextTab: TriageTab) => {
     setActiveTab(nextTab);
@@ -422,10 +470,14 @@ function IssuesPageContent() {
               variant="outline"
               size="sm"
               className="h-9 gap-1.5"
-              disabled={isLoading || isError || visibleIssues.length === 0}
-              onClick={() => exportIssuesCsv('campus-issues', visibleIssues)}
+              disabled={isLoading || isError || isExportingCsv || paginationMeta.total === 0}
+              onClick={handleExportCsv}
             >
-              <Download className="h-3.5 w-3.5" />
+              {isExportingCsv ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
               Export CSV
             </Button>
           </PageHeaderActions>

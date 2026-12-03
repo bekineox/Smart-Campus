@@ -3,7 +3,7 @@
 import { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import {
   BellRing,
   Clock,
@@ -17,7 +17,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
-import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
+import {
+  fetchAllIssues,
+  fetchIssuesPage,
+  type FetchIssuesParams,
+  type IssuesPageMeta,
+  type IssueTabCounts,
+} from '@/features/issues/utils/fetch-issues';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { formatIssueTicketId, type IssueStatus } from '@/lib/design-system';
 import { cn, formatRelativeTime } from '@/lib/utils';
@@ -76,14 +82,9 @@ type Department = {
   isOperational?: boolean;
 };
 
-type QueueTab = 'unassigned' | 'breached' | 'critical' | 'active' | 'rules' | 'sla-policy';
+const PAGE_SIZE = 25;
 
-const PRIORITY_WEIGHT: Record<string, number> = {
-  CRITICAL: 4,
-  HIGH: 3,
-  MEDIUM: 2,
-  LOW: 1,
-};
+type QueueTab = 'unassigned' | 'breached' | 'critical' | 'active' | 'rules' | 'sla-policy';
 
 const VALID_TABS = new Set<QueueTab>([
   'unassigned',
@@ -122,16 +123,48 @@ function AssignmentsContent() {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [isExportingCsv, setIsExportingCsv] = useState(false);
+
+  const serverQueryParams = useMemo<Omit<FetchIssuesParams, 'page' | 'limit'>>(() => {
+    const params: Omit<FetchIssuesParams, 'page' | 'limit'> = {
+      status: 'ACTIVE',
+      sortBy: 'priority',
+      sortOrder: 'desc',
+    };
+    if (activeTab === 'unassigned') {
+      params.unassigned = true;
+    } else if (activeTab === 'breached') {
+      params.breached = true;
+    } else if (activeTab === 'critical') {
+      params.priority = 'CRITICAL';
+    }
+    if (searchQuery.trim()) {
+      params.search = searchQuery.trim();
+    }
+    return params;
+  }, [activeTab, searchQuery]);
 
   const {
-    data: issues = [],
+    data: issuesPage,
     isLoading: isIssuesLoading,
     refetch: refetchIssues,
     isFetching,
-  } = useQuery<Issue[]>({
-    queryKey: ['admin-issues-assignments'],
-    queryFn: () => fetchAllIssues<Issue>({ status: 'ACTIVE', limit: 100 }),
+  } = useQuery<{ data: Issue[]; meta: IssuesPageMeta; counts?: IssueTabCounts }>({
+    queryKey: ['admin-issues-assignments', currentPage, serverQueryParams],
+    queryFn: () =>
+      fetchIssuesPage<Issue>({
+        page: currentPage,
+        limit: PAGE_SIZE,
+        includeCounts: true,
+        ...serverQueryParams,
+      }),
+    placeholderData: keepPreviousData,
   });
+
+  const issues = useMemo(
+    () => (Array.isArray(issuesPage?.data) ? issuesPage.data : []),
+    [issuesPage]
+  );
 
   const { data: departments = [], isLoading: isDeptsLoading } = useQuery<Department[]>({
     queryKey: ['admin-departments'],
@@ -218,11 +251,6 @@ function AssignmentsContent() {
     assignMutation.mutate({ issueId, departmentId: deptId });
   };
 
-  const activeIssues = useMemo(
-    () => issues.filter((i) => i.status !== 'RESOLVED' && i.status !== 'REJECTED'),
-    [issues]
-  );
-
   const { data: slaPolicy } = useQuery<SlaPolicyConfig>({
     queryKey: ['admin-sla-policy'],
     queryFn: async () => {
@@ -258,64 +286,45 @@ function AssignmentsContent() {
     onError: (err: Error) => toast.error(err.message),
   });
 
-  const breachedIssues = useMemo(
-    () =>
-      activeIssues.filter(
-        (i) =>
-          getSlaInfo(
-            {
-              status: i.status,
-              priority: i.priority,
-              createdAt: i.createdAt,
-              updatedAt: i.updatedAt,
-            },
-            slaTargets
-          ).state === 'overdue'
-      ),
-    [activeIssues, slaTargets]
-  );
-
   const counts = useMemo(
     () => ({
-      unassigned: activeIssues.filter((i) => !i.assignedDepartmentId).length,
-      breached: breachedIssues.length,
-      critical: activeIssues.filter((i) => i.priority === 'CRITICAL').length,
-      active: activeIssues.length,
+      unassigned: issuesPage?.counts?.unassigned ?? 0,
+      breached: issuesPage?.counts?.breached ?? 0,
+      critical: issuesPage?.counts?.critical ?? 0,
+      active: issuesPage?.counts?.active ?? 0,
     }),
-    [activeIssues, breachedIssues]
+    [issuesPage]
   );
 
-  const filteredIssues = useMemo(() => {
-    let base = activeIssues;
-    if (activeTab === 'unassigned') {
-      base = activeIssues.filter((i) => !i.assignedDepartmentId);
-    } else if (activeTab === 'breached') {
-      base = breachedIssues;
-    } else if (activeTab === 'critical') {
-      base = activeIssues.filter((i) => i.priority === 'CRITICAL');
+  const filteredIssues = issues;
+  const paginationMeta = issuesPage?.meta ?? {
+    total: filteredIssues.length,
+    page: currentPage,
+    limit: PAGE_SIZE,
+    totalPages: Math.max(1, Math.ceil(filteredIssues.length / PAGE_SIZE)),
+  };
+  const paginatedIssues = {
+    items: filteredIssues,
+    total: paginationMeta.total,
+    page: paginationMeta.page,
+    totalPages: Math.max(1, paginationMeta.totalPages || 1),
+  };
+
+  const handleExportCsv = async () => {
+    if (isExportingCsv) return;
+    setIsExportingCsv(true);
+    try {
+      const allMatching = await fetchAllIssues<Issue>({
+        ...serverQueryParams,
+        limit: 100,
+      });
+      exportIssuesCsv(`admin-${activeTab}-triage`, allMatching);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to export CSV');
+    } finally {
+      setIsExportingCsv(false);
     }
-
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      base = base.filter(
-        (i) =>
-          i.title.toLowerCase().includes(q) ||
-          i.location.toLowerCase().includes(q) ||
-          formatIssueTicketId(i.id, i.category).toLowerCase().includes(q)
-      );
-    }
-
-    return [...base].sort((a, b) => {
-      const wDiff = (PRIORITY_WEIGHT[b.priority] ?? 0) - (PRIORITY_WEIGHT[a.priority] ?? 0);
-      if (wDiff !== 0) return wDiff;
-      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-    });
-  }, [activeIssues, breachedIssues, activeTab, searchQuery]);
-
-  const paginatedIssues = useMemo(
-    () => paginateItems(filteredIssues, currentPage, 25),
-    [filteredIssues, currentPage]
-  );
+  };
 
   const isLoading = isIssuesLoading || isDeptsLoading;
 
@@ -387,11 +396,15 @@ function AssignmentsContent() {
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={isLoading || filteredIssues.length === 0}
-                onClick={() => exportIssuesCsv(`admin-${activeTab}-triage`, filteredIssues)}
+                disabled={isLoading || isExportingCsv || paginationMeta.total === 0}
+                onClick={handleExportCsv}
                 className="h-9 gap-1.5"
               >
-                <Download className="h-3.5 w-3.5" />
+                {isExportingCsv ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Download className="h-3.5 w-3.5" />
+                )}
                 Export CSV
               </Button>
             )}
@@ -415,7 +428,10 @@ function AssignmentsContent() {
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setActiveTab(tab.key)}
+                onClick={() => {
+                  setActiveTab(tab.key);
+                  setCurrentPage(1);
+                }}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
                   activeTab === tab.key
@@ -447,7 +463,10 @@ function AssignmentsContent() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
                 placeholder="Filter ticket, title, location..."
                 aria-label="Filter assignment queue"
                 className="h-9 pl-8 text-[13px]"

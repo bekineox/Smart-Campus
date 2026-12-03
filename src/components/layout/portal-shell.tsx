@@ -11,15 +11,16 @@ import {
 } from '@/components/layout/sidebar-context';
 import { fetchWithAuth, markAuthenticated } from '@/lib/api';
 import { buildLoginRedirectUrl } from '@/lib/auth-redirect';
-import { isRouteActive } from '@/lib/navigation.config';
+import {
+  getRequiredPermissionForRoute,
+  isRouteActive,
+  PORTAL_HOME_BY_ROLE,
+} from '@/lib/navigation.config';
+import { hasPermission } from '@/lib/permissions';
 
 type PortalRole = 'ADMIN' | 'STAFF' | 'STUDENT';
 
-const ROLE_DASHBOARD_HOME: Record<PortalRole, string> = {
-  ADMIN: '/admin/dashboard',
-  STAFF: '/department/dashboard',
-  STUDENT: '/student/dashboard',
-};
+const ROLE_DASHBOARD_HOME = PORTAL_HOME_BY_ROLE;
 
 interface ManagerRouteRule {
   href: string;
@@ -60,6 +61,7 @@ export function PortalShell({
   const isManagerOnlyPath = Boolean(
     managerOnlyRoutes?.some((route) => isRouteActive(pathname, route.href, route.exact)),
   );
+  const requiredPermission = getRequiredPermissionForRoute(pathname);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,7 +92,11 @@ export function PortalShell({
 
       markAuthenticated(profile);
 
-      if (isManagerOnlyPath && !isManager) {
+      const lacksPermission =
+        Boolean(requiredPermission) &&
+        !hasPermission(profile.role, requiredPermission!, { isManager });
+
+      if ((isManagerOnlyPath && !isManager) || lacksPermission) {
         routerRef.current.replace(nonManagerFallbackRoute ?? ROLE_DASHBOARD_HOME[requiredRole]);
       }
     }
@@ -99,7 +105,7 @@ export function PortalShell({
     return () => {
       cancelled = true;
     };
-  }, [requiredRole, isManagerOnlyPath, nonManagerFallbackRoute, pathname]);
+  }, [requiredRole, isManagerOnlyPath, requiredPermission, nonManagerFallbackRoute, pathname]);
 
   const marginLeft = isMobile
     ? 0
@@ -108,10 +114,20 @@ export function PortalShell({
       : SIDEBAR_WIDTH;
 
   const isCheckingManagerAccess = isManagerOnlyPath && verifiedAccess === null;
-  const isDeniedManagerAccess =
-    isManagerOnlyPath &&
+  const isDeniedRoleAccess =
+    verifiedAccess !== null && verifiedAccess.role !== requiredRole;
+  const isDeniedPermissionAccess =
     verifiedAccess !== null &&
-    (verifiedAccess.role !== requiredRole || !verifiedAccess.isManager);
+    Boolean(requiredPermission) &&
+    !hasPermission(verifiedAccess.role, requiredPermission!, {
+      isManager: verifiedAccess.isManager,
+    });
+  const isDeniedManagerAccess =
+    isDeniedRoleAccess ||
+    isDeniedPermissionAccess ||
+    (isManagerOnlyPath &&
+      verifiedAccess !== null &&
+      (verifiedAccess.role !== requiredRole || !verifiedAccess.isManager));
 
   const content = isCheckingManagerAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">

@@ -27,7 +27,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import type { Permission } from '@/lib/permissions';
+import { hasPermission, type Permission, type Role } from '@/lib/permissions';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -40,7 +40,7 @@ export type NavItem = {
   icon: LucideIcon;
   /** If true, only exact pathname matches highlight this item (default: prefix match) */
   exact?: boolean;
-  /** Permission required to see this item (future RBAC — not enforced yet) */
+  /** Fine-grained permission enforced in navigation filtering and route guards */
   permission?: Permission;
   /** Keyboard shortcut hint, e.g. "G then D" */
   shortcut?: string;
@@ -100,7 +100,7 @@ const adminNavigation: PortalConfig = {
           label: 'Routing & SLA',
           href: '/admin/assignments',
           icon: Route,
-          permission: 'issues:view-all',
+          permission: 'routing:manage',
         },
         {
           label: 'Departments',
@@ -112,13 +112,13 @@ const adminNavigation: PortalConfig = {
           label: 'Preventive Care',
           href: '/admin/preventive',
           icon: CalendarClock,
-          permission: 'issues:view-all',
+          permission: 'preventive:manage',
         },
         {
           label: 'QR Room Stickers',
           href: '/admin/qr-stickers',
           icon: QrCode,
-          permission: 'issues:view-all',
+          permission: 'assets:manage',
         },
       ],
     },
@@ -159,7 +159,7 @@ const adminNavigation: PortalConfig = {
           label: 'Audit Logs',
           href: '/admin/audit-logs',
           icon: ShieldCheck,
-          permission: 'analytics:view',
+          permission: 'audit:view',
           shortcut: 'G then L',
         },
       ],
@@ -233,21 +233,21 @@ const staffManagerTeamGroup: NavGroup = {
       label: 'Team & Workload',
       href: '/department/team',
       icon: Users,
-      permission: 'issues:view-all',
+      permission: 'team:manage',
       shortcut: 'G then T',
     },
     {
       label: 'Preventive Care',
       href: '/department/preventive',
       icon: CalendarClock,
-      permission: 'issues:view-all',
+      permission: 'preventive:manage',
       shortcut: 'G then P',
     },
     {
       label: 'QR Room Stickers',
       href: '/department/qr-stickers',
       icon: QrCode,
-      permission: 'issues:view-all',
+      permission: 'assets:manage',
     },
   ],
 };
@@ -367,6 +367,26 @@ export function injectManagerExtras(baseConfig: PortalConfig, extras: NavItem[])
   };
 }
 
+function filterConfigByPermissions(
+  config: PortalConfig,
+  role: Role,
+  options?: { isManager?: boolean }
+): PortalConfig {
+  return {
+    ...config,
+    groups: config.groups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter(
+          (item) =>
+            !item.permission ||
+            hasPermission(role, item.permission, { isManager: options?.isManager })
+        ),
+      }))
+      .filter((group) => group.items.length > 0),
+  };
+}
+
 export function getNavigationForRole(
   role: string | null | undefined,
   options?: { isManager?: boolean },
@@ -375,12 +395,14 @@ export function getNavigationForRole(
 
   switch (normalizedRole) {
     case 'ADMIN':
-      return adminNavigation;
+      return filterConfigByPermissions(adminNavigation, 'ADMIN', options);
 
     case 'STAFF': {
-      if (!options?.isManager) return staffNavigation;
+      if (!options?.isManager) {
+        return filterConfigByPermissions(staffNavigation, 'STAFF', options);
+      }
       const managerConfig = injectManagerExtras(staffNavigation, staffManagerTeamGroup.items);
-      return {
+      const renamedConfig: PortalConfig = {
         ...managerConfig,
         groups: managerConfig.groups.map((group) =>
           group.label === 'Insights'
@@ -395,11 +417,53 @@ export function getNavigationForRole(
             : group
         ),
       };
+      return filterConfigByPermissions(renamedConfig, 'STAFF', options);
     }
 
     default:
-      return studentNavigation;
+      return filterConfigByPermissions(studentNavigation, 'STUDENT', options);
   }
+}
+
+export const PORTAL_HOME_BY_ROLE: Record<Role, string> = {
+  ADMIN: '/admin/dashboard',
+  STAFF: '/department/dashboard',
+  STUDENT: '/student/dashboard',
+};
+
+/**
+ * Returns the portal role required for `/admin/*`, `/department/*`, or `/student/*`.
+ */
+export function getRequiredRoleForPortalPath(pathname: string): Role | null {
+  if (isRouteActive(pathname, '/admin')) return 'ADMIN';
+  if (isRouteActive(pathname, '/department')) return 'STAFF';
+  if (isRouteActive(pathname, '/student')) return 'STUDENT';
+  return null;
+}
+
+/**
+ * Resolves the fine-grained `Permission` required for a given route path
+ * using the navigation configs as the single source of truth.
+ */
+export function getRequiredPermissionForRoute(pathname: string): Permission | null {
+  const allItems: NavItem[] = [
+    ...adminNavigation.groups.flatMap((g) => g.items),
+    ...staffNavigation.groups.flatMap((g) => g.items),
+    ...staffManagerTeamGroup.items,
+    ...studentNavigation.groups.flatMap((g) => g.items),
+  ];
+
+  // Match more specific routes before broader ones (e.g. /department/qr-stickers vs /department/qr-stickers/preview)
+  for (const item of allItems) {
+    if (!item.permission) continue;
+    const useExact =
+      item.exact || item.href === '/department/qr-stickers';
+    if (isRouteActive(pathname, item.href, useExact)) {
+      return item.permission;
+    }
+  }
+
+  return null;
 }
 
 /**

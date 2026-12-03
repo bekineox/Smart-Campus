@@ -24,11 +24,11 @@ describe('QR & Proxy unauthenticated redirect preservation', () => {
     vi.clearAllMocks();
   });
 
-  it('proxy preserves portal pathname and QR query parameters in /login?redirect=...', () => {
+  it('proxy preserves portal pathname and QR query parameters in /login?redirect=...', async () => {
     const req = new NextRequest(
       'http://localhost:3000/student/report-issue?assetId=ASSET-SCI-204&building=Science+Building'
     );
-    const res = proxy(req);
+    const res = await proxy(req);
 
     expect(res.status).toBe(307);
     const location = res.headers.get('location');

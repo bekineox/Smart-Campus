@@ -1,8 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import {
   Activity,
   ChevronDown,
@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
 
 export interface AuditLogEntry {
@@ -65,6 +66,9 @@ export interface AuditActorFacet {
 export interface AuditLogsPagedResponse {
   logs: AuditLogEntry[];
   totalCount: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
   facets: {
     actions: string[];
     targetTypes: string[];
@@ -168,6 +172,8 @@ export function buildAuditDiffRows(metadata: AuditLogEntry['metadata']) {
   });
 }
 
+const AUDIT_PAGE_SIZE = 50;
+
 export function AuditLogsExplorer() {
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState('');
@@ -175,19 +181,35 @@ export function AuditLogsExplorer() {
   const [actorIdFilter, setActorIdFilter] = useState('');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, actionFilter, targetTypeFilter, actorIdFilter, fromDate, toDate]);
+
+  const filterParamsObject = useMemo(() => {
+    const obj: Record<string, string> = {};
+    if (search.trim()) obj.search = search.trim();
+    if (actionFilter) obj.action = actionFilter;
+    if (targetTypeFilter) obj.targetType = targetTypeFilter;
+    if (actorIdFilter) obj.actorId = actorIdFilter;
+    if (fromDate) obj.from = fromDate;
+    if (toDate) obj.to = toDate;
+    return obj;
+  }, [search, actionFilter, targetTypeFilter, actorIdFilter, fromDate, toDate]);
 
   const queryString = useMemo(() => {
-    const params = new URLSearchParams({ format: 'paged', take: '250' });
-    if (search.trim()) params.set('search', search.trim());
-    if (actionFilter) params.set('action', actionFilter);
-    if (targetTypeFilter) params.set('targetType', targetTypeFilter);
-    if (actorIdFilter) params.set('actorId', actorIdFilter);
-    if (fromDate) params.set('from', fromDate);
-    if (toDate) params.set('to', toDate);
+    const params = new URLSearchParams({
+      format: 'paged',
+      page: String(currentPage),
+      limit: String(AUDIT_PAGE_SIZE),
+      ...filterParamsObject,
+    });
     return params.toString();
-  }, [search, actionFilter, targetTypeFilter, actorIdFilter, fromDate, toDate]);
+  }, [currentPage, filterParamsObject]);
 
   const { data, isLoading, isError, error } = useQuery<AuditLogsPagedResponse>({
     queryKey: ['admin-audit-logs', queryString],
@@ -199,10 +221,14 @@ export function AuditLogsExplorer() {
       }
       return res.json();
     },
+    placeholderData: keepPreviousData,
   });
 
   const logs = useMemo(() => data?.logs ?? [], [data?.logs]);
   const totalCount = data?.totalCount ?? 0;
+  const page = data?.page ?? currentPage;
+  const limit = data?.limit ?? AUDIT_PAGE_SIZE;
+  const totalPages = data?.totalPages ?? (totalCount > 0 ? Math.ceil(totalCount / limit) : 1);
   const actions = data?.facets.actions ?? [];
   const targetTypes = data?.facets.targetTypes ?? [];
   const actors = useMemo(() => {
@@ -238,48 +264,93 @@ export function AuditLogsExplorer() {
     setActorIdFilter('');
     setFromDate('');
     setToDate('');
+    setCurrentPage(1);
     setExportNotice(null);
   };
 
-  const handleExportCsv = () => {
-    if (logs.length === 0) {
+  const handleExportCsv = async () => {
+    if (totalCount === 0 || logs.length === 0 || isExporting) {
       setExportNotice('No audit log records match the current filters. CSV export skipped.');
       return;
     }
 
-    const headers = [
-      'Timestamp',
-      'Action',
-      'Actor Name',
-      'Actor Email',
-      'Actor Role',
-      'Target Type',
-      'Target ID',
-      'Subject',
-      'Before',
-      'After',
-      'IP Address',
-    ];
+    setIsExporting(true);
+    try {
+      let exportRecords: AuditLogEntry[] = logs;
 
-    const rows: CsvCell[][] = logs.map((entry) => [
-      entry.createdAt,
-      entry.action,
-      entry.actor?.name ?? 'System',
-      entry.actor?.email ?? '',
-      entry.actor?.role ?? 'SYSTEM',
-      entry.targetType,
-      entry.targetId ?? '',
-      entry.metadata?.title ?? entry.metadata?.name ?? '',
-      entry.metadata?.before ? JSON.stringify(entry.metadata.before) : '',
-      entry.metadata?.after ? JSON.stringify(entry.metadata.after) : '',
-      entry.ipAddress ?? '',
-    ]);
+      if (totalCount > logs.length) {
+        const batchLimit = 250;
+        const firstParams = new URLSearchParams({
+          format: 'paged',
+          page: '1',
+          limit: String(batchLimit),
+          ...filterParamsObject,
+        });
+        const firstRes = await fetchWithAuth(`/api/audit-logs?${firstParams.toString()}`);
+        if (!firstRes.ok) {
+          throw new Error('Failed to fetch full audit log dataset for export');
+        }
+        const firstPayload = (await firstRes.json()) as AuditLogsPagedResponse;
+        const collected: AuditLogEntry[] = [...(firstPayload.logs ?? [])];
+        const pagesToFetch =
+          firstPayload.totalPages ??
+          Math.max(1, Math.ceil((firstPayload.totalCount ?? collected.length) / batchLimit));
 
-    const downloaded = downloadCsv(`audit-logs-${getCsvDateStamp()}.csv`, headers, rows);
-    if (!downloaded) {
-      setExportNotice('No audit log records to export.');
-    } else {
-      setExportNotice(null);
+        for (let p = 2; p <= pagesToFetch; p += 1) {
+          const nextParams = new URLSearchParams({
+            format: 'paged',
+            page: String(p),
+            limit: String(batchLimit),
+            ...filterParamsObject,
+          });
+          const nextRes = await fetchWithAuth(`/api/audit-logs?${nextParams.toString()}`);
+          if (!nextRes.ok) {
+            throw new Error('Failed to fetch remaining audit log pages for export');
+          }
+          const nextPayload = (await nextRes.json()) as AuditLogsPagedResponse;
+          collected.push(...(nextPayload.logs ?? []));
+        }
+        exportRecords = collected;
+      }
+
+      const headers = [
+        'Timestamp',
+        'Action',
+        'Actor Name',
+        'Actor Email',
+        'Actor Role',
+        'Target Type',
+        'Target ID',
+        'Subject',
+        'Before',
+        'After',
+        'IP Address',
+      ];
+
+      const rows: CsvCell[][] = exportRecords.map((entry) => [
+        entry.createdAt,
+        entry.action,
+        entry.actor?.name ?? 'System',
+        entry.actor?.email ?? '',
+        entry.actor?.role ?? 'SYSTEM',
+        entry.targetType,
+        entry.targetId ?? '',
+        entry.metadata?.title ?? entry.metadata?.name ?? '',
+        entry.metadata?.before ? JSON.stringify(entry.metadata.before) : '',
+        entry.metadata?.after ? JSON.stringify(entry.metadata.after) : '',
+        entry.ipAddress ?? '',
+      ]);
+
+      const downloaded = downloadCsv(`audit-logs-${getCsvDateStamp()}.csv`, headers, rows);
+      if (!downloaded) {
+        setExportNotice('No audit log records to export.');
+      } else {
+        setExportNotice(null);
+      }
+    } catch (err) {
+      setExportNotice(err instanceof Error ? err.message : 'Failed to export audit logs');
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -305,12 +376,12 @@ export function AuditLogsExplorer() {
               type="button"
               variant="outline"
               size="sm"
-              disabled={isLoading || logs.length === 0}
-              onClick={handleExportCsv}
+              disabled={isLoading || logs.length === 0 || isExporting}
+              onClick={() => void handleExportCsv()}
               className="h-9 gap-1.5"
             >
               <Download className="h-3.5 w-3.5" />
-              Export Compliance CSV
+              {isExporting ? 'Exporting...' : 'Export Compliance CSV'}
             </Button>
           </PageHeaderActions>
         </PageHeader>
@@ -442,7 +513,8 @@ export function AuditLogsExplorer() {
             }
           />
         ) : (
-          <Card className="overflow-hidden py-0">
+          <>
+            <Card className="overflow-hidden py-0">
             <CardContent className="divide-y divide-border/70 p-0">
               {logs.map((entry) => {
                 const isExpanded = expandedIds.has(entry.id);
@@ -586,6 +658,14 @@ export function AuditLogsExplorer() {
               })}
             </CardContent>
           </Card>
+          <PaginationBar
+            page={page}
+            totalPages={Math.max(1, totalPages)}
+            totalItems={totalCount}
+            pageSize={limit}
+            onPageChange={setCurrentPage}
+          />
+        </>
         )}
       </PageContainer>
     </div>

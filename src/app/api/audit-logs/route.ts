@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { getAuthUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { getAuditLogClient } from '@/lib/audit';
 import { prisma } from '@/lib/prisma';
 
@@ -16,7 +17,7 @@ function parseDateBoundary(raw: string | null, endOfDay: boolean): Date | null {
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'audit:view')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -46,8 +47,15 @@ export async function GET(req: Request) {
     return NextResponse.json(logs);
   }
 
-  const parsedTake = parseInt(searchParams.get('take') || '200', 10);
-  const take = Math.min(Math.max(Number.isNaN(parsedTake) ? 200 : parsedTake, 1), 500);
+  const parsedLimit = parseInt(
+    searchParams.get('limit') || searchParams.get('take') || '50',
+    10
+  );
+  const limit = Math.min(Math.max(Number.isNaN(parsedLimit) ? 50 : parsedLimit, 1), 250);
+  const parsedPage = parseInt(searchParams.get('page') || '1', 10);
+  const page = Math.max(Number.isNaN(parsedPage) ? 1 : parsedPage, 1);
+  const parsedSkip = parseInt(searchParams.get('skip') || '', 10);
+  const skip = !Number.isNaN(parsedSkip) && parsedSkip >= 0 ? parsedSkip : (page - 1) * limit;
 
   const where: Prisma.AuditLogWhereInput = {};
   if (action) where.action = action;
@@ -85,7 +93,8 @@ export async function GET(req: Request) {
     prisma.auditLog.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      take,
+      take: limit,
+      skip,
       include: {
         actor: { select: { id: true, name: true, email: true, role: true } },
       },
@@ -115,9 +124,14 @@ export async function GET(req: Request) {
       : Promise.resolve([]),
   ]);
 
+  const totalPages = totalCount > 0 ? Math.ceil(totalCount / limit) : 0;
+
   return NextResponse.json({
     logs,
     totalCount,
+    page,
+    limit,
+    totalPages,
     facets: {
       actions: distinctActions.map((a) => a.action),
       targetTypes: distinctTargets.map((t) => t.targetType),

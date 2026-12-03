@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { getAuthUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { UpdateSystemConfigSchema } from '@/shared';
 import { SystemConfigService } from '@/features/admin/services/system-config.service';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'system:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
 
 export async function PATCH(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'system:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 

@@ -2,7 +2,7 @@
 
 import { fetchWithAuth } from '@/lib/api';
 import { useAuthToken, getUserIdFromToken } from '@/lib/use-auth-token';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { subscribeCategoriesUpdated } from '@/features/issues/utils/categories';
 import {
@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { cn } from '@/lib/utils';
 import {
   Select,
@@ -87,6 +88,8 @@ export default function UsersAdminPage() {
   const [editAvailability, setEditAvailability] = useState<StaffAvailability>('AVAILABLE');
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const USERS_PAGE_SIZE = 25;
 
   const [onboardOpen, setOnboardOpen] = useState(false);
   const [onboardError, setOnboardError] = useState<string | null>(null);
@@ -103,14 +106,60 @@ export default function UsersAdminPage() {
     }
   }, []);
 
-  const { data: users = [], isLoading: isUsersLoading } = useQuery<User[]>({
-    queryKey: ['admin-users-list'],
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [roleFilter, searchQuery]);
+
+  type UsersPagedPayload = {
+    data: User[];
+    meta: { total: number; page: number; limit: number; totalPages: number };
+    counts: Record<RoleFilter, number>;
+  };
+
+  const { data: usersPage, isLoading: isUsersLoading } = useQuery<UsersPagedPayload>({
+    queryKey: ['admin-users-list', currentPage, roleFilter, searchQuery],
     queryFn: async () => {
-      const res = await fetchWithAuth('/api/users', { credentials: 'include' });
+      const qs = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(USERS_PAGE_SIZE),
+      });
+      if (roleFilter === 'SUSPENDED') {
+        qs.set('status', 'SUSPENDED');
+      } else if (roleFilter !== 'ALL') {
+        qs.set('role', roleFilter);
+      }
+      if (searchQuery.trim()) {
+        qs.set('search', searchQuery.trim());
+      }
+      const res = await fetchWithAuth(`/api/users?${qs.toString()}`, {
+        credentials: 'include',
+      });
       if (!res.ok) throw new Error('Failed to fetch users');
-      return res.json();
+      const payload = await res.json();
+      if (Array.isArray(payload)) {
+        return {
+          data: payload as User[],
+          meta: {
+            total: payload.length,
+            page: 1,
+            limit: USERS_PAGE_SIZE,
+            totalPages: 1,
+          },
+          counts: {
+            ALL: payload.length,
+            STUDENT: payload.filter((u: User) => u.role === 'STUDENT').length,
+            STAFF: payload.filter((u: User) => u.role === 'STAFF').length,
+            ADMIN: payload.filter((u: User) => u.role === 'ADMIN').length,
+            SUSPENDED: payload.filter((u: User) => u.isActive === false).length,
+          },
+        };
+      }
+      return payload as UsersPagedPayload;
     },
+    placeholderData: keepPreviousData,
   });
+
+  const users = useMemo(() => usersPage?.data ?? [], [usersPage]);
 
   const { data: departments = [], isLoading: isDeptsLoading } = useQuery<Department[]>({
     queryKey: ['admin-depts-dropdown'],
@@ -357,34 +406,24 @@ export default function UsersAdminPage() {
   const isLoading = isUsersLoading || isDeptsLoading;
 
   const roleCounts = useMemo(
-    () => ({
-      ALL: users.length,
-      STUDENT: users.filter((u) => u.role === 'STUDENT').length,
-      STAFF: users.filter((u) => u.role === 'STAFF').length,
-      ADMIN: users.filter((u) => u.role === 'ADMIN').length,
-      SUSPENDED: users.filter((u) => u.isActive === false).length,
-    }),
-    [users]
+    () =>
+      usersPage?.counts ?? {
+        ALL: users.length,
+        STUDENT: users.filter((u) => u.role === 'STUDENT').length,
+        STAFF: users.filter((u) => u.role === 'STAFF').length,
+        ADMIN: users.filter((u: User) => u.role === 'ADMIN').length,
+        SUSPENDED: users.filter((u: User) => u.isActive === false).length,
+      },
+    [usersPage?.counts, users]
   );
 
-  const filteredUsers = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return users.filter((user) => {
-      if (roleFilter === 'SUSPENDED') {
-        if (user.isActive !== false) return false;
-      } else if (roleFilter !== 'ALL' && user.role !== roleFilter) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        user.id.toLowerCase() === q ||
-        user.name.toLowerCase().includes(q) ||
-        user.email.toLowerCase().includes(q) ||
-        (user.department?.name?.toLowerCase().includes(q) ?? false) ||
-        (user.specialty?.toLowerCase().includes(q) ?? false)
-      );
-    });
-  }, [users, roleFilter, searchQuery]);
+  const filteredUsers = users;
+  const usersMeta = usersPage?.meta ?? {
+    total: users.length,
+    page: currentPage,
+    limit: USERS_PAGE_SIZE,
+    totalPages: Math.max(1, Math.ceil(users.length / USERS_PAGE_SIZE)),
+  };
 
   const filterTabs: Array<{ key: RoleFilter; label: string; count: number; alert?: boolean }> = [
     { key: 'ALL', label: 'All', count: roleCounts.ALL },
@@ -430,7 +469,7 @@ export default function UsersAdminPage() {
         </PageHeader>
 
         {/* Search + Role Filter Pills */}
-        {!isLoading && users.length > 0 && (
+        {!isLoading && (roleCounts.ALL > 0 || searchQuery.trim().length > 0 || roleFilter !== 'ALL') && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-xs">
               {filterTabs.map((tab) => (
@@ -477,7 +516,7 @@ export default function UsersAdminPage() {
 
         {isLoading ? (
           <TableSkeleton rows={6} columns={5} />
-        ) : users.length === 0 ? (
+        ) : roleCounts.ALL === 0 && !searchQuery.trim() && roleFilter === 'ALL' ? (
           <EmptyState
             icon={ShieldAlert}
             title="No users found"
@@ -490,7 +529,8 @@ export default function UsersAdminPage() {
             description="Try adjusting your role filter or search query."
           />
         ) : (
-          <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+          <div className="space-y-4">
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-left text-sm">
                 <thead className="bg-[var(--surface-mint)]/45">
@@ -813,6 +853,14 @@ export default function UsersAdminPage() {
                 </tbody>
               </table>
             </div>
+            </div>
+            <PaginationBar
+              page={usersMeta.page}
+              totalPages={Math.max(1, usersMeta.totalPages)}
+              totalItems={usersMeta.total}
+              pageSize={USERS_PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
           </div>
         )}
       </PageContainer>

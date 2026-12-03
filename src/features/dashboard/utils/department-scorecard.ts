@@ -184,6 +184,12 @@ export function buildDepartmentScorecard(
     }
   }
 
+  return finalizeScorecardRows(accumulators);
+}
+
+function finalizeScorecardRows(
+  accumulators: Map<string, MutableDeptAccumulator>
+): DepartmentScorecardRow[] {
   return Array.from(accumulators.values())
     .map<DepartmentScorecardRow>((acc) => {
       const slaEvaluated = acc.slaMetCount + acc.slaBreachedCount;
@@ -230,4 +236,62 @@ export function buildDepartmentScorecard(
       if (b.totalIssues !== a.totalIssues) return b.totalIssues - a.totalIssues;
       return a.departmentName.localeCompare(b.departmentName);
     });
+}
+
+export interface DepartmentScorecardAggregateRow {
+  assignedDepartmentId: string | null;
+  totalIssues: number;
+  activeIssues: number;
+  resolvedIssues: number;
+  rejectedIssues: number;
+  currentlyOverdueCount: number;
+  slaMetCount: number;
+  slaBreachedCount: number;
+  resolutionHoursSum: number;
+  ratingSum: number;
+  ratedCount: number;
+}
+
+export function buildDepartmentScorecardFromAggregates(
+  departments: ScorecardDepartmentInput[],
+  aggregates: DepartmentScorecardAggregateRow[]
+): DepartmentScorecardRow[] {
+  const accumulators = new Map<string, MutableDeptAccumulator>();
+
+  for (const dept of departments) {
+    if (dept.isOperational) {
+      accumulators.set(dept.id, createAccumulator(dept.id, dept.name, true));
+    }
+  }
+
+  for (const row of aggregates) {
+    const deptKey = row.assignedDepartmentId ?? '__unassigned__';
+    const matchedDept = row.assignedDepartmentId
+      ? departments.find((d) => d.id === row.assignedDepartmentId)
+      : null;
+
+    const acc =
+      accumulators.get(deptKey) ??
+      createAccumulator(
+        row.assignedDepartmentId,
+        matchedDept?.name ??
+          (row.assignedDepartmentId ? 'Archived Department' : 'Unassigned Queue'),
+        Boolean(matchedDept?.isOperational)
+      );
+
+    acc.totalIssues += Number(row.totalIssues) || 0;
+    acc.activeIssues += Number(row.activeIssues) || 0;
+    acc.resolvedIssues += Number(row.resolvedIssues) || 0;
+    acc.rejectedIssues += Number(row.rejectedIssues) || 0;
+    acc.currentlyOverdueCount += Number(row.currentlyOverdueCount) || 0;
+    acc.slaMetCount += Number(row.slaMetCount) || 0;
+    acc.slaBreachedCount += Number(row.slaBreachedCount) || 0;
+    acc.resolutionHoursSum += Number(row.resolutionHoursSum) || 0;
+    acc.ratingSum += Number(row.ratingSum) || 0;
+    acc.ratedCount += Number(row.ratedCount) || 0;
+
+    accumulators.set(deptKey, acc);
+  }
+
+  return finalizeScorecardRows(accumulators);
 }

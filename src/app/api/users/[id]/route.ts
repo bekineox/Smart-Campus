@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { normalizeEmail } from '@/lib/auth-service';
 import { createAuditLog } from '@/lib/audit';
 import { notifyDepartmentManagers } from '@/features/notifications/services/notification.service';
@@ -31,7 +32,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'users:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -346,7 +347,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'users:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 

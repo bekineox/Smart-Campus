@@ -11,12 +11,13 @@ import {
   type LeaderboardEntry,
 } from '@/features/dashboard/utils/campus-impact';
 import {
-  buildDepartmentScorecard,
+  buildDepartmentScorecardFromAggregates,
   getRangeStartDate,
   type AnalyticsRange,
+  type DepartmentScorecardAggregateRow,
 } from '@/features/dashboard/utils/department-scorecard';
+import { buildSlaBreachedWhere } from '@/features/issues/utils/issue-query';
 import {
-  getSlaHoursForPriority,
   getSlaInfo,
   slaPolicyToTargetMap,
   type SlaTargetHoursMap,
@@ -31,14 +32,8 @@ import { CLAIMABLE_POOL_PRIORITIES } from '@/features/issues/utils/issue-permiss
 
 export class DashboardService {
   /**
-   * Generates the Admin Dashboard Overview.
-   *
-   * Notes:
-   * - Keeps the current dashboard response contract.
-   * - Uses a single issue fetch for metrics that require in-memory calculations.
-   * - Uses lightweight fields wherever possible.
-   * - Keeps trending calculation in application code to avoid raw SQL/type
-   *   reconstruction and then fetches complete records only for the top 5.
+   * Generates the Admin Dashboard Overview using database-level aggregations
+   * (without loading full `Issue` history into Node memory).
    */
   static async getAdminOverview(range: AnalyticsRange = 'all') {
     const now = new Date();
@@ -67,6 +62,13 @@ export class DashboardService {
       ? await slaPolicyClient.findUnique({ where: { id: 'default' } }).catch(() => null)
       : null;
     const slaTargets = slaPolicyToTargetMap(slaPolicyRow);
+    const rangeStart = getRangeStartDate(range, now);
+    const eightMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 7, 1);
+    const activitySince = new Date(now.getFullYear(), now.getMonth() - 12, now.getDate());
+    const rangeClause = rangeStart
+      ? Prisma.sql`WHERE "createdAt" >= ${rangeStart}`
+      : Prisma.empty;
+    const scorecardDateFilter = rangeStart ? { createdAt: { gte: rangeStart } } : undefined;
 
     const [
       total,
@@ -76,7 +78,15 @@ export class DashboardService {
       categoryGroups,
       departmentGroups,
       departments,
-      dateData,
+      overdue,
+      avgResolutionRaw,
+      activityDayRows,
+      trendOpenedRows,
+      trendResolvedRows,
+      analyticsStatusGroups,
+      analyticsCategoryGroups,
+      analyticsPriorityGroups,
+      departmentScorecardRows,
       recentReports,
       issuesByAffectedCount,
       issuesByImpactLevel,
@@ -90,17 +100,131 @@ export class DashboardService {
       prisma.issue.groupBy({ by: ['category'], _count: { _all: true } }),
       prisma.issue.groupBy({ by: ['assignedDepartmentId', 'status'], _count: { _all: true } }),
       prisma.department.findMany({ select: { id: true, name: true, isOperational: true } }),
-      prisma.issue.findMany({
-        select: {
-          createdAt: true,
-          updatedAt: true,
-          status: true,
-          priority: true,
-          category: true,
-          assignedDepartmentId: true,
-          rating: true,
-        },
-      }),
+      prisma.issue.count({ where: buildSlaBreachedWhere(slaTargets, now) }),
+      prisma.$queryRaw<Array<{ avgMs: number | null }>>`
+        SELECT AVG(GREATEST(0, EXTRACT(EPOCH FROM ("updatedAt" - "createdAt")) * 1000))::float AS "avgMs"
+        FROM "Issue"
+        WHERE "status" = 'RESOLVED'
+      `,
+      prisma.$queryRaw<Array<{ year: number; month: number; day: number; count: number }>>`
+        SELECT
+          EXTRACT(YEAR FROM "createdAt")::int AS "year",
+          (EXTRACT(MONTH FROM "createdAt")::int - 1) AS "month",
+          EXTRACT(DAY FROM "createdAt")::int AS "day",
+          COUNT(*)::int AS "count"
+        FROM "Issue"
+        WHERE "createdAt" >= ${activitySince}
+        GROUP BY 1, 2, 3
+      `,
+      prisma.$queryRaw<Array<{ year: number; month: number; count: number }>>`
+        SELECT
+          EXTRACT(YEAR FROM "createdAt")::int AS "year",
+          (EXTRACT(MONTH FROM "createdAt")::int - 1) AS "month",
+          COUNT(*)::int AS "count"
+        FROM "Issue"
+        WHERE "createdAt" >= ${eightMonthsAgo}
+        GROUP BY 1, 2
+      `,
+      prisma.$queryRaw<Array<{ year: number; month: number; count: number }>>`
+        SELECT
+          EXTRACT(YEAR FROM "updatedAt")::int AS "year",
+          (EXTRACT(MONTH FROM "updatedAt")::int - 1) AS "month",
+          COUNT(*)::int AS "count"
+        FROM "Issue"
+        WHERE "status" = 'RESOLVED' AND "updatedAt" >= ${eightMonthsAgo}
+        GROUP BY 1, 2
+      `,
+      scorecardDateFilter
+        ? prisma.issue.groupBy({
+            by: ['status'],
+            where: scorecardDateFilter,
+            _count: { _all: true },
+          })
+        : Promise.resolve(null),
+      scorecardDateFilter
+        ? prisma.issue.groupBy({
+            by: ['category'],
+            where: scorecardDateFilter,
+            _count: { _all: true },
+          })
+        : Promise.resolve(null),
+      scorecardDateFilter
+        ? prisma.issue.groupBy({
+            by: ['priority'],
+            where: scorecardDateFilter,
+            _count: { _all: true },
+          })
+        : Promise.resolve(null),
+      prisma.$queryRaw<DepartmentScorecardAggregateRow[]>`
+        SELECT
+          "assignedDepartmentId",
+          COUNT(*)::int AS "totalIssues",
+          COUNT(*) FILTER (WHERE "status" NOT IN ('RESOLVED', 'REJECTED'))::int AS "activeIssues",
+          COUNT(*) FILTER (WHERE "status" = 'RESOLVED')::int AS "resolvedIssues",
+          COUNT(*) FILTER (WHERE "status" = 'REJECTED')::int AS "rejectedIssues",
+          COUNT(*) FILTER (
+            WHERE "status" NOT IN ('RESOLVED', 'REJECTED', 'VERIFICATION')
+              AND EXTRACT(EPOCH FROM (${now} - "createdAt")) / 3600.0 > (
+                CASE "priority"
+                  WHEN 'CRITICAL' THEN ${slaTargets.CRITICAL}
+                  WHEN 'HIGH' THEN ${slaTargets.HIGH}
+                  WHEN 'MEDIUM' THEN ${slaTargets.MEDIUM}
+                  ELSE ${slaTargets.LOW}
+                END
+              )
+          )::int AS "currentlyOverdueCount",
+          COUNT(*) FILTER (
+            WHERE "status" = 'RESOLVED'
+              AND GREATEST(0, EXTRACT(EPOCH FROM ("updatedAt" - "createdAt")) / 3600.0) <= (
+                CASE "priority"
+                  WHEN 'CRITICAL' THEN ${slaTargets.CRITICAL}
+                  WHEN 'HIGH' THEN ${slaTargets.HIGH}
+                  WHEN 'MEDIUM' THEN ${slaTargets.MEDIUM}
+                  ELSE ${slaTargets.LOW}
+                END
+              )
+          )::int AS "slaMetCount",
+          (
+            COUNT(*) FILTER (
+              WHERE "status" = 'RESOLVED'
+                AND GREATEST(0, EXTRACT(EPOCH FROM ("updatedAt" - "createdAt")) / 3600.0) > (
+                  CASE "priority"
+                    WHEN 'CRITICAL' THEN ${slaTargets.CRITICAL}
+                    WHEN 'HIGH' THEN ${slaTargets.HIGH}
+                    WHEN 'MEDIUM' THEN ${slaTargets.MEDIUM}
+                    ELSE ${slaTargets.LOW}
+                  END
+                )
+            )
+            +
+            COUNT(*) FILTER (
+              WHERE "status" NOT IN ('RESOLVED', 'REJECTED', 'VERIFICATION')
+                AND EXTRACT(EPOCH FROM (${now} - "createdAt")) / 3600.0 > (
+                  CASE "priority"
+                    WHEN 'CRITICAL' THEN ${slaTargets.CRITICAL}
+                    WHEN 'HIGH' THEN ${slaTargets.HIGH}
+                    WHEN 'MEDIUM' THEN ${slaTargets.MEDIUM}
+                    ELSE ${slaTargets.LOW}
+                  END
+                )
+            )
+          )::int AS "slaBreachedCount",
+          COALESCE(
+            SUM(
+              CASE
+                WHEN "status" = 'RESOLVED'
+                THEN GREATEST(0, EXTRACT(EPOCH FROM ("updatedAt" - "createdAt")) / 3600.0)
+                ELSE 0
+              END
+            ),
+            0
+          )::float AS "resolutionHoursSum",
+          COALESCE(SUM(CASE WHEN "rating" BETWEEN 1 AND 5 THEN "rating" ELSE 0 END), 0)::int AS "ratingSum",
+          COUNT(*) FILTER (WHERE "rating" BETWEEN 1 AND 5)::int AS "ratedCount"
+        FROM "Issue"
+        ${rangeClause}
+        GROUP BY "assignedDepartmentId"
+      `,
       prisma.issue.findMany({ orderBy: { createdAt: 'desc' }, take: 5, include: listIncludes }),
       prisma.issue.findMany({ orderBy: { affectedStudentsCount: 'desc' }, take: 10, include: listIncludes }),
       prisma.issue.findMany({ orderBy: { impactLevel: 'desc' }, take: 10, include: listIncludes }),
@@ -163,46 +287,29 @@ export class DashboardService {
     const escalationRate = total ? Math.round((critical / total) * 100) : 0;
     const engagementRate = total ? Math.min(100, Math.round((totalVotes / total) * 25)) : 0;
 
-    // ⚡ Bolt: Single O(n) pass over dateData using traditional for loop for performance
     const activityLevels: Record<string, number> = {};
-    const trendMap = new Map<string, { opened: number; resolved: number }>();
-    let overdue = 0;
-    let totalResolutionMs = 0;
-    let resolvedDurationCount = 0;
-    const nowMs = now.getTime();
-
-    for (let i = 0, len = dateData.length; i < len; i++) {
-      const item = dateData[i];
-      const createdAt = item.createdAt; // Already Date object from Prisma
-      const createdYear = createdAt.getFullYear();
-      const createdMonth = createdAt.getMonth();
-
-      const activityKey = `${createdYear}-${createdMonth}-${createdAt.getDate()}`;
-      activityLevels[activityKey] = (activityLevels[activityKey] ?? 0) + 1;
-
-      const trendKey = `${createdYear}-${createdMonth}`;
-      const trendEntry = trendMap.get(trendKey) ?? { opened: 0, resolved: 0 };
-      trendEntry.opened++;
-      trendMap.set(trendKey, trendEntry);
-
-      if (item.status === 'RESOLVED') {
-        const updatedAt = item.updatedAt; // Already Date object from Prisma
-        const resolvedKey = `${updatedAt.getFullYear()}-${updatedAt.getMonth()}`;
-        const resolvedEntry = trendMap.get(resolvedKey) ?? { opened: 0, resolved: 0 };
-        resolvedEntry.resolved++;
-        trendMap.set(resolvedKey, resolvedEntry);
-
-        totalResolutionMs += Math.max(0, updatedAt.getTime() - createdAt.getTime());
-        resolvedDurationCount++;
-      } else if (item.status !== 'REJECTED' && item.status !== 'VERIFICATION') {
-        const targetHours = getSlaHoursForPriority(item.priority, slaTargets);
-        if (nowMs - createdAt.getTime() > targetHours * 60 * 60 * 1000) {
-          overdue++;
-        }
-      }
+    for (const row of activityDayRows) {
+      activityLevels[`${row.year}-${row.month}-${row.day}`] = Number(row.count) || 0;
     }
 
-    const averageResolutionTimeMs = resolvedDurationCount > 0 ? totalResolutionMs / resolvedDurationCount : 0;
+    const trendMap = new Map<string, { opened: number; resolved: number }>();
+    for (const row of trendOpenedRows) {
+      const key = `${row.year}-${row.month}`;
+      const existing = trendMap.get(key) ?? { opened: 0, resolved: 0 };
+      existing.opened = Number(row.count) || 0;
+      trendMap.set(key, existing);
+    }
+    for (const row of trendResolvedRows) {
+      const key = `${row.year}-${row.month}`;
+      const existing = trendMap.get(key) ?? { opened: 0, resolved: 0 };
+      existing.resolved = Number(row.count) || 0;
+      trendMap.set(key, existing);
+    }
+
+    const averageResolutionTimeMs =
+      avgResolutionRaw[0]?.avgMs !== null && avgResolutionRaw[0]?.avgMs !== undefined
+        ? Number(avgResolutionRaw[0].avgMs)
+        : 0;
 
     const trend = Array.from({ length: 8 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
@@ -251,7 +358,6 @@ export class DashboardService {
 
     const departmentPerformance = Array.from(departmentTotals.values())
       .sort((a, b) => b.total - a.total)
-      .slice(0, 6)
       .map((item) => ({
         ...item,
         resolutionRate: item.total ? Math.round((item.resolved / item.total) * 100) : 0,
@@ -279,11 +385,6 @@ export class DashboardService {
 
     const activeQueue = active;
 
-    const rangeStart = getRangeStartDate(range, now);
-    const analyticsIssues = rangeStart
-      ? dateData.filter((item) => item.createdAt.getTime() >= rangeStart.getTime())
-      : dateData;
-
     const analyticsStatus = {
       REPORTED: 0,
       ASSIGNED: 0,
@@ -303,17 +404,27 @@ export class DashboardService {
       CRITICAL: 0,
     };
 
-    for (const item of analyticsIssues) {
-      if (item.status in analyticsStatus) {
-        analyticsStatus[item.status as keyof typeof analyticsStatus] += 1;
+    for (const g of analyticsStatusGroups ?? []) {
+      if (g.status in analyticsStatus) {
+        analyticsStatus[g.status as keyof typeof analyticsStatus] = g._count._all;
       }
-      analyticsCategory[item.category] = (analyticsCategory[item.category] ?? 0) + 1;
-      if (item.priority in analyticsPriority) {
-        analyticsPriority[item.priority as keyof typeof analyticsPriority] += 1;
+    }
+    for (const g of analyticsCategoryGroups ?? []) {
+      analyticsCategory[g.category] = (analyticsCategory[g.category] ?? 0) + g._count._all;
+    }
+    for (const g of analyticsPriorityGroups ?? []) {
+      if (g.priority in analyticsPriority) {
+        analyticsPriority[g.priority as keyof typeof analyticsPriority] = g._count._all;
       }
     }
 
-    const analyticsTotal = analyticsIssues.length;
+    const analyticsTotal =
+      analyticsStatus.REPORTED +
+      analyticsStatus.ASSIGNED +
+      analyticsStatus.IN_PROGRESS +
+      analyticsStatus.VERIFICATION +
+      analyticsStatus.RESOLVED +
+      analyticsStatus.REJECTED;
     const analyticsActiveQueue =
       analyticsStatus.REPORTED +
       analyticsStatus.ASSIGNED +
@@ -323,11 +434,9 @@ export class DashboardService {
       ? Math.round((analyticsStatus.RESOLVED / analyticsTotal) * 100)
       : 0;
 
-    const departmentScorecard = buildDepartmentScorecard(
+    const departmentScorecard = buildDepartmentScorecardFromAggregates(
       departments,
-      analyticsIssues,
-      now,
-      slaTargets
+      departmentScorecardRows
     );
 
     return {

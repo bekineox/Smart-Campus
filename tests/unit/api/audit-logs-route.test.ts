@@ -86,4 +86,31 @@ describe('GET /api/audit-logs', () => {
     expect(body.facets.actions).toEqual(['admin.issue.update', 'admin.user.update_scope']);
     expect(body.facets.targetTypes).toEqual(['Issue', 'User']);
   });
+
+  it('supports page and limit pagination parameters and returns totalPages', async () => {
+    mocks.getAuthUser.mockResolvedValue({ id: 'admin-1', role: 'ADMIN' });
+    mocks.prismaFindMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+    mocks.prismaCount.mockResolvedValueOnce(135);
+
+    const res = await GET(
+      new Request('http://localhost/api/audit-logs?format=paged&page=2&limit=50')
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mocks.prismaFindMany).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        take: 50,
+        skip: 50,
+      })
+    );
+    expect(body.page).toBe(2);
+    expect(body.limit).toBe(50);
+    expect(body.totalCount).toBe(135);
+    expect(body.totalPages).toBe(3);
+  });
 });

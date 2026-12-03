@@ -4,7 +4,11 @@ import { getAuthUser } from '@/lib/auth';
 import { IssueService } from '@/features/issues/services/issue.service';
 import { getLatestBlockersForIssues } from '@/features/issues/services/work-blocker.service';
 import { isBlockerEligibleStatus } from '@/features/issues/utils/work-blocker';
-import { buildIssuesWhereClause } from '@/features/issues/utils/issue-query';
+import {
+  buildIssuesWhereClause,
+  buildSlaBreachedWhere,
+} from '@/features/issues/utils/issue-query';
+import { slaPolicyToTargetMap } from '@/features/issues/utils/sla';
 import {
   canViewParticipantEmails,
   sanitizeIssueParticipants,
@@ -30,21 +34,64 @@ export async function GET(req: Request) {
   const page = Math.max(Number.isNaN(parsedPage) ? 1 : parsedPage, 1);
   const skip = (page - 1) * limit;
 
-  const validSortBy = ['impactLevel', 'affectedStudentsCount', 'supportVotesCount', 'createdAt'] as const;
-  const isValidSortBy = (v: string | undefined): v is typeof validSortBy[number] =>
-    v !== undefined && validSortBy.includes(v as typeof validSortBy[number]);
+  const validSortBy = [
+    'impactLevel',
+    'affectedStudentsCount',
+    'supportVotesCount',
+    'createdAt',
+    'priority',
+  ] as const;
+  const isValidSortBy = (v: string | undefined): v is (typeof validSortBy)[number] =>
+    v !== undefined && validSortBy.includes(v as (typeof validSortBy)[number]);
 
   const order = sortOrder === 'asc' ? 'asc' : 'desc';
-  const where = buildIssuesWhereClause(user, searchParams);
+  const needSlaTargets =
+    searchParams.get('breached') === 'true' || searchParams.get('includeCounts') === 'true';
+
+  const slaPolicyClient = (
+    prisma as unknown as {
+      slaPolicy?: {
+        findUnique?: (args: { where: { id: string } }) => Promise<{
+          criticalHours: number;
+          highHours: number;
+          mediumHours: number;
+          lowHours: number;
+        } | null>;
+      };
+    }
+  ).slaPolicy;
+
+  const slaPolicyRow =
+    needSlaTargets && typeof slaPolicyClient?.findUnique === 'function'
+      ? await slaPolicyClient.findUnique({ where: { id: 'default' } }).catch(() => null)
+      : null;
+  const slaTargets = slaPolicyToTargetMap(slaPolicyRow);
+
+  const where = buildIssuesWhereClause(user, searchParams, slaTargets);
 
   const orderBy: Prisma.IssueOrderByWithRelationInput[] =
-    isValidSortBy(sortBy) && sortBy !== 'createdAt'
-      ? [{ [sortBy]: order }, { createdAt: 'desc' }]
-      : [{ createdAt: isValidSortBy(sortBy) ? order : 'desc' }];
+    sortBy === 'priority'
+      ? [{ priority: order }, { createdAt: 'asc' }]
+      : isValidSortBy(sortBy) && sortBy !== 'createdAt'
+        ? [{ [sortBy]: order }, { createdAt: 'desc' }]
+        : [{ createdAt: isValidSortBy(sortBy) ? order : 'desc' }];
 
   const includeEmails = canViewParticipantEmails(user);
+  const includeCounts = searchParams.get('includeCounts') === 'true';
+  const baseRoleWhere = includeCounts
+    ? buildIssuesWhereClause(user, new URLSearchParams(), slaTargets)
+    : {};
 
-  const [total, issues] = await Promise.all([
+  const combineWhere = (...extra: Prisma.IssueWhereInput[]): Prisma.IssueWhereInput => {
+    const parts = [baseRoleWhere, ...extra].filter(
+      (part) => Object.keys(part).length > 0
+    );
+    if (parts.length === 0) return {};
+    if (parts.length === 1) return parts[0];
+    return { AND: parts };
+  };
+
+  const [total, issues, countsPayload] = await Promise.all([
     prisma.issue.count({ where }),
     prisma.issue.findMany({
       where,
@@ -84,6 +131,39 @@ export async function GET(req: Request) {
         },
       },
     }),
+    includeCounts
+      ? Promise.all([
+          prisma.issue.count({
+            where: combineWhere({ status: { notIn: ['RESOLVED', 'REJECTED'] } }),
+          }),
+          prisma.issue.count({
+            where: combineWhere({
+              status: { notIn: ['RESOLVED', 'REJECTED'] },
+              assignedDepartmentId: null,
+            }),
+          }),
+          prisma.issue.count({
+            where: combineWhere(buildSlaBreachedWhere(slaTargets)),
+          }),
+          prisma.issue.count({
+            where: combineWhere({
+              status: { notIn: ['RESOLVED', 'REJECTED'] },
+              priority: 'CRITICAL',
+            }),
+          }),
+          prisma.issue.count({
+            where: combineWhere({ status: { in: ['RESOLVED', 'REJECTED'] } }),
+          }),
+          prisma.issue.count({ where: baseRoleWhere }),
+        ]).then(([active, unassigned, breached, critical, resolved, all]) => ({
+          active,
+          unassigned,
+          breached,
+          critical,
+          resolved,
+          all,
+        }))
+      : Promise.resolve(undefined),
   ]);
 
   const blockerMap = await getLatestBlockersForIssues(issues.map((i) => i.id));
@@ -110,7 +190,8 @@ export async function GET(req: Request) {
       page,
       limit,
       totalPages,
-    }
+    },
+    ...(countsPayload ? { counts: countsPayload } : {}),
   });
 }
 

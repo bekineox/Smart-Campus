@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { getAuthUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { UpdateSlaPolicySchema } from '@/shared';
 import { SlaPolicyService } from '@/features/routing/services/sla-policy.service';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'sla:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'sla:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 

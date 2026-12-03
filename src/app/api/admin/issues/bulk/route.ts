@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser, getClientIp } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { AdminBulkTriageSchema } from '@/shared';
 import {
   createNotification,
@@ -30,7 +31,7 @@ function getBulkStatusMessage(status: string, title: string): string | null {
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || user.role !== 'ADMIN' || !hasPermission(user.role, 'issues:assign')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 

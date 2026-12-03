@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import {
   AlertOctagon,
   Clock,
@@ -17,6 +17,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { PaginationBar } from '@/components/ui/pagination-bar';
 import { fetchWithAuth } from '@/lib/api';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import type { AdvisoryAudience, AdvisorySeverity } from '@/shared';
@@ -106,6 +107,8 @@ export default function AnnouncementsPage() {
   const [pendingDeleteAdvisory, setPendingDeleteAdvisory] = useState<CampusAdvisoryRecord | null>(
     null
   );
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 15;
 
   const { data: departments = [] } = useQuery<DepartmentOption[]>({
     queryKey: ['departments'],
@@ -123,16 +126,23 @@ export default function AnnouncementsPage() {
 
   const { data: advisoriesData, isLoading: isLogsLoading } = useQuery<{
     advisories: CampusAdvisoryRecord[];
+    totalCount?: number;
+    page?: number;
+    totalPages?: number;
   }>({
-    queryKey: ['admin-advisories'],
+    queryKey: ['admin-advisories', currentPage],
     queryFn: async () => {
-      const res = await fetchWithAuth('/api/advisories?scope=all');
+      const res = await fetchWithAuth(`/api/advisories?scope=all&page=${currentPage}&limit=${PAGE_SIZE}`);
       if (!res.ok) throw new Error('Failed to fetch campus advisories');
       return res.json();
     },
+    placeholderData: keepPreviousData,
   });
 
   const advisories = advisoriesData?.advisories ?? [];
+  const totalAdvisories = advisoriesData?.totalCount ?? advisories.length;
+  const totalAdvisoryPages =
+    advisoriesData?.totalPages ?? Math.max(1, Math.ceil(totalAdvisories / PAGE_SIZE));
 
   const dispatchMutation = useMutation({
     mutationFn: async () => {
@@ -744,6 +754,13 @@ export default function AnnouncementsPage() {
                 )}
               </CardContent>
             </Card>
+            <PaginationBar
+              page={advisoriesData?.page ?? currentPage}
+              totalPages={Math.max(1, totalAdvisoryPages)}
+              totalItems={totalAdvisories}
+              pageSize={PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
           </div>
         </div>
       </PageContainer>

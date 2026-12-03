@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { getAuthUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { IssueCategoryEnum, UpsertRoutingRuleSchema } from '@/shared';
 import { RoutingService } from '@/features/routing/services/routing.service';
 
 export async function GET(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'routing:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -24,7 +25,7 @@ export async function GET(req: Request) {
 
 export async function PUT(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'routing:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 
@@ -53,7 +54,7 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'routing:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 

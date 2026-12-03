@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { createAuditLog } from '@/lib/audit';
 import { notificationEmitter } from '@/lib/events';
 import { CreateCampusAdvisorySchema } from '@/shared';
@@ -13,25 +14,44 @@ import {
 } from '@/features/notifications/utils/advisory-targeting';
 
 export async function GET(req: Request) {
-  const scope = new URL(req.url).searchParams.get('scope') ?? 'active';
+  const { searchParams } = new URL(req.url);
+  const scope = searchParams.get('scope') ?? 'active';
 
   try {
     if (scope === 'all') {
       const user = await getAuthUser(req);
-      if (!user || user.role !== 'ADMIN') {
+      if (!user || !hasPermission(user.role, 'announcements:manage')) {
         return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
       }
 
-      const advisories = await prisma.campusAdvisory.findMany({
-        orderBy: { createdAt: 'desc' },
-        take: 30,
-        include: {
-          department: { select: { id: true, name: true } },
-          createdBy: { select: { id: true, name: true, email: true } },
-        },
-      });
+      const parsedLimit = parseInt(searchParams.get('limit') || '20', 10);
+      const limit = Math.min(Math.max(Number.isNaN(parsedLimit) ? 20 : parsedLimit, 1), 100);
+      const parsedPage = parseInt(searchParams.get('page') || '1', 10);
+      const page = Math.max(Number.isNaN(parsedPage) ? 1 : parsedPage, 1);
+      const skip = (page - 1) * limit;
 
-      return NextResponse.json({ advisories });
+      const [totalCount, advisories] = await Promise.all([
+        prisma.campusAdvisory.count(),
+        prisma.campusAdvisory.findMany({
+          orderBy: { createdAt: 'desc' },
+          take: limit,
+          skip,
+          include: {
+            department: { select: { id: true, name: true } },
+            createdBy: { select: { id: true, name: true, email: true } },
+          },
+        }),
+      ]);
+
+      const totalPages = totalCount > 0 ? Math.ceil(totalCount / limit) : 0;
+
+      return NextResponse.json({
+        advisories,
+        totalCount,
+        page,
+        limit,
+        totalPages,
+      });
     }
 
     const user = await getAuthUser(req).catch(() => null);
@@ -66,7 +86,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const user = await getAuthUser(req);
-  if (!user || user.role !== 'ADMIN') {
+  if (!user || !hasPermission(user.role, 'announcements:manage')) {
     return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
   }
 

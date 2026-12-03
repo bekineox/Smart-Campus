@@ -2,6 +2,11 @@ import type { IssueStatus, Priority, Prisma } from '@prisma/client';
 import { toCategoryKey } from '@/features/issues/utils/categories';
 import { buildZonesLocationWhere } from '@/features/issues/utils/building-watch';
 import {
+  getSlaHoursForPriority,
+  slaPolicyToTargetMap,
+  type SlaTargetHoursMap,
+} from '@/features/issues/utils/sla';
+import {
   CLAIMABLE_POOL_PRIORITIES,
   CLAIMABLE_POOL_STATUSES,
 } from '@/features/issues/utils/issue-permissions';
@@ -29,14 +34,37 @@ const VALID_PRIORITIES = new Set<Priority>([
   'CRITICAL',
 ]);
 
+export function buildSlaBreachedWhere(
+  slaTargets: SlaTargetHoursMap = slaPolicyToTargetMap(null),
+  now: Date = new Date()
+): Prisma.IssueWhereInput {
+  const priorities: Priority[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+  const nowMs = now.getTime();
+  return {
+    AND: [
+      { status: { notIn: ['RESOLVED', 'REJECTED', 'VERIFICATION'] } },
+      {
+        OR: priorities.map((priority) => ({
+          priority,
+          createdAt: {
+            lt: new Date(nowMs - getSlaHoursForPriority(priority, slaTargets) * 60 * 60 * 1000),
+          },
+        })),
+      },
+    ],
+  };
+}
+
 /**
  * Builds a strict Prisma `IssueWhereInput` combining mandatory role-visibility
  * boundaries with optional server-side filter parameters (`status`, `category`,
- * `priority`, `departmentId`, `unassigned`, `scope`, `building`, `search`).
+ * `priority`, `departmentId`, `unassigned`, `assignment`, `breached`, `scope`,
+ * `building`, `search`).
  */
 export function buildIssuesWhereClause(
   user: IssueQueryUser,
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
+  slaTargets?: SlaTargetHoursMap
 ): Prisma.IssueWhereInput {
   const clauses: Prisma.IssueWhereInput[] = [];
 
@@ -123,6 +151,17 @@ export function buildIssuesWhereClause(
     } else {
       clauses.push({ assignedDepartmentId: null });
     }
+  }
+
+  const assignment = searchParams.get('assignment')?.trim().toLowerCase();
+  if (assignment === 'unassigned') {
+    clauses.push({ assignedStaffId: null });
+  } else if (assignment === 'assigned') {
+    clauses.push({ assignedStaffId: { not: null } });
+  }
+
+  if (searchParams.get('breached') === 'true') {
+    clauses.push(buildSlaBreachedWhere(slaTargets ?? slaPolicyToTargetMap(null)));
   }
 
   const scope = searchParams.get('scope')?.trim().toLowerCase();

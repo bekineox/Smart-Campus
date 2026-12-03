@@ -208,4 +208,74 @@ describe('AdminAllIssuesPage (/admin/issues)', () => {
       );
     });
   });
+
+  it('requests page 2 from the server with page=2 and limit=25 when paginating', async () => {
+    const now = new Date().toISOString();
+    fetchMock.mockImplementation((url: string) => {
+      if (url.startsWith('/api/issues')) {
+        const parsed = new URL(url, 'http://localhost');
+        const page = Number(parsed.searchParams.get('page') || '1');
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: [
+                {
+                  id: `issue-page-${page}`,
+                  title: `Page ${page} ticket`,
+                  description: 'Server paginated issue.',
+                  category: 'WATER',
+                  status: 'REPORTED',
+                  priority: 'MEDIUM',
+                  location: 'Dorm B',
+                  assignedDepartmentId: null,
+                  assignedDepartment: null,
+                  createdAt: now,
+                  updatedAt: now,
+                },
+              ],
+              meta: { total: 40, page, limit: 25, totalPages: 2 },
+              counts: {
+                active: 40,
+                unassigned: 10,
+                breached: 2,
+                critical: 3,
+                resolved: 5,
+                all: 45,
+              },
+            }),
+            { status: 200 }
+          )
+        );
+      }
+      if (url === '/api/auth/departments') {
+        return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+      }
+      if (url === '/api/admin/sla-policy') {
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }));
+      }
+      if (url === '/api/categories') {
+        return Promise.resolve(
+          new Response(JSON.stringify({ categories: [], reportable: [] }), { status: 200 })
+        );
+      }
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    });
+
+    renderWithQuery(<AdminAllIssuesPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Page 1 ticket')).toBeInTheDocument();
+    });
+
+    const nextPageBtn = screen.getByRole('button', { name: /Next/i });
+    fireEvent.click(nextPageBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText('Page 2 ticket')).toBeInTheDocument();
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('page=2'),
+      expect.any(Object)
+    );
+  });
 });

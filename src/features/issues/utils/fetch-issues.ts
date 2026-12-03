@@ -7,6 +7,15 @@ export interface IssuesPageMeta {
   totalPages: number;
 }
 
+export interface IssueTabCounts {
+  active: number;
+  unassigned: number;
+  breached: number;
+  critical: number;
+  resolved: number;
+  all: number;
+}
+
 export interface FetchIssuesParams {
   page?: number;
   limit?: number;
@@ -15,6 +24,9 @@ export interface FetchIssuesParams {
   priority?: string;
   departmentId?: string;
   unassigned?: boolean;
+  assignment?: string;
+  breached?: boolean;
+  includeCounts?: boolean;
   scope?: 'mine' | 'supported';
   building?: string;
   search?: string;
@@ -31,6 +43,9 @@ function buildIssuesUrl(params: FetchIssuesParams = {}): string {
   if (params.priority) qs.set('priority', params.priority);
   if (params.departmentId) qs.set('departmentId', params.departmentId);
   if (params.unassigned) qs.set('unassigned', 'true');
+  if (params.assignment && params.assignment !== 'all') qs.set('assignment', params.assignment);
+  if (params.breached) qs.set('breached', 'true');
+  if (params.includeCounts) qs.set('includeCounts', 'true');
   if (params.scope) qs.set('scope', params.scope);
   if (params.building) qs.set('building', params.building);
   if (params.search) qs.set('search', params.search);
@@ -48,7 +63,7 @@ function buildIssuesUrl(params: FetchIssuesParams = {}): string {
 export async function fetchIssuesPage<T = Record<string, unknown>>(
   params: FetchIssuesParams = {},
   options?: { onUnauthorized?: () => void }
-): Promise<{ data: T[]; meta: IssuesPageMeta }> {
+): Promise<{ data: T[]; meta: IssuesPageMeta; counts?: IssueTabCounts }> {
   const response = await fetchWithAuth(buildIssuesUrl(params), {
     credentials: 'include',
   });
@@ -81,36 +96,38 @@ export async function fetchIssuesPage<T = Record<string, unknown>>(
     totalPages: 1,
   };
 
-  return { data: rows, meta };
+  return { data: rows, meta, counts: payload?.counts };
 }
 
 /**
- * Fetches all pages matching `params` (capped at `maxPages` * 100 rows) so portal
- * directories and aggregate counters never silently truncate at 50 items.
+ * Fetches all pages matching `params` without silently truncating older records.
+ * Batches requests to avoid overwhelming the browser or server.
  */
 export async function fetchAllIssues<T = Record<string, unknown>>(
   params: Omit<FetchIssuesParams, 'page'> = {},
   options?: { onUnauthorized?: () => void; maxPages?: number }
 ): Promise<T[]> {
   const limit = Math.min(Math.max(params.limit ?? 100, 1), 100);
-  const maxPages = options?.maxPages ?? 10;
-
   const first = await fetchIssuesPage<T>({ ...params, page: 1, limit }, options);
   const allRows: T[] = [...first.data];
 
-  const remainingPages = Math.min(first.meta.totalPages || 1, maxPages);
-  if (remainingPages <= 1) {
+  const totalPages = Math.max(first.meta.totalPages || 1, 1);
+  const targetPages = options?.maxPages ? Math.min(totalPages, options.maxPages) : totalPages;
+  if (targetPages <= 1) {
     return allRows;
   }
 
-  const pagePromises: Promise<{ data: T[]; meta: IssuesPageMeta }>[] = [];
-  for (let page = 2; page <= remainingPages; page += 1) {
-    pagePromises.push(fetchIssuesPage<T>({ ...params, page, limit }, options));
-  }
-
-  const restPages = await Promise.all(pagePromises);
-  for (const pageResult of restPages) {
-    allRows.push(...pageResult.data);
+  const CONCURRENCY = 5;
+  for (let start = 2; start <= targetPages; start += CONCURRENCY) {
+    const end = Math.min(start + CONCURRENCY - 1, targetPages);
+    const batch: Promise<{ data: T[]; meta: IssuesPageMeta }>[] = [];
+    for (let page = start; page <= end; page += 1) {
+      batch.push(fetchIssuesPage<T>({ ...params, page, limit }, options));
+    }
+    const results = await Promise.all(batch);
+    for (const pageResult of results) {
+      allRows.push(...pageResult.data);
+    }
   }
 
   return allRows;
