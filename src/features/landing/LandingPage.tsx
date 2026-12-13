@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { LandingHeader } from '@/features/landing/components/LandingHeader';
 import { UnionHeroSection } from '@/features/landing/components/UnionHeroSection';
 import { CorePillarsGrid } from '@/features/landing/components/CorePillarsGrid';
@@ -159,40 +160,42 @@ export function LandingPage() {
   const resolvedIssuesCount = liveOverview ? liveOverview.resolvedCount : 48;
 
   return (
-    <div className="min-h-screen bg-[#F5F9F7] text-[#051F20] antialiased selection:bg-[#CFF5EA] selection:text-[#051F20] [--background:#F5F9F7] [--foreground:#051F20] [--card:#FFFFFF] [--card-foreground:#051F20] [--primary:#0F6B5B] [--primary-hover:#0F3D36] [--primary-foreground:#FFFFFF] [--secondary:#EAF4EE] [--secondary-foreground:#235347] [--muted:#EDF5F0] [--muted-foreground:#3E5C50] [--accent:#CFF5EA] [--accent-foreground:#0B2B26] [--border:#D7E7DE] [--input:#D7E7DE] [--ring:#0F6B5B] [--surface-mint:#DAF1DE] [--surface-mint-border:#8EB69B]">
-      <LandingHeader />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F5F9F7] text-[#051F20] antialiased selection:bg-[#CFF5EA] selection:text-[#051F20] [--background:#F5F9F7] [--foreground:#051F20] [--card:#FFFFFF] [--card-foreground:#051F20] [--primary:#0F6B5B] [--primary-hover:#0F3D36] [--primary-foreground:#FFFFFF] [--secondary:#EAF4EE] [--secondary-foreground:#235347] [--muted:#EDF5F0] [--muted-foreground:#3E5C50] [--accent:#CFF5EA] [--accent-foreground:#0B2B26] [--border:#D7E7DE] [--input:#D7E7DE] [--ring:#0F6B5B] [--surface-mint:#DAF1DE] [--surface-mint-border:#8EB69B]">
+        <LandingHeader />
 
-      <main
-        id="top"
-        className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[1440px] bg-[#F5F9F7] px-4 pt-8 sm:px-8 sm:pt-10"
-      >
-        <div className="flex w-full flex-col">
-          <UnionHeroSection
-            advisories={liveAdvisories}
-            hasLiveAdvisories={liveAdvisories.length > 0}
-            openIssuesCount={openIssuesCount}
-            resolvedIssuesCount={resolvedIssuesCount}
-          />
+        <main
+          id="top"
+          className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[1440px] bg-[#F5F9F7] px-4 pt-8 sm:px-8 sm:pt-10"
+        >
+          <div className="flex w-full flex-col">
+            <UnionHeroSection
+              advisories={liveAdvisories}
+              hasLiveAdvisories={liveAdvisories.length > 0}
+              openIssuesCount={openIssuesCount}
+              resolvedIssuesCount={resolvedIssuesCount}
+            />
 
-          <CorePillarsGrid
-            eventsCount={UPCOMING_EVENTS.length}
-            clubsCount={CLUB_DIRECTORY.length}
-            proposalsCount={STUDENT_PROPOSALS.length}
-            resolvedIssuesCount={resolvedIssuesCount}
-            openIssuesCount={openIssuesCount}
-          />
+            <CorePillarsGrid
+              eventsCount={UPCOMING_EVENTS.length}
+              clubsCount={CLUB_DIRECTORY.length}
+              proposalsCount={STUDENT_PROPOSALS.length}
+              resolvedIssuesCount={resolvedIssuesCount}
+              openIssuesCount={openIssuesCount}
+            />
 
-          <EventsAndClubsSection />
+            <EventsAndClubsSection />
 
-          <StudentVoiceSection />
+            <StudentVoiceSection />
 
-          <CampusCareShowcaseSection liveOverview={liveOverview} />
+            <CampusCareShowcaseSection liveOverview={liveOverview} />
 
-          <RepsAndResourcesSection />
-        </div>
-      </main>
+            <RepsAndResourcesSection />
+          </div>
+        </main>
 
-      <LandingFooter />
-    </div>
+        <LandingFooter />
+      </div>
+    </MotionConfig>
   );
 }

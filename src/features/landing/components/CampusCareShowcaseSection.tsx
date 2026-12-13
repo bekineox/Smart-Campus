@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Building2,
   Check,
@@ -22,10 +22,12 @@ import {
   User,
   Utensils,
   Wrench,
+  X,
 } from 'lucide-react';
 import {
   BOARD_CATEGORIES,
   BOARD_ISSUES,
+  EASE_OUT,
   LIFECYCLE_STAGES,
   MAP_MARKERS,
   fadeUp,
@@ -59,6 +61,7 @@ function CardLocationIcon({ type }: { type: BoardIssueCard['icon'] }) {
 }
 
 export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSectionProps) {
+  const reduceMotion = useReducedMotion();
   const [selectedMarkerId, setSelectedMarkerId] = useState<string>('dorm-a');
   const [mapZoom, setMapZoom] = useState<number>(1);
   const [mapStatusFilter, setMapStatusFilter] = useState<'ALL' | 'primary' | 'secondary' | 'error'>(
@@ -124,7 +127,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
     >
       {/* Transparency Header + Monthly Impact Strip */}
       <motion.div
-        initial="hidden"
+        initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
         variants={fadeUp}
@@ -185,10 +188,10 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
 
       {/* INTERACTIVE CAMPUS ACTIVITY MAP */}
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(16px)' }}
+        whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
         viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.5, ease: EASE_OUT }}
         className="relative mx-auto w-full overflow-hidden rounded-xl border border-[#D7E7DE] bg-white shadow-card-hover"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D7E7DE] bg-[#EDF5F0] px-4 py-2.5">
@@ -211,7 +214,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                 setMapStatusFilter((prev) => (prev === 'primary' ? 'ALL' : 'primary'))
               }
               aria-pressed={mapStatusFilter === 'primary'}
-              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+              className={`pressable inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
                 mapStatusFilter === 'primary'
                   ? 'bg-[#BFEFD9] text-[#0B2B26]'
                   : 'text-[#3E5C50] hover:bg-[#EAF4EE]'
@@ -226,7 +229,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                 setMapStatusFilter((prev) => (prev === 'secondary' ? 'ALL' : 'secondary'))
               }
               aria-pressed={mapStatusFilter === 'secondary'}
-              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+              className={`pressable inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
                 mapStatusFilter === 'secondary'
                   ? 'bg-[#CFF5EA] text-[#0F3D36]'
                   : 'text-[#3E5C50] hover:bg-[#EAF4EE]'
@@ -239,7 +242,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
               type="button"
               onClick={() => setMapStatusFilter((prev) => (prev === 'error' ? 'ALL' : 'error'))}
               aria-pressed={mapStatusFilter === 'error'}
-              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+              className={`pressable inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
                 mapStatusFilter === 'error'
                   ? 'bg-[#FFE4E6] text-[#BE123C]'
                   : 'text-[#3E5C50] hover:bg-[#EAF4EE]'
@@ -253,8 +256,10 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
 
         <div className="relative flex h-[480px] w-full select-none items-center justify-center overflow-hidden bg-[#F5F9F7] p-4 sm:h-[520px]">
           <motion.div
-            animate={{ scale: mapZoom }}
-            transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+            animate={{ transform: `scale(${mapZoom})` }}
+            transition={
+              reduceMotion ? { duration: 0 } : { type: 'spring', duration: 0.45, bounce: 0.15 }
+            }
             className="relative h-full w-full"
           >
             <svg
@@ -283,9 +288,10 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                 stroke="#8EB69B"
                 strokeDasharray="5 5"
                 strokeWidth="1.4"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 1.5, ease: 'easeOut' }}
+                initial={reduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 1.1, ease: EASE_OUT }}
               />
 
               <path
@@ -388,28 +394,29 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                   >
                     {marker.tone !== 'primary' ? (
                       <>
+                        {!reduceMotion && (
+                          <span
+                            className={`absolute inline-flex h-7 w-7 animate-ping rounded-full opacity-65 ${
+                              marker.tone === 'error' ? 'bg-[#FFE4E6]' : 'bg-[#1CA88A]'
+                            }`}
+                          />
+                        )}
                         <span
-                          className={`absolute inline-flex h-7 w-7 animate-ping rounded-full opacity-65 ${
-                            marker.tone === 'error' ? 'bg-[#FFE4E6]' : 'bg-[#1CA88A]'
-                          }`}
-                        />
-                        <span
-                          className={`relative inline-flex h-3.5 w-3.5 rounded-full ring-2 ring-white transition-transform group-hover:scale-125 ${
+                          className={`relative inline-flex h-3.5 w-3.5 rounded-full ring-2 ring-white transition-transform duration-150 group-hover:scale-125 ${
                             marker.tone === 'error' ? 'bg-[#BE123C]' : 'bg-teal-600'
                           }`}
                         />
                       </>
                     ) : (
-                      <span className="relative inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#0F6B5B] text-white shadow-xs ring-2 ring-white transition-transform group-hover:scale-125">
+                      <span className="relative inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#0F6B5B] text-white shadow-xs ring-2 ring-white transition-transform duration-150 group-hover:scale-125">
                         <Check className="h-2.5 w-2.5" aria-hidden="true" />
                       </span>
                     )}
 
-                    <motion.div
-                      layout
+                    <div
                       className={`absolute ${
                         marker.tooltipSide === 'right' ? 'right-6 -top-4' : 'left-6 -top-3'
-                      } hidden min-w-[205px] rounded-lg border border-[#D7E7DE] border-l-2 ${borderTone} bg-white p-2 text-left shadow-card transition-all sm:block ${
+                      } hidden min-w-[205px] rounded-lg border border-[#D7E7DE] border-l-2 ${borderTone} bg-white p-2 text-left shadow-card transition-[transform,opacity,box-shadow] duration-200 ease-[var(--ease-out)] sm:block ${
                         isSelected
                           ? 'z-30 scale-[1.03] shadow-card-hover ring-2 ring-[#0F6B5B]/25'
                           : 'z-20 opacity-95 hover:opacity-100'
@@ -424,7 +431,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                         </span>
                       </div>
                       <p className="mt-0.5 text-[12px] text-[#3E5C50]">{marker.title}</p>
-                    </motion.div>
+                    </div>
                   </button>
                 </div>
               );
@@ -432,7 +439,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
           </motion.div>
 
           {/* Campus Activity Summary Panel */}
-          <div className="absolute bottom-4 left-4 right-4 z-30 rounded-xl border border-[#D7E7DE] bg-white/95 p-3.5 text-left shadow-card-hover backdrop-blur-md md:right-auto md:w-[490px]">
+          <div className="absolute right-4 bottom-4 left-4 z-30 rounded-xl border border-[#D7E7DE] bg-white/95 p-3.5 text-left shadow-card-hover backdrop-blur-md md:right-auto md:w-[490px]">
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#0F6B5B]" />
@@ -468,7 +475,17 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#D7E7DE] pt-2 text-[11.5px]">
+            <motion.div
+              key={selectedMarker.id}
+              initial={
+                reduceMotion
+                  ? { opacity: 0.7 }
+                  : { opacity: 0, transform: 'translateY(4px)' }
+              }
+              animate={{ opacity: 1, transform: 'translateY(0px)' }}
+              transition={{ duration: 0.16, ease: EASE_OUT }}
+              className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#D7E7DE] pt-2 text-[11.5px]"
+            >
               <div className="min-w-0">
                 <span className="font-semibold text-[#051F20]">{selectedMarker.building}:</span>{' '}
                 <span className="text-[#3E5C50]">{selectedMarker.detail}</span>
@@ -476,7 +493,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
               <span className="shrink-0 rounded bg-[#DAF1DE] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F3D36]">
                 {selectedMarker.affected}
               </span>
-            </div>
+            </motion.div>
           </div>
 
           {/* Spatial Controls */}
@@ -486,7 +503,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
               onClick={() => setMapZoom((z) => Math.min(1.25, Number((z + 0.1).toFixed(2))))}
               aria-label="Zoom in campus map"
               title="Zoom in"
-              className="flex h-7 w-7 items-center justify-center rounded text-[#235347] transition-colors hover:bg-[#EAF4EE] hover:text-[#051F20] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1"
+              className="pressable flex h-7 w-7 items-center justify-center rounded text-[#235347] hover:bg-[#EAF4EE] hover:text-[#051F20] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -495,7 +512,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
               onClick={() => setMapZoom((z) => Math.max(0.85, Number((z - 0.1).toFixed(2))))}
               aria-label="Zoom out campus map"
               title="Zoom out"
-              className="flex h-7 w-7 items-center justify-center rounded text-[#235347] transition-colors hover:bg-[#EAF4EE] hover:text-[#051F20] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1"
+              className="pressable flex h-7 w-7 items-center justify-center rounded text-[#235347] hover:bg-[#EAF4EE] hover:text-[#051F20] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1"
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -508,7 +525,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
               }}
               aria-label="Recenter campus map"
               title="Recenter"
-              className="flex h-7 w-7 items-center justify-center rounded text-[#235347] transition-colors hover:bg-[#EAF4EE] hover:text-[#051F20] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1"
+              className="pressable flex h-7 w-7 items-center justify-center rounded text-[#235347] hover:bg-[#EAF4EE] hover:text-[#051F20] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -519,7 +536,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
       {/* INTERACTIVE ISSUE LIFECYCLE SECTION */}
       <motion.div
         id="how-it-works"
-        initial="hidden"
+        initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
         viewport={{ once: true, amount: 0.15 }}
         variants={fadeUp}
@@ -563,9 +580,22 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
               <h4 className="text-[20px] leading-7 font-semibold tracking-[-0.02em] text-[#051F20]">
                 Water pressure is low in Dormitory A
               </h4>
-              <p className="mt-1.5 text-[14px] text-[#3E5C50]">{currentLifecycle.description}</p>
 
-              <div className="mt-7 pt-2">
+              <motion.p
+                key={currentLifecycle.step}
+                initial={
+                  reduceMotion
+                    ? { opacity: 0.7 }
+                    : { opacity: 0, transform: 'translateY(4px)' }
+                }
+                animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
+                className="mt-1.5 min-h-[2.5rem] text-[14px] text-[#3E5C50]"
+              >
+                {currentLifecycle.description}
+              </motion.p>
+
+              <div className="mt-6 pt-2">
                 <div
                   className="grid grid-cols-2 gap-3 sm:grid-cols-4"
                   role="group"
@@ -580,11 +610,11 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                         type="button"
                         onClick={() => setActiveLifecycleStep(stage.step)}
                         aria-pressed={isCurrent}
-                        className="group flex flex-col rounded-lg text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
+                        className="pressable group flex flex-col rounded-lg text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
                       >
                         <div className="flex w-full items-center">
                           <div
-                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-all ${
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition-[background-color,box-shadow,color] duration-200 ${
                               isDone
                                 ? 'bg-[#0F6B5B] text-white'
                                 : isCurrent
@@ -601,11 +631,14 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                             )}
                           </div>
                           {idx < LIFECYCLE_STAGES.length - 1 && (
-                            <div
-                              className={`h-1 flex-1 transition-colors ${
-                                stage.step < activeLifecycleStep ? 'bg-[#0F6B5B]' : 'bg-[#D7E7DE]'
-                              }`}
-                            />
+                            <div className="relative h-1 flex-1 overflow-hidden bg-[#D7E7DE]">
+                              <div
+                                className="h-full origin-left bg-[#0F6B5B] transition-transform duration-250 ease-[var(--ease-out)]"
+                                style={{
+                                  transform: `scaleX(${stage.step < activeLifecycleStep ? 1 : 0})`,
+                                }}
+                              />
+                            </div>
                           )}
                         </div>
                         <span
@@ -762,8 +795,18 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search campus issues, buildings, or facilities"
               placeholder="Search campus issues, buildings, or facilities..."
-              className="h-11 w-full rounded-lg border border-[#D7E7DE] bg-[#F5F9F7] pl-10 pr-4 text-[14px] text-[#051F20] placeholder:text-[#3E5C50] shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]"
+              className="h-11 w-full rounded-lg border border-[#D7E7DE] bg-[#F5F9F7] pr-10 pl-10 text-[14px] text-[#051F20] placeholder:text-[#3E5C50] shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear issue search"
+                className="pressable absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[#3E5C50] hover:bg-[#EAF4EE] hover:text-[#051F20] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
           <div
@@ -779,7 +822,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                   type="button"
                   onClick={() => setSelectedCategory(category)}
                   aria-pressed={isActive}
-                  className={`rounded-full px-3.5 py-1.5 text-[11px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+                  className={`pressable rounded-full px-3.5 py-1.5 text-[11px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
                     isActive
                       ? 'bg-[#0F6B5B] font-semibold text-white shadow-xs'
                       : 'bg-[#EAF4EE] font-medium text-[#235347] hover:bg-[#DAF1DE] hover:text-[#051F20]'
@@ -792,62 +835,93 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <AnimatePresence mode="popLayout">
-            {filteredBoardIssues.map((card) => {
-              const badgeClass =
-                card.statusStyle === 'primary'
-                  ? 'bg-[#BFEFD9] text-[#0B2B26]'
-                  : card.statusStyle === 'secondary'
-                    ? 'bg-[#CFF5EA] text-[#0F3D36]'
-                    : 'bg-[#EAF4EE] text-[#235347]';
+        {filteredBoardIssues.length === 0 ? (
+          <div
+            role="status"
+            className="rounded-xl border border-[#D7E7DE] bg-white p-10 text-center shadow-card"
+          >
+            <p className="text-[15px] font-semibold text-[#051F20]">
+              No matching campus reports found
+            </p>
+            <p className="mt-1 text-[13px] text-[#3E5C50]">
+              Try clearing your filter or search terms to view all active Campus Care tickets.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('All areas');
+              }}
+              className="pressable mt-4 rounded-lg bg-[#0F6B5B] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#0F3D36] cursor-pointer"
+            >
+              Show all areas
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {filteredBoardIssues.map((card) => {
+                const badgeClass =
+                  card.statusStyle === 'primary'
+                    ? 'bg-[#BFEFD9] text-[#0B2B26]'
+                    : card.statusStyle === 'secondary'
+                      ? 'bg-[#CFF5EA] text-[#0F3D36]'
+                      : 'bg-[#EAF4EE] text-[#235347]';
 
-              return (
-                <motion.div
-                  layout
-                  key={card.id}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.25 }}
-                  className="flex flex-col justify-between rounded-xl border border-[#D7E7DE] bg-white p-4 shadow-card transition-shadow hover:shadow-card-hover"
-                >
-                  <div>
-                    <div className="mb-2 flex items-center justify-between">
-                      <span
-                        className={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}
-                      >
-                        {card.status}
-                      </span>
-                      <span className="text-[11px] text-[#3E5C50]">{card.updated}</span>
+                return (
+                  <motion.div
+                    key={card.id}
+                    initial={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, transform: 'scale(0.96)' }
+                    }
+                    animate={{ opacity: 1, transform: 'scale(1)' }}
+                    exit={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, transform: 'scale(0.96)' }
+                    }
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    className="card-lift flex flex-col justify-between rounded-xl border border-[#D7E7DE] bg-white p-4 shadow-card hover:border-[#8EB69B] hover:shadow-card-hover"
+                  >
+                    <div>
+                      <div className="mb-2 flex items-center justify-between">
+                        <span
+                          className={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-semibold ${badgeClass}`}
+                        >
+                          {card.status}
+                        </span>
+                        <span className="text-[11px] text-[#3E5C50]">{card.updated}</span>
+                      </div>
+                      <h4 className="line-clamp-2 text-[16px] leading-snug font-semibold text-[#051F20]">
+                        {card.title}
+                      </h4>
+                      <p className="mt-1 line-clamp-2 text-[13px] text-[#3E5C50]">
+                        {card.description}
+                      </p>
                     </div>
-                    <h4 className="line-clamp-2 text-[16px] leading-snug font-semibold text-[#051F20]">
-                      {card.title}
-                    </h4>
-                    <p className="mt-1 line-clamp-2 text-[13px] text-[#3E5C50]">
-                      {card.description}
-                    </p>
-                  </div>
 
-                  <div className="mt-4 flex items-center justify-between rounded-lg bg-[#EDF5F0] p-2 text-[11px] text-[#3E5C50]">
-                    <span className="flex items-center gap-1 font-medium text-[#051F20]">
-                      <CardLocationIcon type={card.icon} />
-                      {card.location}
-                    </span>
-                    {card.isVerified ? (
-                      <span className="flex items-center gap-0.5 font-semibold text-[#0F6B5B]">
-                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                        {card.footerMeta}
+                    <div className="mt-4 flex items-center justify-between rounded-lg bg-[#EDF5F0] p-2 text-[11px] text-[#3E5C50]">
+                      <span className="flex items-center gap-1 font-medium text-[#051F20]">
+                        <CardLocationIcon type={card.icon} />
+                        {card.location}
                       </span>
-                    ) : (
-                      <span className="font-medium text-[#3E5C50]">{card.footerMeta}</span>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
-        </div>
+                      {card.isVerified ? (
+                        <span className="flex items-center gap-0.5 font-semibold text-[#0F6B5B]">
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                          {card.footerMeta}
+                        </span>
+                      ) : (
+                        <span className="font-medium text-[#3E5C50]">{card.footerMeta}</span>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        )}
       </div>
 
       {/* SPLIT PREVIEW: STUDENT VERIFICATION & FACILITIES OPERATIONS */}
@@ -876,7 +950,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                     <button
                       type="button"
                       onClick={() => setDemoStudentVerified(false)}
-                      className="inline-flex items-center gap-1 rounded-sm text-[11px] font-medium text-[#0F6B5B] hover:underline cursor-pointer"
+                      className="pressable inline-flex items-center gap-1 rounded-sm text-[11px] font-medium text-[#0F6B5B] hover:underline cursor-pointer"
                     >
                       <RotateCcw className="h-3 w-3" aria-hidden="true" />
                       Reset demo
@@ -913,7 +987,7 @@ export function CampusCareShowcaseSection({ liveOverview }: CampusCareShowcaseSe
                       <button
                         type="button"
                         onClick={() => setDemoStudentVerified(true)}
-                        className="rounded-lg bg-[#0F6B5B] px-3 py-1 text-[11px] font-semibold text-white shadow-xs transition-colors hover:bg-[#0F3D36] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
+                        className="pressable rounded-lg bg-[#0F6B5B] px-3 py-1 text-[11px] font-semibold text-white shadow-xs hover:bg-[#0F3D36] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
                       >
                         Verify resolution
                       </button>

@@ -612,21 +612,33 @@ export const BOARD_ISSUES: BoardIssueCard[] = [
   },
 ];
 
+export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+export const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
+
 export const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, transform: 'translateY(14px)' },
   visible: {
     opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
+    transform: 'translateY(0px)',
+    transition: { duration: 0.45, ease: EASE_OUT },
+  },
+};
+
+export const cardReveal = {
+  hidden: { opacity: 0, transform: 'translateY(12px) scale(0.97)' },
+  visible: {
+    opacity: 1,
+    transform: 'translateY(0px) scale(1)',
+    transition: { duration: 0.38, ease: EASE_OUT },
   },
 };
 
 export const staggerContainer = {
-  hidden: { opacity: 0 },
+  hidden: { opacity: 1 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.08,
+      staggerChildren: 0.055,
     },
   },
 };

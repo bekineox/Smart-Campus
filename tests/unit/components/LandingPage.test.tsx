@@ -141,4 +141,26 @@ describe('LandingPage (Student Union Hub + Campus Care Showcase)', () => {
 
     expect(screen.getByText('Lecture Hall projector flickering')).toBeInTheDocument();
   });
+
+  it('filters Live Campus Pulse notices and resets empty club search results', () => {
+    render(<LandingPage />);
+
+    // Campus Pulse filter tabs
+    const facilitiesBtn = screen.getByRole('button', { name: 'Facilities' });
+    fireEvent.click(facilitiesBtn);
+    expect(facilitiesBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Dormitory A Riser Pressure Scheduled Tune-Up')).toBeInTheDocument();
+
+    const allPulseBtn = screen.getByRole('button', { name: 'All' });
+    fireEvent.click(allPulseBtn);
+    expect(allPulseBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Empty club search state & reset
+    const clubSearchInput = screen.getByLabelText(/Search student clubs and societies/i);
+    fireEvent.change(clubSearchInput, { target: { value: 'nonexistent-club-xyz' } });
+    expect(screen.getByText('No matching clubs found')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Reset club filters/i }));
+    expect(screen.getByText('ACM & Builders Collective')).toBeInTheDocument();
+  });
 });

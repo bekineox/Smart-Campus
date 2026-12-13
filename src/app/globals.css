@@ -70,6 +70,11 @@
 
   --radius: 8px;
 
+  /* Motion Curves (Emil Kowalski / easing.dev standards) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   /* Sidebar */
   --sidebar-bg: #FFFFFF;
   --sidebar-border: #D7E7DE;
@@ -193,6 +198,69 @@
   .badge-high { background-color: #FFEDD5; color: #9A3412; }
   .badge-medium { background-color: var(--color-status-progress); color: var(--color-status-progress-fg); }
   .badge-low { background-color: var(--color-status-resolved); color: var(--color-status-resolved-fg); }
+
+  /* Tactile press feedback & pointer-gated hover lifts */
+  .pressable {
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
+  .card-lift {
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms ease,
+      border-color 220ms ease,
+      background-color 220ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-lift:hover {
+      transform: translateY(-3px);
+    }
+    .icon-nudge-group:hover .icon-nudge {
+      transform: translateX(3px);
+    }
+  }
+
+  .icon-nudge {
+    transition: transform 180ms var(--ease-out);
+  }
+
+  /* Continuous linear marquee for Union ticker */
+  @keyframes union-marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-union-marquee {
+    animation: union-marquee 38s linear infinite;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .marquee-pause-hover:hover .animate-union-marquee {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pressable:active {
+      transform: none;
+    }
+    .card-lift:hover {
+      transform: none;
+    }
+    .icon-nudge-group:hover .icon-nudge {
+      transform: none;
+    }
+    .animate-union-marquee {
+      animation: none;
+    }
+  }
 }
 
 ::-webkit-scrollbar { width: 6px; }

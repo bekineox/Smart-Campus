@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUp,
   BarChart3,
@@ -18,6 +18,7 @@ import {
 } from '@/features/landing/union-data';
 
 export function StudentVoiceSection() {
+  const reduceMotion = useReducedMotion();
   const [supportedProposalIds, setSupportedProposalIds] = useState<string[]>([]);
   const [selectedPollOptionId, setSelectedPollOptionId] = useState<string | null>(null);
 
@@ -35,7 +36,7 @@ export function StudentVoiceSection() {
   return (
     <motion.section
       id="student-voice"
-      initial="hidden"
+      initial={reduceMotion ? false : 'hidden'}
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
       variants={fadeUp}
@@ -61,7 +62,7 @@ export function StudentVoiceSection() {
 
         <Link
           href="/register"
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0F6B5B] px-4 text-[12.5px] font-medium text-white shadow-xs transition-colors hover:bg-[#0F3D36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
+          className="pressable inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#0F6B5B] px-4 text-[12.5px] font-semibold text-white shadow-xs hover:bg-[#0F3D36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
         >
           <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
           <span>Pitch a Proposal</span>
@@ -95,7 +96,7 @@ export function StudentVoiceSection() {
             return (
               <div
                 key={proposal.id}
-                className="rounded-xl border border-[#D7E7DE] bg-[#F5F9F7] p-4 transition-colors hover:border-[#8EB69B]"
+                className="card-lift rounded-xl border border-[#D7E7DE] bg-[#F5F9F7] p-4 hover:border-[#8EB69B] hover:bg-white"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -122,8 +123,8 @@ export function StudentVoiceSection() {
                   <div className="flex-1">
                     <div className="h-2 w-full overflow-hidden rounded-full bg-[#D7E7DE]">
                       <div
-                        className="h-full rounded-full bg-[#0F6B5B] transition-all duration-300"
-                        style={{ width: `${pct}%` }}
+                        className="h-full origin-left rounded-full bg-[#0F6B5B] transition-transform duration-300 ease-[var(--ease-out)]"
+                        style={{ transform: `scaleX(${pct / 100})` }}
                       />
                     </div>
                   </div>
@@ -132,13 +133,18 @@ export function StudentVoiceSection() {
                     type="button"
                     onClick={() => toggleProposalSupport(proposal.id)}
                     aria-pressed={isSupported}
-                    className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[12px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+                    className={`pressable inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[12px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
                       isSupported
                         ? 'bg-[#0F6B5B] text-white'
                         : 'border border-[#D7E7DE] bg-white text-[#051F20] hover:bg-[#EAF4EE]'
                     }`}
                   >
-                    <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowUp
+                      className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                        isSupported ? '-translate-y-0.5' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
                     <span>{isSupported ? 'Supported' : 'Support Idea'}</span>
                   </button>
                 </div>
@@ -185,15 +191,15 @@ export function StudentVoiceSection() {
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => setSelectedPollOptionId(option.id)}
-                    className={`relative w-full overflow-hidden rounded-xl border p-3.5 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+                    className={`pressable relative w-full overflow-hidden rounded-xl border p-3.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
                       isSelected
                         ? 'border-[#0F6B5B] bg-white shadow-xs ring-2 ring-[#0F6B5B]/20'
                         : 'border-[#D7E7DE] bg-white hover:border-[#8EB69B]'
                     }`}
                   >
                     <div
-                      className="pointer-events-none absolute inset-y-0 left-0 bg-[#DAF1DE]/65 transition-all duration-300"
-                      style={{ width: selectedPollOptionId ? `${pct}%` : '0%' }}
+                      className="pointer-events-none absolute inset-0 origin-left bg-[#DAF1DE]/65 transition-transform duration-300 ease-[var(--ease-out)]"
+                      style={{ transform: `scaleX(${selectedPollOptionId ? pct / 100 : 0})` }}
                     />
                     <div className="relative z-10 flex items-center justify-between gap-2">
                       <span className="flex items-center gap-2 text-[13px] font-medium text-[#051F20]">

@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   CalendarDays,
@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { cardReveal, fadeUp, staggerContainer } from '@/features/landing/union-data';
 
 interface CorePillarsGridProps {
   eventsCount: number;
@@ -25,6 +25,8 @@ export function CorePillarsGrid({
   resolvedIssuesCount,
   openIssuesCount,
 }: CorePillarsGridProps) {
+  const reduceMotion = useReducedMotion();
+
   const pillars = [
     {
       id: 'events-pillar',
@@ -83,7 +85,7 @@ export function CorePillarsGrid({
   return (
     <section id="pillars" className="w-full py-12 sm:py-14" aria-labelledby="pillars-heading">
       <motion.div
-        initial="hidden"
+        initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
         variants={fadeUp}
@@ -106,9 +108,9 @@ export function CorePillarsGrid({
       </motion.div>
 
       <motion.div
-        initial="hidden"
+        initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.15 }}
         variants={staggerContainer}
         className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
       >
@@ -118,9 +120,8 @@ export function CorePillarsGrid({
             <motion.a
               key={pillar.id}
               href={pillar.href}
-              variants={fadeUp}
-              whileHover={{ y: -4 }}
-              className={`group flex flex-col justify-between rounded-xl border p-5 shadow-card transition-all hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2 ${
+              variants={cardReveal}
+              className={`card-lift icon-nudge-group pressable group flex flex-col justify-between rounded-xl border p-5 shadow-card hover:border-[#8EB69B] hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2 ${
                 pillar.highlight
                   ? 'border-[#8EB69B] bg-[#DAF1DE]/45'
                   : 'border-[#D7E7DE] bg-white'
@@ -132,10 +133,10 @@ export function CorePillarsGrid({
                     {pillar.tag}
                   </span>
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 ${
                       pillar.highlight
                         ? 'bg-[#0F6B5B] text-white'
-                        : 'bg-[#EAF4EE] text-[#0F6B5B]'
+                        : 'bg-[#EAF4EE] text-[#0F6B5B] group-hover:bg-[#DAF1DE]'
                     }`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -154,9 +155,9 @@ export function CorePillarsGrid({
                   </span>
                   <span className="font-semibold text-[#051F20]">{pillar.statValue}</span>
                 </div>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#0F6B5B] transition-transform group-hover:translate-x-0.5">
-                  {pillar.cta}
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 font-semibold text-[#0F6B5B]">
+                  <span>{pillar.cta}</span>
+                  <ArrowRight className="icon-nudge h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </div>
             </motion.a>

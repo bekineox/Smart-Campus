@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   BookOpen,
@@ -15,6 +15,7 @@ import {
 import {
   UNION_EXECUTIVES,
   UNION_RESOURCES,
+  cardReveal,
   fadeUp,
   staggerContainer,
 } from '@/features/landing/union-data';
@@ -33,12 +34,14 @@ function ResourceIcon({ category }: { category: string }) {
 }
 
 export function RepsAndResourcesSection() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <div className="space-y-10 py-6">
       {/* MEET YOUR UNION REPS */}
       <motion.section
         id="union-reps"
-        initial="hidden"
+        initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
         viewport={{ once: true, amount: 0.15 }}
         variants={fadeUp}
@@ -63,14 +66,17 @@ export function RepsAndResourcesSection() {
         </div>
 
         <motion.div
+          initial={reduceMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
           variants={staggerContainer}
           className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
         >
           {UNION_EXECUTIVES.map((rep) => (
             <motion.article
               key={rep.id}
-              variants={fadeUp}
-              className="flex flex-col justify-between rounded-xl border border-[#D7E7DE] bg-white p-5 shadow-card transition-shadow hover:shadow-card-hover"
+              variants={cardReveal}
+              className="card-lift flex flex-col justify-between rounded-xl border border-[#D7E7DE] bg-white p-5 shadow-card hover:border-[#8EB69B] hover:shadow-card-hover"
             >
               <div>
                 <div className="flex items-center gap-3">
@@ -105,7 +111,7 @@ export function RepsAndResourcesSection() {
       {/* CONSTITUTION, BYLAWS & STUDENT HELP RESOURCES */}
       <motion.section
         id="union-resources"
-        initial="hidden"
+        initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
         viewport={{ once: true, amount: 0.15 }}
         variants={fadeUp}
@@ -134,7 +140,7 @@ export function RepsAndResourcesSection() {
             <Link
               key={resource.id}
               href={resource.href}
-              className="group flex flex-col justify-between rounded-xl border border-[#D7E7DE] bg-[#F5F9F7] p-4 transition-all hover:border-[#8EB69B] hover:bg-white hover:shadow-card"
+              className="card-lift icon-nudge-group pressable group flex flex-col justify-between rounded-xl border border-[#D7E7DE] bg-[#F5F9F7] p-4 hover:border-[#8EB69B] hover:bg-white hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]"
             >
               <div>
                 <div className="mb-3 flex items-center justify-between">
@@ -151,9 +157,9 @@ export function RepsAndResourcesSection() {
 
               <div className="mt-4 flex items-center justify-between border-t border-[#D7E7DE] pt-2.5 text-[11.5px]">
                 <span className="text-[#3E5C50]">{resource.meta}</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#0F6B5B] group-hover:translate-x-0.5 transition-transform">
-                  Open
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 font-semibold text-[#0F6B5B]">
+                  <span>Open</span>
+                  <ArrowRight className="icon-nudge h-3.5 w-3.5" aria-hidden="true" />
                 </span>
               </div>
             </Link>
@@ -163,14 +169,19 @@ export function RepsAndResourcesSection() {
 
       {/* FINAL STUDENT UNION CTA */}
       <motion.section
-        initial="hidden"
+        initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.25 }}
+        viewport={{ once: true, amount: 0.2 }}
         variants={fadeUp}
         aria-labelledby="final-cta-heading"
-        className="w-full rounded-2xl border border-[#8EB69B]/55 bg-[#DAF1DE]/55 p-10 text-center shadow-card sm:p-14"
+        className="relative w-full overflow-hidden rounded-2xl border border-[#8EB69B]/55 bg-[#DAF1DE]/55 p-10 text-center shadow-card sm:p-14"
       >
-        <div className="mx-auto flex max-w-2xl flex-col items-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-35 bg-[radial-gradient(#0F6B5B_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_55%_55%_at_50%_50%,#000_45%,transparent_100%)]"
+        />
+
+        <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center">
           <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0F6B5B]">
             GET INVOLVED
           </span>
@@ -188,13 +199,14 @@ export function RepsAndResourcesSection() {
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/register"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#0F6B5B] px-6 text-[13px] font-medium text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#0F3D36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
+              className="pressable icon-nudge-group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#0F6B5B] px-6 text-[13px] font-semibold text-white shadow-sm hover:bg-[#0F3D36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
             >
               <span>Join Student Portal</span>
+              <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/student/report-issue"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#D7E7DE] bg-white px-6 text-[13px] font-medium text-[#051F20] shadow-xs transition-colors hover:bg-[#EAF4EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
+              className="pressable inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#D7E7DE] bg-white px-6 text-[13px] font-medium text-[#051F20] shadow-xs hover:border-[#8EB69B] hover:bg-[#EAF4EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
             >
               <PlusCircle className="h-4 w-4 text-[#0F6B5B]" aria-hidden="true" />
               <span>Report a Campus Issue</span>
