@@ -74,12 +74,14 @@ export function SmartCampusMark({
 export function SmartCampusLogo({
   size = 'md',
   tone = 'primary',
+  title = 'Smart Campus',
   subtitle,
   showText = true,
   className,
 }: {
   size?: MarkSize;
   tone?: MarkTone;
+  title?: string;
   subtitle?: string;
   showText?: boolean;
   className?: string;
@@ -101,7 +103,7 @@ export function SmartCampusLogo({
               isPrimary ? 'text-foreground' : 'text-white'
             )}
           >
-            Smart Campus
+            {title}
           </span>
           {subtitle && (
             <span

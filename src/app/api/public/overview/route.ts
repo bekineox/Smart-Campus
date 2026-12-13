@@ -17,39 +17,70 @@ function formatDurationCompact(ms: number): string {
 
 export async function GET() {
   try {
-    const [openCount, resolvedCount, recentIssues, resolvedSample, categoryCatalog] =
-      await Promise.all([
-        prisma.issue.count({
-          where: { status: { notIn: ['RESOLVED', 'REJECTED'] } },
-        }),
-        prisma.issue.count({ where: { status: 'RESOLVED' } }),
-        prisma.issue.findMany({
-          where: { status: { not: 'REJECTED' } },
+    const now = new Date();
+    const advisoryQuery = prisma.campusAdvisory?.findMany
+      ? prisma.campusAdvisory.findMany({
+          where: {
+            isActive: true,
+            audience: { in: ['ALL', 'STUDENTS'] },
+            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+          },
           select: {
             id: true,
             title: true,
-            description: true,
-            category: true,
-            status: true,
-            priority: true,
-            location: true,
-            supportVotesCount: true,
-            affectedStudentsCount: true,
+            message: true,
+            severity: true,
+            audience: true,
+            pinBanner: true,
             createdAt: true,
-            updatedAt: true,
-            assignedDepartment: { select: { name: true } },
+            expiresAt: true,
+            department: { select: { name: true } },
           },
-          orderBy: { updatedAt: 'desc' },
-          take: 12,
-        }),
-        prisma.issue.findMany({
-          where: { status: 'RESOLVED' },
-          select: { createdAt: true, updatedAt: true },
-          orderBy: { updatedAt: 'desc' },
-          take: 40,
-        }),
-        listDynamicCategories(),
-      ]);
+          orderBy: [{ pinBanner: 'desc' }, { severity: 'desc' }, { createdAt: 'desc' }],
+          take: 6,
+        })
+      : Promise.resolve([]);
+
+    const [
+      openCount,
+      resolvedCount,
+      recentIssues,
+      resolvedSample,
+      categoryCatalog,
+      activeAdvisories,
+    ] = await Promise.all([
+      prisma.issue.count({
+        where: { status: { notIn: ['RESOLVED', 'REJECTED'] } },
+      }),
+      prisma.issue.count({ where: { status: 'RESOLVED' } }),
+      prisma.issue.findMany({
+        where: { status: { not: 'REJECTED' } },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          category: true,
+          status: true,
+          priority: true,
+          location: true,
+          supportVotesCount: true,
+          affectedStudentsCount: true,
+          createdAt: true,
+          updatedAt: true,
+          assignedDepartment: { select: { name: true } },
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 12,
+      }),
+      prisma.issue.findMany({
+        where: { status: 'RESOLVED' },
+        select: { createdAt: true, updatedAt: true },
+        orderBy: { updatedAt: 'desc' },
+        take: 40,
+      }),
+      listDynamicCategories(),
+      advisoryQuery,
+    ]);
 
     const durationsMs = resolvedSample
       .map((item) => item.updatedAt.getTime() - item.createdAt.getTime())
@@ -83,9 +114,21 @@ export async function GET() {
       updatedAt: issue.updatedAt.toISOString(),
     }));
 
+    const publicAdvisories = activeAdvisories.map((advisory) => ({
+      id: advisory.id,
+      title: advisory.title,
+      message: advisory.message,
+      severity: advisory.severity,
+      audience: advisory.audience,
+      pinBanner: advisory.pinBanner,
+      departmentName: advisory.department?.name ?? null,
+      createdAt: advisory.createdAt.toISOString(),
+      expiresAt: advisory.expiresAt ? advisory.expiresAt.toISOString() : null,
+    }));
+
     return NextResponse.json(
       {
-        hasLiveData: openCount + resolvedCount > 0,
+        hasLiveData: openCount + resolvedCount > 0 || publicAdvisories.length > 0,
         stats: {
           openCount,
           resolvedCount,
@@ -97,6 +140,7 @@ export async function GET() {
           label: cat.label,
         })),
         issues: publicIssues,
+        advisories: publicAdvisories,
       },
       {
         headers: {
@@ -117,6 +161,7 @@ export async function GET() {
         },
         categories: [],
         issues: [],
+        advisories: [],
       },
       { status: 200 }
     );

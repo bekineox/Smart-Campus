@@ -18,14 +18,76 @@ beforeAll(() => {
   }
 });
 
-describe('LandingPage (Stitch Design + Interactive Animations)', () => {
-  it('renders hero, interactive campus map markers, and spatial controls', () => {
+describe('LandingPage (Student Union Hub + Campus Care Showcase)', () => {
+  it('renders Student Union hero, 4 quick actions, Live Campus Pulse, and Core Union Pillars', () => {
     render(<LandingPage />);
 
     expect(
-      screen.getByRole('heading', { name: /Turn campus problems into progress\./i })
+      screen.getByRole('heading', {
+        name: /Your Student Union, campus life, and student voice in one place\./i,
+      })
     ).toBeInTheDocument();
-    expect(screen.getByText('Campus Activity Map')).toBeInTheDocument();
+
+    // 4 Quick Actions
+    expect(screen.getByRole('link', { name: /Explore Events/i })).toHaveAttribute('href', '#events');
+    expect(screen.getByRole('link', { name: /Join a Club/i })).toHaveAttribute('href', '#clubs');
+    expect(screen.getByRole('link', { name: /Voice an Idea/i })).toHaveAttribute(
+      'href',
+      '#student-voice'
+    );
+    expect(
+      screen.getAllByRole('link', { name: /Report a Campus Issue/i })[0]
+    ).toHaveAttribute('href', '/student/report-issue');
+
+    // Live Campus Pulse & Core Pillars
+    expect(
+      screen.getByRole('heading', { name: /Live Campus Pulse & Announcements/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Events & Activities').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Clubs & Societies').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Student Voice').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Campus Care').length).toBeGreaterThanOrEqual(1);
+
+    // Meet Your Union Reps & Resources
+    expect(
+      screen.getByRole('heading', { name: /Elected student representatives working for you\./i })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Union Constitution & Bylaws')).toBeInTheDocument();
+  });
+
+  it('supports interactive Events RSVP, Clubs search/filter, and Student Voice polls & petitions', () => {
+    render(<LandingPage />);
+
+    // RSVP toggle on first event
+    const rsvpButtons = screen.getAllByRole('button', { name: /RSVP to Event/i });
+    fireEvent.click(rsvpButtons[0]);
+    expect(screen.getByRole('button', { name: /RSVP Saved/i })).toBeInTheDocument();
+
+    // Filter clubs by category & search
+    fireEvent.click(screen.getByRole('button', { name: 'Technology' }));
+    expect(screen.getByText('ACM & Builders Collective')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'All Clubs' }));
+    const clubSearchInput = screen.getByLabelText(/Search student clubs and societies/i);
+    fireEvent.change(clubSearchInput, { target: { value: 'Debate' } });
+    expect(screen.getByText('Debate & Policy Forum')).toBeInTheDocument();
+
+    // Student Voice petition support & poll voting
+    const supportButtons = screen.getAllByRole('button', { name: /Support Idea/i });
+    fireEvent.click(supportButtons[0]);
+    expect(screen.getByRole('button', { name: /Supported/i })).toBeInTheDocument();
+
+    const pollOption = screen.getByRole('radio', {
+      name: /More 24\/7 quiet study rooms & outlets/i,
+    });
+    fireEvent.click(pollOption);
+    expect(pollOption).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('renders Campus Care interactive campus map markers, spatial controls, lifecycle stepper, and verification demo', () => {
+    render(<LandingPage />);
+
+    expect(screen.getAllByText('Campus Activity Map').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Campus Activity Summary')).toBeInTheDocument();
 
     // Click Sports Pavilion urgent marker and verify spotlight updates
@@ -45,24 +107,18 @@ describe('LandingPage (Stitch Design + Interactive Animations)', () => {
     expect(
       screen.getByText(/Water & Sanitation crew regulating main riser pressure/i)
     ).toBeInTheDocument();
-  });
 
-  it('supports interactive 4-step issue lifecycle stepper and student verification demo', () => {
-    render(<LandingPage />);
-
+    // 4-step lifecycle stepper & Student Verification demo
     expect(screen.getByText('TICKET #2025-08412')).toBeInTheDocument();
     expect(screen.getByText('Water pressure is low in Dormitory A')).toBeInTheDocument();
 
-    // Switch lifecycle step to Resolved (Step 4)
     const lifecycleGroup = screen.getByRole('group', {
       name: /Interactive issue resolution stages/i,
     });
     const stepButtons = lifecycleGroup.querySelectorAll('button');
     fireEvent.click(stepButtons[3]);
-
     expect(screen.getByText('Verified & Resolved')).toBeInTheDocument();
 
-    // Click "Verify resolution" in Student Portal preview
     const verifyBtn = screen.getByRole('button', { name: /Verify resolution/i });
     fireEvent.click(verifyBtn);
     expect(screen.getByRole('button', { name: /Reset demo/i })).toBeInTheDocument();
@@ -71,28 +127,18 @@ describe('LandingPage (Stitch Design + Interactive Animations)', () => {
   it('filters Campus Issue Board by search input and category pills', () => {
     render(<LandingPage />);
 
-    expect(
-      screen.getByText('Low water pressure in 4th floor showers')
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Lecture Hall projector flickering')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Low water pressure in 4th floor showers')).toBeInTheDocument();
+    expect(screen.getByText('Lecture Hall projector flickering')).toBeInTheDocument();
 
     // Filter by Dining pill
     fireEvent.click(screen.getByRole('button', { name: 'Dining' }));
-    expect(
-      screen.getByText('Dining Hall east entrance door sensor delay')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Dining Hall east entrance door sensor delay')).toBeInTheDocument();
 
     // Reset to All areas and search by text
     fireEvent.click(screen.getByRole('button', { name: 'All areas' }));
-    const searchInput = screen.getByLabelText(
-      /Search campus issues, buildings, or facilities/i
-    );
+    const searchInput = screen.getByLabelText(/Search campus issues, buildings, or facilities/i);
     fireEvent.change(searchInput, { target: { value: 'projector' } });
 
-    expect(
-      screen.getByText('Lecture Hall projector flickering')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Lecture Hall projector flickering')).toBeInTheDocument();
   });
 });

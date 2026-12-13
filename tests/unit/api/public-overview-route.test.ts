@@ -4,6 +4,7 @@ import { GET } from '@/app/api/public/overview/route';
 const mocks = vi.hoisted(() => ({
   issueCount: vi.fn(),
   issueFindMany: vi.fn(),
+  advisoryFindMany: vi.fn(),
   listDynamicCategories: vi.fn(),
 }));
 
@@ -12,6 +13,9 @@ vi.mock('@/lib/prisma', () => ({
     issue: {
       count: mocks.issueCount,
       findMany: mocks.issueFindMany,
+    },
+    campusAdvisory: {
+      findMany: mocks.advisoryFindMany,
     },
   },
 }));
@@ -25,7 +29,7 @@ describe('GET /api/public/overview', () => {
     vi.clearAllMocks();
   });
 
-  it('returns anonymized live counts, categories, and public issues without reporter PII', async () => {
+  it('returns anonymized live counts, categories, public issues, and student-visible advisories without PII', async () => {
     const now = new Date();
     const earlier = new Date(now.getTime() - 25 * 60 * 1000);
 
@@ -52,6 +56,20 @@ describe('GET /api/public/overview', () => {
       ])
       .mockResolvedValueOnce([{ createdAt: earlier, updatedAt: now }]);
 
+    mocks.advisoryFindMany.mockResolvedValueOnce([
+      {
+        id: 'adv-1',
+        title: 'Library Extended Finals Hours',
+        message: 'Central Library remains open 24/7 during exam week.',
+        severity: 'INFO',
+        audience: 'STUDENTS',
+        pinBanner: true,
+        createdAt: earlier,
+        expiresAt: null,
+        department: { name: 'Student Union' },
+      },
+    ]);
+
     mocks.listDynamicCategories.mockResolvedValue({
       categories: [{ value: 'CLASSROOM', label: 'Classroom' }],
       reportable: [{ value: 'CLASSROOM', label: 'Classroom' }],
@@ -72,5 +90,22 @@ describe('GET /api/public/overview', () => {
     expect(body.issues[0].location).toBe('Science Building');
     expect(body.issues[0]).not.toHaveProperty('authorId');
     expect(body.issues[0]).not.toHaveProperty('author');
+
+    expect(body.advisories).toHaveLength(1);
+    expect(body.advisories[0]).toMatchObject({
+      id: 'adv-1',
+      title: 'Library Extended Finals Hours',
+      severity: 'INFO',
+      audience: 'STUDENTS',
+      departmentName: 'Student Union',
+    });
+    expect(mocks.advisoryFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          isActive: true,
+          audience: { in: ['ALL', 'STUDENTS'] },
+        }),
+      })
+    );
   });
 });

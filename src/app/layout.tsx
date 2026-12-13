@@ -3,10 +3,11 @@ import "./globals.css";
 import Providers from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "Smart Campus — Issue Reporting Platform",
+  title: "Smart Campus — Student Union Hub & Campus Care",
   description:
-    "Report, track, and resolve campus facility issues with transparency and accountability.",
-  keywords: "campus, issues, reporting, facility, maintenance, university",
+    "Your campus Student Union platform for events, clubs, student voice, official campus notices, and Campus Care issue tracking.",
+  keywords:
+    "student union, campus events, clubs, student voice, campus care, issue reporting, university",
 };
 
 export default function RootLayout({
