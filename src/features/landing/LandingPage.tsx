@@ -116,12 +116,12 @@ export function LandingPage() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof fetch !== 'function') return;
-    let cancelled = false;
+    const controller = new AbortController();
 
-    fetch('/api/public/overview')
+    fetch('/api/public/overview', { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: PublicOverviewApiResponse | null) => {
-        if (cancelled || !payload) return;
+        if (controller.signal.aborted || !payload) return;
 
         if (Array.isArray(payload.advisories) && payload.advisories.length > 0) {
           setLiveAdvisories(payload.advisories);
@@ -148,11 +148,11 @@ export function LandingPage() {
         });
       })
       .catch(() => {
-        // Retain static preview data when offline or during unit renders
+        // Retain static preview data when offline, aborted, or during unit renders
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 
