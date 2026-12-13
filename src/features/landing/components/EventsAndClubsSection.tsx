@@ -4,12 +4,12 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowUpRight,
   CalendarDays,
   Check,
   Clock3,
   MapPin,
   Search,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -64,36 +64,36 @@ export function EventsAndClubsSection() {
   };
 
   return (
-    <div className="space-y-12 py-4">
+    <div>
       {/* EVENTS & ACTIVITIES */}
       <motion.section
         id="events"
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.12 }}
         variants={fadeUp}
         aria-labelledby="events-heading"
-        className="w-full rounded-2xl border border-[#D7E7DE] bg-white p-6 shadow-card sm:p-8"
+        className="border-b border-[#E4E7E6] px-4 py-14 sm:px-8 sm:py-18"
       >
-        <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0F6B5B]">
+        <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#0F6B5B]">
               EVENTS &amp; ACTIVITIES
             </span>
             <h2
               id="events-heading"
-              className="mt-1 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-[#051F20]"
+              className="mt-2 text-[28px] leading-[1.15] font-semibold tracking-[-0.03em] text-[#0A0F0E] sm:text-[34px]"
             >
               What&apos;s happening on campus this week.
             </h2>
-            <p className="mt-1 text-[14px] text-[#3E5C50]">
+            <p className="mt-2 text-[14.5px] leading-relaxed text-[#52605C]">
               Reserve your spot for Student Union town halls, hack nights, cultural showcases, and
               intramurals.
             </p>
           </div>
 
           <div
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-1.5 rounded-full border border-[#E4E7E6] bg-[#FAFAFA] p-1"
             role="group"
             aria-label="Filter upcoming events by category"
           >
@@ -105,10 +105,10 @@ export function EventsAndClubsSection() {
                   type="button"
                   onClick={() => setSelectedEventCategory(category)}
                   aria-pressed={isActive}
-                  className={`pressable rounded-full px-3.5 py-1.5 text-[11.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+                  className={`pressable rounded-full px-3.5 py-1.5 text-[12px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] ${
                     isActive
-                      ? 'bg-[#0F6B5B] font-semibold text-white shadow-xs'
-                      : 'bg-[#EAF4EE] font-medium text-[#235347] hover:bg-[#DAF1DE]'
+                      ? 'bg-[#0A0F0E] font-medium text-white'
+                      : 'font-medium text-[#52605C] hover:text-[#0A0F0E]'
                   }`}
                 >
                   {category}
@@ -140,47 +140,47 @@ export function EventsAndClubsSection() {
                       : { opacity: 0, transform: 'scale(0.96)' }
                   }
                   transition={{ duration: 0.2, ease: EASE_OUT }}
-                  className="card-lift flex flex-col justify-between rounded-xl border border-[#D7E7DE] bg-[#F5F9F7] p-4 hover:border-[#8EB69B] hover:bg-white hover:shadow-card"
+                  className="card-lift flex flex-col justify-between rounded-xl border border-[#E4E7E6] bg-white p-5 hover:border-[#B9C4C0]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded bg-[#DAF1DE] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F3D36]">
+                      <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#0F6B5B]">
                         {event.category}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6B5B]">
-                        <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[#52605C]">
+                        <CalendarDays className="h-3 w-3 text-[#0F6B5B]" aria-hidden="true" />
                         {event.dateLabel}
                       </span>
                     </div>
 
-                    <h3 className="mt-2.5 text-[16px] leading-snug font-semibold text-[#051F20]">
+                    <h3 className="mt-3 text-[16px] leading-snug font-semibold tracking-tight text-[#0A0F0E]">
                       {event.title}
                     </h3>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#3E5C50]">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-[#52605C]">
                       {event.summary}
                     </p>
                   </div>
 
-                  <div className="mt-4 space-y-3 border-t border-[#D7E7DE] pt-3">
-                    <div className="space-y-1 text-[11.5px] text-[#3E5C50]">
+                  <div className="mt-5 space-y-3.5 border-t border-[#E4E7E6] pt-4">
+                    <div className="space-y-1.5 text-[12px] text-[#52605C]">
                       <div className="flex items-center gap-1.5">
-                        <Clock3 className="h-3.5 w-3.5 text-[#0F6B5B]" aria-hidden="true" />
-                        <span>{event.timeLabel}</span>
+                        <Clock3 className="h-3.5 w-3.5 text-[#667570]" aria-hidden="true" />
+                        <span className="tabular-nums">{event.timeLabel}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-[#0F6B5B]" aria-hidden="true" />
+                        <MapPin className="h-3.5 w-3.5 text-[#667570]" aria-hidden="true" />
                         <span className="truncate">{event.venue}</span>
                       </div>
                     </div>
 
                     <div>
-                      <div className="mb-1 flex items-center justify-between text-[11px]">
-                        <span className="font-medium text-[#235347]">
-                          {displayCount} / {event.capacity} RSVPs
+                      <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums">
+                        <span className="text-[#0A0F0E]">
+                          {displayCount}/{event.capacity} RSVPs
                         </span>
-                        <span className="text-[#3E5C50]">{fillPct}% full</span>
+                        <span className="text-[#667570]">{fillPct}%</span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#D7E7DE]">
+                      <div className="h-1 w-full overflow-hidden rounded-full bg-[#ECEFEF]">
                         <div
                           className="h-full origin-left rounded-full bg-[#0F6B5B] transition-transform duration-300 ease-[var(--ease-out)]"
                           style={{ transform: `scaleX(${fillPct / 100})` }}
@@ -192,10 +192,10 @@ export function EventsAndClubsSection() {
                       type="button"
                       onClick={() => toggleRsvp(event.id)}
                       aria-pressed={isGoing}
-                      className={`pressable inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+                      className={`pressable inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full text-[12.5px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
                         isGoing
-                          ? 'bg-[#DAF1DE] text-[#0F3D36] ring-1 ring-[#8EB69B]'
-                          : 'bg-[#0F6B5B] text-white hover:bg-[#0F3D36]'
+                          ? 'border border-[#0F6B5B]/30 bg-[#EDF8F4] text-[#0F6B5B]'
+                          : 'bg-[#0A0F0E] text-white hover:bg-[#0F6B5B]'
                       }`}
                     >
                       {isGoing ? (
@@ -220,37 +220,37 @@ export function EventsAndClubsSection() {
         id="clubs"
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: 0.12 }}
         variants={fadeUp}
         aria-labelledby="clubs-heading"
-        className="w-full py-4"
+        className="border-b border-[#E4E7E6] bg-[#FAFAFA]/50 px-4 py-14 sm:px-8 sm:py-18"
       >
-        <div className="mb-6 flex flex-col justify-between gap-3 md:flex-row md:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0F6B5B]">
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#0F6B5B]">
               CLUBS &amp; SOCIETIES
             </span>
             <h2
               id="clubs-heading"
-              className="mt-1 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-[#051F20]"
+              className="mt-2 text-[28px] leading-[1.15] font-semibold tracking-[-0.03em] text-[#0A0F0E] sm:text-[34px]"
             >
               Find your community on campus.
             </h2>
           </div>
           <Link
             href="/register"
-            className="pressable inline-flex items-center gap-1.5 self-start rounded-lg border border-[#D7E7DE] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#0F6B5B] shadow-2xs hover:border-[#8EB69B] hover:bg-[#EAF4EE] md:self-auto"
+            className="pressable inline-flex items-center gap-1.5 self-start rounded-full border border-[#E4E7E6] bg-white px-4 py-2 text-[12.5px] font-medium text-[#0A0F0E] hover:border-[#0F6B5B] md:self-auto"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Register a new club with Student Portal</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#0F6B5B]" aria-hidden="true" />
           </Link>
         </div>
 
-        {/* Search & Category Filter */}
-        <div className="mb-6 w-full space-y-3 rounded-xl border border-[#D7E7DE] bg-white p-4 shadow-card">
+        {/* Sleek Architectural Search & Filter Toolbar */}
+        <div className="mb-6 flex flex-col gap-3 rounded-xl border border-[#E4E7E6] bg-white p-3.5 sm:p-4">
           <div className="relative w-full">
             <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3E5C50]"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667570]"
               aria-hidden="true"
             />
             <input
@@ -259,14 +259,14 @@ export function EventsAndClubsSection() {
               onChange={(e) => setClubSearch(e.target.value)}
               aria-label="Search student clubs and societies"
               placeholder="Search student clubs, robotics, debate, sustainability, sports..."
-              className="h-11 w-full rounded-lg border border-[#D7E7DE] bg-[#F5F9F7] pr-10 pl-10 text-[14px] text-[#051F20] placeholder:text-[#3E5C50] shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]"
+              className="h-10 w-full rounded-lg border border-[#E4E7E6] bg-[#FAFAFA] pr-10 pl-10 text-[13.5px] text-[#0A0F0E] placeholder:text-[#667570] transition-colors focus-visible:border-[#0F6B5B] focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]/20"
             />
             {clubSearch && (
               <button
                 type="button"
                 onClick={() => setClubSearch('')}
                 aria-label="Clear club search"
-                className="pressable absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[#3E5C50] hover:bg-[#EAF4EE] hover:text-[#051F20] cursor-pointer"
+                className="pressable absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[#52605C] hover:bg-[#F2F5F4] hover:text-[#0A0F0E] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -275,7 +275,7 @@ export function EventsAndClubsSection() {
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div
-              className="flex items-center gap-1.5 overflow-x-auto pb-1 text-nowrap"
+              className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-nowrap"
               role="group"
               aria-label="Filter clubs by category"
             >
@@ -287,10 +287,10 @@ export function EventsAndClubsSection() {
                     type="button"
                     onClick={() => setSelectedClubCategory(category)}
                     aria-pressed={isActive}
-                    className={`pressable rounded-full px-3.5 py-1.5 text-[11.5px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+                    className={`pressable rounded-full px-3 py-1 text-[12px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] ${
                       isActive
-                        ? 'bg-[#0F6B5B] font-semibold text-white shadow-xs'
-                        : 'bg-[#EAF4EE] font-medium text-[#235347] hover:bg-[#DAF1DE]'
+                        ? 'bg-[#0A0F0E] font-medium text-white'
+                        : 'border border-[#E4E7E6] bg-white font-medium text-[#52605C] hover:border-[#B9C4C0] hover:text-[#0A0F0E]'
                     }`}
                   >
                     {category}
@@ -299,8 +299,8 @@ export function EventsAndClubsSection() {
               })}
             </div>
 
-            <span className="text-[11.5px] font-medium text-[#3E5C50]">
-              Showing {filteredClubs.length} of {CLUB_DIRECTORY.length} organizations
+            <span className="font-mono text-[11px] tabular-nums text-[#667570]">
+              {filteredClubs.length} / {CLUB_DIRECTORY.length} orgs
             </span>
           </div>
         </div>
@@ -308,13 +308,13 @@ export function EventsAndClubsSection() {
         {filteredClubs.length === 0 ? (
           <div
             role="status"
-            className="rounded-xl border border-[#D7E7DE] bg-white p-10 text-center shadow-card"
+            className="rounded-xl border border-[#E4E7E6] bg-white p-12 text-center"
           >
-            <Users className="mx-auto h-9 w-9 text-[#8EB69B]" aria-hidden="true" />
-            <h3 className="mt-3 text-[16px] font-semibold text-[#051F20]">
+            <Users className="mx-auto h-8 w-8 text-[#9AA6A2]" aria-hidden="true" />
+            <h3 className="mt-3 text-[16px] font-semibold text-[#0A0F0E]">
               No matching clubs found
             </h3>
-            <p className="mt-1 text-[13px] text-[#3E5C50]">
+            <p className="mt-1 text-[13.5px] text-[#52605C]">
               Try another keyword or clear your category filter to browse all student societies.
             </p>
             <button
@@ -323,7 +323,7 @@ export function EventsAndClubsSection() {
                 setClubSearch('');
                 setSelectedClubCategory('All Clubs');
               }}
-              className="pressable mt-4 rounded-lg bg-[#0F6B5B] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#0F3D36] cursor-pointer"
+              className="pressable mt-4 rounded-full bg-[#0A0F0E] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[#0F6B5B] cursor-pointer"
             >
               Reset club filters
             </button>
@@ -348,31 +348,33 @@ export function EventsAndClubsSection() {
                         : { opacity: 0, transform: 'scale(0.96)' }
                     }
                     transition={{ duration: 0.2, ease: EASE_OUT }}
-                    className="card-lift flex flex-col justify-between rounded-xl border border-[#D7E7DE] bg-white p-5 shadow-card hover:border-[#8EB69B] hover:shadow-card-hover"
+                    className="card-lift flex flex-col justify-between rounded-xl border border-[#E4E7E6] bg-white p-5 hover:border-[#B9C4C0]"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rounded bg-[#EAF4EE] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#235347]">
+                        <span className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-[#667570]">
                           {club.category}
                         </span>
-                        <span className="rounded-full bg-[#CFF5EA] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#0F3D36]">
+                        <span className="rounded-full border border-[#C6E5DC] bg-[#EDF8F4] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#0F6B5B]">
                           {club.status}
                         </span>
                       </div>
 
-                      <h3 className="mt-3 text-[17px] font-semibold text-[#051F20]">{club.name}</h3>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-[#3E5C50]">
+                      <h3 className="mt-3 text-[16.5px] font-semibold tracking-tight text-[#0A0F0E]">
+                        {club.name}
+                      </h3>
+                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#52605C]">
                         {club.description}
                       </p>
                     </div>
 
-                    <div className="mt-4 space-y-3 border-t border-[#D7E7DE] pt-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#3E5C50]">
-                        <span className="inline-flex items-center gap-1 font-medium text-[#051F20]">
+                    <div className="mt-5 space-y-3 border-t border-[#E4E7E6] pt-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#52605C]">
+                        <span className="inline-flex items-center gap-1.5 font-medium tabular-nums text-[#0A0F0E]">
                           <Users className="h-3.5 w-3.5 text-[#0F6B5B]" aria-hidden="true" />
                           {club.membersCount + (isInterested ? 1 : 0)} members
                         </span>
-                        <span>
+                        <span className="text-[11.5px]">
                           {club.schedule} · {club.location}
                         </span>
                       </div>
@@ -381,10 +383,10 @@ export function EventsAndClubsSection() {
                         type="button"
                         onClick={() => toggleClubInterest(club.id)}
                         aria-pressed={isInterested}
-                        className={`pressable inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg text-[12px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
+                        className={`pressable inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full text-[12.5px] font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-1 ${
                           isInterested
-                            ? 'bg-[#DAF1DE] text-[#0F3D36] ring-1 ring-[#8EB69B]'
-                            : 'border border-[#D7E7DE] bg-[#F5F9F7] text-[#051F20] hover:bg-[#EAF4EE]'
+                            ? 'border border-[#0F6B5B]/30 bg-[#EDF8F4] text-[#0F6B5B]'
+                            : 'border border-[#E4E7E6] bg-[#FAFAFA] text-[#0A0F0E] hover:border-[#0A0F0E] hover:bg-white'
                         }`}
                       >
                         {isInterested ? (

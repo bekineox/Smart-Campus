@@ -161,14 +161,11 @@ export function LandingPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F5F9F7] text-[#051F20] antialiased selection:bg-[#CFF5EA] selection:text-[#051F20] [--background:#F5F9F7] [--foreground:#051F20] [--card:#FFFFFF] [--card-foreground:#051F20] [--primary:#0F6B5B] [--primary-hover:#0F3D36] [--primary-foreground:#FFFFFF] [--secondary:#EAF4EE] [--secondary-foreground:#235347] [--muted:#EDF5F0] [--muted-foreground:#3E5C50] [--accent:#CFF5EA] [--accent-foreground:#0B2B26] [--border:#D7E7DE] [--input:#D7E7DE] [--ring:#0F6B5B] [--surface-mint:#DAF1DE] [--surface-mint-border:#8EB69B]">
+      <div className="min-h-screen bg-[#FAFAFA] text-[#0A0F0E] antialiased selection:bg-[#0F6B5B]/15 selection:text-[#0A0F0E] [--background:#FAFAFA] [--foreground:#0A0F0E] [--card:#FFFFFF] [--card-foreground:#0A0F0E] [--primary:#0F6B5B] [--primary-hover:#0B5245] [--primary-foreground:#FFFFFF] [--secondary:#F2F5F4] [--secondary-foreground:#1F2D29] [--muted:#F4F6F5] [--muted-foreground:#52605C] [--accent:#E6F4F0] [--accent-foreground:#0B3B32] [--border:#E4E7E6] [--input:#E4E7E6] [--ring:#0F6B5B]">
         <LandingHeader />
 
-        <main
-          id="top"
-          className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[1440px] bg-[#F5F9F7] px-4 pt-8 sm:px-8 sm:pt-10"
-        >
-          <div className="flex w-full flex-col">
+        <main id="top" className="w-full">
+          <div className="mx-auto w-full max-w-[1280px] border-[#E4E7E6] bg-white sm:border-x">
             <UnionHeroSection
               advisories={liveAdvisories}
               hasLiveAdvisories={liveAdvisories.length > 0}
@@ -187,9 +184,12 @@ export function LandingPage() {
             <EventsAndClubsSection />
 
             <StudentVoiceSection />
+          </div>
 
-            <CampusCareShowcaseSection liveOverview={liveOverview} />
+          {/* Full-bleed High-Contrast Obsidian Showcase Band (Stripe / Vercel / Netlify rhythm) */}
+          <CampusCareShowcaseSection liveOverview={liveOverview} />
 
+          <div className="mx-auto w-full max-w-[1280px] border-[#E4E7E6] bg-white sm:border-x">
             <RepsAndResourcesSection />
           </div>
         </main>

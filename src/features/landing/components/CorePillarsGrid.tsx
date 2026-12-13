@@ -72,7 +72,7 @@ export function CorePillarsGrid({
       tag: '04 / CAMPUS CARE',
       title: 'Campus Care',
       description:
-        'Our built-in issue reporting & transparency tracker connecting students directly with Facilities teams.',
+        'Built-in issue reporting & transparency tracker connecting students directly with Facilities teams.',
       statLabel: 'Track record',
       statValue: `${resolvedIssuesCount} solved · ${openIssuesCount} active`,
       href: '#campus-care',
@@ -83,26 +83,26 @@ export function CorePillarsGrid({
   ];
 
   return (
-    <section id="pillars" className="w-full py-12 sm:py-14" aria-labelledby="pillars-heading">
+    <section id="pillars" className="border-b border-[#E4E7E6]" aria-labelledby="pillars-heading">
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
         variants={fadeUp}
-        className="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end"
+        className="flex flex-col justify-between gap-4 px-4 py-12 sm:px-8 sm:py-16 md:flex-row md:items-end"
       >
         <div className="max-w-2xl">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0F6B5B]">
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#0F6B5B]">
             CORE UNION PILLARS
           </span>
           <h2
             id="pillars-heading"
-            className="mt-1 text-[28px] leading-9 font-semibold tracking-[-0.025em] text-[#051F20]"
+            className="mt-2 text-[28px] leading-[1.15] font-semibold tracking-[-0.03em] text-[#0A0F0E] sm:text-[34px]"
           >
             Everything campus life needs, built into one platform.
           </h2>
         </div>
-        <p className="max-w-md text-[13.5px] text-[#3E5C50]">
+        <p className="max-w-md text-[14px] leading-relaxed text-[#52605C]">
           From student-run events and club discovery to advocacy polls and facility accountability.
         </p>
       </motion.div>
@@ -112,7 +112,7 @@ export function CorePillarsGrid({
         whileInView="visible"
         viewport={{ once: true, amount: 0.15 }}
         variants={staggerContainer}
-        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-1 divide-y divide-[#E4E7E6] border-t border-[#E4E7E6] sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0"
       >
         {pillars.map((pillar) => {
           const Icon = pillar.icon;
@@ -121,41 +121,45 @@ export function CorePillarsGrid({
               key={pillar.id}
               href={pillar.href}
               variants={cardReveal}
-              className={`card-lift icon-nudge-group pressable group flex flex-col justify-between rounded-xl border p-5 shadow-card hover:border-[#8EB69B] hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2 ${
+              className={`icon-nudge-group pressable group flex flex-col justify-between p-6 transition-colors duration-150 sm:p-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0F6B5B] ${
                 pillar.highlight
-                  ? 'border-[#8EB69B] bg-[#DAF1DE]/45'
-                  : 'border-[#D7E7DE] bg-white'
+                  ? 'bg-[#F3F9F6] hover:bg-[#EBF5F0]'
+                  : 'bg-white hover:bg-[#FAFAFA]'
               }`}
             >
               <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-[10.5px] font-semibold tracking-wider text-[#0F6B5B]">
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="font-mono text-[10.5px] font-medium tracking-[0.1em] text-[#667570]">
                     {pillar.tag}
                   </span>
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 ${
                       pillar.highlight
-                        ? 'bg-[#0F6B5B] text-white'
-                        : 'bg-[#EAF4EE] text-[#0F6B5B] group-hover:bg-[#DAF1DE]'
+                        ? 'border-[#0F6B5B] bg-[#0F6B5B] text-white'
+                        : 'border-[#E4E7E6] bg-[#FAFAFA] text-[#0A0F0E] group-hover:border-[#0F6B5B]/40 group-hover:text-[#0F6B5B]'
                     }`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                 </div>
-                <h3 className="text-[17px] font-semibold text-[#051F20]">{pillar.title}</h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#3E5C50]">
+                <h3 className="text-[17px] font-semibold tracking-tight text-[#0A0F0E]">
+                  {pillar.title}
+                </h3>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-[#52605C]">
                   {pillar.description}
                 </p>
               </div>
 
-              <div className="mt-5 flex items-center justify-between rounded-lg bg-[#EDF5F0] px-3 py-2 text-[11.5px]">
+              <div className="mt-8 flex items-end justify-between border-t border-[#E4E7E6] pt-4 text-[12px]">
                 <div>
-                  <span className="block text-[10px] uppercase tracking-wider text-[#3E5C50]">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-[#667570]">
                     {pillar.statLabel}
                   </span>
-                  <span className="font-semibold text-[#051F20]">{pillar.statValue}</span>
+                  <span className="mt-0.5 block font-medium tabular-nums text-[#0A0F0E]">
+                    {pillar.statValue}
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1 font-semibold text-[#0F6B5B]">
+                <span className="inline-flex items-center gap-1 font-medium text-[#0F6B5B]">
                   <span>{pillar.cta}</span>
                   <ArrowRight className="icon-nudge h-3.5 w-3.5" aria-hidden="true" />
                 </span>
