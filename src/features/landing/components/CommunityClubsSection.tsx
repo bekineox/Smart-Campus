@@ -232,6 +232,12 @@ export function CommunityClubsSection() {
                   >
                     Academic &amp; Innovation Hub →
                   </Link>
+                  <Link
+                    href="/community/culture-arts-sports"
+                    className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
+                  >
+                    Culture, Arts &amp; Sports →
+                  </Link>
                   {['All', 'Academic', 'Technology', 'Arts & Culture', 'Sports', 'Community'].map(
                     (cat) => (
                       <button

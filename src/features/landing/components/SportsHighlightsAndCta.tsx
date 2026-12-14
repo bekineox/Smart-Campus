@@ -1,0 +1,233 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Trophy } from 'lucide-react';
+import { EASE_OUT, fadeUp, staggerContainer } from '../union-data';
+
+const SPORTS_TRACKS = [
+  {
+    label: 'Team Activities',
+    value: 'Football, Basketball, Volleyball & Athletics',
+  },
+  {
+    label: 'Upcoming Competitions',
+    value: 'Inter-Faculty Cup & Indoor Tournaments',
+  },
+  {
+    label: 'Participation',
+    value: 'Student Sports Clubs & Outdoor Recreation',
+  },
+] as const;
+
+export function SportsHighlightsAndCta() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <>
+      {/* SECTION D — SPORTS & RECREATION (PURE WHITE) */}
+      <section
+        id="sports-recreation"
+        className="border-t border-[#E6E2DA] bg-white py-20 text-[#142438] lg:py-28"
+      >
+        <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
+          <motion.div
+            variants={staggerContainer}
+            initial={reduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="mb-14 max-w-2xl"
+          >
+            <motion.p
+              variants={fadeUp}
+              className="mb-3 inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
+            >
+              <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sports &amp; Recreation</span>
+            </motion.p>
+            <motion.h2
+              variants={fadeUp}
+              className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
+            >
+              More than a game.
+            </motion.h2>
+            <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-[#667085]">
+              Stay active, build team spirit, and represent your faculty or campus in friendly and competitive
+              athletics.
+            </motion.p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
+              whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, ease: EASE_OUT }}
+              className="grid grid-cols-2 gap-4 lg:col-span-7"
+            >
+              <div className="group aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
+                <img
+                  src="/images/union/clubs-athletics-cover.jpg"
+                  alt="Students competing in campus track and football athletics"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="group aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
+                <img
+                  src="/images/union/culture-basketball.jpg"
+                  alt="Students playing basketball on the outdoor university court"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
+                />
+              </div>
+            </motion.div>
+
+            <motion.div
+              variants={staggerContainer}
+              initial={reduceMotion ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="space-y-7 lg:col-span-5"
+            >
+              {SPORTS_TRACKS.map((track, index) => (
+                <motion.div
+                  key={track.label}
+                  variants={fadeUp}
+                  className={index < SPORTS_TRACKS.length - 1 ? 'border-b border-[#E6E2DA] pb-6' : 'pb-2'}
+                >
+                  <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                    {track.label}
+                  </span>
+                  <p className="text-[17px] leading-snug font-semibold text-[#142438]">{track.value}</p>
+                </motion.div>
+              ))}
+
+              <motion.div variants={fadeUp} className="pt-2">
+                <Link
+                  href="/community/clubs"
+                  className="icon-nudge inline-flex items-center gap-2 text-[14px] font-medium text-[#83542C] transition-colors hover:text-[#142438]"
+                >
+                  <span>Explore campus sports societies</span>
+                  <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
+                </Link>
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION E — COMMUNITY HIGHLIGHTS (WARM IVORY) */}
+      <section
+        id="community-highlights"
+        className="border-t border-[#E6E2DA] bg-[#F4F0E8] py-20 text-[#142438] lg:py-28"
+      >
+        <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
+          <motion.div
+            variants={staggerContainer}
+            initial={reduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="mb-14 max-w-2xl"
+          >
+            <motion.p
+              variants={fadeUp}
+              className="mb-3 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
+            >
+              Community Highlights
+            </motion.p>
+            <motion.h2
+              variants={fadeUp}
+              className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
+            >
+              Moments that bring the campus together.
+            </motion.h2>
+            <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-[#667085]">
+              From annual cultural festivals to creative showcases and sports finals, these events create lasting
+              campus memories.
+            </motion.p>
+          </motion.div>
+
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
+            whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55, ease: EASE_OUT }}
+            className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+          >
+            <figure className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] lg:col-span-8">
+              <img
+                src="/images/union/culture-highlights-main.jpg"
+                alt="Large student gathering enjoying an outdoor campus music and arts festival"
+                className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-6 py-4 text-white">
+                <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
+                  Main Quadrangle Festival
+                </span>
+                <span className="text-[14px] text-[#F4F0E8]/90">
+                  Live music, student-run booths, and cross-faculty cultural celebration.
+                </span>
+              </figcaption>
+            </figure>
+
+            <figure className="group relative aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] lg:col-span-4 lg:aspect-auto lg:h-full">
+              <img
+                src="/images/union/culture-highlights-side.jpg"
+                alt="Students cheering together during an inter-faculty championship final"
+                className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
+              />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-5 py-4 text-white">
+                <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
+                  Inter-Faculty Finals
+                </span>
+                <span className="text-[14px] text-[#F4F0E8]/90">
+                  Standing-room energy across courts and stadium bleachers.
+                </span>
+              </figcaption>
+            </figure>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* SECTION F — JOIN THE MOVEMENT (MIDNIGHT INK) */}
+      <section id="join-movement" className="bg-[#142438] py-24 text-center text-white lg:py-32">
+        <div className="mx-auto max-w-3xl px-6 lg:px-12">
+          <motion.div
+            variants={staggerContainer}
+            initial={reduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.25 }}
+          >
+            <motion.div variants={fadeUp} className="mx-auto mb-8 h-px w-12 bg-[#B98256]" />
+            <motion.h2
+              variants={fadeUp}
+              className="font-display mb-6 text-[34px] leading-[1.15] font-bold tracking-[-0.015em] text-white lg:text-[46px]"
+            >
+              Bring your passion. Find your people.
+            </motion.h2>
+            <motion.p
+              variants={fadeUp}
+              className="mx-auto mb-10 max-w-xl text-[16px] leading-[26px] text-[#F4F0E8]/80"
+            >
+              Discover clubs, activities, and communities ready to welcome your energy and ideas.
+            </motion.p>
+            <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-4">
+              <Link
+                href="/community/clubs"
+                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                Explore All Communities
+              </Link>
+              <Link
+                href="/community/clubs#register-org"
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] bg-[#223146] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                Start a New Organization
+              </Link>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -20,7 +20,16 @@ function AmuUnionMonogram({ className }: { className?: string }) {
 
 const SEARCH_QUICK_LINKS = [
   { label: 'Clubs & Organizations', href: '/community/clubs', keywords: 'club community society tech culture sports' },
-  { label: 'Academic & Innovation', href: '/community/academic-innovation', keywords: 'academic innovation cs robotics engineering research startup lab' },
+  {
+    label: 'Academic & Innovation',
+    href: '/community/academic-innovation',
+    keywords: 'academic innovation cs robotics engineering research startup lab',
+  },
+  {
+    label: 'Culture, Arts & Sports',
+    href: '/community/culture-arts-sports',
+    keywords: 'culture arts sports music dance theatre photography athletics football basketball',
+  },
   { label: 'Report a Campus Issue', href: '/student/report-issue', keywords: 'issue report dorm water campus care' },
   { label: 'Events & Activities', href: '/#activities', keywords: 'event festival hackathon athletics town hall' },
   { label: 'News & Official Notices', href: '/#news', keywords: 'news dispatch library notice grant dining' },
@@ -28,7 +37,7 @@ const SEARCH_QUICK_LINKS = [
 ];
 
 interface LandingHeaderProps {
-  activePage?: 'home' | 'about' | 'community-academic' | 'community-clubs';
+  activePage?: 'home' | 'about' | 'community-academic' | 'community-clubs' | 'community-culture';
 }
 
 export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
@@ -36,7 +45,8 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const isAbout = activePage === 'about';
   const isAcademic = activePage === 'community-academic';
   const isClubs = activePage === 'community-clubs';
-  const isCommunityActive = isAcademic || isClubs;
+  const isCulture = activePage === 'community-culture';
+  const isCommunityActive = isAcademic || isClubs || isCulture;
   const sectionPrefix = isHome ? '' : '/';
   const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
@@ -210,9 +220,12 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                     </li>
                     <li role="menuitem">
                       <Link
-                        href={`${sectionPrefix}#community`}
+                        href="/community/culture-arts-sports"
+                        aria-current={isCulture ? 'page' : undefined}
                         onClick={() => setOpenDropdown(null)}
-                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
+                          isCulture ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
+                        }`}
                       >
                         Culture, Arts &amp; Sports
                       </Link>
@@ -488,9 +501,11 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   Academic &amp; Innovation
                 </Link>
                 <Link
-                  href={`${sectionPrefix}#community`}
+                  href="/community/culture-arts-sports"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="py-1 pl-3 text-[15px] text-[#F4F0E8] hover:text-[#B98256]"
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isCulture ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
                 >
                   Culture, Arts &amp; Sports
                 </Link>

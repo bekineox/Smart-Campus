@@ -1,0 +1,363 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ChevronDown, Palette, Sparkles } from 'lucide-react';
+import { EASE_OUT, fadeUp, staggerContainer } from '../union-data';
+
+interface CulturalFocusItem {
+  id: string;
+  title: string;
+  schedule: string;
+  venue: string;
+  summary: string;
+}
+
+const CULTURAL_FOCUS_ITEMS: readonly CulturalFocusItem[] = [
+  {
+    id: 'heritage',
+    title: 'Cultural associations & heritage groups',
+    schedule: 'Thursdays · 17:00',
+    venue: 'Student Union Cultural Hall',
+    summary:
+      'Student-led regional heritage associations hosting storytelling evenings, culinary tastings, and annual campus heritage showcases.',
+  },
+  {
+    id: 'dance-music',
+    title: 'Traditional dance & music communities',
+    schedule: 'Tue & Fri · 16:30',
+    venue: 'Amphitheatre Rehearsal Room',
+    summary:
+      'Collaborative ensembles practicing traditional instrumentation, choreography, and ceremonial performances for university-wide festivals.',
+  },
+  {
+    id: 'language-circles',
+    title: 'Performing arts & language circles',
+    schedule: 'Wednesdays · 18:00',
+    venue: 'Humanities Courtyard Pavilion',
+    summary:
+      'Open-mic poetry, multilingual conversation cafés, and dramatic readings welcoming beginners and seasoned performers alike.',
+  },
+] as const;
+
+interface CreativeDiscipline {
+  id: string;
+  name: string;
+  highlighted?: boolean;
+  leadGroup: string;
+  cadence: string;
+  description: string;
+}
+
+const CREATIVE_DISCIPLINES: readonly CreativeDiscipline[] = [
+  {
+    id: 'photography',
+    name: 'Photography',
+    highlighted: true,
+    leadGroup: 'AMU Lens Collective',
+    cadence: 'Weekend photo walks & studio critiques',
+    description: 'Documentary campus storytelling, portrait lighting workshops, and semester gallery exhibitions.',
+  },
+  {
+    id: 'music',
+    name: 'Music',
+    highlighted: true,
+    leadGroup: 'Campus Acoustic & Choir Guild',
+    cadence: 'Open jam sessions every Wednesday',
+    description: 'Vocal ensembles, acoustic bands, and sound-engineering mentorship inside the Student Center studio.',
+  },
+  {
+    id: 'theatre',
+    name: 'Theatre & drama',
+    highlighted: true,
+    leadGroup: 'Arba Minch Stage Society',
+    cadence: 'Twice-weekly script & stage rehearsals',
+    description: 'Original student plays, classic adaptations, stagecraft, and annual Main Hall drama nights.',
+  },
+  {
+    id: 'visual-arts',
+    name: 'Visual arts',
+    leadGroup: 'Canvas & Mural Atelier',
+    cadence: 'Open studio hours every Friday',
+    description: 'Painting, illustration, printmaking, and collaborative campus mural projects.',
+  },
+  {
+    id: 'design',
+    name: 'Design',
+    leadGroup: 'Union Editorial & Media Lab',
+    cadence: 'Design sprints every Thursday',
+    description: 'Poster typography, motion graphics, and visual identity support for student-led initiatives.',
+  },
+  {
+    id: 'literature',
+    name: 'Writing & literature',
+    leadGroup: 'Ink & Voice Literary Circle',
+    cadence: 'Bi-weekly reading salons',
+    description: 'Short fiction, essays, spoken-word nights, and contributions to the annual Student Union anthology.',
+  },
+] as const;
+
+export function CultureAndArtsSections() {
+  const reduceMotion = useReducedMotion();
+  const [selectedCulturalId, setSelectedCulturalId] = useState<string>('heritage');
+  const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>('photography');
+
+  const activeDiscipline =
+    CREATIVE_DISCIPLINES.find((item) => item.id === selectedDisciplineId) ?? CREATIVE_DISCIPLINES[0];
+
+  return (
+    <>
+      {/* SECTION A — HERO */}
+      <section
+        id="culture-hero"
+        className="relative flex min-h-[78vh] items-center overflow-hidden bg-[#142438] text-white"
+      >
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <img
+            src="/images/union/culture-hero.jpg"
+            alt="Students performing and celebrating culture on the Arba Minch University campus stage"
+            className="h-full w-full object-cover opacity-55"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1C30]/95 via-[#142438]/75 to-[#142438]/30" />
+        </div>
+
+        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-6 py-24 lg:px-12 lg:py-32">
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: 0.65, ease: EASE_OUT }}
+            className="max-w-3xl"
+          >
+            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-[13px] text-[#F4F0E8]/70">
+              <Link href="/" className="transition-colors hover:text-[#B98256]">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/community/clubs" className="transition-colors hover:text-[#B98256]">
+                Community
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-[#B98256]">Culture, Arts &amp; Sports</span>
+            </nav>
+
+            <h1 className="font-display mb-6 text-[40px] leading-[1.1] font-bold tracking-[-0.02em] text-white sm:text-[52px] lg:text-[62px]">
+              Celebrate culture. Express yourself. Play together.
+            </h1>
+
+            <p className="mb-10 max-w-2xl text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
+              A vibrant community where creativity, culture, talent and teamwork bring students together.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="#cultural-communities"
+                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                Explore Communities
+              </a>
+              <a
+                href="#sports-recreation"
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8]/35 bg-transparent px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                Discover Activities
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* SECTION B — CULTURAL COMMUNITIES (WARM IVORY) */}
+      <section
+        id="cultural-communities"
+        className="border-t border-[#E6E2DA] bg-[#F4F0E8] py-20 text-[#142438] lg:py-28"
+      >
+        <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <motion.div
+              variants={staggerContainer}
+              initial={reduceMotion ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="lg:col-span-5"
+            >
+              <motion.p
+                variants={fadeUp}
+                className="mb-3 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
+              >
+                Cultural Communities · /community/culture-arts-sports
+              </motion.p>
+              <motion.h2
+                variants={fadeUp}
+                className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
+              >
+                Culture connects us.
+              </motion.h2>
+              <motion.p variants={fadeUp} className="mb-8 text-[16px] leading-[26px] text-[#667085]">
+                Celebrate diverse heritages, share traditions, and experience music, dance, and language on campus.
+              </motion.p>
+
+              <motion.div variants={fadeUp} className="space-y-2 border-t border-[#E6E2DA] pt-4">
+                {CULTURAL_FOCUS_ITEMS.map((item) => {
+                  const isOpen = selectedCulturalId === item.id;
+                  return (
+                    <div key={item.id} className="border-b border-[#E6E2DA]">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setSelectedCulturalId(isOpen ? '' : item.id)}
+                        className="flex w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                      >
+                        <div className="flex items-center gap-3">
+                          <Sparkles
+                            className={`h-4 w-4 shrink-0 ${
+                              isOpen ? 'text-[#B98256]' : 'text-[#83542C]/70'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span className="text-[15px] leading-[22px] font-semibold text-[#142438]">
+                            {item.title}
+                          </span>
+                        </div>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-[#667085] transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-[#83542C]' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="pb-4 pl-7 text-[14px] leading-[22px] text-[#667085]">
+                          <p className="mb-1.5">{item.summary}</p>
+                          <p className="text-[12px] font-medium uppercase tracking-[0.6px] text-[#83542C]">
+                            {item.schedule} · {item.venue}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </motion.div>
+            </motion.div>
+
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
+              whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, ease: EASE_OUT }}
+              className="lg:col-span-7"
+            >
+              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
+                <img
+                  src="/images/union/clubs-cultural-cover.jpg"
+                  alt="Students celebrating traditional Ethiopian heritage and music at the AMU cultural festival"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/40 to-transparent px-6 py-5 text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
+                    Campus Heritage Showcase
+                  </p>
+                  <p className="text-[14px] text-[#F4F0E8]/90">
+                    Annual Cultural Week uniting student associations across all faculties.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION C — ARTS & CREATIVE COMMUNITIES (MIDNIGHT INK) */}
+      <section id="arts-creative" className="bg-[#142438] py-20 text-white lg:py-28">
+        <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
+              whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, ease: EASE_OUT }}
+              className="order-2 lg:order-1 lg:col-span-6"
+            >
+              <div className="group aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#38485D] bg-[#223146]">
+                <img
+                  src="/images/union/clubs-arts-cover.jpg"
+                  alt="Students collaborating on creative photography, music, and stage arts projects"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
+                />
+              </div>
+            </motion.div>
+
+            <motion.div
+              variants={staggerContainer}
+              initial={reduceMotion ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="order-1 lg:order-2 lg:col-span-6"
+            >
+              <motion.p
+                variants={fadeUp}
+                className="mb-3 inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]"
+              >
+                <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Arts &amp; Creative Communities</span>
+              </motion.p>
+              <motion.h2
+                variants={fadeUp}
+                className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-white lg:text-[40px]"
+              >
+                Creativity has a place here.
+              </motion.h2>
+              <motion.p variants={fadeUp} className="mb-8 text-[16px] leading-[26px] text-[#F4F0E8]/80">
+                Whether behind a lens, on stage, or with a sketchbook, there is a space for your creative expression.
+              </motion.p>
+
+              <motion.div
+                variants={fadeUp}
+                role="tablist"
+                aria-label="Creative disciplines"
+                className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3"
+              >
+                {CREATIVE_DISCIPLINES.map((discipline) => {
+                  const isSelected = discipline.id === activeDiscipline.id;
+                  return (
+                    <button
+                      key={discipline.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setSelectedDisciplineId(discipline.id)}
+                      className={`border-t pt-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                        isSelected
+                          ? 'border-[#B98256] text-white'
+                          : discipline.highlighted
+                            ? 'border-[#B98256]/70 text-[#F4F0E8]/90 hover:text-white'
+                            : 'border-[#38485D] text-[#F4F0E8]/80 hover:border-[#B98256]/60 hover:text-white'
+                      }`}
+                    >
+                      <span className="block text-[14px] leading-5 font-semibold tracking-[0.2px]">
+                        {discipline.name}
+                      </span>
+                      <span className="mt-0.5 block text-[12px] text-[#B98256]/90">
+                        {isSelected ? 'Selected' : 'View circle'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </motion.div>
+
+              <div className="mt-7 rounded-[2px] border border-[#38485D] bg-[#223146]/70 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[14px] font-semibold text-white">{activeDiscipline.leadGroup}</p>
+                  <span className="text-[12px] font-medium text-[#B98256]">{activeDiscipline.cadence}</span>
+                </div>
+                <p className="mt-1.5 text-[14px] leading-[21px] text-[#F4F0E8]/80">
+                  {activeDiscipline.description}
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
