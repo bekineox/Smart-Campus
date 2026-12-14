@@ -26,7 +26,13 @@ const SEARCH_QUICK_LINKS = [
   { label: 'Scholarships & Internships', href: '#opportunities', keywords: 'scholarship internship competition volunteer training' },
 ];
 
-export function LandingHeader() {
+interface LandingHeaderProps {
+  activePage?: 'home' | 'about';
+}
+
+export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
+  const isAbout = activePage === 'about';
+  const sectionPrefix = isAbout ? '/' : '';
   const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'community' | 'services' | null>(null);
@@ -91,8 +97,8 @@ export function LandingHeader() {
       >
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 md:px-12">
           {/* Brand */}
-          <a
-            href="#home"
+          <Link
+            href={isAbout ? '/' : '#home'}
             className="flex items-center gap-4 rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
             <AmuUnionMonogram className="h-9 w-9 shrink-0 text-[#B98256]" />
@@ -104,22 +110,30 @@ export function LandingHeader() {
                 Arba Minch University
               </span>
             </div>
-          </a>
+          </Link>
 
           {/* Center Desktop Navigation */}
           <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
-            <a
-              href="#home"
-              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
+            <Link
+              href={isAbout ? '/' : '#home'}
+              aria-current={!isAbout ? 'page' : undefined}
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
+                !isAbout ? 'text-white' : 'text-white'
+              }`}
             >
               Home
-            </a>
-            <a
-              href="#about"
-              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
+            </Link>
+            <Link
+              href="/about"
+              aria-current={isAbout ? 'page' : undefined}
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
+                isAbout
+                  ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                  : 'text-white'
+              }`}
             >
               About
-            </a>
+            </Link>
 
             {/* Dropdown: Community */}
             <div className="relative">
@@ -164,43 +178,43 @@ export function LandingHeader() {
                     className="absolute left-0 z-50 mt-4 w-60 rounded-[2px] border border-[#E6E2DA] bg-white py-2 text-[#142438] shadow-lg"
                   >
                     <li role="menuitem">
-                      <a
-                        href="#community"
+                      <Link
+                        href={`${sectionPrefix}#community`}
                         onClick={() => setOpenDropdown(null)}
                         className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
                       >
                         Clubs &amp; Organizations
-                      </a>
+                      </Link>
                     </li>
                     <li role="menuitem">
-                      <a
-                        href="#community"
+                      <Link
+                        href={`${sectionPrefix}#community`}
                         onClick={() => setOpenDropdown(null)}
                         className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
                       >
                         Academic &amp; Innovation
-                      </a>
+                      </Link>
                     </li>
                     <li role="menuitem">
-                      <a
-                        href="#community"
+                      <Link
+                        href={`${sectionPrefix}#community`}
                         onClick={() => setOpenDropdown(null)}
                         className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
                       >
                         Culture, Arts &amp; Sports
-                      </a>
+                      </Link>
                     </li>
                   </motion.ul>
                 )}
               </AnimatePresence>
             </div>
 
-            <a
-              href="#activities"
+            <Link
+              href={`${sectionPrefix}#activities`}
               className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
             >
               Activities
-            </a>
+            </Link>
 
             {/* Dropdown: Student Services */}
             <div className="relative">
@@ -254,34 +268,34 @@ export function LandingHeader() {
                       </Link>
                     </li>
                     <li role="menuitem">
-                      <a
-                        href="#representation"
+                      <Link
+                        href={`${sectionPrefix}#representation`}
                         onClick={() => setOpenDropdown(null)}
                         className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
                       >
                         Track Reported Concerns
-                      </a>
+                      </Link>
                     </li>
                     <li role="menuitem">
-                      <a
-                        href="#opportunities"
+                      <Link
+                        href={`${sectionPrefix}#opportunities`}
                         onClick={() => setOpenDropdown(null)}
                         className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
                       >
                         Scholarships &amp; Internships
-                      </a>
+                      </Link>
                     </li>
                   </motion.ul>
                 )}
               </AnimatePresence>
             </div>
 
-            <a
-              href="#news"
+            <Link
+              href={`${sectionPrefix}#news`}
               className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
             >
               News
-            </a>
+            </Link>
           </nav>
 
           {/* Right: Search + Sign in + Join CTA + Mobile Trigger */}
@@ -423,48 +437,50 @@ export function LandingHeader() {
                 </button>
               </div>
               <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
-                <a
-                  href="#home"
+                <Link
+                  href={isAbout ? '/' : '#home'}
                   onClick={() => setMobileDrawerOpen(false)}
                   className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
                   Home
-                </a>
-                <a
-                  href="#about"
+                </Link>
+                <Link
+                  href="/about"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                  className={`py-2 text-[18px] hover:text-[#B98256] ${
+                    isAbout ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
                 >
                   About
-                </a>
-                <a
-                  href="#community"
+                </Link>
+                <Link
+                  href={`${sectionPrefix}#community`}
                   onClick={() => setMobileDrawerOpen(false)}
                   className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
                   Community
-                </a>
-                <a
-                  href="#activities"
+                </Link>
+                <Link
+                  href={`${sectionPrefix}#activities`}
                   onClick={() => setMobileDrawerOpen(false)}
                   className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
                   Activities
-                </a>
-                <a
-                  href="#representation"
+                </Link>
+                <Link
+                  href={`${sectionPrefix}#representation`}
                   onClick={() => setMobileDrawerOpen(false)}
                   className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
                   Student Services
-                </a>
-                <a
-                  href="#news"
+                </Link>
+                <Link
+                  href={`${sectionPrefix}#news`}
                   onClick={() => setMobileDrawerOpen(false)}
                   className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
                   News
-                </a>
+                </Link>
                 <div className="mt-4 space-y-2.5 border-t border-[#38485D] pt-6">
                   <Link
                     href="/register"

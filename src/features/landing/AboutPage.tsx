@@ -1,0 +1,65 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { LandingHeader } from '@/features/landing/components/LandingHeader';
+import { AboutHeroAndStory } from '@/features/landing/components/AboutHeroAndStory';
+import { MissionValuesAndMandate } from '@/features/landing/components/MissionValuesAndMandate';
+import { LeadershipAndGovernance } from '@/features/landing/components/LeadershipAndGovernance';
+import { AboutImpactAndCta } from '@/features/landing/components/AboutImpactAndCta';
+import { LandingFooter } from '@/features/landing/components/LandingFooter';
+
+interface PublicOverviewStatsResponse {
+  hasLiveData?: boolean;
+  stats?: {
+    openCount: number;
+    resolvedCount: number;
+  };
+}
+
+export function AboutPage() {
+  const [openIssuesCount, setOpenIssuesCount] = useState(12);
+  const [resolvedIssuesCount, setResolvedIssuesCount] = useState(48);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+    const controller = new AbortController();
+
+    fetch('/api/public/overview', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: PublicOverviewStatsResponse | null) => {
+        if (controller.signal.aborted || !payload) return;
+        if (payload.hasLiveData && payload.stats) {
+          setOpenIssuesCount(payload.stats.openCount);
+          setResolvedIssuesCount(payload.stats.resolvedCount);
+        }
+      })
+      .catch(() => {
+        // Retain editorial defaults when offline or during unit renders
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, []);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+        <LandingHeader activePage="about" />
+
+        <main>
+          <AboutHeroAndStory />
+          <MissionValuesAndMandate />
+          <LeadershipAndGovernance />
+          <AboutImpactAndCta
+            resolvedIssuesCount={resolvedIssuesCount}
+            openIssuesCount={openIssuesCount}
+          />
+        </main>
+
+        <LandingFooter />
+      </div>
+    </MotionConfig>
+  );
+}

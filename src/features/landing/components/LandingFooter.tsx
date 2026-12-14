@@ -37,27 +37,27 @@ export function LandingFooter() {
           <h3 className="mb-1 text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#B98256]">
             Navigation
           </h3>
-          <a href="#home" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
+          <Link href="/" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
             Home
-          </a>
-          <a href="#about" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
+          </Link>
+          <Link href="/about" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
             About the Union
-          </a>
-          <a
-            href="#community"
+          </Link>
+          <Link
+            href="/#community"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
             Community &amp; Clubs
-          </a>
-          <a
-            href="#activities"
+          </Link>
+          <Link
+            href="/#activities"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
             Events &amp; Activities
-          </a>
-          <a href="#news" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
+          </Link>
+          <Link href="/#news" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
             News &amp; Notices
-          </a>
+          </Link>
         </div>
 
         {/* Student Services */}
@@ -71,24 +71,24 @@ export function LandingFooter() {
           >
             Report an Issue
           </Link>
-          <a
-            href="#representation"
+          <Link
+            href="/#representation"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
             Track Reported Concerns
-          </a>
-          <a
-            href="#representation"
+          </Link>
+          <Link
+            href="/about#leadership"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
             Student Representatives
-          </a>
-          <a
-            href="#opportunities"
+          </Link>
+          <Link
+            href="/#opportunities"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
             Scholarships &amp; Internships
-          </a>
+          </Link>
         </div>
 
         {/* Contact & Social */}

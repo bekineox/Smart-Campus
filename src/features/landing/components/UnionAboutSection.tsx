@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { EASE_OUT, fadeUp } from '@/features/landing/union-data';
 
@@ -91,12 +92,12 @@ export function UnionAboutSection() {
           )}
 
           <div className="pt-1">
-            <a
-              href="#representation"
+            <Link
+              href="/about"
               className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
             >
               About the Union
-            </a>
+            </Link>
           </div>
         </div>
 

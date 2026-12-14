@@ -1,0 +1,144 @@
+'use client';
+
+import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
+import { fadeUp } from '@/features/landing/union-data';
+
+interface AboutImpactAndCtaProps {
+  resolvedIssuesCount: number;
+  openIssuesCount: number;
+}
+
+export function AboutImpactAndCta({
+  resolvedIssuesCount,
+  openIssuesCount,
+}: AboutImpactAndCtaProps) {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <>
+      {/* 8. Our Impact (Pure White) */}
+      <section
+        id="impact"
+        aria-labelledby="impact-heading"
+        className="bg-white py-16 text-[#142438] md:py-24"
+      >
+        <motion.div
+          initial={reduceMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          variants={fadeUp}
+          className="mx-auto flex max-w-7xl flex-col gap-12 px-6 md:px-12"
+        >
+          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+            <div className="flex flex-col gap-2 lg:col-span-6">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
+                OUR IMPACT
+              </span>
+              <h2
+                id="impact-heading"
+                className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              >
+                Work grounded in everyday student life.
+              </h2>
+            </div>
+            <div className="lg:col-span-6">
+              <p className="text-pretty text-[16px] leading-[26px] text-[#667085]">
+                From university-wide campus representation to real-time Campus Care resolution
+                tracking, every milestone reflects collective student action.
+              </p>
+            </div>
+          </div>
+
+          <figure className="overflow-hidden rounded-[2px]">
+            <img
+              src="/images/union/about-impact.jpg"
+              alt="Students walking along a sunlit tree-lined pathway at Arba Minch University"
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </figure>
+
+          <div className="grid grid-cols-1 gap-8 border-t border-[#E6E2DA] pt-6 md:grid-cols-3">
+            <div className="flex flex-col gap-1">
+              <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]">
+                6 Campuses
+              </span>
+              <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
+                Campuses Represented
+              </span>
+              <p className="text-[14px] leading-[22px] text-[#667085]">
+                Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar unified under one Student Council.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]">
+                28+ Societies
+              </span>
+              <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
+                Active Student Clubs
+              </span>
+              <p className="text-[14px] leading-[22px] text-[#667085]">
+                Registered academic, technical, cultural, athletic, and volunteer organizations.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] tabular-nums text-[#142438] md:text-[32px] md:leading-[38px]">
+                {resolvedIssuesCount} Resolved
+              </span>
+              <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
+                Campus Care Initiatives
+              </span>
+              <p className="text-[14px] leading-[22px] text-[#667085]">
+                Student-verified facility fixes closed alongside {openIssuesCount} active Campus
+                Care cases.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* 9. Join Our Community (Midnight Ink) */}
+      <section
+        id="join"
+        aria-labelledby="about-join-heading"
+        className="border-t border-[#38485D] bg-[#142438] py-24 text-white md:py-32"
+      >
+        <motion.div
+          initial={reduceMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={fadeUp}
+          className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center md:px-12"
+        >
+          <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
+          <h2
+            id="about-join-heading"
+            className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
+          >
+            Your voice belongs here.
+          </h2>
+          <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]">
+            Be part of a community that believes in representation, collaboration and meaningful
+            change.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              href="/register"
+              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            >
+              Join the Union
+            </Link>
+            <Link
+              href="/student/report-issue"
+              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
+            >
+              Report a Campus Issue
+            </Link>
+          </div>
+        </motion.div>
+      </section>
+    </>
+  );
+}
