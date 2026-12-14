@@ -30,14 +30,33 @@ const SEARCH_QUICK_LINKS = [
     href: '/community/culture-arts-sports',
     keywords: 'culture arts sports music dance theatre photography athletics football basketball',
   },
-  { label: 'Report a Campus Issue', href: '/student/report-issue', keywords: 'issue report dorm water campus care' },
-  { label: 'Events & Activities', href: '/#activities', keywords: 'event festival hackathon athletics town hall' },
+  {
+    label: 'Report a Campus Issue',
+    href: '/student/report-issue',
+    keywords: 'issue report dorm water campus care',
+  },
+  {
+    label: 'Events & Activities',
+    href: '/activities',
+    keywords: 'event festival hackathon athletics town hall calendar register',
+  },
+  {
+    label: 'Past Activities & Highlights',
+    href: '/activities/past',
+    keywords: 'past highlights archive gallery memories photos',
+  },
   { label: 'News & Official Notices', href: '/#news', keywords: 'news dispatch library notice grant dining' },
   { label: 'Scholarships & Internships', href: '/#opportunities', keywords: 'scholarship internship competition volunteer training' },
 ];
 
 interface LandingHeaderProps {
-  activePage?: 'home' | 'about' | 'community-academic' | 'community-clubs' | 'community-culture';
+  activePage?:
+    | 'home'
+    | 'about'
+    | 'community-academic'
+    | 'community-clubs'
+    | 'community-culture'
+    | 'activities';
 }
 
 export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
@@ -46,6 +65,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const isAcademic = activePage === 'community-academic';
   const isClubs = activePage === 'community-clubs';
   const isCulture = activePage === 'community-culture';
+  const isActivities = activePage === 'activities';
   const isCommunityActive = isAcademic || isClubs || isCulture;
   const sectionPrefix = isHome ? '' : '/';
   const reduceMotion = useReducedMotion();
@@ -236,8 +256,13 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             </div>
 
             <Link
-              href={`${sectionPrefix}#activities`}
-              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
+              href="/activities"
+              aria-current={isActivities ? 'page' : undefined}
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
+                isActivities
+                  ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                  : 'text-white'
+              }`}
             >
               Activities
             </Link>
@@ -510,11 +535,20 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   Culture, Arts &amp; Sports
                 </Link>
                 <Link
-                  href={`${sectionPrefix}#activities`}
+                  href="/activities"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                  className={`py-2 text-[18px] hover:text-[#B98256] ${
+                    isActivities ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
                 >
-                  Activities
+                  Activities &amp; Events
+                </Link>
+                <Link
+                  href="/activities/past"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="py-1 pl-3 text-[15px] text-[#F4F0E8] hover:text-[#B98256]"
+                >
+                  Past Highlights
                 </Link>
                 <Link
                   href={`${sectionPrefix}#representation`}

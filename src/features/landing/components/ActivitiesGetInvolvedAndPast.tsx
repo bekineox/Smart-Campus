@@ -1,0 +1,211 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { PAST_ARCHIVE_ITEMS } from '../activities-data';
+import { fadeUp, staggerContainer } from '../union-data';
+
+const PARTICIPATION_TRACKS = [
+  {
+    title: 'Volunteer for events',
+    description: 'Support hospitality, stage logistics, and campus orientation crews.',
+    highlighted: true,
+  },
+  {
+    title: 'Participate in competitions',
+    description: 'Enter debate rounds, hackathons, and inter-faculty tournaments.',
+    highlighted: true,
+  },
+  {
+    title: 'Attend workshops',
+    description: 'Build practical skills through peer-led seminars and studio clinics.',
+    highlighted: false,
+  },
+  {
+    title: 'Help organize university activities',
+    description: 'Join planning committees with the Student Union Activities Office.',
+    highlighted: false,
+  },
+] as const;
+
+export function ActivitiesGetInvolvedAndPast() {
+  const reduceMotion = useReducedMotion();
+  const previewPrimary = PAST_ARCHIVE_ITEMS[3]; // Annual Campus Welcome & Cultural Day
+  const previewSecondary = PAST_ARCHIVE_ITEMS[4]; // Open Studio & Photography Exhibition
+
+  return (
+    <>
+      {/* SECTION F — GET INVOLVED (MIDNIGHT INK) */}
+      <section
+        id="get-involved"
+        aria-labelledby="get-involved-heading"
+        className="bg-[#142438] py-16 text-white md:py-24"
+      >
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-6 md:px-12 lg:grid-cols-12">
+          <motion.div
+            variants={staggerContainer}
+            initial={reduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="flex flex-col gap-4 lg:col-span-5"
+          >
+            <motion.span
+              variants={fadeUp}
+              className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#B98256]"
+            >
+              Participate
+            </motion.span>
+            <motion.h2
+              id="get-involved-heading"
+              variants={fadeUp}
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-white md:text-[40px] md:leading-[46px]"
+            >
+              Don&apos;t just watch. Be part of it.
+            </motion.h2>
+            <motion.div variants={fadeUp} className="pt-2">
+              <Link
+                href="/#opportunities"
+                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                Explore Opportunities
+              </Link>
+            </motion.div>
+          </motion.div>
+
+          <motion.div
+            variants={staggerContainer}
+            initial={reduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7"
+          >
+            {PARTICIPATION_TRACKS.map((track) => (
+              <motion.div
+                key={track.title}
+                variants={fadeUp}
+                className={`border-t pt-4 ${
+                  track.highlighted ? 'border-[#B98256]' : 'border-[#38485D]'
+                }`}
+              >
+                <h3 className="text-[20px] leading-7 font-semibold text-white">{track.title}</h3>
+                <p className="mt-1.5 text-[14px] leading-[22px] text-[#F4F0E8]/80">
+                  {track.description}
+                </p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* SECTION G — PAST ACTIVITIES PREVIEW (WARM IVORY) */}
+      <section
+        aria-labelledby="past-preview-heading"
+        className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-6 md:px-12">
+          <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#364B41]">
+                Archive
+              </span>
+              <h2
+                id="past-preview-heading"
+                className="font-display text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+              >
+                Past activities &amp; highlights.
+              </h2>
+            </div>
+
+            <Link
+              href="/activities/past"
+              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-3 text-[14px] font-medium text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+            >
+              Explore Past Activities
+            </Link>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <article className="group flex flex-col gap-3 lg:col-span-7">
+              <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA]">
+                <img
+                  src={previewPrimary.image}
+                  alt={previewPrimary.imageAlt}
+                  className="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-fine:group-hover:scale-105"
+                />
+              </div>
+              <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                {previewPrimary.dateLabel} · Cultural Showcase
+              </span>
+              <h3 className="font-display text-[24px] leading-[30px] font-medium text-[#142438]">
+                {previewPrimary.title}
+              </h3>
+              <p className="text-[14px] leading-[22px] text-[#223146]">{previewPrimary.summary}</p>
+              <Link
+                href="/activities/past"
+                className="icon-nudge inline-flex w-fit items-center gap-1.5 text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 hover:text-[#83542C]"
+              >
+                <span>View Highlights</span>
+                <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
+              </Link>
+            </article>
+
+            <article className="group flex flex-col gap-3 lg:col-span-5">
+              <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA]">
+                <img
+                  src={previewSecondary.image}
+                  alt={previewSecondary.imageAlt}
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-fine:group-hover:scale-105"
+                />
+              </div>
+              <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#364B41]">
+                {previewSecondary.dateLabel} · Arts &amp; Creative
+              </span>
+              <h3 className="font-display text-[24px] leading-[30px] font-medium text-[#142438]">
+                {previewSecondary.title}
+              </h3>
+              <p className="text-[14px] leading-[22px] text-[#223146]">{previewSecondary.summary}</p>
+              <Link
+                href="/activities/past"
+                className="icon-nudge inline-flex w-fit items-center gap-1.5 text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 hover:text-[#83542C]"
+              >
+                <span>View Highlights</span>
+                <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
+              </Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION H — FINAL CTA (MIDNIGHT INK) */}
+      <section className="border-t border-[#38485D] bg-[#142438] py-20 text-center text-white md:py-28">
+        <motion.div
+          variants={staggerContainer}
+          initial={reduceMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.25 }}
+          className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 md:px-12"
+        >
+          <motion.span variants={fadeUp} className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
+          <motion.h2
+            variants={fadeUp}
+            className="font-display text-balance text-[30px] leading-[1.14] font-medium tracking-[-0.02em] text-white md:text-[48px] md:leading-[54px]"
+          >
+            Your next university experience starts here.
+          </motion.h2>
+          <motion.p variants={fadeUp} className="max-w-xl text-pretty text-[17px] leading-[28px] text-[#F4F0E8]/85">
+            Explore opportunities, discover events and make your university journey more memorable.
+          </motion.p>
+          <motion.a
+            variants={fadeUp}
+            href="#discover-activities"
+            className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-10 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+          >
+            Explore Activities
+          </motion.a>
+        </motion.div>
+      </section>
+    </>
+  );
+}

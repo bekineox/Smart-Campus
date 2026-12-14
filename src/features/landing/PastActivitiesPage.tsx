@@ -1,0 +1,82 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { motion, MotionConfig, useReducedMotion } from 'framer-motion';
+import { LandingHeader } from './components/LandingHeader';
+import { LandingFooter } from './components/LandingFooter';
+import { PastActivitiesArchiveSection } from './components/PastActivitiesArchiveSection';
+import { PastHighlightsGalleryAndCta } from './components/PastHighlightsGalleryAndCta';
+import { EASE_OUT } from './union-data';
+
+export function PastActivitiesPage() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+        <LandingHeader activePage="activities" />
+        <main>
+          {/* SECTION A — HIGHLIGHTS HERO */}
+          <section className="relative flex min-h-[75vh] items-end overflow-hidden bg-[#142438] text-white">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+              <img
+                src="/images/union/activities-past-hero.jpg"
+                alt="University students celebrating together outdoors on campus"
+                className="h-full w-full object-cover opacity-65"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
+              />
+            </div>
+
+            <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24">
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
+                animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                transition={{ duration: 0.65, ease: EASE_OUT }}
+                className="flex max-w-3xl flex-col gap-4"
+              >
+                <nav
+                  aria-label="Breadcrumb"
+                  className="flex flex-wrap items-center gap-2 text-[12px] font-semibold uppercase tracking-[1.2px]"
+                >
+                  <Link href="/" className="text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]">
+                    Home
+                  </Link>
+                  <span className="text-[#FFEDE3]" aria-hidden="true">
+                    /
+                  </span>
+                  <Link
+                    href="/activities"
+                    className="text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]"
+                  >
+                    Activities
+                  </Link>
+                  <span className="text-[#FFEDE3]" aria-hidden="true">
+                    /
+                  </span>
+                  <span className="text-[#FFEDE3]">Past Activities</span>
+                </nav>
+
+                <h1 className="font-display text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white md:text-[64px] md:leading-[70px]">
+                  Moments worth remembering.
+                </h1>
+
+                <p className="max-w-2xl text-pretty text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
+                  Explore the experiences, achievements and memories that bring our university
+                  community together.
+                </p>
+              </motion.div>
+            </div>
+          </section>
+
+          <PastActivitiesArchiveSection />
+          <PastHighlightsGalleryAndCta />
+        </main>
+        <LandingFooter />
+      </div>
+    </MotionConfig>
+  );
+}

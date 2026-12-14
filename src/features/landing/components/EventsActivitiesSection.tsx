@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
 import { fadeUp } from '@/features/landing/union-data';
@@ -66,16 +67,34 @@ export function EventsActivitiesSection() {
         variants={fadeUp}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="mb-12 flex max-w-2xl flex-col gap-2">
-          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-            EVENTS &amp; ACTIVITIES
-          </span>
-          <h2
-            id="activities-heading"
-            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
-          >
-            Life beyond the classroom.
-          </h2>
+        <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+              EVENTS &amp; ACTIVITIES
+            </span>
+            <h2
+              id="activities-heading"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            >
+              Life beyond the classroom.
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href="/activities"
+              className="icon-nudge inline-flex items-center gap-1.5 text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C]"
+            >
+              <span>All Activities &amp; Calendar</span>
+              <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/activities/past"
+              className="text-[14px] font-medium text-[#667085] transition-colors hover:text-[#142438]"
+            >
+              Past Highlights
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
@@ -107,7 +126,7 @@ export function EventsActivitiesSection() {
               celebrating creativity across all AMU campuses.
             </p>
 
-            <div>
+            <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={() => toggleRegister('evt-festival')}
@@ -127,6 +146,13 @@ export function EventsActivitiesSection() {
                   <span>Register for Festival</span>
                 )}
               </button>
+              <Link
+                href="/activities/nech-sar-culture-ideas-festival"
+                className="icon-nudge inline-flex items-center gap-1.5 text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C]"
+              >
+                <span>Event details</span>
+                <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
+              </Link>
             </div>
           </article>
 

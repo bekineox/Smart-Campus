@@ -62,10 +62,16 @@ export function LandingFooter() {
             Culture, Arts &amp; Sports
           </Link>
           <Link
-            href="/#activities"
+            href="/activities"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
             Events &amp; Activities
+          </Link>
+          <Link
+            href="/activities/past"
+            className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
+          >
+            Past Highlights
           </Link>
           <Link href="/#news" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
             News &amp; Notices
