@@ -1,0 +1,40 @@
+'use client';
+
+import { useState } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { LandingHeader } from '@/features/landing/components/LandingHeader';
+import { AcademicHeroAndDirectory } from '@/features/landing/components/AcademicHeroAndDirectory';
+import { AcademicStoriesAndPrograms } from '@/features/landing/components/AcademicStoriesAndPrograms';
+import { InitiativeModal } from '@/features/landing/components/InitiativeModal';
+import { LandingFooter } from '@/features/landing/components/LandingFooter';
+
+export function AcademicInnovationPage() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [prefillTitle, setPrefillTitle] = useState('');
+
+  const handleOpenInitiative = (title?: string) => {
+    setPrefillTitle(title ?? '');
+    setModalOpen(true);
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+        <LandingHeader activePage="community-academic" />
+
+        <main>
+          <AcademicHeroAndDirectory onOpenInitiative={handleOpenInitiative} />
+          <AcademicStoriesAndPrograms onOpenInitiative={handleOpenInitiative} />
+        </main>
+
+        <InitiativeModal
+          isOpen={modalOpen}
+          initialTitle={prefillTitle}
+          onClose={() => setModalOpen(false)}
+        />
+
+        <LandingFooter />
+      </div>
+    </MotionConfig>
+  );
+}

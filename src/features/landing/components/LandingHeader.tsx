@@ -19,20 +19,23 @@ function AmuUnionMonogram({ className }: { className?: string }) {
 }
 
 const SEARCH_QUICK_LINKS = [
-  { label: 'Clubs & Organizations', href: '#community', keywords: 'club community society tech culture sports' },
+  { label: 'Clubs & Organizations', href: '/#community', keywords: 'club community society tech culture sports' },
+  { label: 'Academic & Innovation', href: '/community/academic-innovation', keywords: 'academic innovation cs robotics engineering research startup lab' },
   { label: 'Report a Campus Issue', href: '/student/report-issue', keywords: 'issue report dorm water campus care' },
-  { label: 'Events & Activities', href: '#activities', keywords: 'event festival hackathon athletics town hall' },
-  { label: 'News & Official Notices', href: '#news', keywords: 'news dispatch library notice grant dining' },
-  { label: 'Scholarships & Internships', href: '#opportunities', keywords: 'scholarship internship competition volunteer training' },
+  { label: 'Events & Activities', href: '/#activities', keywords: 'event festival hackathon athletics town hall' },
+  { label: 'News & Official Notices', href: '/#news', keywords: 'news dispatch library notice grant dining' },
+  { label: 'Scholarships & Internships', href: '/#opportunities', keywords: 'scholarship internship competition volunteer training' },
 ];
 
 interface LandingHeaderProps {
-  activePage?: 'home' | 'about';
+  activePage?: 'home' | 'about' | 'community-academic';
 }
 
 export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
+  const isHome = activePage === 'home';
   const isAbout = activePage === 'about';
-  const sectionPrefix = isAbout ? '/' : '';
+  const isAcademic = activePage === 'community-academic';
+  const sectionPrefix = isHome ? '' : '/';
   const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'community' | 'services' | null>(null);
@@ -98,7 +101,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 md:px-12">
           {/* Brand */}
           <Link
-            href={isAbout ? '/' : '#home'}
+            href={isHome ? '#home' : '/'}
             className="flex items-center gap-4 rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
             <AmuUnionMonogram className="h-9 w-9 shrink-0 text-[#B98256]" />
@@ -115,11 +118,9 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
           {/* Center Desktop Navigation */}
           <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
             <Link
-              href={isAbout ? '/' : '#home'}
-              aria-current={!isAbout ? 'page' : undefined}
-              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
-                !isAbout ? 'text-white' : 'text-white'
-              }`}
+              href={isHome ? '#home' : '/'}
+              aria-current={isHome ? 'page' : undefined}
+              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
             >
               Home
             </Link>
@@ -146,7 +147,11 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   e.stopPropagation();
                   setOpenDropdown((prev) => (prev === 'community' ? null : 'community'));
                 }}
-                className="inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className={`inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                  isAcademic
+                    ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                    : 'text-white'
+                }`}
               >
                 <span>Community</span>
                 <ChevronDown
@@ -188,9 +193,12 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                     </li>
                     <li role="menuitem">
                       <Link
-                        href={`${sectionPrefix}#community`}
+                        href="/community/academic-innovation"
+                        aria-current={isAcademic ? 'page' : undefined}
                         onClick={() => setOpenDropdown(null)}
-                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
+                          isAcademic ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
+                        }`}
                       >
                         Academic &amp; Innovation
                       </Link>
@@ -438,7 +446,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
               </div>
               <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
                 <Link
-                  href={isAbout ? '/' : '#home'}
+                  href={isHome ? '#home' : '/'}
                   onClick={() => setMobileDrawerOpen(false)}
                   className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
@@ -453,12 +461,31 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 >
                   About
                 </Link>
+                <span className="pt-2 text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+                  Community
+                </span>
                 <Link
                   href={`${sectionPrefix}#community`}
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                  className="py-1 pl-3 text-[15px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
-                  Community
+                  Clubs &amp; Organizations
+                </Link>
+                <Link
+                  href="/community/academic-innovation"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isAcademic ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
+                >
+                  Academic &amp; Innovation
+                </Link>
+                <Link
+                  href={`${sectionPrefix}#community`}
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="py-1 pl-3 text-[15px] text-[#F4F0E8] hover:text-[#B98256]"
+                >
+                  Culture, Arts &amp; Sports
                 </Link>
                 <Link
                   href={`${sectionPrefix}#activities`}

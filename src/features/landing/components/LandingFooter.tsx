@@ -50,6 +50,12 @@ export function LandingFooter() {
             Community &amp; Clubs
           </Link>
           <Link
+            href="/community/academic-innovation"
+            className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
+          >
+            Academic &amp; Innovation
+          </Link>
+          <Link
             href="/#activities"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
