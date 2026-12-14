@@ -1,0 +1,118 @@
+'use client';
+
+import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { EASE_OUT, fadeUp } from '@/features/landing/union-data';
+
+const UNION_STATEMENTS = {
+  mission:
+    'To champion student academic freedom, campus welfare, and equitable services through transparent, accountable student leadership across every AMU campus.',
+  vision:
+    'A unified, vibrant university community where every Arba Minch University student has direct agency in governance, innovation, and campus life.',
+} as const;
+
+export function UnionAboutSection() {
+  const reduceMotion = useReducedMotion();
+  const [activeTab, setActiveTab] = useState<'mission' | 'vision' | null>(null);
+
+  return (
+    <section
+      id="about"
+      aria-labelledby="about-heading"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
+    >
+      <motion.div
+        initial={reduceMotion ? false : 'hidden'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+        variants={fadeUp}
+        className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12"
+      >
+        <div className="flex flex-col gap-6 lg:col-span-5">
+          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+            THE UNION
+          </span>
+
+          <h2
+            id="about-heading"
+            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+          >
+            A union built around students.
+          </h2>
+
+          <p className="text-pretty text-[18px] leading-[28px] text-[#223146]">
+            The Student Union exists to represent student interests, strengthen campus communities
+            and create meaningful opportunities for every student.
+          </p>
+
+          <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
+            Across every college and campus at Arba Minch University, elected student leaders and
+            council committees work alongside faculty and administration to turn student priorities
+            into lasting institutional action.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-6 border-t border-[#E6E2DA] pt-4">
+            <button
+              type="button"
+              onClick={() => setActiveTab((prev) => (prev === 'mission' ? null : 'mission'))}
+              aria-pressed={activeTab === 'mission'}
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] underline underline-offset-4 transition-colors duration-150 cursor-pointer ${
+                activeTab === 'mission'
+                  ? 'text-[#83542C] decoration-[#83542C]'
+                  : 'text-[#142438] decoration-[#B98256] hover:text-[#83542C]'
+              }`}
+            >
+              Our Mission
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab((prev) => (prev === 'vision' ? null : 'vision'))}
+              aria-pressed={activeTab === 'vision'}
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] underline underline-offset-4 transition-colors duration-150 cursor-pointer ${
+                activeTab === 'vision'
+                  ? 'text-[#83542C] decoration-[#83542C]'
+                  : 'text-[#142438] decoration-[#B98256] hover:text-[#83542C]'
+              }`}
+            >
+              Our Vision
+            </button>
+          </div>
+
+          {activeTab && (
+            <motion.p
+              key={activeTab}
+              initial={reduceMotion ? { opacity: 0.8 } : { opacity: 0, transform: 'translateY(4px)' }}
+              animate={{ opacity: 1, transform: 'translateY(0px)' }}
+              transition={{ duration: 0.18, ease: EASE_OUT }}
+              className="rounded-[2px] border-l-2 border-[#B98256] bg-[#FEFCF8] p-4 text-[14px] leading-6 text-[#223146]"
+            >
+              {UNION_STATEMENTS[activeTab]}
+            </motion.p>
+          )}
+
+          <div className="pt-1">
+            <a
+              href="#representation"
+              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+            >
+              About the Union
+            </a>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <figure className="group overflow-hidden rounded-[2px]">
+            <img
+              src="/images/union/about-courtyard.jpg"
+              alt="Arba Minch University students collaborating in an outdoor sunlit campus courtyard"
+              className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+            />
+            <figcaption className="mt-4 text-[14px] leading-[22px] text-[#223146]">
+              Student delegates and organizers preparing semester initiatives at Main Campus.
+            </figcaption>
+          </figure>
+        </div>
+      </motion.div>
+    </section>
+  );
+}

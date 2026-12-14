@@ -18,149 +18,102 @@ beforeAll(() => {
   }
 });
 
-describe('LandingPage (Student Union Hub + Campus Care Showcase)', () => {
-  it('renders Student Union hero, 4 quick actions, Live Campus Pulse, and Core Union Pillars', () => {
+describe('LandingPage (AMU Student Union Editorial Design)', () => {
+  it('renders header navigation, hero display headline, and all editorial sections', () => {
     render(<LandingPage />);
 
+    // Brand & Hero
+    expect(screen.getAllByText('AMU Student Union').length).toBeGreaterThanOrEqual(1);
     expect(
-      screen.getByRole('heading', {
-        name: /Your Student Union, campus life, and student voice in one place\./i,
-      })
+      screen.getByRole('heading', { name: /Where voices\s*become a force\./i })
     ).toBeInTheDocument();
-
-    // 4 Quick Actions
-    expect(screen.getByRole('link', { name: /Explore Events/i })).toHaveAttribute('href', '#events');
-    expect(screen.getByRole('link', { name: /Join a Club/i })).toHaveAttribute('href', '#clubs');
-    expect(screen.getByRole('link', { name: /Voice an Idea/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Discover the Union/i })).toHaveAttribute(
       'href',
-      '#student-voice'
+      '#about'
     );
-    expect(
-      screen.getAllByRole('link', { name: /Report a Campus Issue/i })[0]
-    ).toHaveAttribute('href', '/student/report-issue');
+    expect(screen.getByRole('link', { name: /Explore Our Community/i })).toHaveAttribute(
+      'href',
+      '#community'
+    );
 
-    // Live Campus Pulse & Core Pillars
+    // Core Sections
     expect(
-      screen.getByRole('heading', { name: /Live Campus Pulse & Announcements/i })
+      screen.getByRole('heading', { name: /A union built around students\./i })
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Events & Activities').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Clubs & Societies').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Student Voice').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Campus Care').length).toBeGreaterThanOrEqual(1);
-
-    // Meet Your Union Reps & Resources
+    expect(screen.getByRole('heading', { name: /Find your people\./i })).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /Elected student representatives working for you\./i })
+      screen.getByRole('heading', { name: /Your voice deserves to be heard\./i })
     ).toBeInTheDocument();
-    expect(screen.getByText('Union Constitution & Bylaws')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Life beyond the classroom\./i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /What's happening around us\./i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Make your next move\./i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /The university is ours to shape\./i })
+    ).toBeInTheDocument();
   });
 
-  it('supports interactive Events RSVP, Clubs search/filter, and Student Voice polls & petitions', () => {
+  it('supports interactive Mission/Vision tabs, header search, and dropdown menus', () => {
     render(<LandingPage />);
 
-    // RSVP toggle on first event
-    const rsvpButtons = screen.getAllByRole('button', { name: /RSVP to Event/i });
-    fireEvent.click(rsvpButtons[0]);
-    expect(screen.getByRole('button', { name: /RSVP Saved/i })).toBeInTheDocument();
+    // Mission / Vision toggle
+    const missionBtn = screen.getByRole('button', { name: 'Our Mission' });
+    fireEvent.click(missionBtn);
+    expect(missionBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/champion student academic freedom/i)).toBeInTheDocument();
 
-    // Filter clubs by category & search
+    // Header search toggle & filter
+    const searchToggle = screen.getByRole('button', { name: /Search portal/i });
+    fireEvent.click(searchToggle);
+    const searchInput = screen.getByLabelText(/Search clubs, events, or student services/i);
+    fireEvent.change(searchInput, { target: { value: 'issue' } });
+    expect(screen.getByRole('link', { name: 'Report a Campus Issue' })).toHaveAttribute(
+      'href',
+      '/student/report-issue'
+    );
+
+    // Community dropdown
+    const communityBtn = screen.getByRole('button', { name: /^Community$/i });
+    fireEvent.click(communityBtn);
+    expect(communityBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('menuitem', { name: /Academic & Innovation/i })).toBeInTheDocument();
+  });
+
+  it('supports interactive Club Directory drawer and Event registration toggles', () => {
+    render(<LandingPage />);
+
+    // Open Club Directory
+    fireEvent.click(screen.getByRole('button', { name: /Explore All Communities/i }));
+    expect(screen.getByText('All Active Communities')).toBeInTheDocument();
+
+    // Filter by Technology
     fireEvent.click(screen.getByRole('button', { name: 'Technology' }));
     expect(screen.getByText('ACM & Builders Collective')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'All Clubs' }));
-    const clubSearchInput = screen.getByLabelText(/Search student clubs and societies/i);
-    fireEvent.change(clubSearchInput, { target: { value: 'Debate' } });
-    expect(screen.getByText('Debate & Policy Forum')).toBeInTheDocument();
+    // Request to join club
+    const joinButtons = screen.getAllByRole('button', { name: /Request to Join/i });
+    fireEvent.click(joinButtons[0]);
+    expect(screen.getByRole('button', { name: /Interest Saved/i })).toBeInTheDocument();
 
-    // Student Voice petition support & poll voting
-    const supportButtons = screen.getAllByRole('button', { name: /Support Idea/i });
-    fireEvent.click(supportButtons[0]);
-    expect(screen.getByRole('button', { name: /Supported/i })).toBeInTheDocument();
+    // Featured Festival & Upcoming Event RSVP toggles
+    const festivalBtn = screen.getByRole('button', { name: /Register for Festival/i });
+    fireEvent.click(festivalBtn);
+    expect(festivalBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Registered for Festival/i })).toBeInTheDocument();
 
-    const pollOption = screen.getByRole('radio', {
-      name: /More 24\/7 quiet study rooms & outlets/i,
-    });
-    fireEvent.click(pollOption);
-    expect(pollOption).toHaveAttribute('aria-checked', 'true');
+    const reserveBtn = screen.getByRole('button', { name: /Reserve Seat/i });
+    fireEvent.click(reserveBtn);
+    expect(screen.getByRole('button', { name: /Seat Reserved/i })).toBeInTheDocument();
   });
 
-  it('renders Campus Care interactive campus map markers, spatial controls, lifecycle stepper, and verification demo', () => {
+  it('links Report an Issue actions directly to Campus Care intake', () => {
     render(<LandingPage />);
 
-    expect(screen.getAllByText('Campus Activity Map').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Campus Activity Summary')).toBeInTheDocument();
-
-    // Click Sports Pavilion urgent marker and verify spotlight updates
-    const sportsPin = screen.getByRole('button', {
-      name: /Sports Pavilion: Gym locker room lighting \(Urgent\)/i,
-    });
-    fireEvent.click(sportsPin);
-
-    expect(
-      screen.getByText(/Emergency circuit inspection dispatched to west locker wing\./i)
-    ).toBeInTheDocument();
-    expect(screen.getByText('65 Students')).toBeInTheDocument();
-
-    // Spatial zoom and recenter controls
-    fireEvent.click(screen.getByRole('button', { name: /Zoom in campus map/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Recenter campus map/i }));
-    expect(
-      screen.getByText(/Water & Sanitation crew regulating main riser pressure/i)
-    ).toBeInTheDocument();
-
-    // 4-step lifecycle stepper & Student Verification demo
-    expect(screen.getByText('TICKET #2025-08412')).toBeInTheDocument();
-    expect(screen.getByText('Water pressure is low in Dormitory A')).toBeInTheDocument();
-
-    const lifecycleGroup = screen.getByRole('group', {
-      name: /Interactive issue resolution stages/i,
-    });
-    const stepButtons = lifecycleGroup.querySelectorAll('button');
-    fireEvent.click(stepButtons[3]);
-    expect(screen.getByText('Verified & Resolved')).toBeInTheDocument();
-
-    const verifyBtn = screen.getByRole('button', { name: /Verify resolution/i });
-    fireEvent.click(verifyBtn);
-    expect(screen.getByRole('button', { name: /Reset demo/i })).toBeInTheDocument();
-  });
-
-  it('filters Campus Issue Board by search input and category pills', () => {
-    render(<LandingPage />);
-
-    expect(screen.getByText('Low water pressure in 4th floor showers')).toBeInTheDocument();
-    expect(screen.getByText('Lecture Hall projector flickering')).toBeInTheDocument();
-
-    // Filter by Dining pill
-    fireEvent.click(screen.getByRole('button', { name: 'Dining' }));
-    expect(screen.getByText('Dining Hall east entrance door sensor delay')).toBeInTheDocument();
-
-    // Reset to All areas and search by text
-    fireEvent.click(screen.getByRole('button', { name: 'All areas' }));
-    const searchInput = screen.getByLabelText(/Search campus issues, buildings, or facilities/i);
-    fireEvent.change(searchInput, { target: { value: 'projector' } });
-
-    expect(screen.getByText('Lecture Hall projector flickering')).toBeInTheDocument();
-  });
-
-  it('filters Live Campus Pulse notices and resets empty club search results', () => {
-    render(<LandingPage />);
-
-    // Campus Pulse filter tabs
-    const facilitiesBtn = screen.getByRole('button', { name: 'Facilities' });
-    fireEvent.click(facilitiesBtn);
-    expect(facilitiesBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Dormitory A Riser Pressure Scheduled Tune-Up')).toBeInTheDocument();
-
-    const allPulseBtn = screen.getByRole('button', { name: 'All' });
-    fireEvent.click(allPulseBtn);
-    expect(allPulseBtn).toHaveAttribute('aria-pressed', 'true');
-
-    // Empty club search state & reset
-    const clubSearchInput = screen.getByLabelText(/Search student clubs and societies/i);
-    fireEvent.change(clubSearchInput, { target: { value: 'nonexistent-club-xyz' } });
-    expect(screen.getByText('No matching clubs found')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Reset club filters/i }));
-    expect(screen.getByText('ACM & Builders Collective')).toBeInTheDocument();
+    const reportLinks = screen.getAllByRole('link', { name: /Report an Issue/i });
+    expect(reportLinks.length).toBeGreaterThanOrEqual(2);
+    expect(reportLinks[0]).toHaveAttribute('href', '/student/report-issue');
   });
 });

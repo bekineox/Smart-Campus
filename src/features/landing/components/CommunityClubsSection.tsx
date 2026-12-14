@@ -1,0 +1,319 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Check, Users, X } from 'lucide-react';
+import {
+  CLUB_DIRECTORY,
+  EASE_OUT,
+  fadeUp,
+} from '@/features/landing/union-data';
+
+const COMMUNITY_TILES = [
+  {
+    id: 'academic',
+    title: 'Academic and Professional Clubs',
+    description: 'Debate societies, engineering chapters, and faculty research circles.',
+    image: '/images/union/club-academic.jpg',
+    alt: 'Students discussing research in the university library',
+    categoryFilter: 'Academic',
+    featured: true,
+  },
+  {
+    id: 'tech',
+    title: 'Technology and Innovation',
+    description: 'Software guilds, robotics labs, and campus design collectives.',
+    image: '/images/union/club-tech.jpg',
+    alt: 'Students building hardware and software prototypes in an innovation lab',
+    categoryFilter: 'Technology',
+    featured: false,
+  },
+  {
+    id: 'culture',
+    title: 'Culture and Arts',
+    description: 'Music ensembles, campus theater, literature, and heritage showcases.',
+    image: '/images/union/club-culture.jpg',
+    alt: 'Students performing traditional and contemporary Ethiopian music and arts',
+    categoryFilter: 'Arts & Culture',
+    featured: false,
+  },
+  {
+    id: 'sports',
+    title: 'Sports and Recreation',
+    description: 'Inter-faculty athletics, football leagues, and outdoor trekking.',
+    image: '/images/union/club-sports.jpg',
+    alt: 'Students running on a lush green campus athletic field',
+    categoryFilter: 'Sports',
+    featured: false,
+  },
+  {
+    id: 'volunteer',
+    title: 'Social and Volunteer Organizations',
+    description: 'Environmental stewardship, peer mentorship, and civic outreach.',
+    image: '/images/union/club-volunteer.jpg',
+    alt: 'Student volunteers planting trees and organizing community outreach on campus',
+    categoryFilter: 'Community',
+    featured: false,
+  },
+] as const;
+
+export function CommunityClubsSection() {
+  const reduceMotion = useReducedMotion();
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [joinedIds, setJoinedIds] = useState<string[]>([]);
+
+  const featuredTile = COMMUNITY_TILES[0];
+  const gridTiles = COMMUNITY_TILES.slice(1);
+
+  const visibleClubs =
+    selectedCategory === 'All'
+      ? CLUB_DIRECTORY
+      : CLUB_DIRECTORY.filter((c) => c.category === selectedCategory);
+
+  const toggleJoin = (id: string) => {
+    setJoinedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  return (
+    <section
+      id="community"
+      aria-labelledby="community-heading"
+      className="bg-[#142438] py-16 text-white md:py-24"
+    >
+      <motion.div
+        initial={reduceMotion ? false : 'hidden'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.12 }}
+        variants={fadeUp}
+        className="mx-auto max-w-7xl px-6 md:px-12"
+      >
+        <div className="flex flex-col justify-between gap-6 border-b border-[#38485D] pb-8 md:flex-row md:items-end">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+              STUDENT ORGANIZATIONS
+            </span>
+            <h2
+              id="community-heading"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            >
+              Find your people.
+            </h2>
+            <p className="text-pretty text-[16px] leading-[26px] text-[#F4F0E8]">
+              Student-led societies, technical collectives, and cultural ensembles shaping life
+              across Arba Minch University.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory('All');
+              setDirectoryOpen((prev) => !prev);
+            }}
+            aria-expanded={directoryOpen}
+            className="pressable inline-flex shrink-0 items-center justify-center rounded-[2px] border border-[#B98256] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+          >
+            {directoryOpen ? 'Hide Club Directory' : 'Explore All Communities'}
+          </button>
+        </div>
+
+        {/* Asymmetric Editorial Tile Composition (5 Categories) */}
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-12">
+          {/* Tile 1: Large Portrait */}
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory(featuredTile.categoryFilter);
+              setDirectoryOpen(true);
+            }}
+            className="icon-nudge-group group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left md:col-span-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+          >
+            <img
+              src={featuredTile.image}
+              alt={featuredTile.alt}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/60 to-transparent"
+            />
+            <div className="relative z-10 flex flex-col gap-1.5">
+              <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
+                {featuredTile.title}
+              </h3>
+              <p className="text-[14px] leading-[22px] text-[#F4F0E8]">{featuredTile.description}</p>
+              <span className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#B98256]">
+                <span>Explore</span>
+                <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
+              </span>
+            </div>
+          </button>
+
+          {/* Tiles 2-5 Grid */}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:col-span-7">
+            {gridTiles.map((tile, idx) => (
+              <button
+                key={tile.id}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(tile.categoryFilter);
+                  setDirectoryOpen(true);
+                }}
+                className={`icon-nudge-group group relative flex flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                  idx < 2 ? 'min-h-[280px]' : 'min-h-[260px]'
+                }`}
+              >
+                <img
+                  src={tile.image}
+                  alt={tile.alt}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/60 to-transparent"
+                />
+                <div className="relative z-10 flex flex-col gap-1.5">
+                  <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
+                    {tile.title}
+                  </h3>
+                  <p className="text-[14px] leading-[22px] text-[#F4F0E8]">{tile.description}</p>
+                  <span className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#B98256]">
+                    <span>Explore</span>
+                    <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Interactive Club Directory Drawer/Panel */}
+        <AnimatePresence>
+          {directoryOpen && (
+            <motion.div
+              initial={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translateY(10px)' }
+              }
+              animate={{ opacity: 1, transform: 'translateY(0px)' }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translateY(6px)' }
+              }
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              className="mt-10 rounded-[2px] border border-[#38485D] bg-[#0B1C30] p-6 md:p-8"
+            >
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#38485D] pb-4">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+                    REGISTERED STUDENT SOCIETIES
+                  </span>
+                  <h3 className="font-display mt-1 text-[24px] text-white">
+                    {selectedCategory === 'All' ? 'All Active Communities' : selectedCategory}
+                  </h3>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {['All', 'Academic', 'Technology', 'Arts & Culture', 'Sports', 'Community'].map(
+                    (cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`rounded-[2px] px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+                          selectedCategory === cat
+                            ? 'bg-[#B98256] text-[#142438]'
+                            : 'border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256]'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    )
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setDirectoryOpen(false)}
+                    aria-label="Close club directory"
+                    className="ml-2 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {visibleClubs.map((club) => {
+                  const isJoined = joinedIds.includes(club.id);
+                  return (
+                    <div
+                      key={club.id}
+                      className="flex flex-col justify-between rounded-[2px] border border-[#38485D] bg-[#142438] p-5"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B98256]">
+                            {club.category}
+                          </span>
+                          <span className="rounded-[2px] bg-[#364B41] px-2 py-0.5 text-[10.5px] font-medium text-[#DEF7E8]">
+                            {club.status}
+                          </span>
+                        </div>
+                        <h4 className="mt-2.5 text-[17px] font-semibold text-white">{club.name}</h4>
+                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#F4F0E8]/80">
+                          {club.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 space-y-3 border-t border-[#38485D] pt-3">
+                        <div className="flex items-center justify-between text-[12px] text-[#F4F0E8]/75">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Users className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
+                            {club.membersCount + (isJoined ? 1 : 0)} members
+                          </span>
+                          <span>{club.schedule}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleJoin(club.id)}
+                            aria-pressed={isJoined}
+                            className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] py-2 text-[12.5px] font-medium cursor-pointer ${
+                              isJoined
+                                ? 'bg-[#364B41] text-[#DEF7E8]'
+                                : 'bg-[#B98256] text-[#142438] hover:bg-[#83542C] hover:text-white'
+                            }`}
+                          >
+                            {isJoined ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Interest Saved</span>
+                              </>
+                            ) : (
+                              <span>Request to Join</span>
+                            )}
+                          </button>
+                          <Link
+                            href="/register"
+                            className="rounded-[2px] border border-[#38485D] px-3 py-2 text-[12px] text-[#F4F0E8] hover:border-[#B98256]"
+                          >
+                            Portal
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </section>
+  );
+}

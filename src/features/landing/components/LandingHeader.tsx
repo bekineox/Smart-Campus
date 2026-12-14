@@ -1,166 +1,491 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
+import { ChevronDown, Menu, Search, X } from 'lucide-react';
 import { EASE_OUT } from '@/features/landing/union-data';
 
-const NAV_LINKS = [
-  { label: 'Pulse', href: '#campus-pulse' },
-  { label: 'Events', href: '#events' },
-  { label: 'Clubs', href: '#clubs' },
-  { label: 'Student Voice', href: '#student-voice' },
-  { label: 'Campus Care', href: '#campus-care' },
-  { label: 'Reps', href: '#union-reps' },
+function AmuUnionMonogram({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="34" rx="2" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M18 8L25 26H21.5L19.8 21.5H16.2L14.5 26H11L18 8ZM17.1 18.5H18.9L18 15.8L17.1 18.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+const SEARCH_QUICK_LINKS = [
+  { label: 'Clubs & Organizations', href: '#community', keywords: 'club community society tech culture sports' },
+  { label: 'Report a Campus Issue', href: '/student/report-issue', keywords: 'issue report dorm water campus care' },
+  { label: 'Events & Activities', href: '#activities', keywords: 'event festival hackathon athletics town hall' },
+  { label: 'News & Official Notices', href: '#news', keywords: 'news dispatch library notice grant dining' },
+  { label: 'Scholarships & Internships', href: '#opportunities', keywords: 'scholarship internship competition volunteer training' },
 ];
 
 export function LandingHeader() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const reduceMotion = useReducedMotion();
+  const [scrolled, setScrolled] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<'community' | 'services' | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 8);
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight > 0) {
-        setScrollProgress(Math.min(1, Math.max(0, y / docHeight)));
-      }
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenDropdown(null);
+        setSearchOpen(false);
+        setMobileDrawerOpen(false);
+      }
+    };
+    document.addEventListener('click', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (searchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [searchOpen]);
+
+  const filteredQuickLinks = searchQuery.trim()
+    ? SEARCH_QUICK_LINKS.filter(
+        (item) =>
+          item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
+          item.keywords.includes(searchQuery.trim().toLowerCase())
+      )
+    : [];
+
   return (
-    <header
-      className={`sticky top-0 z-50 w-full border-b transition-[background-color,border-color] duration-200 ${
-        scrolled
-          ? 'border-[#E4E7E6] bg-white/85 backdrop-blur-xl'
-          : 'border-[#E4E7E6]/80 bg-[#FAFAFA]/85 backdrop-blur-xl'
-      }`}
-    >
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-8">
-          <Link
-            href="/"
-            className="group inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
+    <>
+      <header
+        ref={headerRef}
+        id="site-header"
+        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ease-[var(--ease-out)] ${
+          scrolled || searchOpen || openDropdown
+            ? 'border-b border-[#38485D] bg-[#142438]/95 backdrop-blur-md text-white'
+            : 'bg-transparent text-white'
+        }`}
+      >
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 md:px-12">
+          {/* Brand */}
+          <a
+            href="#home"
+            className="flex items-center gap-4 rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
-            <SmartCampusLogo
-              size="sm"
-              tone="primary"
-              subtitle="Student Union"
-              className="[&_span:first-child]:transition-transform [&_span:first-child]:duration-200 group-hover:[&_span:first-child]:scale-105"
-            />
-          </Link>
-
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden items-center gap-1 text-[13px] lg:flex"
-          >
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-3 py-1.5 font-medium text-[#52605C] transition-colors duration-150 hover:bg-[#F2F5F4] hover:text-[#0A0F0E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link
-            href="/student/report-issue"
-            className="pressable hidden items-center gap-1 rounded-full border border-[#E4E7E6] bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-[#0A0F0E] hover:border-[#B9C4C0] hover:bg-[#F4F6F5] sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]"
-          >
-            <span>Report Issue</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#52605C]" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/login"
-            className="pressable rounded-full px-3.5 py-1.5 text-[12.5px] font-medium text-[#52605C] hover:bg-[#F2F5F4] hover:text-[#0A0F0E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="pressable rounded-full bg-[#0A0F0E] px-4 py-1.5 text-[12.5px] font-medium text-white hover:bg-[#0F6B5B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B] focus-visible:ring-offset-2"
-          >
-            Join Portal
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-expanded={mobileMenuOpen}
-            aria-label="Toggle navigation menu"
-            className="pressable inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7E6] bg-white text-[#0A0F0E] hover:bg-[#F4F6F5] lg:hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6B5B]"
-          >
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </div>
-      </div>
-
-      {!reduceMotion && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-px origin-left bg-[#0F6B5B]"
-          style={{ transform: `scaleX(${scrollProgress})` }}
-        />
-      )}
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.nav
-            key="mobile-nav"
-            aria-label="Mobile Navigation"
-            initial={
-              reduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, transform: 'translateY(-6px) scale(0.98)' }
-            }
-            animate={
-              reduceMotion
-                ? { opacity: 1 }
-                : { opacity: 1, transform: 'translateY(0px) scale(1)' }
-            }
-            exit={
-              reduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, transform: 'translateY(-4px) scale(0.98)' }
-            }
-            transition={{ duration: 0.18, ease: EASE_OUT }}
-            style={{ transformOrigin: 'top center' }}
-            className="border-t border-[#E4E7E6] bg-white px-4 py-3 lg:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {NAV_LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-2 text-[13.5px] font-medium text-[#37423F] hover:bg-[#F4F6F5] hover:text-[#0A0F0E]"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <Link
-                href="/student/report-issue"
-                onClick={() => setMobileMenuOpen(false)}
-                className="pressable mt-1 rounded-lg bg-[#0A0F0E] px-3 py-2 text-center text-[13px] font-medium text-white"
-              >
-                Report a Campus Issue
-              </Link>
+            <AmuUnionMonogram className="h-9 w-9 shrink-0 text-[#B98256]" />
+            <div className="flex flex-col">
+              <span className="text-[16px] leading-6 font-semibold tracking-tight text-white">
+                AMU Student Union
+              </span>
+              <span className="text-[11px] leading-4 font-semibold uppercase tracking-[0.12em] text-[#F4F0E8]/80">
+                Arba Minch University
+              </span>
             </div>
-          </motion.nav>
+          </a>
+
+          {/* Center Desktop Navigation */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-7 lg:flex">
+            <a
+              href="#home"
+              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
+            >
+              Home
+            </a>
+            <a
+              href="#about"
+              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
+            >
+              About
+            </a>
+
+            {/* Dropdown: Community */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={openDropdown === 'community'}
+                aria-controls="nav-community-menu"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenDropdown((prev) => (prev === 'community' ? null : 'community'));
+                }}
+                className="inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                <span>Community</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-150 ${
+                    openDropdown === 'community' ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <AnimatePresence>
+                {openDropdown === 'community' && (
+                  <motion.ul
+                    id="nav-community-menu"
+                    role="menu"
+                    initial={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, transform: 'scale(0.95) translateY(-4px)' }
+                    }
+                    animate={{ opacity: 1, transform: 'scale(1) translateY(0px)' }}
+                    exit={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, transform: 'scale(0.96) translateY(-4px)' }
+                    }
+                    transition={{ duration: 0.16, ease: EASE_OUT }}
+                    style={{ transformOrigin: 'top left' }}
+                    className="absolute left-0 z-50 mt-4 w-60 rounded-[2px] border border-[#E6E2DA] bg-white py-2 text-[#142438] shadow-lg"
+                  >
+                    <li role="menuitem">
+                      <a
+                        href="#community"
+                        onClick={() => setOpenDropdown(null)}
+                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                      >
+                        Clubs &amp; Organizations
+                      </a>
+                    </li>
+                    <li role="menuitem">
+                      <a
+                        href="#community"
+                        onClick={() => setOpenDropdown(null)}
+                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                      >
+                        Academic &amp; Innovation
+                      </a>
+                    </li>
+                    <li role="menuitem">
+                      <a
+                        href="#community"
+                        onClick={() => setOpenDropdown(null)}
+                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                      >
+                        Culture, Arts &amp; Sports
+                      </a>
+                    </li>
+                  </motion.ul>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <a
+              href="#activities"
+              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
+            >
+              Activities
+            </a>
+
+            {/* Dropdown: Student Services */}
+            <div className="relative">
+              <button
+                type="button"
+                aria-haspopup="true"
+                aria-expanded={openDropdown === 'services'}
+                aria-controls="nav-services-menu"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setOpenDropdown((prev) => (prev === 'services' ? null : 'services'));
+                }}
+                className="inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                <span>Student Services</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-150 ${
+                    openDropdown === 'services' ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <AnimatePresence>
+                {openDropdown === 'services' && (
+                  <motion.ul
+                    id="nav-services-menu"
+                    role="menu"
+                    initial={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, transform: 'scale(0.95) translateY(-4px)' }
+                    }
+                    animate={{ opacity: 1, transform: 'scale(1) translateY(0px)' }}
+                    exit={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, transform: 'scale(0.96) translateY(-4px)' }
+                    }
+                    transition={{ duration: 0.16, ease: EASE_OUT }}
+                    style={{ transformOrigin: 'top left' }}
+                    className="absolute left-0 z-50 mt-4 w-64 rounded-[2px] border border-[#E6E2DA] bg-white py-2 text-[#142438] shadow-lg"
+                  >
+                    <li role="menuitem">
+                      <Link
+                        href="/student/report-issue"
+                        onClick={() => setOpenDropdown(null)}
+                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                      >
+                        Report a Campus Issue
+                      </Link>
+                    </li>
+                    <li role="menuitem">
+                      <a
+                        href="#representation"
+                        onClick={() => setOpenDropdown(null)}
+                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                      >
+                        Track Reported Concerns
+                      </a>
+                    </li>
+                    <li role="menuitem">
+                      <a
+                        href="#opportunities"
+                        onClick={() => setOpenDropdown(null)}
+                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                      >
+                        Scholarships &amp; Internships
+                      </a>
+                    </li>
+                  </motion.ul>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <a
+              href="#news"
+              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
+            >
+              News
+            </a>
+          </nav>
+
+          {/* Right: Search + Sign in + Join CTA + Mobile Trigger */}
+          <div className="flex items-center gap-2 md:gap-3">
+            <button
+              id="search-toggle"
+              type="button"
+              aria-label="Search portal"
+              aria-expanded={searchOpen}
+              aria-controls="header-search-bar"
+              onClick={() => setSearchOpen((prev) => !prev)}
+              className="pressable inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-white transition-colors duration-150 hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            >
+              <Search className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <Link
+              href="/login"
+              className="hidden px-3 py-2 text-[14px] font-medium text-[#F4F0E8] transition-colors duration-150 hover:text-[#B98256] sm:inline-flex"
+            >
+              Sign in
+            </Link>
+
+            <Link
+              href="/register"
+              className="pressable hidden items-center justify-center rounded-[2px] bg-[#B98256] px-5 py-2 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            >
+              Join the Union
+            </Link>
+
+            <button
+              id="mobile-menu-open"
+              type="button"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileDrawerOpen}
+              onClick={() => setMobileDrawerOpen(true)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-white hover:bg-white/10 lg:hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Expandable Search Bar */}
+        <AnimatePresence>
+          {searchOpen && (
+            <motion.div
+              id="header-search-bar"
+              initial={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translateY(-6px)' }
+              }
+              animate={{ opacity: 1, transform: 'translateY(0px)' }}
+              exit={
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translateY(-4px)' }
+              }
+              transition={{ duration: 0.18, ease: EASE_OUT }}
+              className="border-t border-[#38485D] bg-[#142438]"
+            >
+              <div className="mx-auto max-w-7xl px-6 py-4 md:px-12">
+                <div className="flex items-center gap-4">
+                  <Search className="h-5 w-5 shrink-0 text-[#B98256]" aria-hidden="true" />
+                  <label htmlFor="portal-search-input" className="sr-only">
+                    Search clubs, events, or student services
+                  </label>
+                  <input
+                    ref={searchInputRef}
+                    id="portal-search-input"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search clubs, campus events, official notices, or student services..."
+                    className="w-full border-0 bg-transparent text-[16px] text-white placeholder:text-[#F4F0E8]/60 focus:outline-none focus:ring-0"
+                  />
+                  <button
+                    id="search-close"
+                    type="button"
+                    aria-label="Close search"
+                    onClick={() => setSearchOpen(false)}
+                    className="p-1 text-[#F4F0E8] transition-colors hover:text-[#B98256] cursor-pointer"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {filteredQuickLinks.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[#38485D] pt-3">
+                    {filteredQuickLinks.map((item) => (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        onClick={() => setSearchOpen(false)}
+                        className="rounded-[2px] border border-[#38485D] bg-[#223146] px-3 py-1.5 text-[13px] text-[#F4F0E8] transition-colors hover:border-[#B98256] hover:text-[#B98256]"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileDrawerOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-drawer-title">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
+              onClick={() => setMobileDrawerOpen(false)}
+              className="fixed inset-0 bg-[#0B1C30]/75 backdrop-blur-xs"
+            />
+            <motion.aside
+              initial={reduceMotion ? { opacity: 0 } : { transform: 'translateX(-100%)' }}
+              animate={{ opacity: 1, transform: 'translateX(0%)' }}
+              exit={reduceMotion ? { opacity: 0 } : { transform: 'translateX(-100%)' }}
+              transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+              className="relative z-10 flex h-full w-80 max-w-full flex-col border-r border-[#38485D] bg-[#142438] p-6 text-white"
+            >
+              <div className="mb-8 flex items-center justify-between border-b border-[#38485D] pb-4">
+                <h2 id="mobile-drawer-title" className="text-[16px] font-semibold text-white">
+                  AMU Student Union
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Close navigation"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-[#F4F0E8] hover:text-[#B98256] cursor-pointer"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+              <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
+                <a
+                  href="#home"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                >
+                  Home
+                </a>
+                <a
+                  href="#about"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                >
+                  About
+                </a>
+                <a
+                  href="#community"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                >
+                  Community
+                </a>
+                <a
+                  href="#activities"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                >
+                  Activities
+                </a>
+                <a
+                  href="#representation"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                >
+                  Student Services
+                </a>
+                <a
+                  href="#news"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                >
+                  News
+                </a>
+                <div className="mt-4 space-y-2.5 border-t border-[#38485D] pt-6">
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className="inline-flex w-full items-center justify-center rounded-[2px] bg-[#B98256] px-6 py-3 text-[14px] font-medium text-[#142438]"
+                  >
+                    Join the Union
+                  </Link>
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className="inline-flex w-full items-center justify-center rounded-[2px] border border-[#38485D] px-6 py-2.5 text-[14px] font-medium text-[#F4F0E8]"
+                  >
+                    Sign in to Student Portal
+                  </Link>
+                </div>
+              </nav>
+            </motion.aside>
+          </div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

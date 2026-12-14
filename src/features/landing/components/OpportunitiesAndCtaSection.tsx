@@ -1,0 +1,137 @@
+'use client';
+
+import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { fadeUp } from '@/features/landing/union-data';
+
+const OPPORTUNITY_ROWS = [
+  {
+    title: 'Scholarships',
+    description: 'Merit fellowships, research stipends, and international exchange grants.',
+  },
+  {
+    title: 'Internships',
+    description: 'Summer placements with engineering firms, NGOs, and regional institutions.',
+  },
+  {
+    title: 'Competitions',
+    description: 'National debate tournaments, design challenges, and innovation prizes.',
+  },
+  {
+    title: 'Volunteering',
+    description: 'Campus orientation leadership, literacy tutoring, and community initiatives.',
+  },
+  {
+    title: 'Training and development',
+    description: 'Workshops on civic leadership, public speaking, and career readiness.',
+  },
+];
+
+export function OpportunitiesAndCtaSection() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <>
+      {/* 10. Opportunities Section (Pure White) */}
+      <section
+        id="opportunities"
+        aria-labelledby="opportunities-heading"
+        className="bg-white py-16 text-[#142438] md:py-24"
+      >
+        <motion.div
+          initial={reduceMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          variants={fadeUp}
+          className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-6 md:px-12 lg:grid-cols-12"
+        >
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+              OPPORTUNITIES
+            </span>
+            <h2
+              id="opportunities-heading"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            >
+              Make your next move.
+            </h2>
+            <p className="text-pretty text-[16px] leading-[26px] text-[#667085]">
+              Curated pathways connecting AMU students to funding, practical experience, and
+              leadership growth.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/register"
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+              >
+                Explore Opportunities
+              </Link>
+            </div>
+          </div>
+
+          <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
+            {OPPORTUNITY_ROWS.map((item) => (
+              <Link
+                key={item.title}
+                href="/register"
+                className="icon-nudge-group group flex items-center justify-between gap-4 py-6 transition-colors duration-150 hover:bg-[#FEFCF8]"
+              >
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438] transition-colors duration-150 group-hover:text-[#83542C]">
+                    {item.title}
+                  </h3>
+                  <p className="text-[14px] leading-[22px] text-[#667085]">{item.description}</p>
+                </div>
+                <ArrowRight
+                  className="icon-nudge h-5 w-5 shrink-0 text-[#B98256]"
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+        </motion.div>
+      </section>
+
+      {/* 11. Final Call to Action (Midnight Ink) */}
+      <section
+        id="join"
+        aria-labelledby="join-heading"
+        className="border-t border-[#38485D] bg-[#142438] py-24 text-white md:py-32"
+      >
+        <motion.div
+          initial={reduceMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={fadeUp}
+          className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center md:px-12"
+        >
+          <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
+          <h2
+            id="join-heading"
+            className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
+          >
+            The university is ours to shape.
+          </h2>
+          <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]">
+            Connect, participate and make your voice count.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              href="/register"
+              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            >
+              Join the Union
+            </Link>
+            <Link
+              href="/login"
+              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
+            >
+              Sign in to Portal
+            </Link>
+          </div>
+        </motion.div>
+      </section>
+    </>
+  );
+}

@@ -1,137 +1,140 @@
 import Link from 'next/link';
-import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
 
 export function LandingFooter() {
   return (
-    <footer className="w-full border-t border-[#E4E7E6] bg-[#FAFAFA]" aria-label="Footer">
-      <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-8">
-        <div className="mb-10 grid grid-cols-2 gap-8 md:grid-cols-4">
-          <div>
-            <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0A0F0E]">
-              Student Union
-            </h3>
-            <ul className="space-y-2.5 text-[13px] text-[#52605C]">
-              <li>
-                <a href="#campus-pulse" className="transition-colors hover:text-[#0A0F0E]">
-                  Live Campus Pulse
-                </a>
-              </li>
-              <li>
-                <a href="#events" className="transition-colors hover:text-[#0A0F0E]">
-                  Events &amp; Activities
-                </a>
-              </li>
-              <li>
-                <a href="#clubs" className="transition-colors hover:text-[#0A0F0E]">
-                  Clubs &amp; Societies
-                </a>
-              </li>
-              <li>
-                <a href="#student-voice" className="transition-colors hover:text-[#0A0F0E]">
-                  Student Voice &amp; Polls
-                </a>
-              </li>
-            </ul>
+    <footer className="border-t border-[#38485D] bg-[#0B1C30] text-[#F4F0E8]" aria-label="Footer">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 py-16 md:grid-cols-2 md:px-12 lg:grid-cols-12">
+        {/* Brand & Description */}
+        <div className="flex flex-col gap-4 lg:col-span-4">
+          <div className="flex items-center gap-4">
+            <svg
+              className="h-8 w-8 shrink-0 text-[#B98256]"
+              viewBox="0 0 36 36"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect x="1" y="1" width="34" height="34" rx="2" stroke="currentColor" strokeWidth="1.5" />
+              <path
+                d="M18 8L25 26H21.5L19.8 21.5H16.2L14.5 26H11L18 8ZM17.1 18.5H18.9L18 15.8L17.1 18.5Z"
+                fill="currentColor"
+              />
+            </svg>
+            <div>
+              <p className="text-[16px] leading-6 font-semibold text-white">AMU Student Union</p>
+              <p className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+                Arba Minch University
+              </p>
+            </div>
           </div>
-
-          <div>
-            <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0A0F0E]">
-              Campus Care
-            </h3>
-            <ul className="space-y-2.5 text-[13px] text-[#52605C]">
-              <li>
-                <Link href="/student/report-issue" className="transition-colors hover:text-[#0A0F0E]">
-                  Report a Campus Issue
-                </Link>
-              </li>
-              <li>
-                <a href="#campus-care" className="transition-colors hover:text-[#0A0F0E]">
-                  Campus Activity Map
-                </a>
-              </li>
-              <li>
-                <a href="#campus-explorer" className="transition-colors hover:text-[#0A0F0E]">
-                  Live Issue Board
-                </a>
-              </li>
-              <li>
-                <a href="#how-it-works" className="transition-colors hover:text-[#0A0F0E]">
-                  Resolution Lifecycle
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0A0F0E]">
-              Governance &amp; Help
-            </h3>
-            <ul className="space-y-2.5 text-[13px] text-[#52605C]">
-              <li>
-                <a href="#union-reps" className="transition-colors hover:text-[#0A0F0E]">
-                  Union Executives &amp; Hours
-                </a>
-              </li>
-              <li>
-                <a href="#union-resources" className="transition-colors hover:text-[#0A0F0E]">
-                  Constitution &amp; Bylaws
-                </a>
-              </li>
-              <li>
-                <a href="#union-resources" className="transition-colors hover:text-[#0A0F0E]">
-                  Welfare &amp; Ombuds Desk
-                </a>
-              </li>
-              <li>
-                <a href="#union-resources" className="transition-colors hover:text-[#0A0F0E]">
-                  Club Funding Guide
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0A0F0E]">
-              Portals
-            </h3>
-            <ul className="space-y-2.5 text-[13px] text-[#52605C]">
-              <li>
-                <Link href="/login" className="transition-colors hover:text-[#0A0F0E]">
-                  Student Portal Sign In
-                </Link>
-              </li>
-              <li>
-                <Link href="/register" className="transition-colors hover:text-[#0A0F0E]">
-                  Create Student Account
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="transition-colors hover:text-[#0A0F0E]">
-                  Facilities &amp; Staff Desk
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="transition-colors hover:text-[#0A0F0E]">
-                  Union &amp; Admin Console
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <p className="max-w-sm text-[14px] leading-[22px] text-[#F4F0E8]/80">
+            The official representative body of students at Arba Minch University, advocating for
+            student welfare, community life, and shared governance.
+          </p>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E4E7E6] pt-6 md:flex-row">
-          <div className="flex items-center gap-3">
-            <SmartCampusLogo size="sm" tone="primary" subtitle="Student Union Platform" />
-            <span className="hidden text-[12px] text-[#667570] sm:inline">
-              · Campus life, student advocacy, and facilities transparency.
-            </span>
+        {/* Navigation */}
+        <div className="flex flex-col gap-2 lg:col-span-2">
+          <h3 className="mb-1 text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#B98256]">
+            Navigation
+          </h3>
+          <a href="#home" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
+            Home
+          </a>
+          <a href="#about" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
+            About the Union
+          </a>
+          <a
+            href="#community"
+            className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
+          >
+            Community &amp; Clubs
+          </a>
+          <a
+            href="#activities"
+            className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
+          >
+            Events &amp; Activities
+          </a>
+          <a href="#news" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
+            News &amp; Notices
+          </a>
+        </div>
+
+        {/* Student Services */}
+        <div className="flex flex-col gap-2 lg:col-span-3">
+          <h3 className="mb-1 text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#B98256]">
+            Student Services
+          </h3>
+          <Link
+            href="/student/report-issue"
+            className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
+          >
+            Report an Issue
+          </Link>
+          <a
+            href="#representation"
+            className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
+          >
+            Track Reported Concerns
+          </a>
+          <a
+            href="#representation"
+            className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
+          >
+            Student Representatives
+          </a>
+          <a
+            href="#opportunities"
+            className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
+          >
+            Scholarships &amp; Internships
+          </a>
+        </div>
+
+        {/* Contact & Social */}
+        <div className="flex flex-col gap-2 lg:col-span-3">
+          <h3 className="mb-1 text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#B98256]">
+            Contact
+          </h3>
+          <p className="text-[14px] leading-[22px] text-[#F4F0E8]/80">
+            Student Union Office, Main Campus
+            <br />
+            Arba Minch University
+            <br />
+            Arba Minch, Ethiopia
+          </p>
+          <p className="text-[14px] leading-[22px] text-[#F4F0E8]/80">union@amu.edu.et</p>
+          <div className="flex items-center gap-4 pt-1">
+            <Link
+              href="/register"
+              className="text-[14px] font-medium text-[#F4F0E8]/80 hover:text-[#B98256]"
+            >
+              Telegram
+            </Link>
+            <Link
+              href="/register"
+              className="text-[14px] font-medium text-[#F4F0E8]/80 hover:text-[#B98256]"
+            >
+              Instagram
+            </Link>
+            <Link
+              href="/register"
+              className="text-[14px] font-medium text-[#F4F0E8]/80 hover:text-[#B98256]"
+            >
+              LinkedIn
+            </Link>
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-[#E4E7E6] bg-white px-3 py-1">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#10B981]" />
-            <span className="font-mono text-[11px] font-medium text-[#0A0F0E]">
-              Student Union Digital Hub
-            </span>
-          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-[#38485D]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 sm:flex-row md:px-12">
+          <p className="text-[14px] leading-[22px] text-[#F4F0E8]/70">
+            © 2026 Arba Minch University Student Union. All rights reserved.
+          </p>
+          <p className="text-[14px] leading-[22px] text-[#F4F0E8]/70">
+            Serving Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar Campuses.
+          </p>
         </div>
       </div>
     </footer>

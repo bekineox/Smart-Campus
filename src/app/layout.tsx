@@ -3,11 +3,11 @@ import "./globals.css";
 import Providers from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "Smart Campus — Student Union Hub & Campus Care",
+  title: "Arba Minch University Student Union — Smart Campus",
   description:
-    "Your campus Student Union platform for events, clubs, student voice, official campus notices, and Campus Care issue tracking.",
+    "Official Student Union portal for Arba Minch University: student organizations, representation, Campus Care issue reporting, events, dispatches, and opportunities.",
   keywords:
-    "student union, campus events, clubs, student voice, campus care, issue reporting, university",
+    "Arba Minch University, AMU Student Union, student union, campus events, clubs, campus care, student voice",
 };
 
 export default function RootLayout({

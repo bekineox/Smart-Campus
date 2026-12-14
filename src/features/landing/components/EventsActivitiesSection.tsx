@@ -1,0 +1,179 @@
+'use client';
+
+import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Check } from 'lucide-react';
+import { fadeUp } from '@/features/landing/union-data';
+
+const UPCOMING_LIST = [
+  {
+    id: 'evt-assembly',
+    tag: 'Leadership',
+    tagColor: 'text-[#83542C]',
+    meta: 'Nov 20 · Senate Hall',
+    title: 'Annual Student Assembly & Town Hall',
+    description:
+      'Open floor with executive delegates on semester priorities and campus welfare.',
+    cta: 'Reserve Seat',
+    savedCta: 'Seat Reserved',
+  },
+  {
+    id: 'evt-hackathon',
+    tag: 'Technology',
+    tagColor: 'text-[#364B41]',
+    meta: 'Nov 28 · Engineering Block',
+    title: 'Water & Climate Hackathon',
+    description:
+      '48-hour interdisciplinary build sprint focused on Rift Valley sustainability.',
+    cta: 'Register Team',
+    savedCta: 'Team Registered',
+  },
+  {
+    id: 'evt-athletics',
+    tag: 'Sports',
+    tagColor: 'text-[#83542C]',
+    meta: 'Dec 05 · Main Stadium',
+    title: 'Inter-College Athletics Cup',
+    description:
+      'Track, football, and volleyball finals uniting all six university campuses.',
+    cta: 'View Schedule',
+    savedCta: 'Schedule Saved',
+  },
+] as const;
+
+export function EventsActivitiesSection() {
+  const reduceMotion = useReducedMotion();
+  const [registeredIds, setRegisteredIds] = useState<string[]>([]);
+
+  const toggleRegister = (id: string) => {
+    setRegisteredIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const festivalRegistered = registeredIds.includes('evt-festival');
+
+  return (
+    <section
+      id="activities"
+      aria-labelledby="activities-heading"
+      className="bg-white py-16 text-[#142438] md:py-24"
+    >
+      <motion.div
+        initial={reduceMotion ? false : 'hidden'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.12 }}
+        variants={fadeUp}
+        className="mx-auto max-w-7xl px-6 md:px-12"
+      >
+        <div className="mb-12 flex max-w-2xl flex-col gap-2">
+          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+            EVENTS &amp; ACTIVITIES
+          </span>
+          <h2
+            id="activities-heading"
+            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+          >
+            Life beyond the classroom.
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          {/* Featured Event (7 cols) */}
+          <article className="group flex flex-col gap-6 lg:col-span-7">
+            <div className="overflow-hidden rounded-[2px]">
+              <img
+                src="/images/union/event-festival.jpg"
+                alt="Evening student symposium and cultural gathering at the campus amphitheater"
+                className="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
+                Featured · Cultural &amp; Innovation
+              </span>
+              <span className="text-[14px] leading-[22px] tabular-nums text-[#667085]">
+                Nov 14 · Main Campus Amphitheater
+              </span>
+            </div>
+
+            <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+              Nech Sar Student Culture &amp; Ideas Festival
+            </h3>
+
+            <p className="max-w-prose text-[16px] leading-[26px] text-[#667085]">
+              An evening of student-led talks, acoustic performances, and cross-faculty exhibitions
+              celebrating creativity across all AMU campuses.
+            </p>
+
+            <div>
+              <button
+                type="button"
+                onClick={() => toggleRegister('evt-festival')}
+                aria-pressed={festivalRegistered}
+                className={`pressable inline-flex items-center justify-center gap-2 rounded-[2px] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438] ${
+                  festivalRegistered
+                    ? 'bg-[#364B41] text-[#DEF7E8]'
+                    : 'bg-[#142438] text-white hover:bg-[#B98256] hover:text-[#142438]'
+                }`}
+              >
+                {festivalRegistered ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    <span>Registered for Festival</span>
+                  </>
+                ) : (
+                  <span>Register for Festival</span>
+                )}
+              </button>
+            </div>
+          </article>
+
+          {/* Upcoming Events List (5 cols) */}
+          <div className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-5">
+            {UPCOMING_LIST.map((evt) => {
+              const isSaved = registeredIds.includes(evt.id);
+              return (
+                <article key={evt.id} className="flex flex-col gap-1.5 py-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] ${evt.tagColor}`}
+                    >
+                      {evt.tag}
+                    </span>
+                    <span className="text-[14px] leading-[22px] tabular-nums text-[#667085]">
+                      {evt.meta}
+                    </span>
+                  </div>
+                  <h3 className="text-balance text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438]">
+                    {evt.title}
+                  </h3>
+                  <p className="text-[14px] leading-[22px] text-[#667085]">{evt.description}</p>
+                  <button
+                    type="button"
+                    onClick={() => toggleRegister(evt.id)}
+                    aria-pressed={isSaved}
+                    className="icon-nudge-group mt-1 inline-flex w-fit items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
+                  >
+                    {isSaved ? (
+                      <>
+                        <Check className="h-4 w-4 text-[#364B41]" aria-hidden="true" />
+                        <span className="text-[#364B41]">{evt.savedCta}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{evt.cta}</span>
+                        <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}

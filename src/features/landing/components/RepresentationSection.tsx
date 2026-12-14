@@ -1,0 +1,121 @@
+'use client';
+
+import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Megaphone } from 'lucide-react';
+import { fadeUp } from '@/features/landing/union-data';
+
+interface RepresentationSectionProps {
+  openIssuesCount: number;
+  resolvedIssuesCount: number;
+}
+
+const ADVOCACY_ROWS = [
+  {
+    title: 'Submit an issue',
+    description: 'Raise academic, housing, dining, or facility concerns directly to the council.',
+    href: '/student/report-issue',
+  },
+  {
+    title: 'Share feedback and suggestions',
+    description: 'Propose policy improvements and campus initiatives for upcoming senate reviews.',
+    href: '/register',
+  },
+  {
+    title: 'Track reported concerns',
+    description: 'Follow transparent status updates from intake through university resolution.',
+    href: '/login',
+  },
+  {
+    title: 'Connect with student representatives',
+    description: 'Reach your college delegates and union executive office hours.',
+    href: '/login',
+  },
+];
+
+export function RepresentationSection({
+  openIssuesCount,
+  resolvedIssuesCount,
+}: RepresentationSectionProps) {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <section
+      id="representation"
+      aria-labelledby="representation-heading"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
+    >
+      <motion.div
+        initial={reduceMotion ? false : 'hidden'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+        variants={fadeUp}
+        className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12"
+      >
+        <div className="order-2 lg:order-1 lg:col-span-6">
+          <figure className="overflow-hidden rounded-[2px]">
+            <img
+              src="/images/union/representation-assembly.jpg"
+              alt="AMU Student Union council representatives speaking during an assembly"
+              className="aspect-[4/3] w-full object-cover"
+            />
+          </figure>
+        </div>
+
+        <div className="order-1 flex flex-col gap-6 lg:order-2 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
+              REPRESENTATION &amp; ADVOCACY
+            </span>
+            <span className="rounded-[2px] border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 text-[11.5px] font-medium tabular-nums text-[#364B41]">
+              {resolvedIssuesCount} resolved · {openIssuesCount} active Campus Care cases
+            </span>
+          </div>
+
+          <h2
+            id="representation-heading"
+            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+          >
+            Your voice deserves to be heard.
+          </h2>
+
+          <p className="text-pretty text-[18px] leading-[28px] text-[#223146]">
+            From everyday campus challenges to ideas that shape the future, every student deserves
+            a platform to be heard.
+          </p>
+
+          <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA]">
+            {ADVOCACY_ROWS.map((row) => (
+              <Link
+                key={row.title}
+                href={row.href}
+                className="group flex items-center justify-between gap-4 py-4 transition-colors duration-150 hover:bg-[#FEFCF8]/70"
+              >
+                <div>
+                  <h3 className="text-[16px] leading-6 font-semibold text-[#142438] transition-colors group-hover:text-[#83542C]">
+                    {row.title}
+                  </h3>
+                  <p className="text-[14px] leading-[22px] text-[#223146]">{row.description}</p>
+                </div>
+                <ArrowUpRight
+                  className="h-5 w-5 shrink-0 text-[#83542C] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+
+          <div className="pt-1">
+            <Link
+              href="/student/report-issue"
+              className="pressable inline-flex items-center gap-2 rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            >
+              <Megaphone className="h-4 w-4" aria-hidden="true" />
+              <span>Report an Issue</span>
+            </Link>
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}

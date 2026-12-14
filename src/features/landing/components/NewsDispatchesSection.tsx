@@ -1,0 +1,181 @@
+'use client';
+
+import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { fadeUp, type PublicAdvisoryItem } from '@/features/landing/union-data';
+
+interface NewsDispatchesSectionProps {
+  advisories: PublicAdvisoryItem[];
+}
+
+const DEFAULT_STORIES = [
+  {
+    id: 'story-1',
+    tag: 'Official Notice',
+    tagColor: 'text-[#364B41]',
+    date: 'Dec 06, 2026',
+    title: 'Call for Applications: Student Club Annual Grant Cycle',
+    summary:
+      'Registered student societies may submit activity proposals for spring semester funding.',
+  },
+  {
+    id: 'story-2',
+    tag: 'Union Update',
+    tagColor: 'text-[#83542C]',
+    date: 'Nov 29, 2026',
+    title: 'Campus Dining & Cafeteria Quality Review Summary Published',
+    summary:
+      "Read the Welfare Committee's inspection findings and scheduled menu improvements.",
+  },
+  {
+    id: 'story-3',
+    tag: 'Student Story',
+    tagColor: 'text-[#364B41]',
+    date: 'Nov 18, 2026',
+    title: 'Inside the AMU Makerspace: How Hydrology Students Built Low-Cost River Sensors',
+    summary:
+      'A student-led engineering collective partners with local communities around Lake Chamo.',
+  },
+];
+
+function formatDateShort(isoDate: string): string {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return 'Recent';
+  return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+}
+
+export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps) {
+  const reduceMotion = useReducedMotion();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const stories =
+    advisories.length > 0
+      ? advisories.slice(0, 3).map((adv) => ({
+          id: adv.id,
+          tag:
+            adv.severity === 'EMERGENCY'
+              ? 'Urgent Notice'
+              : adv.severity === 'MAINTENANCE'
+                ? 'Campus Advisory'
+                : 'Union Update',
+          tagColor: adv.severity === 'INFO' ? 'text-[#364B41]' : 'text-[#83542C]',
+          date: formatDateShort(adv.createdAt),
+          title: adv.title,
+          summary: adv.message,
+        }))
+      : DEFAULT_STORIES;
+
+  return (
+    <section
+      id="news"
+      aria-labelledby="news-heading"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
+    >
+      <motion.div
+        initial={reduceMotion ? false : 'hidden'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.12 }}
+        variants={fadeUp}
+        className="mx-auto max-w-7xl px-6 md:px-12"
+      >
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
+          <div className="flex flex-col gap-2">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+              THE DISPATCH
+            </span>
+            <h2
+              id="news-heading"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            >
+              What&apos;s happening around us.
+            </h2>
+          </div>
+          <a
+            href="#news"
+            onClick={(e) => {
+              e.preventDefault();
+              setExpandedId((prev) => (prev ? null : stories[0]?.id ?? null));
+            }}
+            className="text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors duration-150 hover:text-[#83542C]"
+          >
+            Read All Dispatches
+          </a>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Featured Announcement (6 cols) */}
+          <article className="group flex flex-col gap-4 lg:col-span-6">
+            <div className="overflow-hidden rounded-[2px]">
+              <img
+                src="/images/union/news-library.jpg"
+                alt="Arba Minch University student center plaza in morning light"
+                className="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              />
+            </div>
+
+            <div className="flex items-center gap-4">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+                Featured Announcement
+              </span>
+              <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
+                Dec 10, 2026
+              </span>
+            </div>
+
+            <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+              Extended 24-Hour Library Access Approved for Final Examination Weeks
+            </h3>
+
+            <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
+              Following joint consultations between the Student Union Academic Committee and
+              university leadership, main and engineering reading halls will remain open around the
+              clock with shuttle support.
+            </p>
+          </article>
+
+          {/* Editorial Stories & Official Notices (6 cols) */}
+          <div className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-6 lg:border-t-0">
+            {stories.map((story, idx) => {
+              const isExpanded = expandedId === story.id;
+              return (
+                <article
+                  key={story.id}
+                  className={`flex flex-col gap-1.5 ${
+                    idx === 0 ? 'pt-4 pb-6 lg:pt-0' : idx === stories.length - 1 ? 'pt-6' : 'py-6'
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <span
+                      className={`text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] ${story.tagColor}`}
+                    >
+                      {story.tag}
+                    </span>
+                    <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
+                      {story.date}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-[#142438]">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isExpanded ? null : story.id)}
+                      className="text-left transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
+                    >
+                      {story.title}
+                    </button>
+                  </h3>
+                  <p className="text-[14px] leading-[22px] text-[#223146]">{story.summary}</p>
+                  {isExpanded && (
+                    <p className="mt-2 border-l-2 border-[#B98256] pl-3 text-[13px] leading-5 text-[#364B41]">
+                      Published by AMU Student Union Council · Full guidelines and application links
+                      are available inside the Student Portal.
+                    </p>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}
