@@ -221,6 +221,12 @@ export function CommunityClubsSection() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
+                    href="/community/clubs"
+                    className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
+                  >
+                    Full Clubs Directory →
+                  </Link>
+                  <Link
                     href="/community/academic-innovation"
                     className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
                   >

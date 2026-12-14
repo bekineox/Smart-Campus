@@ -19,7 +19,7 @@ function AmuUnionMonogram({ className }: { className?: string }) {
 }
 
 const SEARCH_QUICK_LINKS = [
-  { label: 'Clubs & Organizations', href: '/#community', keywords: 'club community society tech culture sports' },
+  { label: 'Clubs & Organizations', href: '/community/clubs', keywords: 'club community society tech culture sports' },
   { label: 'Academic & Innovation', href: '/community/academic-innovation', keywords: 'academic innovation cs robotics engineering research startup lab' },
   { label: 'Report a Campus Issue', href: '/student/report-issue', keywords: 'issue report dorm water campus care' },
   { label: 'Events & Activities', href: '/#activities', keywords: 'event festival hackathon athletics town hall' },
@@ -28,13 +28,15 @@ const SEARCH_QUICK_LINKS = [
 ];
 
 interface LandingHeaderProps {
-  activePage?: 'home' | 'about' | 'community-academic';
+  activePage?: 'home' | 'about' | 'community-academic' | 'community-clubs';
 }
 
 export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const isHome = activePage === 'home';
   const isAbout = activePage === 'about';
   const isAcademic = activePage === 'community-academic';
+  const isClubs = activePage === 'community-clubs';
+  const isCommunityActive = isAcademic || isClubs;
   const sectionPrefix = isHome ? '' : '/';
   const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
@@ -148,7 +150,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   setOpenDropdown((prev) => (prev === 'community' ? null : 'community'));
                 }}
                 className={`inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
-                  isAcademic
+                  isCommunityActive
                     ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
                     : 'text-white'
                 }`}
@@ -184,9 +186,12 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   >
                     <li role="menuitem">
                       <Link
-                        href={`${sectionPrefix}#community`}
+                        href="/community/clubs"
+                        aria-current={isClubs ? 'page' : undefined}
                         onClick={() => setOpenDropdown(null)}
-                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
+                          isClubs ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
+                        }`}
                       >
                         Clubs &amp; Organizations
                       </Link>
@@ -465,9 +470,11 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   Community
                 </span>
                 <Link
-                  href={`${sectionPrefix}#community`}
+                  href="/community/clubs"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="py-1 pl-3 text-[15px] text-[#F4F0E8] hover:text-[#B98256]"
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isClubs ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
                 >
                   Clubs &amp; Organizations
                 </Link>

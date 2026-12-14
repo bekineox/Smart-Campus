@@ -44,10 +44,10 @@ export function LandingFooter() {
             About the Union
           </Link>
           <Link
-            href="/#community"
+            href="/community/clubs"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
-            Community &amp; Clubs
+            Clubs &amp; Organizations
           </Link>
           <Link
             href="/community/academic-innovation"
