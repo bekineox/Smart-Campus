@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: smart-campus-backend
+    runtime: node
+    plan: free
+    buildCommand: >-
+      pnpm install --frozen-lockfile &&
+      pnpm --filter @smart-campus/shared build &&
+      pnpm --filter @smart-campus/backend prisma:generate &&
+      pnpm --filter @smart-campus/backend build
+    preDeployCommand: pnpm --filter @smart-campus/backend exec prisma migrate deploy
+    startCommand: node backend/dist/main.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: REFRESH_TOKEN_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_GOOGLE_CLIENT_ID
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CRON_SECRET
+        sync: false

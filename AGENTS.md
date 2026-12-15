@@ -14,7 +14,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 - **HTTPS security headers (`frontend/next.config.ts`)**: Only emit `Strict-Transport-Security` and CSP `upgrade-insecure-requests` when `FORCE_HTTPS === "true" || VERCEL === "1"`. Sending them unconditionally breaks plain-HTTP local `next dev` / `next start` (`fetch` gets upgraded to non-existent `https://`, surfacing `Failed to fetch`).
 - **Cookie `Secure` flag (`backend/src/modules/auth/auth-token.service.ts`)**: Never hardcode `secure: process.env.NODE_ENV === "production"`. Always pass `req` into `setAuthCookies` / `clearAuthCookies` so `isHttpsRequest(req)` inspects `x-forwarded-proto` / `req.protocol` (`true` on HTTPS, `false` on local HTTP).
-- **Build & Prisma (`backend/package.json` vs `frontend/package.json`)**: Backend builds generate Prisma Client cleanly (`pnpm --filter @smart-campus/backend prisma:generate && pnpm --filter @smart-campus/backend build` or `backend/Dockerfile`); `frontend/package.json` runs `"next build"` cleanly without Prisma.
+- **Build & Prisma (`backend/package.json` vs `frontend/package.json`)**: Backend builds generate Prisma Client cleanly (`pnpm --filter @smart-campus/backend prisma:generate && pnpm --filter @smart-campus/backend build` or `render.yaml` / `backend/Dockerfile`); `frontend/package.json` builds `@smart-campus/shared` and runs `"next build"` cleanly without Prisma.
 - **Required env vars**:
   - `backend/`: `DATABASE_URL` (Neon/Postgres pooled TLS URL with `sslmode=require`), `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, `CORS_ORIGINS`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (or `GOOGLE_CLIENT_ID`), and `CLOUDINARY_*`.
   - `frontend/`: `BACKEND_URL` (origin of deployed NestJS service), `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.

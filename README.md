@@ -539,32 +539,26 @@ CLOUDINARY_API_SECRET="..."
 
 ### Build
 
-Production build command (regenerates Prisma Client cleanly on Vercel):
+Build all workspace packages (`shared`, `backend`, `frontend`):
 
 ```bash
 pnpm build
 ```
 
-Start command:
+### Render (Backend) & Vercel (Frontend) Deployment
 
-```bash
-pnpm start
-```
+1. **Backend on Render** (using [`render.yaml`](render.yaml) or a Node Web Service with Root Directory `.`):
+   - **Build Command**: `pnpm install --frozen-lockfile && pnpm --filter @smart-campus/shared build && pnpm --filter @smart-campus/backend prisma:generate && pnpm --filter @smart-campus/backend build`
+   - **Pre-Deploy Command**: `pnpm --filter @smart-campus/backend exec prisma migrate deploy`
+   - **Start Command**: `node backend/dist/main.js`
+   - **Health Check Path**: `/api/health`
+   - **Required env vars**: `NODE_ENV=production`, `DATABASE_URL` (Neon/Postgres pooled TLS URL with `sslmode=require`), `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, `CORS_ORIGINS=https://<your-app>.vercel.app`, `NEXT_PUBLIC_APP_URL=https://<your-app>.vercel.app`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
 
-### Vercel / Production Hosting Checklist
-
-When deploying to Vercel (`https://<your-app>.vercel.app` or a custom domain):
-
-1. **Environment variables** (configure for Production and Preview in Vercel Project Settings):
-   - `DATABASE_URL`: Managed PostgreSQL / Neon pooled URL with TLS enabled (e.g. `postgresql://...?sslmode=require&pgbouncer=true&connect_timeout=15`).
-   - `JWT_SECRET` & `REFRESH_TOKEN_SECRET`: Distinct strong random secrets (`openssl rand -base64 32`).
-   - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (and optional `GOOGLE_CLIENT_ID`): Add your production `https://...` origin in Google Cloud Console → **Authorized JavaScript origins**.
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
-   - `FORCE_HTTPS`: Optional (`VERCEL=1` automatically enables `Strict-Transport-Security` and `upgrade-insecure-requests` in `next.config.ts`, while keeping local HTTP dev/start working).
-2. **Database migrations & initial seed**: Run `npx prisma migrate deploy` against the production `DATABASE_URL`, and `pnpm db:seed` if seeding initial departments/admin accounts.
-3. **Avoid cross-origin `POST` redirects on auth**: Ensure your canonical domain in Vercel doesn't issue cross-origin `307`/`308` redirects between `www` and apex on `/api/auth/*`, or `fetch('/api/auth/login')` will fail in browsers with `Failed to fetch`.
-4. **Protocol-aware auth cookies**: `src/lib/auth.ts` (`isHttpsRequest`) sets `Secure` cookies when `x-forwarded-proto` is `https` (Vercel production) and omits `Secure` on plain HTTP (`localhost`), preventing broken local `next start` sessions while staying strict in production.
-5. **Realtime SSE**: Keep Server-Sent Events enabled, or replace SSE with Redis/Pusher/Ably/Supabase Realtime if function execution limits require external pub/sub.
+2. **Frontend on Vercel** (Root Directory = `frontend`):
+   - **Build Command**: `pnpm --filter @smart-campus/shared build && next build` (already configured in `frontend/package.json`)
+   - **Required env vars**: `BACKEND_URL=https://<your-render-service>.onrender.com`, `JWT_SECRET` (must match backend), `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+   - Add `https://<your-app>.vercel.app` to Google Cloud Console **Authorized JavaScript origins**.
+   - Avoid cross-origin `307`/`308` redirects between `www` and apex on `/api/auth/*`, and configure `FORCE_HTTPS=true` if serving behind non-Vercel HTTPS (`VERCEL=1` enables HTTPS headers automatically).
 
 ---
 

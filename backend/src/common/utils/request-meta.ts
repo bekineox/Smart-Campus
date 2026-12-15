@@ -24,7 +24,7 @@ export function getClientIp(req: Request): string {
       .map((ip) => ip.trim())
       .filter(Boolean);
     if (ips.length > 0) {
-      return ips[ips.length - 1];
+      return ips[0];
     }
   }
 
