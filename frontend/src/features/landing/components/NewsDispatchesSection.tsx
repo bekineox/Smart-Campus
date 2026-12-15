@@ -18,6 +18,8 @@ const DEFAULT_STORIES = [
     title: 'Call for Applications: Student Club Annual Grant Cycle',
     summary:
       'Registered student societies may submit activity proposals for spring semester funding.',
+    image: '/images/union/about-story.jpg',
+    imageAlt: 'Student society treasurers and leaders reviewing semester grant proposals',
   },
   {
     id: 'story-2',
@@ -27,6 +29,8 @@ const DEFAULT_STORIES = [
     title: 'Campus Dining & Cafeteria Quality Review Summary Published',
     summary:
       "Read the Welfare Committee's inspection findings and scheduled menu improvements.",
+    image: '/images/union/about-courtyard.jpg',
+    imageAlt: 'Students discussing campus dining improvements in the central courtyard',
   },
   {
     id: 'story-3',
@@ -36,6 +40,23 @@ const DEFAULT_STORIES = [
     title: 'Inside the AMU Makerspace: How Hydrology Students Built Low-Cost River Sensors',
     summary:
       'A student-led engineering collective partners with local communities around Lake Chamo.',
+    image: '/images/union/acad-engineering.jpg',
+    imageAlt: 'Hydrology and engineering students building sensor prototypes in the makerspace',
+  },
+];
+
+const ADVISORY_FALLBACK_IMAGES = [
+  {
+    src: '/images/union/about-stand-for.jpg',
+    alt: 'Student Union official campus bulletin update',
+  },
+  {
+    src: '/images/union/about-impact.jpg',
+    alt: 'University campus community announcement',
+  },
+  {
+    src: '/images/union/activities-symposium.jpg',
+    alt: 'Student assembly campus notice',
   },
 ];
 
@@ -51,19 +72,24 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
 
   const stories =
     advisories.length > 0
-      ? advisories.slice(0, 3).map((adv) => ({
-          id: adv.id,
-          tag:
-            adv.severity === 'EMERGENCY'
-              ? 'Urgent Notice'
-              : adv.severity === 'MAINTENANCE'
-                ? 'Campus Advisory'
-                : 'Union Update',
-          tagColor: adv.severity === 'INFO' ? 'text-[#364B41]' : 'text-[#83542C]',
-          date: formatDateShort(adv.createdAt),
-          title: adv.title,
-          summary: adv.message,
-        }))
+      ? advisories.slice(0, 3).map((adv, index) => {
+          const fallbackImg = ADVISORY_FALLBACK_IMAGES[index % ADVISORY_FALLBACK_IMAGES.length];
+          return {
+            id: adv.id,
+            tag:
+              adv.severity === 'EMERGENCY'
+                ? 'Urgent Notice'
+                : adv.severity === 'MAINTENANCE'
+                  ? 'Campus Advisory'
+                  : 'Union Update',
+            tagColor: adv.severity === 'INFO' ? 'text-[#364B41]' : 'text-[#83542C]',
+            date: formatDateShort(adv.createdAt),
+            title: adv.title,
+            summary: adv.message,
+            image: fallbackImg.src,
+            imageAlt: fallbackImg.alt,
+          };
+        })
       : DEFAULT_STORIES;
 
   return (
@@ -145,36 +171,45 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
               return (
                 <article
                   key={story.id}
-                  className={`flex flex-col gap-1.5 ${
+                  className={`group flex flex-col gap-4 sm:flex-row sm:items-start ${
                     idx === 0 ? 'pt-4 pb-6 lg:pt-0' : idx === stories.length - 1 ? 'pt-6' : 'py-6'
                   }`}
                 >
-                  <div className="flex items-center gap-4">
-                    <span
-                      className={`text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] ${story.tagColor}`}
-                    >
-                      {story.tag}
-                    </span>
-                    <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
-                      {story.date}
-                    </span>
+                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:h-28 sm:w-32">
+                    <img
+                      src={story.image}
+                      alt={story.imageAlt}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
                   </div>
-                  <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-[#142438]">
-                    <button
-                      type="button"
-                      onClick={() => setExpandedId(isExpanded ? null : story.id)}
-                      className="text-left transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
-                    >
-                      {story.title}
-                    </button>
-                  </h3>
-                  <p className="text-[14px] leading-[22px] text-[#223146]">{story.summary}</p>
-                  {isExpanded && (
-                    <p className="mt-2 border-l-2 border-[#B98256] pl-3 text-[13px] leading-5 text-[#364B41]">
-                      Published by AMU Student Union Council · Full guidelines and application links
-                      are available inside the Student Portal.
-                    </p>
-                  )}
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <div className="flex items-center gap-4">
+                      <span
+                        className={`text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] ${story.tagColor}`}
+                      >
+                        {story.tag}
+                      </span>
+                      <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
+                        {story.date}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-[22px] leading-[28px] font-medium tracking-[-0.15px] text-[#142438]">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId(isExpanded ? null : story.id)}
+                        className="text-left transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
+                      >
+                        {story.title}
+                      </button>
+                    </h3>
+                    <p className="text-[14px] leading-[22px] text-[#223146]">{story.summary}</p>
+                    {isExpanded && (
+                      <p className="mt-2 border-l-2 border-[#B98256] pl-3 text-[13px] leading-5 text-[#364B41]">
+                        Published by AMU Student Union Council · Full guidelines and application links
+                        are available inside the Student Portal.
+                      </p>
+                    )}
+                  </div>
                 </article>
               );
             })}

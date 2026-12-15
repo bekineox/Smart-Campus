@@ -10,22 +10,32 @@ const OPPORTUNITY_ROWS = [
   {
     title: 'Scholarships',
     description: 'Merit fellowships, research stipends, and international exchange grants.',
+    image: '/images/union/club-academic.jpg',
+    imageAlt: 'University students studying for merit scholarships in the library',
   },
   {
     title: 'Internships',
     description: 'Summer placements with engineering firms, NGOs, and regional institutions.',
+    image: '/images/union/acad-engineering.jpg',
+    imageAlt: 'Engineering students working on practical field placements',
   },
   {
     title: 'Competitions',
     description: 'National debate tournaments, design challenges, and innovation prizes.',
+    image: '/images/union/activities-past-robotics.jpg',
+    imageAlt: 'Student teams presenting technical prototypes at innovation competitions',
   },
   {
     title: 'Volunteering',
     description: 'Campus orientation leadership, literacy tutoring, and community initiatives.',
+    image: '/images/union/activities-greening.jpg',
+    imageAlt: 'Student volunteers leading environmental outreach across campus',
   },
   {
     title: 'Training and development',
     description: 'Workshops on civic leadership, public speaking, and career readiness.',
+    image: '/images/union/activities-workshop.jpg',
+    imageAlt: 'Students participating in leadership and career readiness workshops',
   },
 ];
 
@@ -86,13 +96,22 @@ export function OpportunitiesAndCtaSection() {
               <Link
                 key={item.title}
                 href="/services/scholarships-internships"
-                className="icon-nudge-group group flex items-center justify-between gap-4 py-6 transition-colors duration-150 hover:bg-[#FEFCF8]"
+                className="icon-nudge-group group flex items-center justify-between gap-4 py-5 transition-colors duration-150 hover:bg-[#FEFCF8]"
               >
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438] transition-colors duration-150 group-hover:text-[#83542C]">
-                    {item.title}
-                  </h3>
-                  <p className="text-[14px] leading-[22px] text-[#667085]">{item.description}</p>
+                <div className="flex items-center gap-4">
+                  <div className="hidden h-16 w-24 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:block">
+                    <img
+                      src={item.image}
+                      alt={item.imageAlt}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438] transition-colors duration-150 group-hover:text-[#83542C]">
+                      {item.title}
+                    </h3>
+                    <p className="text-[14px] leading-[22px] text-[#667085]">{item.description}</p>
+                  </div>
                 </div>
                 <ArrowRight
                   className="icon-nudge h-5 w-5 shrink-0 text-[#B98256]"
@@ -115,31 +134,41 @@ export function OpportunitiesAndCtaSection() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
           variants={fadeUp}
-          className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center md:px-12"
+          className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 md:px-12 lg:grid-cols-12"
         >
-          <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
-          <h2
-            id="join-heading"
-            className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
-          >
-            {ctaBlock.headline}
-          </h2>
-          <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]">
-            {ctaBlock.subheadline}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-            <Link
-              href={ctaBlock.ctaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+          <div className="flex flex-col items-start gap-6 text-left lg:col-span-7">
+            <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
+            <h2
+              id="join-heading"
+              className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
             >
-              {ctaBlock.ctaLabel}
-            </Link>
-            <Link
-              href={ctaBlock.secondaryCtaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
-            >
-              {ctaBlock.secondaryCtaLabel}
-            </Link>
+              {ctaBlock.headline}
+            </h2>
+            <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]">
+              {ctaBlock.subheadline}
+            </p>
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <Link
+                href={ctaBlock.ctaHref}
+                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                {ctaBlock.ctaLabel}
+              </Link>
+              <Link
+                href={ctaBlock.secondaryCtaHref}
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
+              >
+                {ctaBlock.secondaryCtaLabel}
+              </Link>
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-[2px] border border-[#38485D] bg-[#0B1C30] p-2 lg:col-span-5">
+            <img
+              src="/images/union/activities-past-orientation.jpg"
+              alt="AMU Student Union members welcoming students on campus"
+              className="aspect-[4/3] w-full rounded-[2px] object-cover"
+            />
           </div>
         </motion.div>
       </section>

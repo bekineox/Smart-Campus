@@ -33,6 +33,8 @@ export interface ClubDirectoryItem {
   location: string;
   status: 'Open to Join' | 'Tryouts Open' | 'Recruiting Leads';
   description: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 export interface StudentProposalItem {
@@ -233,6 +235,8 @@ export const CLUB_DIRECTORY: ClubDirectoryItem[] = [
     schedule: 'Wednesdays · 17:30',
     location: 'Engineering Wing 204',
     status: 'Open to Join',
+    image: '/images/union/acad-cs.jpg',
+    imageAlt: 'Computer science students collaborating on campus software projects',
     description:
       'Weekly coding jams, open-source campus projects, and peer technical interview prep.',
   },
@@ -244,6 +248,8 @@ export const CLUB_DIRECTORY: ClubDirectoryItem[] = [
     schedule: 'Tuesdays · 16:00',
     location: 'Student Center Room 108',
     status: 'Recruiting Leads',
+    image: '/images/union/activities-greening.jpg',
+    imageAlt: 'Students planting trees and maintaining green spaces on campus',
     description:
       'Zero-waste dining campaigns, campus bike share advocacy, and solar lighting audits.',
   },
@@ -255,6 +261,8 @@ export const CLUB_DIRECTORY: ClubDirectoryItem[] = [
     schedule: 'Thursdays · 18:00',
     location: 'Humanities Lecture Hall B',
     status: 'Open to Join',
+    image: '/images/union/clubs-debate.jpg',
+    imageAlt: 'Students speaking during an inter-faculty debate forum',
     description:
       'Parliamentary debate workshops, inter-university tournaments, and student policy briefs.',
   },
@@ -266,6 +274,8 @@ export const CLUB_DIRECTORY: ClubDirectoryItem[] = [
     schedule: 'Fridays · 15:30',
     location: 'Media Lab 102',
     status: 'Open to Join',
+    image: '/images/union/activities-studio-art.jpg',
+    imageAlt: 'Students creating photography and studio art works',
     description:
       'Photography walks, documentary storytelling, and visual coverage of student union events.',
   },
@@ -277,6 +287,8 @@ export const CLUB_DIRECTORY: ClubDirectoryItem[] = [
     schedule: 'Saturdays · 08:00',
     location: 'Sports Pavilion Gate',
     status: 'Tryouts Open',
+    image: '/images/union/clubs-athletics-cover.jpg',
+    imageAlt: 'University athletes training on the campus field',
     description:
       'Weekend hikes, intramural fitness meetups, and accessible outdoor gear lending for students.',
   },
@@ -288,6 +300,8 @@ export const CLUB_DIRECTORY: ClubDirectoryItem[] = [
     schedule: 'Mondays · 17:00',
     location: 'Student Union Lounge',
     status: 'Recruiting Leads',
+    image: '/images/union/activities-past-orientation.jpg',
+    imageAlt: 'Peer mentors welcoming incoming university students on campus',
     description:
       'Academic onboarding, housing tips, and buddy matching for new and transfer students.',
   },

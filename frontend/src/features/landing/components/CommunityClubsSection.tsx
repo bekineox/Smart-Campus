@@ -271,57 +271,68 @@ export function CommunityClubsSection() {
                   return (
                     <div
                       key={club.id}
-                      className="flex flex-col justify-between rounded-[2px] border border-[#38485D] bg-[#142438] p-5"
+                      className="flex flex-col justify-between overflow-hidden rounded-[2px] border border-[#38485D] bg-[#142438]"
                     >
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B98256]">
-                            {club.category}
-                          </span>
-                          <span className="rounded-[2px] bg-[#364B41] px-2 py-0.5 text-[10.5px] font-medium text-[#DEF7E8]">
-                            {club.status}
-                          </span>
+                      {club.image && (
+                        <div className="overflow-hidden border-b border-[#38485D]">
+                          <img
+                            src={club.image}
+                            alt={club.imageAlt || club.name}
+                            className="aspect-[16/9] w-full object-cover"
+                          />
                         </div>
-                        <h4 className="mt-2.5 text-[17px] font-semibold text-white">{club.name}</h4>
-                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#F4F0E8]/80">
-                          {club.description}
-                        </p>
-                      </div>
+                      )}
+                      <div className="flex flex-1 flex-col justify-between p-5">
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B98256]">
+                              {club.category}
+                            </span>
+                            <span className="rounded-[2px] bg-[#364B41] px-2 py-0.5 text-[10.5px] font-medium text-[#DEF7E8]">
+                              {club.status}
+                            </span>
+                          </div>
+                          <h4 className="mt-2.5 text-[17px] font-semibold text-white">{club.name}</h4>
+                          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#F4F0E8]/80">
+                            {club.description}
+                          </p>
+                        </div>
 
-                      <div className="mt-4 space-y-3 border-t border-[#38485D] pt-3">
-                        <div className="flex items-center justify-between text-[12px] text-[#F4F0E8]/75">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Users className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
-                            {club.membersCount + (isJoined ? 1 : 0)} members
-                          </span>
-                          <span>{club.schedule}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => toggleJoin(club.id)}
-                            aria-pressed={isJoined}
-                            className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] py-2 text-[12.5px] font-medium cursor-pointer ${
-                              isJoined
-                                ? 'bg-[#364B41] text-[#DEF7E8]'
-                                : 'bg-[#B98256] text-[#142438] hover:bg-[#83542C] hover:text-white'
-                            }`}
-                          >
-                            {isJoined ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Interest Saved</span>
-                              </>
-                            ) : (
-                              <span>Request to Join</span>
-                            )}
-                          </button>
-                          <Link
-                            href="/register"
-                            className="rounded-[2px] border border-[#38485D] px-3 py-2 text-[12px] text-[#F4F0E8] hover:border-[#B98256]"
-                          >
-                            Portal
-                          </Link>
+                        <div className="mt-4 space-y-3 border-t border-[#38485D] pt-3">
+                          <div className="flex items-center justify-between text-[12px] text-[#F4F0E8]/75">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Users className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
+                              {club.membersCount + (isJoined ? 1 : 0)} members
+                            </span>
+                            <span>{club.schedule}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleJoin(club.id)}
+                              aria-pressed={isJoined}
+                              className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] py-2 text-[12.5px] font-medium cursor-pointer ${
+                                isJoined
+                                  ? 'bg-[#364B41] text-[#DEF7E8]'
+                                  : 'bg-[#B98256] text-[#142438] hover:bg-[#83542C] hover:text-white'
+                              }`}
+                            >
+                              {isJoined ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Interest Saved</span>
+                                </>
+                              ) : (
+                                <span>Request to Join</span>
+                              )}
+                            </button>
+                            <Link
+                              href="/register"
+                              className="rounded-[2px] border border-[#38485D] px-3 py-2 text-[12px] text-[#F4F0E8] hover:border-[#B98256]"
+                            >
+                              Portal
+                            </Link>
+                          </div>
                         </div>
                       </div>
                     </div>

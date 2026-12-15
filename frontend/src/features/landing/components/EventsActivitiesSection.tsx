@@ -15,6 +15,8 @@ const UPCOMING_LIST = [
     title: 'Annual Student Assembly & Town Hall',
     description:
       'Open floor with executive delegates on semester priorities and campus welfare.',
+    image: '/images/union/activities-symposium.jpg',
+    imageAlt: 'Student leaders speaking at the Annual Student Assembly in Senate Hall',
     cta: 'Reserve Seat',
     savedCta: 'Seat Reserved',
   },
@@ -26,6 +28,8 @@ const UPCOMING_LIST = [
     title: 'Water & Climate Hackathon',
     description:
       '48-hour interdisciplinary build sprint focused on Rift Valley sustainability.',
+    image: '/images/union/activities-workshop.jpg',
+    imageAlt: 'Engineering and computing teams collaborating during the campus hackathon',
     cta: 'Register Team',
     savedCta: 'Team Registered',
   },
@@ -37,6 +41,8 @@ const UPCOMING_LIST = [
     title: 'Inter-College Athletics Cup',
     description:
       'Track, football, and volleyball finals uniting all six university campuses.',
+    image: '/images/union/activities-athletics.jpg',
+    imageAlt: 'AMU student athletes competing at the Main Stadium track',
     cta: 'View Schedule',
     savedCta: 'Schedule Saved',
   },
@@ -161,39 +167,51 @@ export function EventsActivitiesSection() {
             {UPCOMING_LIST.map((evt) => {
               const isSaved = registeredIds.includes(evt.id);
               return (
-                <article key={evt.id} className="flex flex-col gap-1.5 py-6">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] ${evt.tagColor}`}
-                    >
-                      {evt.tag}
-                    </span>
-                    <span className="text-[14px] leading-[22px] tabular-nums text-[#667085]">
-                      {evt.meta}
-                    </span>
+                <article
+                  key={evt.id}
+                  className="group flex flex-col gap-4 py-6 sm:flex-row sm:items-start"
+                >
+                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:h-28 sm:w-32">
+                    <img
+                      src={evt.image}
+                      alt={evt.imageAlt}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
                   </div>
-                  <h3 className="text-balance text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438]">
-                    {evt.title}
-                  </h3>
-                  <p className="text-[14px] leading-[22px] text-[#667085]">{evt.description}</p>
-                  <button
-                    type="button"
-                    onClick={() => toggleRegister(evt.id)}
-                    aria-pressed={isSaved}
-                    className="icon-nudge-group mt-1 inline-flex w-fit items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
-                  >
-                    {isSaved ? (
-                      <>
-                        <Check className="h-4 w-4 text-[#364B41]" aria-hidden="true" />
-                        <span className="text-[#364B41]">{evt.savedCta}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{evt.cta}</span>
-                        <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
-                      </>
-                    )}
-                  </button>
+                  <div className="flex flex-1 flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] ${evt.tagColor}`}
+                      >
+                        {evt.tag}
+                      </span>
+                      <span className="text-[14px] leading-[22px] tabular-nums text-[#667085]">
+                        {evt.meta}
+                      </span>
+                    </div>
+                    <h3 className="text-balance text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438]">
+                      {evt.title}
+                    </h3>
+                    <p className="text-[14px] leading-[22px] text-[#667085]">{evt.description}</p>
+                    <button
+                      type="button"
+                      onClick={() => toggleRegister(evt.id)}
+                      aria-pressed={isSaved}
+                      className="icon-nudge-group mt-1 inline-flex w-fit items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
+                    >
+                      {isSaved ? (
+                        <>
+                          <Check className="h-4 w-4 text-[#364B41]" aria-hidden="true" />
+                          <span className="text-[#364B41]">{evt.savedCta}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{evt.cta}</span>
+                          <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </article>
               );
             })}

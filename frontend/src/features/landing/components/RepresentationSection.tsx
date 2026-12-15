@@ -15,21 +15,29 @@ const ADVOCACY_ROWS = [
     title: 'Submit an issue',
     description: 'Raise academic, housing, dining, or facility concerns directly to the council.',
     href: '/student/report-issue',
+    image: '/images/union/about-stand-for.jpg',
+    imageAlt: 'Student representatives reviewing campus issue priorities',
   },
   {
     title: 'Share feedback and suggestions',
     description: 'Propose policy improvements and campus initiatives for upcoming senate reviews.',
     href: '/register',
+    image: '/images/union/activities-symposium.jpg',
+    imageAlt: 'Students sharing policy ideas at an open town hall',
   },
   {
     title: 'Track reported concerns',
     description: 'Follow transparent status updates from intake through university resolution.',
     href: '/services/track-concerns',
+    image: '/images/union/news-library.jpg',
+    imageAlt: 'University study facilities monitored by Campus Care',
   },
   {
     title: 'Connect with student representatives',
     description: 'Reach your college delegates and union executive office hours.',
     href: '/login',
+    image: '/images/union/about-impact.jpg',
+    imageAlt: 'Elected student union delegates collaborating across campuses',
   },
 ];
 
@@ -91,11 +99,20 @@ export function RepresentationSection({
                 href={row.href}
                 className="group flex items-center justify-between gap-4 py-4 transition-colors duration-150 hover:bg-[#FEFCF8]/70"
               >
-                <div>
-                  <h3 className="text-[16px] leading-6 font-semibold text-[#142438] transition-colors group-hover:text-[#83542C]">
-                    {row.title}
-                  </h3>
-                  <p className="text-[14px] leading-[22px] text-[#223146]">{row.description}</p>
+                <div className="flex items-center gap-4">
+                  <div className="hidden h-14 w-20 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:block">
+                    <img
+                      src={row.image}
+                      alt={row.imageAlt}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="text-[16px] leading-6 font-semibold text-[#142438] transition-colors group-hover:text-[#83542C]">
+                      {row.title}
+                    </h3>
+                    <p className="text-[14px] leading-[22px] text-[#223146]">{row.description}</p>
+                  </div>
                 </div>
                 <ArrowUpRight
                   className="h-5 w-5 shrink-0 text-[#83542C] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
