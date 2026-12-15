@@ -1,5 +1,5 @@
-import { MAX_SAVED_CAMPUS_ZONES, type IssueBlockerInfo } from './schemas';
-import { parseLocationHierarchy } from './field-route';
+import { MAX_SAVED_CAMPUS_ZONES, type IssueBlockerInfo } from './schemas.js';
+import { parseLocationHierarchy } from './field-route.js';
 
 export const CAMPUS_ZONE_PRESETS: string[] = [
   'Dormitory Block A',

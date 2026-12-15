@@ -1,4 +1,4 @@
-import { toCategoryKey } from './categories';
+import { toCategoryKey } from './categories.js';
 
 export type IssueCategoryValue = string;
 

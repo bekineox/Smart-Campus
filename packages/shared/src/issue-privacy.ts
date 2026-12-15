@@ -1,4 +1,4 @@
-import type { AuthenticatedUser } from './types';
+import type { AuthenticatedUser } from './types.js';
 
 export function canViewParticipantEmails(user: Pick<AuthenticatedUser, 'role'>): boolean {
   return user.role === 'ADMIN' || user.role === 'STAFF';

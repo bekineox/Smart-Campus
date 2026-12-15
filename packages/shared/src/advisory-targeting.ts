@@ -1,5 +1,5 @@
-import type { AdvisoryAudience, AdvisorySeverity } from './schemas';
-import type { Role } from './permissions';
+import type { AdvisoryAudience, AdvisorySeverity } from './schemas.js';
+import type { Role } from './permissions.js';
 
 export const ADVISORY_AUDIENCE_OPTIONS: Array<{
   value: AdvisoryAudience;

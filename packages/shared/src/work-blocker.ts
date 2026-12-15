@@ -1,4 +1,4 @@
-import type { IssueBlockerInfo, WorkBlockerReason } from './schemas';
+import type { IssueBlockerInfo, WorkBlockerReason } from './schemas.js';
 
 export interface WorkBlockerOption {
   reason: WorkBlockerReason;

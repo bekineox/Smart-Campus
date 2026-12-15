@@ -1,4 +1,4 @@
-import type { Role } from './permissions';
+import type { Role } from './permissions.js';
 
 export const ACCESS_TOKEN_COOKIE = 'sc_access_token';
 export const REFRESH_TOKEN_COOKIE = 'sc_refresh_token';

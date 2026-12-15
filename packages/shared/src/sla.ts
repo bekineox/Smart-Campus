@@ -1,4 +1,4 @@
-import type { IssueStatus } from './schemas';
+import type { IssueStatus } from './schemas.js';
 
 export type SlaTargetHoursMap = {
   CRITICAL?: number;
@@ -150,7 +150,7 @@ export function getSlaInfo(
     targetLabel,
     state,
     statusText: state === 'due-soon' ? 'Due soon' : 'On track',
-    detailText: `${formatDuration(remainingHours)} remaining · due ${dueLabel}`,
+    detailText: `${formatDuration(remainingHours)} remaining Â· due ${dueLabel}`,
     progressPercent,
   };
 }

@@ -1,4 +1,4 @@
-import type { AuthenticatedUser } from './types';
+import type { AuthenticatedUser } from './types.js';
 
 export const CLAIMABLE_POOL_STATUSES = ['REPORTED', 'ASSIGNED'] as const;
 export const CLAIMABLE_POOL_PRIORITIES = ['LOW', 'MEDIUM'] as const;

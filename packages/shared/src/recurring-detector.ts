@@ -1,5 +1,5 @@
-import { distanceMeters } from './distance';
-import type { IssueCategory, IssueStatus } from './schemas';
+import { distanceMeters } from './distance.js';
+import type { IssueCategory, IssueStatus } from './schemas.js';
 
 export type PatternSeverity = 'WATCH' | 'CHRONIC' | 'CRITICAL_PATTERN';
 
@@ -353,7 +353,7 @@ export function detectRecurringFaults(
 
     alerts.push({
       fingerprintKey,
-      title: `${locationSummary} — ${assetLabel}`,
+      title: `${locationSummary} â€” ${assetLabel}`,
       assetLabel,
       category: cluster.category,
       locationSummary,
@@ -369,7 +369,7 @@ export function detectRecurringFaults(
       lastReportedAt,
       severity,
       suggestedIntervalDays,
-      suggestedTitle: `[PM] ${assetLabel} inspection — ${locationSummary}`,
+      suggestedTitle: `[PM] ${assetLabel} inspection â€” ${locationSummary}`,
       suggestedChecklist,
       sampleIssues: cluster.items.slice(0, 5).map((item) => ({
         id: item.id,

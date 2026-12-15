@@ -1,4 +1,4 @@
-import { calculateImpactLevelFromCount, type ImpactLevel } from './schemas';
+import { calculateImpactLevelFromCount, type ImpactLevel } from './schemas.js';
 
 export function calculateImpactLevel(affectedStudentsCount: number): ImpactLevel {
   return calculateImpactLevelFromCount(affectedStudentsCount);

@@ -1,4 +1,4 @@
-import { getSlaHoursForPriority, type SlaTargetHoursMap } from './sla';
+import { getSlaHoursForPriority, type SlaTargetHoursMap } from './sla.js';
 
 export type AnalyticsRange = '7d' | '30d' | '90d' | 'all';
 
@@ -65,7 +65,7 @@ export function getRangeStartDate(range: AnalyticsRange, now: Date = new Date())
 }
 
 export function formatResolutionDurationHours(hours: number | null): string {
-  if (hours === null || !Number.isFinite(hours)) return '—';
+  if (hours === null || !Number.isFinite(hours)) return 'â€”';
   if (hours < 1) {
     const mins = Math.max(1, Math.round(hours * 60));
     return `${mins}m`;
