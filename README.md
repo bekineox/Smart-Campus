@@ -308,12 +308,13 @@ pnpm db:seed
 
 ### 7. Run the development servers
 
-Start the NestJS API backend (`http://localhost:4000/api`) and Next.js frontend (`http://localhost:3000`):
+Start both the NestJS API backend (`http://localhost:4000/api`) and Next.js frontend (`http://localhost:3000`) together:
 
 ```bash
-pnpm dev:backend
-pnpm dev:frontend
+pnpm dev
 ```
+
+Or run them in separate terminals (`pnpm dev:backend`, `pnpm dev:frontend`).
 
 Open:
 
@@ -346,8 +347,9 @@ Seeded accounts:
 ## Useful scripts
 
 ```bash
-pnpm dev              # Start Next.js frontend (http://localhost:3000)
-pnpm dev:backend      # Start NestJS API backend (http://localhost:4000/api)
+pnpm dev              # Build shared package and start backend + frontend together
+pnpm dev:frontend     # Start Next.js frontend only (http://localhost:3000)
+pnpm dev:backend      # Start NestJS API backend only (http://localhost:4000/api)
 pnpm build            # Build shared, backend, and frontend packages
 pnpm lint             # Run ESLint across workspace packages
 pnpm typecheck        # Run TypeScript typecheck across packages

@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "dev": "pnpm --filter @smart-campus/frontend dev",
+    "dev": "pnpm --filter @smart-campus/shared build && pnpm --parallel --filter @smart-campus/backend --filter @smart-campus/frontend dev",
     "dev:frontend": "pnpm --filter @smart-campus/frontend dev",
     "dev:backend": "pnpm --filter @smart-campus/backend start:dev",
     "build": "pnpm -r build",
