@@ -58,14 +58,11 @@ export function LandingPage() {
   return (
     <MotionConfig reducedMotion="user">
       <UnionContentProvider>
-        <div className="min-h-screen bg-[#F6F3EC] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#0B1726]">
+        <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
           <LandingHeader />
 
           <main>
-            <UnionHeroSection
-              openIssuesCount={openIssuesCount}
-              resolvedIssuesCount={resolvedIssuesCount}
-            />
+            <UnionHeroSection />
             <UnionAboutSection />
             <CommunityClubsSection />
             <RepresentationSection

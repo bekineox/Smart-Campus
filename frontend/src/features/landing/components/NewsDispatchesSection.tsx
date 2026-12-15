@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ChevronDown } from 'lucide-react';
 import { fadeUp, type PublicAdvisoryItem } from '@/features/landing/union-data';
 
 interface NewsDispatchesSectionProps {
@@ -14,7 +13,7 @@ const DEFAULT_STORIES = [
   {
     id: 'story-1',
     tag: 'Official Notice',
-    tagStyle: 'bg-[#EAF4EE] text-[#0F6B5B]',
+    tagColor: 'text-[#364B41]',
     date: 'Dec 06, 2026',
     title: 'Call for Applications: Student Club Annual Grant Cycle',
     summary:
@@ -23,7 +22,7 @@ const DEFAULT_STORIES = [
   {
     id: 'story-2',
     tag: 'Union Update',
-    tagStyle: 'bg-[#F4F0E8] text-[#83542C]',
+    tagColor: 'text-[#83542C]',
     date: 'Nov 29, 2026',
     title: 'Campus Dining & Cafeteria Quality Review Summary Published',
     summary:
@@ -32,7 +31,7 @@ const DEFAULT_STORIES = [
   {
     id: 'story-3',
     tag: 'Student Story',
-    tagStyle: 'bg-[#EAF4EE] text-[#0F6B5B]',
+    tagColor: 'text-[#364B41]',
     date: 'Nov 18, 2026',
     title: 'Inside the AMU Makerspace: How Hydrology Students Built Low-Cost River Sensors',
     summary:
@@ -60,10 +59,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
               : adv.severity === 'MAINTENANCE'
                 ? 'Campus Advisory'
                 : 'Union Update',
-          tagStyle:
-            adv.severity === 'INFO'
-              ? 'bg-[#EAF4EE] text-[#0F6B5B]'
-              : 'bg-[#FEF3C7] text-[#92400E]',
+          tagColor: adv.severity === 'INFO' ? 'text-[#364B41]' : 'text-[#83542C]',
           date: formatDateShort(adv.createdAt),
           title: adv.title,
           summary: adv.message,
@@ -74,7 +70,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
     <section
       id="news"
       aria-labelledby="news-heading"
-      className="bg-[#F6F3EC] py-20 text-[#142438] md:py-28"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
     >
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
@@ -83,34 +79,30 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
         variants={fadeUp}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="flex flex-col justify-between gap-6 border-b border-[#E3DDD0] pb-8 md:flex-row md:items-end">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-[#C88A55]" aria-hidden="true" />
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.14em] text-[#83542C]">
-                THE DISPATCH
-              </span>
-            </div>
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
+          <div className="flex flex-col gap-2">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+              THE DISPATCH
+            </span>
             <h2
               id="news-heading"
-              className="font-display text-balance text-[32px] leading-[1.15] font-medium tracking-[-0.02em] text-[#0B1726] md:text-[44px] md:leading-[1.12]"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               What&apos;s happening around us.
             </h2>
           </div>
           <Link
             href="/news"
-            className="inline-flex items-center gap-1.5 text-[14px] leading-5 font-semibold tracking-[0.2px] text-[#0B1726] underline decoration-[#C88A55] underline-offset-4 transition-colors duration-150 hover:text-[#83542C]"
+            className="text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors duration-150 hover:text-[#83542C]"
           >
-            <span>Read All Dispatches</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Read All Dispatches
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Featured Announcement Card (6 cols) */}
-          <article className="group flex flex-col overflow-hidden rounded-[6px] border border-[#E3DDD0] bg-white lg:col-span-6">
-            <div className="overflow-hidden">
+        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Featured Announcement (6 cols) */}
+          <article className="group flex flex-col gap-4 lg:col-span-6">
+            <div className="overflow-hidden rounded-[2px]">
               <img
                 src="/images/union/news-library.jpg"
                 alt="Arba Minch University student center plaza in morning light"
@@ -118,77 +110,67 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
               />
             </div>
 
-            <div className="flex flex-1 flex-col justify-between gap-4 p-6 md:p-7">
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="rounded-[4px] bg-[#F4F0E8] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#83542C]">
-                    Featured Announcement
-                  </span>
-                  <span className="text-[13.5px] font-medium tabular-nums text-[#526071]">
-                    Dec 10, 2026
-                  </span>
-                </div>
+            <div className="flex items-center gap-4">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+                Featured Announcement
+              </span>
+              <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
+                Dec 10, 2026
+              </span>
+            </div>
 
-                <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.015em] text-[#0B1726] md:text-[30px] md:leading-[36px]">
-                  Extended 24-Hour Library Access Approved for Final Examination Weeks
-                </h3>
+            <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+              Extended 24-Hour Library Access Approved for Final Examination Weeks
+            </h3>
 
-                <p className="text-pretty text-[15.5px] leading-[25px] text-[#3B4B5E]">
-                  Following joint consultations between the Student Union Academic Committee and
-                  university leadership, main and engineering reading halls will remain open around
-                  the clock with shuttle support.
-                </p>
-              </div>
-
-              <div className="pt-2">
-                <Link
-                  href="/news/extended-24-hour-library-access"
-                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0B1726] underline decoration-[#C88A55] underline-offset-4 transition-colors hover:text-[#83542C]"
-                >
-                  Read full dispatch →
-                </Link>
-              </div>
+            <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
+              Following joint consultations between the Student Union Academic Committee and
+              university leadership, main and engineering reading halls will remain open around the
+              clock with shuttle support.
+            </p>
+            <div>
+              <Link
+                href="/news/extended-24-hour-library-access"
+                className="text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C]"
+              >
+                Read full dispatch →
+              </Link>
             </div>
           </article>
 
-          {/* Editorial Stories & Live Advisories (6 cols) */}
-          <div className="flex flex-col gap-4 lg:col-span-6">
-            {stories.map((story) => {
+          {/* Editorial Stories & Official Notices (6 cols) */}
+          <div className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-6 lg:border-t-0">
+            {stories.map((story, idx) => {
               const isExpanded = expandedId === story.id;
               return (
                 <article
                   key={story.id}
-                  className="flex flex-col gap-2 rounded-[6px] border border-[#E3DDD0] bg-white p-5 transition-colors duration-150 hover:border-[#C88A55]"
+                  className={`flex flex-col gap-1.5 ${
+                    idx === 0 ? 'pt-4 pb-6 lg:pt-0' : idx === stories.length - 1 ? 'pt-6' : 'py-6'
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
                     <span
-                      className={`rounded-[4px] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] ${story.tagStyle}`}
+                      className={`text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] ${story.tagColor}`}
                     >
                       {story.tag}
                     </span>
-                    <span className="text-[13px] font-medium tabular-nums text-[#526071]">
+                    <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
                       {story.date}
                     </span>
                   </div>
-                  <h3 className="font-display text-[22px] leading-[28px] font-medium tracking-[-0.01em] text-[#0B1726]">
+                  <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-[#142438]">
                     <button
                       type="button"
                       onClick={() => setExpandedId(isExpanded ? null : story.id)}
-                      aria-expanded={isExpanded}
-                      className="flex w-full items-start justify-between gap-3 text-left transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
+                      className="text-left transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
                     >
-                      <span>{story.title}</span>
-                      <ChevronDown
-                        className={`mt-1.5 h-4 w-4 shrink-0 text-[#83542C] transition-transform duration-150 ${
-                          isExpanded ? 'rotate-180' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
+                      {story.title}
                     </button>
                   </h3>
-                  <p className="text-[14px] leading-[22px] text-[#3B4B5E]">{story.summary}</p>
+                  <p className="text-[14px] leading-[22px] text-[#223146]">{story.summary}</p>
                   {isExpanded && (
-                    <p className="mt-2 rounded-[4px] border-l-2 border-[#C88A55] bg-[#FAF8F3] px-3.5 py-2.5 text-[13px] leading-5 text-[#364B41]">
+                    <p className="mt-2 border-l-2 border-[#B98256] pl-3 text-[13px] leading-5 text-[#364B41]">
                       Published by AMU Student Union Council · Full guidelines and application links
                       are available inside the Student Portal.
                     </p>

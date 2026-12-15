@@ -7,7 +7,6 @@ const cspDirectives = [
   "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://accounts.google.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://res.cloudinary.com",
-  "media-src 'self' blob: https://res.cloudinary.com",
   "font-src 'self'",
   "connect-src 'self' https://accounts.google.com",
   "frame-src 'self' https://accounts.google.com",

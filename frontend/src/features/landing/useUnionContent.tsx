@@ -20,7 +20,6 @@ export interface LivePageBlock {
   secondaryCtaHref: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
-  metaJson?: Record<string, unknown> | null;
 }
 
 export interface LiveNewsRecord {
@@ -180,14 +179,13 @@ export interface BlockFallback {
   secondaryCtaHref?: string;
   imageUrl?: string;
   imageAlt?: string;
-  metaJson?: Record<string, unknown> | null;
 }
 
 export function useUnionBlock<T extends BlockFallback>(
   pageKey: string,
   sectionKey: string,
   fallback: T
-): T & { metaJson?: Record<string, unknown> | null } {
+): T {
   const { blocks } = useUnionContent();
   return useMemo(() => {
     const match = blocks.find(
@@ -206,7 +204,6 @@ export function useUnionBlock<T extends BlockFallback>(
       secondaryCtaHref: match.secondaryCtaHref || fallback.secondaryCtaHref,
       imageUrl: match.imageUrl || fallback.imageUrl,
       imageAlt: match.imageAlt || fallback.imageAlt,
-      metaJson: match.metaJson ?? fallback.metaJson,
     };
   }, [blocks, pageKey, sectionKey, fallback]);
 }

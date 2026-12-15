@@ -125,22 +125,4 @@ describe('LandingPage (AMU Student Union Editorial Design)', () => {
     expect(reportLinks.length).toBeGreaterThanOrEqual(2);
     expect(reportLinks[0]).toHaveAttribute('href', '/student/report-issue');
   });
-
-  it('renders the university campus hero video background with accessible playback controls', () => {
-    const { container } = render(<LandingPage />);
-
-    const videoEl = container.querySelector('video');
-    expect(videoEl).toBeInTheDocument();
-    expect(videoEl).toHaveAttribute('poster', '/images/union/hero-campus.jpg');
-    expect(videoEl).toHaveAttribute('loop');
-    expect(videoEl).toHaveAttribute('playsinline');
-    expect(videoEl?.querySelector('source')).toHaveAttribute('src', '/videos/amu-campus.mp4');
-
-    const pauseBtn = screen.getByRole('button', { name: /Pause campus background video/i });
-    expect(pauseBtn).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(pauseBtn);
-    expect(
-      screen.getByRole('button', { name: /Play campus background video/i })
-    ).toHaveAttribute('aria-pressed', 'true');
-  });
 });

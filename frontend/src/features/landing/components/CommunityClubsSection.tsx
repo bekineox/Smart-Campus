@@ -13,48 +13,48 @@ import {
 const COMMUNITY_TILES = [
   {
     id: 'academic',
-    index: '01',
     title: 'Academic and Professional Clubs',
     description: 'Debate societies, engineering chapters, and faculty research circles.',
     image: '/images/union/club-academic.jpg',
     alt: 'Students discussing research in the university library',
     categoryFilter: 'Academic',
+    featured: true,
   },
   {
     id: 'tech',
-    index: '02',
     title: 'Technology and Innovation',
     description: 'Software guilds, robotics labs, and campus design collectives.',
     image: '/images/union/club-tech.jpg',
     alt: 'Students building hardware and software prototypes in an innovation lab',
     categoryFilter: 'Technology',
+    featured: false,
   },
   {
     id: 'culture',
-    index: '03',
     title: 'Culture and Arts',
     description: 'Music ensembles, campus theater, literature, and heritage showcases.',
     image: '/images/union/club-culture.jpg',
     alt: 'Students performing traditional and contemporary Ethiopian music and arts',
     categoryFilter: 'Arts & Culture',
+    featured: false,
   },
   {
     id: 'sports',
-    index: '04',
     title: 'Sports and Recreation',
     description: 'Inter-faculty athletics, football leagues, and outdoor trekking.',
     image: '/images/union/club-sports.jpg',
     alt: 'Students running on a lush green campus athletic field',
     categoryFilter: 'Sports',
+    featured: false,
   },
   {
     id: 'volunteer',
-    index: '05',
     title: 'Social and Volunteer Organizations',
     description: 'Environmental stewardship, peer mentorship, and civic outreach.',
     image: '/images/union/club-volunteer.jpg',
     alt: 'Student volunteers planting trees and organizing community outreach on campus',
     categoryFilter: 'Community',
+    featured: false,
   },
 ] as const;
 
@@ -82,7 +82,7 @@ export function CommunityClubsSection() {
     <section
       id="community"
       aria-labelledby="community-heading"
-      className="bg-[#0B1726] py-20 text-white md:py-28"
+      className="bg-[#142438] py-16 text-white md:py-24"
     >
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
@@ -91,21 +91,18 @@ export function CommunityClubsSection() {
         variants={fadeUp}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-8 md:flex-row md:items-end">
-          <div className="flex max-w-2xl flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-[#C88A55]" aria-hidden="true" />
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.14em] text-[#C88A55]">
-                STUDENT ORGANIZATIONS
-              </span>
-            </div>
+        <div className="flex flex-col justify-between gap-6 border-b border-[#38485D] pb-8 md:flex-row md:items-end">
+          <div className="flex max-w-2xl flex-col gap-2">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+              STUDENT ORGANIZATIONS
+            </span>
             <h2
               id="community-heading"
-              className="font-display text-balance text-[32px] leading-[1.15] font-medium tracking-[-0.02em] text-white md:text-[44px] md:leading-[1.12]"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               Find your people.
             </h2>
-            <p className="text-pretty text-[16px] leading-[26px] text-[#F4F0E8]/80">
+            <p className="text-pretty text-[16px] leading-[26px] text-[#F4F0E8]">
               Student-led societies, technical collectives, and cultural ensembles shaping life
               across Arba Minch University.
             </p>
@@ -118,22 +115,22 @@ export function CommunityClubsSection() {
               setDirectoryOpen((prev) => !prev);
             }}
             aria-expanded={directoryOpen}
-            className="pressable inline-flex shrink-0 items-center justify-center rounded-[4px] border border-[#C88A55] bg-[#C88A55]/10 px-6 py-3.5 text-[14px] leading-5 font-semibold tracking-[0.2px] text-white transition-colors duration-150 hover:bg-[#C88A55] hover:text-[#0B1726] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C88A55]"
+            className="pressable inline-flex shrink-0 items-center justify-center rounded-[2px] border border-[#B98256] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
             {directoryOpen ? 'Hide Club Directory' : 'Explore All Communities'}
           </button>
         </div>
 
-        {/* Modern 12-Column Asymmetric Bento Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-12">
-          {/* Featured Large Tile */}
+        {/* Asymmetric Editorial Tile Composition (5 Categories) */}
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-12">
+          {/* Tile 1: Large Portrait */}
           <button
             type="button"
             onClick={() => {
               setSelectedCategory(featuredTile.categoryFilter);
               setDirectoryOpen(true);
             }}
-            className="icon-nudge-group group relative flex min-h-[400px] flex-col justify-between overflow-hidden rounded-[6px] border border-white/15 bg-[#142438] p-7 text-left md:col-span-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C88A55]"
+            className="icon-nudge-group group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left md:col-span-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
             <img
               src={featuredTile.image}
@@ -142,33 +139,23 @@ export function CommunityClubsSection() {
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0B1726] via-[#0B1726]/60 to-[#0B1726]/20"
+              className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/60 to-transparent"
             />
-            <div className="relative z-10 flex items-center justify-between">
-              <span className="rounded-[4px] border border-white/20 bg-[#0B1726]/65 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-[#F4F0E8] backdrop-blur-sm">
-                {featuredTile.index}
-              </span>
-              <span className="rounded-full bg-[#C88A55]/90 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#0B1726]">
-                Featured Track
-              </span>
-            </div>
-            <div className="relative z-10 flex flex-col gap-2">
-              <h3 className="font-display text-[26px] leading-[32px] font-medium tracking-[-0.01em] text-white">
+            <div className="relative z-10 flex flex-col gap-1.5">
+              <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
                 {featuredTile.title}
               </h3>
-              <p className="text-[14px] leading-[22px] text-[#F4F0E8]/90">
-                {featuredTile.description}
-              </p>
-              <span className="mt-1 inline-flex items-center gap-1.5 text-[13.5px] font-semibold tracking-[0.2px] text-[#C88A55]">
+              <p className="text-[14px] leading-[22px] text-[#F4F0E8]">{featuredTile.description}</p>
+              <span className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#B98256]">
                 <span>Explore</span>
                 <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
               </span>
             </div>
           </button>
 
-          {/* 4-Tile Bento Grid */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:col-span-7">
-            {gridTiles.map((tile) => (
+          {/* Tiles 2-5 Grid */}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:col-span-7">
+            {gridTiles.map((tile, idx) => (
               <button
                 key={tile.id}
                 type="button"
@@ -176,7 +163,9 @@ export function CommunityClubsSection() {
                   setSelectedCategory(tile.categoryFilter);
                   setDirectoryOpen(true);
                 }}
-                className="icon-nudge-group group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[6px] border border-white/15 bg-[#142438] p-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C88A55]"
+                className={`icon-nudge-group group relative flex flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                  idx < 2 ? 'min-h-[280px]' : 'min-h-[260px]'
+                }`}
               >
                 <img
                   src={tile.image}
@@ -185,19 +174,14 @@ export function CommunityClubsSection() {
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#0B1726] via-[#0B1726]/60 to-[#0B1726]/15"
+                  className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/60 to-transparent"
                 />
-                <span className="relative z-10 w-fit rounded-[4px] border border-white/20 bg-[#0B1726]/65 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#F4F0E8] backdrop-blur-sm">
-                  {tile.index}
-                </span>
                 <div className="relative z-10 flex flex-col gap-1.5">
-                  <h3 className="font-display text-[22px] leading-[28px] font-medium tracking-[-0.01em] text-white">
+                  <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
                     {tile.title}
                   </h3>
-                  <p className="text-[13.5px] leading-[21px] text-[#F4F0E8]/85">
-                    {tile.description}
-                  </p>
-                  <span className="mt-1 inline-flex items-center gap-1.5 text-[13.5px] font-semibold tracking-[0.2px] text-[#C88A55]">
+                  <p className="text-[14px] leading-[22px] text-[#F4F0E8]">{tile.description}</p>
+                  <span className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#B98256]">
                     <span>Explore</span>
                     <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
                   </span>
@@ -212,18 +196,22 @@ export function CommunityClubsSection() {
           {directoryOpen && (
             <motion.div
               initial={
-                reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(10px)' }
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translateY(10px)' }
               }
               animate={{ opacity: 1, transform: 'translateY(0px)' }}
               exit={
-                reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(6px)' }
+                reduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, transform: 'translateY(6px)' }
               }
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="mt-10 rounded-[6px] border border-white/15 bg-[#122236] p-6 md:p-8"
+              className="mt-10 rounded-[2px] border border-[#38485D] bg-[#0B1C30] p-6 md:p-8"
             >
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#38485D] pb-4">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#C88A55]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                     REGISTERED STUDENT SOCIETIES
                   </span>
                   <h3 className="font-display mt-1 text-[24px] text-white">
@@ -234,19 +222,19 @@ export function CommunityClubsSection() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href="/community/clubs"
-                    className="rounded-[4px] border border-[#C88A55]/60 px-3 py-1.5 text-[12px] font-medium text-[#C88A55] transition-colors hover:bg-[#C88A55] hover:text-[#0B1726]"
+                    className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
                   >
                     Full Clubs Directory →
                   </Link>
                   <Link
                     href="/community/academic-innovation"
-                    className="rounded-[4px] border border-[#C88A55]/60 px-3 py-1.5 text-[12px] font-medium text-[#C88A55] transition-colors hover:bg-[#C88A55] hover:text-[#0B1726]"
+                    className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
                   >
                     Academic &amp; Innovation Hub →
                   </Link>
                   <Link
                     href="/community/culture-arts-sports"
-                    className="rounded-[4px] border border-[#C88A55]/60 px-3 py-1.5 text-[12px] font-medium text-[#C88A55] transition-colors hover:bg-[#C88A55] hover:text-[#0B1726]"
+                    className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
                   >
                     Culture, Arts &amp; Sports →
                   </Link>
@@ -256,10 +244,10 @@ export function CommunityClubsSection() {
                         key={cat}
                         type="button"
                         onClick={() => setSelectedCategory(cat)}
-                        className={`rounded-[4px] px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+                        className={`rounded-[2px] px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                           selectedCategory === cat
-                            ? 'bg-[#C88A55] font-semibold text-[#0B1726]'
-                            : 'border border-white/20 text-[#F4F0E8] hover:border-[#C88A55]'
+                            ? 'bg-[#B98256] text-[#142438]'
+                            : 'border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256]'
                         }`}
                       >
                         {cat}
@@ -270,7 +258,7 @@ export function CommunityClubsSection() {
                     type="button"
                     onClick={() => setDirectoryOpen(false)}
                     aria-label="Close club directory"
-                    className="ml-2 inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/20 text-[#F4F0E8] hover:border-[#C88A55] cursor-pointer"
+                    className="ml-2 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -283,14 +271,14 @@ export function CommunityClubsSection() {
                   return (
                     <div
                       key={club.id}
-                      className="flex flex-col justify-between rounded-[6px] border border-white/15 bg-[#0B1726] p-5"
+                      className="flex flex-col justify-between rounded-[2px] border border-[#38485D] bg-[#142438] p-5"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#C88A55]">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B98256]">
                             {club.category}
                           </span>
-                          <span className="rounded-[4px] bg-[#0F6B5B]/30 px-2 py-0.5 text-[10.5px] font-medium text-[#BFEFD9]">
+                          <span className="rounded-[2px] bg-[#364B41] px-2 py-0.5 text-[10.5px] font-medium text-[#DEF7E8]">
                             {club.status}
                           </span>
                         </div>
@@ -300,10 +288,10 @@ export function CommunityClubsSection() {
                         </p>
                       </div>
 
-                      <div className="mt-4 space-y-3 border-t border-white/10 pt-3">
+                      <div className="mt-4 space-y-3 border-t border-[#38485D] pt-3">
                         <div className="flex items-center justify-between text-[12px] text-[#F4F0E8]/75">
-                          <span className="inline-flex items-center gap-1.5 tabular-nums">
-                            <Users className="h-3.5 w-3.5 text-[#C88A55]" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1.5">
+                            <Users className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
                             {club.membersCount + (isJoined ? 1 : 0)} members
                           </span>
                           <span>{club.schedule}</span>
@@ -313,10 +301,10 @@ export function CommunityClubsSection() {
                             type="button"
                             onClick={() => toggleJoin(club.id)}
                             aria-pressed={isJoined}
-                            className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-[4px] py-2 text-[12.5px] font-semibold cursor-pointer ${
+                            className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] py-2 text-[12.5px] font-medium cursor-pointer ${
                               isJoined
-                                ? 'bg-[#0F6B5B] text-white'
-                                : 'bg-[#C88A55] text-[#0B1726] hover:bg-[#D99B66]'
+                                ? 'bg-[#364B41] text-[#DEF7E8]'
+                                : 'bg-[#B98256] text-[#142438] hover:bg-[#83542C] hover:text-white'
                             }`}
                           >
                             {isJoined ? (
@@ -330,7 +318,7 @@ export function CommunityClubsSection() {
                           </button>
                           <Link
                             href="/register"
-                            className="rounded-[4px] border border-white/20 px-3 py-2 text-[12px] text-[#F4F0E8] hover:border-[#C88A55]"
+                            className="rounded-[2px] border border-[#38485D] px-3 py-2 text-[12px] text-[#F4F0E8] hover:border-[#B98256]"
                           >
                             Portal
                           </Link>
