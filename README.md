@@ -210,21 +210,27 @@ Image uploads are validated before Cloudinary upload:
 
 ## Environment variables
 
-Create a `.env` file from `.env.example`:
+Environment files are split per service:
 
 ```bash
-cp .env.example .env
+cp frontend/.env.example frontend/.env
+cp backend/.env.example backend/.env
 ```
+
+- **`frontend/.env`**: `BACKEND_URL`, `JWT_SECRET` (must match backend for Edge middleware token checks), and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+- **`backend/.env`**: `PORT`, `CORS_ORIGINS`, `DATABASE_URL`, `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (or `GOOGLE_CLIENT_ID`), and `CLOUDINARY_*`.
 
 Required variables:
 
-| Variable | Required | Description |
-| -------- | -------- | ----------- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma. |
-| `JWT_SECRET` | Yes in production | Secret used to sign access tokens. Use a long random value. |
-| `CLOUDINARY_CLOUD_NAME` | Required for uploads | Cloudinary cloud name. |
-| `CLOUDINARY_API_KEY` | Required for uploads | Cloudinary API key. |
-| `CLOUDINARY_API_SECRET` | Required for uploads | Cloudinary API secret. |
+| Variable | Service | Required | Description |
+| -------- | ------- | -------- | ----------- |
+| `BACKEND_URL` | Frontend | Yes | Origin of the NestJS API server (`http://127.0.0.1:4000` locally). |
+| `DATABASE_URL` | Backend | Yes | PostgreSQL connection string used by Prisma. |
+| `JWT_SECRET` | Both | Yes in production | Secret used to sign/verify access tokens. Must match across frontend & backend. |
+| `REFRESH_TOKEN_SECRET` | Backend | Yes in production | Secret used to hash/verify refresh tokens. |
+| `CLOUDINARY_CLOUD_NAME` | Backend | Required for uploads | Cloudinary cloud name. |
+| `CLOUDINARY_API_KEY` | Backend | Required for uploads | Cloudinary API key. |
+| `CLOUDINARY_API_SECRET` | Backend | Required for uploads | Cloudinary API secret. |
 
 Example:
 
@@ -277,10 +283,11 @@ This starts a database using:
 ### 3. Configure environment
 
 ```bash
-cp .env.example .env
+cp frontend/.env.example frontend/.env
+cp backend/.env.example backend/.env
 ```
 
-Update Cloudinary and JWT values as needed.
+Update `DATABASE_URL`, `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, Google OAuth, and Cloudinary values in `backend/.env` and matching `JWT_SECRET` / `BACKEND_URL` in `frontend/.env`.
 
 ### 4. Generate Prisma Client
 
