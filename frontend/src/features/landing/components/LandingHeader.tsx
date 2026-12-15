@@ -187,22 +187,24 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
       <header
         ref={headerRef}
         id="site-header"
-        className={`fixed inset-x-0 top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md text-[#0F172A] transition-shadow duration-200 ease-[var(--ease-out)] ${
-          scrolled || searchOpen || openDropdown ? 'shadow-sm' : ''
+        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ease-[var(--ease-out)] ${
+          scrolled || searchOpen || openDropdown
+            ? 'border-b border-[#38485D] bg-[#142438]/95 backdrop-blur-md text-white'
+            : 'bg-transparent text-white'
         }`}
       >
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 md:px-12">
           {/* Brand */}
           <Link
             href={isHome ? '#home' : '/'}
-            className="flex items-center gap-3.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="flex items-center gap-4 rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
-            <AmuUnionMonogram className="h-9 w-9 shrink-0 text-[#2563EB]" />
+            <AmuUnionMonogram className="h-9 w-9 shrink-0 text-[#B98256]" />
             <div className="flex flex-col">
-              <span className="text-[16px] leading-6 font-semibold tracking-tight text-[#0F172A]">
+              <span className="text-[16px] leading-6 font-semibold tracking-tight text-white">
                 AMU Student Union
               </span>
-              <span className="text-[11px] leading-4 font-semibold uppercase tracking-[0.12em] text-[#475569]">
+              <span className="text-[11px] leading-4 font-semibold uppercase tracking-[0.12em] text-[#F4F0E8]/80">
                 Arba Minch University
               </span>
             </div>
@@ -213,19 +215,17 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             <Link
               href={isHome ? '#home' : '/'}
               aria-current={isHome ? 'page' : undefined}
-              className={`text-[14px] leading-5 font-medium tracking-[0.1px] transition-colors duration-150 hover:text-[#2563EB] ${
-                isHome ? 'text-[#2563EB]' : 'text-[#0F172A]'
-              }`}
+              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
             >
               Home
             </Link>
             <Link
               href="/about"
               aria-current={isAbout ? 'page' : undefined}
-              className={`text-[14px] leading-5 font-medium tracking-[0.1px] transition-colors duration-150 hover:text-[#2563EB] ${
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
                 isAbout
-                  ? 'text-[#2563EB] underline decoration-[#2563EB] underline-offset-8'
-                  : 'text-[#0F172A]'
+                  ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                  : 'text-white'
               }`}
             >
               About
@@ -269,10 +269,10 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             <Link
               href="/activities"
               aria-current={isActivities ? 'page' : undefined}
-              className={`text-[14px] leading-5 font-medium tracking-[0.1px] transition-colors duration-150 hover:text-[#2563EB] ${
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
                 isActivities
-                  ? 'text-[#2563EB] underline decoration-[#2563EB] underline-offset-8'
-                  : 'text-[#0F172A]'
+                  ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                  : 'text-white'
               }`}
             >
               Activities
@@ -320,10 +320,10 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             <Link
               href="/news"
               aria-current={isNews ? 'page' : undefined}
-              className={`text-[14px] leading-5 font-medium tracking-[0.1px] transition-colors duration-150 hover:text-[#2563EB] ${
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
                 isNews
-                  ? 'text-[#2563EB] underline decoration-[#2563EB] underline-offset-8'
-                  : 'text-[#0F172A]'
+                  ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                  : 'text-white'
               }`}
             >
               News
@@ -339,21 +339,21 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
               aria-expanded={searchOpen}
               aria-controls="header-search-bar"
               onClick={() => setSearchOpen((prev) => !prev)}
-              className="pressable inline-flex h-10 w-10 items-center justify-center rounded-md text-[#475569] transition-colors duration-150 hover:bg-[#F8FAFC] hover:text-[#2563EB] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="pressable inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-white transition-colors duration-150 hover:bg-white/10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
               <Search className="h-5 w-5" aria-hidden="true" />
             </button>
 
             <Link
               href="/login"
-              className="hidden px-3 py-2 text-[14px] font-medium text-[#475569] transition-colors duration-150 hover:text-[#2563EB] sm:inline-flex"
+              className="hidden px-3 py-2 text-[14px] font-medium text-[#F4F0E8] transition-colors duration-150 hover:text-[#B98256] sm:inline-flex"
             >
               Sign in
             </Link>
 
             <Link
               href="/register"
-              className="pressable hidden items-center justify-center rounded-md bg-[#0D9488] px-5 py-2 text-[14px] font-semibold tracking-[0.1px] text-white shadow-xs transition-colors duration-150 hover:bg-[#0F766E] sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
+              className="pressable hidden items-center justify-center rounded-[2px] bg-[#B98256] px-5 py-2 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
               Join the Union
             </Link>
@@ -364,7 +364,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
               aria-label="Open navigation menu"
               aria-expanded={mobileDrawerOpen}
               onClick={() => setMobileDrawerOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-md text-[#0F172A] hover:bg-[#F8FAFC] lg:hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-white hover:bg-white/10 lg:hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -388,11 +388,11 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   : { opacity: 0, transform: 'translateY(-4px)' }
               }
               transition={{ duration: 0.18, ease: EASE_OUT }}
-              className="border-t border-[#E2E8F0] bg-[#F8FAFC]"
+              className="border-t border-[#38485D] bg-[#142438]"
             >
               <div className="mx-auto max-w-7xl px-6 py-4 md:px-12">
                 <div className="flex items-center gap-4">
-                  <Search className="h-5 w-5 shrink-0 text-[#2563EB]" aria-hidden="true" />
+                  <Search className="h-5 w-5 shrink-0 text-[#B98256]" aria-hidden="true" />
                   <label htmlFor="portal-search-input" className="sr-only">
                     Search clubs, events, or student services
                   </label>
@@ -403,27 +403,27 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search clubs, campus events, official notices, or student services..."
-                    className="w-full border-0 bg-transparent text-[16px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-0"
+                    className="w-full border-0 bg-transparent text-[16px] text-white placeholder:text-[#F4F0E8]/60 focus:outline-none focus:ring-0"
                   />
                   <button
                     id="search-close"
                     type="button"
                     aria-label="Close search"
                     onClick={() => setSearchOpen(false)}
-                    className="p-1 text-[#475569] transition-colors hover:text-[#0F172A] cursor-pointer"
+                    className="p-1 text-[#F4F0E8] transition-colors hover:text-[#B98256] cursor-pointer"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
 
                 {filteredQuickLinks.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-3">
+                  <div className="mt-3 flex flex-wrap gap-2 border-t border-[#38485D] pt-3">
                     {filteredQuickLinks.map((item) => (
                       <Link
                         key={item.label}
                         href={item.href}
                         onClick={() => setSearchOpen(false)}
-                        className="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-[13px] font-medium text-[#0F172A] transition-colors hover:border-[#2563EB] hover:text-[#2563EB]"
+                        className="rounded-[2px] border border-[#38485D] bg-[#223146] px-3 py-1.5 text-[13px] text-[#F4F0E8] transition-colors hover:border-[#B98256] hover:text-[#B98256]"
                       >
                         {item.label}
                       </Link>
@@ -446,24 +446,24 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, ease: EASE_OUT }}
               onClick={() => setMobileDrawerOpen(false)}
-              className="fixed inset-0 bg-[#0F172A]/40 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#0B1C30]/75 backdrop-blur-xs"
             />
             <motion.aside
               initial={reduceMotion ? { opacity: 0 } : { transform: 'translateX(-100%)' }}
               animate={{ opacity: 1, transform: 'translateX(0%)' }}
               exit={reduceMotion ? { opacity: 0 } : { transform: 'translateX(-100%)' }}
               transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-              className="relative z-10 flex h-full w-80 max-w-full flex-col border-r border-[#E2E8F0] bg-white p-6 text-[#0F172A] shadow-xl"
+              className="relative z-10 flex h-full w-80 max-w-full flex-col border-r border-[#38485D] bg-[#142438] p-6 text-white"
             >
-              <div className="mb-8 flex items-center justify-between border-b border-[#E2E8F0] pb-4">
-                <h2 id="mobile-drawer-title" className="text-[16px] font-semibold text-[#0F172A]">
+              <div className="mb-8 flex items-center justify-between border-b border-[#38485D] pb-4">
+                <h2 id="mobile-drawer-title" className="text-[16px] font-semibold text-white">
                   AMU Student Union
                 </h2>
                 <button
                   type="button"
                   aria-label="Close navigation"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-md text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-[#F4F0E8] hover:text-[#B98256] cursor-pointer"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -472,27 +472,27 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 <Link
                   href={isHome ? '#home' : '/'}
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="py-2 text-[17px] font-medium text-[#0F172A] hover:text-[#2563EB]"
+                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
                   Home
                 </Link>
                 <Link
                   href="/about"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-2 text-[17px] font-medium hover:text-[#2563EB] ${
-                    isAbout ? 'text-[#2563EB]' : 'text-[#0F172A]'
+                  className={`py-2 text-[18px] hover:text-[#B98256] ${
+                    isAbout ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   About
                 </Link>
-                <span className="pt-2 text-[11px] font-semibold uppercase tracking-[1.2px] text-[#2563EB]">
+                <span className="pt-2 text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                   Community
                 </span>
                 <Link
                   href="/community/clubs"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-1 pl-3 text-[15px] hover:text-[#2563EB] ${
-                    isClubs ? 'font-semibold text-[#2563EB]' : 'text-[#475569]'
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isClubs ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   Clubs &amp; Organizations
@@ -500,8 +500,8 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 <Link
                   href="/community/academic-innovation"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-1 pl-3 text-[15px] hover:text-[#2563EB] ${
-                    isAcademic ? 'font-semibold text-[#2563EB]' : 'text-[#475569]'
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isAcademic ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   Academic &amp; Innovation
@@ -509,8 +509,8 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 <Link
                   href="/community/culture-arts-sports"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-1 pl-3 text-[15px] hover:text-[#2563EB] ${
-                    isCulture ? 'font-semibold text-[#2563EB]' : 'text-[#475569]'
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isCulture ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   Culture, Arts &amp; Sports
@@ -518,8 +518,8 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 <Link
                   href="/activities"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-2 text-[17px] font-medium hover:text-[#2563EB] ${
-                    isActivities ? 'text-[#2563EB]' : 'text-[#0F172A]'
+                  className={`py-2 text-[18px] hover:text-[#B98256] ${
+                    isActivities ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   Activities &amp; Events
@@ -527,18 +527,18 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 <Link
                   href="/activities/past"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="py-1 pl-3 text-[15px] text-[#475569] hover:text-[#2563EB]"
+                  className="py-1 pl-3 text-[15px] text-[#F4F0E8] hover:text-[#B98256]"
                 >
                   Past Highlights
                 </Link>
-                <span className="pt-2 text-[11px] font-semibold uppercase tracking-[1.2px] text-[#0D9488]">
+                <span className="pt-2 text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                   Student Services
                 </span>
                 <Link
                   href="/services/report-issue"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-1 pl-3 text-[15px] hover:text-[#2563EB] ${
-                    isReportService ? 'font-semibold text-[#2563EB]' : 'text-[#475569]'
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isReportService ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   Report a Campus Issue
@@ -546,8 +546,8 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 <Link
                   href="/services/track-concerns"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-1 pl-3 text-[15px] hover:text-[#2563EB] ${
-                    isTrackService ? 'font-semibold text-[#2563EB]' : 'text-[#475569]'
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isTrackService ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   Track Reported Concerns
@@ -555,8 +555,8 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 <Link
                   href="/services/scholarships-internships"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-1 pl-3 text-[15px] hover:text-[#2563EB] ${
-                    isScholarshipsService ? 'font-semibold text-[#2563EB]' : 'text-[#475569]'
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isScholarshipsService ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   Scholarships &amp; Internships
@@ -564,24 +564,24 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 <Link
                   href="/news"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-2 text-[17px] font-medium hover:text-[#2563EB] ${
-                    isNews ? 'text-[#2563EB]' : 'text-[#0F172A]'
+                  className={`py-2 text-[18px] hover:text-[#B98256] ${
+                    isNews ? 'text-[#B98256]' : 'text-[#F4F0E8]'
                   }`}
                 >
                   News
                 </Link>
-                <div className="mt-4 space-y-2.5 border-t border-[#E2E8F0] pt-6">
+                <div className="mt-4 space-y-2.5 border-t border-[#38485D] pt-6">
                   <Link
                     href="/register"
                     onClick={() => setMobileDrawerOpen(false)}
-                    className="inline-flex w-full items-center justify-center rounded-md bg-[#0D9488] px-6 py-3 text-[14px] font-semibold text-white hover:bg-[#0F766E]"
+                    className="inline-flex w-full items-center justify-center rounded-[2px] bg-[#B98256] px-6 py-3 text-[14px] font-medium text-[#142438]"
                   >
                     Join the Union
                   </Link>
                   <Link
                     href="/login"
                     onClick={() => setMobileDrawerOpen(false)}
-                    className="inline-flex w-full items-center justify-center rounded-md border border-[#E2E8F0] px-6 py-2.5 text-[14px] font-medium text-[#0F172A] hover:border-[#2563EB] hover:text-[#2563EB]"
+                    className="inline-flex w-full items-center justify-center rounded-[2px] border border-[#38485D] px-6 py-2.5 text-[14px] font-medium text-[#F4F0E8]"
                   >
                     Sign in to Student Portal
                   </Link>

@@ -102,16 +102,6 @@
   --sidebar-text-active: #FFFFFF;
   --sidebar-item-hover: #DAF1DE;
   --sidebar-item-active: #0F6B5B;
-
-  /* Public Community Theme Tokens */
-  --bg-canvas: #F8FAFC;
-  --bg-surface: #FFFFFF;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --brand-primary: #2563EB;
-  --brand-cta: #0D9488;
-  --accent-badge: #F97316;
-  --border-subtle: #E2E8F0;
 }
 
 .dark {

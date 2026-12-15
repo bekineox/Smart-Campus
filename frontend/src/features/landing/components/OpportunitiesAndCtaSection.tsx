@@ -44,11 +44,11 @@ export function OpportunitiesAndCtaSection() {
 
   return (
     <>
-      {/* 10. Opportunities Section (Crisp Slate White) */}
+      {/* 10. Opportunities Section (Pure White) */}
       <section
         id="opportunities"
         aria-labelledby="opportunities-heading"
-        className="border-b border-[#E2E8F0] bg-[#F8FAFC] py-16 text-[#0F172A] md:py-24"
+        className="bg-white py-16 text-[#142438] md:py-24"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
@@ -58,44 +58,44 @@ export function OpportunitiesAndCtaSection() {
           className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-6 md:px-12 lg:grid-cols-12"
         >
           <div className="flex flex-col gap-4 lg:col-span-4">
-            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#2563EB]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               OPPORTUNITIES
             </span>
             <h2
               id="opportunities-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#0F172A] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               Make your next move.
             </h2>
-            <p className="text-pretty text-[16px] leading-[26px] text-[#475569]">
+            <p className="text-pretty text-[16px] leading-[26px] text-[#667085]">
               Curated pathways connecting AMU students to funding, practical experience, and
               leadership growth.
             </p>
             <div className="pt-2">
               <Link
                 href="/services/scholarships-internships"
-                className="pressable inline-flex items-center justify-center rounded-md border border-[#E2E8F0] bg-white px-6 py-3.5 text-[14px] leading-5 font-semibold tracking-[0.1px] text-[#0F172A] shadow-xs transition-colors duration-150 hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
               >
                 Explore Opportunities
               </Link>
             </div>
           </div>
 
-          <div className="divide-y divide-[#E2E8F0] rounded-xl border border-[#E2E8F0] bg-white shadow-sm lg:col-span-8">
+          <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
             {OPPORTUNITY_ROWS.map((item) => (
               <Link
                 key={item.title}
                 href="/services/scholarships-internships"
-                className="icon-nudge-group group flex items-center justify-between gap-4 px-6 py-5 transition-colors duration-150 first:rounded-t-xl last:rounded-b-xl hover:bg-[#F8FAFC]"
+                className="icon-nudge-group group flex items-center justify-between gap-4 py-6 transition-colors duration-150 hover:bg-[#FEFCF8]"
               >
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-[19px] leading-7 font-semibold tracking-[-0.1px] text-[#0F172A] transition-colors duration-150 group-hover:text-[#2563EB]">
+                  <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438] transition-colors duration-150 group-hover:text-[#83542C]">
                     {item.title}
                   </h3>
-                  <p className="text-[14px] leading-[22px] text-[#475569]">{item.description}</p>
+                  <p className="text-[14px] leading-[22px] text-[#667085]">{item.description}</p>
                 </div>
                 <ArrowRight
-                  className="icon-nudge h-5 w-5 shrink-0 text-[#0D9488]"
+                  className="icon-nudge h-5 w-5 shrink-0 text-[#B98256]"
                   aria-hidden="true"
                 />
               </Link>
@@ -104,44 +104,42 @@ export function OpportunitiesAndCtaSection() {
         </motion.div>
       </section>
 
-      {/* 11. Final Call to Action (Bright Framed Community Card) */}
+      {/* 11. Final Call to Action (Midnight Ink) */}
       <section
         id="join"
         aria-labelledby="join-heading"
-        className="bg-white py-20 text-[#0F172A] md:py-28"
+        className="border-t border-[#38485D] bg-[#142438] py-24 text-white md:py-32"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
           variants={fadeUp}
-          className="mx-auto max-w-5xl px-6 md:px-12"
+          className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center md:px-12"
         >
-          <div className="flex flex-col items-center gap-6 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-6 py-14 text-center shadow-sm md:px-14 md:py-16">
-            <span className="h-1 w-12 rounded-full bg-[#F97316]" aria-hidden="true" />
-            <h2
-              id="join-heading"
-              className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-[#0F172A] md:text-[46px] md:leading-[52px] md:tracking-[-0.75px]"
+          <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
+          <h2
+            id="join-heading"
+            className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
+          >
+            {ctaBlock.headline}
+          </h2>
+          <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]">
+            {ctaBlock.subheadline}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <Link
+              href={ctaBlock.ctaHref}
+              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
-              {ctaBlock.headline}
-            </h2>
-            <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#475569]">
-              {ctaBlock.subheadline}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-              <Link
-                href={ctaBlock.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-md bg-[#0D9488] px-10 py-3.5 text-[14px] leading-5 font-semibold tracking-[0.1px] text-white shadow-sm transition-colors duration-150 hover:bg-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]"
-              >
-                {ctaBlock.ctaLabel}
-              </Link>
-              <Link
-                href={ctaBlock.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-md border border-[#E2E8F0] bg-white px-8 py-3.5 text-[14px] leading-5 font-semibold tracking-[0.1px] text-[#0F172A] shadow-xs transition-colors duration-150 hover:border-[#2563EB] hover:text-[#2563EB]"
-              >
-                {ctaBlock.secondaryCtaLabel}
-              </Link>
-            </div>
+              {ctaBlock.ctaLabel}
+            </Link>
+            <Link
+              href={ctaBlock.secondaryCtaHref}
+              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
+            >
+              {ctaBlock.secondaryCtaLabel}
+            </Link>
           </div>
         </motion.div>
       </section>

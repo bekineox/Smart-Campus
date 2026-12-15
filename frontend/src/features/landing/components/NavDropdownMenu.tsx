@@ -56,12 +56,12 @@ export function NavDropdownMenu({
           e.stopPropagation();
           onTriggerClick();
         }}
-        className={`inline-flex items-center gap-1 rounded-md py-1 text-[14px] leading-5 font-medium tracking-[0.1px] transition-colors duration-150 hover:text-[#2563EB] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+        className={`inline-flex items-center gap-1 rounded-[2px] py-1 text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
           isSectionActive
-            ? 'text-[#2563EB] underline decoration-[#2563EB] underline-offset-8'
+            ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
             : isOpen
-              ? 'text-[#2563EB]'
-              : 'text-[#0F172A]'
+              ? 'text-[#B98256]'
+              : 'text-white'
         }`}
       >
         <span>{label}</span>
@@ -90,7 +90,7 @@ export function NavDropdownMenu({
               }
               transition={{ duration: 0.16, ease: EASE_OUT }}
               style={{ transformOrigin: 'top left' }}
-              className="w-full rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-[#0F172A] shadow-lg"
+              className="w-full rounded-[2px] border border-[#E6E2DA] bg-white py-2 text-[#142438] shadow-lg"
             >
               {items.map((item) => (
                 <li key={item.href} role="menuitem">
@@ -98,10 +98,10 @@ export function NavDropdownMenu({
                     href={item.href}
                     aria-current={item.isActive ? 'page' : undefined}
                     onClick={onItemSelect}
-                    className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F8FAFC] hover:text-[#2563EB] focus-visible:bg-[#F8FAFC] focus-visible:outline-none ${
+                    className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] focus-visible:bg-[#F4F0E8] focus-visible:outline-none ${
                       item.isActive
-                        ? 'bg-[#EFF6FF] font-semibold text-[#2563EB]'
-                        : 'text-[#0F172A]'
+                        ? 'bg-[#F4F0E8] font-semibold text-[#83542C]'
+                        : 'text-[#142438]'
                     }`}
                   >
                     {item.label}
