@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { Menu, Search, X } from 'lucide-react';
 import { EASE_OUT } from '@/features/landing/union-data';
 import { NavDropdownMenu } from '@/features/landing/components/NavDropdownMenu';
@@ -87,6 +87,12 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const isCommunityActive = isAcademic || isClubs || isCulture;
   const isServicesActive = isReportService || isTrackService || isScholarshipsService;
   const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'community' | 'services' | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -187,9 +193,9 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
       <header
         ref={headerRef}
         id="site-header"
-        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ease-[var(--ease-out)] ${
+        className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-300 ease-[var(--ease-out)] ${
           scrolled || searchOpen || openDropdown
-            ? 'border-b border-[#38485D] bg-[#142438]/95 backdrop-blur-md text-white'
+            ? 'border-b border-[#38485D] bg-[#142438]/95 shadow-md backdrop-blur-md text-white'
             : 'bg-transparent text-white'
         }`}
       >
@@ -434,6 +440,14 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             </motion.div>
           )}
         </AnimatePresence>
+      {/* Reading Progress Hairline (GPU scaleX) */}
+        {!reduceMotion && scrolled && (
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX: smoothProgress, transformOrigin: 'left' }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-[#B98256]/80"
+          />
+        )}
       </header>
 
       {/* Mobile Navigation Drawer */}

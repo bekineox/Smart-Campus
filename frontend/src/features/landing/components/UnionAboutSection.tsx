@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { EASE_OUT, fadeUp } from '@/features/landing/union-data';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { EASE_OUT, VIEWPORT_ONCE, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 const UNION_STATEMENTS = {
@@ -39,11 +39,11 @@ export function UnionAboutSection() {
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
-        variants={fadeUp}
+        viewport={VIEWPORT_ONCE}
+        variants={staggerContainer}
         className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12"
       >
-        <div className="flex flex-col gap-6 lg:col-span-5">
+        <motion.div variants={fadeUp} className="flex flex-col gap-6 lg:col-span-5">
           <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
             {block.eyebrow}
           </span>
@@ -90,17 +90,20 @@ export function UnionAboutSection() {
             </button>
           </div>
 
-          {activeTab && (
-            <motion.p
-              key={activeTab}
-              initial={reduceMotion ? { opacity: 0.8 } : { opacity: 0, transform: 'translateY(4px)' }}
-              animate={{ opacity: 1, transform: 'translateY(0px)' }}
-              transition={{ duration: 0.18, ease: EASE_OUT }}
-              className="rounded-[2px] border-l-2 border-[#B98256] bg-[#FEFCF8] p-4 text-[14px] leading-6 text-[#223146]"
-            >
-              {UNION_STATEMENTS[activeTab]}
-            </motion.p>
-          )}
+          <AnimatePresence mode="wait">
+            {activeTab && (
+              <motion.p
+                key={activeTab}
+                initial={reduceMotion ? { opacity: 0.8 } : { opacity: 0, transform: 'translateY(6px)' }}
+                animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-4px)' }}
+                transition={{ duration: 0.2, ease: EASE_OUT }}
+                className="rounded-[2px] border-l-2 border-[#B98256] bg-[#FEFCF8] p-4 text-[14px] leading-6 text-[#223146]"
+              >
+                {UNION_STATEMENTS[activeTab]}
+              </motion.p>
+            )}
+          </AnimatePresence>
 
           <div className="pt-1">
             <Link
@@ -110,20 +113,20 @@ export function UnionAboutSection() {
               {block.ctaLabel}
             </Link>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="lg:col-span-7">
+        <motion.div variants={editorialMedia} className="lg:col-span-7">
           <figure className="group overflow-hidden rounded-[2px]">
             <img
               src={block.imageUrl}
               alt={block.imageAlt}
-              className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              className="media-zoom aspect-[4/3] w-full object-cover"
             />
             <figcaption className="mt-4 text-[14px] leading-[22px] text-[#223146]">
               Student delegates and organizers preparing semester initiatives at Main Campus.
             </figcaption>
           </figure>
-        </div>
+        </motion.div>
       </motion.div>
     </section>
   );

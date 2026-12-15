@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { fadeUp } from '@/features/landing/union-data';
+import { VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 const OPPORTUNITY_ROWS = [
@@ -63,11 +63,11 @@ export function OpportunitiesAndCtaSection() {
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
-          variants={fadeUp}
+          viewport={VIEWPORT_ONCE}
+          variants={staggerContainer}
           className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-6 md:px-12 lg:grid-cols-12"
         >
-          <div className="flex flex-col gap-4 lg:col-span-4">
+          <motion.div variants={fadeUp} className="flex flex-col gap-4 lg:col-span-4">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               OPPORTUNITIES
             </span>
@@ -89,37 +89,38 @@ export function OpportunitiesAndCtaSection() {
                 Explore Opportunities
               </Link>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
+          <motion.div variants={staggerContainer} className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
             {OPPORTUNITY_ROWS.map((item) => (
-              <Link
-                key={item.title}
-                href="/services/scholarships-internships"
-                className="icon-nudge-group group flex items-center justify-between gap-4 py-5 transition-colors duration-150 hover:bg-[#FEFCF8]"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="hidden h-16 w-24 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:block">
-                    <img
-                      src={item.image}
-                      alt={item.imageAlt}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
+              <motion.div key={item.title} variants={cardReveal}>
+                <Link
+                  href="/services/scholarships-internships"
+                  className="icon-nudge-group group flex items-center justify-between gap-4 py-5 transition-colors duration-200 hover:bg-[#FEFCF8]"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="hidden h-16 w-24 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:block">
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt}
+                        className="media-zoom h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438] transition-colors duration-150 group-hover:text-[#83542C]">
+                        {item.title}
+                      </h3>
+                      <p className="text-[14px] leading-[22px] text-[#667085]">{item.description}</p>
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438] transition-colors duration-150 group-hover:text-[#83542C]">
-                      {item.title}
-                    </h3>
-                    <p className="text-[14px] leading-[22px] text-[#667085]">{item.description}</p>
-                  </div>
-                </div>
-                <ArrowRight
-                  className="icon-nudge h-5 w-5 shrink-0 text-[#B98256]"
-                  aria-hidden="true"
-                />
-              </Link>
+                  <ArrowRight
+                    className="icon-nudge h-5 w-5 shrink-0 text-[#B98256]"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </motion.div>
       </section>
 
@@ -132,11 +133,11 @@ export function OpportunitiesAndCtaSection() {
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={fadeUp}
+          viewport={VIEWPORT_ONCE}
+          variants={staggerContainer}
           className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 md:px-12 lg:grid-cols-12"
         >
-          <div className="flex flex-col items-start gap-6 text-left lg:col-span-7">
+          <motion.div variants={fadeUp} className="flex flex-col items-start gap-6 text-left lg:col-span-7">
             <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
             <h2
               id="join-heading"
@@ -161,15 +162,18 @@ export function OpportunitiesAndCtaSection() {
                 {ctaBlock.secondaryCtaLabel}
               </Link>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="overflow-hidden rounded-[2px] border border-[#38485D] bg-[#0B1C30] p-2 lg:col-span-5">
+          <motion.div
+            variants={editorialMedia}
+            className="group overflow-hidden rounded-[2px] border border-[#38485D] bg-[#0B1C30] p-2 lg:col-span-5"
+          >
             <img
               src="/images/union/activities-past-orientation.jpg"
               alt="AMU Student Union members welcoming students on campus"
-              className="aspect-[4/3] w-full rounded-[2px] object-cover"
+              className="media-zoom aspect-[4/3] w-full rounded-[2px] object-cover"
             />
-          </div>
+          </motion.div>
         </motion.div>
       </section>
     </>

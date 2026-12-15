@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { fadeUp, type PublicAdvisoryItem } from '@/features/landing/union-data';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { EASE_OUT, VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer, type PublicAdvisoryItem } from '@/features/landing/union-data';
 
 interface NewsDispatchesSectionProps {
   advisories: PublicAdvisoryItem[];
@@ -101,11 +101,11 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.12 }}
-        variants={fadeUp}
+        viewport={VIEWPORT_ONCE}
+        variants={staggerContainer}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
+        <motion.div variants={fadeUp} className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
           <div className="flex flex-col gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               THE DISPATCH
@@ -123,16 +123,16 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
           >
             Read All Dispatches
           </Link>
-        </div>
+        </motion.div>
 
         <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Featured Announcement (6 cols) */}
-          <article className="group flex flex-col gap-4 lg:col-span-6">
+          <motion.article variants={editorialMedia} className="group flex flex-col gap-4 lg:col-span-6">
             <div className="overflow-hidden rounded-[2px]">
               <img
                 src="/images/union/news-library.jpg"
                 alt="Arba Minch University student center plaza in morning light"
-                className="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                className="media-zoom aspect-[16/9] w-full object-cover"
               />
             </div>
 
@@ -162,14 +162,15 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                 Read full dispatch →
               </Link>
             </div>
-          </article>
+          </motion.article>
 
           {/* Editorial Stories & Official Notices (6 cols) */}
-          <div className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-6 lg:border-t-0">
+          <motion.div variants={staggerContainer} className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-6 lg:border-t-0">
             {stories.map((story, idx) => {
               const isExpanded = expandedId === story.id;
               return (
-                <article
+                <motion.article
+                  variants={cardReveal}
                   key={story.id}
                   className={`group flex flex-col gap-4 sm:flex-row sm:items-start ${
                     idx === 0 ? 'pt-4 pb-6 lg:pt-0' : idx === stories.length - 1 ? 'pt-6' : 'py-6'
@@ -179,7 +180,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                     <img
                       src={story.image}
                       alt={story.imageAlt}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="media-zoom h-full w-full object-cover"
                     />
                   </div>
                   <div className="flex flex-1 flex-col gap-1.5">
@@ -203,17 +204,25 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                       </button>
                     </h3>
                     <p className="text-[14px] leading-[22px] text-[#223146]">{story.summary}</p>
-                    {isExpanded && (
-                      <p className="mt-2 border-l-2 border-[#B98256] pl-3 text-[13px] leading-5 text-[#364B41]">
-                        Published by AMU Student Union Council · Full guidelines and application links
-                        are available inside the Student Portal.
-                      </p>
-                    )}
+                    <AnimatePresence>
+                      {isExpanded && (
+                        <motion.p
+                          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(4px)' }}
+                          animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-3px)' }}
+                          transition={{ duration: 0.18, ease: EASE_OUT }}
+                          className="mt-2 border-l-2 border-[#B98256] pl-3 text-[13px] leading-5 text-[#364B41]"
+                        >
+                          Published by AMU Student Union Council · Full guidelines and application links
+                          are available inside the Student Portal.
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </motion.div>
     </section>

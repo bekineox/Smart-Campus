@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Megaphone } from 'lucide-react';
-import { fadeUp } from '@/features/landing/union-data';
+import { VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
 
 interface RepresentationSectionProps {
   openIssuesCount: number;
@@ -56,21 +56,21 @@ export function RepresentationSection({
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
-        variants={fadeUp}
+        viewport={VIEWPORT_ONCE}
+        variants={staggerContainer}
         className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12"
       >
-        <div className="order-2 lg:order-1 lg:col-span-6">
-          <figure className="overflow-hidden rounded-[2px]">
+        <motion.div variants={editorialMedia} className="order-2 lg:order-1 lg:col-span-6">
+          <figure className="group overflow-hidden rounded-[2px]">
             <img
               src="/images/union/representation-assembly.jpg"
               alt="AMU Student Union council representatives speaking during an assembly"
-              className="aspect-[4/3] w-full object-cover"
+              className="media-zoom aspect-[4/3] w-full object-cover"
             />
           </figure>
-        </div>
+        </motion.div>
 
-        <div className="order-1 flex flex-col gap-6 lg:order-2 lg:col-span-6">
+        <motion.div variants={fadeUp} className="order-1 flex flex-col gap-6 lg:order-2 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
               REPRESENTATION &amp; ADVOCACY
@@ -92,35 +92,36 @@ export function RepresentationSection({
             a platform to be heard.
           </p>
 
-          <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA]">
+          <motion.div variants={staggerContainer} className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA]">
             {ADVOCACY_ROWS.map((row) => (
-              <Link
-                key={row.title}
-                href={row.href}
-                className="group flex items-center justify-between gap-4 py-4 transition-colors duration-150 hover:bg-[#FEFCF8]/70"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="hidden h-14 w-20 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:block">
-                    <img
-                      src={row.image}
-                      alt={row.imageAlt}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
+              <motion.div key={row.title} variants={cardReveal}>
+                <Link
+                  href={row.href}
+                  className="group flex items-center justify-between gap-4 py-4 transition-colors duration-200 hover:bg-[#FEFCF8]/70"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="hidden h-14 w-20 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:block">
+                      <img
+                        src={row.image}
+                        alt={row.imageAlt}
+                        className="media-zoom h-full w-full object-cover"
+                      />
+                    </div>
+                    <div>
+                      <h3 className="text-[16px] leading-6 font-semibold text-[#142438] transition-colors group-hover:text-[#83542C]">
+                        {row.title}
+                      </h3>
+                      <p className="text-[14px] leading-[22px] text-[#223146]">{row.description}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-[16px] leading-6 font-semibold text-[#142438] transition-colors group-hover:text-[#83542C]">
-                      {row.title}
-                    </h3>
-                    <p className="text-[14px] leading-[22px] text-[#223146]">{row.description}</p>
-                  </div>
-                </div>
-                <ArrowUpRight
-                  className="h-5 w-5 shrink-0 text-[#83542C] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
+                  <ArrowUpRight
+                    className="h-5 w-5 shrink-0 text-[#83542C] transition-transform duration-200 ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           <div className="pt-1">
             <Link
@@ -131,7 +132,7 @@ export function RepresentationSection({
               <span>Report an Issue</span>
             </Link>
           </div>
-        </div>
+        </motion.div>
       </motion.div>
     </section>
   );

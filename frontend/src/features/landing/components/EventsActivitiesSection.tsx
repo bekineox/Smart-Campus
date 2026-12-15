@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
-import { fadeUp } from '@/features/landing/union-data';
+import { VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
 
 const UPCOMING_LIST = [
   {
@@ -69,11 +69,11 @@ export function EventsActivitiesSection() {
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.12 }}
-        variants={fadeUp}
+        viewport={VIEWPORT_ONCE}
+        variants={staggerContainer}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <motion.div variants={fadeUp} className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               EVENTS &amp; ACTIVITIES
@@ -101,16 +101,16 @@ export function EventsActivitiesSection() {
               Past Highlights
             </Link>
           </div>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Featured Event (7 cols) */}
-          <article className="group flex flex-col gap-6 lg:col-span-7">
+          <motion.article variants={editorialMedia} className="group flex flex-col gap-6 lg:col-span-7">
             <div className="overflow-hidden rounded-[2px]">
               <img
                 src="/images/union/event-festival.jpg"
                 alt="Evening student symposium and cultural gathering at the campus amphitheater"
-                className="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                className="media-zoom aspect-[16/9] w-full object-cover"
               />
             </div>
 
@@ -160,14 +160,15 @@ export function EventsActivitiesSection() {
                 <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
               </Link>
             </div>
-          </article>
+          </motion.article>
 
           {/* Upcoming Events List (5 cols) */}
-          <div className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-5">
+          <motion.div variants={staggerContainer} className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-5">
             {UPCOMING_LIST.map((evt) => {
               const isSaved = registeredIds.includes(evt.id);
               return (
-                <article
+                <motion.article
+                  variants={cardReveal}
                   key={evt.id}
                   className="group flex flex-col gap-4 py-6 sm:flex-row sm:items-start"
                 >
@@ -175,7 +176,7 @@ export function EventsActivitiesSection() {
                     <img
                       src={evt.image}
                       alt={evt.imageAlt}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="media-zoom h-full w-full object-cover"
                     />
                   </div>
                   <div className="flex flex-1 flex-col gap-1.5">
@@ -212,10 +213,10 @@ export function EventsActivitiesSection() {
                       )}
                     </button>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         </div>
       </motion.div>
     </section>

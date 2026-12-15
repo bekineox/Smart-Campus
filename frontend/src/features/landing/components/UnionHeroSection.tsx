@@ -1,7 +1,8 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
-import { fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { EASE_OUT, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 const DEFAULT_HERO = {
@@ -18,20 +19,40 @@ const DEFAULT_HERO = {
 
 export function UnionHeroSection() {
   const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const block = useUnionBlock('home', 'hero', DEFAULT_HERO);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.1]);
+  const copyY = useTransform(scrollYProgress, [0, 1], ['0px', '-24px']);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
 
   return (
     <section
+      ref={sectionRef}
       id="home"
       aria-labelledby="hero-heading"
       className="relative flex min-h-[820px] items-end overflow-hidden bg-[#142438] text-white lg:min-h-screen"
     >
-      {/* Campus Aerial / Courtyard Hero Image */}
-      <img
-        src={block.imageUrl}
-        alt={block.imageAlt}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+      {/* Campus Aerial / Courtyard Hero Image with subtle Apple-style scroll depth */}
+      <motion.div
+        style={reduceMotion ? undefined : { y: bgY, scale: bgScale }}
+        initial={reduceMotion ? false : { opacity: 0.72, scale: 1.07 }}
+        animate={{ opacity: 1, scale: 1.03 }}
+        transition={{ duration: 1.1, ease: EASE_OUT }}
+        className="absolute inset-0 will-change-transform"
+      >
+        <img
+          src={block.imageUrl}
+          alt={block.imageAlt}
+          className="h-full w-full object-cover"
+        />
+      </motion.div>
 
       {/* Midnight Ink Scrim for Readability */}
       <div
@@ -39,7 +60,10 @@ export function UnionHeroSection() {
         className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24">
+      <motion.div
+        style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
+        className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24 will-change-transform"
+      >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
           animate="visible"
@@ -85,7 +109,12 @@ export function UnionHeroSection() {
         </motion.div>
 
         {/* Subtle Scroll Indicator */}
-        <div className="mt-12 flex items-center gap-2 text-[#F4F0E8]/80">
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
+          animate={{ opacity: 1, transform: 'translateY(0px)' }}
+          transition={{ duration: 0.6, delay: 0.28, ease: EASE_OUT }}
+          className="mt-12 flex items-center gap-2 text-[#F4F0E8]/80"
+        >
           <span className="h-px w-8 bg-[#B98256]" aria-hidden="true" />
           <a
             href="#about"
@@ -93,8 +122,8 @@ export function UnionHeroSection() {
           >
             Scroll to explore
           </a>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </section>
   );
 }

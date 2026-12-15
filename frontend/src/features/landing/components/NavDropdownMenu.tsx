@@ -66,7 +66,7 @@ export function NavDropdownMenu({
       >
         <span>{label}</span>
         <ChevronDown
-          className={`h-4 w-4 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 transition-transform duration-200 ease-[var(--ease-out)] ${isOpen ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>

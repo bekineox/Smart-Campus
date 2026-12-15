@@ -7,7 +7,10 @@ import { ArrowRight, Check, Users, X } from 'lucide-react';
 import {
   CLUB_DIRECTORY,
   EASE_OUT,
+  VIEWPORT_ONCE,
+  cardReveal,
   fadeUp,
+  staggerContainer,
 } from '@/features/landing/union-data';
 
 const COMMUNITY_TILES = [
@@ -87,11 +90,11 @@ export function CommunityClubsSection() {
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.12 }}
-        variants={fadeUp}
+        viewport={VIEWPORT_ONCE}
+        variants={staggerContainer}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="flex flex-col justify-between gap-6 border-b border-[#38485D] pb-8 md:flex-row md:items-end">
+        <motion.div variants={fadeUp} className="flex flex-col justify-between gap-6 border-b border-[#38485D] pb-8 md:flex-row md:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
               STUDENT ORGANIZATIONS
@@ -119,23 +122,24 @@ export function CommunityClubsSection() {
           >
             {directoryOpen ? 'Hide Club Directory' : 'Explore All Communities'}
           </button>
-        </div>
+        </motion.div>
 
         {/* Asymmetric Editorial Tile Composition (5 Categories) */}
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-12">
+        <motion.div variants={staggerContainer} className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-12">
           {/* Tile 1: Large Portrait */}
-          <button
+          <motion.button
+            variants={cardReveal}
             type="button"
             onClick={() => {
               setSelectedCategory(featuredTile.categoryFilter);
               setDirectoryOpen(true);
             }}
-            className="icon-nudge-group group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left md:col-span-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            className="card-lift icon-nudge-group group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left md:col-span-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
             <img
               src={featuredTile.image}
               alt={featuredTile.alt}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              className="media-zoom absolute inset-0 h-full w-full object-cover"
             />
             <div
               aria-hidden="true"
@@ -151,26 +155,27 @@ export function CommunityClubsSection() {
                 <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
               </span>
             </div>
-          </button>
+          </motion.button>
 
           {/* Tiles 2-5 Grid */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:col-span-7">
             {gridTiles.map((tile, idx) => (
-              <button
+              <motion.button
+                variants={cardReveal}
                 key={tile.id}
                 type="button"
                 onClick={() => {
                   setSelectedCategory(tile.categoryFilter);
                   setDirectoryOpen(true);
                 }}
-                className={`icon-nudge-group group relative flex flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                className={`card-lift icon-nudge-group group relative flex flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                   idx < 2 ? 'min-h-[280px]' : 'min-h-[260px]'
                 }`}
               >
                 <img
                   src={tile.image}
                   alt={tile.alt}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                  className="media-zoom absolute inset-0 h-full w-full object-cover"
                 />
                 <div
                   aria-hidden="true"
@@ -186,10 +191,10 @@ export function CommunityClubsSection() {
                     <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
-              </button>
+              </motion.button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Interactive Club Directory Drawer/Panel */}
         <AnimatePresence>

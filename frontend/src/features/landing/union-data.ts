@@ -628,22 +628,34 @@ export const BOARD_ISSUES: BoardIssueCard[] = [
 
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 export const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
+export const EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
+
+export const VIEWPORT_ONCE = { once: true, amount: 0.14 } as const;
 
 export const fadeUp = {
-  hidden: { opacity: 0, transform: 'translateY(14px)' },
+  hidden: { opacity: 0, transform: 'translateY(18px)' },
   visible: {
     opacity: 1,
     transform: 'translateY(0px)',
-    transition: { duration: 0.45, ease: EASE_OUT },
+    transition: { duration: 0.62, ease: EASE_OUT },
+  },
+};
+
+export const editorialMedia = {
+  hidden: { opacity: 0, transform: 'translateY(18px) scale(0.975)' },
+  visible: {
+    opacity: 1,
+    transform: 'translateY(0px) scale(1)',
+    transition: { duration: 0.72, ease: EASE_OUT },
   },
 };
 
 export const cardReveal = {
-  hidden: { opacity: 0, transform: 'translateY(12px) scale(0.97)' },
+  hidden: { opacity: 0, transform: 'translateY(16px) scale(0.97)' },
   visible: {
     opacity: 1,
     transform: 'translateY(0px) scale(1)',
-    transition: { duration: 0.38, ease: EASE_OUT },
+    transition: { duration: 0.54, ease: EASE_OUT },
   },
 };
 
@@ -652,7 +664,7 @@ export const staggerContainer = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.055,
+      staggerChildren: 0.065,
     },
   },
 };
