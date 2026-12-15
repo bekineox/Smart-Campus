@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, Menu, Search, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { EASE_OUT } from '@/features/landing/union-data';
+import { NavDropdownMenu } from '@/features/landing/components/NavDropdownMenu';
 
 function AmuUnionMonogram({ className }: { className?: string }) {
   return (
@@ -93,6 +94,51 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const closeDropdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverOpenedRef = useRef<{ menu: 'community' | 'services'; at: number } | null>(null);
+
+  const clearCloseTimer = () => {
+    if (closeDropdownTimerRef.current) {
+      clearTimeout(closeDropdownTimerRef.current);
+      closeDropdownTimerRef.current = null;
+    }
+  };
+
+  const openMenuOnHover = (menu: 'community' | 'services') => {
+    clearCloseTimer();
+    setOpenDropdown((prev) => {
+      if (prev !== menu) {
+        hoverOpenedRef.current = { menu, at: Date.now() };
+      }
+      return menu;
+    });
+  };
+
+  const scheduleMenuClose = (menu: 'community' | 'services') => {
+    clearCloseTimer();
+    closeDropdownTimerRef.current = setTimeout(() => {
+      setOpenDropdown((prev) => (prev === menu ? null : prev));
+    }, 140);
+  };
+
+  const toggleMenuOnClick = (menu: 'community' | 'services') => {
+    clearCloseTimer();
+    const recentHover = hoverOpenedRef.current;
+    if (
+      openDropdown === menu &&
+      recentHover?.menu === menu &&
+      Date.now() - recentHover.at < 350
+    ) {
+      hoverOpenedRef.current = null;
+      return;
+    }
+    hoverOpenedRef.current = null;
+    setOpenDropdown((prev) => (prev === menu ? null : menu));
+  };
+
+  useEffect(() => {
+    return () => clearCloseTimer();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -186,91 +232,39 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             </Link>
 
             {/* Dropdown: Community */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-haspopup="true"
-                aria-expanded={openDropdown === 'community'}
-                aria-controls="nav-community-menu"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setOpenDropdown((prev) => (prev === 'community' ? null : 'community'));
-                }}
-                className={`inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
-                  isCommunityActive
-                    ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
-                    : 'text-white'
-                }`}
-              >
-                <span>Community</span>
-                <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-150 ${
-                    openDropdown === 'community' ? 'rotate-180' : ''
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
-
-              <AnimatePresence>
-                {openDropdown === 'community' && (
-                  <motion.ul
-                    id="nav-community-menu"
-                    role="menu"
-                    initial={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, transform: 'scale(0.95) translateY(-4px)' }
-                    }
-                    animate={{ opacity: 1, transform: 'scale(1) translateY(0px)' }}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, transform: 'scale(0.96) translateY(-4px)' }
-                    }
-                    transition={{ duration: 0.16, ease: EASE_OUT }}
-                    style={{ transformOrigin: 'top left' }}
-                    className="absolute left-0 z-50 mt-4 w-60 rounded-[2px] border border-[#E6E2DA] bg-white py-2 text-[#142438] shadow-lg"
-                  >
-                    <li role="menuitem">
-                      <Link
-                        href="/community/clubs"
-                        aria-current={isClubs ? 'page' : undefined}
-                        onClick={() => setOpenDropdown(null)}
-                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
-                          isClubs ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
-                        }`}
-                      >
-                        Clubs &amp; Organizations
-                      </Link>
-                    </li>
-                    <li role="menuitem">
-                      <Link
-                        href="/community/academic-innovation"
-                        aria-current={isAcademic ? 'page' : undefined}
-                        onClick={() => setOpenDropdown(null)}
-                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
-                          isAcademic ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
-                        }`}
-                      >
-                        Academic &amp; Innovation
-                      </Link>
-                    </li>
-                    <li role="menuitem">
-                      <Link
-                        href="/community/culture-arts-sports"
-                        aria-current={isCulture ? 'page' : undefined}
-                        onClick={() => setOpenDropdown(null)}
-                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
-                          isCulture ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
-                        }`}
-                      >
-                        Culture, Arts &amp; Sports
-                      </Link>
-                    </li>
-                  </motion.ul>
-                )}
-              </AnimatePresence>
-            </div>
+            <NavDropdownMenu
+              id="nav-community-menu"
+              label="Community"
+              isOpen={openDropdown === 'community'}
+              isSectionActive={isCommunityActive}
+              widthClassName="w-60"
+              reduceMotion={reduceMotion}
+              items={[
+                { label: 'Clubs & Organizations', href: '/community/clubs', isActive: isClubs },
+                {
+                  label: 'Academic & Innovation',
+                  href: '/community/academic-innovation',
+                  isActive: isAcademic,
+                },
+                {
+                  label: 'Culture, Arts & Sports',
+                  href: '/community/culture-arts-sports',
+                  isActive: isCulture,
+                },
+              ]}
+              onHoverEnter={() => openMenuOnHover('community')}
+              onHoverLeave={() => scheduleMenuClose('community')}
+              onTriggerClick={() => toggleMenuOnClick('community')}
+              onItemSelect={() => {
+                clearCloseTimer();
+                setOpenDropdown(null);
+              }}
+              onContainerBlur={(relatedTarget) => {
+                if (relatedTarget && !headerRef.current?.contains(relatedTarget as Node)) {
+                  setOpenDropdown(null);
+                }
+              }}
+            />
 
             <Link
               href="/activities"
@@ -285,93 +279,43 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             </Link>
 
             {/* Dropdown: Student Services */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-haspopup="true"
-                aria-expanded={openDropdown === 'services'}
-                aria-controls="nav-services-menu"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setOpenDropdown((prev) => (prev === 'services' ? null : 'services'));
-                }}
-                className={`inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
-                  isServicesActive
-                    ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
-                    : 'text-white'
-                }`}
-              >
-                <span>Student Services</span>
-                <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-150 ${
-                    openDropdown === 'services' ? 'rotate-180' : ''
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
-
-              <AnimatePresence>
-                {openDropdown === 'services' && (
-                  <motion.ul
-                    id="nav-services-menu"
-                    role="menu"
-                    initial={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, transform: 'scale(0.95) translateY(-4px)' }
-                    }
-                    animate={{ opacity: 1, transform: 'scale(1) translateY(0px)' }}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, transform: 'scale(0.96) translateY(-4px)' }
-                    }
-                    transition={{ duration: 0.16, ease: EASE_OUT }}
-                    style={{ transformOrigin: 'top left' }}
-                    className="absolute left-0 z-50 mt-4 w-64 rounded-[2px] border border-[#E6E2DA] bg-white py-2 text-[#142438] shadow-lg"
-                  >
-                    <li role="menuitem">
-                      <Link
-                        href="/services/report-issue"
-                        aria-current={isReportService ? 'page' : undefined}
-                        onClick={() => setOpenDropdown(null)}
-                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
-                          isReportService ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
-                        }`}
-                      >
-                        Report a Campus Issue
-                      </Link>
-                    </li>
-                    <li role="menuitem">
-                      <Link
-                        href="/services/track-concerns"
-                        aria-current={isTrackService ? 'page' : undefined}
-                        onClick={() => setOpenDropdown(null)}
-                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
-                          isTrackService ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
-                        }`}
-                      >
-                        Track Reported Concerns
-                      </Link>
-                    </li>
-                    <li role="menuitem">
-                      <Link
-                        href="/services/scholarships-internships"
-                        aria-current={isScholarshipsService ? 'page' : undefined}
-                        onClick={() => setOpenDropdown(null)}
-                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
-                          isScholarshipsService
-                            ? 'bg-[#F4F0E8] font-semibold text-[#83542C]'
-                            : 'text-[#142438]'
-                        }`}
-                      >
-                        Scholarships &amp; Internships
-                      </Link>
-                    </li>
-                  </motion.ul>
-                )}
-              </AnimatePresence>
-            </div>
+            <NavDropdownMenu
+              id="nav-services-menu"
+              label="Student Services"
+              isOpen={openDropdown === 'services'}
+              isSectionActive={isServicesActive}
+              widthClassName="w-64"
+              reduceMotion={reduceMotion}
+              items={[
+                {
+                  label: 'Report a Campus Issue',
+                  href: '/services/report-issue',
+                  isActive: isReportService,
+                },
+                {
+                  label: 'Track Reported Concerns',
+                  href: '/services/track-concerns',
+                  isActive: isTrackService,
+                },
+                {
+                  label: 'Scholarships & Internships',
+                  href: '/services/scholarships-internships',
+                  isActive: isScholarshipsService,
+                },
+              ]}
+              onHoverEnter={() => openMenuOnHover('services')}
+              onHoverLeave={() => scheduleMenuClose('services')}
+              onTriggerClick={() => toggleMenuOnClick('services')}
+              onItemSelect={() => {
+                clearCloseTimer();
+                setOpenDropdown(null);
+              }}
+              onContainerBlur={(relatedTarget) => {
+                if (relatedTarget && !headerRef.current?.contains(relatedTarget as Node)) {
+                  setOpenDropdown(null);
+                }
+              }}
+            />
 
             <Link
               href="/news"

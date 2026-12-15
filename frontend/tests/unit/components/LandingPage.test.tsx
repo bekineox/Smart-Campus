@@ -75,11 +75,20 @@ describe('LandingPage (AMU Student Union Editorial Design)', () => {
       '/student/report-issue'
     );
 
-    // Community dropdown
+    // Community dropdown (click + hover)
     const communityBtn = screen.getByRole('button', { name: /^Community$/i });
-    fireEvent.click(communityBtn);
+    fireEvent.mouseEnter(communityBtn.parentElement!);
     expect(communityBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('menuitem', { name: /Clubs & Organizations/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Academic & Innovation/i })).toBeInTheDocument();
+
+    // Switching hover to Student Services swaps the open dropdown
+    const servicesBtn = screen.getByRole('button', { name: /^Student Services$/i });
+    fireEvent.mouseEnter(servicesBtn.parentElement!);
+    expect(servicesBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('menuitem', { name: /Report a Campus Issue/i })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Track Reported Concerns/i })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Scholarships & Internships/i })).toBeInTheDocument();
   });
 
   it('supports interactive Club Directory drawer and Event registration toggles', () => {
