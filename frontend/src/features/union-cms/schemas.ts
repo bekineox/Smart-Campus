@@ -1,0 +1,18 @@
+export {
+  PageBlockUpsertSchema,
+  NewsPostUpsertSchema,
+  ActivityScheduleSlotSchema,
+  ActivityUpsertSchema,
+  ClubUpsertSchema,
+  LeaderUpsertSchema,
+  OpportunityUpsertSchema,
+  PublicActivityRegistrationSchema,
+  PublicClubProposalSchema,
+  PublicEndorsementRequestSchema,
+  PublicUnionIntakeSchema,
+  InboxReviewUpdateSchema,
+  UNION_CMS_RESOURCES,
+  type UnionCmsResource,
+  isUnionCmsResource,
+  buildUnionSlug,
+} from '@smart-campus/shared';

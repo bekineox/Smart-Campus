@@ -1,0 +1,394 @@
+import {
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import {
+  parseLocationHierarchy,
+  type PublicUnionIntakeDto,
+} from '@smart-campus/shared';
+import { isDatabaseConnectionError } from '../../common/utils/db-errors';
+import { PrismaService } from '../../prisma/prisma.service';
+import { IssueDiscoveryService } from '../issues/issue-discovery.service';
+
+const OVERVIEW_CACHE_TTL_MS = 15_000;
+
+export interface OverviewPayload {
+  hasLiveData: boolean;
+  stats: {
+    openCount: number;
+    resolvedCount: number;
+    teamsCount: number;
+    avgResponseLabel: string;
+  };
+  categories: Array<{ value: string; label: string }>;
+  issues: Array<{
+    id: string;
+    title: string;
+    description: string;
+    category: string;
+    categoryLabel: string;
+    status: string;
+    priority: string;
+    location: string;
+    supportVotesCount: number;
+    affectedStudentsCount: number;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+  advisories: Array<{
+    id: string;
+    title: string;
+    message: string;
+    severity: string;
+    audience: string;
+    pinBanner: boolean;
+    departmentName: string | null;
+    createdAt: string;
+    expiresAt: string | null;
+  }>;
+}
+
+@Injectable()
+export class PublicService {
+  private cachedOverview: { data: OverviewPayload; expiresAt: number } | null = null;
+  private inFlightOverview: Promise<OverviewPayload> | null = null;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly discoveryService: IssueDiscoveryService,
+  ) {}
+
+  private formatDurationCompact(ms: number): string {
+    if (!Number.isFinite(ms) || ms <= 0) return '18m';
+    const mins = Math.round(ms / 60000);
+    if (mins < 60) return `${Math.max(1, mins)}m`;
+    const hours = Math.round(mins / 60);
+    if (hours < 48) return `${hours}h`;
+    const days = Math.round(hours / 24);
+    return `${days}d`;
+  }
+
+  private async fetchOverviewPayload(): Promise<OverviewPayload> {
+    const now = new Date();
+
+    const [openCount, resolvedCount] = await Promise.all([
+      this.prisma.issue.count({
+        where: { status: { notIn: ['RESOLVED', 'REJECTED'] } },
+      }),
+      this.prisma.issue.count({ where: { status: 'RESOLVED' } }),
+    ]);
+
+    const [recentIssues, resolvedSample] = await Promise.all([
+      this.prisma.issue.findMany({
+        where: { status: { not: 'REJECTED' } },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          category: true,
+          status: true,
+          priority: true,
+          location: true,
+          supportVotesCount: true,
+          affectedStudentsCount: true,
+          createdAt: true,
+          updatedAt: true,
+          assignedDepartment: { select: { name: true } },
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 12,
+      }),
+      this.prisma.issue.findMany({
+        where: { status: 'RESOLVED' },
+        select: { createdAt: true, updatedAt: true },
+        orderBy: { updatedAt: 'desc' },
+        take: 40,
+      }),
+    ]);
+
+    const categoryCatalog = await this.discoveryService.listDynamicCategories();
+
+    const activeAdvisories = await this.prisma.campusAdvisory
+      .findMany({
+        where: {
+          isActive: true,
+          audience: { in: ['ALL', 'STUDENTS'] },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        },
+        select: {
+          id: true,
+          title: true,
+          message: true,
+          severity: true,
+          audience: true,
+          pinBanner: true,
+          createdAt: true,
+          expiresAt: true,
+          department: { select: { name: true } },
+        },
+        orderBy: [{ pinBanner: 'desc' }, { severity: 'desc' }, { createdAt: 'desc' }],
+        take: 6,
+      })
+      .catch(() => []);
+
+    const durationsMs = resolvedSample
+      .map((item) => item.updatedAt.getTime() - item.createdAt.getTime())
+      .filter((ms) => ms > 0)
+      .sort((a, b) => a - b);
+
+    const medianMs =
+      durationsMs.length > 0
+        ? durationsMs[Math.floor(durationsMs.length / 2)]
+        : 18 * 60 * 1000;
+
+    const categoryLabelMap = new Map(
+      categoryCatalog.categories.map((cat) => [cat.value, cat.label]),
+    );
+
+    const publicIssues = recentIssues.map((issue) => ({
+      id: issue.id,
+      title: issue.title,
+      description: issue.description,
+      category: issue.category,
+      categoryLabel:
+        issue.assignedDepartment?.name ||
+        categoryLabelMap.get(issue.category) ||
+        issue.category,
+      status: issue.status,
+      priority: issue.priority,
+      location: parseLocationHierarchy(issue.location).building || issue.location,
+      supportVotesCount: issue.supportVotesCount,
+      affectedStudentsCount: issue.affectedStudentsCount,
+      createdAt: issue.createdAt.toISOString(),
+      updatedAt: issue.updatedAt.toISOString(),
+    }));
+
+    const publicAdvisories = activeAdvisories.map((advisory) => ({
+      id: advisory.id,
+      title: advisory.title,
+      message: advisory.message,
+      severity: advisory.severity,
+      audience: advisory.audience,
+      pinBanner: advisory.pinBanner,
+      departmentName: advisory.department?.name ?? null,
+      createdAt: advisory.createdAt.toISOString(),
+      expiresAt: advisory.expiresAt ? advisory.expiresAt.toISOString() : null,
+    }));
+
+    return {
+      hasLiveData: openCount + resolvedCount > 0 || publicAdvisories.length > 0,
+      stats: {
+        openCount,
+        resolvedCount,
+        teamsCount: categoryCatalog.reportable.length,
+        avgResponseLabel: this.formatDurationCompact(medianMs),
+      },
+      categories: categoryCatalog.reportable.map((cat) => ({
+        value: cat.value,
+        label: cat.label,
+      })),
+      issues: publicIssues,
+      advisories: publicAdvisories,
+    };
+  }
+
+  async getOverview(): Promise<{ payload: OverviewPayload; cacheControl: string }> {
+    const isTestEnv = process.env.NODE_ENV === 'test';
+
+    if (!isTestEnv && this.cachedOverview && Date.now() < this.cachedOverview.expiresAt) {
+      return {
+        payload: this.cachedOverview.data,
+        cacheControl: 'public, max-age=10, stale-while-revalidate=30',
+      };
+    }
+
+    try {
+      let payload: OverviewPayload;
+      if (isTestEnv) {
+        payload = await this.fetchOverviewPayload();
+      } else {
+        if (!this.inFlightOverview) {
+          this.inFlightOverview = this.fetchOverviewPayload().finally(() => {
+            this.inFlightOverview = null;
+          });
+        }
+        payload = await this.inFlightOverview;
+        this.cachedOverview = {
+          data: payload,
+          expiresAt: Date.now() + OVERVIEW_CACHE_TTL_MS,
+        };
+      }
+
+      return {
+        payload,
+        cacheControl: isTestEnv
+          ? 'no-store'
+          : 'public, max-age=10, stale-while-revalidate=30',
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message.split('\n')[0] : String(error);
+      console.warn('Public overview fallback:', message);
+      return {
+        payload: {
+          hasLiveData: false,
+          stats: {
+            openCount: 0,
+            resolvedCount: 0,
+            teamsCount: 0,
+            avgResponseLabel: '18m',
+          },
+          categories: [],
+          issues: [],
+          advisories: [],
+        },
+        cacheControl: 'no-store',
+      };
+    }
+  }
+
+  async getUnionContent(pageKey?: string) {
+    const cleanPageKey = pageKey?.trim();
+    try {
+      const [blocks, news, leaders] = await Promise.all([
+        this.prisma.unionPageBlock.findMany({
+          where: cleanPageKey ? { pageKey: cleanPageKey } : undefined,
+          orderBy: [{ pageKey: 'asc' }, { sectionKey: 'asc' }],
+        }),
+        this.prisma.unionNewsPost.findMany({
+          where: { published: true },
+          orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }],
+          take: 30,
+        }),
+        this.prisma.unionLeader.findMany({
+          where: { isActive: true },
+          orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
+          take: 24,
+        }),
+      ]);
+
+      const [activities, clubs, opportunities] = await Promise.all([
+        this.prisma.unionActivity.findMany({
+          where: { published: true },
+          orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
+          take: 30,
+        }),
+        this.prisma.unionClub.findMany({
+          where: { published: true },
+          orderBy: [{ featured: 'desc' }, { name: 'asc' }],
+          take: 40,
+        }),
+        this.prisma.unionOpportunity.findMany({
+          where: { published: true },
+          orderBy: [{ createdAt: 'desc' }],
+          take: 30,
+        }),
+      ]);
+
+      return {
+        hasLiveData: true,
+        blocks,
+        news,
+        activities,
+        clubs,
+        leaders,
+        opportunities,
+      };
+    } catch (error) {
+      console.warn('Public union-content fallback:', error);
+      return {
+        hasLiveData: false,
+        blocks: [],
+        news: [],
+        activities: [],
+        clubs: [],
+        leaders: [],
+        opportunities: [],
+      };
+    }
+  }
+
+  async submitUnionIntake(input: PublicUnionIntakeDto) {
+    try {
+      if (input.kind === 'club-proposal') {
+        const created = await this.prisma.unionClubProposal.create({
+          data: {
+            clubName: input.clubName,
+            category: input.category,
+            proposerName: input.proposerName,
+            proposerEmail: input.proposerEmail.toLowerCase(),
+            studentIdCode: input.studentIdCode.toUpperCase(),
+            missionSummary: input.missionSummary,
+          },
+        });
+        return { id: created.id, status: 'PENDING' };
+      }
+
+      if (input.kind === 'activity-registration') {
+        const activity = await this.prisma.unionActivity.findFirst({
+          where: {
+            OR: [{ id: input.activitySlugOrId }, { slug: input.activitySlugOrId }],
+          },
+          select: { id: true, title: true },
+        });
+        if (!activity) {
+          throw new NotFoundException(
+            'Activity is not registered in the live schedule yet.',
+          );
+        }
+
+        const created = await this.prisma.unionActivityRegistration.create({
+          data: {
+            activityId: activity.id,
+            studentName: input.studentName,
+            studentIdCode: input.studentIdCode.toUpperCase(),
+            campus: input.campus,
+            email: input.email ? input.email.toLowerCase() : null,
+          },
+        });
+        return {
+          id: created.id,
+          activityTitle: activity.title,
+          status: 'REGISTERED',
+        };
+      }
+
+      const opportunity = await this.prisma.unionOpportunity.findFirst({
+        where: {
+          OR: [{ id: input.opportunitySlugOrId }, { slug: input.opportunitySlugOrId }],
+        },
+        select: { id: true, title: true },
+      });
+      if (!opportunity) {
+        throw new NotFoundException(
+          'Opportunity is not listed in the live database yet.',
+        );
+      }
+
+      const created = await this.prisma.unionEndorsementRequest.create({
+        data: {
+          opportunityId: opportunity.id,
+          studentName: input.studentName,
+          studentIdCode: input.studentIdCode.toUpperCase(),
+          campus: input.campus ?? null,
+          notes: input.notes ?? null,
+        },
+      });
+      return {
+        id: created.id,
+        opportunityTitle: opportunity.title,
+        status: 'PENDING',
+      };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      if (isDatabaseConnectionError(error)) {
+        throw new ServiceUnavailableException(
+          'Union database temporarily unavailable. Please retry shortly.',
+        );
+      }
+      throw error;
+    }
+  }
+}

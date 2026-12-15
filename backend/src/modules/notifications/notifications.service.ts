@@ -1,0 +1,314 @@
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import type { Request } from 'express';
+import { Subject } from 'rxjs';
+import type { AuthenticatedUser } from '@smart-campus/shared';
+import { AuditService } from '../../common/services/audit.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationPreferencesService } from './notification-preferences.service';
+
+export interface NotificationPayload {
+  id: string;
+  userId: string;
+  message: string;
+  read: boolean;
+  issueId?: string | null;
+  createdAt: string | Date;
+}
+
+@Injectable()
+export class NotificationsService {
+  private readonly events$ = new Subject<NotificationPayload>();
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly preferencesService: NotificationPreferencesService,
+    private readonly auditService: AuditService,
+  ) {}
+
+  get stream$() {
+    return this.events$.asObservable();
+  }
+
+  emitCreated(payload: NotificationPayload): void {
+    this.events$.next(payload);
+  }
+
+  async createNotification(userId: string, message: string, issueId?: string) {
+    const prefs = await this.preferencesService.getPreferences(userId);
+    const category = this.preferencesService.classifyCategory(message);
+    if (prefs[category] === false) {
+      return null;
+    }
+
+    const notification = await this.prisma.notification.create({
+      data: { userId, message, issueId },
+    });
+    this.emitCreated(notification);
+    return notification;
+  }
+
+  async notifyAdmins(message: string, issueId?: string) {
+    const admins = await this.prisma.user.findMany({
+      where: { role: 'ADMIN' },
+      select: { id: true },
+    });
+
+    if (admins.length === 0) return [];
+
+    const created = await this.prisma.notification.createManyAndReturn({
+      data: admins.map((admin) => ({
+        userId: admin.id,
+        message,
+        issueId,
+      })),
+    });
+
+    for (const notification of created) {
+      this.emitCreated(notification);
+    }
+
+    return created;
+  }
+
+  async notifyDepartmentManagers(departmentId: string, message: string, issueId?: string) {
+    const managers = await this.prisma.user.findMany({
+      where: {
+        role: 'STAFF',
+        departmentId,
+        isManager: true,
+      },
+      select: { id: true },
+    });
+
+    if (managers.length === 0) return [];
+
+    const created = await this.prisma.notification.createManyAndReturn({
+      data: managers.map((manager) => ({
+        userId: manager.id,
+        message,
+        issueId,
+      })),
+    });
+
+    for (const notification of created) {
+      this.emitCreated(notification);
+    }
+
+    return created;
+  }
+
+  async listForUser(
+    userId: string,
+    query: {
+      since?: string;
+      filter?: string;
+      page?: string;
+      limit?: string;
+      paginated?: string;
+    },
+  ) {
+    const sinceRaw = query.since?.trim();
+    const filter = query.filter?.trim().toLowerCase() === 'unread' ? 'unread' : 'all';
+    const wantsPaginated =
+      !sinceRaw && (query.page !== undefined || query.paginated === 'true');
+
+    if (wantsPaginated) {
+      const parsedLimit = Number.parseInt(query.limit || '20', 10);
+      const limit = Math.min(Math.max(Number.isNaN(parsedLimit) ? 20 : parsedLimit, 1), 100);
+      const parsedPage = Number.parseInt(query.page || '1', 10);
+      const page = Math.max(Number.isNaN(parsedPage) ? 1 : parsedPage, 1);
+      const skip = (page - 1) * limit;
+
+      const where = {
+        userId,
+        ...(filter === 'unread' ? { read: false } : {}),
+      };
+
+      const [total, unreadCount, data] = await Promise.all([
+        this.prisma.notification.count({ where }),
+        this.prisma.notification.count({ where: { userId, read: false } }),
+        this.prisma.notification.findMany({
+          where,
+          orderBy: { createdAt: 'desc' },
+          take: limit,
+          skip,
+        }),
+      ]);
+
+      return {
+        data,
+        meta: {
+          total,
+          unreadCount,
+          page,
+          limit,
+          totalPages: total > 0 ? Math.ceil(total / limit) : 0,
+        },
+      };
+    }
+
+    const parsedLimit = Number.parseInt(query.limit || '100', 10);
+    const take = Math.min(Math.max(Number.isNaN(parsedLimit) ? 100 : parsedLimit, 1), 200);
+
+    let sinceDate: Date | null = null;
+    if (sinceRaw) {
+      const parsed = new Date(sinceRaw);
+      if (!Number.isNaN(parsed.getTime())) {
+        sinceDate = parsed;
+      }
+    }
+
+    return this.prisma.notification.findMany({
+      where: {
+        userId,
+        ...(filter === 'unread' ? { read: false } : {}),
+        ...(sinceDate ? { createdAt: { gt: sinceDate } } : {}),
+      },
+      orderBy: { createdAt: sinceDate ? 'asc' : 'desc' },
+      take,
+    });
+  }
+
+  async deleteForUser(userId: string, readOnly: boolean) {
+    const result = await this.prisma.notification.deleteMany({
+      where: {
+        userId,
+        ...(readOnly ? { read: true } : {}),
+      },
+    });
+    return { success: true, deletedCount: result.count };
+  }
+
+  async markAllRead(userId: string) {
+    const result = await this.prisma.notification.updateMany({
+      where: { userId, read: false },
+      data: { read: true },
+    });
+    return { success: true, count: result.count };
+  }
+
+  async markOneRead(userId: string, id: string) {
+    const notification = await this.prisma.notification.findUnique({ where: { id } });
+    if (!notification) {
+      throw new NotFoundException(`Notification with ID ${id} not found`);
+    }
+    if (notification.userId !== userId) {
+      throw new ForbiddenException('Forbidden');
+    }
+    return this.prisma.notification.update({
+      where: { id },
+      data: { read: true },
+    });
+  }
+
+  async deleteOne(userId: string, id: string) {
+    const notification = await this.prisma.notification.findUnique({ where: { id } });
+    if (!notification) {
+      throw new NotFoundException(`Notification with ID ${id} not found`);
+    }
+    if (notification.userId !== userId) {
+      throw new ForbiddenException('Forbidden');
+    }
+    await this.prisma.notification.delete({ where: { id } });
+    return { success: true, id };
+  }
+
+  async broadcastAnnouncement(actor: AuthenticatedUser, message: string, req: Request) {
+    const users = await this.prisma.user.findMany({
+      where: { isActive: true },
+      select: { id: true },
+    });
+
+    const result = await this.prisma.notification.createManyAndReturn({
+      data: users.map((recipient) => ({
+        userId: recipient.id,
+        message,
+      })),
+    });
+
+    const advisory = await this.prisma.campusAdvisory
+      .create({
+        data: {
+          title: 'Campus Announcement',
+          message,
+          audience: 'ALL',
+          severity: 'INFO',
+          pinBanner: false,
+          isActive: true,
+          recipientCount: result.length,
+          createdById: actor.id,
+        },
+      })
+      .catch(() => null);
+
+    for (const notification of result) {
+      this.emitCreated(notification);
+    }
+
+    await this.auditService.createAuditLog({
+      req,
+      actor,
+      action: 'admin.announcement.create',
+      targetType: 'Announcement',
+      targetId: advisory?.id ?? null,
+      metadata: {
+        recipients: result.length,
+        advisoryId: advisory?.id ?? null,
+        messagePreview: message.slice(0, 500),
+      },
+    });
+
+    return {
+      count: result.length,
+      ...(advisory?.id ? { advisoryId: advisory.id } : {}),
+    };
+  }
+
+  async resolveInitialCursor(
+    userId: string,
+    sinceParam?: string,
+    lastEventId?: string,
+  ): Promise<{ cursorDate: Date; hasExplicitCursor: boolean }> {
+    const parseDateValue = (value: string | Date): Date | null => {
+      const date = value instanceof Date ? value : new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date;
+    };
+
+    if (sinceParam?.trim()) {
+      const parsed = parseDateValue(sinceParam.trim());
+      if (parsed) {
+        return { cursorDate: parsed, hasExplicitCursor: true };
+      }
+    }
+
+    if (lastEventId?.trim()) {
+      const parsedHeader = parseDateValue(lastEventId.trim());
+      if (parsedHeader) {
+        return { cursorDate: parsedHeader, hasExplicitCursor: true };
+      }
+
+      const record = await this.prisma.notification
+        .findFirst({
+          where: { id: lastEventId.trim(), userId },
+          select: { createdAt: true },
+        })
+        .catch(() => null);
+      if (record?.createdAt) {
+        return { cursorDate: record.createdAt, hasExplicitCursor: true };
+      }
+    }
+
+    return { cursorDate: new Date(), hasExplicitCursor: false };
+  }
+
+  async findMissedSince(userId: string, cursorDate: Date) {
+    return this.prisma.notification.findMany({
+      where: {
+        userId,
+        createdAt: { gte: cursorDate },
+      },
+      orderBy: { createdAt: 'asc' },
+      take: 50,
+    });
+  }
+}

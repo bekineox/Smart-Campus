@@ -1,6 +1,12 @@
+packages:
+  - frontend
+  - backend
+  - packages/*
+
 allowBuilds:
   '@prisma/client': false
   '@prisma/engines': false
+  '@scarf/scarf': false
   bcrypt: false
   esbuild: false
   msw: false

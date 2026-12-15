@@ -25,36 +25,37 @@ The application is organized around three portals:
 
 ## Tech stack
 
-- **Framework:** Next.js App Router
-- **UI:** React, Tailwind CSS, custom UI components
-- **Database:** PostgreSQL
-- **ORM:** Prisma
-- **Authentication:** JWT access/refresh flow with HttpOnly cookies
+- **Monorepo:** pnpm workspaces (`frontend/`, `backend/`, `packages/shared/`)
+- **Frontend:** Next.js App Router (`frontend/`), React, Tailwind CSS, custom UI components
+- **Backend:** NestJS 11 REST API + `@nestjs/schedule` cron + SSE (`backend/`)
+- **Database & ORM:** PostgreSQL + Prisma (`backend/prisma/`)
+- **Authentication:** JWT access/refresh flow with HttpOnly cookies (proxied via Next.js `/api/*` rewrites)
 - **Uploads:** Cloudinary
-- **Realtime:** Server-Sent Events with database polling fallback
-- **Validation:** Zod
-- **Testing:** Vitest + Testing Library + MSW (unit/API mocks), Playwright + axe-core (e2e)
+- **Realtime:** Server-Sent Events (`/api/notifications/stream`) with database polling fallback
+- **Validation:** Zod (`packages/shared/`, enforced via NestJS `ZodValidationPipe`)
+- **Testing:** Jest + `@nestjs/testing` + Supertest (`backend/test/`), Vitest + Testing Library + MSW (`frontend/tests/`), Playwright + axe-core (`frontend/tests/e2e/`)
 - **Package manager:** pnpm
 
 ---
 
 ## Testing
 
-The full test stack lives in `tests/`:
+Backend tests live in `backend/test/`, and frontend/e2e tests live in `frontend/tests/`:
 
-| Layer  | Tooling                                   | Location              |
-| ------ | ----------------------------------------- | --------------------- |
-| Unit   | Vitest + Testing Library (jsdom)          | `tests/unit/`         |
-| Lib    | Vitest (auth HMAC, upload validation)     | `tests/auth/`, `tests/unit/lib/` |
-| API mocks | MSW (`tests/mocks/`, wired in `tests/setup.ts`) | shared by unit tests |
-| E2E    | Playwright (chromium)                     | `tests/e2e/`          |
-| A11y   | axe-core via `@axe-core/playwright`       | `tests/e2e/accessibility.spec.ts` |
+| Layer        | Tooling                                              | Location                           |
+| ------------ | ---------------------------------------------------- | ---------------------------------- |
+| Backend      | Jest + `@nestjs/testing` + Supertest                 | `backend/test/`                    |
+| Frontend Unit| Vitest + Testing Library (jsdom)                     | `frontend/tests/unit/`             |
+| API mocks    | MSW (`tests/mocks/`, wired in `tests/setup.ts`)      | shared by frontend unit tests      |
+| E2E          | Playwright (chromium)                                | `frontend/tests/e2e/`              |
+| A11y         | axe-core via `@axe-core/playwright`                  | `frontend/tests/e2e/accessibility.spec.ts` |
 
 ```bash
-pnpm test            # unit + lib suite (Vitest, MSW-backed)
-pnpm test:coverage   # Vitest with v8 coverage thresholds
-pnpm test:e2e        # Playwright (auto-starts `next dev`; set PLAYWRIGHT_BASE_URL to skip)
-pnpm test:axe        # accessibility spec only
+pnpm test            # Run workspace tests (frontend Vitest + backend Jest)
+pnpm build           # Build shared, frontend, and backend packages
+pnpm --filter @smart-campus/frontend test:coverage   # Frontend Vitest coverage
+pnpm test:e2e        # Playwright (auto-starts frontend; set PLAYWRIGHT_BASE_URL to skip)
+pnpm --filter @smart-campus/frontend test:axe        # Accessibility spec only
 ```
 
 E2E specs navigate relative paths against `baseURL` (default `http://127.0.0.1:3000`); the visual snapshot spec needs its baseline generated on first run (`pnpm exec playwright test --update-snapshots`).
@@ -290,13 +291,13 @@ pnpm prisma:generate
 ### 5. Apply migrations
 
 ```bash
-npx prisma migrate deploy
+pnpm --filter @smart-campus/backend exec prisma migrate deploy
 ```
 
 For local development, you can also use:
 
 ```bash
-npx prisma migrate dev
+pnpm --filter @smart-campus/backend exec prisma migrate dev
 ```
 
 ### 6. Seed demo data
@@ -305,10 +306,13 @@ npx prisma migrate dev
 pnpm db:seed
 ```
 
-### 7. Run the development server
+### 7. Run the development servers
+
+Start the NestJS API backend (`http://localhost:4000/api`) and Next.js frontend (`http://localhost:3000`):
 
 ```bash
-pnpm dev
+pnpm dev:backend
+pnpm dev:frontend
 ```
 
 Open:
@@ -342,12 +346,14 @@ Seeded accounts:
 ## Useful scripts
 
 ```bash
-pnpm dev              # Start local dev server
-pnpm build            # Build production bundle
-pnpm start            # Start production server
-pnpm lint             # Run ESLint
-pnpm prisma:generate  # Generate Prisma Client
-pnpm db:seed          # Seed demo data
+pnpm dev              # Start Next.js frontend (http://localhost:3000)
+pnpm dev:backend      # Start NestJS API backend (http://localhost:4000/api)
+pnpm build            # Build shared, backend, and frontend packages
+pnpm lint             # Run ESLint across workspace packages
+pnpm typecheck        # Run TypeScript typecheck across packages
+pnpm test             # Run frontend Vitest + backend Jest suites
+pnpm prisma:generate  # Generate Prisma Client in backend/
+pnpm db:seed          # Seed demo data from backend/prisma/seed.ts
 ```
 
 ---
@@ -558,8 +564,9 @@ When deploying to Vercel (`https://<your-app>.vercel.app` or a custom domain):
 The following commands should pass before merging/deploying:
 
 ```bash
+pnpm typecheck
 pnpm lint
-npx tsc --noEmit --pretty false
+pnpm test
 pnpm build
 ```
 

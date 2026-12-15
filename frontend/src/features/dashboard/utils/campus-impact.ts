@@ -1,0 +1,18 @@
+export {
+  type BadgeId,
+  type StudentImpactStats,
+  CAMPUS_IMPACT_WEIGHTS,
+  CAMPUS_IMPACT_SCORE_RULES,
+  type ImpactIssueRecord,
+  buildStudentImpactStatsFromIssues,
+  type StudentBadge,
+  type LeaderboardEntry,
+  formatLeaderboardDisplayName,
+  computeStudentImpactScore,
+  evaluateStudentBadges,
+  getHighestEarnedBadgeTitle,
+  type StudentIssueAggregateGroup,
+  type StudentUpvoteAggregateGroup,
+  type RankedContributorScore,
+  rankStudentContributors,
+} from '@smart-campus/shared';

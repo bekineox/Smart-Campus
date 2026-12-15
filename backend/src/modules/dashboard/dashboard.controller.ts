@@ -1,0 +1,61 @@
+import {
+  BadRequestException,
+  Controller,
+  ForbiddenException,
+  Get,
+  Query,
+} from '@nestjs/common';
+import { isAnalyticsRange, type AnalyticsRange, type AuthenticatedUser } from '@smart-campus/shared';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { PreventiveService } from '../preventive/preventive.service';
+import { DashboardService } from './dashboard.service';
+
+@Controller('dashboard')
+export class DashboardController {
+  constructor(
+    private readonly dashboardService: DashboardService,
+    private readonly preventiveService: PreventiveService,
+  ) {}
+
+  @Get('admin')
+  async getAdminOverview(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('range') rawRange?: string,
+  ) {
+    if (user.role !== 'ADMIN') {
+      throw new ForbiddenException('Forbidden');
+    }
+
+    let range: AnalyticsRange = 'all';
+    if (rawRange) {
+      if (!isAnalyticsRange(rawRange)) {
+        throw new BadRequestException('Invalid analytics range. Use 7d, 30d, 90d, or all.');
+      }
+      range = rawRange;
+    }
+
+    return this.dashboardService.getAdminOverview(range);
+  }
+
+  @Get('department')
+  async getDepartmentOverview(@CurrentUser() user: AuthenticatedUser) {
+    if (user.role !== 'STAFF' && user.role !== 'ADMIN') {
+      throw new ForbiddenException('Forbidden');
+    }
+
+    await this.preventiveService
+      .runDueSchedules({
+        departmentId: user.role === 'STAFF' ? user.departmentId ?? undefined : undefined,
+        fallbackActorId: user.id,
+        limit: 10,
+      })
+      .catch(() => null);
+
+    return this.dashboardService.getDepartmentOverview(user);
+  }
+
+  @Get('student')
+  async getStudentOverview(@CurrentUser() user: AuthenticatedUser) {
+    return this.dashboardService.getStudentOverview(user.id);
+  }
+}

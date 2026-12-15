@@ -1,0 +1,122 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { AuthenticatedUser } from '@smart-campus/shared';
+import { AuditService } from '../src/common/services/audit.service';
+import { CloudinaryService } from '../src/common/services/cloudinary.service';
+import { IssueDiscoveryService } from '../src/modules/issues/issue-discovery.service';
+import { PublicService } from '../src/modules/public/public.service';
+import { UnionCmsController } from '../src/modules/union-cms/union-cms.controller';
+import { UnionCmsService } from '../src/modules/union-cms/union-cms.service';
+import { PrismaService } from '../src/prisma/prisma.service';
+
+const adminUser: AuthenticatedUser = {
+  id: 'admin-1',
+  email: 'admin@amu.edu.et',
+  name: 'Admin',
+  role: 'ADMIN',
+  departmentId: null,
+  isManager: false,
+};
+
+describe('UnionCms & Public Modules', () => {
+  it('validates CMS resource names and required query parameters', async () => {
+    const moduleRef = await Test.createTestingModule({
+      controllers: [UnionCmsController],
+      providers: [
+        UnionCmsService,
+        {
+          provide: PrismaService,
+          useValue: {
+            unionNewsPost: {
+              create: jest.fn().mockResolvedValue({ id: 'news-1', slug: 'campus-update' }),
+            },
+          },
+        },
+        { provide: CloudinaryService, useValue: { deleteImage: jest.fn() } },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+      ],
+    }).compile();
+
+    const controller = moduleRef.get(UnionCmsController);
+
+    await expect(controller.listResource('unknown-table')).rejects.toThrow(
+      NotFoundException,
+    );
+
+    expect(() => controller.deleteResource(adminUser, 'news', undefined, {} as never)).toThrow(
+      BadRequestException,
+    );
+
+    const resStatus = jest.fn();
+    const created = await controller.createResource(
+      adminUser,
+      'news',
+      {
+        title: 'Campus Solar Upgrade Complete',
+        summary: 'Solar battery backups are online across Main Library.',
+        category: 'Infrastructure',
+        dateLabel: 'Dec 15, 2026',
+        imageUrl: '/images/hero.jpg',
+        imageAlt: 'Campus solar panels',
+      },
+      {} as never,
+      { status: resStatus } as never,
+    );
+
+    expect(resStatus).toHaveBeenCalledWith(201);
+    expect(created).toEqual({ item: { id: 'news-1', slug: 'campus-update' } });
+  });
+
+  it('handles public union intake submissions and returns fallback overview on DB failure', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        PublicService,
+        {
+          provide: PrismaService,
+          useValue: {
+            issue: {
+              count: jest.fn().mockRejectedValue(new Error('DB connection error')),
+            },
+            unionClubProposal: {
+              create: jest.fn().mockResolvedValue({ id: 'prop-1' }),
+            },
+            unionActivity: {
+              findFirst: jest.fn().mockResolvedValue(null),
+            },
+          },
+        },
+        {
+          provide: IssueDiscoveryService,
+          useValue: { listDynamicCategories: jest.fn() },
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(PublicService);
+
+    const overview = await service.getOverview();
+    expect(overview.payload.hasLiveData).toBe(false);
+    expect(overview.cacheControl).toBe('no-store');
+
+    const proposal = await service.submitUnionIntake({
+      kind: 'club-proposal',
+      clubName: 'Robotics Guild',
+      category: 'Technology',
+      proposerName: 'Abebe Kebede',
+      proposerEmail: 'AB@AMU.EDU.ET',
+      studentIdCode: 'nsr/001/15',
+      missionSummary: 'Autonomous robotics workshops and competitions.',
+    });
+    expect(proposal).toEqual({ id: 'prop-1', status: 'PENDING' });
+
+    await expect(
+      service.submitUnionIntake({
+        kind: 'activity-registration',
+        activitySlugOrId: 'missing-event',
+        studentName: 'Abebe',
+        studentIdCode: 'NSR/001/15',
+        campus: 'Main',
+      }),
+    ).rejects.toThrow(NotFoundException);
+  });
+});

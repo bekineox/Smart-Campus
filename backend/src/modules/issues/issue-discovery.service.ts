@@ -1,0 +1,669 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  HttpException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { IssueStatus, Prisma } from '@prisma/client';
+import {
+  canViewInternalIssueData,
+  canViewIssue,
+  CORE_CATEGORIES,
+  DIAGNOSTIC_COMMENT_HEADER,
+  distanceMeters,
+  findCoreCategoryForDepartmentName,
+  getCategoryEmoji,
+  getCategoryTicketPrefix,
+  getZoneVariants,
+  humanizeCategoryKey,
+  parseDiagnosticWorkLog,
+  parseLocationHierarchy,
+  toCategoryKey,
+  type AuthenticatedUser,
+  type DiagnosticSummary,
+  type IssueCategoryOption,
+} from '@smart-campus/shared';
+import { CloudinaryService } from '../../common/services/cloudinary.service';
+import {
+  UploadValidationError,
+  validateMulterImageFile,
+  type UploadedFileLike,
+} from '../../common/utils/upload-validation';
+import { PrismaService } from '../../prisma/prisma.service';
+
+const ACTIVE_STATUSES: IssueStatus[] = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
+const NON_ALPHANUMERIC_REGEX = /[^a-z0-9\s]/g;
+const WHITESPACE_REGEX = /\s+/g;
+const TYPING_TTL_MS = 4_500;
+
+interface TypingEntry {
+  userId: string;
+  userName: string;
+  isInternal: boolean;
+  expiresAt: number;
+}
+
+function normalizeText(value: string) {
+  return value
+    .toLowerCase()
+    .replace(NON_ALPHANUMERIC_REGEX, ' ')
+    .replace(WHITESPACE_REGEX, ' ')
+    .trim();
+}
+
+function tokens(value: string, stopWords: Set<string>) {
+  return normalizeText(value)
+    .split(' ')
+    .filter((token) => token.length >= 2 && !stopWords.has(token));
+}
+
+@Injectable()
+export class IssueDiscoveryService {
+  private readonly typingStore = new Map<string, Map<string, TypingEntry>>();
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cloudinary: CloudinaryService,
+  ) {}
+
+  async findDuplicates(
+    user: AuthenticatedUser,
+    query: {
+      title?: string;
+      description?: string;
+      category?: string;
+      location?: string;
+      latitude?: string;
+      longitude?: string;
+    },
+  ) {
+    if (user.role !== 'STUDENT') {
+      throw new ForbiddenException('Only students can check duplicate reports.');
+    }
+
+    const title = query.title ?? '';
+    const description = query.description ?? '';
+    const location = query.location ?? '';
+    const latNum = query.latitude ? Number(query.latitude) : NaN;
+    const lonNum = query.longitude ? Number(query.longitude) : NaN;
+    const latitude = Number.isFinite(latNum) ? latNum : undefined;
+    const longitude = Number.isFinite(lonNum) ? lonNum : undefined;
+
+    if (!title.trim() && !location.trim() && !description.trim()) {
+      return [];
+    }
+
+    const stopWords = new Set([
+      'the',
+      'and',
+      'for',
+      'with',
+      'from',
+      'room',
+      'floor',
+      'block',
+      'building',
+      'in',
+      'at',
+      'a',
+      'an',
+    ]);
+
+    const tokenize = (v: string) => tokens(v, stopWords);
+    const overlapScore = (leftTokens: Set<string>, right: string) => {
+      const rightTokens = new Set(tokenize(right));
+      if (leftTokens.size === 0 || rightTokens.size === 0) return 0;
+      let matches = 0;
+      for (const t of rightTokens) {
+        if (leftTokens.has(t)) matches += 1;
+      }
+      return matches / Math.max(leftTokens.size, rightTokens.size);
+    };
+
+    const where: Prisma.IssueWhereInput = { status: { in: ACTIVE_STATUSES } };
+    const normalizedCategory = query.category ? toCategoryKey(query.category) : '';
+    if (normalizedCategory) {
+      where.category = { equals: normalizedCategory, mode: 'insensitive' };
+    }
+
+    const selectFields = {
+      id: true,
+      title: true,
+      description: true,
+      status: true,
+      location: true,
+      latitude: true,
+      longitude: true,
+      supportVotesCount: true,
+      affectedStudentsCount: true,
+      upvotes: { where: { userId: user.id }, select: { id: true } },
+    } as const;
+
+    const locationTermSet = new Set<string>();
+    if (location.trim()) {
+      const { buildingKey, room } = parseLocationHierarchy(location.trim());
+      if (buildingKey && buildingKey !== 'unspecified building') {
+        for (const variant of getZoneVariants(buildingKey)) {
+          locationTermSet.add(variant.toLowerCase());
+        }
+      }
+      if (room) locationTermSet.add(room.trim().toLowerCase());
+      for (const t of tokenize(location)) locationTermSet.add(t);
+    }
+
+    const locationTerms = Array.from(locationTermSet).slice(0, 8);
+    const titleTerms = Array.from(new Set(tokenize(title))).slice(0, 5);
+    const targetedClauses: Prisma.IssueWhereInput[] = [
+      ...locationTerms.map((term) => ({
+        location: { contains: term, mode: 'insensitive' as const },
+      })),
+      ...titleTerms.map((term) => ({
+        title: { contains: term, mode: 'insensitive' as const },
+      })),
+    ];
+
+    const [recentCandidates, targetedCandidates] = await Promise.all([
+      this.prisma.issue.findMany({
+        where,
+        select: selectFields,
+        orderBy: { createdAt: 'desc' },
+        take: 150,
+      }),
+      targetedClauses.length > 0
+        ? this.prisma.issue.findMany({
+            where: { ...where, OR: targetedClauses },
+            select: selectFields,
+            orderBy: { createdAt: 'desc' },
+            take: 150,
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const candidateMap = new Map<string, (typeof recentCandidates)[number]>();
+    for (const row of [...targetedCandidates, ...recentCandidates]) {
+      if (!candidateMap.has(row.id)) candidateMap.set(row.id, row);
+    }
+
+    const titleTokens = new Set(tokenize(title));
+    const locationTokens = new Set(tokenize(location));
+    const descriptionTokens = new Set(tokenize(description));
+
+    return Array.from(candidateMap.values())
+      .map((issue) => {
+        const titleScore = overlapScore(titleTokens, issue.title);
+        const locationScore = overlapScore(locationTokens, issue.location);
+        const descriptionScore = overlapScore(descriptionTokens, issue.description);
+        const distance = distanceMeters(latitude, longitude, issue.latitude, issue.longitude);
+        const coordinateScore =
+          distance === null
+            ? 0
+            : distance <= 40
+              ? 1
+              : distance <= 100
+                ? 0.75
+                : distance <= 250
+                  ? 0.45
+                  : 0;
+        const score =
+          titleScore * 0.45 +
+          locationScore * 0.3 +
+          descriptionScore * 0.15 +
+          coordinateScore * 0.1;
+
+        return {
+          issue,
+          score,
+          distanceMeters: distance === null ? null : Math.round(distance),
+          reasons: [
+            titleScore >= 0.35 ? 'similar title' : null,
+            locationScore >= 0.35 ? 'similar location' : null,
+            descriptionScore >= 0.35 ? 'similar description' : null,
+            coordinateScore >= 0.45 ? 'nearby map pin' : null,
+          ].filter((r): r is string => Boolean(r)),
+        };
+      })
+      .filter((item) => item.score >= 0.28 || item.reasons.length >= 2)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5)
+      .map((item) => ({
+        id: item.issue.id,
+        title: item.issue.title,
+        description: item.issue.description,
+        status: item.issue.status,
+        location: item.issue.location,
+        latitude: item.issue.latitude,
+        longitude: item.issue.longitude,
+        supportVotesCount: item.issue.supportVotesCount ?? 0,
+        affectedStudentsCount: item.issue.affectedStudentsCount ?? 0,
+        hasUpvoted: Boolean(item.issue.upvotes && item.issue.upvotes.length > 0),
+        duplicateScore: Math.round(item.score * 100),
+        duplicateReasons: item.reasons,
+        distanceMeters: item.distanceMeters,
+      }));
+  }
+
+  async getLocationHistory(
+    user: AuthenticatedUser,
+    query: {
+      location?: string;
+      building?: string;
+      room?: string;
+      assetId?: string;
+      category?: string;
+      excludeIssueId?: string;
+      lat?: string;
+      latitude?: string;
+      lng?: string;
+      longitude?: string;
+    },
+  ) {
+    const location = query.location ?? '';
+    const building = query.building ?? '';
+    const room = query.room ?? '';
+    const assetId = query.assetId ?? '';
+    const category = query.category ?? '';
+    const excludeIssueId = query.excludeIssueId ?? '';
+    const latRaw = query.lat ?? query.latitude;
+    const lngRaw = query.lng ?? query.longitude;
+    const latitude = latRaw && Number.isFinite(Number(latRaw)) ? Number(latRaw) : undefined;
+    const longitude = lngRaw && Number.isFinite(Number(lngRaw)) ? Number(lngRaw) : undefined;
+
+    const queryAnchor = [location, building, room].filter(Boolean).join(' ').trim();
+    if (!queryAnchor && !assetId && latitude === undefined) {
+      return { openIssues: [], recentResolved: [], totalResolvedAtLocation: 0 };
+    }
+
+    const stopWords = new Set(['the', 'and', 'for', 'in', 'at', 'of', 'near', 'by']);
+    const targetTokens = tokens(queryAnchor, stopWords);
+    const normalizedAsset = assetId.trim().toLowerCase();
+
+    const searchTermsSet = new Set<string>();
+    if (normalizedAsset) searchTermsSet.add(normalizedAsset);
+    if (room.trim()) searchTermsSet.add(room.trim().toLowerCase());
+    if (building.trim()) {
+      for (const variant of getZoneVariants(building)) {
+        searchTermsSet.add(variant.toLowerCase());
+      }
+    }
+    for (const token of targetTokens.slice(0, 6)) {
+      searchTermsSet.add(token);
+    }
+    const searchTerms = Array.from(searchTermsSet).slice(0, 10);
+
+    const baseWhere = {
+      status: { not: 'REJECTED' as const },
+      ...(category ? { category } : {}),
+    };
+
+    const selectFields = {
+      id: true,
+      title: true,
+      category: true,
+      status: true,
+      priority: true,
+      location: true,
+      latitude: true,
+      longitude: true,
+      supportVotesCount: true,
+      affectedStudentsCount: true,
+      afterImageUrl: true,
+      createdAt: true,
+      updatedAt: true,
+      assignedDepartment: { select: { name: true } },
+      upvotes: { where: { userId: user.id }, select: { id: true } },
+    } as const;
+
+    const [recentCandidates, targetedCandidates] = await Promise.all([
+      this.prisma.issue.findMany({
+        where: baseWhere,
+        select: selectFields,
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+      }),
+      searchTerms.length > 0
+        ? this.prisma.issue.findMany({
+            where: {
+              ...baseWhere,
+              OR: searchTerms.map((term) => ({
+                location: { contains: term, mode: 'insensitive' as const },
+              })),
+            },
+            select: selectFields,
+            orderBy: { createdAt: 'desc' },
+            take: 200,
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const candidateMap = new Map<string, (typeof recentCandidates)[number]>();
+    for (const row of [...targetedCandidates, ...recentCandidates]) {
+      if (!candidateMap.has(row.id)) candidateMap.set(row.id, row);
+    }
+
+    const locationOverlap = (a: string[], b: string[]) => {
+      if (a.length === 0 || b.length === 0) return 0;
+      const setA = new Set(a);
+      const setB = new Set(b);
+      let matches = 0;
+      for (const token of setA) {
+        if (setB.has(token)) matches += 1;
+      }
+      return matches / Math.min(setA.size, setB.size);
+    };
+
+    const matched = Array.from(candidateMap.values()).filter((issue) => {
+      if (excludeIssueId && issue.id === excludeIssueId) return false;
+      if (normalizedAsset && issue.location.toLowerCase().includes(normalizedAsset)) return true;
+      if (locationOverlap(targetTokens, tokens(issue.location, stopWords)) >= 0.65) return true;
+      const dist = distanceMeters(latitude, longitude, issue.latitude, issue.longitude);
+      return dist !== null && dist <= 45;
+    });
+
+    const openIssues = matched
+      .filter((i) => i.status !== 'RESOLVED')
+      .map(({ upvotes, ...rest }) => ({
+        ...rest,
+        hasUpvoted: upvotes.length > 0,
+      }));
+
+    const resolvedAll = matched.filter((i) => i.status === 'RESOLVED');
+    const recentResolvedBase = resolvedAll.slice(0, 4).map(({ upvotes: _up, ...rest }) => {
+      void _up;
+      return rest;
+    });
+
+    const diagnosticByIssueId = new Map<string, DiagnosticSummary>();
+    if ((user.role === 'STAFF' || user.role === 'ADMIN') && recentResolvedBase.length > 0) {
+      const diagComments = await this.prisma.comment
+        .findMany({
+          where: {
+            issueId: { in: recentResolvedBase.map((r) => r.id) },
+            content: { startsWith: DIAGNOSTIC_COMMENT_HEADER },
+          },
+          orderBy: { createdAt: 'desc' },
+          select: { issueId: true, content: true },
+        })
+        .catch(() => []);
+
+      for (const c of diagComments) {
+        if (diagnosticByIssueId.has(c.issueId)) continue;
+        const parsedDiag = parseDiagnosticWorkLog(c.content);
+        if (parsedDiag) diagnosticByIssueId.set(c.issueId, parsedDiag);
+      }
+    }
+
+    const recentResolved = recentResolvedBase.map((item) => ({
+      ...item,
+      ...(diagnosticByIssueId.has(item.id)
+        ? { diagnosticSummary: diagnosticByIssueId.get(item.id) }
+        : {}),
+    }));
+
+    return {
+      openIssues,
+      recentResolved,
+      totalResolvedAtLocation: resolvedAll.length,
+    };
+  }
+
+  async uploadCommentImage(file: UploadedFileLike | undefined) {
+    try {
+      const buffer = validateMulterImageFile(file, { fieldName: 'Comment image' });
+      const result = await this.cloudinary.uploadImageBuffer(buffer, 'smart-campus/comments');
+      return [{ url: result.url, publicId: result.publicId }];
+    } catch (error) {
+      if (error instanceof UploadValidationError) throw error;
+      const resolved = this.cloudinary.resolveImageUploadError(error, 'Failed to upload image');
+      throw new HttpException(resolved.message, resolved.status);
+    }
+  }
+
+  async deleteCommentImage(imageUrlRaw: unknown) {
+    const imageUrl = typeof imageUrlRaw === 'string' ? imageUrlRaw.trim() : '';
+    const publicId = this.cloudinary.extractCommentImagePublicId(imageUrl);
+    if (!publicId) {
+      throw new BadRequestException('Valid comment attachment URL is required');
+    }
+
+    const linked = await this.prisma.comment
+      .findFirst({ where: { imageUrl }, select: { id: true } })
+      .catch(() => null);
+    if (linked) {
+      throw new ConflictException('Attachment is already linked to a posted comment');
+    }
+
+    await this.cloudinary.deleteImage(publicId);
+    return { success: true, publicId };
+  }
+
+  async getTypingStatus(issueId: string, user: AuthenticatedUser) {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+      select: {
+        id: true,
+        status: true,
+        priority: true,
+        authorId: true,
+        assignedDepartmentId: true,
+        assignedStaffId: true,
+        helpers: { select: { userId: true } },
+      },
+    });
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+    if (!canViewIssue(user, issue)) {
+      throw new ForbiddenException('You do not have access to this issue.');
+    }
+
+    const includeInternal = canViewInternalIssueData(user, issue);
+    const now = Date.now();
+    const issueMap = this.typingStore.get(issueId);
+    if (!issueMap) return { typingUsers: [] };
+
+    for (const [uid, entry] of issueMap.entries()) {
+      if (entry.expiresAt <= now) issueMap.delete(uid);
+    }
+    if (issueMap.size === 0) {
+      this.typingStore.delete(issueId);
+      return { typingUsers: [] };
+    }
+
+    const typingUsers: Array<{ userId: string; userName: string }> = [];
+    for (const entry of issueMap.values()) {
+      if (entry.userId === user.id) continue;
+      if (entry.isInternal && !includeInternal) continue;
+      typingUsers.push({ userId: entry.userId, userName: entry.userName });
+    }
+    return { typingUsers };
+  }
+
+  async setTypingStatus(
+    issueId: string,
+    user: AuthenticatedUser,
+    body: { isTyping?: unknown; isInternal?: unknown },
+  ) {
+    const issue = await this.prisma.issue.findUnique({
+      where: { id: issueId },
+      select: {
+        id: true,
+        status: true,
+        priority: true,
+        authorId: true,
+        assignedDepartmentId: true,
+        assignedStaffId: true,
+        helpers: { select: { userId: true } },
+      },
+    });
+    if (!issue) {
+      throw new NotFoundException(`Issue with ID ${issueId} not found`);
+    }
+    if (!canViewIssue(user, issue)) {
+      throw new ForbiddenException('You do not have access to this issue.');
+    }
+
+    const isTyping = typeof body?.isTyping === 'boolean' ? body.isTyping : true;
+    const isInternal = body?.isInternal === true && canViewInternalIssueData(user, issue);
+
+    let issueMap = this.typingStore.get(issueId);
+    if (!isTyping) {
+      if (issueMap) {
+        issueMap.delete(user.id);
+        if (issueMap.size === 0) this.typingStore.delete(issueId);
+      }
+      return { ok: true };
+    }
+
+    if (!issueMap) {
+      issueMap = new Map<string, TypingEntry>();
+      this.typingStore.set(issueId, issueMap);
+    }
+
+    const now = Date.now();
+    for (const [uid, entry] of issueMap.entries()) {
+      if (entry.expiresAt <= now) issueMap.delete(uid);
+    }
+    issueMap.set(user.id, {
+      userId: user.id,
+      userName: user.name,
+      isInternal,
+      expiresAt: now + TYPING_TTL_MS,
+    });
+
+    return { ok: true };
+  }
+
+  async listDynamicCategories(): Promise<{
+    categories: IssueCategoryOption[];
+    reportable: IssueCategoryOption[];
+  }> {
+    const [operationalDepts, storedRules, issueCategoryGroups] = await Promise.all([
+      this.prisma.department.findMany({
+        where: { isOperational: true },
+        select: { id: true, name: true, isOperational: true },
+        orderBy: { name: 'asc' },
+      }),
+      this.prisma.categoryRoutingRule.findMany({
+        include: {
+          department: { select: { id: true, name: true, isOperational: true } },
+        },
+      }),
+      this.prisma.issue.groupBy({
+        by: ['category'],
+        _count: { _all: true },
+      }),
+    ]);
+
+    const deptById = new Map(operationalDepts.map((d) => [d.id, d]));
+    const ruleByCategory = new Map(storedRules.map((r) => [toCategoryKey(r.category), r]));
+    const map = new Map<string, IssueCategoryOption>();
+
+    for (const core of CORE_CATEGORIES) {
+      const rule = ruleByCategory.get(core.value);
+      let matchedDept: { id: string; name: string } | undefined;
+
+      if (rule?.department?.isOperational) {
+        matchedDept = { id: rule.department.id, name: rule.department.name };
+      } else if (!rule) {
+        matchedDept = operationalDepts.find((d) =>
+          core.aliases.some((alias) => alias.toLowerCase() === d.name.toLowerCase()),
+        );
+      }
+
+      const linkedIsAliasOrCustom =
+        matchedDept &&
+        (core.aliases.some((a) => a.toLowerCase() === matchedDept.name.toLowerCase()) ||
+          Boolean(rule?.department?.isOperational));
+
+      const label = linkedIsAliasOrCustom && matchedDept ? matchedDept.name : core.defaultLabel;
+
+      map.set(core.value, {
+        value: core.value,
+        label,
+        emoji: core.emoji,
+        prefix: core.prefix,
+        departmentId: matchedDept?.id ?? null,
+        departmentName: matchedDept?.name ?? null,
+        isOperational: Boolean(matchedDept),
+        isCore: true,
+        isReportable: true,
+      });
+    }
+
+    for (const dept of operationalDepts) {
+      const mappedCore = findCoreCategoryForDepartmentName(dept.name);
+      const key = mappedCore ?? toCategoryKey(dept.name);
+      if (!key) continue;
+
+      if (map.has(key)) {
+        const existing = map.get(key)!;
+        if (!existing.departmentId) {
+          map.set(key, {
+            ...existing,
+            label: dept.name,
+            departmentId: dept.id,
+            departmentName: dept.name,
+            isOperational: true,
+          });
+        }
+        continue;
+      }
+
+      const rule = ruleByCategory.get(key);
+      const effectiveDept =
+        rule?.department?.isOperational ? deptById.get(rule.department.id) ?? dept : dept;
+
+      map.set(key, {
+        value: key,
+        label: dept.name,
+        emoji: getCategoryEmoji(key),
+        prefix: getCategoryTicketPrefix(key),
+        departmentId: effectiveDept.id,
+        departmentName: effectiveDept.name,
+        isOperational: true,
+        isCore: false,
+        isReportable: true,
+      });
+    }
+
+    for (const rule of storedRules) {
+      const key = toCategoryKey(rule.category);
+      if (!key || map.has(key)) continue;
+      const activeDept = rule.department?.isOperational ? rule.department : null;
+      map.set(key, {
+        value: key,
+        label: activeDept?.name ?? humanizeCategoryKey(key),
+        emoji: getCategoryEmoji(key),
+        prefix: getCategoryTicketPrefix(key),
+        departmentId: activeDept?.id ?? null,
+        departmentName: activeDept?.name ?? null,
+        isOperational: Boolean(activeDept),
+        isCore: false,
+        isReportable: Boolean(activeDept || !rule.autoAssign),
+      });
+    }
+
+    for (const row of issueCategoryGroups) {
+      const key = toCategoryKey(row.category);
+      if (!key || map.has(key)) continue;
+      map.set(key, {
+        value: key,
+        label: humanizeCategoryKey(key),
+        emoji: getCategoryEmoji(key),
+        prefix: getCategoryTicketPrefix(key),
+        departmentId: null,
+        departmentName: null,
+        isOperational: false,
+        isCore: false,
+        isReportable: false,
+      });
+    }
+
+    const all = Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label));
+    const reportable = all.filter((c) => c.isReportable);
+
+    return { categories: all, reportable };
+  }
+}
