@@ -55,7 +55,7 @@ const SEARCH_QUICK_LINKS = [
     href: '/activities/past',
     keywords: 'past highlights archive gallery memories photos',
   },
-  { label: 'News & Official Notices', href: '/#news', keywords: 'news dispatch library notice grant dining' },
+  { label: 'News & Official Notices', href: '/news', keywords: 'news dispatch library notice grant dining' },
 ];
 
 interface LandingHeaderProps {
@@ -68,7 +68,8 @@ interface LandingHeaderProps {
     | 'activities'
     | 'services-report'
     | 'services-track'
-    | 'services-scholarships';
+    | 'services-scholarships'
+    | 'news';
 }
 
 export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
@@ -81,9 +82,9 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const isReportService = activePage === 'services-report';
   const isTrackService = activePage === 'services-track';
   const isScholarshipsService = activePage === 'services-scholarships';
+  const isNews = activePage === 'news';
   const isCommunityActive = isAcademic || isClubs || isCulture;
   const isServicesActive = isReportService || isTrackService || isScholarshipsService;
-  const sectionPrefix = isHome ? '' : '/';
   const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'community' | 'services' | null>(null);
@@ -373,8 +374,13 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             </div>
 
             <Link
-              href={`${sectionPrefix}#news`}
-              className="text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256]"
+              href="/news"
+              aria-current={isNews ? 'page' : undefined}
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
+                isNews
+                  ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                  : 'text-white'
+              }`}
             >
               News
             </Link>
@@ -612,9 +618,11 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   Scholarships &amp; Internships
                 </Link>
                 <Link
-                  href={`${sectionPrefix}#news`}
+                  href="/news"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
+                  className={`py-2 text-[18px] hover:text-[#B98256] ${
+                    isNews ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
                 >
                   News
                 </Link>

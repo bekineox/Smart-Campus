@@ -73,7 +73,7 @@ export function LandingFooter() {
           >
             Past Highlights
           </Link>
-          <Link href="/#news" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
+          <Link href="/news" className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white">
             News &amp; Notices
           </Link>
         </div>

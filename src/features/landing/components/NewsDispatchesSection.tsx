@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp, type PublicAdvisoryItem } from '@/features/landing/union-data';
 
@@ -90,16 +91,12 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
               What&apos;s happening around us.
             </h2>
           </div>
-          <a
-            href="#news"
-            onClick={(e) => {
-              e.preventDefault();
-              setExpandedId((prev) => (prev ? null : stories[0]?.id ?? null));
-            }}
+          <Link
+            href="/news"
             className="text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors duration-150 hover:text-[#83542C]"
           >
             Read All Dispatches
-          </a>
+          </Link>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -131,6 +128,14 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
               university leadership, main and engineering reading halls will remain open around the
               clock with shuttle support.
             </p>
+            <div>
+              <Link
+                href="/news/extended-24-hour-library-access"
+                className="text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C]"
+              >
+                Read full dispatch →
+              </Link>
+            </div>
           </article>
 
           {/* Editorial Stories & Official Notices (6 cols) */}
