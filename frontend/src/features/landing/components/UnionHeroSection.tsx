@@ -24,46 +24,34 @@ export function UnionHeroSection() {
     <section
       id="home"
       aria-labelledby="hero-heading"
-      className="relative flex min-h-[820px] items-end overflow-hidden bg-[#142438] text-white lg:min-h-screen"
+      className="relative overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] pt-28 pb-16 text-[#0F172A] md:pt-36 md:pb-24"
     >
-      {/* Campus Aerial / Courtyard Hero Image */}
-      <img
-        src={block.imageUrl}
-        alt={block.imageAlt}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-
-      {/* Midnight Ink Scrim for Readability */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
-      />
-
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 md:px-12 lg:grid-cols-12 lg:gap-12">
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
           animate="visible"
           variants={staggerContainer}
-          className="flex max-w-3xl flex-col gap-6"
+          className="flex flex-col gap-6 lg:col-span-6"
         >
           <motion.span
             variants={fadeUp}
-            className="text-[12px] leading-4 font-semibold uppercase tracking-[0.14em] text-[#FFEDE3]"
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-1.5 text-[12px] leading-4 font-semibold uppercase tracking-[0.1em] text-[#1D4ED8]"
           >
-            {block.eyebrow}
+            <span className="h-2 w-2 rounded-full bg-[#F97316]" aria-hidden="true" />
+            <span>{block.eyebrow}</span>
           </motion.span>
 
           <motion.h1
             id="hero-heading"
             variants={fadeUp}
-            className="font-display text-balance text-[38px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[52px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
+            className="font-display text-balance text-[38px] leading-[1.1] font-medium tracking-[-0.02em] text-[#0F172A] sm:text-[50px] md:text-[60px] md:leading-[66px] md:tracking-[-1px]"
           >
             {block.headline}
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
-            className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
+            className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#475569]"
           >
             {block.subheadline}
           </motion.p>
@@ -71,29 +59,53 @@ export function UnionHeroSection() {
           <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
             <a
               href={block.ctaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              className="pressable inline-flex items-center justify-center rounded-md bg-[#0D9488] px-7 py-3.5 text-[14px] leading-5 font-semibold tracking-[0.1px] text-white shadow-sm transition-colors duration-150 hover:bg-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] focus-visible:ring-offset-2"
             >
               {block.ctaLabel}
             </a>
             <a
               href={block.secondaryCtaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
+              className="pressable inline-flex items-center justify-center rounded-md border border-[#E2E8F0] bg-white px-7 py-3.5 text-[14px] leading-5 font-semibold tracking-[0.1px] text-[#0F172A] shadow-xs transition-colors duration-150 hover:border-[#2563EB] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
             >
               {block.secondaryCtaLabel}
             </a>
           </motion.div>
+
+          {/* Subtle Scroll Indicator */}
+          <div className="mt-4 flex items-center gap-2 text-[#475569]">
+            <span className="h-px w-8 bg-[#2563EB]" aria-hidden="true" />
+            <a
+              href="#about"
+              className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#475569] transition-colors duration-150 hover:text-[#2563EB]"
+            >
+              Scroll to explore
+            </a>
+          </div>
         </motion.div>
 
-        {/* Subtle Scroll Indicator */}
-        <div className="mt-12 flex items-center gap-2 text-[#F4F0E8]/80">
-          <span className="h-px w-8 bg-[#B98256]" aria-hidden="true" />
-          <a
-            href="#about"
-            className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] transition-colors duration-150 hover:text-[#B98256]"
-          >
-            Scroll to explore
-          </a>
-        </div>
+        <motion.div
+          initial={reduceMotion ? false : 'hidden'}
+          animate="visible"
+          variants={fadeUp}
+          className="lg:col-span-6"
+        >
+          <div className="rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-md">
+            <div className="relative overflow-hidden rounded-lg">
+              <img
+                src={block.imageUrl}
+                alt={block.imageAlt}
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 pt-3 pb-1 text-[12.5px]">
+              <span className="inline-flex items-center gap-2 font-medium text-[#0F172A]">
+                <span className="h-2 w-2 rounded-full bg-[#0D9488]" aria-hidden="true" />
+                Serving all 6 AMU Campuses
+              </span>
+              <span className="font-semibold text-[#2563EB]">Student Governance &amp; Care</span>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
