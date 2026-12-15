@@ -2,6 +2,7 @@ export const ROLE_HOME: Record<string, string> = {
   ADMIN: '/admin/dashboard',
   STAFF: '/department/dashboard',
   STUDENT: '/student/dashboard',
+  UNION_PRESIDENT: '/union-studio',
 };
 
 /**
@@ -63,6 +64,13 @@ export function resolvePostAuthDestination(
   }
 
   if (safeRedirect.startsWith('/admin') && role !== 'ADMIN') {
+    return defaultHome;
+  }
+  if (
+    safeRedirect.startsWith('/union-studio') &&
+    role !== 'UNION_PRESIDENT' &&
+    role !== 'ADMIN'
+  ) {
     return defaultHome;
   }
   if (safeRedirect.startsWith('/department') && role !== 'STAFF') {

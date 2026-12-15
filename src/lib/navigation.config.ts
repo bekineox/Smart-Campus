@@ -333,6 +333,65 @@ const studentNavigation: PortalConfig = {
   ],
 };
 
+// ─── Union Studio Navigation (President CMS) ─────────────────────────────────
+
+const unionStudioNavigation: PortalConfig = {
+  logoIcon: ShieldCheck,
+  logoText: 'Union Studio',
+  settingsHref: '/union-studio',
+  profileHref: '/union-studio',
+  groups: [
+    {
+      label: 'Editorial CMS',
+      items: [
+        {
+          label: 'Studio Overview',
+          href: '/union-studio',
+          icon: LayoutDashboard,
+          exact: true,
+          permission: 'union:cms',
+        },
+        {
+          label: 'Pages & Photos',
+          href: '/union-studio/pages',
+          icon: FileText,
+          permission: 'union:cms',
+        },
+        {
+          label: 'Newsroom Dispatch',
+          href: '/union-studio/news',
+          icon: Megaphone,
+          permission: 'union:cms',
+        },
+        {
+          label: 'Activities & Gallery',
+          href: '/union-studio/activities',
+          icon: CalendarClock,
+          permission: 'union:cms',
+        },
+        {
+          label: 'Clubs & Proposals',
+          href: '/union-studio/clubs',
+          icon: Users,
+          permission: 'union:cms',
+        },
+        {
+          label: 'Leadership Roster',
+          href: '/union-studio/leadership',
+          icon: ShieldCheck,
+          permission: 'union:cms',
+        },
+        {
+          label: 'Scholarships & Inbox',
+          href: '/union-studio/opportunities',
+          icon: GraduationCap,
+          permission: 'union:cms',
+        },
+      ],
+    },
+  ],
+};
+
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 /**
@@ -397,6 +456,9 @@ export function getNavigationForRole(
     case 'ADMIN':
       return filterConfigByPermissions(adminNavigation, 'ADMIN', options);
 
+    case 'UNION_PRESIDENT':
+      return filterConfigByPermissions(unionStudioNavigation, 'UNION_PRESIDENT', options);
+
     case 'STAFF': {
       if (!options?.isManager) {
         return filterConfigByPermissions(staffNavigation, 'STAFF', options);
@@ -429,13 +491,15 @@ export const PORTAL_HOME_BY_ROLE: Record<Role, string> = {
   ADMIN: '/admin/dashboard',
   STAFF: '/department/dashboard',
   STUDENT: '/student/dashboard',
+  UNION_PRESIDENT: '/union-studio',
 };
 
 /**
- * Returns the portal role required for `/admin/*`, `/department/*`, or `/student/*`.
+ * Returns the portal role required for `/admin/*`, `/department/*`, `/student/*`, or `/union-studio/*`.
  */
 export function getRequiredRoleForPortalPath(pathname: string): Role | null {
   if (isRouteActive(pathname, '/admin')) return 'ADMIN';
+  if (isRouteActive(pathname, '/union-studio')) return 'UNION_PRESIDENT';
   if (isRouteActive(pathname, '/department')) return 'STAFF';
   if (isRouteActive(pathname, '/student')) return 'STUDENT';
   return null;
@@ -448,6 +512,7 @@ export function getRequiredRoleForPortalPath(pathname: string): Role | null {
 export function getRequiredPermissionForRoute(pathname: string): Permission | null {
   const allItems: NavItem[] = [
     ...adminNavigation.groups.flatMap((g) => g.items),
+    ...unionStudioNavigation.groups.flatMap((g) => g.items),
     ...staffNavigation.groups.flatMap((g) => g.items),
     ...staffManagerTeamGroup.items,
     ...studentNavigation.groups.flatMap((g) => g.items),

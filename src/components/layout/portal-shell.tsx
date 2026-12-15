@@ -18,7 +18,7 @@ import {
 } from '@/lib/navigation.config';
 import { hasPermission } from '@/lib/permissions';
 
-type PortalRole = 'ADMIN' | 'STAFF' | 'STUDENT';
+type PortalRole = 'ADMIN' | 'STAFF' | 'STUDENT' | 'UNION_PRESIDENT';
 
 const ROLE_DASHBOARD_HOME = PORTAL_HOME_BY_ROLE;
 
@@ -28,11 +28,15 @@ interface ManagerRouteRule {
 }
 
 interface PortalShellProps {
-  requiredRole: PortalRole;
+  requiredRole: PortalRole | ReadonlyArray<PortalRole>;
   maxWidth?: boolean;
   managerOnlyRoutes?: ReadonlyArray<ManagerRouteRule>;
   nonManagerFallbackRoute?: string;
   children: React.ReactNode;
+}
+
+function isRoleAllowed(role: string, required: PortalRole | ReadonlyArray<PortalRole>): boolean {
+  return Array.isArray(required) ? required.includes(role as PortalRole) : role === required;
 }
 
 /**
@@ -84,7 +88,7 @@ export function PortalShell({
       const isManager = Boolean(profile.isManager);
       setVerifiedAccess({ role: profile.role, isManager });
 
-      if (profile.role !== requiredRole) {
+      if (!isRoleAllowed(profile.role, requiredRole)) {
         const homeRoute = ROLE_DASHBOARD_HOME[profile.role as PortalRole] ?? '/login';
         routerRef.current.replace(homeRoute);
         return;
@@ -96,8 +100,9 @@ export function PortalShell({
         Boolean(requiredPermission) &&
         !hasPermission(profile.role, requiredPermission!, { isManager });
 
+      const defaultRole = Array.isArray(requiredRole) ? requiredRole[0] : requiredRole;
       if ((isManagerOnlyPath && !isManager) || lacksPermission) {
-        routerRef.current.replace(nonManagerFallbackRoute ?? ROLE_DASHBOARD_HOME[requiredRole]);
+        routerRef.current.replace(nonManagerFallbackRoute ?? ROLE_DASHBOARD_HOME[defaultRole]);
       }
     }
 
@@ -115,7 +120,7 @@ export function PortalShell({
 
   const isCheckingManagerAccess = isManagerOnlyPath && verifiedAccess === null;
   const isDeniedRoleAccess =
-    verifiedAccess !== null && verifiedAccess.role !== requiredRole;
+    verifiedAccess !== null && !isRoleAllowed(verifiedAccess.role, requiredRole);
   const isDeniedPermissionAccess =
     verifiedAccess !== null &&
     Boolean(requiredPermission) &&
@@ -125,9 +130,9 @@ export function PortalShell({
   const isDeniedManagerAccess =
     isDeniedRoleAccess ||
     isDeniedPermissionAccess ||
-    (isManagerOnlyPath &&
+      (isManagerOnlyPath &&
       verifiedAccess !== null &&
-      (verifiedAccess.role !== requiredRole || !verifiedAccess.isManager));
+      (!isRoleAllowed(verifiedAccess.role, requiredRole) || !verifiedAccess.isManager));
 
   const content = isCheckingManagerAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">

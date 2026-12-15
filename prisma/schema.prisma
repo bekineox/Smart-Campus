@@ -38,8 +38,14 @@ model User {
   routingRulesUpdated CategoryRoutingRule[] @relation("RoutingRuleUpdatedBy")
   advisoriesCreated   CampusAdvisory[]      @relation("AdvisoryCreatedBy")
   slaPoliciesUpdated  SlaPolicy[]           @relation("SlaPolicyUpdatedBy")
-  systemConfigsUpdated SystemConfig[]       @relation("SystemConfigUpdatedBy")
-  assetsCreated       CampusAsset[]         @relation("AssetCreatedBy")
+  systemConfigsUpdated    SystemConfig[]       @relation("SystemConfigUpdatedBy")
+  assetsCreated           CampusAsset[]        @relation("AssetCreatedBy")
+  unionBlocksUpdated      UnionPageBlock[]     @relation("UnionBlockUpdatedBy")
+  unionNewsCreated        UnionNewsPost[]      @relation("UnionNewsCreatedBy")
+  unionActivitiesCreated  UnionActivity[]      @relation("UnionActivityCreatedBy")
+  unionClubsCreated       UnionClub[]          @relation("UnionClubCreatedBy")
+  unionLeadersCreated     UnionLeader[]        @relation("UnionLeaderCreatedBy")
+  unionOpportunitiesCreated UnionOpportunity[] @relation("UnionOpportunityCreatedBy")
 }
 
 model Comment {
@@ -321,6 +327,213 @@ model CampusAsset {
   @@index([category])
 }
 
+model UnionPageBlock {
+  id                String   @id @default(uuid())
+  pageKey           String
+  sectionKey        String
+  eyebrow           String?
+  headline          String?
+  subheadline       String?
+  body              String?
+  ctaLabel          String?
+  ctaHref           String?
+  secondaryCtaLabel String?
+  secondaryCtaHref  String?
+  imageUrl          String?
+  imagePublicId     String?
+  imageAlt          String?
+  metaJson          Json?
+  updatedById       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  updatedBy User? @relation("UnionBlockUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([pageKey, sectionKey])
+  @@index([pageKey])
+}
+
+model UnionNewsPost {
+  id             String   @id @default(uuid())
+  slug           String   @unique
+  title          String
+  summary        String
+  category       String
+  dateLabel      String
+  readTime       String   @default("3 min read")
+  authorUnit     String   @default("AMU Student Union")
+  imageUrl       String
+  imagePublicId  String?
+  imageAlt       String
+  featured       Boolean  @default(false)
+  published      Boolean  @default(true)
+  takeaways      String[] @default([])
+  bodyParagraphs String[] @default([])
+  publishedAt    DateTime @default(now())
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  createdBy User? @relation("UnionNewsCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([published, featured, publishedAt])
+}
+
+model UnionActivity {
+  id                 String   @id @default(uuid())
+  slug               String   @unique
+  title              String
+  shortTitle         String
+  summary            String
+  overviewParagraph  String
+  category           String
+  statusLabel        String   @default("Registration Open")
+  timeframe          String   @default("upcoming")
+  dateRangeBucket    String   @default("this-month")
+  dateLabel          String
+  timeLabel          String
+  venue              String
+  campusLocation     String
+  organizer          String   @default("AMU Student Union Activities Office")
+  contactEmail       String   @default("union@amu.edu.et")
+  participationModel String
+  objectives         String
+  requirements       String
+  speakers           String
+  imageUrl           String
+  imagePublicId      String?
+  imageAlt           String
+  featured           Boolean  @default(false)
+  displayMode        String   @default("row")
+  calendarMonthKey   String?
+  calendarDay        Int?
+  scheduleJson       Json?
+  published          Boolean  @default(true)
+  createdById        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  createdBy     User?                       @relation("UnionActivityCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  registrations UnionActivityRegistration[]
+
+  @@index([published, timeframe, featured])
+}
+
+model UnionActivityRegistration {
+  id            String   @id @default(uuid())
+  activityId    String
+  studentName   String
+  studentIdCode String
+  campus        String
+  email         String?
+  status        String   @default("REGISTERED")
+  createdAt     DateTime @default(now())
+
+  activity UnionActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@index([activityId, createdAt])
+}
+
+model UnionClub {
+  id              String   @id @default(uuid())
+  slug            String   @unique
+  name            String
+  category        String
+  department      String
+  statusLabel     String   @default("Open for Membership")
+  meetingSchedule String
+  memberCount     Int      @default(0)
+  description     String
+  leadContact     String
+  imageUrl        String
+  imagePublicId   String?
+  imageAlt        String
+  featured        Boolean  @default(false)
+  published       Boolean  @default(true)
+  createdById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  createdBy User? @relation("UnionClubCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([published, category])
+}
+
+model UnionClubProposal {
+  id             String   @id @default(uuid())
+  clubName       String
+  category       String
+  proposerName   String
+  proposerEmail  String
+  studentIdCode  String
+  missionSummary String
+  reviewStatus   String   @default("PENDING")
+  reviewNotes    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([reviewStatus, createdAt])
+}
+
+model UnionLeader {
+  id            String   @id @default(uuid())
+  name          String
+  roleTitle     String
+  campus        String
+  bio           String
+  photoUrl      String
+  photoPublicId String?
+  displayOrder  Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  createdBy User? @relation("UnionLeaderCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([isActive, displayOrder])
+}
+
+model UnionOpportunity {
+  id               String   @id @default(uuid())
+  slug             String   @unique
+  title            String
+  category         String
+  eligibility      String
+  sponsor          String
+  fundingOrStipend String
+  deadlineLabel    String
+  statusLabel      String   @default("Open for Applications")
+  summary          String
+  checklist        String[] @default([])
+  endorsementNote  String
+  published        Boolean  @default(true)
+  createdById      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  createdBy           User?                     @relation("UnionOpportunityCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  endorsementRequests UnionEndorsementRequest[]
+
+  @@index([published, category])
+}
+
+model UnionEndorsementRequest {
+  id            String   @id @default(uuid())
+  opportunityId String
+  studentName   String
+  studentIdCode String
+  campus        String?
+  notes         String?
+  status        String   @default("PENDING")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  opportunity UnionOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([opportunityId, status, createdAt])
+}
+
 enum AdvisoryAudience {
   ALL
   STUDENTS
@@ -345,6 +558,7 @@ enum Role {
   STUDENT
   ADMIN
   STAFF
+  UNION_PRESIDENT
 }
 
 enum StaffAvailability {

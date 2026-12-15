@@ -49,13 +49,21 @@ export async function proxy(request: NextRequest) {
     if (verified.status === 'valid') {
       const tokenRole = String(verified.payload.role ?? '').toUpperCase() as Role;
       const isRecognizedRole =
-        tokenRole === 'ADMIN' || tokenRole === 'STAFF' || tokenRole === 'STUDENT';
+        tokenRole === 'ADMIN' ||
+        tokenRole === 'STAFF' ||
+        tokenRole === 'STUDENT' ||
+        tokenRole === 'UNION_PRESIDENT';
 
       if (!isRecognizedRole) {
         return redirectToLogin(request, true);
       }
 
-      if (requiredRole && tokenRole !== requiredRole) {
+      const roleAllowed =
+        !requiredRole ||
+        tokenRole === requiredRole ||
+        (requiredRole === 'UNION_PRESIDENT' && tokenRole === 'ADMIN');
+
+      if (!roleAllowed) {
         const home = PORTAL_HOME_BY_ROLE[tokenRole] ?? '/login';
         return NextResponse.redirect(new URL(home, request.url));
       }
@@ -78,5 +86,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/department/:path*', '/student/:path*'],
+  matcher: ['/admin/:path*', '/department/:path*', '/student/:path*', '/union-studio/:path*'],
 };

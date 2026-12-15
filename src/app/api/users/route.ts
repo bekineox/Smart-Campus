@@ -69,7 +69,12 @@ export async function GET(req: Request) {
   const clauses: Prisma.UserWhereInput[] = [];
   if (statusParam === 'SUSPENDED') {
     clauses.push({ isActive: false });
-  } else if (roleParam === 'STUDENT' || roleParam === 'STAFF' || roleParam === 'ADMIN') {
+  } else if (
+    roleParam === 'STUDENT' ||
+    roleParam === 'STAFF' ||
+    roleParam === 'ADMIN' ||
+    roleParam === 'UNION_PRESIDENT'
+  ) {
     clauses.push({ role: roleParam as Role });
   }
 
@@ -88,22 +93,31 @@ export async function GET(req: Request) {
   const where: Prisma.UserWhereInput =
     clauses.length === 0 ? {} : clauses.length === 1 ? clauses[0] : { AND: clauses };
 
-  const [total, users, allCount, studentCount, staffCount, adminCount, suspendedCount] =
-    await Promise.all([
-      prisma.user.count({ where }),
-      prisma.user.findMany({
-        where,
-        select: selectWithSessions,
-        orderBy: { createdAt: 'desc' },
-        take: limit,
-        skip,
-      }),
-      prisma.user.count(),
-      prisma.user.count({ where: { role: 'STUDENT' } }),
-      prisma.user.count({ where: { role: 'STAFF' } }),
-      prisma.user.count({ where: { role: 'ADMIN' } }),
-      prisma.user.count({ where: { isActive: false } }),
-    ]);
+  const [
+    total,
+    users,
+    allCount,
+    studentCount,
+    staffCount,
+    adminCount,
+    presidentCount,
+    suspendedCount,
+  ] = await Promise.all([
+    prisma.user.count({ where }),
+    prisma.user.findMany({
+      where,
+      select: selectWithSessions,
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      skip,
+    }),
+    prisma.user.count(),
+    prisma.user.count({ where: { role: 'STUDENT' } }),
+    prisma.user.count({ where: { role: 'STAFF' } }),
+    prisma.user.count({ where: { role: 'ADMIN' } }),
+    prisma.user.count({ where: { role: 'UNION_PRESIDENT' } }),
+    prisma.user.count({ where: { isActive: false } }),
+  ]);
 
   const totalPages = total > 0 ? Math.ceil(total / limit) : 0;
 
@@ -115,6 +129,7 @@ export async function GET(req: Request) {
       STUDENT: studentCount,
       STAFF: staffCount,
       ADMIN: adminCount,
+      UNION_PRESIDENT: presidentCount,
       SUSPENDED: suspendedCount,
     },
   });

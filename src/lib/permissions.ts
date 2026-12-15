@@ -6,10 +6,11 @@
  * `@/features/issues/utils/issue-permissions`.
  */
 
-export type Role = 'STUDENT' | 'STAFF' | 'ADMIN';
+export type Role = 'STUDENT' | 'STAFF' | 'ADMIN' | 'UNION_PRESIDENT';
 
 export type Permission =
   | 'manage'
+  | 'union:cms'
   | 'users:manage'
   | 'departments:manage'
   | 'announcements:manage'
@@ -39,6 +40,10 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     'comments:create',
     'upvotes:cast',
   ]),
+  UNION_PRESIDENT: new Set<Permission>([
+    'union:cms',
+    'announcements:manage',
+  ]),
   STAFF: new Set<Permission>([
     'issues:view-assigned',
     'issues:update',
@@ -47,6 +52,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   ]),
   ADMIN: new Set<Permission>([
     'manage',
+    'union:cms',
     'users:manage',
     'departments:manage',
     'announcements:manage',

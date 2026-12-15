@@ -111,11 +111,10 @@ export async function deleteImagesBulk(publicIds: string[]): Promise<void> {
   }
 }
 
-/**
- * Extracts a Cloudinary `public_id` ONLY for uploaded comment attachments inside
- * the `smart-campus/comments/` folder so arbitrary asset deletion is impossible.
- */
-export function extractCommentImagePublicId(imageUrl?: string | null): string | null {
+function extractCloudinaryFolderPublicId(
+  imageUrl: string | null | undefined,
+  folderMarker: string
+): string | null {
   if (!imageUrl || typeof imageUrl !== 'string') return null;
   try {
     const parsed = new URL(imageUrl);
@@ -125,7 +124,6 @@ export function extractCommentImagePublicId(imageUrl?: string | null): string | 
     if (uploadIdx === -1) return null;
 
     const rest = parsed.pathname.slice(uploadIdx + uploadMarker.length);
-    const folderMarker = 'smart-campus/comments/';
     const folderIdx = rest.indexOf(folderMarker);
     if (folderIdx === -1) return null;
 
@@ -135,6 +133,22 @@ export function extractCommentImagePublicId(imageUrl?: string | null): string | 
   } catch {
     return null;
   }
+}
+
+/**
+ * Extracts a Cloudinary `public_id` ONLY for uploaded comment attachments inside
+ * the `smart-campus/comments/` folder so arbitrary asset deletion is impossible.
+ */
+export function extractCommentImagePublicId(imageUrl?: string | null): string | null {
+  return extractCloudinaryFolderPublicId(imageUrl, 'smart-campus/comments/');
+}
+
+/**
+ * Extracts a Cloudinary `public_id` ONLY for Union Studio assets uploaded inside
+ * the `smart-campus/union/` folder.
+ */
+export function extractUnionMediaPublicId(imageUrl?: string | null): string | null {
+  return extractCloudinaryFolderPublicId(imageUrl, 'smart-campus/union/');
 }
 
 function getErrorMessage(error: unknown): string {

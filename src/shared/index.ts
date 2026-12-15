@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 // Enums (Mirrored from Prisma Schema)
-export const RoleEnum = z.enum(['STUDENT', 'ADMIN', 'STAFF']);
+export const RoleEnum = z.enum(['STUDENT', 'ADMIN', 'STAFF', 'UNION_PRESIDENT']);
 export const StaffAvailabilityEnum = z.enum(['AVAILABLE', 'ON_SITE', 'OFF_DUTY']);
 export type StaffAvailability = z.infer<typeof StaffAvailabilityEnum>;
 export const PriorityEnum = z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);

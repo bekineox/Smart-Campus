@@ -3,7 +3,7 @@ import { randomBytes, createHmac } from 'crypto';
 import type { NextResponse } from 'next/server';
 import { prisma } from './prisma';
 
-type Role = 'STUDENT' | 'ADMIN' | 'STAFF';
+type Role = 'STUDENT' | 'ADMIN' | 'STAFF' | 'UNION_PRESIDENT';
 
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;

@@ -8,7 +8,7 @@ import { normalizeEmail } from '@/lib/auth-service';
 import { createAuditLog } from '@/lib/audit';
 import { notifyDepartmentManagers } from '@/features/notifications/services/notification.service';
 
-const RoleSchema = z.enum(['STUDENT', 'STAFF', 'ADMIN']);
+const RoleSchema = z.enum(['STUDENT', 'STAFF', 'ADMIN', 'UNION_PRESIDENT']);
 
 const UpdateUserScopeSchema = z
   .object({

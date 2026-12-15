@@ -43,6 +43,18 @@ async function main() {
   });
   console.log(`  ✅ Admin: ${admin.email}`);
 
+  const unionPresident = await prisma.user.upsert({
+    where: { email: 'president@amu.edu.et' },
+    update: { password: hashedPassword, role: 'UNION_PRESIDENT' },
+    create: {
+      email: 'president@amu.edu.et',
+      password: hashedPassword,
+      name: 'Student Union President',
+      role: 'UNION_PRESIDENT',
+    },
+  });
+  console.log(`  ✅ Union President: ${unionPresident.email}`);
+
   const staffWater = await prisma.user.upsert({
     where: { email: 'staff.water@university.edu' },
     update: { password: hashedPassword },
