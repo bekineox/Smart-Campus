@@ -219,17 +219,6 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             >
               Home
             </Link>
-            <Link
-              href="/about"
-              aria-current={isAbout ? 'page' : undefined}
-              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
-                isAbout
-                  ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
-                  : 'text-white'
-              }`}
-            >
-              About
-            </Link>
 
             {/* Dropdown: Community */}
             <NavDropdownMenu
@@ -327,6 +316,17 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
               }`}
             >
               News
+            </Link>
+            <Link
+              href="/about"
+              aria-current={isAbout ? 'page' : undefined}
+              className={`text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] ${
+                isAbout
+                  ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                  : 'text-white'
+              }`}
+            >
+              About
             </Link>
           </nav>
 
@@ -476,15 +476,6 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 >
                   Home
                 </Link>
-                <Link
-                  href="/about"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className={`py-2 text-[18px] hover:text-[#B98256] ${
-                    isAbout ? 'text-[#B98256]' : 'text-[#F4F0E8]'
-                  }`}
-                >
-                  About
-                </Link>
                 <span className="pt-2 text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                   Community
                 </span>
@@ -569,6 +560,15 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   }`}
                 >
                   News
+                </Link>
+                <Link
+                  href="/about"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className={`py-2 text-[18px] hover:text-[#B98256] ${
+                    isAbout ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
+                >
+                  About
                 </Link>
                 <div className="mt-4 space-y-2.5 border-t border-[#38485D] pt-6">
                   <Link
