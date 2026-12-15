@@ -15,6 +15,7 @@ import {
   STUDENT_OPPORTUNITIES,
   StudentOpportunityItem,
 } from '../services-data';
+import { mergeOpportunitiesWithCms, useUnionContent } from '../useUnionContent';
 
 function getOpportunityBadgeClasses(status: StudentOpportunityItem['statusLabel']): string {
   switch (status) {
@@ -28,6 +29,11 @@ function getOpportunityBadgeClasses(status: StudentOpportunityItem['statusLabel'
 }
 
 export function ScholarshipsDirectorySection() {
+  const { opportunities: liveOpportunities } = useUnionContent();
+  const allOpportunities = useMemo(
+    () => mergeOpportunitiesWithCms(STUDENT_OPPORTUNITIES, liveOpportunities),
+    [liveOpportunities]
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [eligibility, setEligibility] = useState<'all' | EligibilityLevel>('all');
@@ -52,7 +58,7 @@ export function ScholarshipsDirectorySection() {
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return STUDENT_OPPORTUNITIES.filter((item) => {
+    return allOpportunities.filter((item) => {
       const matchesQuery =
         !q ||
         item.title.toLowerCase().includes(q) ||
@@ -63,7 +69,7 @@ export function ScholarshipsDirectorySection() {
       const matchesSaved = !savedOnly || savedIds.includes(item.id);
       return matchesQuery && matchesCategory && matchesEligibility && matchesSaved;
     });
-  }, [searchQuery, activeCategory, eligibility, savedOnly, savedIds]);
+  }, [allOpportunities, searchQuery, activeCategory, eligibility, savedOnly, savedIds]);
 
   const toggleSave = (id: string) => {
     setSavedIds((prev) =>
@@ -86,9 +92,25 @@ export function ScholarshipsDirectorySection() {
   const handleEndorsementSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeOpportunity || !endorseName.trim() || !endorseStudentId.trim()) return;
+
+    const cleanName = endorseName.trim();
+    const cleanId = endorseStudentId.trim().toUpperCase();
     setEndorseConfirmation(
-      `Endorsement request queued for ${endorseName.trim()} (${endorseStudentId.trim().toUpperCase()}) for ${activeOpportunity.title}. Pickup notice will be sent within 48 hours.`
+      `Endorsement request queued for ${cleanName} (${cleanId}) for ${activeOpportunity.title}. Pickup notice will be sent within 48 hours.`
     );
+
+    if (typeof fetch === 'function') {
+      void fetch('/api/public/union-intake', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'endorsement-request',
+          opportunitySlugOrId: activeOpportunity.id,
+          studentName: cleanName,
+          studentIdCode: cleanId,
+        }),
+      }).catch(() => {});
+    }
   };
 
   return (

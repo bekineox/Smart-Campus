@@ -8,6 +8,7 @@ import { MissionValuesAndMandate } from '@/features/landing/components/MissionVa
 import { LeadershipAndGovernance } from '@/features/landing/components/LeadershipAndGovernance';
 import { AboutImpactAndCta } from '@/features/landing/components/AboutImpactAndCta';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
+import { UnionContentProvider } from '@/features/landing/useUnionContent';
 
 interface PublicOverviewStatsResponse {
   hasLiveData?: boolean;
@@ -45,21 +46,23 @@ export function AboutPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
-        <LandingHeader activePage="about" />
+      <UnionContentProvider>
+        <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+          <LandingHeader activePage="about" />
 
-        <main>
-          <AboutHeroAndStory />
-          <MissionValuesAndMandate />
-          <LeadershipAndGovernance />
-          <AboutImpactAndCta
-            resolvedIssuesCount={resolvedIssuesCount}
-            openIssuesCount={openIssuesCount}
-          />
-        </main>
+          <main>
+            <AboutHeroAndStory />
+            <MissionValuesAndMandate />
+            <LeadershipAndGovernance />
+            <AboutImpactAndCta
+              resolvedIssuesCount={resolvedIssuesCount}
+              openIssuesCount={openIssuesCount}
+            />
+          </main>
 
-        <LandingFooter />
-      </div>
+          <LandingFooter />
+        </div>
+      </UnionContentProvider>
     </MotionConfig>
   );
 }

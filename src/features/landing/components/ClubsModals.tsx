@@ -182,7 +182,25 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!orgName.trim() || !mission.trim()) return;
-    setSubmittedName(orgName.trim());
+
+    const trimmedName = orgName.trim();
+    setSubmittedName(trimmedName);
+
+    if (typeof fetch === 'function') {
+      void fetch('/api/public/union-intake', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'club-proposal',
+          clubName: trimmedName,
+          category,
+          proposerName: 'Student Proposer',
+          proposerEmail: 'student@amu.edu.et',
+          studentIdCode: 'AMU/PROPOSAL',
+          missionSummary: mission.trim(),
+        }),
+      }).catch(() => {});
+    }
   };
 
   return (

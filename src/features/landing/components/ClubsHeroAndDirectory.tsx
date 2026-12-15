@@ -10,17 +10,32 @@ import {
   type StudentOrgProfile,
 } from '@/features/landing/clubs-data';
 import { fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { mergeClubsWithCms, useUnionBlock, useUnionContent } from '@/features/landing/useUnionContent';
 
 interface ClubsHeroAndDirectoryProps {
   onSelectOrg: (org: StudentOrgProfile) => void;
   onOpenRegister: () => void;
 }
 
+const DEFAULT_CLUBS_HERO = {
+  headline: 'Find your people. Build your community.',
+  subheadline:
+    'Discover student-led societies, technical guilds, cultural circles, and service organizations open to every Arba Minch University student.',
+  imageUrl: '/images/union/clubs-hero.jpg',
+  imageAlt: 'Arba Minch University student clubs fair on campus lawn',
+};
+
 export function ClubsHeroAndDirectory({
   onSelectOrg,
   onOpenRegister,
 }: ClubsHeroAndDirectoryProps) {
   const reduceMotion = useReducedMotion();
+  const { clubs: liveClubs } = useUnionContent();
+  const clubsHero = useUnionBlock('community-clubs', 'hero', DEFAULT_CLUBS_HERO);
+  const allOrganizations = useMemo(
+    () => mergeClubsWithCms(STUDENT_ORGANIZATIONS, liveClubs),
+    [liveClubs]
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -28,7 +43,7 @@ export function ClubsHeroAndDirectory({
 
   const filteredOrgs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return STUDENT_ORGANIZATIONS.filter((org) => {
+    return allOrganizations.filter((org) => {
       const matchesName =
         !q ||
         org.name.toLowerCase().includes(q) ||
@@ -39,7 +54,7 @@ export function ClubsHeroAndDirectory({
       const matchesStatus = statusFilter === 'all' || org.status === statusFilter;
       return matchesName && matchesCat && matchesDept && matchesStatus;
     });
-  }, [searchQuery, activeCategory, deptFilter, statusFilter]);
+  }, [allOrganizations, searchQuery, activeCategory, deptFilter, statusFilter]);
 
   const featuredOrgs = filteredOrgs.filter((org) => org.featured);
   const directoryOrgs = filteredOrgs.filter((org) => !org.featured);
@@ -59,8 +74,8 @@ export function ClubsHeroAndDirectory({
         className="relative flex min-h-[80vh] items-end overflow-hidden bg-[#142438] text-white"
       >
         <img
-          src="/images/union/clubs-hero.jpg"
-          alt="Arba Minch University student clubs fair on campus lawn"
+          src={clubsHero.imageUrl}
+          alt={clubsHero.imageAlt}
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div
@@ -108,17 +123,14 @@ export function ClubsHeroAndDirectory({
               variants={fadeUp}
               className="font-display text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
             >
-              Find your people.
-              <br />
-              Build your community.
+              {clubsHero.headline}
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
               className="max-w-2xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
             >
-              Discover the communities, organizations and student groups that make university life
-              more meaningful.
+              {clubsHero.subheadline}
             </motion.p>
 
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">

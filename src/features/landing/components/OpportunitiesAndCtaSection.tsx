@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { fadeUp } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 const OPPORTUNITY_ROWS = [
   {
@@ -28,8 +29,18 @@ const OPPORTUNITY_ROWS = [
   },
 ];
 
+const DEFAULT_CTA_BLOCK = {
+  headline: 'The university is ours to shape.',
+  subheadline: 'Connect, participate and make your voice count.',
+  ctaLabel: 'Join the Union',
+  ctaHref: '/register',
+  secondaryCtaLabel: 'Sign in to Portal',
+  secondaryCtaHref: '/login',
+};
+
 export function OpportunitiesAndCtaSection() {
   const reduceMotion = useReducedMotion();
+  const ctaBlock = useUnionBlock('home', 'cta', DEFAULT_CTA_BLOCK);
 
   return (
     <>
@@ -111,23 +122,23 @@ export function OpportunitiesAndCtaSection() {
             id="join-heading"
             className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
           >
-            The university is ours to shape.
+            {ctaBlock.headline}
           </h2>
           <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]">
-            Connect, participate and make your voice count.
+            {ctaBlock.subheadline}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
-              href="/register"
+              href={ctaBlock.ctaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
-              Join the Union
+              {ctaBlock.ctaLabel}
             </Link>
             <Link
-              href="/login"
+              href={ctaBlock.secondaryCtaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
             >
-              Sign in to Portal
+              {ctaBlock.secondaryCtaLabel}
             </Link>
           </div>
         </motion.div>

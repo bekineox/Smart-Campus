@@ -10,6 +10,7 @@ import {
   RegisterClubModal,
 } from '@/features/landing/components/ClubsModals';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
+import { UnionContentProvider } from '@/features/landing/useUnionContent';
 import type { StudentOrgProfile } from '@/features/landing/clubs-data';
 
 export function CommunityClubsPage() {
@@ -18,22 +19,24 @@ export function CommunityClubsPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
-        <LandingHeader activePage="community-clubs" />
+      <UnionContentProvider>
+        <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+          <LandingHeader activePage="community-clubs" />
 
-        <main>
-          <ClubsHeroAndDirectory
-            onSelectOrg={(org) => setSelectedOrg(org)}
-            onOpenRegister={() => setRegisterOpen(true)}
-          />
-          <ClubsMembershipAndCta onOpenRegister={() => setRegisterOpen(true)} />
-        </main>
+          <main>
+            <ClubsHeroAndDirectory
+              onSelectOrg={(org) => setSelectedOrg(org)}
+              onOpenRegister={() => setRegisterOpen(true)}
+            />
+            <ClubsMembershipAndCta onOpenRegister={() => setRegisterOpen(true)} />
+          </main>
 
-        <OrganizationProfileModal org={selectedOrg} onClose={() => setSelectedOrg(null)} />
-        <RegisterClubModal isOpen={registerOpen} onClose={() => setRegisterOpen(false)} />
+          <OrganizationProfileModal org={selectedOrg} onClose={() => setSelectedOrg(null)} />
+          <RegisterClubModal isOpen={registerOpen} onClose={() => setRegisterOpen(false)} />
 
-        <LandingFooter />
-      </div>
+          <LandingFooter />
+        </div>
+      </UnionContentProvider>
     </MotionConfig>
   );
 }

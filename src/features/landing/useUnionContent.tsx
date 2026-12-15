@@ -1,0 +1,331 @@
+'use client';
+
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { ActivityCategory, ActivityStatus, CampusActivityItem } from './activities-data';
+import { CLUB_DIRECTORY_CATEGORIES, type StudentOrgProfile } from './clubs-data';
+import { NewsArticleItem, NewsCategory } from './news-data';
+import { EligibilityLevel, OpportunityCategory, StudentOpportunityItem } from './services-data';
+
+export interface LivePageBlock {
+  id: string;
+  pageKey: string;
+  sectionKey: string;
+  eyebrow: string | null;
+  headline: string | null;
+  subheadline: string | null;
+  body: string | null;
+  ctaLabel: string | null;
+  ctaHref: string | null;
+  secondaryCtaLabel: string | null;
+  secondaryCtaHref: string | null;
+  imageUrl: string | null;
+  imageAlt: string | null;
+}
+
+export interface LiveNewsRecord {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  category: string;
+  dateLabel: string;
+  readTime: string;
+  authorUnit: string;
+  imageUrl: string;
+  imageAlt: string;
+  featured: boolean;
+  takeaways: string[];
+  bodyParagraphs: string[];
+  publishedAt: string;
+}
+
+export interface LiveActivityRecord {
+  id: string;
+  slug: string;
+  title: string;
+  shortTitle: string;
+  summary: string;
+  overviewParagraph: string;
+  category: string;
+  statusLabel: string;
+  timeframe: string;
+  dateRangeBucket: string;
+  dateLabel: string;
+  timeLabel: string;
+  venue: string;
+  campusLocation: string;
+  organizer: string;
+  contactEmail: string;
+  participationModel: string;
+  objectives: string;
+  requirements: string;
+  speakers: string;
+  imageUrl: string;
+  imageAlt: string;
+  featured: boolean;
+  displayMode: string;
+  calendarMonthKey?: string | null;
+  calendarDay?: number | null;
+}
+
+export interface LiveClubRecord {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  department: string;
+  statusLabel: string;
+  meetingSchedule: string;
+  memberCount: number;
+  description: string;
+  leadContact: string;
+  imageUrl: string;
+  imageAlt: string;
+  featured: boolean;
+}
+
+export interface LiveLeaderRecord {
+  id: string;
+  name: string;
+  roleTitle: string;
+  campus: string;
+  bio: string;
+  photoUrl: string;
+  displayOrder: number;
+}
+
+export interface LiveOpportunityRecord {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  eligibility: string;
+  sponsor: string;
+  fundingOrStipend: string;
+  deadlineLabel: string;
+  statusLabel: string;
+  summary: string;
+  checklist: string[];
+  endorsementNote: string;
+}
+
+export interface UnionContentState {
+  hasLiveData: boolean;
+  blocks: readonly LivePageBlock[];
+  news: readonly LiveNewsRecord[];
+  activities: readonly LiveActivityRecord[];
+  clubs: readonly LiveClubRecord[];
+  leaders: readonly LiveLeaderRecord[];
+  opportunities: readonly LiveOpportunityRecord[];
+}
+
+const DEFAULT_STATE: UnionContentState = {
+  hasLiveData: false,
+  blocks: [],
+  news: [],
+  activities: [],
+  clubs: [],
+  leaders: [],
+  opportunities: [],
+};
+
+const UnionContentContext = createContext<UnionContentState>(DEFAULT_STATE);
+
+export function UnionContentProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<UnionContentState>(DEFAULT_STATE);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+    const controller = new AbortController();
+
+    fetch('/api/public/union-content', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: Partial<UnionContentState> | null) => {
+        if (controller.signal.aborted || !payload || !payload.hasLiveData) return;
+        setState({
+          hasLiveData: true,
+          blocks: Array.isArray(payload.blocks) ? payload.blocks : [],
+          news: Array.isArray(payload.news) ? payload.news : [],
+          activities: Array.isArray(payload.activities) ? payload.activities : [],
+          clubs: Array.isArray(payload.clubs) ? payload.clubs : [],
+          leaders: Array.isArray(payload.leaders) ? payload.leaders : [],
+          opportunities: Array.isArray(payload.opportunities) ? payload.opportunities : [],
+        });
+      })
+      .catch(() => {
+        // Fallback to static editorial defaults cleanly
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <UnionContentContext.Provider value={state}>{children}</UnionContentContext.Provider>
+  );
+}
+
+export function useUnionContent(): UnionContentState {
+  return useContext(UnionContentContext);
+}
+
+export interface BlockFallback {
+  eyebrow?: string;
+  headline?: string;
+  subheadline?: string;
+  body?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  secondaryCtaLabel?: string;
+  secondaryCtaHref?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+}
+
+export function useUnionBlock<T extends BlockFallback>(
+  pageKey: string,
+  sectionKey: string,
+  fallback: T
+): T {
+  const { blocks } = useUnionContent();
+  return useMemo(() => {
+    const match = blocks.find(
+      (b) => b.pageKey === pageKey && b.sectionKey === sectionKey
+    );
+    if (!match) return fallback;
+    return {
+      ...fallback,
+      eyebrow: match.eyebrow || fallback.eyebrow,
+      headline: match.headline || fallback.headline,
+      subheadline: match.subheadline || fallback.subheadline,
+      body: match.body || fallback.body,
+      ctaLabel: match.ctaLabel || fallback.ctaLabel,
+      ctaHref: match.ctaHref || fallback.ctaHref,
+      secondaryCtaLabel: match.secondaryCtaLabel || fallback.secondaryCtaLabel,
+      secondaryCtaHref: match.secondaryCtaHref || fallback.secondaryCtaHref,
+      imageUrl: match.imageUrl || fallback.imageUrl,
+      imageAlt: match.imageAlt || fallback.imageAlt,
+    };
+  }, [blocks, pageKey, sectionKey, fallback]);
+}
+
+export function mergeNewsWithCms(
+  defaults: readonly NewsArticleItem[],
+  live: readonly LiveNewsRecord[]
+): NewsArticleItem[] {
+  if (!live || live.length === 0) return [...defaults];
+  const mapped: NewsArticleItem[] = live.map((item) => ({
+    slug: item.slug,
+    title: item.title,
+    summary: item.summary,
+    category: (item.category as NewsCategory) || 'Union Update',
+    dateLabel: item.dateLabel,
+    isoDate: item.publishedAt.slice(0, 10),
+    readTime: item.readTime || '3 min read',
+    authorUnit: item.authorUnit || 'AMU Student Union',
+    featured: item.featured,
+    image: item.imageUrl,
+    imageAlt: item.imageAlt,
+    takeaways: item.takeaways.length > 0 ? item.takeaways : [item.summary],
+    body: item.bodyParagraphs.length > 0 ? item.bodyParagraphs : [item.summary],
+  }));
+  const seen = new Set(mapped.map((m) => m.slug));
+  return [...mapped, ...defaults.filter((d) => !seen.has(d.slug))];
+}
+
+export function mergeActivitiesWithCms(
+  defaults: readonly CampusActivityItem[],
+  live: readonly LiveActivityRecord[]
+): CampusActivityItem[] {
+  if (!live || live.length === 0) return [...defaults];
+  const mapped: CampusActivityItem[] = live.map((item) => ({
+    slug: item.slug,
+    title: item.title,
+    shortTitle: item.shortTitle,
+    summary: item.summary,
+    overviewParagraph: item.overviewParagraph,
+    category: (item.category as ActivityCategory) || 'Cultural Events',
+    status: (item.statusLabel as ActivityStatus) || 'Registration Open',
+    timeframe: item.timeframe === 'past' ? 'past' : 'upcoming',
+    dateRangeBucket:
+      item.dateRangeBucket === 'this-week' || item.dateRangeBucket === 'next-month'
+        ? item.dateRangeBucket
+        : 'this-month',
+    dateLabel: item.dateLabel,
+    timeLabel: item.timeLabel,
+    venue: item.venue,
+    campusLocation: item.campusLocation,
+    organizer: item.organizer,
+    contactEmail: item.contactEmail,
+    participationModel: item.participationModel,
+    objectives: item.objectives,
+    requirements: item.requirements,
+    speakers: item.speakers,
+    image: item.imageUrl,
+    imageAlt: item.imageAlt,
+    featured: item.featured,
+    displayMode: item.displayMode === 'compact' ? 'compact' : 'row',
+    schedule: [],
+  }));
+  const seen = new Set(mapped.map((m) => m.slug));
+  return [...mapped, ...defaults.filter((d) => !seen.has(d.slug))];
+}
+
+export function mergeClubsWithCms(
+  defaults: readonly StudentOrgProfile[],
+  live: readonly LiveClubRecord[]
+): StudentOrgProfile[] {
+  if (!live || live.length === 0) return [...defaults];
+  const validCategories = new Set<string>(CLUB_DIRECTORY_CATEGORIES.map((c) => c.value));
+  const mapped: StudentOrgProfile[] = live.map((club) => ({
+    id: club.id,
+    name: club.name,
+    logo: club.name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? '')
+      .join(''),
+    cover: club.imageUrl,
+    category: (validCategories.has(club.category)
+      ? club.category
+      : 'Academic Clubs') as StudentOrgProfile['category'],
+    dept: 'cross',
+    deptLabel: club.department,
+    status: club.statusLabel.toLowerCase().includes('selective') ? 'selective' : 'open',
+    statusLabel: club.statusLabel,
+    subLabel: `${club.category} · ${club.meetingSchedule}`,
+    memberLabel: `${club.memberCount || 30}+ active members`,
+    description: club.description,
+    about: club.description,
+    contact: club.leadContact,
+    requirements: 'Open to currently enrolled Arba Minch University students.',
+    featured: club.featured,
+  }));
+  const seen = new Set(mapped.map((m) => m.name.toLowerCase()));
+  return [...mapped, ...defaults.filter((d) => !seen.has(d.name.toLowerCase()))];
+}
+
+export function mergeOpportunitiesWithCms(
+  defaults: readonly StudentOpportunityItem[],
+  live: readonly LiveOpportunityRecord[]
+): StudentOpportunityItem[] {
+  if (!live || live.length === 0) return [...defaults];
+  const mapped: StudentOpportunityItem[] = live.map((item) => ({
+    id: item.slug || item.id,
+    title: item.title,
+    category: (item.category as OpportunityCategory) || 'Scholarships',
+    eligibility: (item.eligibility as EligibilityLevel) || 'All Students',
+    sponsor: item.sponsor,
+    fundingOrStipend: item.fundingOrStipend,
+    deadlineLabel: item.deadlineLabel,
+    statusLabel:
+      item.statusLabel === 'Closing Soon' || item.statusLabel === 'Upcoming Cycle'
+        ? item.statusLabel
+        : 'Open for Applications',
+    summary: item.summary,
+    checklist: item.checklist.length > 0 ? item.checklist : [item.endorsementNote],
+    endorsementNote: item.endorsementNote,
+  }));
+  const seen = new Set(mapped.map((m) => m.title.toLowerCase()));
+  return [...mapped, ...defaults.filter((d) => !seen.has(d.title.toLowerCase()))];
+}

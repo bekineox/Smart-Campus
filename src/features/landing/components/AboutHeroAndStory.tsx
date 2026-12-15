@@ -3,9 +3,31 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_ABOUT_HERO = {
+  eyebrow: 'About Us',
+  headline: 'More than a union. A voice for every student.',
+  subheadline:
+    'Representing students, strengthening communities and creating opportunities for a better university experience.',
+  imageUrl: '/images/union/about-hero.jpg',
+  imageAlt: 'Arba Minch University campus courtyard and architecture in morning sunlight',
+};
+
+const DEFAULT_ABOUT_STORY = {
+  eyebrow: 'OUR STORY',
+  headline: 'Built on the power of student representation.',
+  subheadline:
+    'The Arba Minch University Student Union serves as the constitutional voice of the student body—connecting students across every college, campus, and academic discipline.',
+  body: 'Guided by an elected Student Council and standing executive committees, the Union turns everyday student feedback into senate proposals, welfare initiatives, and transparent Campus Care accountability.',
+  imageUrl: '/images/union/about-story.jpg',
+  imageAlt: 'Arba Minch University student representatives discussing union governance',
+};
 
 export function AboutHeroAndStory() {
   const reduceMotion = useReducedMotion();
+  const hero = useUnionBlock('about', 'hero', DEFAULT_ABOUT_HERO);
+  const story = useUnionBlock('about', 'story', DEFAULT_ABOUT_STORY);
 
   return (
     <>
@@ -16,8 +38,8 @@ export function AboutHeroAndStory() {
         className="relative flex min-h-[75vh] items-end overflow-hidden bg-[#142438] text-white"
       >
         <img
-          src="/images/union/about-hero.jpg"
-          alt="Arba Minch University campus courtyard and architecture in morning sunlight"
+          src={hero.imageUrl}
+          alt={hero.imageAlt}
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div
@@ -55,15 +77,14 @@ export function AboutHeroAndStory() {
               variants={fadeUp}
               className="font-display text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
             >
-              More than a union. A voice for every student.
+              {hero.headline}
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
               className="max-w-2xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
             >
-              Representing students, strengthening communities and creating opportunities for a
-              better university experience.
+              {hero.subheadline}
             </motion.p>
           </motion.div>
         </div>
@@ -84,24 +105,20 @@ export function AboutHeroAndStory() {
         >
           <div className="flex flex-col gap-6 lg:col-span-5">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-              OUR STORY
+              {story.eyebrow}
             </span>
             <h2
               id="our-story-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
-              Built on the power of student representation.
+              {story.headline}
             </h2>
             <p className="text-pretty text-[18px] leading-[28px] text-[#223146]">
-              The Arba Minch University Student Union serves as the constitutional voice of the
-              student body—connecting students across every college, campus, and academic
-              discipline.
+              {story.subheadline}
             </p>
             <div className="flex flex-col gap-3 border-l-2 border-[#B98256] pl-4">
               <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
-                Guided by an elected Student Council and standing executive committees, the Union
-                turns everyday student feedback into senate proposals, welfare initiatives, and
-                transparent Campus Care accountability.
+                {story.body}
               </p>
               <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
                 Through delegated campus councils, the Union coordinates unified representation
@@ -114,8 +131,8 @@ export function AboutHeroAndStory() {
           <div className="lg:col-span-7">
             <figure className="group overflow-hidden rounded-[2px]">
               <img
-                src="/images/union/about-story.jpg"
-                alt="Arba Minch University student representatives discussing union governance"
+                src={story.imageUrl}
+                alt={story.imageAlt}
                 className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
               />
               <figcaption className="mt-4 text-[14px] leading-[22px] text-[#223146]">

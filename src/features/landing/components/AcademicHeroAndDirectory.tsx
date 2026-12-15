@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 const FEATURED_DISCIPLINES = [
   {
@@ -58,8 +59,17 @@ interface AcademicHeroAndDirectoryProps {
   onOpenInitiative: (prefillTitle?: string) => void;
 }
 
+const DEFAULT_ACAD_HERO = {
+  headline: "Think boldly. Create what's next.",
+  subheadline:
+    'Explore the communities where ideas grow, knowledge is shared and innovation becomes reality.',
+  imageUrl: '/images/union/acad-hero.jpg',
+  imageAlt: 'Ethiopian university students collaborating on software and hardware prototypes',
+};
+
 export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDirectoryProps) {
   const reduceMotion = useReducedMotion();
+  const acadHero = useUnionBlock('community-academic', 'hero', DEFAULT_ACAD_HERO);
   const [filterText, setFilterText] = useState('');
 
   const q = filterText.trim().toLowerCase();
@@ -97,8 +107,8 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
         className="relative flex min-h-[80vh] items-end overflow-hidden bg-[#142438] text-white"
       >
         <img
-          src="/images/union/acad-hero.jpg"
-          alt="Ethiopian university students collaborating on software and hardware prototypes"
+          src={acadHero.imageUrl}
+          alt={acadHero.imageAlt}
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div
@@ -146,17 +156,14 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
               variants={fadeUp}
               className="font-display text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
             >
-              Think boldly.
-              <br />
-              Create what&apos;s next.
+              {acadHero.headline}
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
               className="max-w-2xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
             >
-              Explore the communities where ideas grow, knowledge is shared and innovation becomes
-              reality.
+              {acadHero.subheadline}
             </motion.p>
 
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">

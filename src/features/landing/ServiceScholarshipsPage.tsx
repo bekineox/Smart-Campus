@@ -8,13 +8,15 @@ import { LandingFooter } from './components/LandingFooter';
 import { ScholarshipsDirectorySection } from './components/ScholarshipsDirectorySection';
 import { ScholarshipsAdvisorySection } from './components/ScholarshipsAdvisorySection';
 import { EASE_OUT } from './union-data';
+import { UnionContentProvider } from './useUnionContent';
 
 export function ServiceScholarshipsPage() {
   const reduceMotion = useReducedMotion();
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+      <UnionContentProvider>
+        <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
         <LandingHeader activePage="services-scholarships" />
         <main>
           <section className="relative flex min-h-[72vh] items-end overflow-hidden bg-[#142438] text-white">
@@ -86,6 +88,7 @@ export function ServiceScholarshipsPage() {
         </main>
         <LandingFooter />
       </div>
+      </UnionContentProvider>
     </MotionConfig>
   );
 }

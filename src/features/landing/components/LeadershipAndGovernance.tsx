@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CalendarClock, MapPin, User } from 'lucide-react';
 import { fadeUp } from '@/features/landing/union-data';
+import { useUnionContent } from '@/features/landing/useUnionContent';
 
 const EXECUTIVE_LEADERS = [
   {
@@ -70,6 +71,10 @@ const UNION_DEPARTMENTS = [
 export function LeadershipAndGovernance() {
   const reduceMotion = useReducedMotion();
   const [showOfficeHours, setShowOfficeHours] = useState(false);
+  const { leaders } = useUnionContent();
+
+  const liveFeatured = leaders.length > 0 ? leaders[0] : null;
+  const liveOfficers = leaders.length > 1 ? leaders.slice(1) : [];
 
   return (
     <>
@@ -112,30 +117,42 @@ export function LeadershipAndGovernance() {
           {/* Featured Leadership Profile */}
           <div className="mt-12 grid grid-cols-1 items-center gap-8 border-b border-[#E6E2DA] pb-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <div className="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-8 text-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B98256] bg-white font-display text-[28px] font-medium text-[#142438]">
-                  AT
+              {liveFeatured?.photoUrl ? (
+                <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
+                  <img
+                    src={liveFeatured.photoUrl}
+                    alt={`${liveFeatured.name} — ${liveFeatured.roleTitle}`}
+                    className="aspect-[4/5] w-full object-cover"
+                  />
                 </div>
-                <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#83542C]">
-                  Executive Council · Term 2026
-                </span>
-                <span className="text-[13px] text-[#223146]">
-                  Main Campus Student Center, Suite 201
-                </span>
-              </div>
+              ) : (
+                <div className="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-8 text-center">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B98256] bg-white font-display text-[28px] font-medium text-[#142438]">
+                    AT
+                  </div>
+                  <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#83542C]">
+                    Executive Council · Term 2026
+                  </span>
+                  <span className="text-[13px] text-[#223146]">
+                    Main Campus Student Center, Suite 201
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col gap-4 lg:col-span-7">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                Student Union President · Executive Office
+                {liveFeatured
+                  ? `${liveFeatured.roleTitle} · ${liveFeatured.campus}`
+                  : 'Student Union President · Executive Office'}
               </span>
               <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
-                Abebe Tadesse
+                {liveFeatured ? liveFeatured.name : 'Abebe Tadesse'}
               </h3>
               <p className="max-w-prose text-pretty text-[18px] leading-[28px] text-[#223146]">
-                A final-year Civil &amp; Water Resource Engineering delegate representing AMU
-                students on the University Senate—focused on transparent campus care, expanded
-                24-hour study access, and equitable club funding across all six campuses.
+                {liveFeatured
+                  ? liveFeatured.bio
+                  : 'A final-year Civil & Water Resource Engineering delegate representing AMU students on the University Senate—focused on transparent campus care, expanded 24-hour study access, and equitable club funding across all six campuses.'}
               </p>
               {showOfficeHours && (
                 <div className="mt-2 flex flex-wrap gap-6 border-t border-[#E6E2DA] pt-4 text-[14px] text-[#223146]">
@@ -154,7 +171,31 @@ export function LeadershipAndGovernance() {
 
           {/* Wider Leadership Team Grid */}
           <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {EXECUTIVE_LEADERS.map((leader) => (
+            {liveOfficers.length > 0
+              ? liveOfficers.map((leader) => (
+                  <article key={leader.id} className="flex flex-col gap-4">
+                    <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
+                      <img
+                        src={leader.photoUrl}
+                        alt={`${leader.name} — ${leader.roleTitle}`}
+                        className="aspect-[4/5] w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
+                        {leader.roleTitle}
+                      </span>
+                      <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438]">
+                        {leader.name}
+                      </h3>
+                      <p className="text-[13px] text-[#223146]">{leader.campus}</p>
+                      {showOfficeHours && (
+                        <p className="mt-1 text-[13px] text-[#667085]">{leader.bio}</p>
+                      )}
+                    </div>
+                  </article>
+                ))
+              : EXECUTIVE_LEADERS.map((leader) => (
               <article key={leader.id} className="flex flex-col gap-4">
                 <div className="flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-6 text-center transition-colors duration-150 hover:border-[#B98256]">
                   <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E6E2DA] bg-white font-display text-[20px] font-medium text-[#142438]">

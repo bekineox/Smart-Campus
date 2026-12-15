@@ -11,6 +11,7 @@ import { EventsActivitiesSection } from '@/features/landing/components/EventsAct
 import { NewsDispatchesSection } from '@/features/landing/components/NewsDispatchesSection';
 import { OpportunitiesAndCtaSection } from '@/features/landing/components/OpportunitiesAndCtaSection';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
+import { UnionContentProvider } from '@/features/landing/useUnionContent';
 import type { PublicAdvisoryItem } from '@/features/landing/union-data';
 
 interface PublicOverviewApiResponse {
@@ -56,24 +57,26 @@ export function LandingPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
-        <LandingHeader />
+      <UnionContentProvider>
+        <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+          <LandingHeader />
 
-        <main>
-          <UnionHeroSection />
-          <UnionAboutSection />
-          <CommunityClubsSection />
-          <RepresentationSection
-            openIssuesCount={openIssuesCount}
-            resolvedIssuesCount={resolvedIssuesCount}
-          />
-          <EventsActivitiesSection />
-          <NewsDispatchesSection advisories={liveAdvisories} />
-          <OpportunitiesAndCtaSection />
-        </main>
+          <main>
+            <UnionHeroSection />
+            <UnionAboutSection />
+            <CommunityClubsSection />
+            <RepresentationSection
+              openIssuesCount={openIssuesCount}
+              resolvedIssuesCount={resolvedIssuesCount}
+            />
+            <EventsActivitiesSection />
+            <NewsDispatchesSection advisories={liveAdvisories} />
+            <OpportunitiesAndCtaSection />
+          </main>
 
-        <LandingFooter />
-      </div>
+          <LandingFooter />
+        </div>
+      </UnionContentProvider>
     </MotionConfig>
   );
 }

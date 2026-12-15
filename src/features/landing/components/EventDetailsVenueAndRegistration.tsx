@@ -30,9 +30,24 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
     const cleanedName = studentName.trim();
     const cleanedId = studentId.trim().toUpperCase();
     if (!cleanedName || !cleanedId) return;
+
     setConfirmationPass(
       `Registration confirmed for ${cleanedName} (${cleanedId} · ${campus}). Check your university email for your entry pass.`
     );
+
+    if (typeof fetch === 'function') {
+      void fetch('/api/public/union-intake', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'activity-registration',
+          activitySlugOrId: event.slug,
+          studentName: cleanedName,
+          studentIdCode: cleanedId,
+          campus,
+        }),
+      }).catch(() => {});
+    }
   };
 
   return (

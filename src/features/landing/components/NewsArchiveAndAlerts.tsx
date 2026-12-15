@@ -4,8 +4,11 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Mail, RotateCcw, Search } from 'lucide-react';
 import { NEWS_ARTICLES, NEWS_CATEGORIES } from '../news-data';
+import { mergeNewsWithCms, useUnionContent } from '../useUnionContent';
 
 export function NewsArchiveAndAlerts() {
+  const { news: liveNews } = useUnionContent();
+  const allArticles = useMemo(() => mergeNewsWithCms(NEWS_ARTICLES, liveNews), [liveNews]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [emailInput, setEmailInput] = useState('');
@@ -13,7 +16,7 @@ export function NewsArchiveAndAlerts() {
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return NEWS_ARTICLES.filter((article) => {
+    return allArticles.filter((article) => {
       const matchesQuery =
         !q ||
         article.title.toLowerCase().includes(q) ||
@@ -22,7 +25,7 @@ export function NewsArchiveAndAlerts() {
       const matchesCategory = selectedCategory === 'all' || article.category === selectedCategory;
       return matchesQuery && matchesCategory;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [allArticles, searchQuery, selectedCategory]);
 
   const resetFilters = () => {
     setSearchQuery('');

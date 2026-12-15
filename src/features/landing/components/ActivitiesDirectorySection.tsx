@@ -9,6 +9,7 @@ import {
   CAMPUS_ACTIVITIES,
   CampusActivityItem,
 } from '../activities-data';
+import { mergeActivitiesWithCms, useUnionContent } from '../useUnionContent';
 
 function getStatusBadgeClasses(status: ActivityStatus): string {
   switch (status) {
@@ -26,14 +27,15 @@ function getStatusBadgeClasses(status: ActivityStatus): string {
 }
 
 export function ActivitiesDirectorySection() {
+  const { activities: liveActivities } = useUnionContent();
   const [searchQuery, setSearchQuery] = useState('');
   const [timeframe, setTimeframe] = useState<'upcoming' | 'all' | 'past'>('upcoming');
   const [dateRange, setDateRange] = useState<'all' | 'this-week' | 'this-month' | 'next-month'>('all');
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
   const directoryPool = useMemo(
-    () => CAMPUS_ACTIVITIES.filter((item) => !item.featured),
-    []
+    () => mergeActivitiesWithCms(CAMPUS_ACTIVITIES, liveActivities).filter((item) => !item.featured),
+    [liveActivities]
   );
 
   const filteredItems = useMemo(() => {

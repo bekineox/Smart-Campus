@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { EASE_OUT, fadeUp } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 const UNION_STATEMENTS = {
   mission:
@@ -12,9 +13,22 @@ const UNION_STATEMENTS = {
     'A unified, vibrant university community where every Arba Minch University student has direct agency in governance, innovation, and campus life.',
 } as const;
 
+const DEFAULT_ABOUT_BLOCK = {
+  eyebrow: 'THE UNION',
+  headline: 'A union built around students.',
+  subheadline:
+    'The Student Union exists to represent student interests, strengthen campus communities and create meaningful opportunities for every student.',
+  body: 'Across every college and campus at Arba Minch University, elected student leaders and council committees work alongside faculty and administration to turn student priorities into lasting institutional action.',
+  ctaLabel: 'About the Union',
+  ctaHref: '/about',
+  imageUrl: '/images/union/about-courtyard.jpg',
+  imageAlt: 'Arba Minch University students collaborating in an outdoor sunlit campus courtyard',
+};
+
 export function UnionAboutSection() {
   const reduceMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<'mission' | 'vision' | null>(null);
+  const block = useUnionBlock('home', 'about', DEFAULT_ABOUT_BLOCK);
 
   return (
     <section
@@ -31,25 +45,22 @@ export function UnionAboutSection() {
       >
         <div className="flex flex-col gap-6 lg:col-span-5">
           <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-            THE UNION
+            {block.eyebrow}
           </span>
 
           <h2
             id="about-heading"
             className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
-            A union built around students.
+            {block.headline}
           </h2>
 
           <p className="text-pretty text-[18px] leading-[28px] text-[#223146]">
-            The Student Union exists to represent student interests, strengthen campus communities
-            and create meaningful opportunities for every student.
+            {block.subheadline}
           </p>
 
           <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
-            Across every college and campus at Arba Minch University, elected student leaders and
-            council committees work alongside faculty and administration to turn student priorities
-            into lasting institutional action.
+            {block.body}
           </p>
 
           <div className="flex flex-wrap items-center gap-6 border-t border-[#E6E2DA] pt-4">
@@ -93,10 +104,10 @@ export function UnionAboutSection() {
 
           <div className="pt-1">
             <Link
-              href="/about"
+              href={block.ctaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
             >
-              About the Union
+              {block.ctaLabel}
             </Link>
           </div>
         </div>
@@ -104,8 +115,8 @@ export function UnionAboutSection() {
         <div className="lg:col-span-7">
           <figure className="group overflow-hidden rounded-[2px]">
             <img
-              src="/images/union/about-courtyard.jpg"
-              alt="Arba Minch University students collaborating in an outdoor sunlit campus courtyard"
+              src={block.imageUrl}
+              alt={block.imageAlt}
               className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
             />
             <figcaption className="mt-4 text-[14px] leading-[22px] text-[#223146]">

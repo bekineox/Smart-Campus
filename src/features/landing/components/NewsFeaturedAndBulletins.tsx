@@ -11,6 +11,7 @@ import {
   PublicOverviewResponse,
 } from '../services-data';
 import { EASE_OUT } from '../union-data';
+import { mergeNewsWithCms, useUnionContent } from '../useUnionContent';
 
 function formatAdvisoryDate(iso: string): string {
   const d = new Date(iso);
@@ -20,12 +21,14 @@ function formatAdvisoryDate(iso: string): string {
 
 export function NewsFeaturedAndBulletins() {
   const reduceMotion = useReducedMotion();
+  const { news: liveNews } = useUnionContent();
   const [advisories, setAdvisories] = useState<readonly PublicAdvisoryItem[]>(
     FALLBACK_PUBLIC_ADVISORIES
   );
   const [hasLiveFeed, setHasLiveFeed] = useState(false);
 
-  const featured = NEWS_ARTICLES.find((item) => item.featured) ?? NEWS_ARTICLES[0];
+  const articles = mergeNewsWithCms(NEWS_ARTICLES, liveNews);
+  const featured = articles.find((item) => item.featured) ?? articles[0];
 
   useEffect(() => {
     let active = true;

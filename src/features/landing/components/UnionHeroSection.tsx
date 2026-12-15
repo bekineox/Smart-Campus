@@ -2,9 +2,23 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_HERO = {
+  eyebrow: 'Arba Minch University · Student Union',
+  headline: 'Where voices become a force.',
+  subheadline: 'A community built on representation, opportunity and the power of students.',
+  ctaLabel: 'Discover the Union',
+  ctaHref: '#about',
+  secondaryCtaLabel: 'Explore Our Community',
+  secondaryCtaHref: '#community',
+  imageUrl: '/images/union/hero-campus.jpg',
+  imageAlt: 'Arba Minch University main campus courtyard and architecture',
+};
 
 export function UnionHeroSection() {
   const reduceMotion = useReducedMotion();
+  const block = useUnionBlock('home', 'hero', DEFAULT_HERO);
 
   return (
     <section
@@ -14,8 +28,8 @@ export function UnionHeroSection() {
     >
       {/* Campus Aerial / Courtyard Hero Image */}
       <img
-        src="/images/union/hero-campus.jpg"
-        alt="Arba Minch University main campus courtyard and architecture"
+        src={block.imageUrl}
+        alt={block.imageAlt}
         className="absolute inset-0 h-full w-full object-cover"
       />
 
@@ -36,7 +50,7 @@ export function UnionHeroSection() {
             variants={fadeUp}
             className="text-[12px] leading-4 font-semibold uppercase tracking-[0.14em] text-[#FFEDE3]"
           >
-            ARBA MINCH UNIVERSITY · STUDENT UNION
+            {block.eyebrow}
           </motion.span>
 
           <motion.h1
@@ -44,30 +58,28 @@ export function UnionHeroSection() {
             variants={fadeUp}
             className="font-display text-balance text-[38px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[52px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
           >
-            Where voices
-            <br />
-            become a force.
+            {block.headline}
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
             className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
           >
-            A community built on representation, opportunity and the power of students.
+            {block.subheadline}
           </motion.p>
 
           <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
             <a
-              href="#about"
+              href={block.ctaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
-              Discover the Union
+              {block.ctaLabel}
             </a>
             <a
-              href="#community"
+              href={block.secondaryCtaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
             >
-              Explore Our Community
+              {block.secondaryCtaLabel}
             </a>
           </motion.div>
         </motion.div>

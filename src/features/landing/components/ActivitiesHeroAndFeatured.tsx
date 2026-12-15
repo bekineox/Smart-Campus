@@ -6,11 +6,22 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Calendar, MapPin } from 'lucide-react';
 import { CAMPUS_ACTIVITIES } from '../activities-data';
 import { EASE_OUT, fadeUp, staggerContainer } from '../union-data';
+import { mergeActivitiesWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
+
+const DEFAULT_ACTIVITIES_HERO = {
+  headline: 'Make every moment count.',
+  subheadline:
+    "Discover what's happening across our university. From inspiring conversations to unforgettable experiences, find your next reason to participate.",
+  imageUrl: '/images/union/activities-hero.jpg',
+  imageAlt: 'Arba Minch University students gathered at an open-air campus festival',
+};
 
 export function ActivitiesHeroAndFeatured() {
   const reduceMotion = useReducedMotion();
-  const featured =
-    CAMPUS_ACTIVITIES.find((item) => item.featured) ?? CAMPUS_ACTIVITIES[0];
+  const { activities: liveActivities } = useUnionContent();
+  const hero = useUnionBlock('activities', 'hero', DEFAULT_ACTIVITIES_HERO);
+  const all = mergeActivitiesWithCms(CAMPUS_ACTIVITIES, liveActivities);
+  const featured = all.find((item) => item.featured) ?? all[0];
 
   return (
     <>
@@ -18,8 +29,8 @@ export function ActivitiesHeroAndFeatured() {
       <section className="relative flex min-h-[78vh] items-end overflow-hidden bg-[#142438] text-white">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src="/images/union/activities-hero.jpg"
-            alt="Arba Minch University students gathered at an open-air campus festival"
+            src={hero.imageUrl}
+            alt={hero.imageAlt}
             className="h-full w-full object-cover opacity-65"
           />
           <div
@@ -46,12 +57,11 @@ export function ActivitiesHeroAndFeatured() {
             </nav>
 
             <h1 className="font-display text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] lg:text-[64px] lg:leading-[70px]">
-              Make every moment count.
+              {hero.headline}
             </h1>
 
             <p className="max-w-2xl text-pretty text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
-              Discover what&apos;s happening across our university. From inspiring conversations to
-              unforgettable experiences, find your next reason to participate.
+              {hero.subheadline}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">

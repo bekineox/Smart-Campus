@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Palette, Sparkles } from 'lucide-react';
 import { EASE_OUT, fadeUp, staggerContainer } from '../union-data';
+import { useUnionBlock } from '../useUnionContent';
 
 interface CulturalFocusItem {
   id: string;
@@ -98,8 +99,18 @@ const CREATIVE_DISCIPLINES: readonly CreativeDiscipline[] = [
   },
 ] as const;
 
+const DEFAULT_CULTURE_HERO = {
+  headline: 'Celebrate culture. Express yourself. Play together.',
+  subheadline:
+    'A vibrant community where creativity, culture, talent and teamwork bring students together.',
+  imageUrl: '/images/union/culture-hero.jpg',
+  imageAlt:
+    'Students performing and celebrating culture on the Arba Minch University campus stage',
+};
+
 export function CultureAndArtsSections() {
   const reduceMotion = useReducedMotion();
+  const cultureHero = useUnionBlock('community-culture', 'hero', DEFAULT_CULTURE_HERO);
   const [selectedCulturalId, setSelectedCulturalId] = useState<string>('heritage');
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>('photography');
 
@@ -115,8 +126,8 @@ export function CultureAndArtsSections() {
       >
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
-            src="/images/union/culture-hero.jpg"
-            alt="Students performing and celebrating culture on the Arba Minch University campus stage"
+            src={cultureHero.imageUrl}
+            alt={cultureHero.imageAlt}
             className="h-full w-full object-cover opacity-55"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0B1C30]/95 via-[#142438]/75 to-[#142438]/30" />
@@ -142,11 +153,11 @@ export function CultureAndArtsSections() {
             </nav>
 
             <h1 className="font-display mb-6 text-[40px] leading-[1.1] font-bold tracking-[-0.02em] text-white sm:text-[52px] lg:text-[62px]">
-              Celebrate culture. Express yourself. Play together.
+              {cultureHero.headline}
             </h1>
 
             <p className="mb-10 max-w-2xl text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
-              A vibrant community where creativity, culture, talent and teamwork bring students together.
+              {cultureHero.subheadline}
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
