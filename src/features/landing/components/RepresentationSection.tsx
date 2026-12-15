@@ -24,7 +24,7 @@ const ADVOCACY_ROWS = [
   {
     title: 'Track reported concerns',
     description: 'Follow transparent status updates from intake through university resolution.',
-    href: '/login',
+    href: '/services/track-concerns',
   },
   {
     title: 'Connect with student representatives',

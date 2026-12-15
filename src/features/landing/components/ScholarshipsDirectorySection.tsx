@@ -1,0 +1,424 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Bookmark,
+  Calendar,
+  CheckCircle2,
+  RotateCcw,
+  Search,
+  X,
+} from 'lucide-react';
+import {
+  EligibilityLevel,
+  OPPORTUNITY_CATEGORIES,
+  STUDENT_OPPORTUNITIES,
+  StudentOpportunityItem,
+} from '../services-data';
+
+function getOpportunityBadgeClasses(status: StudentOpportunityItem['statusLabel']): string {
+  switch (status) {
+    case 'Open for Applications':
+      return 'bg-[#DEF7E8] text-[#364B41]';
+    case 'Closing Soon':
+      return 'bg-[#FFEDE3] text-[#83542C]';
+    case 'Upcoming Cycle':
+      return 'bg-[#F4F0E8] text-[#142438]';
+  }
+}
+
+export function ScholarshipsDirectorySection() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [eligibility, setEligibility] = useState<'all' | EligibilityLevel>('all');
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+
+  const [activeOpportunity, setActiveOpportunity] = useState<StudentOpportunityItem | null>(null);
+  const [endorseName, setEndorseName] = useState('');
+  const [endorseStudentId, setEndorseStudentId] = useState('');
+  const [endorseConfirmation, setEndorseConfirmation] = useState<string | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!activeOpportunity) return;
+    closeBtnRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveOpportunity(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeOpportunity]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return STUDENT_OPPORTUNITIES.filter((item) => {
+      const matchesQuery =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.sponsor.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q);
+      const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
+      const matchesEligibility = eligibility === 'all' || item.eligibility === eligibility;
+      const matchesSaved = !savedOnly || savedIds.includes(item.id);
+      return matchesQuery && matchesCategory && matchesEligibility && matchesSaved;
+    });
+  }, [searchQuery, activeCategory, eligibility, savedOnly, savedIds]);
+
+  const toggleSave = (id: string) => {
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setActiveCategory('all');
+    setEligibility('all');
+    setSavedOnly(false);
+  };
+
+  const openModal = (item: StudentOpportunityItem) => {
+    setActiveOpportunity(item);
+    setEndorseConfirmation(null);
+  };
+
+  const handleEndorsementSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeOpportunity || !endorseName.trim() || !endorseStudentId.trim()) return;
+    setEndorseConfirmation(
+      `Endorsement request queued for ${endorseName.trim()} (${endorseStudentId.trim().toUpperCase()}) for ${activeOpportunity.title}. Pickup notice will be sent within 48 hours.`
+    );
+  };
+
+  return (
+    <section
+      id="opportunities-directory"
+      aria-labelledby="opportunities-dir-heading"
+      className="border-b border-[#E6E2DA] bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-6 md:px-12">
+        {/* Heading + Search / Eligibility */}
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 lg:flex-row lg:items-end">
+          <div className="max-w-xl">
+            <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+              Pathways Directory · /services/scholarships-internships
+            </span>
+            <h2
+              id="opportunities-dir-heading"
+              className="font-display mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+            >
+              Funded pathways for AMU students.
+            </h2>
+          </div>
+
+          <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2 lg:w-auto">
+            <div className="relative">
+              <label htmlFor="opportunity-search" className="sr-only">
+                Search scholarships or internships
+              </label>
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#667085]"
+                aria-hidden="true"
+              />
+              <input
+                id="opportunity-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search grant, sponsor, field..."
+                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="opportunity-eligibility" className="sr-only">
+                Filter by student eligibility
+              </label>
+              <select
+                id="opportunity-eligibility"
+                value={eligibility}
+                onChange={(e) => setEligibility(e.target.value as 'all' | EligibilityLevel)}
+                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+              >
+                <option value="all">All Eligibility Levels</option>
+                <option value="All Students">All Students</option>
+                <option value="Undergraduate">Undergraduate</option>
+                <option value="Postgraduate">Postgraduate</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Filter Pills + Saved Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E2DA] py-5">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Opportunity categories">
+            <button
+              type="button"
+              aria-pressed={activeCategory === 'all'}
+              onClick={() => setActiveCategory('all')}
+              className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                activeCategory === 'all'
+                  ? 'bg-[#142438] text-white'
+                  : 'bg-white text-[#142438] hover:bg-[#E6E2DA]'
+              }`}
+            >
+              All Pathways
+            </button>
+            {OPPORTUNITY_CATEGORIES.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={activeCategory === category}
+                onClick={() => setActiveCategory(category)}
+                className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                  activeCategory === category
+                    ? 'bg-[#142438] text-white'
+                    : 'bg-white text-[#142438] hover:bg-[#E6E2DA]'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            aria-pressed={savedOnly}
+            onClick={() => setSavedOnly((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-[2px] border px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+              savedOnly
+                ? 'border-[#142438] bg-[#142438] text-[#B98256]'
+                : 'border-[#E6E2DA] bg-white text-[#142438] hover:border-[#B98256]'
+            }`}
+          >
+            <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Saved ({savedIds.length})</span>
+          </button>
+        </div>
+
+        {/* Results Grid */}
+        <div className="mt-5 flex items-center justify-between text-[13px] text-[#667085]">
+          <span>
+            Showing {filteredItems.length}{' '}
+            {filteredItems.length === 1 ? 'opportunity' : 'opportunities'}
+          </span>
+          {(searchQuery || activeCategory !== 'all' || eligibility !== 'all' || savedOnly) && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex items-center gap-1 font-medium text-[#83542C] hover:text-[#142438] cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset filters</span>
+            </button>
+          )}
+        </div>
+
+        {filteredItems.length === 0 ? (
+          <div
+            role="status"
+            className="mt-6 rounded-[2px] border border-[#E6E2DA] bg-white px-6 py-12 text-center"
+          >
+            <p className="font-display text-[22px] text-[#142438]">
+              No scholarships or internships match your selection.
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="pressable mt-4 inline-flex rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+            >
+              Show All Pathways
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {filteredItems.map((item) => {
+              const isSaved = savedIds.includes(item.id);
+              return (
+                <article
+                  key={item.id}
+                  className="flex flex-col justify-between gap-4 rounded-[2px] border border-[#E6E2DA] bg-white p-6"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.9px] text-[#83542C]">
+                        {item.category} · {item.eligibility}
+                      </span>
+                      <span
+                        className={`rounded-[2px] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.7px] ${getOpportunityBadgeClasses(item.statusLabel)}`}
+                      >
+                        {item.statusLabel}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display mt-2 text-[22px] leading-[28px] font-medium text-[#142438]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-[13px] font-medium text-[#364B41]">{item.sponsor}</p>
+                    <p className="mt-2.5 text-[14px] leading-[22px] text-[#667085]">
+                      {item.summary}
+                    </p>
+                  </div>
+
+                  <div className="border-t border-[#E6E2DA] pt-4">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#223146]">
+                      <span className="font-semibold">{item.fundingOrStipend}</span>
+                      <span className="inline-flex items-center gap-1 text-[#667085] tabular-nums">
+                        <Calendar className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
+                        Deadline: {item.deadlineLabel}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openModal(item)}
+                        className="pressable rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                      >
+                        View Requirements &amp; Apply Guide
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-pressed={isSaved}
+                        aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`}
+                        onClick={() => toggleSave(item.id)}
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                          isSaved
+                            ? 'border-[#B98256] bg-[#FFEDE3] text-[#83542C]'
+                            : 'border-[#E6E2DA] text-[#667085] hover:border-[#142438] hover:text-[#142438]'
+                        }`}
+                      >
+                        <Bookmark className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Opportunity Details & Endorsement Request Modal */}
+      {activeOpportunity && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="opp-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1C30]/80 p-4 backdrop-blur-xs"
+          onClick={() => setActiveOpportunity(null)}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2px] border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-2xl md:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                  {activeOpportunity.category} · Deadline {activeOpportunity.deadlineLabel}
+                </span>
+                <h3
+                  id="opp-modal-title"
+                  className="font-display mt-1 text-[24px] leading-[30px] font-medium text-[#142438]"
+                >
+                  {activeOpportunity.title}
+                </h3>
+              </div>
+              <button
+                ref={closeBtnRef}
+                type="button"
+                aria-label="Close opportunity requirements"
+                onClick={() => setActiveOpportunity(null)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] text-[#667085] hover:bg-[#F4F0E8] hover:text-[#142438] cursor-pointer"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <p className="text-[14px] leading-[22px] text-[#223146]">
+                {activeOpportunity.summary}
+              </p>
+
+              <div className="rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-4">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+                  Application Checklist
+                </p>
+                <ul className="mt-2 space-y-1.5 text-[14px] text-[#142438]">
+                  {activeOpportunity.checklist.map((step) => (
+                    <li key={step} className="flex items-start gap-2">
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#364B41]"
+                        aria-hidden="true"
+                      />
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 border-t border-[#E6E2DA] pt-2.5 text-[13px] text-[#667085]">
+                  {activeOpportunity.endorsementNote}
+                </p>
+              </div>
+
+              <form onSubmit={handleEndorsementSubmit} className="space-y-3 border-t border-[#E6E2DA] pt-4">
+                <p className="text-[13px] font-semibold text-[#142438]">
+                  Request Student Union Endorsement / Advisory Slot
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="endorse-name" className="sr-only">
+                      Your Full Name
+                    </label>
+                    <input
+                      id="endorse-name"
+                      type="text"
+                      required
+                      value={endorseName}
+                      onChange={(e) => setEndorseName(e.target.value)}
+                      placeholder="Your full name"
+                      className="w-full rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="endorse-id" className="sr-only">
+                      AMU Student ID
+                    </label>
+                    <input
+                      id="endorse-id"
+                      type="text"
+                      required
+                      value={endorseStudentId}
+                      onChange={(e) => setEndorseStudentId(e.target.value)}
+                      placeholder="AMU Student ID (e.g. AMU/1234/16)"
+                      className="w-full rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {endorseConfirmation && (
+                  <p
+                    role="status"
+                    className="rounded-[2px] bg-[#DEF7E8] p-3 text-[13px] text-[#364B41]"
+                  >
+                    {endorseConfirmation}
+                  </p>
+                )}
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    className="pressable rounded-[2px] bg-[#B98256] px-6 py-2.5 text-[14px] font-medium text-[#142438] hover:bg-[#83542C] hover:text-white cursor-pointer"
+                  >
+                    Submit Endorsement Request
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

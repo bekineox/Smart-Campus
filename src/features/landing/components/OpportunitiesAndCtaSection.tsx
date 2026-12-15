@@ -62,7 +62,7 @@ export function OpportunitiesAndCtaSection() {
             </p>
             <div className="pt-2">
               <Link
-                href="/register"
+                href="/services/scholarships-internships"
                 className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
               >
                 Explore Opportunities
@@ -74,7 +74,7 @@ export function OpportunitiesAndCtaSection() {
             {OPPORTUNITY_ROWS.map((item) => (
               <Link
                 key={item.title}
-                href="/register"
+                href="/services/scholarships-internships"
                 className="icon-nudge-group group flex items-center justify-between gap-4 py-6 transition-colors duration-150 hover:bg-[#FEFCF8]"
               >
                 <div className="flex flex-col gap-1">

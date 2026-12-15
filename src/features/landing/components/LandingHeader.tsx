@@ -36,6 +36,16 @@ const SEARCH_QUICK_LINKS = [
     keywords: 'issue report dorm water campus care',
   },
   {
+    label: 'Track Reported Concerns',
+    href: '/services/track-concerns',
+    keywords: 'track concerns status ticket progress care advisories',
+  },
+  {
+    label: 'Scholarships & Internships',
+    href: '/services/scholarships-internships',
+    keywords: 'scholarship internship competition volunteer grant funding fellowship',
+  },
+  {
     label: 'Events & Activities',
     href: '/activities',
     keywords: 'event festival hackathon athletics town hall calendar register',
@@ -46,7 +56,6 @@ const SEARCH_QUICK_LINKS = [
     keywords: 'past highlights archive gallery memories photos',
   },
   { label: 'News & Official Notices', href: '/#news', keywords: 'news dispatch library notice grant dining' },
-  { label: 'Scholarships & Internships', href: '/#opportunities', keywords: 'scholarship internship competition volunteer training' },
 ];
 
 interface LandingHeaderProps {
@@ -56,7 +65,10 @@ interface LandingHeaderProps {
     | 'community-academic'
     | 'community-clubs'
     | 'community-culture'
-    | 'activities';
+    | 'activities'
+    | 'services-report'
+    | 'services-track'
+    | 'services-scholarships';
 }
 
 export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
@@ -66,7 +78,11 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const isClubs = activePage === 'community-clubs';
   const isCulture = activePage === 'community-culture';
   const isActivities = activePage === 'activities';
+  const isReportService = activePage === 'services-report';
+  const isTrackService = activePage === 'services-track';
+  const isScholarshipsService = activePage === 'services-scholarships';
   const isCommunityActive = isAcademic || isClubs || isCulture;
+  const isServicesActive = isReportService || isTrackService || isScholarshipsService;
   const sectionPrefix = isHome ? '' : '/';
   const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
@@ -278,7 +294,11 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   e.stopPropagation();
                   setOpenDropdown((prev) => (prev === 'services' ? null : 'services'));
                 }}
-                className="inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className={`inline-flex items-center gap-1 rounded-[2px] text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                  isServicesActive
+                    ? 'text-[#B98256] underline decoration-[#B98256] underline-offset-8'
+                    : 'text-white'
+                }`}
               >
                 <span>Student Services</span>
                 <ChevronDown
@@ -311,27 +331,38 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   >
                     <li role="menuitem">
                       <Link
-                        href="/student/report-issue"
+                        href="/services/report-issue"
+                        aria-current={isReportService ? 'page' : undefined}
                         onClick={() => setOpenDropdown(null)}
-                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
+                          isReportService ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
+                        }`}
                       >
                         Report a Campus Issue
                       </Link>
                     </li>
                     <li role="menuitem">
                       <Link
-                        href={`${sectionPrefix}#representation`}
+                        href="/services/track-concerns"
+                        aria-current={isTrackService ? 'page' : undefined}
                         onClick={() => setOpenDropdown(null)}
-                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
+                          isTrackService ? 'bg-[#F4F0E8] font-semibold text-[#83542C]' : 'text-[#142438]'
+                        }`}
                       >
                         Track Reported Concerns
                       </Link>
                     </li>
                     <li role="menuitem">
                       <Link
-                        href={`${sectionPrefix}#opportunities`}
+                        href="/services/scholarships-internships"
+                        aria-current={isScholarshipsService ? 'page' : undefined}
                         onClick={() => setOpenDropdown(null)}
-                        className="block px-4 py-2 text-[14px] text-[#142438] transition-colors duration-150 hover:bg-[#F4F0E8]"
+                        className={`block px-4 py-2 text-[14px] transition-colors duration-150 hover:bg-[#F4F0E8] ${
+                          isScholarshipsService
+                            ? 'bg-[#F4F0E8] font-semibold text-[#83542C]'
+                            : 'text-[#142438]'
+                        }`}
                       >
                         Scholarships &amp; Internships
                       </Link>
@@ -550,12 +581,35 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 >
                   Past Highlights
                 </Link>
-                <Link
-                  href={`${sectionPrefix}#representation`}
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="py-2 text-[18px] text-[#F4F0E8] hover:text-[#B98256]"
-                >
+                <span className="pt-2 text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                   Student Services
+                </span>
+                <Link
+                  href="/services/report-issue"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isReportService ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
+                >
+                  Report a Campus Issue
+                </Link>
+                <Link
+                  href="/services/track-concerns"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isTrackService ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
+                >
+                  Track Reported Concerns
+                </Link>
+                <Link
+                  href="/services/scholarships-internships"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className={`py-1 pl-3 text-[15px] hover:text-[#B98256] ${
+                    isScholarshipsService ? 'text-[#B98256]' : 'text-[#F4F0E8]'
+                  }`}
+                >
+                  Scholarships &amp; Internships
                 </Link>
                 <Link
                   href={`${sectionPrefix}#news`}

@@ -90,7 +90,7 @@ export function LandingFooter() {
             Report an Issue
           </Link>
           <Link
-            href="/#representation"
+            href="/services/track-concerns"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
             Track Reported Concerns
@@ -102,7 +102,7 @@ export function LandingFooter() {
             Student Representatives
           </Link>
           <Link
-            href="/#opportunities"
+            href="/services/scholarships-internships"
             className="text-[14px] leading-[22px] text-[#F4F0E8]/80 hover:text-white"
           >
             Scholarships &amp; Internships
