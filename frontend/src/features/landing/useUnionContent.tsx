@@ -270,37 +270,103 @@ export function mergeActivitiesWithCms(
   return [...mapped, ...defaults.filter((d) => !seen.has(d.slug))];
 }
 
+const STUDIO_CATEGORY_ALIAS: Record<string, string> = {
+  academic: 'Academic Clubs',
+  'academic clubs': 'Academic Clubs',
+  technology: 'Technology Clubs',
+  'technology clubs': 'Technology Clubs',
+  'arts & culture': 'Arts and Creative Clubs',
+  'arts and creative': 'Arts and Creative Clubs',
+  'arts and creative clubs': 'Arts and Creative Clubs',
+  cultural: 'Cultural Organizations',
+  'cultural organizations': 'Cultural Organizations',
+  sports: 'Sports Clubs',
+  'sports clubs': 'Sports Clubs',
+  volunteering: 'Social and Volunteer Organizations',
+  community: 'Social and Volunteer Organizations',
+  'social and volunteer organizations': 'Social and Volunteer Organizations',
+  professional: 'Professional Societies',
+  'professional societies': 'Professional Societies',
+};
+
+function inferClubDepartment(deptText: string): StudentOrgProfile['dept'] {
+  const lower = deptText.toLowerCase();
+  if (
+    lower.includes('technology') ||
+    lower.includes('engineering') ||
+    lower.includes('computing') ||
+    lower.includes('software') ||
+    lower.includes('architecture')
+  ) {
+    return 'technology';
+  }
+  if (
+    lower.includes('natural') ||
+    lower.includes('science') ||
+    lower.includes('computational') ||
+    lower.includes('biology') ||
+    lower.includes('chemistry') ||
+    lower.includes('physics')
+  ) {
+    return 'natural';
+  }
+  if (
+    lower.includes('social') ||
+    lower.includes('law') ||
+    lower.includes('humanities') ||
+    lower.includes('business') ||
+    lower.includes('economics')
+  ) {
+    return 'social';
+  }
+  return 'cross';
+}
+
 export function mergeClubsWithCms(
   defaults: readonly StudentOrgProfile[],
   live: readonly LiveClubRecord[]
 ): StudentOrgProfile[] {
   if (!live || live.length === 0) return [...defaults];
   const validCategories = new Set<string>(CLUB_DIRECTORY_CATEGORIES.map((c) => c.value));
-  const mapped: StudentOrgProfile[] = live.map((club) => ({
-    id: club.id,
-    name: club.name,
-    logo: club.name
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? '')
-      .join(''),
-    cover: club.imageUrl,
-    category: (validCategories.has(club.category)
-      ? club.category
-      : 'Academic Clubs') as StudentOrgProfile['category'],
-    dept: 'cross',
-    deptLabel: club.department,
-    status: club.statusLabel.toLowerCase().includes('selective') ? 'selective' : 'open',
-    statusLabel: club.statusLabel,
-    subLabel: `${club.category} · ${club.meetingSchedule}`,
-    memberLabel: `${club.memberCount || 30}+ active members`,
-    description: club.description,
-    about: club.description,
-    contact: club.leadContact,
-    requirements: 'Open to currently enrolled Arba Minch University students.',
-    featured: club.featured,
-  }));
+  const mapped: StudentOrgProfile[] = live.map((club) => {
+    const rawCat = club.category.trim();
+    const aliasMatch = STUDIO_CATEGORY_ALIAS[rawCat.toLowerCase()];
+    const resolvedCategory = validCategories.has(rawCat)
+      ? rawCat
+      : aliasMatch ?? 'Academic Clubs';
+    const lowerStatus = club.statusLabel.toLowerCase();
+    const isSelective =
+      lowerStatus.includes('selective') ||
+      lowerStatus.includes('application') ||
+      lowerStatus.includes('tryout');
+
+    return {
+      id: club.id,
+      name: club.name,
+      logo: club.name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase() ?? '')
+        .join(''),
+      cover: club.imageUrl,
+      category: resolvedCategory as StudentOrgProfile['category'],
+      dept: inferClubDepartment(club.department),
+      deptLabel: club.department,
+      status: isSelective ? 'selective' : 'open',
+      statusLabel: club.statusLabel,
+      subLabel: `${resolvedCategory} · ${club.department}`,
+      meetingSchedule: club.meetingSchedule,
+      memberLabel: `${club.memberCount || 30}+ active members`,
+      description: club.description,
+      about: club.description,
+      contact: club.leadContact,
+      requirements: club.meetingSchedule
+        ? `Open to currently enrolled AMU students. Meets ${club.meetingSchedule}.`
+        : 'Open to currently enrolled Arba Minch University students.',
+      featured: club.featured,
+    };
+  });
   const seen = new Set(mapped.map((m) => m.name.toLowerCase()));
   return [...mapped, ...defaults.filter((d) => !seen.has(d.name.toLowerCase()))];
 }

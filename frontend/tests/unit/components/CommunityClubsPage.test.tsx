@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { CommunityClubsPage } from '@/features/landing/CommunityClubsPage';
 
 beforeAll(() => {
@@ -109,5 +109,147 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
     expect(
       screen.getByText('Proposal received for Student Union review.')
     ).toBeInTheDocument();
+  });
+
+  it('supports Cards/List layout toggle and accurately categorizes 12 live+static clubs', async () => {
+    const liveClubs = [
+      {
+        id: 'cms-1',
+        slug: 'robotics-guild',
+        name: 'AMU Robotics & AI Guild',
+        category: 'Technology',
+        department: 'Institute of Technology',
+        statusLabel: 'Open for Membership',
+        meetingSchedule: 'Tuesdays · 17:00',
+        memberCount: 190,
+        description: 'Autonomous systems, ROS workshops, and campus robotics demos.',
+        leadContact: 'Dawit Bekele',
+        imageUrl: '/images/union/acad-engineering.jpg',
+        imageAlt: 'Robotics lab',
+        featured: false,
+      },
+      {
+        id: 'cms-2',
+        slug: 'chemistry-society',
+        name: 'Natural Sciences Research Circle',
+        category: 'Academic',
+        department: 'Natural & Computational Sciences',
+        statusLabel: 'Open for Membership',
+        meetingSchedule: 'Wednesdays · 15:00',
+        memberCount: 110,
+        description: 'Peer symposia and laboratory outreach.',
+        leadContact: 'Hanna Girma',
+        imageUrl: '/images/union/club-academic.jpg',
+        imageAlt: 'Science circle',
+        featured: false,
+      },
+      {
+        id: 'cms-3',
+        slug: 'basketball-club',
+        name: 'AMU Basketball & Court Union',
+        category: 'Sports',
+        department: 'Cross-Campus',
+        statusLabel: 'Application Required',
+        meetingSchedule: 'Saturdays · 15:00',
+        memberCount: 145,
+        description: 'Inter-college basketball league and open court clinics.',
+        leadContact: 'Yonas Tsegaye',
+        imageUrl: '/images/union/culture-basketball.jpg',
+        imageAlt: 'Basketball court',
+        featured: false,
+      },
+      {
+        id: 'cms-4',
+        slug: 'red-cross-youth',
+        name: 'AMU First Aid & Civic Volunteers',
+        category: 'Volunteering',
+        department: 'Cross-Campus',
+        statusLabel: 'Open for Membership',
+        meetingSchedule: 'Sundays · 10:00',
+        memberCount: 220,
+        description: 'Campus wellness drives and peer health outreach.',
+        leadContact: 'Marta Abebe',
+        imageUrl: '/images/union/club-volunteer.jpg',
+        imageAlt: 'Volunteers',
+        featured: false,
+      },
+      {
+        id: 'cms-5',
+        slug: 'campus-choir',
+        name: 'Chamo Acoustic & Theatre Collective',
+        category: 'Arts & Culture',
+        department: 'Social Sciences',
+        statusLabel: 'Open for Membership',
+        meetingSchedule: 'Fridays · 17:30',
+        memberCount: 95,
+        description: 'Acoustic showcases and dramatic arts.',
+        leadContact: 'Kaleb Tesfaye',
+        imageUrl: '/images/union/club-culture.jpg',
+        imageAlt: 'Theatre collective',
+        featured: false,
+      },
+      {
+        id: 'cms-6',
+        slug: 'economics-forum',
+        name: 'Development Economics & Policy Society',
+        category: 'Professional Societies',
+        department: 'Social Sciences & Law',
+        statusLabel: 'Open for Membership',
+        meetingSchedule: 'Thursdays · 16:00',
+        memberCount: 120,
+        description: 'Regional development panels and policy briefs.',
+        leadContact: 'Selamawit Desta',
+        imageUrl: '/images/union/clubs-debate.jpg',
+        imageAlt: 'Economics forum',
+        featured: false,
+      },
+    ];
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              hasLiveData: true,
+              blocks: [],
+              news: [],
+              activities: [],
+              clubs: liveClubs,
+              leaders: [],
+              opportunities: [],
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        )
+      )
+    );
+
+    try {
+      render(<CommunityClubsPage />);
+
+      await waitFor(() => {
+        expect(screen.getByText('Showing 12 organizations')).toBeInTheDocument();
+      });
+
+      // Union Studio short category 'Technology' maps to 'Technology Clubs'
+      fireEvent.click(screen.getByRole('button', { name: 'Technology Clubs' }));
+      expect(screen.getByText('Showing 2 organizations')).toBeInTheDocument();
+      expect(screen.getByText('AMU Robotics & AI Guild')).toBeInTheDocument();
+
+      // Category without featured clubs hides the Featured Organizations heading
+      fireEvent.click(screen.getByRole('button', { name: 'Sports Clubs' }));
+      expect(screen.getByText('Showing 2 organizations')).toBeInTheDocument();
+      expect(screen.queryByText('Featured Organizations')).not.toBeInTheDocument();
+
+      // Switch between Cards and List layout views
+      const listBtn = screen.getByRole('button', { name: 'List' });
+      const cardsBtn = screen.getByRole('button', { name: 'Cards' });
+      fireEvent.click(listBtn);
+      expect(listBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(cardsBtn).toHaveAttribute('aria-pressed', 'false');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

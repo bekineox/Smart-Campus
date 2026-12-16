@@ -7,6 +7,7 @@ export interface StudentOrgProfile {
   status: 'open' | 'selective';
   statusLabel: string;
   subLabel: string;
+  meetingSchedule?: string;
   memberLabel: string;
   description: string;
   logo: string;
@@ -39,6 +40,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     status: 'open',
     statusLabel: 'Open Membership',
     subLabel: 'Technology Clubs · Institute of Technology',
+    meetingSchedule: 'Wednesdays · 17:00',
     memberLabel: '340+ active members',
     description:
       'Collaborative makerspace, peer coding workshops, and interdisciplinary hardware prototyping across campus.',
@@ -60,6 +62,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     status: 'open',
     statusLabel: 'Open Membership',
     subLabel: 'Academic Clubs · Social Sciences',
+    meetingSchedule: 'Fridays · 16:30',
     memberLabel: '215+ active members',
     description:
       'Parliamentary debate, public policy roundtables, and inter-university speaking tournaments.',
@@ -81,6 +84,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     status: 'open',
     statusLabel: 'Open Membership',
     subLabel: 'Social & Volunteer · Recently Added',
+    meetingSchedule: 'Saturdays · 09:00',
     memberLabel: '185+ active members',
     description:
       'Campus reforestation, Lake Chamo conservation outreach, and peer orientation support.',
@@ -100,6 +104,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     status: 'open',
     statusLabel: 'Open Membership',
     subLabel: 'Cultural Organizations · Cross-Campus',
+    meetingSchedule: 'Tue & Thu · 16:30',
     memberLabel: '160+ active members',
     description:
       'Traditional music, heritage showcases, and cross-cultural student dialogue events.',
@@ -119,6 +124,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     status: 'selective',
     statusLabel: 'Application Required',
     subLabel: 'Sports Clubs · Application Required',
+    meetingSchedule: 'Mon, Wed & Sat · 16:00',
     memberLabel: '270+ active members',
     description:
       'Inter-college football leagues, track training, and weekend recreational tournaments.',
@@ -138,6 +144,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     status: 'open',
     statusLabel: 'Open Membership',
     subLabel: 'Arts & Creative · Recently Added',
+    meetingSchedule: 'Thursdays · 17:00',
     memberLabel: '130+ active members',
     description:
       'Photography walks, sketching workshops, campus exhibitions, and literary zines.',
