@@ -2,7 +2,17 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Eye, EyeOff, History, Loader2, RotateCcw, Save } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Eye,
+  EyeOff,
+  History,
+  Loader2,
+  Monitor,
+  RotateCcw,
+  Save,
+  Smartphone,
+} from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -99,6 +109,7 @@ export default function UnionStudioPagesEditor() {
   const [pageFilter, setPageFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'custom' | 'default'>('all');
   const [showPreview, setShowPreview] = useState(true);
+  const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
@@ -315,13 +326,14 @@ export default function UnionStudioPagesEditor() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Section Picker (4 cols) */}
-          <aside className="rounded-xl border border-border bg-card p-4 lg:col-span-4 lg:sticky lg:top-20">
-            <div className="space-y-3 border-b border-border pb-3">
+          <aside className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm lg:col-span-4 lg:sticky lg:top-20">
+            <div className="space-y-3 border-b border-border/70 pb-3.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-foreground">
                   Public Site Sections ({UNION_PAGE_SECTIONS.length})
                 </h2>
-                <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                   {savedBlocks.length} custom
                 </span>
               </div>
@@ -442,18 +454,58 @@ export default function UnionStudioPagesEditor() {
 
           {/* Right Form, Live Preview & Photo Editor (8 cols) */}
           <div className="space-y-6 lg:col-span-8">
-            <div className="rounded-xl border border-border bg-card p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                    {selectedDefault.pageKey} · {selectedDefault.sectionKey}
-                  </span>
-                  <h1 className="text-xl font-bold text-foreground">
+                  <div className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    <span>{selectedDefault.pageKey}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{selectedDefault.sectionKey}</span>
+                  </div>
+                  <h1 className="mt-1.5 font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                     {selectedDefault.pageLabel} — {selectedDefault.sectionLabel}
                   </h1>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {showPreview && (
+                    <div
+                      className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5"
+                      role="group"
+                      aria-label="Preview viewport width"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setPreviewViewport('desktop')}
+                        aria-pressed={previewViewport === 'desktop'}
+                        title="Desktop preview"
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                          previewViewport === 'desktop'
+                            ? 'bg-background text-foreground shadow-xs'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="hidden sm:inline">Desktop</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewViewport('mobile')}
+                        aria-pressed={previewViewport === 'mobile'}
+                        title="Mobile preview"
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                          previewViewport === 'mobile'
+                            ? 'bg-background text-foreground shadow-xs'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="hidden sm:inline">Mobile</span>
+                      </button>
+                    </div>
+                  )}
                   <Button
                     type="button"
                     variant="outline"
@@ -509,8 +561,25 @@ export default function UnionStudioPagesEditor() {
 
               {/* Live Public Site Hero/Section Preview */}
               {showPreview && (
-                <div className="mt-5 overflow-hidden rounded-lg border border-[#38485D] bg-[#142438] text-white shadow-sm">
-                  <div className="relative flex min-h-[210px] items-end p-6">
+                <div className="mt-5 rounded-xl border border-border/80 bg-muted/25 p-3">
+                  <div
+                    className={cn(
+                      'mx-auto overflow-hidden rounded-lg border border-[#38485D] bg-[#142438] text-white shadow-md transition-all duration-300',
+                      previewViewport === 'mobile' ? 'max-w-[360px]' : 'w-full'
+                    )}
+                  >
+                    <div className="flex items-center justify-between border-b border-white/10 bg-[#0B1C30] px-3 py-1.5 text-[10px] text-[#F4F0E8]/70">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-[#B98256]" />
+                        <span className="font-mono truncate">
+                          amu-studentunion.vercel.app{selectedDefault.publicHref}
+                        </span>
+                      </div>
+                      <span className="uppercase tracking-wider text-[#B98256]">
+                        {previewViewport}
+                      </span>
+                    </div>
+                    <div className="relative flex min-h-[215px] items-end p-6">
                     {form.meta?.videoUrl ? (
                       <video
                         key={form.meta.videoUrl}
@@ -561,6 +630,7 @@ export default function UnionStudioPagesEditor() {
                         )}
                       </div>
                     </div>
+                  </div>
                   </div>
                 </div>
               )}
@@ -687,7 +757,7 @@ export default function UnionStudioPagesEditor() {
                   onChange={(meta) => setForm((p) => ({ ...p, meta }))}
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-card/95 px-4 py-3 shadow-md backdrop-blur-sm">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     {isDirty && (
                       <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
