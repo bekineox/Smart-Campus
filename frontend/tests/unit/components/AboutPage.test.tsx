@@ -43,10 +43,27 @@ describe('AboutPage (AMU Student Union About Us)', () => {
     expect(screen.getByText('Transparency')).toBeInTheDocument();
     expect(screen.getByText('Collaboration')).toBeInTheDocument();
 
+    // All-Campus President sits right after the About Hero and before Our Story
+    const heroHeading = screen.getByRole('heading', {
+      name: /More than a union\. A voice for every student\./i,
+    });
+    const presidentHeading = screen.getByRole('heading', { name: 'Abebe Tadesse' });
+    const storyHeading = screen.getByRole('heading', {
+      name: /Built on the power of student representation\./i,
+    });
+    expect(
+      heroHeading.compareDocumentPosition(presidentHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      presidentHeading.compareDocumentPosition(storyHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      screen.getByText('All-Campus Student Union President · All Six Campuses')
+    ).toBeInTheDocument();
+
     // Mandate, Leadership, Governance, Impact, Final CTA
     expect(screen.getByRole('heading', { name: /Our mandate across campus life\./i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /The people behind your voice\./i })).toBeInTheDocument();
-    expect(screen.getByText('Abebe Tadesse')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Departments and structure\./i })).toBeInTheDocument();
     expect(screen.getByText('Academic & Senate Affairs')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Work grounded in everyday student life\./i })).toBeInTheDocument();

@@ -3,9 +3,15 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { LandingHeader } from '@/features/landing/components/LandingHeader';
-import { AboutHeroAndStory } from '@/features/landing/components/AboutHeroAndStory';
+import {
+  AboutHeroSection,
+  AboutStorySection,
+} from '@/features/landing/components/AboutHeroAndStory';
 import { MissionValuesAndMandate } from '@/features/landing/components/MissionValuesAndMandate';
-import { LeadershipAndGovernance } from '@/features/landing/components/LeadershipAndGovernance';
+import {
+  AllCampusPresidentSection,
+  LeadershipAndGovernance,
+} from '@/features/landing/components/LeadershipAndGovernance';
 import { AboutImpactAndCta } from '@/features/landing/components/AboutImpactAndCta';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
 import { UnionContentProvider } from '@/features/landing/useUnionContent';
@@ -51,9 +57,11 @@ export function AboutPage() {
           <LandingHeader activePage="about" />
 
           <main>
-            <AboutHeroAndStory />
+            <AboutHeroSection />
+            <AllCampusPresidentSection />
+            <AboutStorySection />
             <MissionValuesAndMandate />
-            <LeadershipAndGovernance />
+            <LeadershipAndGovernance showFeaturedPresident={false} />
             <AboutImpactAndCta
               resolvedIssuesCount={resolvedIssuesCount}
               openIssuesCount={openIssuesCount}

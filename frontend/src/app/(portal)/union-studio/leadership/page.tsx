@@ -45,8 +45,8 @@ interface LeaderFormState {
 
 const EMPTY_FORM: LeaderFormState = {
   name: '',
-  roleTitle: 'Student Union President',
-  campus: 'Main Campus',
+  roleTitle: 'All-Campus Student Union President',
+  campus: 'All Six Campuses',
   bio: '',
   photoUrl: '/images/union/representation-assembly.jpg',
   photoPublicId: null,
@@ -153,7 +153,7 @@ export default function UnionStudioLeadershipPage() {
     <>
       <Topbar
         title="Leadership Roster"
-        subtitle="Manage Student Union President & Executive Cabinet portraits, titles, and bios"
+        subtitle="Manage All-Campus Student Union President (#1 at top of About Us) & Executive Cabinet portraits"
       />
       <PageContainer>
         <StudioWorkspaceNav publicHref="/about#leadership" publicLabel="View About Leadership" />
