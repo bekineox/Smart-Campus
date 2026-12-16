@@ -20,10 +20,12 @@ import {
   type UpdatePreventiveScheduleDto,
 } from '@smart-campus/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { PreventiveService } from './preventive.service';
 
 @Controller('preventive')
+@RequirePermissions('preventive:manage')
 export class PreventiveController {
   constructor(private readonly preventiveService: PreventiveService) {}
 

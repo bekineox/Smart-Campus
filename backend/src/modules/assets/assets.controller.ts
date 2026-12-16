@@ -13,6 +13,7 @@ import {
 import type { Request } from 'express';
 import type { AuthenticatedUser } from '@smart-campus/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import {
@@ -33,6 +34,7 @@ export class AssetsController {
   }
 
   @Post()
+  @RequirePermissions('assets:manage')
   @HttpCode(HttpStatus.CREATED)
   upsertAsset(
     @CurrentUser() user: AuthenticatedUser,
@@ -43,6 +45,7 @@ export class AssetsController {
   }
 
   @Delete(':assetId')
+  @RequirePermissions('assets:manage')
   deleteAsset(
     @CurrentUser() user: AuthenticatedUser,
     @Param('assetId') assetId: string,

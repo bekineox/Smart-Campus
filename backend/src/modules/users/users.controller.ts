@@ -58,6 +58,7 @@ export class UsersController {
   }
 
   @Get('admin/stats')
+  @RequirePermissions('manage', 'analytics:view')
   getAdminStats(@CurrentUser() user: AuthenticatedUser) {
     if (user.role !== 'ADMIN') {
       throw new ForbiddenException('Forbidden');
@@ -66,6 +67,7 @@ export class UsersController {
   }
 
   @Get('department-staff')
+  @RequirePermissions('team:manage')
   listDepartmentStaff(
     @CurrentUser() user: AuthenticatedUser,
     @Query('departmentId') departmentId?: string,
@@ -75,6 +77,7 @@ export class UsersController {
   }
 
   @Patch('department-staff/:id')
+  @RequirePermissions('team:manage')
   updateDepartmentStaff(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
@@ -86,6 +89,7 @@ export class UsersController {
   }
 
   @Post('departments')
+  @RequirePermissions('departments:manage')
   @HttpCode(HttpStatus.CREATED)
   createDepartment(
     @CurrentUser() user: AuthenticatedUser,
@@ -100,6 +104,7 @@ export class UsersController {
   }
 
   @Get('departments/:id')
+  @RequirePermissions('departments:manage')
   getDepartmentWorkload(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
@@ -111,6 +116,7 @@ export class UsersController {
   }
 
   @Patch('departments/:id')
+  @RequirePermissions('departments:manage')
   updateDepartment(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
@@ -125,6 +131,7 @@ export class UsersController {
   }
 
   @Delete('departments/:id')
+  @RequirePermissions('departments:manage')
   deleteDepartment(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
@@ -159,6 +166,7 @@ export class UsersController {
   }
 
   @Post(':id/revoke-sessions')
+  @RequirePermissions('users:manage')
   @HttpCode(HttpStatus.OK)
   revokeSessions(
     @CurrentUser() actor: AuthenticatedUser,

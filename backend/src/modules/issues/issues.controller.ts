@@ -145,11 +145,13 @@ export class IssuesController {
   }
 
   @Get(':id')
+  @RequireAnyPermission('issues:view-all', 'issues:view-assigned', 'issues:view-own')
   getOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.issueService.getIssueById(id, user);
   }
 
   @Patch(':id')
+  @RequireAnyPermission('issues:update', 'issues:create')
   @UseInterceptors(FilesInterceptor('images', MAX_ISSUE_IMAGES, multerImageOptions))
   update(
     @Param('id') id: string,
@@ -165,6 +167,7 @@ export class IssuesController {
   }
 
   @Delete(':id')
+  @RequireAnyPermission('issues:delete', 'issues:create')
   remove(
     @Param('id') id: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -175,6 +178,7 @@ export class IssuesController {
   }
 
   @Post(':id/affected')
+  @RequirePermissions('upvotes:cast')
   @HttpCode(HttpStatus.OK)
   markAffected(
     @Param('id') id: string,
@@ -185,16 +189,19 @@ export class IssuesController {
   }
 
   @Delete(':id/affected')
+  @RequirePermissions('upvotes:cast')
   unmarkAffected(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.issueService.unmarkAffected(id, user);
   }
 
   @Get(':id/affected-breakdown')
+  @RequireAnyPermission('issues:view-all', 'issues:view-assigned', 'issues:view-own')
   getAffectedBreakdown(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.issueService.getAffectedBreakdown(id, user);
   }
 
   @Post(':id/after-photo')
+  @RequirePermissions('issues:update')
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileFieldsInterceptor(
@@ -216,6 +223,7 @@ export class IssuesController {
   }
 
   @Patch(':id/blocker')
+  @RequirePermissions('issues:update')
   setBlocker(
     @Param('id') id: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -231,6 +239,7 @@ export class IssuesController {
   }
 
   @Delete(':id/blocker')
+  @RequirePermissions('issues:update')
   clearBlocker(
     @Param('id') id: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -245,12 +254,14 @@ export class IssuesController {
   }
 
   @Post(':id/claim')
+  @RequirePermissions('issues:update')
   @HttpCode(HttpStatus.OK)
   claim(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.issueService.claimIssue(id, user);
   }
 
   @Get(':id/comments')
+  @RequireAnyPermission('issues:view-all', 'issues:view-assigned', 'issues:view-own')
   listComments(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.issueService.listComments(id, user);
   }
@@ -267,6 +278,7 @@ export class IssuesController {
   }
 
   @Patch(':id/comments/:commentId')
+  @RequirePermissions('comments:create')
   updateComment(
     @Param('id') id: string,
     @Param('commentId') commentId: string,
@@ -277,6 +289,7 @@ export class IssuesController {
   }
 
   @Delete(':id/comments/:commentId')
+  @RequireAnyPermission('comments:create', 'comments:delete-any')
   deleteComment(
     @Param('id') id: string,
     @Param('commentId') commentId: string,
@@ -286,6 +299,7 @@ export class IssuesController {
   }
 
   @Post(':id/escalate')
+  @RequirePermissions('issues:assign')
   @HttpCode(HttpStatus.OK)
   escalate(
     @Param('id') id: string,
@@ -297,16 +311,19 @@ export class IssuesController {
   }
 
   @Get(':id/impact')
+  @RequireAnyPermission('issues:view-all', 'issues:view-assigned', 'issues:view-own')
   getImpact(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.issueService.getImpact(id, user);
   }
 
   @Get(':id/mentions')
+  @RequireAnyPermission('issues:view-all', 'issues:view-assigned', 'issues:view-own')
   getMentions(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.issueService.getMentionCandidates(id, user);
   }
 
   @Patch(':id/status')
+  @RequirePermissions('issues:update')
   updateStatus(
     @Param('id') id: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -317,11 +334,13 @@ export class IssuesController {
   }
 
   @Get(':id/typing')
+  @RequireAnyPermission('issues:view-all', 'issues:view-assigned', 'issues:view-own')
   getTyping(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.discoveryService.getTypingStatus(id, user);
   }
 
   @Post(':id/typing')
+  @RequirePermissions('comments:create')
   @HttpCode(HttpStatus.OK)
   setTyping(
     @Param('id') id: string,
@@ -332,6 +351,7 @@ export class IssuesController {
   }
 
   @Post(':id/upvote')
+  @RequirePermissions('upvotes:cast')
   @HttpCode(HttpStatus.OK)
   upvote(
     @Param('id') id: string,
@@ -343,6 +363,7 @@ export class IssuesController {
   }
 
   @Post(':id/verify')
+  @RequirePermissions('issues:create')
   @HttpCode(HttpStatus.OK)
   verify(
     @Param('id') id: string,
@@ -371,6 +392,7 @@ const UpdateZonesBodySchema = z.object({
 });
 
 @Controller('student/building-watch')
+@RequirePermissions('issues:view-own')
 export class StudentBuildingWatchController {
   constructor(private readonly buildingWatchService: BuildingWatchService) {}
 

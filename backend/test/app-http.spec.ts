@@ -409,4 +409,188 @@ describe('App HTTP Pipeline (Integration)', () => {
       })
       .expect(400);
   });
+
+  it('enforces declarative @RequirePermissions guards across Assets, Preventive, Admin, Users, and Issues controllers', async () => {
+    const server = app.getHttpServer();
+
+    const staffTechUser = {
+      id: 'staff-tech-1',
+      email: 'tech@amu.edu.et',
+      name: 'Tech Staff',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    };
+    const staffManagerUser = {
+      id: 'staff-mgr-1',
+      email: 'mgr@amu.edu.et',
+      name: 'Dept Manager',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+      isManager: true,
+      isActive: true,
+      tokenVersion: 0,
+    };
+    const unionUser = {
+      id: 'union-1',
+      email: 'union@amu.edu.et',
+      name: 'Union President',
+      role: 'UNION_PRESIDENT',
+      departmentId: null,
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    };
+
+    const staffTechToken = jwt.sign(
+      { sub: 'staff-tech-1', role: 'STAFF', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { algorithm: 'HS256', expiresIn: '15m' },
+    );
+    const staffManagerToken = jwt.sign(
+      { sub: 'staff-mgr-1', role: 'STAFF', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { algorithm: 'HS256', expiresIn: '15m' },
+    );
+    const studentToken = jwt.sign(
+      { sub: 'student-1', role: 'STUDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { algorithm: 'HS256', expiresIn: '15m' },
+    );
+    const unionToken = jwt.sign(
+      { sub: 'union-1', role: 'UNION_PRESIDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { algorithm: 'HS256', expiresIn: '15m' },
+    );
+
+    const expectGuardForbidden = async (
+      reqPromise: request.Test,
+      resolvedUser?: Record<string, unknown>,
+    ) => {
+      if (resolvedUser) {
+        mockPrisma.user.findUnique.mockResolvedValueOnce(resolvedUser);
+      }
+      const res = await reqPromise.expect(403);
+      expect(res.body.message).toBe('Insufficient permissions');
+    };
+
+    // AssetsController: non-manager STAFF denied
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/assets')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`])
+        .send({}),
+      staffTechUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .delete('/api/assets/asset-1')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`]),
+      staffTechUser,
+    );
+
+    // PreventiveController: non-manager STAFF denied
+    await expectGuardForbidden(
+      request(server)
+        .get('/api/preventive')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`]),
+      staffTechUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/preventive/sched-1/run')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`]),
+      staffTechUser,
+    );
+
+    // AdminController: STAFF manager denied routing-rules/apply, sla-policy/sweep, and bulk triage
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/admin/routing-rules/apply')
+        .set('Cookie', [`sc_access_token=${staffManagerToken}`]),
+      staffManagerUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/admin/sla-policy/sweep')
+        .set('Cookie', [`sc_access_token=${staffManagerToken}`]),
+      staffManagerUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/admin/issues/bulk')
+        .set('Cookie', [`sc_access_token=${staffManagerToken}`])
+        .send({ issueIds: [] }),
+      staffManagerUser,
+    );
+
+    // UsersController: base STAFF denied team:manage and ADMIN-only department/stats/session endpoints
+    await expectGuardForbidden(
+      request(server)
+        .get('/api/users/department-staff')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`]),
+      staffTechUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .get('/api/users/admin/stats')
+        .set('Cookie', [`sc_access_token=${staffManagerToken}`]),
+      staffManagerUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/users/departments')
+        .set('Cookie', [`sc_access_token=${staffManagerToken}`])
+        .send({ name: 'Electrical' }),
+      staffManagerUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/users/user-1/revoke-sessions')
+        .set('Cookie', [`sc_access_token=${staffManagerToken}`]),
+      staffManagerUser,
+    );
+
+    // IssuesController & StudentBuildingWatchController: guard rejections before service logic
+    await expectGuardForbidden(
+      request(server)
+        .get('/api/issues/issue-1')
+        .set('Cookie', [`sc_access_token=${unionToken}`]),
+      unionUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .delete('/api/issues/issue-1')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`]),
+      staffTechUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/issues/issue-1/escalate')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`])
+        .send({}),
+      staffTechUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .patch('/api/issues/issue-1/status')
+        .set('Cookie', [`sc_access_token=${studentToken}`])
+        .send({ status: 'IN_PROGRESS' }),
+    );
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/issues/issue-1/upvote')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`])
+        .send({}),
+      staffTechUser,
+    );
+    await expectGuardForbidden(
+      request(server)
+        .get('/api/student/building-watch')
+        .set('Cookie', [`sc_access_token=${staffTechToken}`]),
+      staffTechUser,
+    );
+  });
 });

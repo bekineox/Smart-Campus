@@ -44,7 +44,7 @@ export class AdminController {
   ) {}
 
   @Post('issues/bulk')
-  @RequirePermissions('issues:assign')
+  @RequirePermissions('manage', 'issues:assign')
   @HttpCode(HttpStatus.OK)
   bulkTriage(
     @CurrentUser() user: AuthenticatedUser,
@@ -87,6 +87,7 @@ export class AdminController {
   }
 
   @Post('routing-rules/apply')
+  @RequirePermissions('routing:manage')
   @HttpCode(HttpStatus.OK)
   applyRoutingRules(@CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
     if (user.role !== 'ADMIN') {
@@ -112,6 +113,7 @@ export class AdminController {
   }
 
   @Post('sla-policy/sweep')
+  @RequirePermissions('sla:manage')
   @HttpCode(HttpStatus.OK)
   runSlaSweep(@CurrentUser() user: AuthenticatedUser, @Req() req: Request) {
     if (user.role !== 'ADMIN') {
