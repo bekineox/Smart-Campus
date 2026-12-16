@@ -523,4 +523,84 @@ describe('IssuesModule & Query Utils', () => {
     expect(assignedEntry?.authorId).toBeUndefined();
     expect(otherEntry?.diagnosticSummary).toBeUndefined();
   });
+
+  it('blocks STAFF managers without departmentId from assigning technicians or helpers', async () => {
+    const userFindFirst = jest.fn().mockResolvedValue(null);
+    const userFindMany = jest.fn().mockResolvedValue([]);
+    const issueUpdate = jest.fn();
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        IssueService,
+        {
+          provide: PrismaService,
+          useValue: {
+            issue: {
+              findUnique: jest.fn().mockResolvedValue({
+                id: 'issue-mgr-1',
+                title: 'Lab AC fault',
+                status: 'ASSIGNED',
+                priority: 'MEDIUM',
+                assignedDepartmentId: 'dept-elec',
+                assignedStaffId: 'mgr-nodept',
+                images: [],
+                helpers: [],
+              }),
+              update: issueUpdate,
+            },
+            user: {
+              findFirst: userFindFirst,
+              findMany: userFindMany,
+            },
+          },
+        },
+        { provide: CloudinaryService, useValue: new CloudinaryService() },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+        { provide: NotificationsService, useValue: { createNotification: jest.fn() } },
+        { provide: RoutingService, useValue: {} },
+        { provide: SystemConfigService, useValue: {} },
+        { provide: WorkBlockerService, useValue: {} },
+        { provide: IssueImpactService, useValue: {} },
+        { provide: CommentCollaborationService, useValue: {} },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(IssueService);
+    const managerNoDept: AuthenticatedUser = {
+      id: 'mgr-nodept',
+      email: 'mgr@amu.edu.et',
+      name: 'Unassigned Manager',
+      role: 'STAFF',
+      departmentId: null,
+      isManager: true,
+    };
+
+    const targetTechUuid = '11111111-1111-4111-8111-111111111111';
+    const targetHelperUuid = '22222222-2222-4222-8222-222222222222';
+
+    await expect(
+      service.updateIssue(
+        'issue-mgr-1',
+        { assignedStaffId: targetTechUuid },
+        [],
+        managerNoDept,
+        { headers: {}, ip: '127.0.0.1' } as never,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      service.updateIssue(
+        'issue-mgr-1',
+        { helperStaffIds: [targetHelperUuid] },
+        [],
+        managerNoDept,
+        { headers: {}, ip: '127.0.0.1' } as never,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    // Neither Prisma user query nor issue update should ever run without a departmentId
+    expect(userFindFirst).not.toHaveBeenCalled();
+    expect(userFindMany).not.toHaveBeenCalled();
+    expect(issueUpdate).not.toHaveBeenCalled();
+  });
 });

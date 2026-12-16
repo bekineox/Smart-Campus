@@ -778,11 +778,17 @@ export class IssueService {
       if ('assignedStaffId' in sanitized) {
         sanitized.assignedStaffId = nextStaffId;
         if (nextStaffId) {
+          if (!user.departmentId) {
+            throw new ForbiddenException(
+              'Your manager account must be assigned to a department to assign technicians.',
+            );
+          }
           const staff = await this.prisma.user.findFirst({
             where: {
               id: nextStaffId as string,
               role: 'STAFF',
-              departmentId: user.departmentId || undefined,
+              isActive: true,
+              departmentId: user.departmentId,
             },
             select: { id: true },
           });
@@ -797,11 +803,17 @@ export class IssueService {
           (uid) => uid !== nextStaffId,
         );
         if (helperIds.length > 0) {
+          if (!user.departmentId) {
+            throw new ForbiddenException(
+              'Your manager account must be assigned to a department to assign assisting crew.',
+            );
+          }
           const helpers = await this.prisma.user.findMany({
             where: {
               id: { in: helperIds },
               role: 'STAFF',
-              departmentId: user.departmentId || undefined,
+              isActive: true,
+              departmentId: user.departmentId,
             },
             select: { id: true },
           });

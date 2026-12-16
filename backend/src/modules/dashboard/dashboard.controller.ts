@@ -49,13 +49,15 @@ export class DashboardController {
       throw new ForbiddenException('Forbidden');
     }
 
-    await this.preventiveService
-      .runDueSchedules({
-        departmentId: user.role === 'STAFF' ? user.departmentId ?? undefined : undefined,
-        fallbackActorId: user.id,
-        limit: 10,
-      })
-      .catch(() => null);
+    if (user.role === 'ADMIN' || (user.isManager && user.departmentId)) {
+      await this.preventiveService
+        .runDueSchedules({
+          departmentId: user.role === 'STAFF' ? user.departmentId! : undefined,
+          fallbackActorId: user.id,
+          limit: 10,
+        })
+        .catch(() => null);
+    }
 
     return this.dashboardService.getDepartmentOverview(user);
   }

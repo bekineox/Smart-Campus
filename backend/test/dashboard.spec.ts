@@ -103,6 +103,13 @@ describe('DashboardController', () => {
     });
     expect(deptResult).toEqual({ assigned: 3 });
 
+    runDueSchedules.mockClear();
+    await controller.getDepartmentOverview({
+      ...managerUser,
+      departmentId: null,
+    });
+    expect(runDueSchedules).not.toHaveBeenCalled();
+
     const studentResult = await controller.getStudentOverview(studentUser);
     expect(studentResult).toEqual({ stats: { myReports: 2 } });
 
