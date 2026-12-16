@@ -9,7 +9,9 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { AuthTokenService } from '../src/modules/auth/auth-token.service';
 import { PasswordResetService } from '../src/modules/auth/password-reset.service';
+import { ChangePasswordSchema, RegisterSchema } from '@smart-campus/shared';
 import { BuildingWatchService } from '../src/modules/issues/building-watch.service';
+import { getClientIp, getUserAgent } from '../src/common/utils/request-meta';
 
 describe('Auth & Notifications NestJS modules', () => {
   it('suppresses notifications opted out by student preferences', async () => {
@@ -469,5 +471,65 @@ describe('Auth & Notifications NestJS modules', () => {
       if (prevJwt === undefined) delete process.env.JWT_SECRET;
       else process.env.JWT_SECRET = prevJwt;
     }
+  });
+
+  it('derives client IP from req.ip/socket without trusting spoofed forwarding headers and bounds User-Agent', () => {
+    const reqWithSpoofedHeaders = {
+      ip: '198.51.100.24',
+      headers: {
+        'x-forwarded-for': '203.0.113.9, 198.51.100.24',
+        'x-real-ip': '203.0.113.10',
+        'user-agent': 'Agent/' + 'x'.repeat(700),
+      },
+      socket: { remoteAddress: '10.0.0.5' },
+    } as never;
+
+    expect(getClientIp(reqWithSpoofedHeaders)).toBe('198.51.100.24');
+    expect(getUserAgent(reqWithSpoofedHeaders)?.length).toBe(512);
+
+    const reqSocketFallback = {
+      ip: undefined,
+      headers: { 'x-forwarded-for': '203.0.113.99' },
+      socket: { remoteAddress: '10.0.0.8' },
+    } as never;
+    expect(getClientIp(reqSocketFallback)).toBe('10.0.0.8');
+  });
+
+  it('rejects privilege fields and >72-byte passwords in RegisterSchema and ChangePasswordSchema', () => {
+    const privilegeInjected = RegisterSchema.safeParse({
+      name: 'Alice Student',
+      email: 'alice@amu.edu.et',
+      password: 'Password123',
+      role: 'ADMIN',
+      isManager: true,
+      departmentId: 'dept-1',
+    });
+    expect(privilegeInjected.success).toBe(false);
+
+    const overBcryptByteLimit = RegisterSchema.safeParse({
+      name: 'Alice Student',
+      email: 'alice@amu.edu.et',
+      password: 'é'.repeat(37), // 74 UTF-8 bytes (> 72 bcrypt limit)
+    });
+    expect(overBcryptByteLimit.success).toBe(false);
+
+    const validChange = ChangePasswordSchema.safeParse({
+      currentPassword: 'OldPassword123',
+      newPassword: 'NewPassword123',
+    });
+    expect(validChange.success).toBe(true);
+
+    const oversizedChange = ChangePasswordSchema.safeParse({
+      currentPassword: 'OldPassword123',
+      newPassword: 'a'.repeat(73),
+    });
+    expect(oversizedChange.success).toBe(false);
+
+    const extraFieldChange = ChangePasswordSchema.safeParse({
+      currentPassword: 'OldPassword123',
+      newPassword: 'NewPassword123',
+      role: 'ADMIN',
+    });
+    expect(extraFieldChange.success).toBe(false);
   });
 });

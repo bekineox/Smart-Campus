@@ -42,20 +42,33 @@ export const IssueStatusEnum = z.enum([
 export type IssueStatus = z.infer<typeof IssueStatusEnum>;
 
 // Auth Schemas
-export const RegisterSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-  name: z.string().min(2),
-  role: RoleEnum.optional(),
-  departmentId: z.string().uuid().optional(),
-  isManager: z.boolean().optional(),
-});
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_BYTES = 72;
+
+export const PasswordSchema = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, 'Password must be at least 8 characters')
+  .max(128, 'Password must be at most 72 bytes')
+  .refine(
+    (val) => new TextEncoder().encode(val).length <= PASSWORD_MAX_BYTES,
+    'Password must be at most 72 bytes',
+  );
+
+export const RegisterSchema = z
+  .object({
+    email: z.string().trim().email().max(160),
+    password: PasswordSchema,
+    name: z.string().trim().min(2).max(100),
+  })
+  .strict();
 export type RegisterDto = z.infer<typeof RegisterSchema>;
 
-export const LoginSchema = z.object({
-  email: z.string().email(),
-  password: z.string(),
-});
+export const LoginSchema = z
+  .object({
+    email: z.string().trim().email().max(160),
+    password: z.string().min(1, 'Password is required').max(128),
+  })
+  .strict();
 export type LoginDto = z.infer<typeof LoginSchema>;
 
 export const RefreshTokenSchema = z.object({
@@ -68,16 +81,28 @@ export const LogoutSchema = z.object({
 });
 export type LogoutDto = z.infer<typeof LogoutSchema>;
 
-export const ForgotPasswordSchema = z.object({
-  email: z.string().trim().email('Please enter a valid email address'),
-});
+export const ForgotPasswordSchema = z
+  .object({
+    email: z.string().trim().email('Please enter a valid email address').max(160),
+  })
+  .strict();
 export type ForgotPasswordDto = z.infer<typeof ForgotPasswordSchema>;
 
-export const ResetPasswordSchema = z.object({
-  token: z.string().trim().min(1, 'Reset token is required'),
-  newPassword: z.string().min(8, 'New password must be at least 8 characters long'),
-});
+export const ResetPasswordSchema = z
+  .object({
+    token: z.string().trim().min(1, 'Reset token is required').max(2048),
+    newPassword: PasswordSchema,
+  })
+  .strict();
 export type ResetPasswordDto = z.infer<typeof ResetPasswordSchema>;
+
+export const ChangePasswordSchema = z
+  .object({
+    currentPassword: z.string().max(128).optional(),
+    newPassword: PasswordSchema,
+  })
+  .strict();
+export type ChangePasswordDto = z.infer<typeof ChangePasswordSchema>;
 
 // Issue Schemas
 const OptionalCoordinate = z.preprocess(
@@ -297,8 +322,8 @@ export function normalizeStaffSpecialty(raw: string | null | undefined): string 
 
 export const AdminCreateUserSchema = z.object({
   name: z.string().trim().min(2, 'Full name is required').max(100),
-  email: z.string().trim().email('Valid email is required'),
-  password: z.string().min(8, 'Initial password must be at least 8 characters').max(100),
+  email: z.string().trim().email('Valid email is required').max(160),
+  password: PasswordSchema,
   role: RoleEnum.default('STAFF'),
   departmentId: z.string().uuid().nullable().optional(),
   isManager: z.boolean().optional().default(false),

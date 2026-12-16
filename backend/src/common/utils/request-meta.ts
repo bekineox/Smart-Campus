@@ -16,29 +16,21 @@ export function isHttpsRequest(req?: Request): boolean {
 }
 
 export function getClientIp(req: Request): string {
-  const forwardedHeader = req.headers['x-forwarded-for'];
-  const forwarded = Array.isArray(forwardedHeader) ? forwardedHeader[0] : forwardedHeader;
-  if (forwarded) {
-    const ips = forwarded
-      .split(',')
-      .map((ip) => ip.trim())
-      .filter(Boolean);
-    if (ips.length > 0) {
-      return ips[0];
+  const candidate = req.ip || req.socket?.remoteAddress;
+  if (typeof candidate === 'string') {
+    const trimmed = candidate.trim();
+    if (trimmed) {
+      return trimmed.slice(0, 64);
     }
   }
-
-  const realIpHeader = req.headers['x-real-ip'];
-  const realIp = Array.isArray(realIpHeader) ? realIpHeader[0] : realIpHeader;
-  if (realIp) {
-    return realIp.trim();
-  }
-
-  return req.ip || 'unknown';
+  return 'unknown';
 }
 
 export function getUserAgent(req: Request): string | null {
   const ua = req.headers['user-agent'];
   if (!ua) return null;
-  return Array.isArray(ua) ? ua[0] ?? null : ua;
+  const raw = Array.isArray(ua) ? ua[0] ?? null : ua;
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return trimmed ? trimmed.slice(0, 512) : null;
 }

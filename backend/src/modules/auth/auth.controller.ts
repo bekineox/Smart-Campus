@@ -14,12 +14,14 @@ import {
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import {
+  ChangePasswordSchema,
   ForgotPasswordSchema,
   LoginSchema,
   RegisterSchema,
   ResetPasswordSchema,
   ShiftHandoffSchema,
   type AuthenticatedUser,
+  type ChangePasswordDto,
   type ForgotPasswordDto,
   type LoginDto,
   type RegisterDto,
@@ -124,7 +126,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   changePassword(
     @CurrentUser() user: AuthenticatedUser,
-    @Body() body: { currentPassword?: unknown; newPassword?: unknown },
+    @Body(new ZodValidationPipe(ChangePasswordSchema)) body: ChangePasswordDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {

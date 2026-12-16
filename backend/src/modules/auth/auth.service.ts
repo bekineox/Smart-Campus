@@ -21,6 +21,7 @@ import {
   StaffAvailabilityEnum,
   StaffSpecialtySchema,
   type AuthenticatedUser,
+  type ChangePasswordDto,
   type ForgotPasswordDto,
   type LoginDto,
   type RegisterDto,
@@ -497,19 +498,12 @@ export class AuthService {
 
   async changePassword(
     user: AuthenticatedUser,
-    body: { currentPassword?: unknown; newPassword?: unknown },
+    body: ChangePasswordDto,
     req: Request,
     res: Response,
   ) {
-    const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : '';
-    const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : '';
-
-    if (!newPassword) {
-      throw new BadRequestException('Missing passwords');
-    }
-    if (newPassword.length < 8) {
-      throw new BadRequestException('New password must be at least 8 characters long');
-    }
+    const newPassword = body.newPassword;
+    const currentPassword = body.currentPassword ?? '';
 
     const fullUser = await this.prisma.user.findUnique({ where: { id: user.id } });
     if (!fullUser) {

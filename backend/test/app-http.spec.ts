@@ -361,4 +361,52 @@ describe('App HTTP Pipeline (Integration)', () => {
       .set('Cookie', [`sc_access_token=${missingSubToken}`])
       .expect(401);
   });
+
+  it('rejects privilege fields on register and oversized/extra fields on change-password with 400', async () => {
+    const server = app.getHttpServer();
+
+    await request(server)
+      .post('/api/auth/register')
+      .send({
+        name: 'Student One',
+        email: 'student@amu.edu.et',
+        password: 'Password123',
+        role: 'ADMIN',
+      })
+      .expect(400);
+
+    await request(server)
+      .post('/api/auth/register')
+      .send({
+        name: 'Student One',
+        email: 'student@amu.edu.et',
+        password: 'a'.repeat(73),
+      })
+      .expect(400);
+
+    const studentToken = jwt.sign(
+      { sub: 'student-1', role: 'STUDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { algorithm: 'HS256', expiresIn: '15m' },
+    );
+
+    await request(server)
+      .post('/api/auth/change-password')
+      .set('Cookie', [`sc_access_token=${studentToken}`])
+      .send({
+        currentPassword: 'Password123',
+        newPassword: 'a'.repeat(73),
+      })
+      .expect(400);
+
+    await request(server)
+      .post('/api/auth/change-password')
+      .set('Cookie', [`sc_access_token=${studentToken}`])
+      .send({
+        currentPassword: 'Password123',
+        newPassword: 'NewPassword123',
+        unexpectedField: true,
+      })
+      .expect(400);
+  });
 });
