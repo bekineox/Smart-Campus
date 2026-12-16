@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
+import { CalendarClock, Loader2, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
 import {
+  StudioEmptyState,
+  StudioListSkeleton,
   StudioRichTextarea,
   StudioSearchInput,
   StudioSwitch,
@@ -261,10 +263,10 @@ export default function UnionStudioActivitiesPage() {
 
         {tab === 'events' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+            <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
               <div className="space-y-3 border-b border-border pb-3">
                 <div className="flex items-center justify-between">
-                  <h1 className="text-base font-semibold text-foreground">Scheduled Activities</h1>
+                  <h2 className="text-sm font-semibold text-foreground">Scheduled Activities</h2>
                   <Button
                     type="button"
                     size="sm"
@@ -285,16 +287,17 @@ export default function UnionStudioActivitiesPage() {
               </div>
 
               {isLoading ? (
-                <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  Loading activities...
-                </div>
+                <StudioListSkeleton rows={4} label="Loading activities..." />
               ) : filteredItems.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
-                  {items.length === 0
-                    ? 'No custom activities added yet.'
-                    : 'No activities match your filter.'}
-                </p>
+                <StudioEmptyState
+                  icon={CalendarClock}
+                  title={items.length === 0 ? 'No activities yet' : 'No matching events'}
+                  description={
+                    items.length === 0
+                      ? 'Schedule upcoming student events or archive past highlights.'
+                      : 'Adjust your search query to locate an event.'
+                  }
+                />
               ) : (
                 <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
                   {filteredItems.map((item) => {
@@ -360,10 +363,10 @@ export default function UnionStudioActivitiesPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
-              <h2 className="border-b border-border pb-3 text-lg font-bold text-foreground">
+            <section className="rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7">
+              <h1 className="border-b border-border pb-3 font-display text-xl font-semibold tracking-tight text-foreground">
                 {form.id ? 'Edit Activity' : 'Create Activity'}
-              </h2>
+              </h1>
               <form onSubmit={handleSave} className="mt-5 space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>

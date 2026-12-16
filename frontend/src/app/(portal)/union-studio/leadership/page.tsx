@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Pencil, Plus, Save, Trash2 } from 'lucide-react';
+import { Loader2, Pencil, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,8 @@ import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
 import {
+  StudioEmptyState,
+  StudioListSkeleton,
   StudioRichTextarea,
   StudioSearchInput,
   StudioSwitch,
@@ -159,12 +161,12 @@ export default function UnionStudioLeadershipPage() {
         <StudioWorkspaceNav publicHref="/about#leadership" publicLabel="View About Leadership" />
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+          <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
             <div className="space-y-3 border-b border-border pb-3">
               <div className="flex items-center justify-between">
-                <h1 className="text-base font-semibold text-foreground">
+                <h2 className="text-sm font-semibold text-foreground">
                   Executive Cabinet ({items.length})
-                </h1>
+                </h2>
                 <Button type="button" size="sm" variant="outline" onClick={() => setForm(EMPTY_FORM)}>
                   <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
                   Add Officer
@@ -180,16 +182,17 @@ export default function UnionStudioLeadershipPage() {
             </div>
 
             {isLoading ? (
-              <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Loading roster...
-              </div>
+              <StudioListSkeleton rows={4} label="Loading leadership roster..." />
             ) : filteredItems.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                {items.length === 0
-                  ? 'No custom officers added yet.'
-                  : 'No officers match your filter.'}
-              </p>
+              <StudioEmptyState
+                icon={ShieldCheck}
+                title={items.length === 0 ? 'No officers added yet' : 'No matching officers'}
+                description={
+                  items.length === 0
+                    ? 'Add the Student Union President and Executive Cabinet members.'
+                    : 'Adjust your search query to find an officer.'
+                }
+              />
             ) : (
               <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
                 {filteredItems.map((leader) => {
@@ -247,10 +250,10 @@ export default function UnionStudioLeadershipPage() {
             )}
           </section>
 
-          <section className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
-            <h2 className="border-b border-border pb-3 text-lg font-bold text-foreground">
+          <section className="rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7">
+            <h1 className="border-b border-border pb-3 font-display text-xl font-semibold tracking-tight text-foreground">
               {form.id ? 'Edit Officer Profile' : 'Add Executive Officer'}
-            </h2>
+            </h1>
             <form onSubmit={handleSave} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>

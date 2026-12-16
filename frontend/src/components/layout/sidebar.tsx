@@ -17,7 +17,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  ArrowUpRight,
   ChevronLeft,
+  Globe,
   LogOut,
   User,
   ChevronDown,
@@ -51,8 +53,14 @@ export default function Sidebar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  // Get the navigation config for the current role
-  const config = getNavigationForRole(role, { isManager });
+  // When an ADMIN navigates into /union-studio/*, display Union Studio sections in the sidebar
+  const isUnionStudioRoute = Boolean(
+    pathname === '/union-studio' || pathname?.startsWith('/union-studio/'),
+  );
+  const isUnionContext = role === 'UNION_PRESIDENT' || isUnionStudioRoute;
+  const effectiveNavRole =
+    role === 'ADMIN' && isUnionStudioRoute ? 'UNION_PRESIDENT' : role;
+  const config = getNavigationForRole(effectiveNavRole, { isManager });
 
   // Close user menu on outside click
   useEffect(() => {
@@ -118,7 +126,18 @@ export default function Sidebar() {
       {/* Navigation + Footer */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto py-4" role="navigation" aria-label="Main navigation">
+        <nav className="flex-1 overflow-y-auto py-4 space-y-5" role="navigation" aria-label="Main navigation">
+          {role === 'ADMIN' && isUnionStudioRoute && (!collapsed || isMobile) && (
+            <div className="px-3">
+              <Link
+                href="/admin/dashboard"
+                className="flex items-center justify-between rounded-lg border border-border/80 bg-[var(--surface-mint)]/40 px-3 py-2 text-[12px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-[var(--surface-mint)]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="truncate">Back to Admin Portal</span>
+                <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
           {config.groups.map((group) => (
             <NavGroupSection
               key={group.label}
@@ -131,17 +150,45 @@ export default function Sidebar() {
 
         {/* Footer */}
         <div className="border-t border-[var(--sidebar-border)] shrink-0">
-          {/* Settings Link */}
+          {/* Context-aware utility link: Public Site in Union Studio, Profile & Settings elsewhere */}
           <div className={cn('pt-2', collapsed && !isMobile ? 'px-2' : 'px-3')}>
-            <NavLink
-              item={{
-                label: 'Profile & Settings',
-                href: config.profileHref,
-                icon: SettingsIcon,
-              }}
-              pathname={pathname}
-              collapsed={collapsed && !isMobile}
-            />
+            {isUnionContext ? (
+              <Link
+                href="/"
+                target="_blank"
+                rel="noopener noreferrer"
+                title={collapsed && !isMobile ? 'View Public Website' : undefined}
+                className={cn(
+                  'group relative flex items-center gap-2.5 rounded-lg py-[7px] text-[var(--sidebar-text)] transition-colors hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  collapsed && !isMobile ? 'justify-center px-0' : 'px-3',
+                )}
+              >
+                <Globe className="h-[17px] w-[17px] shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
+                {(!collapsed || isMobile) && (
+                  <>
+                    <span className="flex-1 truncate text-[13px] leading-none font-medium">
+                      View Public Site
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </>
+                )}
+                {collapsed && !isMobile && (
+                  <div className="pointer-events-none absolute left-full z-50 ml-2 whitespace-nowrap rounded-md border border-border/60 bg-popover px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                    View Public Website
+                  </div>
+                )}
+              </Link>
+            ) : (
+              <NavLink
+                item={{
+                  label: 'Profile & Settings',
+                  href: config.profileHref,
+                  icon: SettingsIcon,
+                }}
+                pathname={pathname}
+                collapsed={collapsed && !isMobile}
+              />
+            )}
           </div>
 
           {/* User Menu */}
@@ -210,14 +257,25 @@ export default function Sidebar() {
                     <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
                   </div>
                   <div className="py-1">
-                    <Link
-                      href={config.profileHref}
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors"
-                    >
-                      <User className="w-4 h-4 text-muted-foreground" /> Profile & Settings
-                    </Link>
-
+                    {!isUnionContext ? (
+                      <Link
+                        href={config.profileHref}
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors"
+                      >
+                        <User className="w-4 h-4 text-muted-foreground" /> Profile &amp; Settings
+                      </Link>
+                    ) : (
+                      <Link
+                        href="/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors"
+                      >
+                        <Globe className="w-4 h-4 text-muted-foreground" /> View Public Site
+                      </Link>
+                    )}
                   </div>
                   <div className="py-1 border-t border-border/40">
                     <button
@@ -307,32 +365,38 @@ function NavGroupSection({
   pathname: string;
   collapsed: boolean;
 }) {
+  const headingId = `sidebar-group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   return (
-    <div className={cn('mb-5', collapsed ? 'px-2' : 'px-3')}>
-      {/* Section header — muted, lightweight, Vercel-style */}
+    <section
+      aria-labelledby={!collapsed ? headingId : undefined}
+      aria-label={collapsed ? group.label : undefined}
+      className={cn(collapsed ? 'px-2' : 'px-3')}
+    >
+      {/* Section header */}
       {!collapsed && (
-        <p
-          className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground mb-1.5 px-3"
-          role="presentation"
+        <h2
+          id={headingId}
+          className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/85"
         >
           {group.label}
-        </p>
+        </h2>
       )}
       {/* Thin separator for collapsed mode instead of text headers */}
       {collapsed && (
-        <div className="h-px bg-border/40 mx-1 mb-2" role="presentation" />
+        <div className="mx-1 mb-2 h-px bg-border/50" role="presentation" />
       )}
-      <div className="space-y-0.5">
+      <ul role="list" className="space-y-0.5">
         {group.items.map((item) => (
-          <NavLink
-            key={item.href}
-            item={item}
-            pathname={pathname}
-            collapsed={collapsed}
-          />
+          <li key={item.href}>
+            <NavLink
+              item={item}
+              pathname={pathname}
+              collapsed={collapsed}
+            />
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }
 
@@ -358,7 +422,7 @@ function NavLink({
       href={item.href}
       title={collapsed ? item.label : undefined}
       className={cn(
-        'flex items-center gap-2.5 py-[7px] rounded-lg transition-colors relative group',
+        'group relative flex items-center gap-2.5 rounded-lg py-[7px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
         collapsed ? 'justify-center px-0' : 'px-3',
         active
           ? 'bg-[var(--sidebar-item-active)] text-[var(--sidebar-text-active)] font-semibold shadow-xs'

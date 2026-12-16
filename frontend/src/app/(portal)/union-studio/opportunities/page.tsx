@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, CheckCircle2, Loader2, Pencil, Plus, Save, Trash2, XCircle } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  GraduationCap,
+  Loader2,
+  Pencil,
+  Plus,
+  Save,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -11,7 +21,9 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import {
+  StudioEmptyState,
   StudioListBuilder,
+  StudioListSkeleton,
   StudioRichTextarea,
   StudioSearchInput,
   StudioSwitch,
@@ -235,10 +247,10 @@ export default function UnionStudioOpportunitiesPage() {
 
         {tab === 'listings' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+            <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
               <div className="space-y-3 border-b border-border pb-3">
                 <div className="flex items-center justify-between">
-                  <h1 className="text-base font-semibold text-foreground">Published Pathways</h1>
+                  <h2 className="text-sm font-semibold text-foreground">Published Pathways</h2>
                   <Button
                     type="button"
                     size="sm"
@@ -259,16 +271,17 @@ export default function UnionStudioOpportunitiesPage() {
               </div>
 
               {isLoading ? (
-                <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  Loading opportunities...
-                </div>
+                <StudioListSkeleton rows={4} withThumb={false} label="Loading opportunities..." />
               ) : filteredItems.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
-                  {items.length === 0
-                    ? 'No custom opportunities published yet.'
-                    : 'No pathways match your filter.'}
-                </p>
+                <StudioEmptyState
+                  icon={GraduationCap}
+                  title={items.length === 0 ? 'No opportunities yet' : 'No matching pathways'}
+                  description={
+                    items.length === 0
+                      ? 'Publish scholarships, internships, or research grants using the composer.'
+                      : 'Adjust your search query to find a pathway.'
+                  }
+                />
               ) : (
                 <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
                   {filteredItems.map((item) => {
@@ -320,10 +333,10 @@ export default function UnionStudioOpportunitiesPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
-              <h2 className="border-b border-border pb-3 text-lg font-bold text-foreground">
+            <section className="rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7">
+              <h1 className="border-b border-border pb-3 font-display text-xl font-semibold tracking-tight text-foreground">
                 {form.id ? 'Edit Opportunity' : 'Publish New Opportunity'}
-              </h2>
+              </h1>
               <form onSubmit={handleSave} className="mt-5 space-y-4">
                 <div>
                   <Label htmlFor="opp-title">Program Title</Label>

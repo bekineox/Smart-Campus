@@ -342,7 +342,7 @@ const unionStudioNavigation: PortalConfig = {
   profileHref: '/union-studio',
   groups: [
     {
-      label: 'Editorial CMS',
+      label: 'Overview',
       items: [
         {
           label: 'Studio Overview',
@@ -350,42 +350,59 @@ const unionStudioNavigation: PortalConfig = {
           icon: LayoutDashboard,
           exact: true,
           permission: 'union:cms',
+          shortcut: 'G then O',
         },
+      ],
+    },
+    {
+      label: 'Content & Media',
+      items: [
         {
           label: 'Pages & Photos',
           href: '/union-studio/pages',
           icon: FileText,
           permission: 'union:cms',
+          shortcut: 'G then P',
         },
         {
           label: 'Newsroom Dispatch',
           href: '/union-studio/news',
           icon: Megaphone,
           permission: 'union:cms',
+          shortcut: 'G then N',
         },
         {
           label: 'Activities & Gallery',
           href: '/union-studio/activities',
           icon: CalendarClock,
           permission: 'union:cms',
+          shortcut: 'G then A',
         },
+      ],
+    },
+    {
+      label: 'Community & Inbox',
+      items: [
         {
           label: 'Clubs & Proposals',
           href: '/union-studio/clubs',
           icon: Users,
           permission: 'union:cms',
+          shortcut: 'G then C',
         },
         {
           label: 'Leadership Roster',
           href: '/union-studio/leadership',
           icon: ShieldCheck,
           permission: 'union:cms',
+          shortcut: 'G then L',
         },
         {
           label: 'Scholarships & Inbox',
           href: '/union-studio/opportunities',
           icon: GraduationCap,
           permission: 'union:cms',
+          shortcut: 'G then S',
         },
       ],
     },

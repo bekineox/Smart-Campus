@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Eye,
   EyeOff,
+  FileText,
   History,
   Loader2,
   Monitor,
@@ -32,8 +33,11 @@ import {
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
 import { SectionMetaEditor } from '@/features/union-cms/components/SectionMetaEditor';
 import {
+  StudioEmptyState,
+  StudioListSkeleton,
   StudioRichTextarea,
   StudioSearchInput,
+  StudioSegmentedFilter,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
 import type { LiveBlockMeta } from '@/features/landing/useUnionContent';
@@ -326,13 +330,13 @@ export default function UnionStudioPagesEditor() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Section Picker (4 cols) */}
-          <aside className="rounded-2xl border border-border/80 bg-card p-4 shadow-sm lg:col-span-4 lg:sticky lg:top-20">
+          <aside className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-4 lg:sticky lg:top-20">
             <div className="space-y-3 border-b border-border/70 pb-3.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-foreground">
                   Public Site Sections ({UNION_PAGE_SECTIONS.length})
                 </h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-primary">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-mint)] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-secondary-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                   {savedBlocks.length} custom
                 </span>
@@ -350,7 +354,7 @@ export default function UnionStudioPagesEditor() {
                   aria-label="Filter by public page"
                   value={pageFilter}
                   onChange={(e) => setPageFilter(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs font-medium text-foreground focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="all">All Pages ({uniquePages.length} pages)</option>
                   {uniquePages.map((pg) => (
@@ -361,34 +365,26 @@ export default function UnionStudioPagesEditor() {
                 </select>
               </div>
 
-              <div className="flex gap-1">
-                {(['all', 'custom', 'default'] as const).map((tabKey) => (
-                  <button
-                    key={tabKey}
-                    type="button"
-                    onClick={() => setStatusFilter(tabKey)}
-                    className={cn(
-                      'flex-1 rounded-md px-2 py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer',
-                      statusFilter === tabKey
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted/60 text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    {tabKey}
-                  </button>
-                ))}
-              </div>
+              <StudioSegmentedFilter
+                ariaLabel="Filter section customization status"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={[
+                  { key: 'all', label: 'All' },
+                  { key: 'custom', label: 'Custom' },
+                  { key: 'default', label: 'Default' },
+                ]}
+              />
             </div>
 
             {isLoading ? (
-              <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Loading sections...
-              </div>
+              <StudioListSkeleton rows={6} label="Loading public site sections..." />
             ) : filteredSections.length === 0 ? (
-              <p className="py-8 text-center text-xs text-muted-foreground">
-                No sections match this filter.
-              </p>
+              <StudioEmptyState
+                icon={FileText}
+                title="No matching sections"
+                description="Try clearing your search query or selecting All Pages."
+              />
             ) : (
               <div className="mt-3 max-h-[540px] space-y-1.5 overflow-y-auto pr-1">
                 {filteredSections.map((sec) => {
@@ -454,7 +450,7 @@ export default function UnionStudioPagesEditor() {
 
           {/* Right Form, Live Preview & Photo Editor (8 cols) */}
           <div className="space-y-6 lg:col-span-8">
-            <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-sm">
+            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
                 <div>
                   <div className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-primary">

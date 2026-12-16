@@ -93,6 +93,25 @@ describe('navigation.config', () => {
       const insightsGroup = managerNav.groups.find((g) => g.label === 'Insights');
       expect(insightsGroup?.items.map((i) => i.label)).toEqual(['Department Analytics']);
     });
+
+    it('returns grouped Union Studio navigation for UNION_PRESIDENT role', () => {
+      const unionNav = getNavigationForRole('UNION_PRESIDENT');
+      expect(unionNav.logoText).toBe('Union Studio');
+      expect(unionNav.groups.map((g) => g.label)).toEqual([
+        'Overview',
+        'Content & Media',
+        'Community & Inbox',
+      ]);
+      expect(unionNav.groups.flatMap((g) => g.items).map((i) => i.href)).toEqual([
+        '/union-studio',
+        '/union-studio/pages',
+        '/union-studio/news',
+        '/union-studio/activities',
+        '/union-studio/clubs',
+        '/union-studio/leadership',
+        '/union-studio/opportunities',
+      ]);
+    });
   });
 
   describe('injectManagerExtras logic coverage', () => {

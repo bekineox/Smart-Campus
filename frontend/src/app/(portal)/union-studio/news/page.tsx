@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, EyeOff, Loader2, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Megaphone, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -13,9 +13,12 @@ import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
 import {
+  StudioEmptyState,
   StudioListBuilder,
+  StudioListSkeleton,
   StudioRichTextarea,
   StudioSearchInput,
+  StudioSegmentedFilter,
   StudioSwitch,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
@@ -204,12 +207,12 @@ export default function UnionStudioNewsPage() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Published & Draft List (5 cols) */}
-          <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+          <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
             <div className="space-y-3 border-b border-border pb-3">
               <div className="flex items-center justify-between">
-                <h1 className="text-base font-semibold text-foreground">
+                <h2 className="text-sm font-semibold text-foreground">
                   Dispatches ({items.length})
-                </h1>
+                </h2>
                 <Button type="button" size="sm" variant="outline" onClick={() => setForm(EMPTY_FORM)}>
                   <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
                   New Dispatch
@@ -223,36 +226,30 @@ export default function UnionStudioNewsPage() {
                 ariaLabel="Filter dispatches"
               />
 
-              <div className="flex gap-1">
-                {(['all', 'published', 'draft'] as const).map((tabKey) => (
-                  <button
-                    key={tabKey}
-                    type="button"
-                    onClick={() => setStatusFilter(tabKey)}
-                    className={cn(
-                      'flex-1 rounded-md px-2 py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer',
-                      statusFilter === tabKey
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted/60 text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    {tabKey}
-                  </button>
-                ))}
-              </div>
+              <StudioSegmentedFilter
+                ariaLabel="Filter dispatches by publish status"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                options={[
+                  { key: 'all', label: 'All' },
+                  { key: 'published', label: 'Published' },
+                  { key: 'draft', label: 'Draft' },
+                ]}
+              />
             </div>
 
             {isLoading ? (
-              <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Loading newsroom...
-              </div>
+              <StudioListSkeleton rows={4} label="Loading newsroom..." />
             ) : filteredItems.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                {items.length === 0
-                  ? 'No custom dispatches stored yet. Publish your first article using the composer.'
-                  : 'No dispatches match your filter.'}
-              </p>
+              <StudioEmptyState
+                icon={Megaphone}
+                title={items.length === 0 ? 'No dispatches yet' : 'No matching dispatches'}
+                description={
+                  items.length === 0
+                    ? 'Publish your first official announcement or feature story using the composer.'
+                    : 'Adjust your search query or publish status filter.'
+                }
+              />
             ) : (
               <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
                 {filteredItems.map((item) => {
@@ -325,12 +322,12 @@ export default function UnionStudioNewsPage() {
           </section>
 
           {/* Composer (7 cols) */}
-          <section className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
+          <section className="rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <h2 className="text-lg font-bold text-foreground">
+                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
                   {form.id ? 'Edit Dispatch' : 'Publish New Dispatch'}
-                </h2>
+                </h1>
                 <p className="text-xs text-muted-foreground">
                   Compose official announcements with cover photography and structured takeaways.
                 </p>

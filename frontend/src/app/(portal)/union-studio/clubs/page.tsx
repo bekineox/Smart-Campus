@@ -30,8 +30,11 @@ import { UNION_PAGE_SECTIONS } from '@/features/union-cms/catalog-defaults';
 import { type CmsPageBlockRecord, cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
 import {
+  StudioEmptyState,
+  StudioListSkeleton,
   StudioRichTextarea,
   StudioSearchInput,
+  StudioSegmentedFilter,
   StudioSwitch,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
@@ -559,12 +562,12 @@ export default function UnionStudioClubsPage() {
 
         {tab === 'clubs' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+            <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
               <div className="space-y-3 border-b border-border pb-3">
                 <div className="flex items-center justify-between">
-                  <h1 className="text-base font-semibold text-foreground">
+                  <h2 className="text-sm font-semibold text-foreground">
                     All Published Clubs ({allDirectoryClubs.length})
-                  </h1>
+                  </h2>
                   <Button
                     type="button"
                     size="sm"
@@ -583,40 +586,26 @@ export default function UnionStudioClubsPage() {
                   ariaLabel="Filter clubs directory"
                 />
 
-                <div className="flex gap-1">
-                  {(
-                    [
-                      { key: 'all', label: 'All' },
-                      { key: 'open', label: 'Reg Open' },
-                      { key: 'closed', label: 'Reg Closed' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      onClick={() => setClubRegFilter(opt.key)}
-                      className={cn(
-                        'flex-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer',
-                        clubRegFilter === opt.key
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted/60 text-muted-foreground hover:text-foreground',
-                      )}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                <StudioSegmentedFilter
+                  ariaLabel="Filter clubs by registration status"
+                  value={clubRegFilter}
+                  onChange={setClubRegFilter}
+                  options={[
+                    { key: 'all', label: 'All' },
+                    { key: 'open', label: 'Reg Open' },
+                    { key: 'closed', label: 'Reg Closed' },
+                  ]}
+                />
               </div>
 
               {isLoading ? (
-                <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  Loading clubs...
-                </div>
+                <StudioListSkeleton rows={4} label="Loading clubs..." />
               ) : filteredClubs.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
-                  No clubs match your filter.
-                </p>
+                <StudioEmptyState
+                  icon={Users}
+                  title="No matching clubs"
+                  description="Clear the search or registration status filter to view all clubs."
+                />
               ) : (
                 <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
                   {filteredClubs.map((club) => {
@@ -740,10 +729,10 @@ export default function UnionStudioClubsPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
-              <h2 className="border-b border-border pb-3 text-lg font-bold text-foreground">
+            <section className="rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7">
+              <h1 className="border-b border-border pb-3 font-display text-xl font-semibold tracking-tight text-foreground">
                 {form.id ? 'Edit Club' : 'Publish New Club'}
-              </h2>
+              </h1>
               <form onSubmit={handleSave} className="mt-5 space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
