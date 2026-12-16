@@ -525,7 +525,7 @@ export class UnionCmsService {
         if (d.id) {
           const prev = await this.prisma.unionClub.findUnique({
             where: { id: d.id },
-            select: { imagePublicId: true },
+            select: { imagePublicId: true, presidentPhotoPublicId: true },
           });
           if (!prev) throw new NotFoundException('Club not found');
           const updated = await this.prisma.unionClub.update({
@@ -540,6 +540,9 @@ export class UnionCmsService {
               memberCount: d.memberCount,
               description: d.description,
               leadContact: d.leadContact,
+              presidentName: d.presidentName ?? null,
+              presidentPhotoUrl: d.presidentPhotoUrl ?? null,
+              presidentPhotoPublicId: d.presidentPhotoPublicId ?? null,
               imageUrl: d.imageUrl,
               imagePublicId: d.imagePublicId ?? null,
               imageAlt: d.imageAlt,
@@ -548,6 +551,10 @@ export class UnionCmsService {
             },
           });
           await this.cleanupReplacedMedia(prev.imagePublicId, d.imagePublicId);
+          await this.cleanupReplacedMedia(
+            prev.presidentPhotoPublicId,
+            d.presidentPhotoPublicId,
+          );
           result = { status: 200, body: { item: updated } };
         } else {
           const created = await this.prisma.unionClub.create({
@@ -561,6 +568,9 @@ export class UnionCmsService {
               memberCount: d.memberCount,
               description: d.description,
               leadContact: d.leadContact,
+              presidentName: d.presidentName ?? null,
+              presidentPhotoUrl: d.presidentPhotoUrl ?? null,
+              presidentPhotoPublicId: d.presidentPhotoPublicId ?? null,
               imageUrl: d.imageUrl,
               imagePublicId: d.imagePublicId ?? null,
               imageAlt: d.imageAlt,
@@ -726,11 +736,12 @@ export class UnionCmsService {
       case 'clubs': {
         const existing = await this.prisma.unionClub.findUnique({
           where: { id },
-          select: { id: true, imagePublicId: true },
+          select: { id: true, imagePublicId: true, presidentPhotoPublicId: true },
         });
         if (!existing) throw new NotFoundException('Club not found');
         await this.prisma.unionClub.delete({ where: { id } });
         await this.cleanupReplacedMedia(existing.imagePublicId, null);
+        await this.cleanupReplacedMedia(existing.presidentPhotoPublicId, null);
         break;
       }
       case 'leaders': {

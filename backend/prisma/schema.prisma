@@ -443,11 +443,14 @@ model UnionClub {
   statusLabel     String   @default("Open for Membership")
   meetingSchedule String
   memberCount     Int      @default(0)
-  description     String
-  leadContact     String
-  imageUrl        String
-  imagePublicId   String?
-  imageAlt        String
+  description            String
+  leadContact            String
+  presidentName          String?
+  presidentPhotoUrl      String?
+  presidentPhotoPublicId String?
+  imageUrl               String
+  imagePublicId          String?
+  imageAlt               String
   featured        Boolean  @default(false)
   published       Boolean  @default(true)
   createdById     String?

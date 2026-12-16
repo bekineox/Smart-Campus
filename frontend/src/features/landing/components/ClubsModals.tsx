@@ -142,11 +142,38 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
               </div>
 
               <div className="grid grid-cols-1 gap-4 rounded-[2px] bg-[#F4F0E8] p-4 sm:grid-cols-2">
-                <div>
-                  <h4 className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                    Leadership &amp; Contact
-                  </h4>
-                  <p className="mt-1 text-[14px] leading-[22px] text-[#223146]">{org.contact}</p>
+                <div className="flex items-start gap-3.5">
+                  {org.presidentPhotoUrl ? (
+                    <img
+                      src={org.presidentPhotoUrl}
+                      alt={`${org.presidentName || org.name} — Club President`}
+                      className="h-16 w-14 shrink-0 rounded-[2px] border border-[#E6E2DA] object-cover"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="flex h-16 w-14 shrink-0 items-center justify-center rounded-[2px] bg-[#142438] font-display text-[18px] font-medium text-[#B98256]"
+                    >
+                      {(org.presidentName || org.contact.split('·')[0] || org.logo)
+                        .trim()
+                        .split(' ')
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map((w) => w[0]?.toUpperCase() ?? '')
+                        .join('')}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <h4 className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+                      Club President &amp; Contact
+                    </h4>
+                    {org.presidentName && (
+                      <p className="mt-1 font-display text-[16px] leading-5 font-medium text-[#142438]">
+                        {org.presidentName}
+                      </p>
+                    )}
+                    <p className="mt-1 text-[13.5px] leading-[20px] text-[#223146]">{org.contact}</p>
+                  </div>
                 </div>
                 <div>
                   <h4 className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">

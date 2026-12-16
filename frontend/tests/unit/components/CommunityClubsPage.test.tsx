@@ -124,6 +124,8 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
         memberCount: 190,
         description: 'Autonomous systems, ROS workshops, and campus robotics demos.',
         leadContact: 'Dawit Bekele',
+        presidentName: 'Dawit Bekele',
+        presidentPhotoUrl: '/images/union/representation-assembly.jpg',
         imageUrl: '/images/union/acad-engineering.jpg',
         imageAlt: 'Robotics lab',
         featured: false,
@@ -248,6 +250,18 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
       fireEvent.click(listBtn);
       expect(listBtn).toHaveAttribute('aria-pressed', 'true');
       expect(cardsBtn).toHaveAttribute('aria-pressed', 'false');
+
+      // Verify Club President photo renders on live CMS club card and profile modal
+      fireEvent.click(screen.getByRole('button', { name: 'Technology Clubs' }));
+      expect(screen.getByAltText('Dawit Bekele — Club President')).toHaveAttribute(
+        'src',
+        '/images/union/representation-assembly.jpg'
+      );
+      const viewButtons = screen.getAllByRole('button', { name: /View Organization/i });
+      fireEvent.click(viewButtons[1]);
+      expect(screen.getAllByAltText('Dawit Bekele — Club President').length).toBeGreaterThanOrEqual(
+        2
+      );
     } finally {
       vi.unstubAllGlobals();
     }

@@ -45,6 +45,57 @@ function parseMemberCount(label: string): number {
   return Number.parseInt(match[0].replace(/,/g, ''), 10) || 0;
 }
 
+function getPresidentDisplay(org: StudentOrgProfile): { name: string; initials: string } {
+  const rawName = (org.presidentName || org.contact.split('·')[0] || 'Club Coordinator').trim();
+  const initials = rawName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+  return { name: rawName, initials: initials || org.logo };
+}
+
+function ClubPresidentStrip({
+  org,
+  compact = false,
+}: {
+  org: StudentOrgProfile;
+  compact?: boolean;
+}) {
+  const { name, initials } = getPresidentDisplay(org);
+  return (
+    <div className="flex items-center gap-2.5">
+      {org.presidentPhotoUrl ? (
+        <img
+          src={org.presidentPhotoUrl}
+          alt={`${name} — Club President`}
+          className={`${
+            compact ? 'h-7 w-7' : 'h-9 w-9'
+          } shrink-0 rounded-[2px] border border-[#E6E2DA] object-cover`}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className={`${
+            compact ? 'h-7 w-7 text-[10px]' : 'h-9 w-9 text-[12px]'
+          } flex shrink-0 items-center justify-center rounded-[2px] bg-[#142438] font-display font-medium text-[#B98256]`}
+        >
+          {initials}
+        </div>
+      )}
+      <div className="min-w-0">
+        <span className="block text-[10px] leading-3.5 font-semibold uppercase tracking-[0.8px] text-[#83542C]">
+          Club President
+        </span>
+        <span className="block truncate text-[13px] leading-4.5 font-medium text-[#142438]">
+          {name}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function ClubStatusBadge({ org }: { org: StudentOrgProfile }) {
   const isSelective = org.status === 'selective';
   return (
@@ -131,28 +182,31 @@ function FeaturedClubCard({
           <p className="text-[15px] leading-[24px] text-[#667085]">{org.description}</p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E6E2DA] pt-4">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] leading-[20px] tabular-nums text-[#223146]">
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
-              {org.memberLabel}
-            </span>
-            {org.meetingSchedule && (
-              <span className="inline-flex items-center gap-1.5 text-[#667085]">
-                <CalendarClock className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
-                {org.meetingSchedule}
+        <div className="space-y-4 border-t border-[#E6E2DA] pt-4">
+          <ClubPresidentStrip org={org} />
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] leading-[20px] tabular-nums text-[#223146]">
+              <span className="inline-flex items-center gap-1.5">
+                <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
+                {org.memberLabel}
               </span>
-            )}
-          </div>
+              {org.meetingSchedule && (
+                <span className="inline-flex items-center gap-1.5 text-[#667085]">
+                  <CalendarClock className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
+                  {org.meetingSchedule}
+                </span>
+              )}
+            </div>
 
-          <button
-            type="button"
-            onClick={() => onSelectOrg(org)}
-            className="icon-nudge-group inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-          >
-            <span>View Organization</span>
-            <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              onClick={() => onSelectOrg(org)}
+              className="icon-nudge-group inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            >
+              <span>View Organization</span>
+              <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </article>
@@ -200,6 +254,7 @@ function DirectoryClubCard({
         </div>
 
         <div className="space-y-3 border-t border-[#E6E2DA] pt-3.5">
+          <ClubPresidentStrip org={org} compact />
           <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] leading-[18px] tabular-nums text-[#667085]">
             <span className="inline-flex items-center gap-1.5 text-[#223146]">
               <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
@@ -271,7 +326,10 @@ function DirectoryClubRow({
         </div>
       </div>
 
-      <p className="text-[14px] leading-[22px] text-[#667085] md:col-span-4">{org.description}</p>
+      <div className="space-y-2 md:col-span-4">
+        <p className="text-[14px] leading-[22px] text-[#667085]">{org.description}</p>
+        <ClubPresidentStrip org={org} compact />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3 md:flex-col md:items-end md:justify-center">
         <ClubStatusBadge org={org} />

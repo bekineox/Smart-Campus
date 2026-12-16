@@ -79,6 +79,8 @@ export interface LiveClubRecord {
   memberCount: number;
   description: string;
   leadContact: string;
+  presidentName?: string | null;
+  presidentPhotoUrl?: string | null;
   imageUrl: string;
   imageAlt: string;
   featured: boolean;
@@ -361,6 +363,8 @@ export function mergeClubsWithCms(
       description: club.description,
       about: club.description,
       contact: club.leadContact,
+      presidentName: club.presidentName || undefined,
+      presidentPhotoUrl: club.presidentPhotoUrl || undefined,
       requirements: club.meetingSchedule
         ? `Open to currently enrolled AMU students. Meets ${club.meetingSchedule}.`
         : 'Open to currently enrolled Arba Minch University students.',

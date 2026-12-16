@@ -29,6 +29,9 @@ interface ClubRecord {
   memberCount: number;
   description: string;
   leadContact: string;
+  presidentName?: string | null;
+  presidentPhotoUrl?: string | null;
+  presidentPhotoPublicId?: string | null;
   imageUrl: string;
   imagePublicId?: string | null;
   imageAlt: string;
@@ -57,6 +60,9 @@ interface ClubFormState {
   meetingSchedule: string;
   memberCount: string;
   leadContact: string;
+  presidentName: string;
+  presidentPhotoUrl: string;
+  presidentPhotoPublicId: string | null;
   description: string;
   imageUrl: string;
   imagePublicId: string | null;
@@ -83,6 +89,9 @@ const EMPTY_FORM: ClubFormState = {
   meetingSchedule: 'Thursdays · 17:00',
   memberCount: '45',
   leadContact: 'clubs@amu.edu.et',
+  presidentName: '',
+  presidentPhotoUrl: '',
+  presidentPhotoPublicId: null,
   description: '',
   imageUrl: '/images/union/clubs-debate.jpg',
   imagePublicId: null,
@@ -143,6 +152,9 @@ export default function UnionStudioClubsPage() {
       meetingSchedule: item.meetingSchedule,
       memberCount: String(item.memberCount),
       leadContact: item.leadContact,
+      presidentName: item.presidentName ?? '',
+      presidentPhotoUrl: item.presidentPhotoUrl ?? '',
+      presidentPhotoPublicId: item.presidentPhotoPublicId ?? null,
       description: item.description,
       imageUrl: item.imageUrl,
       imagePublicId: item.imagePublicId ?? null,
@@ -167,6 +179,9 @@ export default function UnionStudioClubsPage() {
           meetingSchedule: form.meetingSchedule,
           memberCount: Math.max(0, Number(form.memberCount) || 0),
           leadContact: form.leadContact,
+          presidentName: form.presidentName.trim() || null,
+          presidentPhotoUrl: form.presidentPhotoUrl.trim() || null,
+          presidentPhotoPublicId: form.presidentPhotoPublicId,
           description: form.description,
           imageUrl: form.imageUrl,
           imagePublicId: form.imagePublicId,
@@ -313,6 +328,20 @@ export default function UnionStudioClubsPage() {
                             <p className="text-xs text-muted-foreground">
                               {club.department} · {club.meetingSchedule}
                             </p>
+                            {(club.presidentName || club.presidentPhotoUrl) && (
+                              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                {club.presidentPhotoUrl && (
+                                  <img
+                                    src={club.presidentPhotoUrl}
+                                    alt={club.presidentName || `${club.name} president`}
+                                    className="h-4 w-4 rounded-full object-cover border border-border"
+                                  />
+                                )}
+                                <span className="truncate">
+                                  President: {club.presidentName || 'Assigned'}
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </div>
                         <div className="flex shrink-0 gap-1">
@@ -452,6 +481,42 @@ export default function UnionStudioClubsPage() {
                     }))
                   }
                 />
+
+                <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
+                  <div>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Club President Profile
+                    </h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Optional portrait &amp; name featured on the public Clubs &amp; Organizations directory.
+                    </p>
+                  </div>
+                  <div>
+                    <Label htmlFor="club-president-name">Club President Name</Label>
+                    <Input
+                      id="club-president-name"
+                      value={form.presidentName}
+                      onChange={(e) => setForm((p) => ({ ...p, presidentName: e.target.value }))}
+                      placeholder="e.g., Bereket Solomon"
+                      className="mt-1.5 bg-background"
+                    />
+                  </div>
+                  <StudioPhotoField
+                    idPrefix="club-president-photo"
+                    label="Club President Photo"
+                    aspectHint="4:5 Portrait Frame"
+                    imageUrl={form.presidentPhotoUrl}
+                    imagePublicId={form.presidentPhotoPublicId}
+                    showAltInput={false}
+                    onChange={(next) =>
+                      setForm((p) => ({
+                        ...p,
+                        presidentPhotoUrl: next.imageUrl,
+                        presidentPhotoPublicId: next.imagePublicId,
+                      }))
+                    }
+                  />
+                </div>
 
                 <StudioRichTextarea
                   id="club-desc"

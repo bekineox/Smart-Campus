@@ -14,6 +14,8 @@ export interface StudentOrgProfile {
   cover: string;
   about: string;
   contact: string;
+  presidentName?: string;
+  presidentPhotoUrl?: string;
   requirements: string;
   featured?: boolean;
   featuredCols?: string;
@@ -49,6 +51,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     about:
       'Student-led technical collective focused on software engineering, embedded hardware, and collaborative campus prototyping.',
     contact: 'Bereket Solomon · Main Campus Lab B2',
+    presidentName: 'Bereket Solomon',
     requirements: 'Open to all AMU students. Weekly studio sessions on Wednesdays.',
     featured: true,
     featuredCols: 'lg:col-span-7',
@@ -71,6 +74,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     about:
       'Fosters critical inquiry, parliamentary debate, and public policy dialogue across faculties.',
     contact: 'Tigist Alemu · Chamo Campus Hall 4',
+    presidentName: 'Tigist Alemu',
     requirements: 'Open membership. Weekly debate rounds on Fridays.',
     featured: true,
     featuredCols: 'lg:col-span-5',
@@ -93,6 +97,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     about:
       'Coordinates campus greening, Lake Chamo conservation initiatives, and peer mentorship.',
     contact: 'Elias Haile · Student Union Annex',
+    presidentName: 'Elias Haile',
     requirements: 'Open to all students committed to weekend community outreach.',
   },
   {
@@ -113,6 +118,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     about:
       'Celebrates Ethiopian cultural heritage through traditional music, dance, and storytelling.',
     contact: 'Rahel Tadesse · Main Amphitheater',
+    presidentName: 'Rahel Tadesse',
     requirements: 'Open rehearsals every Tuesday and Thursday afternoon.',
   },
   {
@@ -133,6 +139,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     about:
       'Organizes inter-college football leagues, track training, and campus fitness events.',
     contact: 'Samuel Bekele · Main Stadium Office',
+    presidentName: 'Samuel Bekele',
     requirements: 'Tryouts held at the start of each semester.',
   },
   {
@@ -153,6 +160,7 @@ export const STUDENT_ORGANIZATIONS: StudentOrgProfile[] = [
     about:
       'Brings together student photographers, painters, illustrators, and writers for campus exhibitions.',
     contact: 'Bethelhem Tsegaye · Design Studio 1',
+    presidentName: 'Bethelhem Tsegaye',
     requirements: 'Open membership; portfolio optional.',
   },
 ];
