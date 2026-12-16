@@ -143,8 +143,14 @@ describe('Public pages live CMS wiring', () => {
     expect(videoEl).toHaveAttribute('poster', '/images/union/hero-campus.jpg');
     expect(videoEl).toHaveClass('opacity-0');
 
+    // Early canPlay should keep the fallback image visible until playback starts or buffers through
     if (videoEl) {
       fireEvent.canPlay(videoEl);
+    }
+    expect(videoEl).toHaveClass('opacity-0');
+
+    if (videoEl) {
+      fireEvent.playing(videoEl);
     }
     expect(videoEl).toHaveClass('opacity-100');
   });

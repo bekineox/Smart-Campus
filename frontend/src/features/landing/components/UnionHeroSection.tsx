@@ -49,7 +49,10 @@ const DEFAULT_HERO = {
 export function UnionHeroSection() {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const block = useUnionBlock('home', 'hero', DEFAULT_HERO);
+  const [posterSettledUrl, setPosterSettledUrl] = useState<string | null>(null);
   const [readyVideoUrl, setReadyVideoUrl] = useState<string | null>(null);
   const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
   const [lowBandwidth, setLowBandwidth] = useState(false);
@@ -63,7 +66,31 @@ export function UnionHeroSection() {
   const showHeroVideo = Boolean(
     heroVideoUrl && !reduceMotion && !lowBandwidth && failedVideoUrl !== heroVideoUrl
   );
+  const isPosterSettled = posterSettledUrl === block.imageUrl;
   const isVideoReady = showHeroVideo && readyVideoUrl === heroVideoUrl;
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) {
+      setPosterSettledUrl(block.imageUrl);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setPosterSettledUrl((prev) => (prev === block.imageUrl ? prev : block.imageUrl));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [block.imageUrl]);
+
+  useEffect(() => {
+    if (!showHeroVideo || !isPosterSettled) return;
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play().catch(() => {
+        // Autoplay may be blocked by browser policy; poster fallback stays visible
+      });
+    }
+  }, [showHeroVideo, isPosterSettled, heroVideoUrl]);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -91,28 +118,37 @@ export function UnionHeroSection() {
         className="absolute inset-0 will-change-transform"
       >
         <img
+          ref={imgRef}
           src={block.imageUrl}
           alt={block.imageAlt}
           loading="eager"
           decoding="async"
           fetchPriority="high"
+          onLoad={() => setPosterSettledUrl(block.imageUrl)}
+          onError={() => setPosterSettledUrl(block.imageUrl)}
           className="h-full w-full object-cover"
         />
         {showHeroVideo && (
           <video
+            ref={videoRef}
             key={heroVideoUrl}
             src={heroVideoUrl}
             poster={block.imageUrl}
-            autoPlay
+            autoPlay={isPosterSettled}
             loop
             muted
             playsInline
-            preload="auto"
+            preload={isPosterSettled ? 'auto' : 'none'}
             aria-hidden="true"
-            onCanPlay={() => setReadyVideoUrl(heroVideoUrl)}
+            onCanPlayThrough={() => setReadyVideoUrl(heroVideoUrl)}
             onPlaying={() => setReadyVideoUrl(heroVideoUrl)}
+            onTimeUpdate={(e) => {
+              if (e.currentTarget.currentTime > 0) {
+                setReadyVideoUrl(heroVideoUrl);
+              }
+            }}
             onError={() => setFailedVideoUrl(heroVideoUrl)}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
               isVideoReady ? 'opacity-100' : 'opacity-0'
             }`}
           />
