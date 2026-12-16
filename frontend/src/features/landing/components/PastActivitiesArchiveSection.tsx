@@ -47,17 +47,17 @@ export function PastActivitiesArchiveSection() {
   return (
     <section
       aria-labelledby="past-archive-heading"
-      className="bg-background py-16 text-foreground md:py-24"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-12">
-        <div className="flex flex-col justify-between gap-6 border-b border-border pb-8 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 lg:flex-row lg:items-end">
           <div>
-            <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+            <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               {archiveBlock.eyebrow}
             </span>
             <h2
               id="past-archive-heading"
-              className="mt-1 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-foreground md:text-[40px] md:leading-[46px]"
+              className="font-display mt-1 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               {archiveBlock.headline}
             </h2>
@@ -69,7 +69,7 @@ export function PastActivitiesArchiveSection() {
                 Search past events
               </label>
               <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#667085]"
                 aria-hidden="true"
               />
               <input
@@ -78,7 +78,7 @@ export function PastActivitiesArchiveSection() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search past events..."
-                className="w-full rounded-md border border-border bg-white py-2 pr-3 pl-9 text-[14px] text-foreground focus:border-[var(--accent-signal)] focus:outline-none"
+                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               />
             </div>
 
@@ -90,7 +90,7 @@ export function PastActivitiesArchiveSection() {
                 id="arch-year"
                 value={yearFilter}
                 onChange={(e) => setYearFilter(e.target.value as 'all' | '2026' | '2025')}
-                className="w-full rounded-md border border-border bg-white px-3 py-2 text-[14px] text-foreground focus:border-[var(--accent-signal)] focus:outline-none"
+                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
                 {YEARS.map((y) => (
                   <option key={y} value={y}>
@@ -110,7 +110,7 @@ export function PastActivitiesArchiveSection() {
                 onChange={(e) =>
                   setCategoryFilter(e.target.value as 'all' | PastArchiveCategory)
                 }
-                className="w-full rounded-md border border-border bg-white px-3 py-2 text-[14px] text-foreground focus:border-[var(--accent-signal)] focus:outline-none"
+                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -122,7 +122,7 @@ export function PastActivitiesArchiveSection() {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between text-[13px] text-muted-foreground">
+        <div className="mt-5 flex items-center justify-between text-[13px] text-[#667085]">
           <span>
             Showing {filteredItems.length} past{' '}
             {filteredItems.length === 1 ? 'activity' : 'activities'}
@@ -131,7 +131,7 @@ export function PastActivitiesArchiveSection() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 font-medium text-[var(--accent-signal-foreground)] hover:text-foreground cursor-pointer"
+              className="inline-flex items-center gap-1 font-medium text-[#83542C] hover:text-[#142438] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset filters</span>
@@ -142,15 +142,15 @@ export function PastActivitiesArchiveSection() {
         {filteredItems.length === 0 ? (
           <div
             role="status"
-            className="mt-8 rounded-md border border-border bg-white px-6 py-12 text-center"
+            className="mt-8 rounded-[2px] border border-[#E6E2DA] bg-white px-6 py-12 text-center"
           >
-            <p className="text-[22px] text-foreground">
+            <p className="font-display text-[22px] text-[#142438]">
               No past highlights match your filters.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="pressable mt-4 inline-flex rounded-md bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground cursor-pointer"
+              className="pressable mt-4 inline-flex rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
             >
               Show All Past Activities
             </button>
@@ -160,7 +160,7 @@ export function PastActivitiesArchiveSection() {
             {filteredItems.map((item) => (
               <article
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-md border border-border bg-white"
+                className="group flex flex-col overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-white"
               >
                 <div className="overflow-hidden">
                   <img
@@ -172,15 +172,15 @@ export function PastActivitiesArchiveSection() {
                 <div className="flex flex-1 flex-col gap-1.5 p-6">
                   <span
                     className={`text-[12px] font-semibold uppercase tracking-[1px] ${
-                      item.category === 'Innovation' ? 'text-[var(--accent-signal-foreground)]' : 'text-[var(--accent-signal-foreground)]'
+                      item.category === 'Innovation' ? 'text-[#364B41]' : 'text-[#83542C]'
                     }`}
                   >
                     {item.category} · {item.dateLabel}
                   </span>
-                  <h3 className="text-[22px] leading-[28px] font-medium text-foreground">
+                  <h3 className="font-display text-[22px] leading-[28px] font-medium text-[#142438]">
                     {item.title}
                   </h3>
-                  <p className="mt-1 text-[14px] leading-[22px] text-muted-foreground">{item.summary}</p>
+                  <p className="mt-1 text-[14px] leading-[22px] text-[#667085]">{item.summary}</p>
                 </div>
               </article>
             ))}

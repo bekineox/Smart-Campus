@@ -85,7 +85,7 @@ export function SportsHighlightsAndCta() {
       {/* SECTION D — SPORTS & RECREATION (PURE WHITE) */}
       <section
         id="sports-recreation"
-        className="border-t border-border border-t border-border bg-card py-20 text-foreground lg:py-28"
+        className="border-t border-[#E6E2DA] bg-white py-20 text-[#142438] lg:py-28"
       >
         <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
           <motion.div
@@ -97,18 +97,18 @@ export function SportsHighlightsAndCta() {
           >
             <motion.p
               variants={fadeUp}
-              className="mb-3 inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]"
+              className="mb-3 inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
             >
               <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{sportsBlock.eyebrow}</span>
             </motion.p>
             <motion.h2
               variants={fadeUp}
-              className="mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-foreground lg:text-[40px]"
+              className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
             >
               {sportsBlock.headline}
             </motion.h2>
-            <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-muted-foreground">
+            <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-[#667085]">
               {sportsBlock.subheadline}
             </motion.p>
           </motion.div>
@@ -121,14 +121,14 @@ export function SportsHighlightsAndCta() {
               transition={{ duration: 0.55, ease: EASE_OUT }}
               className="grid grid-cols-2 gap-4 lg:col-span-7"
             >
-              <div className="group aspect-[4/5] w-full overflow-hidden rounded-md border border-border bg-background">
+              <div className="group aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
                 <img
                   src={sportsBlock.imageUrl}
                   alt={sportsBlock.imageAlt}
                   className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
                 />
               </div>
-              <div className="group aspect-[4/5] w-full overflow-hidden rounded-md border border-border bg-background">
+              <div className="group aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
                 <img
                   src={sportsBlock.meta?.secondaryImageUrl || '/images/union/culture-basketball.jpg'}
                   alt={sportsBlock.meta?.secondaryImageAlt || 'Students playing basketball on the outdoor university court'}
@@ -148,19 +148,19 @@ export function SportsHighlightsAndCta() {
                 <motion.div
                   key={track.label}
                   variants={fadeUp}
-                  className={index < sportsTracks.length - 1 ? 'border-b border-border pb-6' : 'pb-2'}
+                  className={index < sportsTracks.length - 1 ? 'border-b border-[#E6E2DA] pb-6' : 'pb-2'}
                 >
-                  <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[1px] text-[var(--accent-signal-foreground)]">
+                  <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                     {track.label}
                   </span>
-                  <p className="text-[17px] leading-snug font-semibold text-foreground">{track.value}</p>
+                  <p className="text-[17px] leading-snug font-semibold text-[#142438]">{track.value}</p>
                 </motion.div>
               ))}
 
               <motion.div variants={fadeUp} className="pt-2">
                 <Link
                   href={sportsBlock.ctaHref}
-                  className="icon-nudge inline-flex items-center gap-2 text-[14px] font-medium text-[var(--accent-signal-foreground)] transition-colors hover:text-foreground"
+                  className="icon-nudge inline-flex items-center gap-2 text-[14px] font-medium text-[#83542C] transition-colors hover:text-[#142438]"
                 >
                   <span>{sportsBlock.ctaLabel}</span>
                   <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
@@ -174,7 +174,7 @@ export function SportsHighlightsAndCta() {
       {/* SECTION E — COMMUNITY HIGHLIGHTS (WARM IVORY) */}
       <section
         id="community-highlights"
-        className="border-t border-border bg-background py-20 text-foreground lg:py-28"
+        className="border-t border-[#E6E2DA] bg-[#F4F0E8] py-20 text-[#142438] lg:py-28"
       >
         <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
           <motion.div
@@ -186,17 +186,17 @@ export function SportsHighlightsAndCta() {
           >
             <motion.p
               variants={fadeUp}
-              className="mb-3 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]"
+              className="mb-3 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
             >
               {highlightsBlock.eyebrow}
             </motion.p>
             <motion.h2
               variants={fadeUp}
-              className="mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-foreground lg:text-[40px]"
+              className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
             >
               {highlightsBlock.headline}
             </motion.h2>
-            <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-muted-foreground">
+            <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-[#667085]">
               {highlightsBlock.subheadline}
             </motion.p>
           </motion.div>
@@ -208,33 +208,33 @@ export function SportsHighlightsAndCta() {
             transition={{ duration: 0.55, ease: EASE_OUT }}
             className="grid grid-cols-1 gap-6 lg:grid-cols-12"
           >
-            <figure className="group relative aspect-[16/10] w-full overflow-hidden rounded-md border border-border bg-[#09090D] lg:col-span-8">
+            <figure className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] lg:col-span-8">
               <img
                 src={highlightsBlock.imageUrl}
                 alt={highlightsBlock.imageAlt}
                 className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#09090D]/85 via-[#09090D]/35 to-transparent px-6 py-4 text-white">
-                <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[var(--accent-signal)]">
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-6 py-4 text-white">
+                <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
                   {highlightsBlock.meta?.calloutTitle}
                 </span>
-                <span className="text-[14px] text-zinc-300">
+                <span className="text-[14px] text-[#F4F0E8]/90">
                   {highlightsBlock.meta?.primaryImageCaption}
                 </span>
               </figcaption>
             </figure>
 
-            <figure className="group relative aspect-[4/5] w-full overflow-hidden rounded-md border border-border bg-[#09090D] lg:col-span-4 lg:aspect-auto lg:h-full">
+            <figure className="group relative aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] lg:col-span-4 lg:aspect-auto lg:h-full">
               <img
                 src={highlightsBlock.meta?.secondaryImageUrl || '/images/union/culture-highlights-side.jpg'}
                 alt={highlightsBlock.meta?.secondaryImageAlt || 'Students cheering together during an inter-faculty championship final'}
                 className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#09090D]/85 via-[#09090D]/35 to-transparent px-5 py-4 text-white">
-                <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[var(--accent-signal)]">
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-5 py-4 text-white">
+                <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
                   {highlightsBlock.meta?.tag}
                 </span>
-                <span className="text-[14px] text-zinc-300">
+                <span className="text-[14px] text-[#F4F0E8]/90">
                   {highlightsBlock.meta?.secondaryImageCaption}
                 </span>
               </figcaption>
@@ -244,7 +244,7 @@ export function SportsHighlightsAndCta() {
       </section>
 
       {/* SECTION F — JOIN THE MOVEMENT (MIDNIGHT INK) */}
-      <section id="join-movement" className="bg-[#09090D] py-24 text-center text-white lg:py-32">
+      <section id="join-movement" className="bg-[#142438] py-24 text-center text-white lg:py-32">
         <div className="mx-auto max-w-3xl px-6 lg:px-12">
           <motion.div
             variants={staggerContainer}
@@ -252,29 +252,29 @@ export function SportsHighlightsAndCta() {
             whileInView="visible"
             viewport={{ once: true, amount: 0.25 }}
           >
-            <motion.div variants={fadeUp} className="mx-auto mb-8 h-px w-12 bg-[var(--accent-signal)]" />
+            <motion.div variants={fadeUp} className="mx-auto mb-8 h-px w-12 bg-[#B98256]" />
             <motion.h2
               variants={fadeUp}
-              className="mb-6 text-[34px] leading-[1.15] font-bold tracking-[-0.015em] text-white lg:text-[46px]"
+              className="font-display mb-6 text-[34px] leading-[1.15] font-bold tracking-[-0.015em] text-white lg:text-[46px]"
             >
               {ctaBlock.headline}
             </motion.h2>
             <motion.p
               variants={fadeUp}
-              className="mx-auto mb-10 max-w-xl text-[16px] leading-[26px] text-zinc-300"
+              className="mx-auto mb-10 max-w-xl text-[16px] leading-[26px] text-[#F4F0E8]/80"
             >
               {ctaBlock.subheadline}
             </motion.p>
             <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-4">
               <Link
                 href={ctaBlock.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-md bg-primary px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-primary-foreground transition-colors duration-150 hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {ctaBlock.ctaLabel}
               </Link>
               <Link
                 href={ctaBlock.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-md border border-white/10 bg-[#111116] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[var(--accent-signal)] hover:text-[var(--accent-signal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] bg-[#223146] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {ctaBlock.secondaryCtaLabel}
               </Link>

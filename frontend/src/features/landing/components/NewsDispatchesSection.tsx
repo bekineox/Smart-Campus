@@ -61,7 +61,7 @@ const DEFAULT_STORIES = [
   {
     id: 'story-1',
     tag: 'Official Notice',
-    tagColor: 'text-[var(--accent-signal-foreground)]',
+    tagColor: 'text-[#364B41]',
     date: 'Dec 06, 2026',
     title: 'Call for Applications: Student Club Annual Grant Cycle',
     summary:
@@ -72,7 +72,7 @@ const DEFAULT_STORIES = [
   {
     id: 'story-2',
     tag: 'Union Update',
-    tagColor: 'text-[var(--accent-signal-foreground)]',
+    tagColor: 'text-[#83542C]',
     date: 'Nov 29, 2026',
     title: 'Campus Dining & Cafeteria Quality Review Summary Published',
     summary:
@@ -83,7 +83,7 @@ const DEFAULT_STORIES = [
   {
     id: 'story-3',
     tag: 'Student Story',
-    tagColor: 'text-[var(--accent-signal-foreground)]',
+    tagColor: 'text-[#364B41]',
     date: 'Nov 18, 2026',
     title: 'Inside the AMU Makerspace: How Hydrology Students Built Low-Cost River Sensors',
     summary:
@@ -125,7 +125,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
       return {
         id: item.id || def.id,
         tag: item.tag || def.tag,
-        tagColor: idx % 2 === 1 ? 'text-[var(--accent-signal-foreground)]' : 'text-[var(--accent-signal-foreground)]',
+        tagColor: idx % 2 === 1 ? 'text-[#83542C]' : 'text-[#364B41]',
         date: item.subtitle || def.date,
         title: item.title,
         summary: item.description || def.summary,
@@ -147,7 +147,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                 : adv.severity === 'MAINTENANCE'
                   ? 'Campus Advisory'
                   : 'Union Update',
-            tagColor: adv.severity === 'INFO' ? 'text-[var(--accent-signal-foreground)]' : 'text-[var(--accent-signal-foreground)]',
+            tagColor: adv.severity === 'INFO' ? 'text-[#364B41]' : 'text-[#83542C]',
             date: formatDateShort(adv.createdAt),
             title: adv.title,
             summary: adv.message,
@@ -161,7 +161,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
     <section
       id="news"
       aria-labelledby="news-heading"
-      className="bg-background py-16 text-foreground md:py-24"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
     >
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
@@ -170,21 +170,21 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
         variants={staggerContainer}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <motion.div variants={fadeUp} className="flex flex-col justify-between gap-6 border-b border-border pb-8 md:flex-row md:items-end">
+        <motion.div variants={fadeUp} className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
           <div className="flex flex-col gap-2">
-            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               {newsBlock.eyebrow}
             </span>
             <h2
               id="news-heading"
-              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {newsBlock.headline}
             </h2>
           </div>
           <Link
             href={newsBlock.ctaHref}
-            className="text-[14px] leading-5 font-medium tracking-[0.2px] text-foreground underline decoration-[#3B82F6] underline-offset-4 transition-colors duration-150 hover:text-[var(--accent-signal-foreground)]"
+            className="text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors duration-150 hover:text-[#83542C]"
           >
             {newsBlock.ctaLabel}
           </Link>
@@ -193,7 +193,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
         <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Featured Announcement (6 cols) */}
           <motion.article variants={editorialMedia} className="group flex flex-col gap-4 lg:col-span-6">
-            <div className="overflow-hidden rounded-md">
+            <div className="overflow-hidden rounded-[2px]">
               <img
                 src={newsBlock.imageUrl}
                 alt={newsBlock.imageAlt}
@@ -202,25 +202,25 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
             </div>
 
             <div className="flex items-center gap-4">
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                 {newsBlock.meta?.tag}
               </span>
-              <span className="text-[14px] leading-[22px] tabular-nums text-muted-foreground">
+              <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
                 {newsBlock.meta?.subtitle}
               </span>
             </div>
 
-            <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-foreground md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+            <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
               {newsBlock.meta?.calloutTitle}
             </h3>
 
-            <p className="text-pretty text-[16px] leading-[26px] text-muted-foreground">
+            <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
               {newsBlock.meta?.calloutDescription}
             </p>
             <div>
               <Link
                 href="/news/extended-24-hour-library-access"
-                className="text-[14px] font-medium text-foreground underline decoration-[#3B82F6] underline-offset-4 transition-colors hover:text-[var(--accent-signal-foreground)]"
+                className="text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C]"
               >
                 Read full dispatch →
               </Link>
@@ -228,7 +228,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
           </motion.article>
 
           {/* Editorial Stories & Official Notices (6 cols) */}
-          <motion.div variants={staggerContainer} className="flex flex-col divide-y divide-border border-t border-border lg:col-span-6 lg:border-t-0">
+          <motion.div variants={staggerContainer} className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-6 lg:border-t-0">
             {stories.map((story, idx) => {
               const isExpanded = expandedId === story.id;
               return (
@@ -239,7 +239,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                     idx === 0 ? 'pt-4 pb-6 lg:pt-0' : idx === stories.length - 1 ? 'pt-6' : 'py-6'
                   }`}
                 >
-                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-md border border-border sm:h-28 sm:w-32">
+                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:h-28 sm:w-32">
                     <img
                       src={story.image}
                       alt={story.imageAlt}
@@ -253,20 +253,20 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                       >
                         {story.tag}
                       </span>
-                      <span className="text-[14px] leading-[22px] tabular-nums text-muted-foreground">
+                      <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
                         {story.date}
                       </span>
                     </div>
-                    <h3 className="text-[22px] leading-[28px] font-medium tracking-[-0.15px] text-foreground">
+                    <h3 className="font-display text-[22px] leading-[28px] font-medium tracking-[-0.15px] text-[#142438]">
                       <button
                         type="button"
                         onClick={() => setExpandedId(isExpanded ? null : story.id)}
-                        className="text-left transition-colors duration-150 hover:text-[var(--accent-signal-foreground)] cursor-pointer"
+                        className="text-left transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
                       >
                         {story.title}
                       </button>
                     </h3>
-                    <p className="text-[14px] leading-[22px] text-muted-foreground">{story.summary}</p>
+                    <p className="text-[14px] leading-[22px] text-[#223146]">{story.summary}</p>
                     <AnimatePresence>
                       {isExpanded && (
                         <motion.p
@@ -274,7 +274,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                           animate={{ opacity: 1, transform: 'translateY(0px)' }}
                           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-3px)' }}
                           transition={{ duration: 0.18, ease: EASE_OUT }}
-                          className="mt-2 border-l-2 border-[var(--accent-signal)] pl-3 text-[13px] leading-5 text-[var(--accent-signal-foreground)]"
+                          className="mt-2 border-l-2 border-[#B98256] pl-3 text-[13px] leading-5 text-[#364B41]"
                         >
                           Published by AMU Student Union Council · Full guidelines and application links
                           are available inside the Student Portal.

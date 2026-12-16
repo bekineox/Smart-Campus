@@ -158,7 +158,7 @@ export function CommunityClubsSection() {
     <section
       id="community"
       aria-labelledby="community-heading"
-      className="bg-[#09090D] py-16 text-white md:py-24"
+      className="bg-[#142438] py-16 text-white md:py-24"
     >
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
@@ -167,18 +167,18 @@ export function CommunityClubsSection() {
         variants={staggerContainer}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <motion.div variants={fadeUp} className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end">
+        <motion.div variants={fadeUp} className="flex flex-col justify-between gap-6 border-b border-[#38485D] pb-8 md:flex-row md:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
-            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal)]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
               {communityBlock.eyebrow}
             </span>
             <h2
               id="community-heading"
-              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {communityBlock.headline}
             </h2>
-            <p className="text-pretty text-[16px] leading-[26px] text-zinc-100">
+            <p className="text-pretty text-[16px] leading-[26px] text-[#F4F0E8]">
               {communityBlock.subheadline}
             </p>
           </div>
@@ -190,7 +190,7 @@ export function CommunityClubsSection() {
               setDirectoryOpen((prev) => !prev);
             }}
             aria-expanded={directoryOpen}
-            className="pressable inline-flex shrink-0 items-center justify-center rounded-md border border-[var(--accent-signal)] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-primary hover:text-primary-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+            className="pressable inline-flex shrink-0 items-center justify-center rounded-[2px] border border-[#B98256] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
             {directoryOpen ? 'Hide Club Directory' : communityBlock.ctaLabel}
           </button>
@@ -206,7 +206,7 @@ export function CommunityClubsSection() {
               setSelectedCategory(featuredTile.categoryFilter);
               setDirectoryOpen(true);
             }}
-            className="icon-nudge-group group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-md bg-[#111116] p-6 text-left md:col-span-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+            className="card-lift icon-nudge-group group relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left md:col-span-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
             <img
               src={featuredTile.image}
@@ -215,14 +215,14 @@ export function CommunityClubsSection() {
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/60 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/60 to-transparent"
             />
             <div className="relative z-10 flex flex-col gap-1.5">
-              <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
+              <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
                 {featuredTile.title}
               </h3>
-              <p className="text-[14px] leading-[22px] text-zinc-100">{featuredTile.description}</p>
-              <span className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[var(--accent-signal)]">
+              <p className="text-[14px] leading-[22px] text-[#F4F0E8]">{featuredTile.description}</p>
+              <span className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#B98256]">
                 <span>Explore</span>
                 <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
               </span>
@@ -240,7 +240,7 @@ export function CommunityClubsSection() {
                   setSelectedCategory(tile.categoryFilter);
                   setDirectoryOpen(true);
                 }}
-                className={`icon-nudge-group group relative flex flex-col justify-end overflow-hidden rounded-md bg-[#111116] p-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)] ${
+                className={`card-lift icon-nudge-group group relative flex flex-col justify-end overflow-hidden rounded-[2px] bg-[#223146] p-6 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                   idx < 2 ? 'min-h-[280px]' : 'min-h-[260px]'
                 }`}
               >
@@ -251,14 +251,14 @@ export function CommunityClubsSection() {
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/60 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/60 to-transparent"
                 />
                 <div className="relative z-10 flex flex-col gap-1.5">
-                  <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
+                  <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
                     {tile.title}
                   </h3>
-                  <p className="text-[14px] leading-[22px] text-zinc-100">{tile.description}</p>
-                  <span className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[var(--accent-signal)]">
+                  <p className="text-[14px] leading-[22px] text-[#F4F0E8]">{tile.description}</p>
+                  <span className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#B98256]">
                     <span>Explore</span>
                     <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
                   </span>
@@ -284,14 +284,14 @@ export function CommunityClubsSection() {
                   : { opacity: 0, transform: 'translateY(6px)' }
               }
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="mt-10 rounded-md border border-white/10 bg-[#09090D] p-6 md:p-8"
+              className="mt-10 rounded-[2px] border border-[#38485D] bg-[#0B1C30] p-6 md:p-8"
             >
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#38485D] pb-4">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal)]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                     REGISTERED STUDENT SOCIETIES
                   </span>
-                  <h3 className="mt-1 text-[24px] text-white">
+                  <h3 className="font-display mt-1 text-[24px] text-white">
                     {selectedCategory === 'All' ? 'All Active Communities' : selectedCategory}
                   </h3>
                 </div>
@@ -299,19 +299,19 @@ export function CommunityClubsSection() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href="/community/clubs"
-                    className="rounded-md border border-[var(--accent-signal)]/60 px-3 py-1.5 text-[12px] font-medium text-[var(--accent-signal)] transition-colors hover:bg-primary hover:text-primary-foreground"
+                    className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
                   >
                     Full Clubs Directory →
                   </Link>
                   <Link
                     href="/community/academic-innovation"
-                    className="rounded-md border border-[var(--accent-signal)]/60 px-3 py-1.5 text-[12px] font-medium text-[var(--accent-signal)] transition-colors hover:bg-primary hover:text-primary-foreground"
+                    className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
                   >
                     Academic &amp; Innovation Hub →
                   </Link>
                   <Link
                     href="/community/culture-arts-sports"
-                    className="rounded-md border border-[var(--accent-signal)]/60 px-3 py-1.5 text-[12px] font-medium text-[var(--accent-signal)] transition-colors hover:bg-primary hover:text-primary-foreground"
+                    className="rounded-[2px] border border-[#B98256]/60 px-3 py-1.5 text-[12px] font-medium text-[#B98256] transition-colors hover:bg-[#B98256] hover:text-[#142438]"
                   >
                     Culture, Arts &amp; Sports →
                   </Link>
@@ -321,10 +321,10 @@ export function CommunityClubsSection() {
                         key={cat}
                         type="button"
                         onClick={() => setSelectedCategory(cat)}
-                        className={`rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
+                        className={`rounded-[2px] px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                           selectedCategory === cat
-                            ? 'bg-white text-[#09090D]'
-                            : 'border border-white/10 text-zinc-100 hover:border-[#60A5FA]'
+                            ? 'bg-[#B98256] text-[#142438]'
+                            : 'border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256]'
                         }`}
                       >
                         {cat}
@@ -335,7 +335,7 @@ export function CommunityClubsSection() {
                     type="button"
                     onClick={() => setDirectoryOpen(false)}
                     aria-label="Close club directory"
-                    className="ml-2 inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/10 text-zinc-100 hover:border-[var(--accent-signal)] cursor-pointer"
+                    className="ml-2 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] cursor-pointer"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -348,10 +348,10 @@ export function CommunityClubsSection() {
                   return (
                     <div
                       key={club.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-md border border-white/10 bg-[#09090D]"
+                      className="flex flex-col justify-between overflow-hidden rounded-[2px] border border-[#38485D] bg-[#142438]"
                     >
                       {club.image && (
-                        <div className="overflow-hidden border-b border-white/10">
+                        <div className="overflow-hidden border-b border-[#38485D]">
                           <img
                             src={club.image}
                             alt={club.imageAlt || club.name}
@@ -362,23 +362,23 @@ export function CommunityClubsSection() {
                       <div className="flex flex-1 flex-col justify-between p-5">
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-signal)]">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B98256]">
                               {club.category}
                             </span>
-                            <span className="rounded-md bg-[#3B82F6] px-2 py-0.5 text-[10.5px] font-medium text-[#DEF7E8]">
+                            <span className="rounded-[2px] bg-[#364B41] px-2 py-0.5 text-[10.5px] font-medium text-[#DEF7E8]">
                               {club.status}
                             </span>
                           </div>
                           <h4 className="mt-2.5 text-[17px] font-semibold text-white">{club.name}</h4>
-                          <p className="mt-1.5 text-[13.5px] leading-relaxed text-zinc-300">
+                          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#F4F0E8]/80">
                             {club.description}
                           </p>
                         </div>
 
-                        <div className="mt-4 space-y-3 border-t border-white/10 pt-3">
-                          <div className="flex items-center justify-between text-[12px] text-zinc-300">
+                        <div className="mt-4 space-y-3 border-t border-[#38485D] pt-3">
+                          <div className="flex items-center justify-between text-[12px] text-[#F4F0E8]/75">
                             <span className="inline-flex items-center gap-1.5">
-                              <Users className="h-3.5 w-3.5 text-[var(--accent-signal)]" aria-hidden="true" />
+                              <Users className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
                               {club.membersCount + (isJoined ? 1 : 0)} members
                             </span>
                             <span>{club.schedule}</span>
@@ -388,10 +388,10 @@ export function CommunityClubsSection() {
                               type="button"
                               onClick={() => toggleJoin(club.id)}
                               aria-pressed={isJoined}
-                              className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-md py-2 text-[12.5px] font-medium cursor-pointer ${
+                              className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-[2px] py-2 text-[12.5px] font-medium cursor-pointer ${
                                 isJoined
-                                  ? 'bg-[#3B82F6] text-white'
-                                  : 'bg-white text-[#09090D] hover:bg-zinc-200'
+                                  ? 'bg-[#364B41] text-[#DEF7E8]'
+                                  : 'bg-[#B98256] text-[#142438] hover:bg-[#83542C] hover:text-white'
                               }`}
                             >
                               {isJoined ? (
@@ -405,7 +405,7 @@ export function CommunityClubsSection() {
                             </button>
                             <Link
                               href="/register"
-                              className="rounded-md border border-white/10 px-3 py-2 text-[12px] text-zinc-100 hover:border-[var(--accent-signal)]"
+                              className="rounded-[2px] border border-[#38485D] px-3 py-2 text-[12px] text-[#F4F0E8] hover:border-[#B98256]"
                             >
                               Portal
                             </Link>

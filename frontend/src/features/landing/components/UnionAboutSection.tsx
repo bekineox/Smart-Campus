@@ -45,7 +45,7 @@ export function UnionAboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="bg-background py-16 text-foreground md:py-24"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
     >
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
@@ -55,34 +55,34 @@ export function UnionAboutSection() {
         className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12"
       >
         <motion.div variants={fadeUp} className="flex flex-col gap-6 lg:col-span-5">
-          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
             {block.eyebrow}
           </span>
 
           <h2
             id="about-heading"
-            className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
             {block.headline}
           </h2>
 
-          <p className="text-pretty text-[18px] leading-[28px] text-muted-foreground">
+          <p className="text-pretty text-[18px] leading-[28px] text-[#223146]">
             {block.subheadline}
           </p>
 
-          <p className="text-pretty text-[16px] leading-[26px] text-muted-foreground">
+          <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
             {block.body}
           </p>
 
-          <div className="flex flex-wrap items-center gap-6 border-t border-border pt-4">
+          <div className="flex flex-wrap items-center gap-6 border-t border-[#E6E2DA] pt-4">
             <button
               type="button"
               onClick={() => setActiveTab((prev) => (prev === 'mission' ? null : 'mission'))}
               aria-pressed={activeTab === 'mission'}
               className={`text-[14px] leading-5 font-medium tracking-[0.2px] underline underline-offset-4 transition-colors duration-150 cursor-pointer ${
                 activeTab === 'mission'
-                  ? 'text-[var(--accent-signal-foreground)] decoration-[#2563EB]'
-                  : 'text-foreground decoration-[#3B82F6] hover:text-[var(--accent-signal-foreground)]'
+                  ? 'text-[#83542C] decoration-[#83542C]'
+                  : 'text-[#142438] decoration-[#B98256] hover:text-[#83542C]'
               }`}
             >
               Our Mission
@@ -93,8 +93,8 @@ export function UnionAboutSection() {
               aria-pressed={activeTab === 'vision'}
               className={`text-[14px] leading-5 font-medium tracking-[0.2px] underline underline-offset-4 transition-colors duration-150 cursor-pointer ${
                 activeTab === 'vision'
-                  ? 'text-[var(--accent-signal-foreground)] decoration-[#2563EB]'
-                  : 'text-foreground decoration-[#3B82F6] hover:text-[var(--accent-signal-foreground)]'
+                  ? 'text-[#83542C] decoration-[#83542C]'
+                  : 'text-[#142438] decoration-[#B98256] hover:text-[#83542C]'
               }`}
             >
               Our Vision
@@ -109,7 +109,7 @@ export function UnionAboutSection() {
                 animate={{ opacity: 1, transform: 'translateY(0px)' }}
                 exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-4px)' }}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
-                className="rounded-md border-l-2 border-[var(--accent-signal)] bg-card p-4 text-[14px] leading-6 text-muted-foreground"
+                className="rounded-[2px] border-l-2 border-[#B98256] bg-[#FEFCF8] p-4 text-[14px] leading-6 text-[#223146]"
               >
                 {statementText}
               </motion.p>
@@ -119,7 +119,7 @@ export function UnionAboutSection() {
           <div className="pt-1">
             <Link
               href={block.ctaHref}
-              className="pressable inline-flex items-center justify-center rounded-md border border-foreground/25 px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-foreground transition-colors duration-150 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
             >
               {block.ctaLabel}
             </Link>
@@ -127,13 +127,13 @@ export function UnionAboutSection() {
         </motion.div>
 
         <motion.div variants={editorialMedia} className="lg:col-span-7">
-          <figure className="group overflow-hidden rounded-md">
+          <figure className="group overflow-hidden rounded-[2px]">
             <img
               src={block.imageUrl}
               alt={block.imageAlt}
               className="media-zoom aspect-[4/3] w-full object-cover"
             />
-            <figcaption className="mt-4 text-[14px] leading-[22px] text-muted-foreground">
+            <figcaption className="mt-4 text-[14px] leading-[22px] text-[#223146]">
               {block.meta?.caption}
             </figcaption>
           </figure>

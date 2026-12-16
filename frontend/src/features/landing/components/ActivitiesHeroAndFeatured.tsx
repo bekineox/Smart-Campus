@@ -30,7 +30,7 @@ export function ActivitiesHeroAndFeatured() {
   return (
     <>
       {/* SECTION A — HERO */}
-      <section className="relative flex min-h-[78vh] items-end overflow-hidden bg-[#09090D] text-white">
+      <section className="relative flex min-h-[78vh] items-end overflow-hidden bg-[#142438] text-white">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
             src={hero.imageUrl}
@@ -39,7 +39,7 @@ export function ActivitiesHeroAndFeatured() {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/80 to-[#09090D]/55"
+            className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
           />
         </div>
 
@@ -51,33 +51,33 @@ export function ActivitiesHeroAndFeatured() {
             className="flex max-w-3xl flex-col gap-4"
           >
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[1.2px]">
-              <Link href="/" className="text-zinc-300 transition-colors hover:text-[#93C5FD]">
+              <Link href="/" className="text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]">
                 Home
               </Link>
-              <span className="text-[#93C5FD]" aria-hidden="true">
+              <span className="text-[#FFEDE3]" aria-hidden="true">
                 /
               </span>
-              <span className="text-[#93C5FD]">Activities</span>
+              <span className="text-[#FFEDE3]">Activities</span>
             </nav>
 
-            <h1 className="text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] lg:text-[64px] lg:leading-[70px]">
+            <h1 className="font-display text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] lg:text-[64px] lg:leading-[70px]">
               {hero.headline}
             </h1>
 
-            <p className="max-w-2xl text-pretty text-[17px] leading-[28px] text-zinc-300 sm:text-[18px]">
+            <p className="max-w-2xl text-pretty text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
               {hero.subheadline}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href={hero.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-md bg-primary px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-primary-foreground transition-colors duration-150 hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {hero.ctaLabel}
               </a>
               <a
                 href={hero.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-md border border-white/25/70 px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8]/70 px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {hero.secondaryCtaLabel}
               </a>
@@ -87,7 +87,7 @@ export function ActivitiesHeroAndFeatured() {
       </section>
 
       {/* SECTION B — FEATURED EVENT (WARM IVORY) */}
-      <section className="border-b border-border bg-background py-16 text-foreground md:py-24">
+      <section className="border-b border-[#E6E2DA] bg-[#F4F0E8] py-16 text-[#142438] md:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
@@ -96,7 +96,7 @@ export function ActivitiesHeroAndFeatured() {
             transition={{ duration: 0.55, ease: EASE_OUT }}
             className="lg:col-span-7"
           >
-            <figure className="group overflow-hidden rounded-md border border-border bg-[#09090D]">
+            <figure className="group overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
               <img
                 src={featured.image}
                 alt={featured.imageAlt}
@@ -113,40 +113,40 @@ export function ActivitiesHeroAndFeatured() {
             className="flex flex-col gap-4 lg:col-span-5"
           >
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[1px] text-primary-foreground">
+              <span className="rounded-[2px] bg-[#142438] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[1px] text-white">
                 Featured
               </span>
-              <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[var(--accent-signal-foreground)]">
+              <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                 {featured.category}
               </span>
-              <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[var(--accent-signal-foreground)]">
+              <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#364B41]">
                 · {featured.status}
               </span>
             </motion.div>
 
             <motion.h2
               variants={fadeUp}
-              className="text-balance text-[28px] leading-[1.18] font-medium tracking-[-0.015em] text-foreground md:text-[40px] md:leading-[46px]"
+              className="font-display text-balance text-[28px] leading-[1.18] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               {featured.title}
             </motion.h2>
 
-            <motion.p variants={fadeUp} className="text-pretty text-[16px] leading-[26px] text-muted-foreground">
+            <motion.p variants={fadeUp} className="text-pretty text-[16px] leading-[26px] text-[#223146]">
               {featured.summary}
             </motion.p>
 
             <motion.div
               variants={fadeUp}
-              className="flex flex-col gap-1.5 border-y border-border py-4 text-[14px] leading-[22px] text-muted-foreground"
+              className="flex flex-col gap-1.5 border-y border-[#E6E2DA] py-4 text-[14px] leading-[22px] text-[#223146]"
             >
               <p className="inline-flex items-center gap-2 tabular-nums">
-                <Calendar className="h-4 w-4 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+                <Calendar className="h-4 w-4 text-[#83542C]" aria-hidden="true" />
                 <span>
                   Date &amp; Time: {featured.dateLabel} · {featured.timeLabel}
                 </span>
               </p>
               <p className="inline-flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+                <MapPin className="h-4 w-4 text-[#83542C]" aria-hidden="true" />
                 <span>Venue: {featured.venue}</span>
               </p>
             </motion.div>
@@ -154,7 +154,7 @@ export function ActivitiesHeroAndFeatured() {
             <motion.div variants={fadeUp} className="pt-1">
               <Link
                 href={`/activities/${featured.slug}`}
-                className="pressable icon-nudge inline-flex items-center justify-center gap-2 rounded-md bg-primary px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-primary-foreground transition-colors duration-150 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="pressable icon-nudge inline-flex items-center justify-center gap-2 rounded-[2px] bg-[#142438] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
               >
                 <span>Discover Event</span>
                 <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />

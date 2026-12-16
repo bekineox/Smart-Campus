@@ -67,7 +67,7 @@ function ClubActionButtons({
         <button
           type="button"
           onClick={() => onSelectOrg(org)}
-          className="pressable inline-flex items-center rounded-md bg-primary px-3 py-1.5 text-[12px] font-semibold tracking-[0.2px] text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+          className="pressable inline-flex items-center rounded-[2px] bg-[#B98256] px-3 py-1.5 text-[12px] font-semibold tracking-[0.2px] text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
         >
           Register
         </button>
@@ -75,7 +75,7 @@ function ClubActionButtons({
       <button
         type="button"
         onClick={() => onSelectOrg(org)}
-        className={`icon-nudge-group inline-flex items-center gap-1.5 font-medium tracking-[0.2px] text-foreground underline decoration-[#3B82F6] underline-offset-4 transition-colors hover:text-[var(--accent-signal-foreground)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)] ${
+        className={`icon-nudge-group inline-flex items-center gap-1.5 font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
           compact ? 'text-[13.5px]' : 'text-[14px]'
         }`}
       >
@@ -90,16 +90,16 @@ function ClubStatusBadge({ org }: { org: StudentOrgProfile }) {
   const isSelective = org.status === 'selective';
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] leading-4 font-semibold uppercase tracking-[0.8px] ${
+      className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-[11px] leading-4 font-semibold uppercase tracking-[0.8px] ${
         isSelective
-          ? 'bg-[#FFEDE3] text-[var(--accent-signal-foreground)]'
-          : 'bg-[#DEF7E8] text-[var(--accent-signal-foreground)]'
+          ? 'bg-[#FFEDE3] text-[#83542C]'
+          : 'bg-[#DEF7E8] text-[#364B41]'
       }`}
     >
       <span
         aria-hidden="true"
         className={`h-1.5 w-1.5 rounded-full ${
-          isSelective ? 'bg-[var(--accent-signal)]' : 'bg-[#3B82F6]'
+          isSelective ? 'bg-[#83542C]' : 'bg-[#364B41]'
         }`}
       />
       {org.statusLabel}
@@ -120,12 +120,12 @@ function FeaturedClubCard({
 }) {
   return (
     <article
-      className={`group overflow-hidden rounded-md border border-border bg-white ${colSpanClass} ${
+      className={`card-lift group overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-white ${colSpanClass} ${
         isSolo ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'
       }`}
     >
       <div
-        className={`relative overflow-hidden bg-[#09090D] ${
+        className={`relative overflow-hidden bg-[#142438] ${
           isSolo ? 'aspect-[16/10] lg:col-span-5 lg:aspect-auto lg:min-h-[300px]' : 'aspect-[16/10]'
         }`}
       >
@@ -136,9 +136,9 @@ function FeaturedClubCard({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#09090D]/55 to-transparent"
+          className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#142438]/55 to-transparent"
         />
-        <div className="absolute top-4 left-4 flex h-10 w-10 items-center justify-center rounded-md border border-[var(--accent-signal)]/50 bg-[#09090D]/90 text-[15px] font-medium text-[var(--accent-signal)]">
+        <div className="absolute top-4 left-4 flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#B98256]/50 bg-[#142438]/95 font-display text-[15px] font-medium text-[#B98256]">
           {org.logo}
         </div>
         <div className="absolute top-4 right-4">
@@ -153,35 +153,35 @@ function FeaturedClubCard({
       >
         <div className="flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               {org.category}
             </span>
-            <span aria-hidden="true" className="text-[#E4E4E7]">
+            <span aria-hidden="true" className="text-[#E6E2DA]">
               /
             </span>
-            <span className="inline-flex items-center gap-1 text-[12px] leading-4 font-medium text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-[12px] leading-4 font-medium text-[#667085]">
+              <MapPin className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
               {org.deptLabel}
             </span>
           </div>
 
-          <h4 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-foreground md:text-[28px] md:leading-[34px]">
+          <h4 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[28px] md:leading-[34px]">
             {org.name}
           </h4>
 
-          <p className="text-[15px] leading-[24px] text-muted-foreground">{org.description}</p>
+          <p className="text-[15px] leading-[24px] text-[#667085]">{org.description}</p>
         </div>
 
-        <div className="border-t border-border pt-4">
+        <div className="border-t border-[#E6E2DA] pt-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] leading-[20px] tabular-nums text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] leading-[20px] tabular-nums text-[#223146]">
               <span className="inline-flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+                <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
                 {org.memberLabel}
               </span>
               {org.meetingSchedule && (
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <CalendarClock className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-[#667085]">
+                  <CalendarClock className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
                   {org.meetingSchedule}
                 </span>
               )}
@@ -203,8 +203,8 @@ function DirectoryClubCard({
   onSelectOrg: (org: StudentOrgProfile) => void;
 }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-md border border-border bg-white">
-      <div className="relative aspect-[16/10] overflow-hidden bg-[#09090D]">
+    <article className="card-lift group flex flex-col overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-white">
+      <div className="relative aspect-[16/10] overflow-hidden bg-[#142438]">
         <img
           src={org.cover}
           alt={org.name}
@@ -212,9 +212,9 @@ function DirectoryClubCard({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#09090D]/55 to-transparent"
+          className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#142438]/55 to-transparent"
         />
-        <div className="absolute top-3 left-3 flex h-9 w-9 items-center justify-center rounded-md border border-[var(--accent-signal)]/50 bg-[#09090D]/90 text-[13px] font-medium text-[var(--accent-signal)]">
+        <div className="absolute top-3 left-3 flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#B98256]/50 bg-[#142438]/95 font-display text-[13px] font-medium text-[#B98256]">
           {org.logo}
         </div>
         <div className="absolute top-3 right-3">
@@ -224,26 +224,26 @@ function DirectoryClubCard({
 
       <div className="flex flex-1 flex-col justify-between gap-4 p-5 md:p-6">
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] leading-4 font-semibold uppercase tracking-[1.1px] text-[var(--accent-signal-foreground)]">
+          <span className="text-[11px] leading-4 font-semibold uppercase tracking-[1.1px] text-[#83542C]">
             {org.category} · {org.deptLabel}
           </span>
-          <h4 className="text-[20px] leading-[26px] font-medium tracking-[-0.1px] text-foreground">
+          <h4 className="font-display text-[20px] leading-[26px] font-medium tracking-[-0.1px] text-[#142438]">
             {org.name}
           </h4>
-          <p className="line-clamp-2 text-[14px] leading-[22px] text-muted-foreground">
+          <p className="line-clamp-2 text-[14px] leading-[22px] text-[#667085]">
             {org.description}
           </p>
         </div>
 
-        <div className="space-y-3 border-t border-border pt-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] leading-[18px] tabular-nums text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <Users className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+        <div className="space-y-3 border-t border-[#E6E2DA] pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] leading-[18px] tabular-nums text-[#667085]">
+            <span className="inline-flex items-center gap-1.5 text-[#223146]">
+              <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
               {org.memberLabel}
             </span>
             {org.meetingSchedule && (
               <span className="inline-flex items-center gap-1">
-                <CalendarClock className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+                <CalendarClock className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
                 {org.meetingSchedule}
               </span>
             )}
@@ -268,7 +268,7 @@ function DirectoryClubRow({
   return (
     <article className="group grid grid-cols-1 items-center gap-4 py-5 md:grid-cols-12 md:gap-6">
       <div className="flex items-center gap-4 md:col-span-5">
-        <div className="relative hidden h-16 w-24 shrink-0 overflow-hidden rounded-md border border-border bg-[#09090D] sm:block">
+        <div className="relative hidden h-16 w-24 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] sm:block">
           <img
             src={org.cover}
             alt={org.name}
@@ -277,22 +277,22 @@ function DirectoryClubRow({
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] leading-4 font-semibold uppercase tracking-[1.1px] text-[var(--accent-signal-foreground)]">
+            <span className="text-[11px] leading-4 font-semibold uppercase tracking-[1.1px] text-[#83542C]">
               {org.category}
             </span>
-            <span className="text-[11px] text-muted-foreground">· {org.deptLabel}</span>
+            <span className="text-[11px] text-[#667085]">· {org.deptLabel}</span>
           </div>
-          <h4 className="mt-1 text-[18px] leading-[24px] font-semibold tracking-[-0.1px] text-foreground">
+          <h4 className="mt-1 text-[18px] leading-[24px] font-semibold tracking-[-0.1px] text-[#142438]">
             {org.name}
           </h4>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[12.5px] tabular-nums text-muted-foreground">
-            <span className="inline-flex items-center gap-1 text-muted-foreground">
-              <Users className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[12.5px] tabular-nums text-[#667085]">
+            <span className="inline-flex items-center gap-1 text-[#223146]">
+              <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
               {org.memberLabel}
             </span>
             {org.meetingSchedule && (
               <span className="inline-flex items-center gap-1">
-                <CalendarClock className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+                <CalendarClock className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
                 {org.meetingSchedule}
               </span>
             )}
@@ -300,7 +300,7 @@ function DirectoryClubRow({
         </div>
       </div>
 
-      <p className="text-[14px] leading-[22px] text-muted-foreground md:col-span-4">{org.description}</p>
+      <p className="text-[14px] leading-[22px] text-[#667085] md:col-span-4">{org.description}</p>
 
       <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3 md:flex-col md:items-end md:justify-center">
         <ClubStatusBadge org={org} />
@@ -388,7 +388,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
       {/* A. Hero Section */}
       <section
         aria-labelledby="clubs-hero-heading"
-        className="relative flex min-h-[68vh] items-end overflow-hidden bg-[#09090D] text-white md:min-h-[72vh]"
+        className="relative flex min-h-[68vh] items-end overflow-hidden bg-[#142438] text-white md:min-h-[72vh]"
       >
         <img
           src={clubsHero.imageUrl}
@@ -397,7 +397,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/82 to-[#09090D]/55"
+          className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/82 to-[#142438]/55"
         />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-12 md:px-12 md:pb-16">
@@ -414,23 +414,23 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             >
               <Link
                 href="/"
-                className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-zinc-300 transition-colors hover:text-[#93C5FD]"
+                className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]"
               >
                 Home
               </Link>
-              <span className="text-[12px] leading-4 font-semibold text-[#93C5FD]" aria-hidden="true">
+              <span className="text-[12px] leading-4 font-semibold text-[#FFEDE3]" aria-hidden="true">
                 /
               </span>
               <Link
                 href="/#community"
-                className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-zinc-300 transition-colors hover:text-[#93C5FD]"
+                className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]"
               >
                 Community
               </Link>
-              <span className="text-[12px] leading-4 font-semibold text-[#93C5FD]" aria-hidden="true">
+              <span className="text-[12px] leading-4 font-semibold text-[#FFEDE3]" aria-hidden="true">
                 /
               </span>
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#93C5FD]">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#FFEDE3]">
                 Clubs &amp; Organizations
               </span>
             </motion.nav>
@@ -438,14 +438,14 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             <motion.h1
               id="clubs-hero-heading"
               variants={fadeUp}
-              className="text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[62px] md:leading-[68px] md:tracking-[-1px]"
+              className="font-display text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[62px] md:leading-[68px] md:tracking-[-1px]"
             >
               {clubsHero.headline}
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
-              className="max-w-2xl text-pretty text-[18px] leading-[28px] text-zinc-100"
+              className="max-w-2xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
             >
               {clubsHero.subheadline}
             </motion.p>
@@ -453,7 +453,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href={clubsHero.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-md bg-primary px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-primary-foreground transition-colors duration-150 hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {clubsHero.ctaLabel}
               </a>
@@ -461,36 +461,36 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
           </motion.div>
 
           {/* Compact Editorial Snapshot Strip */}
-          <dl className="mt-10 grid grid-cols-2 gap-4 border-t border-white/10 pt-6 sm:grid-cols-4 md:gap-8">
+          <dl className="mt-10 grid grid-cols-2 gap-4 border-t border-[#38485D] pt-6 sm:grid-cols-4 md:gap-8">
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[var(--accent-signal)]">
+              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Chartered Societies
               </dt>
-              <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
+              <dd className="font-display mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
                 {directoryMetrics.totalOrgs}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[var(--accent-signal)]">
+              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Open Membership
               </dt>
-              <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
+              <dd className="font-display mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
                 {directoryMetrics.openCount}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[var(--accent-signal)]">
+              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Interest Tracks
               </dt>
-              <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
+              <dd className="font-display mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
                 {directoryMetrics.categoryCount}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[var(--accent-signal)]">
+              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Active Student Members
               </dt>
-              <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
+              <dd className="font-display mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
                 {directoryMetrics.totalMembersLabel}
               </dd>
             </div>
@@ -505,7 +505,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
       <section
         id="club-discovery"
         aria-labelledby="club-discovery-heading"
-        className="bg-background py-16 text-foreground md:py-24"
+        className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
@@ -514,14 +514,14 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
           variants={fadeUp}
           className="mx-auto max-w-7xl px-6 md:px-12"
         >
-          <div className="flex flex-col justify-between gap-6 border-b border-border pb-8 lg:flex-row lg:items-end">
+          <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 lg:flex-row lg:items-end">
             <div className="flex max-w-2xl flex-col gap-2">
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                 {clubsDirectory.eyebrow}
               </span>
               <h2
                 id="club-discovery-heading"
-                className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+                className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
                 {clubsDirectory.headline}
               </h2>
@@ -534,7 +534,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   Search clubs by name
                 </label>
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#667085]"
                   aria-hidden="true"
                 />
                 <input
@@ -543,14 +543,14 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search clubs by name..."
-                  className="h-10 w-full rounded-md border border-border bg-white pr-8 pl-9 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
+                  className="h-10 w-full rounded-[2px] border border-[#E6E2DA] bg-white pr-8 pl-9 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear club search"
-                    className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground cursor-pointer"
+                    className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-[2px] text-[#667085] hover:text-[#142438] cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -565,7 +565,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   id="dept-filter"
                   value={deptFilter}
                   onChange={(e) => setDeptFilter(e.target.value)}
-                  className="h-10 w-full rounded-md border border-border bg-white px-3 text-[14px] text-foreground focus:border-[var(--accent-signal)] focus:outline-none"
+                  className="h-10 w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
                 >
                   <option value="all">All Campuses / Depts</option>
                   <option value="technology">Institute of Technology</option>
@@ -583,7 +583,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   id="status-filter"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="h-10 w-full rounded-md border border-border bg-white px-3 text-[14px] text-foreground focus:border-[var(--accent-signal)] focus:outline-none"
+                  className="h-10 w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
                 >
                   <option value="all">All Statuses</option>
                   <option value="open">Open for Membership</option>
@@ -595,7 +595,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
 
           {/* Category Filter Strip */}
           <div
-            className="flex flex-wrap items-center gap-2 border-b border-border py-5"
+            className="flex flex-wrap items-center gap-2 border-b border-[#E6E2DA] py-5"
             role="group"
             aria-label="Club category filters"
           >
@@ -608,21 +608,21 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   type="button"
                   onClick={() => setActiveCategory(pill.value)}
                   aria-pressed={isActive}
-                  className={`pressable inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-[12px] leading-4 font-semibold tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)] ${
+                  className={`pressable inline-flex items-center gap-2 rounded-[2px] px-3.5 py-2 text-[12px] leading-4 font-semibold tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                     isActive
-                      ? 'bg-[#09090D] text-white'
+                      ? 'bg-[#142438] text-white'
                       : count === 0
-                        ? 'border border-border bg-white/60 text-muted-foreground hover:border-[var(--accent-signal)]'
-                        : 'border border-border bg-white text-foreground hover:border-[var(--accent-signal)]'
+                        ? 'border border-[#E6E2DA] bg-white/60 text-[#667085] hover:border-[#B98256]'
+                        : 'border border-[#E6E2DA] bg-white text-[#142438] hover:border-[#B98256]'
                   }`}
                 >
                   <span>{pill.label}</span>
                   <span
                     aria-hidden="true"
-                    className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${
+                    className={`rounded-[2px] px-1.5 py-0.5 text-[11px] tabular-nums ${
                       isActive
-                        ? 'bg-[#111116] text-[var(--accent-signal)]'
-                        : 'bg-background text-muted-foreground'
+                        ? 'bg-[#223146] text-[#B98256]'
+                        : 'bg-[#F4F0E8] text-[#667085]'
                     }`}
                   >
                     {count}
@@ -635,14 +635,14 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
           {/* Results Summary & View Switcher */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[14px] leading-[22px] font-medium tabular-nums text-muted-foreground">
+              <span className="text-[14px] leading-[22px] font-medium tabular-nums text-[#223146]">
                 Showing {filteredOrgs.length} organization{filteredOrgs.length === 1 ? '' : 's'}
               </span>
               {hasActiveFilters && filteredOrgs.length > 0 && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent-signal-foreground)] hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#83542C] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset filters</span>
@@ -653,16 +653,16 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             <div
               role="group"
               aria-label="Directory layout view"
-              className="inline-flex items-center rounded-md border border-border bg-card p-0.5"
+              className="inline-flex items-center rounded-[2px] border border-[#E6E2DA] bg-white p-0.5"
             >
               <button
                 type="button"
                 aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-semibold tracking-[0.4px] transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[12px] font-semibold tracking-[0.4px] transition-colors cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-[#09090D] text-white'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#142438] text-white'
+                    : 'text-[#667085] hover:text-[#142438]'
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -672,10 +672,10 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                 type="button"
                 aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-semibold tracking-[0.4px] transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[12px] font-semibold tracking-[0.4px] transition-colors cursor-pointer ${
                   viewMode === 'list'
-                    ? 'bg-[#09090D] text-white'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#142438] text-white'
+                    : 'text-[#667085] hover:text-[#142438]'
                 }`}
               >
                 <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -689,18 +689,18 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             {filteredOrgs.length === 0 ? (
               <div
                 role="status"
-                className="rounded-md border border-border bg-card p-12 text-center"
+                className="rounded-[2px] border border-[#E6E2DA] bg-white p-12 text-center"
               >
-                <p className="text-[22px] text-foreground">
+                <p className="font-display text-[22px] text-[#142438]">
                   No student organizations match your current filters.
                 </p>
-                <p className="mt-2 text-[14px] text-muted-foreground">
+                <p className="mt-2 text-[14px] text-[#667085]">
                   Try clearing your search or switching category, campus, or membership status filters.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="pressable mt-5 rounded-md bg-primary px-5 py-2.5 text-[13px] font-medium text-primary-foreground hover:bg-[var(--primary-hover)] cursor-pointer"
+                  className="pressable mt-5 rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#83542C] cursor-pointer"
                 >
                   Reset Filters
                 </button>
@@ -710,10 +710,10 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                 {featuredOrgs.length > 0 && (
                   <div className="mb-12">
                     <div className="mb-5 flex items-center justify-between">
-                      <h3 className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[var(--accent-signal-foreground)]">
+                      <h3 className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#83542C]">
                         Featured Organizations
                       </h3>
-                      <span className="text-[12px] tabular-nums text-muted-foreground">
+                      <span className="text-[12px] tabular-nums text-[#667085]">
                         {featuredOrgs.length} spotlight{featuredOrgs.length === 1 ? '' : 's'}
                       </span>
                     </div>
@@ -750,12 +750,12 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                 {directoryOrgs.length > 0 && (
                   <div>
                     <div className="mb-5 flex items-center justify-between">
-                      <h3 className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[var(--accent-signal-foreground)]">
+                      <h3 className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#364B41]">
                         {featuredOrgs.length > 0
                           ? 'All Chartered & Directory Clubs'
                           : 'Student Organizations Directory'}
                       </h3>
-                      <span className="text-[12px] tabular-nums text-muted-foreground">
+                      <span className="text-[12px] tabular-nums text-[#667085]">
                         {directoryOrgs.length} organization{directoryOrgs.length === 1 ? '' : 's'}
                       </span>
                     </div>
@@ -771,7 +771,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                         ))}
                       </div>
                     ) : (
-                      <div className="divide-y divide-border rounded-md border border-border bg-white px-5 md:px-6">
+                      <div className="divide-y divide-[#E6E2DA] rounded-[2px] border border-[#E6E2DA] bg-white px-5 md:px-6">
                         {directoryOrgs.map((org) => (
                           <DirectoryClubRow
                             key={org.id}

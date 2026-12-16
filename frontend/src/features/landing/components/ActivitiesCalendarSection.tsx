@@ -42,17 +42,17 @@ export function ActivitiesCalendarSection() {
     <section
       id="event-calendar"
       aria-labelledby="event-calendar-heading"
-      className="bg-background py-16 text-foreground md:py-24"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-12">
-        <div className="flex flex-col justify-between gap-6 border-b border-border pb-8 md:flex-row md:items-end">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
           <div className="flex flex-col gap-1.5">
-            <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+            <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               Campus Schedule
             </span>
             <h2
               id="event-calendar-heading"
-              className="text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-foreground md:text-[40px] md:leading-[46px]"
+              className="font-display text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               Plan your campus experience.
             </h2>
@@ -63,10 +63,10 @@ export function ActivitiesCalendarSection() {
               type="button"
               aria-pressed={viewMode === 'calendar'}
               onClick={() => setViewMode('calendar')}
-              className={`rounded-md px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)] ${
+              className={`rounded-[2px] px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                 viewMode === 'calendar'
-                  ? 'bg-[#09090D] text-white'
-                  : 'border border-border bg-white text-foreground hover:bg-card'
+                  ? 'bg-[#142438] text-white'
+                  : 'border border-[#E6E2DA] bg-white text-[#142438] hover:bg-[#FEFCF8]'
               }`}
             >
               Calendar View
@@ -75,10 +75,10 @@ export function ActivitiesCalendarSection() {
               type="button"
               aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
-              className={`rounded-md px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)] ${
+              className={`rounded-[2px] px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                 viewMode === 'list'
-                  ? 'bg-[#09090D] text-white'
-                  : 'border border-border bg-white text-foreground hover:bg-card'
+                  ? 'bg-[#142438] text-white'
+                  : 'border border-[#E6E2DA] bg-white text-[#142438] hover:bg-[#FEFCF8]'
               }`}
             >
               List View
@@ -89,30 +89,30 @@ export function ActivitiesCalendarSection() {
         {viewMode === 'calendar' ? (
           <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Monthly Grid */}
-            <div className="rounded-md border border-border bg-card p-6 lg:col-span-7">
+            <div className="rounded-[2px] border border-[#E6E2DA] bg-white p-6 lg:col-span-7">
               <div className="mb-6 flex items-center justify-between">
                 <button
                   type="button"
                   aria-label="Previous month"
                   onClick={() => handleMonthStep(-1)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-background cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#E6E2DA] text-[#142438] transition-colors hover:bg-[#F4F0E8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
-                <h3 className="text-[20px] leading-7 font-semibold text-foreground">
+                <h3 className="text-[20px] leading-7 font-semibold text-[#142438]">
                   {currentMonth.label}
                 </h3>
                 <button
                   type="button"
                   aria-label="Next month"
                   onClick={() => handleMonthStep(1)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border text-foreground transition-colors hover:bg-background cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#E6E2DA] text-[#142438] transition-colors hover:bg-[#F4F0E8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-7 gap-1 border-b border-border pb-2 text-center text-[11px] font-semibold uppercase tracking-[0.8px] text-muted-foreground">
+              <div className="grid grid-cols-7 gap-1 border-b border-[#E6E2DA] pb-2 text-center text-[11px] font-semibold uppercase tracking-[0.8px] text-[#667085]">
                 <span>Sun</span>
                 <span>Mon</span>
                 <span>Tue</span>
@@ -137,17 +137,17 @@ export function ActivitiesCalendarSection() {
                       onClick={() => setSelectedDay(day)}
                       aria-label={`${currentMonth.monthShort} ${day}, ${currentMonth.year}${hasEvent ? ', has scheduled activity' : ''}`}
                       aria-pressed={isSelected}
-                      className={`flex h-10 flex-col items-center justify-center rounded-md text-[14px] tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)] ${
+                      className={`flex h-10 flex-col items-center justify-center rounded-[2px] text-[14px] tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                         isSelected
-                          ? 'bg-[#09090D] font-semibold text-white'
-                          : 'text-foreground hover:bg-background'
+                          ? 'bg-[#142438] font-semibold text-white'
+                          : 'text-[#142438] hover:bg-[#F4F0E8]'
                       }`}
                     >
                       <span>{day}</span>
                       {hasEvent && (
                         <span
                           aria-hidden="true"
-                          className="mt-0.5 h-1.5 w-1.5 rounded-full bg-[var(--accent-signal)]"
+                          className="mt-0.5 h-1.5 w-1.5 rounded-full bg-[#B98256]"
                         />
                       )}
                     </button>
@@ -157,32 +157,32 @@ export function ActivitiesCalendarSection() {
             </div>
 
             {/* Selected Date Panel */}
-            <div className="flex flex-col gap-3 rounded-md border border-border bg-card p-6 md:p-8 lg:col-span-5">
-              <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+            <div className="flex flex-col gap-3 rounded-[2px] border border-[#E6E2DA] bg-white p-6 md:p-8 lg:col-span-5">
+              <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                 Selected Date
               </span>
-              <h3 className="text-[24px] leading-[30px] font-medium text-foreground">
+              <h3 className="font-display text-[24px] leading-[30px] font-medium text-[#142438]">
                 {currentMonth.monthShort} {selectedDay}, {currentMonth.year}
               </h3>
 
-              <div className="divide-y divide-border border-t border-border">
+              <div className="divide-y divide-[#E6E2DA] border-t border-[#E6E2DA]">
                 {selectedDayEvents.length === 0 ? (
-                  <p className="py-5 text-[14px] leading-[22px] text-muted-foreground">
+                  <p className="py-5 text-[14px] leading-[22px] text-[#667085]">
                     No scheduled union activities for this date. Select a copper-marked date to inspect upcoming sessions.
                   </p>
                 ) : (
                   selectedDayEvents.map((ev) => (
                     <div key={ev.slug} className="py-4">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[var(--accent-signal-foreground)]">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
                         {ev.category} · {ev.status}
                       </span>
-                      <p className="mt-1 text-[16px] font-semibold text-foreground">{ev.title}</p>
-                      <p className="mt-1 text-[14px] text-muted-foreground">
+                      <p className="mt-1 text-[16px] font-semibold text-[#142438]">{ev.title}</p>
+                      <p className="mt-1 text-[14px] text-[#667085]">
                         {ev.timeLabel} · {ev.venue}
                       </p>
                       <Link
                         href={`/activities/${ev.slug}`}
-                        className="mt-2 inline-block text-[13px] font-medium text-[var(--accent-signal-foreground)] underline underline-offset-4 hover:text-foreground"
+                        className="mt-2 inline-block text-[13px] font-medium text-[#83542C] underline underline-offset-4 hover:text-[#142438]"
                       >
                         View Details →
                       </Link>
@@ -193,21 +193,21 @@ export function ActivitiesCalendarSection() {
             </div>
           </div>
         ) : (
-          <div className="mt-10 divide-y divide-border rounded-md border border-border bg-white px-6">
+          <div className="mt-10 divide-y divide-[#E6E2DA] rounded-[2px] border border-[#E6E2DA] bg-white px-6">
             {upcomingList.map((ev) => (
               <div
                 key={ev.slug}
                 className="flex flex-wrap items-center justify-between gap-4 py-5"
               >
                 <div>
-                  <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[var(--accent-signal-foreground)] tabular-nums">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#83542C] tabular-nums">
                     {ev.dateLabel} · {ev.timeLabel.split('–')[0].trim()} · {ev.venue}
                   </span>
-                  <h3 className="mt-1 text-[16px] font-semibold text-foreground">{ev.title}</h3>
+                  <h3 className="mt-1 text-[16px] font-semibold text-[#142438]">{ev.title}</h3>
                 </div>
                 <Link
                   href={`/activities/${ev.slug}`}
-                  className="text-[14px] font-medium text-foreground underline decoration-[#3B82F6] underline-offset-4 hover:text-[var(--accent-signal-foreground)]"
+                  className="text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 hover:text-[#83542C]"
                 >
                   View Details
                 </Link>

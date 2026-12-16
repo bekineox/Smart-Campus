@@ -55,7 +55,7 @@ export function NewsFeaturedAndBulletins() {
     <section
       id="featured-dispatch"
       aria-labelledby="featured-dispatch-heading"
-      className="border-b border-border bg-background py-16 text-foreground md:py-24"
+      className="border-b border-[#E6E2DA] bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-6 md:px-12 lg:grid-cols-12">
         {/* Featured Article (7 cols) */}
@@ -66,7 +66,7 @@ export function NewsFeaturedAndBulletins() {
           transition={{ duration: 0.55, ease: EASE_OUT }}
           className="group flex flex-col gap-4 lg:col-span-7"
         >
-          <div className="overflow-hidden rounded-md border border-border">
+          <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA]">
             <img
               src={featured.image}
               alt={featured.imageAlt}
@@ -75,32 +75,32 @@ export function NewsFeaturedAndBulletins() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-[12px]">
-            <span className="rounded-md bg-primary px-2.5 py-1 font-semibold uppercase tracking-[0.9px] text-primary-foreground">
+            <span className="rounded-[2px] bg-[#142438] px-2.5 py-1 font-semibold uppercase tracking-[0.9px] text-white">
               Featured Dispatch
             </span>
-            <span className="font-semibold uppercase tracking-[0.9px] text-[var(--accent-signal-foreground)]">
+            <span className="font-semibold uppercase tracking-[0.9px] text-[#83542C]">
               {featured.category}
             </span>
-            <span className="inline-flex items-center gap-1 tabular-nums text-muted-foreground">
-              <Clock className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 tabular-nums text-[#223146]">
+              <Clock className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
               {featured.dateLabel} · {featured.readTime}
             </span>
           </div>
 
           <h2
             id="featured-dispatch-heading"
-            className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-foreground md:text-[38px] md:leading-[44px]"
+            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[38px] md:leading-[44px]"
           >
             {featured.title}
           </h2>
 
-          <p className="text-pretty text-[16px] leading-[26px] text-muted-foreground">{featured.summary}</p>
+          <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">{featured.summary}</p>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
-            <span className="text-[13px] font-medium text-[var(--accent-signal-foreground)]">By {featured.authorUnit}</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E6E2DA] pt-4">
+            <span className="text-[13px] font-medium text-[#364B41]">By {featured.authorUnit}</span>
             <Link
               href={`/news/${featured.slug}`}
-              className="icon-nudge inline-flex items-center gap-1.5 text-[14px] font-medium text-foreground underline decoration-[#3B82F6] underline-offset-4 transition-colors hover:text-[var(--accent-signal-foreground)]"
+              className="icon-nudge inline-flex items-center gap-1.5 text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C]"
             >
               <span>Read Full Dispatch</span>
               <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
@@ -109,38 +109,38 @@ export function NewsFeaturedAndBulletins() {
         </motion.article>
 
         {/* Live Official Bulletins Sidebar (5 cols) */}
-        <aside className="rounded-md border border-border bg-card p-6 md:p-7 lg:col-span-5">
-          <div className="mb-4 flex items-center justify-between gap-2 border-b border-border pb-3">
+        <aside className="rounded-[2px] border border-[#E6E2DA] bg-white p-6 md:p-7 lg:col-span-5">
+          <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#E6E2DA] pb-3">
             <div className="flex items-center gap-2">
-              <BellRing className="h-4 w-4 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
-              <h3 className="text-[16px] font-semibold text-foreground">Official Campus Bulletins</h3>
+              <BellRing className="h-4 w-4 text-[#83542C]" aria-hidden="true" />
+              <h3 className="text-[16px] font-semibold text-[#142438]">Official Campus Bulletins</h3>
             </div>
-            <span className="rounded-md bg-background px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[var(--accent-signal-foreground)]">
+            <span className="rounded-[2px] bg-[#F4F0E8] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
               {hasLiveFeed ? 'Live feed' : 'Union desk'}
             </span>
           </div>
 
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-[#E6E2DA]">
             {advisories.slice(0, 4).map((adv) => (
               <div key={adv.id} className="py-4 first:pt-1 last:pb-1">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.8px]">
-                  <span className="text-[var(--accent-signal-foreground)]">
+                  <span className="text-[#83542C]">
                     {adv.departmentName || 'Student Welfare Office'}
                   </span>
-                  <span className="tabular-nums text-muted-foreground">
+                  <span className="tabular-nums text-[#667085]">
                     {formatAdvisoryDate(adv.createdAt)}
                   </span>
                 </div>
-                <p className="mt-1 text-[15px] font-semibold text-foreground">{adv.title}</p>
-                <p className="mt-1 text-[13px] leading-[20px] text-muted-foreground">{adv.message}</p>
+                <p className="mt-1 text-[15px] font-semibold text-[#142438]">{adv.title}</p>
+                <p className="mt-1 text-[13px] leading-[20px] text-[#667085]">{adv.message}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 border-t border-border pt-4">
+          <div className="mt-5 border-t border-[#E6E2DA] pt-4">
             <Link
               href="/services/track-concerns"
-              className="icon-nudge inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent-signal-foreground)] hover:text-foreground"
+              className="icon-nudge inline-flex items-center gap-1.5 text-[13px] font-medium text-[#83542C] hover:text-[#142438]"
             >
               <span>Inspect Campus Care ticket ledger</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform" aria-hidden="true" />

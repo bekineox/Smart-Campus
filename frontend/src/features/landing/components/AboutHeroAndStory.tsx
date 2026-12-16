@@ -37,7 +37,7 @@ export function AboutHeroSection() {
     <section
       id="about-hero"
       aria-labelledby="about-hero-heading"
-      className="relative flex min-h-[75vh] items-end overflow-hidden bg-[#09090D] text-white"
+      className="relative flex min-h-[75vh] items-end overflow-hidden bg-[#142438] text-white"
     >
       <img
         src={hero.imageUrl}
@@ -49,7 +49,7 @@ export function AboutHeroSection() {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/80 to-[#09090D]/55"
+        className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
       />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24">
@@ -62,17 +62,17 @@ export function AboutHeroSection() {
           <motion.nav aria-label="Breadcrumb" variants={fadeUp} className="flex items-center gap-2">
             <Link
               href="/"
-              className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-zinc-300 transition-colors hover:text-[#93C5FD]"
+              className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]"
             >
               Home
             </Link>
             <span
-              className="text-[12px] leading-4 font-semibold text-[#93C5FD]"
+              className="text-[12px] leading-4 font-semibold text-[#FFEDE3]"
               aria-hidden="true"
             >
               /
             </span>
-            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#93C5FD]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#FFEDE3]">
               About Us
             </span>
           </motion.nav>
@@ -80,14 +80,14 @@ export function AboutHeroSection() {
           <motion.h1
             id="about-hero-heading"
             variants={fadeUp}
-            className="text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
+            className="font-display text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
           >
             {hero.headline}
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
-            className="max-w-2xl text-pretty text-[18px] leading-[28px] text-zinc-100"
+            className="max-w-2xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
           >
             {hero.subheadline}
           </motion.p>
@@ -105,7 +105,7 @@ export function AboutStorySection() {
     <section
       id="our-story"
       aria-labelledby="our-story-heading"
-      className="bg-background py-16 text-foreground md:py-24"
+      className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
     >
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
@@ -115,36 +115,36 @@ export function AboutStorySection() {
         className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12"
       >
         <div className="flex flex-col gap-6 lg:col-span-5">
-          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
             {story.eyebrow}
           </span>
           <h2
             id="our-story-heading"
-            className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
             {story.headline}
           </h2>
-          <p className="text-pretty text-[18px] leading-[28px] text-muted-foreground">
+          <p className="text-pretty text-[18px] leading-[28px] text-[#223146]">
             {story.subheadline}
           </p>
-          <div className="flex flex-col gap-3 border-l-2 border-[var(--accent-signal)] pl-4">
-            <p className="text-pretty text-[16px] leading-[26px] text-muted-foreground">
+          <div className="flex flex-col gap-3 border-l-2 border-[#B98256] pl-4">
+            <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
               {story.body}
             </p>
-            <p className="text-pretty text-[16px] leading-[26px] text-muted-foreground">
+            <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
               {story.meta?.secondaryBody}
             </p>
           </div>
         </div>
 
         <div className="lg:col-span-7">
-          <figure className="group overflow-hidden rounded-md">
+          <figure className="group overflow-hidden rounded-[2px]">
             <img
               src={story.imageUrl}
               alt={story.imageAlt}
               className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
             />
-            <figcaption className="mt-4 text-[14px] leading-[22px] text-muted-foreground">
+            <figcaption className="mt-4 text-[14px] leading-[22px] text-[#223146]">
               {story.meta?.caption}
             </figcaption>
           </figure>

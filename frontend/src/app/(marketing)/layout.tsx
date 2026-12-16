@@ -1,3 +1,4 @@
+import './marketing.css';
 import { UnionContentProvider } from '@/features/landing/useUnionContent';
 import { fetchServerUnionContent } from '@/lib/server-union-content';
 

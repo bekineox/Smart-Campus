@@ -112,7 +112,7 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
       {/* A. Hero Section */}
       <section
         aria-labelledby="acad-hero-heading"
-        className="relative flex min-h-[80vh] items-end overflow-hidden bg-[#09090D] text-white"
+        className="relative flex min-h-[80vh] items-end overflow-hidden bg-[#142438] text-white"
       >
         <img
           src={acadHero.imageUrl}
@@ -121,7 +121,7 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/80 to-[#09090D]/55"
+          className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
         />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24">
@@ -138,23 +138,23 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
             >
               <Link
                 href="/"
-                className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-zinc-300 transition-colors hover:text-[#93C5FD]"
+                className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]"
               >
                 Home
               </Link>
-              <span className="text-[12px] leading-4 font-semibold text-[#93C5FD]" aria-hidden="true">
+              <span className="text-[12px] leading-4 font-semibold text-[#FFEDE3]" aria-hidden="true">
                 /
               </span>
               <Link
                 href="/#community"
-                className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-zinc-300 transition-colors hover:text-[#93C5FD]"
+                className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]"
               >
                 Community
               </Link>
-              <span className="text-[12px] leading-4 font-semibold text-[#93C5FD]" aria-hidden="true">
+              <span className="text-[12px] leading-4 font-semibold text-[#FFEDE3]" aria-hidden="true">
                 /
               </span>
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#93C5FD]">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#FFEDE3]">
                 Academic &amp; Innovation
               </span>
             </motion.nav>
@@ -162,14 +162,14 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
             <motion.h1
               id="acad-hero-heading"
               variants={fadeUp}
-              className="text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
+              className="font-display text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
             >
               {acadHero.headline}
             </motion.h1>
 
             <motion.p
               variants={fadeUp}
-              className="max-w-2xl text-pretty text-[18px] leading-[28px] text-zinc-100"
+              className="max-w-2xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
             >
               {acadHero.subheadline}
             </motion.p>
@@ -177,14 +177,14 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href={acadHero.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-md bg-primary px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-primary-foreground transition-colors duration-150 hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {acadHero.ctaLabel}
               </a>
               <button
                 type="button"
                 onClick={() => onOpenInitiative()}
-                className="pressable inline-flex items-center justify-center rounded-md border border-white/25 px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F5F7]"
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
               >
                 Start an Initiative
               </button>
@@ -197,7 +197,7 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
       <section
         id="academic-communities"
         aria-labelledby="acad-directory-heading"
-        className="bg-background py-16 text-foreground md:py-24"
+        className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
@@ -206,14 +206,14 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
           variants={fadeUp}
           className="mx-auto max-w-7xl px-6 md:px-12"
         >
-          <div className="flex flex-col justify-between gap-6 border-b border-border pb-8 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
             <div className="flex max-w-2xl flex-col gap-2">
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                 {acadDirectory.eyebrow}
               </span>
               <h2
                 id="acad-directory-heading"
-                className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+                className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
                 {acadDirectory.headline}
               </h2>
@@ -229,14 +229,14 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
                 placeholder="Filter disciplines or labs..."
-                className="w-full rounded-md border border-border bg-white px-4 py-2.5 pr-9 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
+                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-4 py-2.5 pr-9 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
               />
               {filterText && (
                 <button
                   type="button"
                   onClick={() => setFilterText('')}
                   aria-label="Clear filter"
-                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[2px] text-[#667085] hover:text-[#142438] cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -247,18 +247,18 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
           {totalVisible === 0 ? (
             <div
               role="status"
-              className="mt-10 rounded-md border border-border bg-card p-10 text-center"
+              className="mt-10 rounded-[2px] border border-[#E6E2DA] bg-white p-10 text-center"
             >
-              <p className="text-[16px] font-semibold text-foreground">
+              <p className="text-[16px] font-semibold text-[#142438]">
                 No matching disciplines or labs found
               </p>
-              <p className="mt-1 text-[14px] text-muted-foreground">
+              <p className="mt-1 text-[14px] text-[#667085]">
                 Clear your search filter to view all AMU Academic &amp; Innovation circles.
               </p>
               <button
                 type="button"
                 onClick={() => setFilterText('')}
-                className="pressable mt-4 rounded-md bg-primary px-5 py-2 text-[13px] font-medium text-primary-foreground hover:bg-[var(--primary-hover)] cursor-pointer"
+                className="pressable mt-4 rounded-[2px] bg-[#142438] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#83542C] cursor-pointer"
               >
                 Reset Filter
               </button>
@@ -273,7 +273,7 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
                       key={card.id}
                       type="button"
                       onClick={() => onOpenInitiative(card.title)}
-                      className="group relative flex min-h-[360px] flex-col justify-end overflow-hidden rounded-md bg-[#09090D] p-8 text-left text-white lg:col-span-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
+                      className="group relative flex min-h-[360px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#142438] p-8 text-left text-white lg:col-span-6 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
                     >
                       <img
                         src={card.image}
@@ -282,16 +282,16 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/70 to-transparent"
+                        className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/70 to-transparent"
                       />
                       <div className="relative z-10 flex flex-col gap-1.5">
-                        <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#93C5FD]">
+                        <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#FFEDE3]">
                           {card.eyebrow}
                         </span>
-                        <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+                        <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
                           {card.title}
                         </h3>
-                        <p className="text-[14px] leading-[22px] text-zinc-100">
+                        <p className="text-[14px] leading-[22px] text-[#F4F0E8]">
                           {card.description}
                         </p>
                       </div>
@@ -302,23 +302,23 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
 
               {/* Remaining 5 Structured Editorial Rows */}
               {visibleRows.length > 0 && (
-                <div className="mt-8 divide-y divide-border rounded-md border-y border-border bg-white px-6">
+                <div className="mt-8 divide-y divide-[#E6E2DA] rounded-[2px] border-y border-[#E6E2DA] bg-white px-6">
                   {visibleRows.map((row) => (
                     <div
                       key={row.id}
                       className="grid grid-cols-1 items-center gap-4 py-6 md:grid-cols-12"
                     >
-                      <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-foreground md:col-span-4">
+                      <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438] md:col-span-4">
                         {row.title}
                       </h3>
-                      <p className="text-[14px] leading-[22px] text-muted-foreground md:col-span-6">
+                      <p className="text-[14px] leading-[22px] text-[#667085] md:col-span-6">
                         {row.description}
                       </p>
                       <div className="md:col-span-2 md:text-right">
                         <button
                           type="button"
                           onClick={() => onOpenInitiative(row.title)}
-                          className="text-[14px] font-medium tracking-[0.2px] text-[var(--accent-signal-foreground)] hover:underline cursor-pointer"
+                          className="text-[14px] font-medium tracking-[0.2px] text-[#83542C] hover:underline cursor-pointer"
                         >
                           Join Circle
                         </button>

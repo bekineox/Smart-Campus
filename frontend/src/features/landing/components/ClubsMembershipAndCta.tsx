@@ -45,7 +45,7 @@ export function ClubsMembershipAndCta() {
   );
 
   return (
-    <section aria-labelledby="how-to-join-heading" className="border-t border-border bg-card py-16 text-foreground md:py-24">
+    <section aria-labelledby="how-to-join-heading" className="bg-white py-16 text-[#142438] md:py-24">
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
         whileInView="visible"
@@ -54,31 +54,31 @@ export function ClubsMembershipAndCta() {
         className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-6 md:px-12 lg:grid-cols-12"
       >
         <div className="flex flex-col gap-2 lg:col-span-4">
-          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
             {membershipBlock.eyebrow}
           </span>
           <h2
             id="how-to-join-heading"
-            className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
             {membershipBlock.headline}
           </h2>
         </div>
 
-        <div className="divide-y divide-border border-y border-border lg:col-span-8">
+        <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
           {joinSteps.map((item) => (
             <div
               key={item.step}
               className="grid grid-cols-1 items-baseline gap-4 py-6 sm:grid-cols-12"
             >
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[var(--accent-signal-foreground)] sm:col-span-2">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#83542C] sm:col-span-2">
                 {item.step}
               </span>
               <div className="flex flex-col gap-1 sm:col-span-10">
-                <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-foreground">
+                <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438]">
                   {item.title}
                 </h3>
-                <p className="text-[16px] leading-[26px] text-muted-foreground">{item.description}</p>
+                <p className="text-[16px] leading-[26px] text-[#667085]">{item.description}</p>
               </div>
             </div>
           ))}

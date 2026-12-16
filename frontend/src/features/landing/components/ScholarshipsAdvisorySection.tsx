@@ -47,7 +47,7 @@ export function ScholarshipsAdvisorySection() {
       <section
         id="application-support"
         aria-labelledby="application-support-heading"
-        className="border-t border-border bg-card py-16 text-foreground md:py-24"
+        className="bg-white py-16 text-[#142438] md:py-24"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-10 px-6 md:px-12 lg:grid-cols-12">
           <motion.div
@@ -59,18 +59,18 @@ export function ScholarshipsAdvisorySection() {
           >
             <motion.span
               variants={fadeUp}
-              className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]"
+              className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#364B41]"
             >
               {advBlock.eyebrow}
             </motion.span>
             <motion.h2
               id="application-support-heading"
               variants={fadeUp}
-              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-foreground md:text-[40px] md:leading-[46px]"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               {advBlock.headline}
             </motion.h2>
-            <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-muted-foreground">
+            <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-[#667085]">
               {advBlock.subheadline}
             </motion.p>
           </motion.div>
@@ -87,16 +87,16 @@ export function ScholarshipsAdvisorySection() {
                 key={pillar.title}
                 variants={fadeUp}
                 className={`border-t pt-4 ${
-                  idx < 2 ? 'border-[var(--accent-signal)]' : 'border-border'
+                  idx < 2 ? 'border-[#B98256]' : 'border-[#E6E2DA]'
                 }`}
               >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[var(--accent-signal-foreground)]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
                   {pillar.schedule}
                 </span>
-                <h3 className="mt-1 text-[18px] leading-6 font-semibold text-foreground">
+                <h3 className="mt-1 text-[18px] leading-6 font-semibold text-[#142438]">
                   {pillar.title}
                 </h3>
-                <p className="mt-1.5 text-[14px] leading-[22px] text-muted-foreground">
+                <p className="mt-1.5 text-[14px] leading-[22px] text-[#667085]">
                   {pillar.description}
                 </p>
               </motion.div>
@@ -106,25 +106,25 @@ export function ScholarshipsAdvisorySection() {
       </section>
 
       {/* SECTION D — CLOSING CTA (MIDNIGHT INK) */}
-      <section className="border-t border-white/10 bg-[#09090D] py-20 text-center text-white md:py-28">
+      <section className="border-t border-[#38485D] bg-[#142438] py-20 text-center text-white md:py-28">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 md:px-12">
-          <span className="h-px w-12 bg-[var(--accent-signal)]" aria-hidden="true" />
-          <h2 className="text-balance text-[30px] leading-[1.15] font-medium text-white md:text-[44px] md:leading-[52px]">
+          <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
+          <h2 className="font-display text-balance text-[30px] leading-[1.15] font-medium text-white md:text-[44px] md:leading-[52px]">
             {advBlock.body}
           </h2>
-          <p className="max-w-xl text-[16px] leading-[26px] text-zinc-300">
+          <p className="max-w-xl text-[16px] leading-[26px] text-[#F4F0E8]/80">
             Pair academic research societies and campus leadership workshops with upcoming funding cycles.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href={advBlock.ctaHref}
-              className="pressable rounded-md bg-primary px-8 py-3.5 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)]"
+              className="pressable rounded-[2px] bg-[#B98256] px-8 py-3.5 text-[14px] font-medium text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white"
             >
               {advBlock.ctaLabel}
             </Link>
             <Link
               href={advBlock.secondaryCtaHref}
-              className="pressable rounded-md border border-white/10 bg-[#111116] px-8 py-3.5 text-[14px] font-medium text-white transition-colors hover:border-[var(--accent-signal)] hover:text-[var(--accent-signal)]"
+              className="pressable rounded-[2px] border border-[#38485D] bg-[#223146] px-8 py-3.5 text-[14px] font-medium text-white transition-colors hover:border-[#B98256] hover:text-[#B98256]"
             >
               {advBlock.secondaryCtaLabel}
             </Link>
