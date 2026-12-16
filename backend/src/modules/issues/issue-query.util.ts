@@ -70,9 +70,11 @@ export function buildIssuesWhereClause(
 
   if (user.role === 'STAFF') {
     if (user.isManager) {
-      clauses.push({
-        assignedDepartmentId: user.departmentId || undefined,
-      });
+      clauses.push(
+        user.departmentId
+          ? { assignedDepartmentId: user.departmentId }
+          : { id: '__no_department__' },
+      );
     } else {
       const claimableClause: Prisma.IssueWhereInput[] = user.departmentId
         ? [
@@ -92,6 +94,8 @@ export function buildIssuesWhereClause(
         ],
       });
     }
+  } else if (user.role !== 'ADMIN' && user.role !== 'STUDENT') {
+    clauses.push({ id: '__unauthorized_role__' });
   }
 
   const rawStatus = params.status?.trim();

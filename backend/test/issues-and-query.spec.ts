@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import type { AuthenticatedUser } from '@smart-campus/shared';
+import { formatDiagnosticWorkLog, type AuthenticatedUser } from '@smart-campus/shared';
 import { AuditService } from '../src/common/services/audit.service';
 import { CloudinaryService } from '../src/common/services/cloudinary.service';
 import { RoutingService } from '../src/modules/admin/routing.service';
@@ -372,5 +372,155 @@ describe('IssuesModule & Query Utils', () => {
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/student-1/mine.png',
     });
     expect(commentCreate).toHaveBeenCalled();
+  });
+
+  it('fails closed in buildIssuesWhereClause for UNION_PRESIDENT and managers without departmentId', async () => {
+    expect(buildIssuesWhereClause(unionPresidentUser, {})).toEqual({
+      id: '__unauthorized_role__',
+    });
+
+    const managerWithoutDept: AuthenticatedUser = {
+      ...staffUser,
+      isManager: true,
+      departmentId: null,
+    };
+    expect(buildIssuesWhereClause(managerWithoutDept, {})).toEqual({
+      id: '__no_department__',
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        IssueService,
+        { provide: PrismaService, useValue: { issue: { count: jest.fn(), findMany: jest.fn() } } },
+        { provide: CloudinaryService, useValue: {} },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+        { provide: NotificationsService, useValue: {} },
+        { provide: RoutingService, useValue: {} },
+        { provide: SystemConfigService, useValue: {} },
+        { provide: WorkBlockerService, useValue: {} },
+        { provide: IssueImpactService, useValue: {} },
+        { provide: CommentCollaborationService, useValue: {} },
+      ],
+    }).compile();
+
+    const issueService = moduleRef.get(IssueService);
+    await expect(issueService.listIssues(unionPresidentUser, {})).rejects.toThrow(
+      ForbiddenException,
+    );
+  });
+
+  it('blocks UNION_PRESIDENT and scopes STAFF location-history + internal diagnostic summaries', async () => {
+    const issueFindMany = jest.fn().mockResolvedValue([
+      {
+        id: 'res-assigned',
+        title: 'Fixed breaker in Lab 204',
+        category: 'ELECTRICITY',
+        status: 'RESOLVED',
+        priority: 'HIGH',
+        location: 'Science Building — Lab 204',
+        latitude: null,
+        longitude: null,
+        authorId: 'student-1',
+        assignedDepartmentId: 'dept-elec',
+        assignedStaffId: 'staff-1',
+        helpers: [],
+        supportVotesCount: 2,
+        affectedStudentsCount: 4,
+        afterImageUrl: null,
+        createdAt: new Date('2026-01-01T00:00:00Z'),
+        updatedAt: new Date('2026-01-02T00:00:00Z'),
+        assignedDepartment: { name: 'Electrical' },
+        upvotes: [],
+      },
+      {
+        id: 'res-other',
+        title: 'Other tech ticket in Lab 204',
+        category: 'ELECTRICITY',
+        status: 'RESOLVED',
+        priority: 'LOW',
+        location: 'Science Building — Lab 204',
+        latitude: null,
+        longitude: null,
+        authorId: 'student-1',
+        assignedDepartmentId: 'dept-elec',
+        assignedStaffId: 'staff-other',
+        helpers: [],
+        supportVotesCount: 1,
+        affectedStudentsCount: 1,
+        afterImageUrl: null,
+        createdAt: new Date('2026-01-01T00:00:00Z'),
+        updatedAt: new Date('2026-01-02T00:00:00Z'),
+        assignedDepartment: { name: 'Electrical' },
+        upvotes: [],
+      },
+    ]);
+    const commentFindMany = jest.fn().mockResolvedValue([
+      {
+        issueId: 'res-assigned',
+        content: formatDiagnosticWorkLog({
+          rootCause: 'Tripped breaker',
+          actionTaken: 'Replaced fuse',
+          safetyTested: true,
+        }),
+      },
+    ]);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        IssueDiscoveryService,
+        {
+          provide: PrismaService,
+          useValue: {
+            issue: { findMany: issueFindMany },
+            comment: { findMany: commentFindMany },
+          },
+        },
+        { provide: CloudinaryService, useValue: new CloudinaryService() },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+      ],
+    }).compile();
+
+    const discovery = moduleRef.get(IssueDiscoveryService);
+
+    await expect(
+      discovery.getLocationHistory(unionPresidentUser, { location: 'Science Building Lab 204' }),
+    ).rejects.toThrow(ForbiddenException);
+
+    const staffHistory = await discovery.getLocationHistory(staffUser, {
+      location: 'Science Building Lab 204',
+    });
+
+    // Query is role-scoped via buildIssuesWhereClause
+    expect(issueFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          AND: expect.arrayContaining([
+            expect.objectContaining({
+              OR: expect.any(Array),
+            }),
+          ]),
+        }),
+      }),
+    );
+
+    // Only internal-eligible resolved issues are queried for diagnostic logs
+    expect(commentFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          issueId: { in: ['res-assigned'] },
+        }),
+      }),
+    );
+
+    const assignedEntry = staffHistory.recentResolved.find((r) => r.id === 'res-assigned') as
+      | Record<string, unknown>
+      | undefined;
+    const otherEntry = staffHistory.recentResolved.find((r) => r.id === 'res-other') as
+      | Record<string, unknown>
+      | undefined;
+    expect(assignedEntry?.diagnosticSummary).toBeDefined();
+    expect(assignedEntry?.assignedStaffId).toBeUndefined();
+    expect(assignedEntry?.authorId).toBeUndefined();
+    expect(otherEntry?.diagnosticSummary).toBeUndefined();
   });
 });

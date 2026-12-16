@@ -187,4 +187,61 @@ describe('App HTTP Pipeline (Integration)', () => {
       .expect(403);
     expect(idorRes.body.message).toContain('own pending comment attachments');
   });
+
+  it('blocks UNION_PRESIDENT from issues list/location-history and non-students from /dashboard/student', async () => {
+    const server = app.getHttpServer();
+    const unionToken = jwt.sign(
+      { sub: 'union-1', role: 'UNION_PRESIDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { expiresIn: '15m' },
+    );
+    const unionRecord = {
+      id: 'union-1',
+      email: 'union@amu.edu.et',
+      name: 'Union President',
+      role: 'UNION_PRESIDENT',
+      departmentId: null,
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    };
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce(unionRecord);
+    await request(server)
+      .get('/api/issues')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .expect(403);
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce(unionRecord);
+    await request(server)
+      .get('/api/issues/location-history?location=Library')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .expect(403);
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce(unionRecord);
+    await request(server)
+      .get('/api/dashboard/student')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .expect(403);
+
+    const staffToken = jwt.sign(
+      { sub: 'staff-1', role: 'STAFF', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { expiresIn: '15m' },
+    );
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      id: 'staff-1',
+      email: 'staff@amu.edu.et',
+      name: 'Staff One',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    });
+    await request(server)
+      .get('/api/dashboard/student')
+      .set('Cookie', [`sc_access_token=${staffToken}`])
+      .expect(403);
+  });
 });

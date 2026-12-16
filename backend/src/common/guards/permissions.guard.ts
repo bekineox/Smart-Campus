@@ -1,7 +1,10 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { hasPermission, type AuthenticatedUser, type Permission } from '@smart-campus/shared';
-import { REQUIRED_PERMISSIONS_KEY } from '../decorators/permissions.decorator';
+import {
+  REQUIRED_ANY_PERMISSIONS_KEY,
+  REQUIRED_PERMISSIONS_KEY,
+} from '../decorators/permissions.decorator';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
 @Injectable()
@@ -21,8 +24,15 @@ export class PermissionsGuard implements CanActivate {
       REQUIRED_PERMISSIONS_KEY,
       [context.getHandler(), context.getClass()],
     );
+    const requiredAnyPermissions = this.reflector.getAllAndOverride<Permission[] | undefined>(
+      REQUIRED_ANY_PERMISSIONS_KEY,
+      [context.getHandler(), context.getClass()],
+    );
 
-    if (!requiredPermissions || requiredPermissions.length === 0) {
+    const hasAllRequirement = Boolean(requiredPermissions && requiredPermissions.length > 0);
+    const hasAnyRequirement = Boolean(requiredAnyPermissions && requiredAnyPermissions.length > 0);
+
+    if (!hasAllRequirement && !hasAnyRequirement) {
       return true;
     }
 
@@ -32,10 +42,21 @@ export class PermissionsGuard implements CanActivate {
       throw new ForbiddenException('Forbidden');
     }
 
-    const allowed = requiredPermissions.every((perm) =>
-      hasPermission(user.role, perm, { isManager: user.isManager }),
-    );
-    if (!allowed) {
+    if (
+      hasAllRequirement &&
+      !requiredPermissions!.every((perm) =>
+        hasPermission(user.role, perm, { isManager: user.isManager }),
+      )
+    ) {
+      throw new ForbiddenException('Insufficient permissions');
+    }
+
+    if (
+      hasAnyRequirement &&
+      !requiredAnyPermissions!.some((perm) =>
+        hasPermission(user.role, perm, { isManager: user.isManager }),
+      )
+    ) {
       throw new ForbiddenException('Insufficient permissions');
     }
 

@@ -10,6 +10,7 @@ import {
 import type { IssueStatus, Prisma } from '@prisma/client';
 import type { Request } from 'express';
 import {
+  canAccessIssueWorkspace,
   canViewInternalIssueData,
   canViewIssue,
   CORE_CATEGORIES,
@@ -36,6 +37,7 @@ import {
   type UploadedFileLike,
 } from '../../common/utils/upload-validation';
 import { PrismaService } from '../../prisma/prisma.service';
+import { buildIssuesWhereClause } from './issue-query.util';
 
 const ACTIVE_STATUSES: IssueStatus[] = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION'];
 const NON_ALPHANUMERIC_REGEX = /[^a-z0-9\s]/g;
@@ -264,6 +266,10 @@ export class IssueDiscoveryService {
       longitude?: string;
     },
   ) {
+    if (!canAccessIssueWorkspace(user)) {
+      throw new ForbiddenException('You do not have permission to view location issue history.');
+    }
+
     const location = query.location ?? '';
     const building = query.building ?? '';
     const room = query.room ?? '';
@@ -297,10 +303,13 @@ export class IssueDiscoveryService {
     }
     const searchTerms = Array.from(searchTermsSet).slice(0, 10);
 
-    const baseWhere = {
+    const baseWhere: Prisma.IssueWhereInput = {
       status: { not: 'REJECTED' as const },
       ...(category ? { category } : {}),
     };
+    const roleScopeWhere = buildIssuesWhereClause(user, {});
+    const scopedWhere: Prisma.IssueWhereInput =
+      Object.keys(roleScopeWhere).length > 0 ? { AND: [baseWhere, roleScopeWhere] } : baseWhere;
 
     const selectFields = {
       id: true,
@@ -311,6 +320,10 @@ export class IssueDiscoveryService {
       location: true,
       latitude: true,
       longitude: true,
+      authorId: true,
+      assignedDepartmentId: true,
+      assignedStaffId: true,
+      helpers: { select: { userId: true } },
       supportVotesCount: true,
       affectedStudentsCount: true,
       afterImageUrl: true,
@@ -322,7 +335,7 @@ export class IssueDiscoveryService {
 
     const [recentCandidates, targetedCandidates] = await Promise.all([
       this.prisma.issue.findMany({
-        where: baseWhere,
+        where: scopedWhere,
         select: selectFields,
         orderBy: { createdAt: 'desc' },
         take: 200,
@@ -330,10 +343,14 @@ export class IssueDiscoveryService {
       searchTerms.length > 0
         ? this.prisma.issue.findMany({
             where: {
-              ...baseWhere,
-              OR: searchTerms.map((term) => ({
-                location: { contains: term, mode: 'insensitive' as const },
-              })),
+              AND: [
+                scopedWhere,
+                {
+                  OR: searchTerms.map((term) => ({
+                    location: { contains: term, mode: 'insensitive' as const },
+                  })),
+                },
+              ],
             },
             select: selectFields,
             orderBy: { createdAt: 'desc' },
@@ -368,23 +385,38 @@ export class IssueDiscoveryService {
 
     const openIssues = matched
       .filter((i) => i.status !== 'RESOLVED')
-      .map(({ upvotes, ...rest }) => ({
-        ...rest,
-        hasUpvoted: upvotes.length > 0,
-      }));
+      .map(
+        ({
+          upvotes,
+          authorId: _authorId,
+          assignedDepartmentId: _deptId,
+          assignedStaffId: _staffId,
+          helpers: _helpers,
+          ...rest
+        }) => {
+          void _authorId;
+          void _deptId;
+          void _staffId;
+          void _helpers;
+          return {
+            ...rest,
+            hasUpvoted: upvotes.length > 0,
+          };
+        },
+      );
 
     const resolvedAll = matched.filter((i) => i.status === 'RESOLVED');
-    const recentResolvedBase = resolvedAll.slice(0, 4).map(({ upvotes: _up, ...rest }) => {
-      void _up;
-      return rest;
-    });
+    const recentResolvedRaw = resolvedAll.slice(0, 4);
+    const internalEligibleIds = recentResolvedRaw
+      .filter((item) => canViewInternalIssueData(user, item))
+      .map((item) => item.id);
 
     const diagnosticByIssueId = new Map<string, DiagnosticSummary>();
-    if ((user.role === 'STAFF' || user.role === 'ADMIN') && recentResolvedBase.length > 0) {
+    if (internalEligibleIds.length > 0) {
       const diagComments = await this.prisma.comment
         .findMany({
           where: {
-            issueId: { in: recentResolvedBase.map((r) => r.id) },
+            issueId: { in: internalEligibleIds },
             content: { startsWith: DIAGNOSTIC_COMMENT_HEADER },
           },
           orderBy: { createdAt: 'desc' },
@@ -399,12 +431,28 @@ export class IssueDiscoveryService {
       }
     }
 
-    const recentResolved = recentResolvedBase.map((item) => ({
-      ...item,
-      ...(diagnosticByIssueId.has(item.id)
-        ? { diagnosticSummary: diagnosticByIssueId.get(item.id) }
-        : {}),
-    }));
+    const recentResolved = recentResolvedRaw.map(
+      ({
+        upvotes: _up,
+        authorId: _authorId,
+        assignedDepartmentId: _deptId,
+        assignedStaffId: _staffId,
+        helpers: _helpers,
+        ...rest
+      }) => {
+        void _up;
+        void _authorId;
+        void _deptId;
+        void _staffId;
+        void _helpers;
+        return {
+          ...rest,
+          ...(diagnosticByIssueId.has(rest.id)
+            ? { diagnosticSummary: diagnosticByIssueId.get(rest.id) }
+            : {}),
+        };
+      },
+    );
 
     return {
       openIssues,

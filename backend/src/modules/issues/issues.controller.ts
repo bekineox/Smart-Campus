@@ -35,7 +35,10 @@ import {
   type SetIssueBlockerDto,
 } from '@smart-campus/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { RequirePermissions } from '../../common/decorators/permissions.decorator';
+import {
+  RequireAnyPermission,
+  RequirePermissions,
+} from '../../common/decorators/permissions.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import {
@@ -77,6 +80,7 @@ export class IssuesController {
   ) {}
 
   @Get()
+  @RequireAnyPermission('issues:view-all', 'issues:view-assigned', 'issues:view-own')
   list(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: Record<string, string | undefined>,
@@ -85,6 +89,7 @@ export class IssuesController {
   }
 
   @Post()
+  @RequirePermissions('issues:create')
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(FilesInterceptor('images', MAX_ISSUE_IMAGES, multerImageOptions))
   create(
@@ -96,6 +101,7 @@ export class IssuesController {
   }
 
   @Get('duplicates')
+  @RequirePermissions('issues:create')
   findDuplicates(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: Record<string, string | undefined>,
@@ -104,6 +110,7 @@ export class IssuesController {
   }
 
   @Get('location-history')
+  @RequireAnyPermission('issues:view-all', 'issues:view-assigned', 'issues:view-own')
   getLocationHistory(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: Record<string, string | undefined>,

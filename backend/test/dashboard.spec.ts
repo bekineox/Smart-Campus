@@ -105,5 +105,15 @@ describe('DashboardController', () => {
 
     const studentResult = await controller.getStudentOverview(studentUser);
     expect(studentResult).toEqual({ stats: { myReports: 2 } });
+
+    await expect(controller.getStudentOverview(adminUser)).rejects.toThrow(ForbiddenException);
+    await expect(controller.getStudentOverview(managerUser)).rejects.toThrow(ForbiddenException);
+    await expect(
+      controller.getStudentOverview({
+        ...studentUser,
+        id: 'union-1',
+        role: 'UNION_PRESIDENT',
+      }),
+    ).rejects.toThrow(ForbiddenException);
   });
 });

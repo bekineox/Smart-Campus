@@ -11,6 +11,7 @@ import type { IssueStatus, Priority, Prisma } from '@prisma/client';
 import type { Request } from 'express';
 import {
   buildAffectedBreakdown,
+  canAccessIssueWorkspace,
   canClaimIssue,
   canExecuteIssueWork,
   canUpdateIssue,
@@ -135,6 +136,10 @@ export class IssueService {
       includeCounts?: string;
     },
   ) {
+    if (!canAccessIssueWorkspace(user)) {
+      throw new ForbiddenException('You do not have permission to view issues.');
+    }
+
     const parsedLimit = Number.parseInt(query.limit || '50', 10);
     const limit = Math.min(Math.max(Number.isNaN(parsedLimit) ? 50 : parsedLimit, 1), 100);
     const parsedPage = Number.parseInt(query.page || '1', 10);

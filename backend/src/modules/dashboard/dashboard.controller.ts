@@ -7,6 +7,10 @@ import {
 } from '@nestjs/common';
 import { isAnalyticsRange, type AnalyticsRange, type AuthenticatedUser } from '@smart-campus/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import {
+  RequireAnyPermission,
+  RequirePermissions,
+} from '../../common/decorators/permissions.decorator';
 import { PreventiveService } from '../preventive/preventive.service';
 import { DashboardService } from './dashboard.service';
 
@@ -18,6 +22,7 @@ export class DashboardController {
   ) {}
 
   @Get('admin')
+  @RequirePermissions('manage')
   async getAdminOverview(
     @CurrentUser() user: AuthenticatedUser,
     @Query('range') rawRange?: string,
@@ -38,6 +43,7 @@ export class DashboardController {
   }
 
   @Get('department')
+  @RequireAnyPermission('issues:view-assigned', 'issues:view-all')
   async getDepartmentOverview(@CurrentUser() user: AuthenticatedUser) {
     if (user.role !== 'STAFF' && user.role !== 'ADMIN') {
       throw new ForbiddenException('Forbidden');
@@ -55,7 +61,11 @@ export class DashboardController {
   }
 
   @Get('student')
+  @RequirePermissions('issues:view-own')
   async getStudentOverview(@CurrentUser() user: AuthenticatedUser) {
+    if (user.role !== 'STUDENT') {
+      throw new ForbiddenException('Forbidden');
+    }
     return this.dashboardService.getStudentOverview(user.id);
   }
 }

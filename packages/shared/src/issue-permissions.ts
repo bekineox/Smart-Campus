@@ -1,3 +1,4 @@
+import { hasPermission } from './permissions.js';
 import type { AuthenticatedUser } from './types.js';
 
 export const CLAIMABLE_POOL_STATUSES = ['REPORTED', 'ASSIGNED'] as const;
@@ -52,6 +53,14 @@ export function canViewIssue(user: AuthenticatedUser, issue: IssueAccessShape): 
   if (user.role === 'ADMIN' || user.role === 'STUDENT') return true;
   if (canExecuteIssueWork(user, issue)) return true;
   return canClaimIssue(user, issue);
+}
+
+export function canAccessIssueWorkspace(user: Pick<AuthenticatedUser, 'role'>): boolean {
+  return (
+    hasPermission(user.role, 'issues:view-all') ||
+    hasPermission(user.role, 'issues:view-assigned') ||
+    hasPermission(user.role, 'issues:view-own')
+  );
 }
 
 export function canClaimIssue(user: AuthenticatedUser, issue: IssueAccessShape): boolean {
