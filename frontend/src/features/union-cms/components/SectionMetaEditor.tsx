@@ -7,22 +7,30 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import { StudioVideoField } from '@/features/union-cms/components/StudioVideoField';
 import { StudioSwitch } from '@/features/union-cms/components/StudioUiPrimitives';
 import type { LiveBlockMeta, LiveBlockMetaItem } from '@/features/landing/useUnionContent';
 
 interface SectionMetaEditorProps {
   defaultMeta?: LiveBlockMeta;
+  posterImageUrl?: string;
   value: LiveBlockMeta;
   onChange: (next: LiveBlockMeta) => void;
 }
 
-export function SectionMetaEditor({ defaultMeta, value, onChange }: SectionMetaEditorProps) {
+export function SectionMetaEditor({
+  defaultMeta,
+  posterImageUrl,
+  value,
+  onChange,
+}: SectionMetaEditorProps) {
   const [expandedItemId, setExpandedItemId] = useState<string | null>(
     () => (value.items && value.items[0]?.id) || null
   );
 
   if (!defaultMeta) return null;
 
+  const hasHeroVideo = 'videoUrl' in defaultMeta;
   const hasBanner = typeof defaultMeta.bannerEnabled === 'boolean';
   const hasSecondaryPhoto = Boolean(defaultMeta.secondaryImageUrl);
   const hasCaptionsOrExtras = Boolean(
@@ -41,7 +49,7 @@ export function SectionMetaEditor({ defaultMeta, value, onChange }: SectionMetaE
   const items = value.items ?? [];
   const hasItems = defaultItems.length > 0 || items.length > 0;
 
-  if (!hasBanner && !hasSecondaryPhoto && !hasCaptionsOrExtras && !hasItems) {
+  if (!hasHeroVideo && !hasBanner && !hasSecondaryPhoto && !hasCaptionsOrExtras && !hasItems) {
     return null;
   }
 
@@ -102,6 +110,22 @@ export function SectionMetaEditor({ defaultMeta, value, onChange }: SectionMetaE
 
   return (
     <div className="space-y-5">
+      {hasHeroVideo && (
+        <StudioVideoField
+          idPrefix="block-hero-video"
+          videoUrl={value.videoUrl ?? ''}
+          videoPublicId={value.videoPublicId ?? null}
+          posterUrl={posterImageUrl}
+          onChange={(next) =>
+            onChange({
+              ...value,
+              videoUrl: next.videoUrl,
+              videoPublicId: next.videoPublicId,
+            })
+          }
+        />
+      )}
+
       {hasBanner && (
         <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -56,9 +56,10 @@ export class CloudinaryService {
     };
   }
 
-  async uploadImageBuffer(
+  async uploadMediaBuffer(
     buffer: Buffer,
     folder: string = 'smart-campus/issues',
+    resourceType: 'image' | 'video' = 'image',
   ): Promise<CloudinaryUploadResult> {
     const { configured } = this.syncConfig();
     if (!configured) {
@@ -89,7 +90,7 @@ export class CloudinaryService {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           folder,
-          resource_type: 'image',
+          resource_type: resourceType,
         },
         (error, result) => {
           if (error || !result) {
@@ -112,14 +113,35 @@ export class CloudinaryService {
     });
   }
 
-  async deleteImage(publicId: string): Promise<void> {
+  async uploadImageBuffer(
+    buffer: Buffer,
+    folder: string = 'smart-campus/issues',
+  ): Promise<CloudinaryUploadResult> {
+    return this.uploadMediaBuffer(buffer, folder, 'image');
+  }
+
+  async uploadVideoBuffer(
+    buffer: Buffer,
+    folder: string = 'smart-campus/union',
+  ): Promise<CloudinaryUploadResult> {
+    return this.uploadMediaBuffer(buffer, folder, 'video');
+  }
+
+  async deleteAsset(
+    publicId: string,
+    resourceType: 'image' | 'video' = 'image',
+  ): Promise<void> {
     if (!publicId) return;
     try {
       this.syncConfig();
-      await cloudinary.uploader.destroy(publicId, { resource_type: 'image' });
+      await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
     } catch (err) {
-      console.error('Failed to delete image from Cloudinary:', err);
+      console.error(`Failed to delete ${resourceType} from Cloudinary:`, err);
     }
+  }
+
+  async deleteImage(publicId: string): Promise<void> {
+    return this.deleteAsset(publicId, 'image');
   }
 
   async deleteImagesBulk(publicIds: string[]): Promise<void> {

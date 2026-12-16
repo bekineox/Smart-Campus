@@ -46,3 +46,12 @@ export async function uploadStudioPhoto(file: File): Promise<{ url: string; publ
     body: formData,
   });
 }
+
+export async function uploadStudioVideo(file: File): Promise<{ url: string; publicId: string }> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return cmsJsonRequest<{ url: string; publicId: string }>('/api/union-cms/video', {
+    method: 'POST',
+    body: formData,
+  });
+}

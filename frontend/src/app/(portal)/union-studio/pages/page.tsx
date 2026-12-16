@@ -511,12 +511,26 @@ export default function UnionStudioPagesEditor() {
               {showPreview && (
                 <div className="mt-5 overflow-hidden rounded-lg border border-[#38485D] bg-[#142438] text-white shadow-sm">
                   <div className="relative flex min-h-[210px] items-end p-6">
-                    {form.imageUrl && (
-                      <img
-                        src={form.imageUrl}
-                        alt={form.imageAlt || form.headline}
+                    {form.meta?.videoUrl ? (
+                      <video
+                        key={form.meta.videoUrl}
+                        src={form.meta.videoUrl}
+                        poster={form.imageUrl}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        aria-hidden="true"
                         className="absolute inset-0 h-full w-full object-cover opacity-65"
                       />
+                    ) : (
+                      form.imageUrl && (
+                        <img
+                          src={form.imageUrl}
+                          alt={form.imageAlt || form.headline}
+                          className="absolute inset-0 h-full w-full object-cover opacity-65"
+                        />
+                      )
                     )}
                     <div
                       aria-hidden="true"
@@ -668,6 +682,7 @@ export default function UnionStudioPagesEditor() {
                 <SectionMetaEditor
                   key={selectedKey}
                   defaultMeta={selectedDefault.meta}
+                  posterImageUrl={form.imageUrl}
                   value={form.meta}
                   onChange={(meta) => setForm((p) => ({ ...p, meta }))}
                 />

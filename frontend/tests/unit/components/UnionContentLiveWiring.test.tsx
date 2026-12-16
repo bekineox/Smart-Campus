@@ -83,6 +83,62 @@ describe('Public pages live CMS wiring', () => {
     );
   });
 
+  it('renders looping muted hero background video with poster fallback when videoUrl is saved in Union Studio', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.includes('/api/public/union-content')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                hasLiveData: true,
+                blocks: [
+                  {
+                    id: 'blk-hero-vid',
+                    pageKey: 'home',
+                    sectionKey: 'hero',
+                    headline: 'Campus Motion Hero.',
+                    imageUrl: '/images/union/hero-campus.jpg',
+                    imageAlt: 'Campus aerial video fallback',
+                    metaJson: {
+                      videoUrl: 'https://res.cloudinary.com/demo/video/upload/smart-campus/union/campus-tour.mp4',
+                      videoPublicId: 'smart-campus/union/campus-tour',
+                    },
+                  },
+                ],
+                news: [],
+                activities: [],
+                clubs: [],
+                leaders: [],
+                opportunities: [],
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } }
+            )
+          );
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify({ hasLiveData: false, advisories: [] }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        );
+      })
+    );
+
+    const { container } = render(<LandingPage />);
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Campus Motion Hero\./i })).toBeInTheDocument();
+    });
+
+    const videoEl = container.querySelector('video');
+    expect(videoEl).toBeTruthy();
+    expect(videoEl).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/video/upload/smart-campus/union/campus-tour.mp4'
+    );
+    expect(videoEl).toHaveAttribute('poster', '/images/union/hero-campus.jpg');
+  });
+
   it('renders live executive cabinet portraits uploaded in Union Studio on About Us', async () => {
     vi.stubGlobal(
       'fetch',

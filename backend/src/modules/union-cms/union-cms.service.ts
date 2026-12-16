@@ -22,6 +22,7 @@ import { AuditService } from '../../common/services/audit.service';
 import { CloudinaryService } from '../../common/services/cloudinary.service';
 import {
   validateMulterImageFile,
+  validateMulterVideoFile,
   type UploadedFileLike,
 } from '../../common/utils/upload-validation';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -37,13 +38,14 @@ export class UnionCmsService {
   private async cleanupReplacedMedia(
     oldPublicId?: string | null,
     nextPublicId?: string | null,
+    resourceType: 'image' | 'video' = 'image',
   ) {
     if (
       oldPublicId &&
       oldPublicId !== nextPublicId &&
       oldPublicId.startsWith('smart-campus/union/')
     ) {
-      await this.cloudinaryService.deleteImage(oldPublicId);
+      await this.cloudinaryService.deleteAsset(oldPublicId, resourceType);
     }
   }
 
@@ -65,7 +67,7 @@ export class UnionCmsService {
       where: {
         pageKey_sectionKey: { pageKey: data.pageKey, sectionKey: data.sectionKey },
       },
-      select: { id: true, imagePublicId: true },
+      select: { id: true, imagePublicId: true, metaJson: true },
     });
 
     const saved = await this.prisma.unionPageBlock.upsert({
@@ -108,6 +110,15 @@ export class UnionCmsService {
 
     await this.cleanupReplacedMedia(existing?.imagePublicId, data.imagePublicId);
 
+    const prevMeta = (existing?.metaJson ?? null) as Record<string, unknown> | null;
+    const prevVideoPublicId =
+      typeof prevMeta?.videoPublicId === 'string' ? prevMeta.videoPublicId : null;
+    const nextVideoPublicId =
+      data.metaJson && typeof data.metaJson.videoPublicId === 'string'
+        ? data.metaJson.videoPublicId
+        : null;
+    await this.cleanupReplacedMedia(prevVideoPublicId, nextVideoPublicId, 'video');
+
     await this.auditService.createAuditLog({
       req,
       actor: user,
@@ -138,7 +149,7 @@ export class UnionCmsService {
       where: {
         pageKey_sectionKey: { pageKey: cleanPageKey, sectionKey: cleanSectionKey },
       },
-      select: { id: true, imagePublicId: true },
+      select: { id: true, imagePublicId: true, metaJson: true },
     });
 
     if (!existing) {
@@ -147,6 +158,10 @@ export class UnionCmsService {
 
     await this.prisma.unionPageBlock.delete({ where: { id: existing.id } });
     await this.cleanupReplacedMedia(existing.imagePublicId, null);
+    const meta = (existing.metaJson ?? null) as Record<string, unknown> | null;
+    if (typeof meta?.videoPublicId === 'string') {
+      await this.cleanupReplacedMedia(meta.videoPublicId, null, 'video');
+    }
 
     await this.auditService.createAuditLog({
       req,
@@ -304,6 +319,46 @@ export class UnionCmsService {
       );
       if (resolved.status >= 500) {
         console.error('Union Studio media upload error:', error);
+      }
+      throw new HttpException({ message: resolved.message }, resolved.status);
+    }
+  }
+
+  async uploadVideoMedia(
+    user: AuthenticatedUser,
+    file: UploadedFileLike | undefined,
+    req: Request,
+  ) {
+    if (!file) {
+      throw new BadRequestException('Union media video file is required.');
+    }
+
+    try {
+      const buffer = validateMulterVideoFile(file, {
+        fieldName: 'Union hero video',
+      });
+      const result = await this.cloudinaryService.uploadVideoBuffer(
+        buffer,
+        'smart-campus/union',
+      );
+
+      await this.auditService.createAuditLog({
+        req,
+        actor: user,
+        action: 'union.cms.video.upload',
+        targetType: 'UnionMedia',
+        targetId: result.publicId,
+        metadata: { url: result.url },
+      });
+
+      return { url: result.url, publicId: result.publicId };
+    } catch (error) {
+      const resolved = this.cloudinaryService.resolveImageUploadError(
+        error,
+        'Failed to upload Union Studio video',
+      );
+      if (resolved.status >= 500) {
+        console.error('Union Studio video upload error:', error);
       }
       throw new HttpException({ message: resolved.message }, resolved.status);
     }

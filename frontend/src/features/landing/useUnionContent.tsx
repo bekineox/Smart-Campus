@@ -33,6 +33,8 @@ export interface LiveBlockMeta {
   bannerEnabled?: boolean;
   bannerText?: string;
   bannerHref?: string;
+  videoUrl?: string;
+  videoPublicId?: string | null;
   items?: LiveBlockMetaItem[];
 }
 
@@ -259,6 +261,10 @@ function mergeBlockMeta(
     ...(typeof raw.bannerEnabled === 'boolean' ? { bannerEnabled: raw.bannerEnabled } : {}),
     ...(typeof raw.bannerText === 'string' && raw.bannerText ? { bannerText: raw.bannerText } : {}),
     ...(typeof raw.bannerHref === 'string' && raw.bannerHref ? { bannerHref: raw.bannerHref } : {}),
+    ...(typeof raw.videoUrl === 'string' && raw.videoUrl ? { videoUrl: raw.videoUrl } : {}),
+    ...(typeof raw.videoPublicId === 'string' && raw.videoPublicId
+      ? { videoPublicId: raw.videoPublicId }
+      : {}),
     ...(resolvedItems ? { items: resolvedItems } : {}),
   };
 }

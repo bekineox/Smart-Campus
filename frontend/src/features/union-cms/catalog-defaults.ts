@@ -96,6 +96,10 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     secondaryCtaHref: '#community',
     imageUrl: '/images/union/hero-campus.jpg',
     imageAlt: 'Arba Minch University students walking across campus courtyard',
+    meta: {
+      videoUrl: '',
+      videoPublicId: null,
+    },
   },
   {
     pageKey: 'home',

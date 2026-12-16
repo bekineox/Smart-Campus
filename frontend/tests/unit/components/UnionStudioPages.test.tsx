@@ -470,4 +470,48 @@ describe('Union Studio Pages (/union-studio/*)', () => {
       });
     });
   }, 15000);
+
+  it('allows setting and saving Hero background video URL on Home Page -> Hero Banner', async () => {
+    let savedHeroBody: Record<string, unknown> | null = null;
+    mockFetchWithAuth.mockImplementation((url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT' && url.includes('/blocks')) {
+        savedHeroBody = JSON.parse(String(init.body || '{}'));
+        return jsonResponse({
+          block: {
+            id: 'blk-home-hero',
+            pageKey: 'home',
+            sectionKey: 'hero',
+            headline: 'Where voices become a force.',
+            metaJson: savedHeroBody?.metaJson ?? null,
+          },
+        });
+      }
+      return jsonResponse({ blocks: [] });
+    });
+
+    render(<UnionStudioPagesEditor />);
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Filter by public page/i)).toBeInTheDocument();
+    });
+
+    const pageSelect = screen.getByLabelText(/Filter by public page/i) as HTMLSelectElement;
+    fireEvent.change(pageSelect, { target: { value: 'home' } });
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Hero Banner/i })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Paste Cloudinary URL/i }));
+    fireEvent.change(screen.getByLabelText(/Direct Cloudinary Video URL/i), {
+      target: { value: 'https://res.cloudinary.com/demo/video/upload/smart-campus/union/amu-hero.mp4' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Save Section Changes/i }));
+    await waitFor(() => {
+      expect(savedHeroBody).toMatchObject({
+        pageKey: 'home',
+        sectionKey: 'hero',
+        metaJson: expect.objectContaining({
+          videoUrl: 'https://res.cloudinary.com/demo/video/upload/smart-campus/union/amu-hero.mp4',
+        }),
+      });
+    });
+  }, 15000);
 });

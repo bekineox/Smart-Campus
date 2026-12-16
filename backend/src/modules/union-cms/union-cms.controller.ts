@@ -33,6 +33,7 @@ import { RequirePermissions } from '../../common/decorators/permissions.decorato
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import {
   MAX_IMAGE_SIZE_BYTES,
+  MAX_VIDEO_SIZE_BYTES,
   type UploadedFileLike,
 } from '../../common/utils/upload-validation';
 import { UnionCmsService } from './union-cms.service';
@@ -94,6 +95,22 @@ export class UnionCmsController {
     @Req() req: Request,
   ) {
     return this.unionCmsService.uploadMedia(user, file, req);
+  }
+
+  @Post('video')
+  @HttpCode(HttpStatus.CREATED)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: MAX_VIDEO_SIZE_BYTES },
+    }),
+  )
+  uploadVideo(
+    @CurrentUser() user: AuthenticatedUser,
+    @UploadedFile() file: UploadedFileLike | undefined,
+    @Req() req: Request,
+  ) {
+    return this.unionCmsService.uploadVideoMedia(user, file, req);
   }
 
   @Delete('media')

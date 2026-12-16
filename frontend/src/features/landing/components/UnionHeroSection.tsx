@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { EASE_OUT, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
@@ -15,12 +15,19 @@ const DEFAULT_HERO = {
   secondaryCtaHref: '#community',
   imageUrl: '/images/union/hero-campus.jpg',
   imageAlt: 'Arba Minch University main campus courtyard and architecture',
+  meta: {
+    videoUrl: '',
+    videoPublicId: null as string | null,
+  },
 };
 
 export function UnionHeroSection() {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const block = useUnionBlock('home', 'hero', DEFAULT_HERO);
+  const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
+  const heroVideoUrl = block.meta?.videoUrl?.trim() || '';
+  const showHeroVideo = Boolean(heroVideoUrl && !reduceMotion && failedVideoUrl !== heroVideoUrl);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -39,7 +46,7 @@ export function UnionHeroSection() {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[820px] items-end overflow-hidden bg-[#142438] text-white lg:min-h-screen"
     >
-      {/* Campus Aerial / Courtyard Hero Image with subtle Apple-style scroll depth */}
+      {/* Campus Hero Background Video or Image with subtle Apple-style scroll depth */}
       <motion.div
         style={reduceMotion ? undefined : { y: bgY, scale: bgScale }}
         initial={reduceMotion ? false : { opacity: 0.72, scale: 1.07 }}
@@ -47,11 +54,27 @@ export function UnionHeroSection() {
         transition={{ duration: 1.1, ease: EASE_OUT }}
         className="absolute inset-0 will-change-transform"
       >
-        <img
-          src={block.imageUrl}
-          alt={block.imageAlt}
-          className="h-full w-full object-cover"
-        />
+        {showHeroVideo ? (
+          <video
+            key={heroVideoUrl}
+            src={heroVideoUrl}
+            poster={block.imageUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-label={block.imageAlt}
+            onError={() => setFailedVideoUrl(heroVideoUrl)}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <img
+            src={block.imageUrl}
+            alt={block.imageAlt}
+            className="h-full w-full object-cover"
+          />
+        )}
       </motion.div>
 
       {/* Midnight Ink Scrim for Readability */}

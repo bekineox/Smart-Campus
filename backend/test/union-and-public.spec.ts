@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { AuthenticatedUser } from '@smart-campus/shared';
 import { AuditService } from '../src/common/services/audit.service';
@@ -167,5 +167,65 @@ describe('UnionCms & Public Modules', () => {
         yearLevel: '3rd Year',
       }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('validates and uploads Union Studio hero videos via Cloudinary', async () => {
+    const uploadVideoBuffer = jest.fn().mockResolvedValue({
+      url: 'https://res.cloudinary.com/demo/video/upload/smart-campus/union/hero.mp4',
+      publicId: 'smart-campus/union/hero',
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      controllers: [UnionCmsController],
+      providers: [
+        UnionCmsService,
+        { provide: PrismaService, useValue: {} },
+        {
+          provide: CloudinaryService,
+          useValue: {
+            uploadVideoBuffer,
+            resolveImageUploadError: (err: unknown, fallback: string) => {
+              const status = (err as { status?: number })?.status ?? 500;
+              const message = err instanceof Error ? err.message : fallback;
+              return { status, message };
+            },
+          },
+        },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+      ],
+    }).compile();
+
+    const controller = moduleRef.get(UnionCmsController);
+
+    // Invalid signature rejected
+    await expect(
+      controller.uploadVideo(
+        adminUser,
+        {
+          size: 16,
+          mimetype: 'video/mp4',
+          buffer: Buffer.from('not-an-mp4-buffer'),
+        },
+        {} as never,
+      ),
+    ).rejects.toThrow(HttpException);
+
+    // Valid MP4 ftyp header succeeds
+    const mp4Buffer = Buffer.from([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+    const res = await controller.uploadVideo(
+      adminUser,
+      {
+        size: mp4Buffer.length,
+        mimetype: 'video/mp4',
+        buffer: mp4Buffer,
+      },
+      {} as never,
+    );
+
+    expect(uploadVideoBuffer).toHaveBeenCalledWith(mp4Buffer, 'smart-campus/union');
+    expect(res).toEqual({
+      url: 'https://res.cloudinary.com/demo/video/upload/smart-campus/union/hero.mp4',
+      publicId: 'smart-campus/union/hero',
+    });
   });
 });

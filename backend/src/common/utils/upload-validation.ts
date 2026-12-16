@@ -1,4 +1,5 @@
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+export const MAX_VIDEO_SIZE_BYTES = 25 * 1024 * 1024; // 25MB
 export const MAX_ISSUE_IMAGES = 5;
 export const MAX_IMAGE_DIMENSION_PX = 4096;
 
@@ -8,6 +9,8 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/webp',
   'image/gif',
 ]);
+
+export const ALLOWED_VIDEO_MIME_TYPES = new Set(['video/mp4', 'video/webm']);
 
 export class UploadValidationError extends Error {
   status = 400;
@@ -164,6 +167,46 @@ export function validateMulterImageFile(
         `${fieldName} dimensions (${dimensions.width}x${dimensions.height}) exceed the ${maxDimension}px limit.`,
       );
     }
+  }
+
+  return file.buffer;
+}
+
+export function sniffVideoMimeType(bytes: Uint8Array): string | null {
+  if (bytesEqual(bytes, [0x66, 0x74, 0x79, 0x70], 4)) return 'video/mp4';
+  if (bytesEqual(bytes, [0x1a, 0x45, 0xdf, 0xa3])) return 'video/webm';
+  return null;
+}
+
+export function validateMulterVideoFile(
+  file: UploadedFileLike | undefined,
+  options: { maxSizeBytes?: number; fieldName?: string } = {},
+): Buffer {
+  const fieldName = options.fieldName ?? 'video file';
+  const maxSizeBytes = options.maxSizeBytes ?? MAX_VIDEO_SIZE_BYTES;
+
+  if (!file || file.size === 0 || !file.buffer) {
+    throw new UploadValidationError(`No ${fieldName} uploaded`);
+  }
+
+  if (!ALLOWED_VIDEO_MIME_TYPES.has(file.mimetype)) {
+    throw new UploadValidationError(`${fieldName} must be an MP4 or WebM video.`);
+  }
+
+  if (file.size > maxSizeBytes) {
+    const maxMb = Math.round(maxSizeBytes / (1024 * 1024));
+    throw new UploadValidationError(`${fieldName} must be ${maxMb}MB or smaller.`);
+  }
+
+  const sniffed = sniffVideoMimeType(file.buffer);
+  if (!sniffed || !ALLOWED_VIDEO_MIME_TYPES.has(sniffed)) {
+    throw new UploadValidationError(`${fieldName} is not a valid MP4 or WebM video.`);
+  }
+
+  if (file.mimetype && file.mimetype !== sniffed) {
+    throw new UploadValidationError(
+      `${fieldName} content does not match its declared type (${file.mimetype}).`,
+    );
   }
 
   return file.buffer;
