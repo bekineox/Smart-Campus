@@ -145,6 +145,49 @@ describe('Union Studio Pages (/union-studio/*)', () => {
     });
   });
 
+  it('lists built-in sample dispatches for editing and preserves sample slug when saved', async () => {
+    let savedPayload: Record<string, unknown> | null = null;
+    mockFetchWithAuth.mockImplementation((_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        savedPayload = JSON.parse(String(init.body ?? '{}')) as Record<string, unknown>;
+        return jsonResponse({
+          item: {
+            id: 'n-sample-1',
+            slug: 'extended-24-hour-library-access',
+            title: String(savedPayload.title ?? ''),
+          },
+        }, 201);
+      }
+      return jsonResponse({ items: [] });
+    });
+
+    render(<UnionStudioNewsPage />);
+
+    const editSampleBtn = await screen.findByRole('button', {
+      name: /Edit Extended 24-Hour Library Access Approved for Final Examination Weeks/i,
+    });
+    expect(screen.getByText(/Dispatches \(6\)/i)).toBeInTheDocument();
+
+    fireEvent.click(editSampleBtn);
+
+    expect(screen.getByLabelText(/Headline/i)).toHaveValue(
+      'Extended 24-Hour Library Access Approved for Final Examination Weeks',
+    );
+
+    fireEvent.change(screen.getByLabelText(/Headline/i), {
+      target: { value: 'Extended 24/7 Library & Lab Access Approved' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Publish Sample/i }));
+
+    await waitFor(() => {
+      expect(mockToastSuccess).toHaveBeenCalledWith('Sample dispatch customized and published');
+    });
+    expect(savedPayload).toMatchObject({
+      slug: 'extended-24-hour-library-access',
+      title: 'Extended 24/7 Library & Lab Access Approved',
+    });
+  });
+
   it('switches to Student Club Proposals inbox and approves a pending charter', async () => {
     mockFetchWithAuth.mockImplementation((url: string, init?: RequestInit) => {
       if (init?.method === 'PATCH') {

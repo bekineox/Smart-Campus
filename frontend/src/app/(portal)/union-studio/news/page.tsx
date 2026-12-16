@@ -26,7 +26,7 @@ import {
   type StudioRefreshSource,
   useStudioAutoRefresh,
 } from '@/features/union-cms/hooks/use-studio-auto-refresh';
-import { NEWS_CATEGORIES } from '@/features/landing/news-data';
+import { NEWS_ARTICLES, NEWS_CATEGORIES } from '@/features/landing/news-data';
 import { cn } from '@/lib/utils';
 
 interface NewsRecord {
@@ -45,10 +45,13 @@ interface NewsRecord {
   published: boolean;
   takeaways: string[];
   bodyParagraphs: string[];
+  isBuiltInSample?: boolean;
 }
 
 interface NewsFormState {
   id?: string;
+  slug?: string;
+  isBuiltInSample?: boolean;
   title: string;
   category: string;
   dateLabel: string;
@@ -65,6 +68,9 @@ interface NewsFormState {
 }
 
 const EMPTY_FORM: NewsFormState = {
+  id: undefined,
+  slug: undefined,
+  isBuiltInSample: false,
   title: '',
   category: NEWS_CATEGORIES[0],
   dateLabel: 'Dec 15, 2026',
@@ -117,11 +123,37 @@ export default function UnionStudioNewsPage() {
     initialSynced: !isLoading,
   });
 
+  const allDispatches = useMemo<NewsRecord[]>(() => {
+    const savedSlugs = new Set(items.map((item) => item.slug));
+    const builtInSamples: NewsRecord[] = NEWS_ARTICLES.filter(
+      (article) => !savedSlugs.has(article.slug),
+    ).map((article) => ({
+      id: `sample:${article.slug}`,
+      slug: article.slug,
+      title: article.title,
+      summary: article.summary,
+      category: article.category,
+      dateLabel: article.dateLabel,
+      readTime: article.readTime,
+      authorUnit: article.authorUnit,
+      imageUrl: article.image,
+      imagePublicId: null,
+      imageAlt: article.imageAlt,
+      featured: Boolean(article.featured),
+      published: true,
+      takeaways: [...article.takeaways],
+      bodyParagraphs: [...article.body],
+      isBuiltInSample: true,
+    }));
+
+    return [...items, ...builtInSamples];
+  }, [items]);
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return items.filter((item) => {
+    return allDispatches.filter((item) => {
       if (statusFilter === 'published' && !item.published) return false;
-      if (statusFilter === 'draft' && item.published) return false;
+      if (statusFilter === 'draft' && (item.published || item.isBuiltInSample)) return false;
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -129,11 +161,13 @@ export default function UnionStudioNewsPage() {
         item.authorUnit.toLowerCase().includes(q)
       );
     });
-  }, [items, searchQuery, statusFilter]);
+  }, [allDispatches, searchQuery, statusFilter]);
 
   const startEdit = (item: NewsRecord) => {
     setForm({
-      id: item.id,
+      id: item.isBuiltInSample ? undefined : item.id,
+      slug: item.slug,
+      isBuiltInSample: Boolean(item.isBuiltInSample),
       title: item.title,
       category: item.category,
       dateLabel: item.dateLabel,
@@ -167,6 +201,7 @@ export default function UnionStudioNewsPage() {
         method: 'POST',
         body: JSON.stringify({
           ...(form.id ? { id: form.id } : {}),
+          ...(form.slug ? { slug: form.slug } : {}),
           title: form.title,
           summary: form.summary,
           category: form.category,
@@ -183,7 +218,13 @@ export default function UnionStudioNewsPage() {
         }),
       });
 
-      toast.success(form.id ? 'Dispatch updated' : 'Dispatch published');
+      toast.success(
+        form.id
+          ? 'Dispatch updated'
+          : form.isBuiltInSample
+            ? 'Sample dispatch customized and published'
+            : 'Dispatch published',
+      );
       setForm(EMPTY_FORM);
       await loadItems();
     } catch (err) {
@@ -230,7 +271,7 @@ export default function UnionStudioNewsPage() {
             <div className="space-y-3 border-b border-border pb-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-foreground">
-                  Dispatches ({items.length})
+                  Dispatches ({allDispatches.length})
                 </h2>
                 <Button type="button" size="sm" variant="outline" onClick={() => setForm(EMPTY_FORM)}>
                   <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
@@ -262,9 +303,9 @@ export default function UnionStudioNewsPage() {
             ) : filteredItems.length === 0 ? (
               <StudioEmptyState
                 icon={Megaphone}
-                title={items.length === 0 ? 'No dispatches yet' : 'No matching dispatches'}
+                title={allDispatches.length === 0 ? 'No dispatches yet' : 'No matching dispatches'}
                 description={
-                  items.length === 0
+                  allDispatches.length === 0
                     ? 'Publish your first official announcement or feature story using the composer.'
                     : 'Adjust your search query or publish status filter.'
                 }
@@ -272,7 +313,9 @@ export default function UnionStudioNewsPage() {
             ) : (
               <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
                 {filteredItems.map((item) => {
-                  const isEditing = form.id === item.id;
+                  const isEditing = item.isBuiltInSample
+                    ? !form.id && Boolean(form.isBuiltInSample) && form.slug === item.slug
+                    : form.id === item.id;
                   return (
                     <div
                       key={item.id}
@@ -281,7 +324,11 @@ export default function UnionStudioNewsPage() {
                         isEditing && 'bg-primary/5 ring-1 ring-primary/25'
                       )}
                     >
-                      <div className="flex min-w-0 items-start gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(item)}
+                        className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
+                      >
                         <img
                           src={item.imageUrl}
                           alt=""
@@ -299,12 +346,18 @@ export default function UnionStudioNewsPage() {
                             )}
                             <span
                               className={`rounded px-1.5 py-0.5 ${
-                                item.published
-                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                  : 'bg-muted text-muted-foreground'
+                                item.isBuiltInSample
+                                  ? 'bg-primary/10 text-primary'
+                                  : item.published
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                    : 'bg-muted text-muted-foreground'
                               }`}
                             >
-                              {item.published ? 'Published' : 'Draft'}
+                              {item.isBuiltInSample
+                                ? 'Sample'
+                                : item.published
+                                  ? 'Published'
+                                  : 'Draft'}
                             </span>
                           </div>
                           <p className="mt-1 truncate text-sm font-semibold text-foreground">
@@ -312,7 +365,7 @@ export default function UnionStudioNewsPage() {
                           </p>
                           <p className="text-xs text-muted-foreground">{item.dateLabel}</p>
                         </div>
-                      </div>
+                      </button>
                       <div className="flex shrink-0 items-center gap-1">
                         <Button
                           type="button"
@@ -323,15 +376,17 @@ export default function UnionStudioNewsPage() {
                         >
                           <Pencil className="h-4 w-4" aria-hidden="true" />
                         </Button>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`Delete ${item.title}`}
-                          onClick={() => setDeleteTarget(item)}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                        </Button>
+                        {!item.isBuiltInSample && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Delete ${item.title}`}
+                            onClick={() => setDeleteTarget(item)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                          </Button>
+                        )}
                       </div>
                     </div>
                   );
@@ -345,7 +400,11 @@ export default function UnionStudioNewsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div>
                 <h1 className="text-xl font-semibold tracking-tight text-foreground">
-                  {form.id ? 'Edit Dispatch' : 'Publish New Dispatch'}
+                  {form.id
+                    ? 'Edit Dispatch'
+                    : form.isBuiltInSample
+                      ? 'Customize Sample Dispatch'
+                      : 'Publish New Dispatch'}
                 </h1>
                 <p className="text-xs text-muted-foreground">
                   Compose official announcements with cover photography and structured takeaways.
@@ -370,6 +429,12 @@ export default function UnionStudioNewsPage() {
                 )}
               </Button>
             </div>
+
+            {form.isBuiltInSample && (
+              <div className="mt-4 rounded-md border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-xs text-foreground">
+                Editing a built-in sample currently shown on <span className="font-mono">/news</span>. Saving publishes your customized copy and replaces the default sample.
+              </div>
+            )}
 
             {showPreview && (
               <div className="mt-4 overflow-hidden rounded-lg border border-[#E6E2DA] bg-white text-foreground shadow-xs">
@@ -515,7 +580,7 @@ export default function UnionStudioNewsPage() {
               </div>
 
               <div className="flex justify-end gap-2 border-t border-border pt-4">
-                {form.id && (
+                {(form.id || form.isBuiltInSample) && (
                   <Button type="button" variant="ghost" onClick={() => setForm(EMPTY_FORM)}>
                     Cancel Edit
                   </Button>
@@ -529,7 +594,11 @@ export default function UnionStudioNewsPage() {
                   ) : (
                     <>
                       <Save className="mr-2 h-4 w-4" aria-hidden="true" />
-                      {form.id ? 'Update Dispatch' : 'Publish Dispatch'}
+                      {form.id
+                        ? 'Update Dispatch'
+                        : form.isBuiltInSample
+                          ? 'Save & Publish Sample'
+                          : 'Publish Dispatch'}
                     </>
                   )}
                 </Button>
