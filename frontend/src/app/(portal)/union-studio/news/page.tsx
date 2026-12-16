@@ -22,6 +22,10 @@ import {
   StudioSwitch,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
+import {
+  type StudioRefreshSource,
+  useStudioAutoRefresh,
+} from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import { NEWS_CATEGORIES } from '@/features/landing/news-data';
 import { cn } from '@/lib/utils';
 
@@ -87,20 +91,31 @@ export default function UnionStudioNewsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<NewsRecord | null>(null);
 
-  const loadItems = useCallback(async () => {
-    try {
-      const res = await cmsJsonRequest<{ items: NewsRecord[] }>('/api/union-cms/news');
-      setItems(res.items);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to load dispatches');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+  const loadItems = useCallback(
+    async (source: 'initial' | StudioRefreshSource = 'initial') => {
+      try {
+        const res = await cmsJsonRequest<{ items: NewsRecord[] }>('/api/union-cms/news');
+        setItems(res.items);
+      } catch (err) {
+        if (source !== 'auto') {
+          toast.error(err instanceof Error ? err.message : 'Unable to load dispatches');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toast],
+  );
 
   useEffect(() => {
-    void loadItems();
+    void loadItems('initial');
   }, [loadItems]);
+
+  const autoRefresh = useStudioAutoRefresh({
+    onRefresh: (source) => loadItems(source),
+    pauseWhen: isSaving,
+    initialSynced: !isLoading,
+  });
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -203,7 +218,11 @@ export default function UnionStudioNewsPage() {
         subtitle="Write official notices, union updates, and student feature stories"
       />
       <PageContainer>
-        <StudioWorkspaceNav publicHref="/news" publicLabel="View Newsroom" />
+        <StudioWorkspaceNav
+          publicHref="/news"
+          publicLabel="View Newsroom"
+          autoRefresh={autoRefresh}
+        />
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Published & Draft List (5 cols) */}

@@ -40,6 +40,10 @@ import {
   StudioSegmentedFilter,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
+import {
+  type StudioRefreshSource,
+  useStudioAutoRefresh,
+} from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import type { LiveBlockMeta } from '@/features/landing/useUnionContent';
 import { cn } from '@/lib/utils';
 
@@ -119,10 +123,17 @@ export default function UnionStudioPagesEditor() {
   const [resetOpen, setResetOpen] = useState(false);
 
   const isDirty = useMemo(() => JSON.stringify(form) !== savedSnapshot, [form, savedSnapshot]);
+  const isDirtyRef = useRef(isDirty);
 
   const selectedDefault =
     UNION_PAGE_SECTIONS.find((s) => `${s.pageKey}:${s.sectionKey}` === selectedKey) ??
     UNION_PAGE_SECTIONS[0];
+  const selectedDefaultRef = useRef(selectedDefault);
+
+  useEffect(() => {
+    isDirtyRef.current = isDirty;
+    selectedDefaultRef.current = selectedDefault;
+  }, [isDirty, selectedDefault]);
 
   const matchedSaved =
     savedBlocks.find(
@@ -131,32 +142,44 @@ export default function UnionStudioPagesEditor() {
         b.sectionKey === selectedDefault.sectionKey
     ) ?? null;
 
-  useEffect(() => {
-    let active = true;
-    cmsJsonRequest<{ blocks: CmsPageBlockRecord[] }>('/api/union-cms/blocks')
-      .then((data) => {
-        if (!active) return;
+  const loadBlocks = useCallback(
+    async (source: 'initial' | StudioRefreshSource = 'initial') => {
+      try {
+        const data = await cmsJsonRequest<{ blocks: CmsPageBlockRecord[] }>('/api/union-cms/blocks');
         setSavedBlocks(data.blocks);
-        const firstMatch =
-          data.blocks.find(
-            (b) =>
-              b.pageKey === UNION_PAGE_SECTIONS[0].pageKey &&
-              b.sectionKey === UNION_PAGE_SECTIONS[0].sectionKey
-          ) ?? null;
-        const initialForm = toFormState(UNION_PAGE_SECTIONS[0], firstMatch);
-        setForm(initialForm);
-        setSavedSnapshot(JSON.stringify(initialForm));
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Unable to load saved page blocks');
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [toast]);
+        if (source === 'initial' || !isDirtyRef.current) {
+          const currentTarget =
+            source === 'initial' ? UNION_PAGE_SECTIONS[0] : selectedDefaultRef.current;
+          const match =
+            data.blocks.find(
+              (b) =>
+                b.pageKey === currentTarget.pageKey &&
+                b.sectionKey === currentTarget.sectionKey,
+            ) ?? null;
+          const nextForm = toFormState(currentTarget, match);
+          setForm(nextForm);
+          setSavedSnapshot(JSON.stringify(nextForm));
+        }
+      } catch (err) {
+        if (source !== 'auto') {
+          toast.error(err instanceof Error ? err.message : 'Unable to load saved page blocks');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toast],
+  );
+
+  useEffect(() => {
+    void loadBlocks('initial');
+  }, [loadBlocks]);
+
+  const autoRefresh = useStudioAutoRefresh({
+    onRefresh: (source) => loadBlocks(source),
+    pauseWhen: isSaving || isDirty,
+    initialSynced: !isLoading,
+  });
 
   const uniquePages = useMemo(() => {
     const map = new Map<string, string>();
@@ -326,6 +349,7 @@ export default function UnionStudioPagesEditor() {
         <StudioWorkspaceNav
           publicHref={selectedDefault.publicHref}
           publicLabel={`Preview ${selectedDefault.pageLabel}`}
+          autoRefresh={autoRefresh}
         />
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">

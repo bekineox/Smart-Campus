@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -21,6 +21,11 @@ import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
+import { StudioAutoRefreshControl } from '@/features/union-cms/components/StudioUiPrimitives';
+import {
+  type StudioRefreshSource,
+  useStudioAutoRefresh,
+} from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import { UNION_PAGE_SECTIONS } from '@/features/union-cms/catalog-defaults';
 
 interface StudioProposalPreview {
@@ -62,63 +67,74 @@ interface StudioMetrics {
 export default function UnionStudioOverviewPage() {
   const [metrics, setMetrics] = useState<StudioMetrics | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    let active = true;
-    async function loadSummary() {
-      try {
-        const [blocksRes, newsRes, actRes, clubsRes, leadersRes, oppRes, inboxRes] =
-          await Promise.all([
-            cmsJsonRequest<{ blocks: unknown[] }>('/api/union-cms/blocks'),
-            cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/news'),
-            cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/activities'),
-            cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/clubs'),
-            cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/leaders'),
-            cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/opportunities'),
-            cmsJsonRequest<{
-              clubProposals?: StudioProposalPreview[];
-              endorsementRequests?: StudioEndorsementPreview[];
-              clubRegistrations?: StudioClubRegistrationPreview[];
-            }>('/api/union-cms/inbox'),
-          ]);
-        if (!active) return;
-
-        const proposals = Array.isArray(inboxRes.clubProposals) ? inboxRes.clubProposals : [];
-        const endorsements = Array.isArray(inboxRes.endorsementRequests)
-          ? inboxRes.endorsementRequests
-          : [];
-        const clubRegistrations = Array.isArray(inboxRes.clubRegistrations)
-          ? inboxRes.clubRegistrations
-          : [];
-        const pendingProposals = proposals.filter((p) => p.reviewStatus === 'PENDING');
-        const pendingEndorsements = endorsements.filter((e) => e.status === 'PENDING');
-        const pendingClubRegistrations = clubRegistrations.filter((r) => r.status === 'PENDING');
-
-        setMetrics({
-          blocksCount: blocksRes.blocks.length,
-          newsCount: newsRes.items.length,
-          activitiesCount: actRes.items.length,
-          clubsCount: clubsRes.items.length,
-          leadersCount: leadersRes.items.length,
-          opportunitiesCount: oppRes.items.length,
-          pendingProposalsCount: pendingProposals.length,
-          pendingEndorsementsCount: pendingEndorsements.length,
-          pendingClubRegistrationsCount: pendingClubRegistrations.length,
-          pendingProposals: pendingProposals.slice(0, 3),
-          pendingEndorsements: pendingEndorsements.slice(0, 3),
-          pendingClubRegistrations: pendingClubRegistrations.slice(0, 3),
-        });
-      } catch (err) {
-        if (active) {
-          setLoadError(err instanceof Error ? err.message : 'Unable to load studio summary');
-        }
-      }
-    }
-    void loadSummary();
+    mountedRef.current = true;
     return () => {
-      active = false;
+      mountedRef.current = false;
     };
   }, []);
+
+  const loadSummary = useCallback(async (source: 'initial' | StudioRefreshSource = 'initial') => {
+    try {
+      const [blocksRes, newsRes, actRes, clubsRes, leadersRes, oppRes, inboxRes] =
+        await Promise.all([
+          cmsJsonRequest<{ blocks: unknown[] }>('/api/union-cms/blocks'),
+          cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/news'),
+          cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/activities'),
+          cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/clubs'),
+          cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/leaders'),
+          cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/opportunities'),
+          cmsJsonRequest<{
+            clubProposals?: StudioProposalPreview[];
+            endorsementRequests?: StudioEndorsementPreview[];
+            clubRegistrations?: StudioClubRegistrationPreview[];
+          }>('/api/union-cms/inbox'),
+        ]);
+      if (!mountedRef.current) return;
+
+      const proposals = Array.isArray(inboxRes.clubProposals) ? inboxRes.clubProposals : [];
+      const endorsements = Array.isArray(inboxRes.endorsementRequests)
+        ? inboxRes.endorsementRequests
+        : [];
+      const clubRegistrations = Array.isArray(inboxRes.clubRegistrations)
+        ? inboxRes.clubRegistrations
+        : [];
+      const pendingProposals = proposals.filter((p) => p.reviewStatus === 'PENDING');
+      const pendingEndorsements = endorsements.filter((e) => e.status === 'PENDING');
+      const pendingClubRegistrations = clubRegistrations.filter((r) => r.status === 'PENDING');
+
+      setLoadError(null);
+      setMetrics({
+        blocksCount: blocksRes.blocks.length,
+        newsCount: newsRes.items.length,
+        activitiesCount: actRes.items.length,
+        clubsCount: clubsRes.items.length,
+        leadersCount: leadersRes.items.length,
+        opportunitiesCount: oppRes.items.length,
+        pendingProposalsCount: pendingProposals.length,
+        pendingEndorsementsCount: pendingEndorsements.length,
+        pendingClubRegistrationsCount: pendingClubRegistrations.length,
+        pendingProposals: pendingProposals.slice(0, 3),
+        pendingEndorsements: pendingEndorsements.slice(0, 3),
+        pendingClubRegistrations: pendingClubRegistrations.slice(0, 3),
+      });
+    } catch (err) {
+      if (mountedRef.current && source !== 'auto') {
+        setLoadError(err instanceof Error ? err.message : 'Unable to load studio summary');
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSummary('initial');
+  }, [loadSummary]);
+
+  const autoRefresh = useStudioAutoRefresh({
+    onRefresh: (source) => loadSummary(source),
+    initialSynced: metrics !== null,
+  });
 
   const totalPendingInbox =
     (metrics?.pendingProposalsCount ?? 0) +
@@ -217,37 +233,40 @@ export default function UnionStudioOverviewPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/union-studio/pages"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Customize Pages</span>
-              </Link>
-              <Link
-                href="/union-studio/news"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Plus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>New Dispatch</span>
-              </Link>
-              <Link
-                href="/union-studio/activities"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <CalendarClock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Schedule Event</span>
-              </Link>
-              <Link
-                href="/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-[var(--surface-mint)]/55 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span>View Public Website</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+            <div className="flex flex-col items-start gap-2.5 lg:items-end">
+              <StudioAutoRefreshControl autoRefresh={autoRefresh} />
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/union-studio/pages"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Customize Pages</span>
+                </Link>
+                <Link
+                  href="/union-studio/news"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Plus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <span>New Dispatch</span>
+                </Link>
+                <Link
+                  href="/union-studio/activities"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <CalendarClock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <span>Schedule Event</span>
+                </Link>
+                <Link
+                  href="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-[var(--surface-mint)]/55 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span>View Public Website</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>

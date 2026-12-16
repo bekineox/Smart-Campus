@@ -17,6 +17,7 @@ import {
   Megaphone,
   Minimize2,
   Plus,
+  RefreshCw,
   Search,
   ShieldCheck,
   Sparkles,
@@ -27,6 +28,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  STUDIO_REFRESH_INTERVALS,
+  type StudioAutoRefreshState,
+  type StudioRefreshIntervalMs,
+} from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import { cn } from '@/lib/utils';
 
 const STUDIO_NAV_LINKS: ReadonlyArray<{
@@ -44,12 +50,118 @@ const STUDIO_NAV_LINKS: ReadonlyArray<{
   { href: '/union-studio/opportunities', label: 'Scholarships', icon: GraduationCap },
 ];
 
+function formatSyncTime(timestamp: number | null): string | null {
+  if (!timestamp) return null;
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }).format(new Date(timestamp));
+  } catch {
+    return null;
+  }
+}
+
+export function StudioAutoRefreshControl({
+  autoRefresh,
+  className,
+}: {
+  autoRefresh: StudioAutoRefreshState;
+  className?: string;
+}) {
+  const syncedLabel = formatSyncTime(autoRefresh.lastRefreshedAt);
+  const active = autoRefresh.enabled && !autoRefresh.isPaused;
+
+  return (
+    <div
+      className={cn(
+        'inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-muted/45 px-2 py-1 text-xs',
+        className,
+      )}
+    >
+      <button
+        type="button"
+        aria-pressed={autoRefresh.enabled}
+        aria-label={autoRefresh.enabled ? 'Disable auto-refresh' : 'Enable auto-refresh'}
+        onClick={autoRefresh.toggleEnabled}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          active
+            ? 'bg-[var(--surface-mint)] text-primary'
+            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            'h-1.5 w-1.5 rounded-full',
+            active
+              ? 'bg-primary animate-pulse'
+              : autoRefresh.isPaused && autoRefresh.enabled
+                ? 'bg-amber-500'
+                : 'bg-muted-foreground/50',
+          )}
+        />
+        <span>
+          {autoRefresh.enabled ? (autoRefresh.isPaused ? 'Paused' : 'Auto') : 'Manual'}
+        </span>
+      </button>
+
+      {autoRefresh.enabled && (
+        <select
+          aria-label="Auto-refresh interval"
+          value={String(autoRefresh.intervalMs)}
+          onChange={(e) =>
+            autoRefresh.setIntervalMs(Number(e.target.value) as StudioRefreshIntervalMs)
+          }
+          className="h-6 rounded-md border border-border/70 bg-background px-1.5 text-[11px] font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        >
+          {STUDIO_REFRESH_INTERVALS.map((opt) => (
+            <option key={opt.value} value={String(opt.value)}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      )}
+
+      <button
+        type="button"
+        onClick={() => void autoRefresh.refreshNow()}
+        disabled={autoRefresh.isRefreshing}
+        aria-label="Refresh studio data"
+        title="Refresh now"
+        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-background disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <RefreshCw
+          className={cn('h-3 w-3 text-primary', autoRefresh.isRefreshing && 'animate-spin')}
+          aria-hidden="true"
+        />
+        <span className="hidden sm:inline">
+          {autoRefresh.isRefreshing ? 'Syncing' : 'Refresh'}
+        </span>
+      </button>
+
+      {syncedLabel && (
+        <span
+          suppressHydrationWarning
+          className="hidden border-l border-border/80 pl-2 text-[11px] tabular-nums text-muted-foreground md:inline"
+        >
+          {syncedLabel}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function StudioWorkspaceNav({
   publicHref = '/',
   publicLabel = 'View Live Site',
+  autoRefresh,
 }: {
   publicHref?: string;
   publicLabel?: string;
+  autoRefresh?: StudioAutoRefreshState;
 }) {
   const pathname = usePathname() || '';
 
@@ -89,15 +201,18 @@ export function StudioWorkspaceNav({
         </nav>
       </div>
 
-      <Link
-        href={publicHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-primary/25 bg-[var(--surface-mint)]/45 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span>{publicLabel}</span>
-        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-      </Link>
+      <div className="flex flex-wrap items-center gap-2">
+        {autoRefresh && <StudioAutoRefreshControl autoRefresh={autoRefresh} />}
+        <Link
+          href={publicHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-primary/25 bg-[var(--surface-mint)]/45 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span>{publicLabel}</span>
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }

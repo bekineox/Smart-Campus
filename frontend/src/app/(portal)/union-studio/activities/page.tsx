@@ -20,6 +20,10 @@ import {
   StudioSwitch,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
+import {
+  type StudioRefreshSource,
+  useStudioAutoRefresh,
+} from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import { ACTIVITY_CATEGORIES } from '@/features/landing/activities-data';
 import { cn } from '@/lib/utils';
 
@@ -109,24 +113,35 @@ export default function UnionStudioActivitiesPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ActivityRecord | null>(null);
 
-  const loadAll = useCallback(async () => {
-    try {
-      const [actRes, inboxRes] = await Promise.all([
-        cmsJsonRequest<{ items: ActivityRecord[] }>('/api/union-cms/activities'),
-        cmsJsonRequest<{ activityRegistrations: RegistrationRecord[] }>('/api/union-cms/inbox'),
-      ]);
-      setItems(actRes.items);
-      setRegistrations(inboxRes.activityRegistrations);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to load activities');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+  const loadAll = useCallback(
+    async (source: 'initial' | StudioRefreshSource = 'initial') => {
+      try {
+        const [actRes, inboxRes] = await Promise.all([
+          cmsJsonRequest<{ items: ActivityRecord[] }>('/api/union-cms/activities'),
+          cmsJsonRequest<{ activityRegistrations: RegistrationRecord[] }>('/api/union-cms/inbox'),
+        ]);
+        setItems(actRes.items);
+        setRegistrations(inboxRes.activityRegistrations);
+      } catch (err) {
+        if (source !== 'auto') {
+          toast.error(err instanceof Error ? err.message : 'Unable to load activities');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toast],
+  );
 
   useEffect(() => {
-    void loadAll();
+    void loadAll('initial');
   }, [loadAll]);
+
+  const autoRefresh = useStudioAutoRefresh({
+    onRefresh: (source) => loadAll(source),
+    pauseWhen: isSaving,
+    initialSynced: !isLoading,
+  });
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -242,7 +257,11 @@ export default function UnionStudioActivitiesPage() {
         subtitle="Manage upcoming campus events, registration status, past archives, and student RSVPs"
       />
       <PageContainer>
-        <StudioWorkspaceNav publicHref="/activities" publicLabel="View Activities" />
+        <StudioWorkspaceNav
+          publicHref="/activities"
+          publicLabel="View Activities"
+          autoRefresh={autoRefresh}
+        />
 
         <div className="flex flex-wrap gap-2 border-b border-border pb-4">
           <Button

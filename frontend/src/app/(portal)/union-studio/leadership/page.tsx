@@ -19,6 +19,10 @@ import {
   StudioSwitch,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
+import {
+  type StudioRefreshSource,
+  useStudioAutoRefresh,
+} from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import { cn } from '@/lib/utils';
 
 interface LeaderRecord {
@@ -65,20 +69,31 @@ export default function UnionStudioLeadershipPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LeaderRecord | null>(null);
 
-  const loadLeaders = useCallback(async () => {
-    try {
-      const res = await cmsJsonRequest<{ items: LeaderRecord[] }>('/api/union-cms/leaders');
-      setItems(res.items);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to load leadership roster');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+  const loadLeaders = useCallback(
+    async (source: 'initial' | StudioRefreshSource = 'initial') => {
+      try {
+        const res = await cmsJsonRequest<{ items: LeaderRecord[] }>('/api/union-cms/leaders');
+        setItems(res.items);
+      } catch (err) {
+        if (source !== 'auto') {
+          toast.error(err instanceof Error ? err.message : 'Unable to load leadership roster');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toast],
+  );
 
   useEffect(() => {
-    void loadLeaders();
+    void loadLeaders('initial');
   }, [loadLeaders]);
+
+  const autoRefresh = useStudioAutoRefresh({
+    onRefresh: (source) => loadLeaders(source),
+    pauseWhen: isSaving,
+    initialSynced: !isLoading,
+  });
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -158,7 +173,11 @@ export default function UnionStudioLeadershipPage() {
         subtitle="Manage All-Campus Student Union President (#1 at top of About Us) & Executive Cabinet portraits"
       />
       <PageContainer>
-        <StudioWorkspaceNav publicHref="/about#leadership" publicLabel="View About Leadership" />
+        <StudioWorkspaceNav
+          publicHref="/about#leadership"
+          publicLabel="View About Leadership"
+          autoRefresh={autoRefresh}
+        />
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">

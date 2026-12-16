@@ -29,6 +29,10 @@ import {
   StudioSwitch,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
+import {
+  type StudioRefreshSource,
+  useStudioAutoRefresh,
+} from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import { OPPORTUNITY_CATEGORIES } from '@/features/landing/services-data';
 import { cn } from '@/lib/utils';
 
@@ -98,24 +102,35 @@ export default function UnionStudioOpportunitiesPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<OpportunityRecord | null>(null);
 
-  const loadAll = useCallback(async () => {
-    try {
-      const [oppRes, inboxRes] = await Promise.all([
-        cmsJsonRequest<{ items: OpportunityRecord[] }>('/api/union-cms/opportunities'),
-        cmsJsonRequest<{ endorsementRequests: EndorsementRecord[] }>('/api/union-cms/inbox'),
-      ]);
-      setItems(oppRes.items);
-      setEndorsements(inboxRes.endorsementRequests);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to load opportunities');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+  const loadAll = useCallback(
+    async (source: 'initial' | StudioRefreshSource = 'initial') => {
+      try {
+        const [oppRes, inboxRes] = await Promise.all([
+          cmsJsonRequest<{ items: OpportunityRecord[] }>('/api/union-cms/opportunities'),
+          cmsJsonRequest<{ endorsementRequests: EndorsementRecord[] }>('/api/union-cms/inbox'),
+        ]);
+        setItems(oppRes.items);
+        setEndorsements(inboxRes.endorsementRequests);
+      } catch (err) {
+        if (source !== 'auto') {
+          toast.error(err instanceof Error ? err.message : 'Unable to load opportunities');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toast],
+  );
 
   useEffect(() => {
-    void loadAll();
+    void loadAll('initial');
   }, [loadAll]);
+
+  const autoRefresh = useStudioAutoRefresh({
+    onRefresh: (source) => loadAll(source),
+    pauseWhen: isSaving,
+    initialSynced: !isLoading,
+  });
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -226,6 +241,7 @@ export default function UnionStudioOpportunitiesPage() {
         <StudioWorkspaceNav
           publicHref="/services/scholarships-internships"
           publicLabel="View Scholarships"
+          autoRefresh={autoRefresh}
         />
 
         <div className="flex flex-wrap gap-2 border-b border-border pb-4">

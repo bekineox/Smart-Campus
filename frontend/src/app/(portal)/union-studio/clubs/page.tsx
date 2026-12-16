@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Download,
@@ -38,6 +38,10 @@ import {
   StudioSwitch,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
+import {
+  type StudioRefreshSource,
+  useStudioAutoRefresh,
+} from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import {
   exportClubMembersCsv,
   exportClubMembersXlsx,
@@ -188,40 +192,55 @@ export default function UnionStudioClubsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<ClubRecord | null>(null);
+  const hasInitializedPresidentRef = useRef(false);
 
-  const loadAll = useCallback(async () => {
-    try {
-      const [clubsRes, inboxRes, blocksRes] = await Promise.all([
-        cmsJsonRequest<{ items: ClubRecord[] }>('/api/union-cms/clubs'),
-        cmsJsonRequest<{
-          clubProposals?: ProposalRecord[];
-          clubRegistrations?: ExportableClubMember[];
-        }>('/api/union-cms/inbox'),
-        cmsJsonRequest<{ blocks?: CmsPageBlockRecord[] }>(
-          '/api/union-cms/blocks?pageKey=community-clubs',
-        ).catch(() => ({ blocks: [] })),
-      ]);
-      setClubs(clubsRes.items);
-      setProposals(Array.isArray(inboxRes.clubProposals) ? inboxRes.clubProposals : []);
-      setRegistrations(
-        Array.isArray(inboxRes.clubRegistrations) ? inboxRes.clubRegistrations : [],
-      );
-      const presidentBlock =
-        (Array.isArray(blocksRes.blocks) ? blocksRes.blocks : []).find(
-          (b) => b.pageKey === 'community-clubs' && b.sectionKey === 'clubs-president',
-        ) ?? null;
-      setHasCustomPresident(Boolean(presidentBlock));
-      setPresidentForm(toPresidentForm(presidentBlock));
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to load clubs data');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [toast]);
+  const loadAll = useCallback(
+    async (source: 'initial' | StudioRefreshSource = 'initial') => {
+      try {
+        const [clubsRes, inboxRes, blocksRes] = await Promise.all([
+          cmsJsonRequest<{ items: ClubRecord[] }>('/api/union-cms/clubs'),
+          cmsJsonRequest<{
+            clubProposals?: ProposalRecord[];
+            clubRegistrations?: ExportableClubMember[];
+          }>('/api/union-cms/inbox'),
+          cmsJsonRequest<{ blocks?: CmsPageBlockRecord[] }>(
+            '/api/union-cms/blocks?pageKey=community-clubs',
+          ).catch(() => ({ blocks: [] })),
+        ]);
+        setClubs(clubsRes.items);
+        setProposals(Array.isArray(inboxRes.clubProposals) ? inboxRes.clubProposals : []);
+        setRegistrations(
+          Array.isArray(inboxRes.clubRegistrations) ? inboxRes.clubRegistrations : [],
+        );
+        const presidentBlock =
+          (Array.isArray(blocksRes.blocks) ? blocksRes.blocks : []).find(
+            (b) => b.pageKey === 'community-clubs' && b.sectionKey === 'clubs-president',
+          ) ?? null;
+        setHasCustomPresident(Boolean(presidentBlock));
+        if (!hasInitializedPresidentRef.current) {
+          setPresidentForm(toPresidentForm(presidentBlock));
+          hasInitializedPresidentRef.current = true;
+        }
+      } catch (err) {
+        if (source !== 'auto') {
+          toast.error(err instanceof Error ? err.message : 'Unable to load clubs data');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [toast],
+  );
 
   useEffect(() => {
-    void loadAll();
+    void loadAll('initial');
   }, [loadAll]);
+
+  const autoRefresh = useStudioAutoRefresh({
+    onRefresh: (source) => loadAll(source),
+    pauseWhen: isSaving,
+    initialSynced: !isLoading,
+  });
 
   // Combine saved DB clubs with built-in published clubs so all public clubs appear in Studio
   const allDirectoryClubs = useMemo<ClubRecord[]>(() => {
@@ -525,7 +544,11 @@ export default function UnionStudioClubsPage() {
         subtitle="Manage all published clubs, registration status, Clubs President profile, and Excel exports"
       />
       <PageContainer>
-        <StudioWorkspaceNav publicHref="/community/clubs" publicLabel="View Clubs Directory" />
+        <StudioWorkspaceNav
+          publicHref="/community/clubs"
+          publicLabel="View Clubs Directory"
+          autoRefresh={autoRefresh}
+        />
 
         <div className="flex flex-wrap gap-2 border-b border-border pb-4">
           <Button
