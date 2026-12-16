@@ -38,7 +38,6 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   ]),
   UNION_PRESIDENT: new Set<Permission>([
     'union:cms',
-    'announcements:manage',
   ]),
   STAFF: new Set<Permission>([
     'issues:view-assigned',

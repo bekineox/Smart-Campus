@@ -16,6 +16,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import type { AuthenticatedUser } from '@smart-campus/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { NotificationsService, type NotificationPayload } from './notifications.service';
 
@@ -56,6 +57,7 @@ export class NotificationsController {
   }
 
   @Post('announcement')
+  @RequirePermissions('announcements:manage')
   @HttpCode(HttpStatus.CREATED)
   createAnnouncement(
     @CurrentUser() user: AuthenticatedUser,

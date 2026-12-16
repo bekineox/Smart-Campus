@@ -9,6 +9,7 @@ import {
   buildAdvisoryRecipientWhere,
   deriveAdvisoryTitle,
   formatNotificationPrefix,
+  hasPermission,
   isAdvisoryVisibleToViewer,
   type AuthenticatedUser,
   type CreateCampusAdvisoryDto,
@@ -71,11 +72,18 @@ export class AdvisoriesService {
     return { advisories: visible };
   }
 
+  private assertAdvisoryManager(user: AuthenticatedUser) {
+    if (!hasPermission(user.role, 'announcements:manage')) {
+      throw new ForbiddenException('Forbidden');
+    }
+  }
+
   async create(
     user: AuthenticatedUser,
     input: CreateCampusAdvisoryDto,
     req: Request,
   ) {
+    this.assertAdvisoryManager(user);
     const title = deriveAdvisoryTitle(input.title, input.severity);
     const departmentId = input.audience === 'DEPARTMENT' ? (input.departmentId ?? null) : null;
 
@@ -165,9 +173,7 @@ export class AdvisoriesService {
     input: UpdateCampusAdvisoryDto,
     req: Request,
   ) {
-    if (user.role !== 'ADMIN') {
-      throw new ForbiddenException('Forbidden');
-    }
+    this.assertAdvisoryManager(user);
 
     const existing = await this.prisma.campusAdvisory.findUnique({ where: { id } });
     if (!existing) {
@@ -214,9 +220,7 @@ export class AdvisoriesService {
   }
 
   async remove(user: AuthenticatedUser, id: string, req: Request) {
-    if (user.role !== 'ADMIN') {
-      throw new ForbiddenException('Forbidden');
-    }
+    this.assertAdvisoryManager(user);
 
     const existing = await this.prisma.campusAdvisory.findUnique({ where: { id } });
     if (!existing) {

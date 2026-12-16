@@ -65,6 +65,7 @@ export class AdvisoriesController {
     return this.advisoriesService.create(user, body, req);
   }
 
+  @RequirePermissions('announcements:manage')
   @Patch(':id')
   update(
     @CurrentUser() user: AuthenticatedUser,
@@ -75,6 +76,7 @@ export class AdvisoriesController {
     return this.advisoriesService.update(user, id, body, req);
   }
 
+  @RequirePermissions('announcements:manage')
   @Delete(':id')
   remove(
     @CurrentUser() user: AuthenticatedUser,

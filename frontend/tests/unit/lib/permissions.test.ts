@@ -21,6 +21,13 @@ describe('permissions & route RBAC', () => {
     expect(hasPermission('STUDENT', 'routing:manage')).toBe(false);
   });
 
+  it('scopes UNION_PRESIDENT strictly to union:cms without admin announcements privileges', () => {
+    expect(hasPermission('UNION_PRESIDENT', 'union:cms')).toBe(true);
+    expect(hasPermission('UNION_PRESIDENT', 'announcements:manage')).toBe(false);
+    expect(hasPermission('UNION_PRESIDENT', 'manage')).toBe(false);
+    expect(hasPermission('UNION_PRESIDENT', 'issues:view-all')).toBe(false);
+  });
+
   it('resolves route-level permissions from navigation configuration', () => {
     expect(getRequiredPermissionForRoute('/admin/users')).toBe('users:manage');
     expect(getRequiredPermissionForRoute('/admin/assignments')).toBe('routing:manage');

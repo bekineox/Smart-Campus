@@ -244,4 +244,62 @@ describe('App HTTP Pipeline (Integration)', () => {
       .set('Cookie', [`sc_access_token=${staffToken}`])
       .expect(403);
   });
+
+  it('blocks UNION_PRESIDENT from advisories management and broadcast announcements', async () => {
+    const server = app.getHttpServer();
+    const unionToken = jwt.sign(
+      { sub: 'union-1', role: 'UNION_PRESIDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { expiresIn: '15m' },
+    );
+    const unionRecord = {
+      id: 'union-1',
+      email: 'union@amu.edu.et',
+      name: 'Union President',
+      role: 'UNION_PRESIDENT',
+      departmentId: null,
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    };
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce(unionRecord);
+    await request(server)
+      .get('/api/advisories?scope=all')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .expect(403);
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce(unionRecord);
+    const createAdvisoryRes = await request(server)
+      .post('/api/advisories')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .send({
+        message: 'Unauthorized campus emergency banner',
+        audience: 'ALL',
+        severity: 'EMERGENCY',
+        pinBanner: true,
+      })
+      .expect(403);
+    expect(createAdvisoryRes.body.message).toBe('Insufficient permissions');
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce(unionRecord);
+    await request(server)
+      .patch('/api/advisories/adv-1')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .send({ isActive: false })
+      .expect(403);
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce(unionRecord);
+    await request(server)
+      .delete('/api/advisories/adv-1')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .expect(403);
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce(unionRecord);
+    await request(server)
+      .post('/api/notifications/announcement')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .send({ message: 'Unauthorized broadcast message' })
+      .expect(403);
+  });
 });
