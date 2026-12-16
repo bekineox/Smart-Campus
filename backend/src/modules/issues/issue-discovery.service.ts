@@ -5,8 +5,10 @@ import {
   HttpException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { IssueStatus, Prisma } from '@prisma/client';
+import type { Request } from 'express';
 import {
   canViewInternalIssueData,
   canViewIssue,
@@ -17,6 +19,7 @@ import {
   getCategoryEmoji,
   getCategoryTicketPrefix,
   getZoneVariants,
+  hasPermission,
   humanizeCategoryKey,
   parseDiagnosticWorkLog,
   parseLocationHierarchy,
@@ -25,6 +28,7 @@ import {
   type DiagnosticSummary,
   type IssueCategoryOption,
 } from '@smart-campus/shared';
+import { AuditService } from '../../common/services/audit.service';
 import { CloudinaryService } from '../../common/services/cloudinary.service';
 import {
   UploadValidationError,
@@ -66,6 +70,7 @@ export class IssueDiscoveryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cloudinary: CloudinaryService,
+    @Optional() private readonly auditService?: AuditService,
   ) {}
 
   async findDuplicates(
@@ -408,33 +413,86 @@ export class IssueDiscoveryService {
     };
   }
 
-  async uploadCommentImage(file: UploadedFileLike | undefined) {
+  async uploadCommentImage(
+    file: UploadedFileLike | undefined,
+    user: AuthenticatedUser,
+    req?: Request,
+  ) {
+    if (!hasPermission(user.role, 'comments:create')) {
+      throw new ForbiddenException('You do not have permission to upload comment attachments.');
+    }
+
     try {
       const buffer = validateMulterImageFile(file, { fieldName: 'Comment image' });
-      const result = await this.cloudinary.uploadImageBuffer(buffer, 'smart-campus/comments');
+      const folder = this.cloudinary.buildCommentImageFolder(user.id);
+      const result = await this.cloudinary.uploadImageBuffer(buffer, folder);
+
+      await this.auditService?.createAuditLog({
+        req,
+        actor: user,
+        action: 'issue.comment_media.upload',
+        targetType: 'CommentMedia',
+        targetId: result.publicId,
+        metadata: { url: result.url },
+      });
+
       return [{ url: result.url, publicId: result.publicId }];
     } catch (error) {
-      if (error instanceof UploadValidationError) throw error;
+      if (error instanceof UploadValidationError || error instanceof ForbiddenException) {
+        throw error;
+      }
       const resolved = this.cloudinary.resolveImageUploadError(error, 'Failed to upload image');
       throw new HttpException(resolved.message, resolved.status);
     }
   }
 
-  async deleteCommentImage(imageUrlRaw: unknown) {
+  async deleteCommentImage(
+    imageUrlRaw: unknown,
+    user: AuthenticatedUser,
+    req?: Request,
+  ) {
+    if (!hasPermission(user.role, 'comments:create')) {
+      throw new ForbiddenException('You do not have permission to delete comment attachments.');
+    }
+
     const imageUrl = typeof imageUrlRaw === 'string' ? imageUrlRaw.trim() : '';
     const publicId = this.cloudinary.extractCommentImagePublicId(imageUrl);
     if (!publicId) {
       throw new BadRequestException('Valid comment attachment URL is required');
     }
 
-    const linked = await this.prisma.comment
-      .findFirst({ where: { imageUrl }, select: { id: true } })
-      .catch(() => null);
-    if (linked) {
+    if (!this.cloudinary.isCommentImageOwnedByUser(publicId, user.id)) {
+      throw new ForbiddenException('You can only delete your own pending comment attachments.');
+    }
+
+    const candidates = await this.prisma.comment
+      .findMany({
+        where: {
+          OR: [{ imageUrl }, { imageUrl: { contains: publicId } }],
+        },
+        select: { id: true, imageUrl: true },
+        take: 10,
+      })
+      .catch(() => []);
+
+    const isLinked = candidates.some(
+      (comment) =>
+        comment.imageUrl === imageUrl ||
+        this.cloudinary.extractCommentImagePublicId(comment.imageUrl) === publicId,
+    );
+    if (isLinked) {
       throw new ConflictException('Attachment is already linked to a posted comment');
     }
 
     await this.cloudinary.deleteImage(publicId);
+    await this.auditService?.createAuditLog({
+      req,
+      actor: user,
+      action: 'issue.comment_media.delete',
+      targetType: 'CommentMedia',
+      targetId: publicId,
+    });
+
     return { success: true, publicId };
   }
 

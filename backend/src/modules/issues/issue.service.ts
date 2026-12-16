@@ -26,6 +26,7 @@ import {
   getIssueExecuteForbiddenMessage,
   getIssueUpdateForbiddenMessage,
   hasDiagnosticContent,
+  hasPermission,
   isBlockerEligibleStatus,
   omitEmail,
   sanitizeIssueParticipants,
@@ -1252,7 +1253,21 @@ export class IssueService {
       : comments.map((c) => ({ ...c, author: omitEmail(c.author, false) }));
   }
 
+  private assertValidCommentAttachmentUrl(imageUrl: string, user: AuthenticatedUser) {
+    const publicId = this.cloudinary.extractCommentImagePublicId(imageUrl);
+    if (!publicId) {
+      throw new BadRequestException('Comment attachment must be a valid uploaded comment image URL.');
+    }
+    if (!this.cloudinary.isCommentImageOwnedByUser(publicId, user.id)) {
+      throw new ForbiddenException('You can only attach comment images that you uploaded.');
+    }
+  }
+
   async createComment(issueId: string, user: AuthenticatedUser, body: unknown) {
+    if (!hasPermission(user.role, 'comments:create')) {
+      throw new ForbiddenException('You do not have permission to post comments.');
+    }
+
     const issue = await this.prisma.issue.findUnique({
       where: { id: issueId },
       include: {
@@ -1281,6 +1296,11 @@ export class IssueService {
       throw new ForbiddenException(getIssueExecuteForbiddenMessage(user));
     }
 
+    const normalizedImageUrl = validated.imageUrl?.trim() || null;
+    if (normalizedImageUrl) {
+      this.assertValidCommentAttachmentUrl(normalizedImageUrl, user);
+    }
+
     const includeEmails = canViewParticipantEmails(user);
     const comment = await this.prisma.comment.create({
       data: {
@@ -1288,7 +1308,7 @@ export class IssueService {
         authorId: user.id,
         content: validated.content,
         isInternal,
-        imageUrl: validated.imageUrl ?? undefined,
+        imageUrl: normalizedImageUrl ?? undefined,
       },
       include: {
         author: {
@@ -1343,7 +1363,13 @@ export class IssueService {
     const nextContent =
       validated.content !== undefined ? validated.content.trim() : comment.content;
     const nextImageUrl =
-      validated.imageUrl !== undefined ? validated.imageUrl : comment.imageUrl;
+      validated.imageUrl !== undefined
+        ? validated.imageUrl?.trim() || null
+        : comment.imageUrl;
+
+    if (nextImageUrl && nextImageUrl !== comment.imageUrl) {
+      this.assertValidCommentAttachmentUrl(nextImageUrl, user);
+    }
 
     if (!nextContent && !nextImageUrl) {
       throw new BadRequestException('A comment must have text or an image');

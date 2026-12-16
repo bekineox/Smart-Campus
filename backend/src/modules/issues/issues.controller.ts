@@ -16,6 +16,7 @@ import {
   Req,
   UploadedFile,
   UploadedFiles,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import {
@@ -23,6 +24,7 @@ import {
   FileInterceptor,
   FilesInterceptor,
 } from '@nestjs/platform-express';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { memoryStorage } from 'multer';
 import { z } from 'zod';
@@ -33,6 +35,7 @@ import {
   type SetIssueBlockerDto,
 } from '@smart-campus/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import {
@@ -51,6 +54,12 @@ const UpvoteBodySchema = z
     markAffected: z.boolean().optional().default(false),
     building: z.string().trim().max(120).optional(),
     floor: z.string().trim().max(60).optional(),
+  })
+  .strict();
+
+const DeleteCommentImageSchema = z
+  .object({
+    imageUrl: z.string().trim().min(1, 'Valid comment attachment URL is required').max(1000),
   })
   .strict();
 
@@ -103,15 +112,29 @@ export class IssuesController {
   }
 
   @Post('upload')
+  @RequirePermissions('comments:create')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(FileInterceptor('file', multerImageOptions))
-  uploadCommentImage(@UploadedFile() file?: UploadedFileLike) {
-    return this.discoveryService.uploadCommentImage(file);
+  uploadCommentImage(
+    @CurrentUser() user: AuthenticatedUser,
+    @UploadedFile() file?: UploadedFileLike,
+    @Req() req?: Request,
+  ) {
+    return this.discoveryService.uploadCommentImage(file, user, req);
   }
 
   @Delete('upload')
-  deleteCommentImage(@Body() body: { imageUrl?: unknown } | undefined) {
-    return this.discoveryService.deleteCommentImage(body?.imageUrl);
+  @RequirePermissions('comments:create')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  deleteCommentImage(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe(DeleteCommentImageSchema)) body: { imageUrl: string },
+    @Req() req?: Request,
+  ) {
+    return this.discoveryService.deleteCommentImage(body.imageUrl, user, req);
   }
 
   @Get(':id')
@@ -226,6 +249,7 @@ export class IssuesController {
   }
 
   @Post(':id/comments')
+  @RequirePermissions('comments:create')
   @HttpCode(HttpStatus.CREATED)
   createComment(
     @Param('id') id: string,

@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { AuthenticatedUser } from '@smart-campus/shared';
 import { AuditService } from '../src/common/services/audit.service';
@@ -6,6 +6,7 @@ import { CloudinaryService } from '../src/common/services/cloudinary.service';
 import { RoutingService } from '../src/modules/admin/routing.service';
 import { SystemConfigService } from '../src/modules/admin/system-config.service';
 import { CommentCollaborationService } from '../src/modules/issues/comment-collaboration.service';
+import { IssueDiscoveryService } from '../src/modules/issues/issue-discovery.service';
 import { IssueImpactService } from '../src/modules/issues/issue-impact.service';
 import {
   buildIssuesWhereClause,
@@ -33,6 +34,21 @@ const staffUser: AuthenticatedUser = {
   departmentId: 'dept-elec',
   isManager: false,
 };
+
+const unionPresidentUser: AuthenticatedUser = {
+  id: 'union-1',
+  email: 'union@amu.edu.et',
+  name: 'Union President',
+  role: 'UNION_PRESIDENT',
+  departmentId: null,
+  isManager: false,
+};
+
+// Minimal valid 1x1 PNG buffer
+const TINY_PNG_BUFFER = Buffer.from(
+  '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
+  'hex',
+);
 
 describe('IssuesModule & Query Utils', () => {
   it('scopes non-manager staff queries to assigned issues, helper issues, and claimable pool', () => {
@@ -153,5 +169,208 @@ describe('IssuesModule & Query Utils', () => {
     await expect(
       service.claimIssue('issue-2', staffUser),
     ).rejects.toThrow(ConflictException);
+  });
+
+  it('scopes comment image uploads to the caller folder and blocks cross-user IDOR deletions', async () => {
+    const cloudinary = new CloudinaryService();
+    const uploadImageBuffer = jest
+      .spyOn(cloudinary, 'uploadImageBuffer')
+      .mockResolvedValue({
+        url: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/student-1/att-1.png',
+        publicId: 'smart-campus/comments/student-1/att-1',
+      });
+    const deleteImage = jest.spyOn(cloudinary, 'deleteImage').mockResolvedValue();
+
+    const commentFindMany = jest.fn().mockResolvedValue([]);
+    const auditCreate = jest.fn();
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        IssueDiscoveryService,
+        {
+          provide: PrismaService,
+          useValue: {
+            comment: { findMany: commentFindMany },
+          },
+        },
+        { provide: CloudinaryService, useValue: cloudinary },
+        { provide: AuditService, useValue: { createAuditLog: auditCreate } },
+      ],
+    }).compile();
+
+    const discovery = moduleRef.get(IssueDiscoveryService);
+
+    // Rejects spoofed hosts, http scheme, and path traversal in Cloudinary URL parsing
+    expect(
+      cloudinary.extractCommentImagePublicId(
+        'https://evilcloudinary.com/demo/image/upload/smart-campus/comments/student-1/att-1.png',
+      ),
+    ).toBeNull();
+    expect(
+      cloudinary.extractCommentImagePublicId(
+        'http://res.cloudinary.com/demo/image/upload/smart-campus/comments/student-1/att-1.png',
+      ),
+    ).toBeNull();
+    expect(
+      cloudinary.extractCommentImagePublicId(
+        'https://res.cloudinary.com/demo/image/upload/smart-campus/comments/student-1/../staff-1/att-1.png',
+      ),
+    ).toBeNull();
+    expect(
+      cloudinary.isCommentImageOwnedByUser('smart-campus/comments/student-1/att-1', 'student-1'),
+    ).toBe(true);
+    expect(
+      cloudinary.isCommentImageOwnedByUser('smart-campus/comments/student-1/att-1', 'student-2'),
+    ).toBe(false);
+
+    // UNION_PRESIDENT lacks comments:create
+    await expect(
+      discovery.uploadCommentImage(
+        { size: TINY_PNG_BUFFER.length, mimetype: 'image/png', buffer: TINY_PNG_BUFFER },
+        unionPresidentUser,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    // STUDENT upload goes into per-user folder
+    const uploaded = await discovery.uploadCommentImage(
+      { size: TINY_PNG_BUFFER.length, mimetype: 'image/png', buffer: TINY_PNG_BUFFER },
+      studentUser,
+    );
+    expect(uploadImageBuffer).toHaveBeenCalledWith(
+      TINY_PNG_BUFFER,
+      'smart-campus/comments/student-1',
+    );
+    expect(uploaded[0].publicId).toBe('smart-campus/comments/student-1/att-1');
+
+    // Cross-user IDOR delete attempt by another user is blocked
+    const otherStudent: AuthenticatedUser = { ...studentUser, id: 'student-2' };
+    await expect(
+      discovery.deleteCommentImage(uploaded[0].url, otherStudent),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      discovery.deleteCommentImage(uploaded[0].url, unionPresidentUser),
+    ).rejects.toThrow(ForbiddenException);
+    expect(deleteImage).not.toHaveBeenCalled();
+
+    // Linked comment check catches transformed URL variants for the same publicId
+    commentFindMany.mockResolvedValueOnce([
+      {
+        id: 'c-1',
+        imageUrl: uploaded[0].url,
+      },
+    ]);
+    await expect(
+      discovery.deleteCommentImage(
+        'https://res.cloudinary.com/demo/image/upload/w_320/smart-campus/comments/student-1/att-1.webp',
+        studentUser,
+      ),
+    ).rejects.toThrow(ConflictException);
+    expect(deleteImage).not.toHaveBeenCalled();
+
+    // Owner can delete their own unlinked pending attachment
+    commentFindMany.mockResolvedValueOnce([]);
+    const removed = await discovery.deleteCommentImage(uploaded[0].url, studentUser);
+    expect(removed).toEqual({
+      success: true,
+      publicId: 'smart-campus/comments/student-1/att-1',
+    });
+    expect(deleteImage).toHaveBeenCalledWith('smart-campus/comments/student-1/att-1');
+  });
+
+  it('prevents attaching external URLs or another user pending comment upload in createComment/updateComment', async () => {
+    const cloudinary = new CloudinaryService();
+    const commentCreate = jest.fn().mockResolvedValue({
+      id: 'c-new',
+      content: 'Photo update',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/student-1/mine.png',
+      author: { id: 'student-1', name: 'Student One', role: 'STUDENT' },
+    });
+    const commentUpdate = jest.fn().mockResolvedValue({
+      id: 'c-existing',
+      content: 'Edited text',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/legacy.png',
+      author: { id: 'student-1', name: 'Student One', role: 'STUDENT' },
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        IssueService,
+        {
+          provide: PrismaService,
+          useValue: {
+            issue: {
+              findUnique: jest.fn().mockResolvedValue({
+                id: 'issue-1',
+                title: 'Broken pipe',
+                authorId: 'student-1',
+                assignedDepartmentId: null,
+                assignedStaffId: null,
+                status: 'REPORTED',
+                priority: 'LOW',
+                helpers: [],
+              }),
+            },
+            comment: {
+              create: commentCreate,
+              findUnique: jest.fn().mockResolvedValue({
+                id: 'c-existing',
+                issueId: 'issue-1',
+                authorId: 'student-1',
+                content: 'Old text',
+                isInternal: false,
+                imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/legacy.png',
+              }),
+              update: commentUpdate,
+            },
+          },
+        },
+        { provide: CloudinaryService, useValue: cloudinary },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+        { provide: NotificationsService, useValue: { createNotification: jest.fn() } },
+        { provide: RoutingService, useValue: {} },
+        { provide: SystemConfigService, useValue: {} },
+        { provide: WorkBlockerService, useValue: {} },
+        { provide: IssueImpactService, useValue: {} },
+        {
+          provide: CommentCollaborationService,
+          useValue: { notifyIssueCommentStakeholders: jest.fn().mockResolvedValue(undefined) },
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(IssueService);
+
+    await expect(
+      service.createComment('issue-1', studentUser, {
+        content: 'Tracker',
+        imageUrl: 'https://evil.example/pixel.png',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    await expect(
+      service.createComment('issue-1', studentUser, {
+        content: 'Hijacked',
+        imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/student-2/theirs.png',
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      service.updateComment('issue-1', 'c-existing', studentUser, {
+        imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/student-2/theirs.png',
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // Keeping existing legacy image when editing text still succeeds
+    await service.updateComment('issue-1', 'c-existing', studentUser, {
+      content: 'Edited text',
+    });
+    expect(commentUpdate).toHaveBeenCalled();
+
+    // Attaching own uploaded comment image succeeds
+    await service.createComment('issue-1', studentUser, {
+      content: 'Photo update',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/student-1/mine.png',
+    });
+    expect(commentCreate).toHaveBeenCalled();
   });
 });

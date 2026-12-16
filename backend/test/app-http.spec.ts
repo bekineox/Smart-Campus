@@ -100,4 +100,91 @@ describe('App HTTP Pipeline (Integration)', () => {
 
     expect(res.body.message).toBe('Insufficient permissions');
   });
+
+  it('enforces RBAC and ownership on /api/issues/upload and /api/issues/:id/comments', async () => {
+    const server = app.getHttpServer();
+
+    await request(server).post('/api/issues/upload').expect(401);
+    await request(server)
+      .delete('/api/issues/upload')
+      .send({
+        imageUrl:
+          'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/student-1/pic.png',
+      })
+      .expect(401);
+
+    // Mock UNION_PRESIDENT lookup
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      id: 'union-1',
+      email: 'union@amu.edu.et',
+      name: 'Union President',
+      role: 'UNION_PRESIDENT',
+      departmentId: null,
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    });
+    const unionToken = jwt.sign(
+      { sub: 'union-1', role: 'UNION_PRESIDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { expiresIn: '15m' },
+    );
+
+    const uploadForbidden = await request(server)
+      .post('/api/issues/upload')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .expect(403);
+    expect(uploadForbidden.body.message).toBe('Insufficient permissions');
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      id: 'union-1',
+      email: 'union@amu.edu.et',
+      name: 'Union President',
+      role: 'UNION_PRESIDENT',
+      departmentId: null,
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    });
+    await request(server)
+      .delete('/api/issues/upload')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .send({
+        imageUrl:
+          'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/student-1/pic.png',
+      })
+      .expect(403);
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      id: 'union-1',
+      email: 'union@amu.edu.et',
+      name: 'Union President',
+      role: 'UNION_PRESIDENT',
+      departmentId: null,
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    });
+    await request(server)
+      .post('/api/issues/issue-1/comments')
+      .set('Cookie', [`sc_access_token=${unionToken}`])
+      .send({ content: 'Unauthorized comment' })
+      .expect(403);
+
+    // Student cannot delete another student's pending comment attachment
+    const studentToken = jwt.sign(
+      { sub: 'student-1', role: 'STUDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { expiresIn: '15m' },
+    );
+    const idorRes = await request(server)
+      .delete('/api/issues/upload')
+      .set('Cookie', [`sc_access_token=${studentToken}`])
+      .send({
+        imageUrl:
+          'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/comments/other-student/pic.png',
+      })
+      .expect(403);
+    expect(idorRes.body.message).toContain('own pending comment attachments');
+  });
 });

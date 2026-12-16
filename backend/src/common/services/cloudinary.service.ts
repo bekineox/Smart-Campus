@@ -190,25 +190,85 @@ export class CloudinaryService {
     }
   }
 
+  private sanitizeFolderSegment(segment: string): string {
+    const clean = segment.trim();
+    if (!clean || !/^[a-zA-Z0-9_-]{1,64}$/.test(clean)) {
+      throw new Error('Invalid storage owner identifier');
+    }
+    return clean;
+  }
+
+  buildCommentImageFolder(userId: string): string {
+    return `smart-campus/comments/${this.sanitizeFolderSegment(userId)}`;
+  }
+
+  isCommentImageOwnedByUser(publicId: string | null | undefined, userId: string): boolean {
+    if (!publicId || typeof publicId !== 'string') return false;
+    try {
+      const prefix = `${this.buildCommentImageFolder(userId)}/`;
+      if (!publicId.startsWith(prefix)) return false;
+      const remainder = publicId.slice(prefix.length);
+      return remainder.length > 0 && !remainder.includes('/');
+    } catch {
+      return false;
+    }
+  }
+
   private extractFolderPublicId(
     imageUrl: string | null | undefined,
     folderMarker: string,
   ): string | null {
     if (!imageUrl || typeof imageUrl !== 'string') return null;
+    if (
+      imageUrl.includes('..') ||
+      imageUrl.includes('\\') ||
+      /%2e/i.test(imageUrl)
+    ) {
+      return null;
+    }
     try {
       const parsed = new URL(imageUrl);
-      if (!parsed.hostname.endsWith('cloudinary.com')) return null;
+      if (parsed.protocol !== 'https:') return null;
+      if (parsed.hostname !== 'res.cloudinary.com' && !parsed.hostname.endsWith('.cloudinary.com')) {
+        return null;
+      }
+
+      const decodedPath = decodeURIComponent(parsed.pathname);
+      if (
+        decodedPath.includes('..') ||
+        decodedPath.includes('\\') ||
+        decodedPath.includes('//')
+      ) {
+        return null;
+      }
+      for (let i = 0; i < decodedPath.length; i += 1) {
+        if (decodedPath.charCodeAt(i) < 32) {
+          return null;
+        }
+      }
+
       const uploadMarker = '/upload/';
-      const uploadIdx = parsed.pathname.indexOf(uploadMarker);
+      const uploadIdx = decodedPath.indexOf(uploadMarker);
       if (uploadIdx === -1) return null;
 
-      const rest = parsed.pathname.slice(uploadIdx + uploadMarker.length);
+      const rest = decodedPath.slice(uploadIdx + uploadMarker.length);
       const folderIdx = rest.indexOf(folderMarker);
       if (folderIdx === -1) return null;
+      if (folderIdx > 0 && rest[folderIdx - 1] !== '/') return null;
 
       const assetPath = rest.slice(folderIdx);
+      const lastSlash = assetPath.lastIndexOf('/');
       const lastDot = assetPath.lastIndexOf('.');
-      return lastDot > folderMarker.length ? assetPath.slice(0, lastDot) : assetPath;
+      const publicId = lastDot > lastSlash ? assetPath.slice(0, lastDot) : assetPath;
+
+      if (!publicId.startsWith(folderMarker) || publicId.length <= folderMarker.length) {
+        return null;
+      }
+      if (!/^[a-zA-Z0-9._/-]+$/.test(publicId) || publicId.endsWith('/') || publicId.endsWith('.')) {
+        return null;
+      }
+
+      return publicId;
     } catch {
       return null;
     }
