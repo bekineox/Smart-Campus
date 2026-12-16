@@ -29,6 +29,7 @@ import {
   type ShiftHandoffDto,
 } from '@smart-campus/shared';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AuthService, UpdateProfileSchema, type UpdateProfileDto } from './auth.service';
@@ -186,11 +187,13 @@ export class AuthController {
   }
 
   @Get('shift-handoff')
+  @RequirePermissions('issues:view-assigned')
   getShiftHandoff(@CurrentUser() user: AuthenticatedUser) {
     return this.authService.getShiftHandoff(user);
   }
 
   @Post('shift-handoff')
+  @RequirePermissions('issues:view-assigned')
   @HttpCode(HttpStatus.OK)
   performShiftHandoff(
     @CurrentUser() user: AuthenticatedUser,

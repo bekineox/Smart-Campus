@@ -592,5 +592,19 @@ describe('App HTTP Pipeline (Integration)', () => {
         .set('Cookie', [`sc_access_token=${staffTechToken}`]),
       staffTechUser,
     );
+
+    // AuthController shift-handoff: guard rejects non-STAFF roles (STUDENT, UNION_PRESIDENT, ADMIN)
+    await expectGuardForbidden(
+      request(server)
+        .get('/api/auth/shift-handoff')
+        .set('Cookie', [`sc_access_token=${studentToken}`]),
+    );
+    await expectGuardForbidden(
+      request(server)
+        .post('/api/auth/shift-handoff')
+        .set('Cookie', [`sc_access_token=${unionToken}`])
+        .send({ action: 'CLOCK_OFF_ONLY' }),
+      unionUser,
+    );
   });
 });
