@@ -177,7 +177,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
             </span>
             <h2
               id="news-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {newsBlock.headline}
             </h2>
@@ -193,7 +193,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
         <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Featured Announcement (6 cols) */}
           <motion.article variants={editorialMedia} className="group flex flex-col gap-4 lg:col-span-6">
-            <div className="overflow-hidden rounded-[2px]">
+            <div className="overflow-hidden rounded-md">
               <img
                 src={newsBlock.imageUrl}
                 alt={newsBlock.imageAlt}
@@ -210,7 +210,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
               </span>
             </div>
 
-            <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+            <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
               {newsBlock.meta?.calloutTitle}
             </h3>
 
@@ -239,7 +239,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                     idx === 0 ? 'pt-4 pb-6 lg:pt-0' : idx === stories.length - 1 ? 'pt-6' : 'py-6'
                   }`}
                 >
-                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:h-28 sm:w-32">
+                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-md border border-[#E6E2DA] sm:h-28 sm:w-32">
                     <img
                       src={story.image}
                       alt={story.imageAlt}
@@ -257,7 +257,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                         {story.date}
                       </span>
                     </div>
-                    <h3 className="font-display text-[22px] leading-[28px] font-medium tracking-[-0.15px] text-[#142438]">
+                    <h3 className="text-[22px] leading-[28px] font-medium tracking-[-0.15px] text-[#142438]">
                       <button
                         type="button"
                         onClick={() => setExpandedId(isExpanded ? null : story.id)}

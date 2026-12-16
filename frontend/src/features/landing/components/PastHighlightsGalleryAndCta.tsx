@@ -91,7 +91,7 @@ export function PastHighlightsGalleryAndCta() {
             </span>
             <h2
               id="photo-highlights-heading"
-              className="font-display text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+              className="text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               {galleryBlock.meta?.calloutTitle || 'Through the lens of campus life.'}
             </h2>
@@ -103,9 +103,9 @@ export function PastHighlightsGalleryAndCta() {
                 key={photo.id}
                 type="button"
                 onClick={() => setActivePhotoIndex(index)}
-                className={`group overflow-hidden rounded-[2px] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${photo.spanClass}`}
+                className={`group overflow-hidden rounded-md text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${photo.spanClass}`}
               >
-                <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA]">
+                <div className="overflow-hidden rounded-md border border-[#E6E2DA]">
                   <img
                     src={photo.src}
                     alt={photo.alt}
@@ -124,7 +124,7 @@ export function PastHighlightsGalleryAndCta() {
       {/* SECTION D — FEATURED MEMORY (WARM IVORY) */}
       <section className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12">
-          <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] lg:col-span-7">
+          <div className="overflow-hidden rounded-md border border-[#E6E2DA] lg:col-span-7">
             <img
               src={galleryBlock.imageUrl}
               alt={galleryBlock.imageAlt}
@@ -135,7 +135,7 @@ export function PastHighlightsGalleryAndCta() {
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               {galleryBlock.eyebrow}
             </span>
-            <h2 className="font-display text-[24px] leading-[30px] font-medium text-[#142438] md:text-[32px] md:leading-[38px]">
+            <h2 className="text-[24px] leading-[30px] font-medium text-[#142438] md:text-[32px] md:leading-[38px]">
               {galleryBlock.headline}
             </h2>
             <p className="text-[16px] leading-[26px] text-[#223146]">
@@ -157,14 +157,14 @@ export function PastHighlightsGalleryAndCta() {
           <motion.span variants={fadeUp} className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
           <motion.h2
             variants={fadeUp}
-            className="font-display text-balance text-[30px] leading-[1.14] font-medium tracking-[-0.02em] text-white md:text-[48px] md:leading-[54px]"
+            className="text-balance text-[30px] leading-[1.14] font-medium tracking-[-0.02em] text-white md:text-[48px] md:leading-[54px]"
           >
             {galleryBlock.body}
           </motion.h2>
           <motion.div variants={fadeUp}>
             <Link
               href={galleryBlock.ctaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-10 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-10 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
               {galleryBlock.ctaLabel}
             </Link>
@@ -182,7 +182,7 @@ export function PastHighlightsGalleryAndCta() {
           onClick={() => setActivePhotoIndex(null)}
         >
           <div
-            className="relative w-full max-w-3xl rounded-[2px] border border-[#38485D] bg-[#142438] p-4 text-white shadow-2xl"
+            className="relative w-full max-w-3xl rounded-md border border-[#38485D] bg-[#142438] p-4 text-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
@@ -194,7 +194,7 @@ export function PastHighlightsGalleryAndCta() {
                 type="button"
                 aria-label="Close image viewer"
                 onClick={() => setActivePhotoIndex(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] text-[#F4F0E8] hover:bg-white/10 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#F4F0E8] hover:bg-white/10 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -203,7 +203,7 @@ export function PastHighlightsGalleryAndCta() {
             <img
               src={activePhoto.src}
               alt={activePhoto.alt}
-              className="max-h-[70vh] w-full rounded-[2px] object-contain"
+              className="max-h-[70vh] w-full rounded-md object-contain"
             />
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
@@ -220,7 +220,7 @@ export function PastHighlightsGalleryAndCta() {
                           galleryPhotos.length
                     )
                   }
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] hover:text-[#B98256] cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] hover:text-[#B98256] cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -232,7 +232,7 @@ export function PastHighlightsGalleryAndCta() {
                       prev === null ? 0 : (prev + 1) % galleryPhotos.length
                     )
                   }
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] hover:text-[#B98256] cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] hover:text-[#B98256] cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>

@@ -60,7 +60,7 @@ export function ActivitiesHeroAndFeatured() {
               <span className="text-[#FFEDE3]">Activities</span>
             </nav>
 
-            <h1 className="font-display text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] lg:text-[64px] lg:leading-[70px]">
+            <h1 className="text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] lg:text-[64px] lg:leading-[70px]">
               {hero.headline}
             </h1>
 
@@ -71,13 +71,13 @@ export function ActivitiesHeroAndFeatured() {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href={hero.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {hero.ctaLabel}
               </a>
               <a
                 href={hero.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8]/70 px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md border border-[#F4F0E8]/70 px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {hero.secondaryCtaLabel}
               </a>
@@ -96,7 +96,7 @@ export function ActivitiesHeroAndFeatured() {
             transition={{ duration: 0.55, ease: EASE_OUT }}
             className="lg:col-span-7"
           >
-            <figure className="group overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
+            <figure className="group overflow-hidden rounded-md border border-[#E6E2DA] bg-[#142438]">
               <img
                 src={featured.image}
                 alt={featured.imageAlt}
@@ -113,7 +113,7 @@ export function ActivitiesHeroAndFeatured() {
             className="flex flex-col gap-4 lg:col-span-5"
           >
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-2">
-              <span className="rounded-[2px] bg-[#142438] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[1px] text-white">
+              <span className="rounded-md bg-[#142438] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[1px] text-white">
                 Featured
               </span>
               <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
@@ -126,7 +126,7 @@ export function ActivitiesHeroAndFeatured() {
 
             <motion.h2
               variants={fadeUp}
-              className="font-display text-balance text-[28px] leading-[1.18] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+              className="text-balance text-[28px] leading-[1.18] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               {featured.title}
             </motion.h2>
@@ -154,7 +154,7 @@ export function ActivitiesHeroAndFeatured() {
             <motion.div variants={fadeUp} className="pt-1">
               <Link
                 href={`/activities/${featured.slug}`}
-                className="pressable icon-nudge inline-flex items-center justify-center gap-2 rounded-[2px] bg-[#142438] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+                className="pressable icon-nudge inline-flex items-center justify-center gap-2 rounded-md bg-[#142438] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
               >
                 <span>Discover Event</span>
                 <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />

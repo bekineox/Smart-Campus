@@ -35,9 +35,9 @@ export function ClubsPresidentSection() {
         variants={fadeUp}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="grid grid-cols-1 items-center gap-6 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]/45 p-5 md:grid-cols-12 md:gap-8 md:p-6">
+        <div className="grid grid-cols-1 items-center gap-6 rounded-md border border-[#E6E2DA] bg-[#F4F0E8]/45 p-5 md:grid-cols-12 md:gap-8 md:p-6">
           <div className="md:col-span-4 lg:col-span-3">
-            <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
+            <div className="overflow-hidden rounded-md border border-[#E6E2DA] bg-[#142438]">
               <img
                 src={clubsPresident.imageUrl}
                 alt={clubsPresident.imageAlt || `${clubsPresident.headline} portrait`}
@@ -63,7 +63,7 @@ export function ClubsPresidentSection() {
 
             <h2
               id="clubs-president-heading"
-              className="font-display text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]"
+              className="text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]"
             >
               {clubsPresident.headline}
             </h2>

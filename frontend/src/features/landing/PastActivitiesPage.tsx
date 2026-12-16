@@ -65,7 +65,7 @@ function PastActivitiesHeroSection() {
             <span className="text-[#FFEDE3]">Past Activities</span>
           </nav>
 
-          <h1 className="font-display text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white md:text-[64px] md:leading-[70px]">
+          <h1 className="text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white md:text-[64px] md:leading-[70px]">
             {hero.headline}
           </h1>
 

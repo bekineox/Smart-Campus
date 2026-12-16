@@ -80,7 +80,7 @@ export function AboutHeroSection() {
           <motion.h1
             id="about-hero-heading"
             variants={fadeUp}
-            className="font-display text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
+            className="text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
           >
             {hero.headline}
           </motion.h1>
@@ -120,7 +120,7 @@ export function AboutStorySection() {
           </span>
           <h2
             id="our-story-heading"
-            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
             {story.headline}
           </h2>
@@ -138,7 +138,7 @@ export function AboutStorySection() {
         </div>
 
         <div className="lg:col-span-7">
-          <figure className="group overflow-hidden rounded-[2px]">
+          <figure className="group overflow-hidden rounded-md">
             <img
               src={story.imageUrl}
               alt={story.imageAlt}

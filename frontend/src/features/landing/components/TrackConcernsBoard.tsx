@@ -152,35 +152,35 @@ export function TrackConcernsBoard() {
       <div className="mx-auto max-w-7xl px-6 md:px-12">
         {/* Summary Metrics */}
         <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="rounded-[2px] border border-[#E6E2DA] bg-white p-5">
+          <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
             <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
               Active Cases
             </span>
-            <p className="font-display mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
+            <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
               {stats.openCount}
             </p>
           </div>
-          <div className="rounded-[2px] border border-[#E6E2DA] bg-white p-5">
+          <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
             <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
               Verified Resolved
             </span>
-            <p className="font-display mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
+            <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
               {stats.resolvedCount}
             </p>
           </div>
-          <div className="rounded-[2px] border border-[#E6E2DA] bg-white p-5">
+          <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
             <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
               Median Response
             </span>
-            <p className="font-display mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
+            <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
               {stats.avgResponseLabel}
             </p>
           </div>
-          <div className="rounded-[2px] border border-[#E6E2DA] bg-white p-5">
+          <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
             <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
               Dispatch Units
             </span>
-            <p className="font-display mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
+            <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
               {stats.teamsCount}
             </p>
           </div>
@@ -193,13 +193,13 @@ export function TrackConcernsBoard() {
               <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                 {boardBlock.eyebrow}
               </span>
-              <span className="rounded-[2px] bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
+              <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
                 {hasLiveData ? 'Live campus sync' : 'Representative log'}
               </span>
             </div>
             <h2
               id="concerns-tracker-heading"
-              className="font-display mt-1 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[38px]"
+              className="mt-1 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[38px]"
             >
               {boardBlock.headline}
             </h2>
@@ -220,7 +220,7 @@ export function TrackConcernsBoard() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search title, building, or ticket..."
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-white py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               />
             </div>
 
@@ -232,7 +232,7 @@ export function TrackConcernsBoard() {
                 id="concern-category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
                 <option value="all">All Service Units</option>
                 {categories.map((cat) => (
@@ -261,7 +261,7 @@ export function TrackConcernsBoard() {
                 type="button"
                 aria-pressed={statusFilter === key}
                 onClick={() => setStatusFilter(key)}
-                className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                   statusFilter === key
                     ? 'bg-[#142438] text-white'
                     : 'bg-white text-[#142438] hover:bg-[#E6E2DA]'
@@ -281,21 +281,21 @@ export function TrackConcernsBoard() {
         {isLoading ? (
           <div className="grid grid-cols-1 gap-4" role="status" aria-busy="true" aria-label="Loading concerns">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-24 animate-pulse rounded-[2px] bg-[#E6E2DA]/70" />
+              <div key={i} className="h-24 animate-pulse rounded-md bg-[#E6E2DA]/70" />
             ))}
           </div>
         ) : filteredIssues.length === 0 ? (
           <div
             role="status"
-            className="rounded-[2px] border border-[#E6E2DA] bg-white px-6 py-12 text-center"
+            className="rounded-md border border-[#E6E2DA] bg-white px-6 py-12 text-center"
           >
-            <p className="font-display text-[22px] text-[#142438]">
+            <p className="text-[22px] text-[#142438]">
               No reported concerns match your filters.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="pressable mt-4 inline-flex items-center gap-1.5 rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+              className="pressable mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset Filters</span>
@@ -304,7 +304,7 @@ export function TrackConcernsBoard() {
         ) : (
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* List (7 cols) */}
-            <div className="divide-y divide-[#E6E2DA] rounded-[2px] border border-[#E6E2DA] bg-white lg:col-span-7">
+            <div className="divide-y divide-[#E6E2DA] rounded-md border border-[#E6E2DA] bg-white lg:col-span-7">
               {filteredIssues.map((issue) => {
                 const badge = getStatusBadge(issue.status);
                 const StatusIcon = badge.icon;
@@ -324,7 +324,7 @@ export function TrackConcernsBoard() {
                         {issue.categoryLabel} · {issue.location}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] ${badge.classes}`}
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] ${badge.classes}`}
                       >
                         <StatusIcon className="h-3 w-3" aria-hidden="true" />
                         <span>{badge.label}</span>
@@ -350,11 +350,11 @@ export function TrackConcernsBoard() {
 
             {/* Selected Case Timeline Inspector (5 cols) */}
             {inspectedIssue && (
-              <aside className="rounded-[2px] border border-[#E6E2DA] bg-white p-6 md:p-7 lg:col-span-5">
+              <aside className="rounded-md border border-[#E6E2DA] bg-white p-6 md:p-7 lg:col-span-5">
                 <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                   Case Inspector · {inspectedIssue.id}
                 </span>
-                <h3 className="font-display mt-1.5 text-[24px] leading-[30px] font-medium text-[#142438]">
+                <h3 className="mt-1.5 text-[24px] leading-[30px] font-medium text-[#142438]">
                   {inspectedIssue.title}
                 </h3>
                 <p className="mt-2.5 text-[14px] leading-[22px] text-[#223146]">
@@ -397,7 +397,7 @@ export function TrackConcernsBoard() {
                 <div className="mt-6 border-t border-[#E6E2DA] pt-5">
                   <Link
                     href="/student/my-reports"
-                    className="pressable inline-flex w-full items-center justify-center rounded-[2px] bg-[#142438] px-5 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#B98256] hover:text-[#142438]"
+                    className="pressable inline-flex w-full items-center justify-center rounded-md bg-[#142438] px-5 py-3 text-[14px] font-medium text-white transition-colors hover:bg-[#B98256] hover:text-[#142438]"
                   >
                     Sign in to View My Personal Tickets
                   </Link>

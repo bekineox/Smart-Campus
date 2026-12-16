@@ -147,7 +147,7 @@ export function EventsActivitiesSection() {
             </span>
             <h2
               id="activities-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {eventsBlock.headline}
             </h2>
@@ -173,7 +173,7 @@ export function EventsActivitiesSection() {
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Featured Event (7 cols) */}
           <motion.article variants={editorialMedia} className="group flex flex-col gap-6 lg:col-span-7">
-            <div className="overflow-hidden rounded-[2px]">
+            <div className="overflow-hidden rounded-md">
               <img
                 src={eventsBlock.imageUrl}
                 alt={eventsBlock.imageAlt}
@@ -190,7 +190,7 @@ export function EventsActivitiesSection() {
               </span>
             </div>
 
-            <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+            <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
               {eventsBlock.meta?.calloutTitle}
             </h3>
 
@@ -203,7 +203,7 @@ export function EventsActivitiesSection() {
                 type="button"
                 onClick={() => toggleRegister('evt-festival')}
                 aria-pressed={festivalRegistered}
-                className={`pressable inline-flex items-center justify-center gap-2 rounded-[2px] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438] ${
+                className={`pressable inline-flex items-center justify-center gap-2 rounded-md px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438] ${
                   festivalRegistered
                     ? 'bg-[#364B41] text-[#DEF7E8]'
                     : 'bg-[#142438] text-white hover:bg-[#B98256] hover:text-[#142438]'
@@ -238,7 +238,7 @@ export function EventsActivitiesSection() {
                   key={evt.id}
                   className="group flex flex-col gap-4 py-6 sm:flex-row sm:items-start"
                 >
-                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:h-28 sm:w-32">
+                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-md border border-[#E6E2DA] sm:h-28 sm:w-32">
                     <img
                       src={evt.image}
                       alt={evt.imageAlt}

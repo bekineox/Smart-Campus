@@ -61,7 +61,7 @@ export function UnionAboutSection() {
 
           <h2
             id="about-heading"
-            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
             {block.headline}
           </h2>
@@ -109,7 +109,7 @@ export function UnionAboutSection() {
                 animate={{ opacity: 1, transform: 'translateY(0px)' }}
                 exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-4px)' }}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
-                className="rounded-[2px] border-l-2 border-[#B98256] bg-[#FEFCF8] p-4 text-[14px] leading-6 text-[#223146]"
+                className="rounded-md border-l-2 border-[#B98256] bg-[#FEFCF8] p-4 text-[14px] leading-6 text-[#223146]"
               >
                 {statementText}
               </motion.p>
@@ -119,7 +119,7 @@ export function UnionAboutSection() {
           <div className="pt-1">
             <Link
               href={block.ctaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+              className="pressable inline-flex items-center justify-center rounded-md border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
             >
               {block.ctaLabel}
             </Link>
@@ -127,7 +127,7 @@ export function UnionAboutSection() {
         </motion.div>
 
         <motion.div variants={editorialMedia} className="lg:col-span-7">
-          <figure className="group overflow-hidden rounded-[2px]">
+          <figure className="group overflow-hidden rounded-md">
             <img
               src={block.imageUrl}
               alt={block.imageAlt}

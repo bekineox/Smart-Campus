@@ -134,7 +134,7 @@ export function ScholarshipsDirectorySection() {
             </span>
             <h2
               id="opportunities-dir-heading"
-              className="font-display mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+              className="mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               {dirBlock.headline}
             </h2>
@@ -155,7 +155,7 @@ export function ScholarshipsDirectorySection() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search grant, sponsor, field..."
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-white py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               />
             </div>
 
@@ -167,7 +167,7 @@ export function ScholarshipsDirectorySection() {
                 id="opportunity-eligibility"
                 value={eligibility}
                 onChange={(e) => setEligibility(e.target.value as 'all' | EligibilityLevel)}
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
                 <option value="all">All Eligibility Levels</option>
                 <option value="All Students">All Students</option>
@@ -185,7 +185,7 @@ export function ScholarshipsDirectorySection() {
               type="button"
               aria-pressed={activeCategory === 'all'}
               onClick={() => setActiveCategory('all')}
-              className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+              className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                 activeCategory === 'all'
                   ? 'bg-[#142438] text-white'
                   : 'bg-white text-[#142438] hover:bg-[#E6E2DA]'
@@ -199,7 +199,7 @@ export function ScholarshipsDirectorySection() {
                 type="button"
                 aria-pressed={activeCategory === category}
                 onClick={() => setActiveCategory(category)}
-                className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                   activeCategory === category
                     ? 'bg-[#142438] text-white'
                     : 'bg-white text-[#142438] hover:bg-[#E6E2DA]'
@@ -214,7 +214,7 @@ export function ScholarshipsDirectorySection() {
             type="button"
             aria-pressed={savedOnly}
             onClick={() => setSavedOnly((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 rounded-[2px] border px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
               savedOnly
                 ? 'border-[#142438] bg-[#142438] text-[#B98256]'
                 : 'border-[#E6E2DA] bg-white text-[#142438] hover:border-[#B98256]'
@@ -246,15 +246,15 @@ export function ScholarshipsDirectorySection() {
         {filteredItems.length === 0 ? (
           <div
             role="status"
-            className="mt-6 rounded-[2px] border border-[#E6E2DA] bg-white px-6 py-12 text-center"
+            className="mt-6 rounded-md border border-[#E6E2DA] bg-white px-6 py-12 text-center"
           >
-            <p className="font-display text-[22px] text-[#142438]">
+            <p className="text-[22px] text-[#142438]">
               No scholarships or internships match your selection.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="pressable mt-4 inline-flex rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+              className="pressable mt-4 inline-flex rounded-md bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
             >
               Show All Pathways
             </button>
@@ -266,7 +266,7 @@ export function ScholarshipsDirectorySection() {
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col justify-between gap-4 rounded-[2px] border border-[#E6E2DA] bg-white p-6"
+                  className="flex flex-col justify-between gap-4 rounded-md border border-[#E6E2DA] bg-white p-6"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -274,13 +274,13 @@ export function ScholarshipsDirectorySection() {
                         {item.category} · {item.eligibility}
                       </span>
                       <span
-                        className={`rounded-[2px] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.7px] ${getOpportunityBadgeClasses(item.statusLabel)}`}
+                        className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.7px] ${getOpportunityBadgeClasses(item.statusLabel)}`}
                       >
                         {item.statusLabel}
                       </span>
                     </div>
 
-                    <h3 className="font-display mt-2 text-[22px] leading-[28px] font-medium text-[#142438]">
+                    <h3 className="mt-2 text-[22px] leading-[28px] font-medium text-[#142438]">
                       {item.title}
                     </h3>
                     <p className="mt-1 text-[13px] font-medium text-[#364B41]">{item.sponsor}</p>
@@ -302,7 +302,7 @@ export function ScholarshipsDirectorySection() {
                       <button
                         type="button"
                         onClick={() => openModal(item)}
-                        className="pressable rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                        className="pressable rounded-md bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
                       >
                         View Requirements &amp; Apply Guide
                       </button>
@@ -312,7 +312,7 @@ export function ScholarshipsDirectorySection() {
                         aria-pressed={isSaved}
                         aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`}
                         onClick={() => toggleSave(item.id)}
-                        className={`inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-md border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                           isSaved
                             ? 'border-[#B98256] bg-[#FFEDE3] text-[#83542C]'
                             : 'border-[#E6E2DA] text-[#667085] hover:border-[#142438] hover:text-[#142438]'
@@ -339,7 +339,7 @@ export function ScholarshipsDirectorySection() {
           onClick={() => setActiveOpportunity(null)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2px] border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-2xl md:p-8"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-2xl md:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
@@ -349,7 +349,7 @@ export function ScholarshipsDirectorySection() {
                 </span>
                 <h3
                   id="opp-modal-title"
-                  className="font-display mt-1 text-[24px] leading-[30px] font-medium text-[#142438]"
+                  className="mt-1 text-[24px] leading-[30px] font-medium text-[#142438]"
                 >
                   {activeOpportunity.title}
                 </h3>
@@ -359,7 +359,7 @@ export function ScholarshipsDirectorySection() {
                 type="button"
                 aria-label="Close opportunity requirements"
                 onClick={() => setActiveOpportunity(null)}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] text-[#667085] hover:bg-[#F4F0E8] hover:text-[#142438] cursor-pointer"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#667085] hover:bg-[#F4F0E8] hover:text-[#142438] cursor-pointer"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -370,7 +370,7 @@ export function ScholarshipsDirectorySection() {
                 {activeOpportunity.summary}
               </p>
 
-              <div className="rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-4">
+              <div className="rounded-md border border-[#E6E2DA] bg-[#F4F0E8] p-4">
                 <p className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
                   Application Checklist
                 </p>
@@ -406,7 +406,7 @@ export function ScholarshipsDirectorySection() {
                       value={endorseName}
                       onChange={(e) => setEndorseName(e.target.value)}
                       placeholder="Your full name"
-                      className="w-full rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -420,7 +420,7 @@ export function ScholarshipsDirectorySection() {
                       value={endorseStudentId}
                       onChange={(e) => setEndorseStudentId(e.target.value)}
                       placeholder="AMU Student ID (e.g. AMU/1234/16)"
-                      className="w-full rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -428,7 +428,7 @@ export function ScholarshipsDirectorySection() {
                 {endorseConfirmation && (
                   <p
                     role="status"
-                    className="rounded-[2px] bg-[#DEF7E8] p-3 text-[13px] text-[#364B41]"
+                    className="rounded-md bg-[#DEF7E8] p-3 text-[13px] text-[#364B41]"
                   >
                     {endorseConfirmation}
                   </p>
@@ -437,7 +437,7 @@ export function ScholarshipsDirectorySection() {
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="pressable rounded-[2px] bg-[#B98256] px-6 py-2.5 text-[14px] font-medium text-[#142438] hover:bg-[#83542C] hover:text-white cursor-pointer"
+                    className="pressable rounded-md bg-[#B98256] px-6 py-2.5 text-[14px] font-medium text-[#142438] hover:bg-[#83542C] hover:text-white cursor-pointer"
                   >
                     Submit Endorsement Request
                   </button>

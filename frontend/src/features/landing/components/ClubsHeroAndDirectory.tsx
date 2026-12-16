@@ -67,7 +67,7 @@ function ClubActionButtons({
         <button
           type="button"
           onClick={() => onSelectOrg(org)}
-          className="pressable inline-flex items-center rounded-[2px] bg-[#B98256] px-3 py-1.5 text-[12px] font-semibold tracking-[0.2px] text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+          className="pressable inline-flex items-center rounded-md bg-[#B98256] px-3 py-1.5 text-[12px] font-semibold tracking-[0.2px] text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
         >
           Register
         </button>
@@ -90,7 +90,7 @@ function ClubStatusBadge({ org }: { org: StudentOrgProfile }) {
   const isSelective = org.status === 'selective';
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-1 text-[11px] leading-4 font-semibold uppercase tracking-[0.8px] ${
+      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] leading-4 font-semibold uppercase tracking-[0.8px] ${
         isSelective
           ? 'bg-[#FFEDE3] text-[#83542C]'
           : 'bg-[#DEF7E8] text-[#364B41]'
@@ -120,7 +120,7 @@ function FeaturedClubCard({
 }) {
   return (
     <article
-      className={`card-lift group overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-white ${colSpanClass} ${
+      className={`group overflow-hidden rounded-md border border-[#E6E2DA] bg-white ${colSpanClass} ${
         isSolo ? 'grid grid-cols-1 lg:grid-cols-12' : 'flex flex-col'
       }`}
     >
@@ -138,7 +138,7 @@ function FeaturedClubCard({
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#142438]/55 to-transparent"
         />
-        <div className="absolute top-4 left-4 flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#B98256]/50 bg-[#142438]/95 font-display text-[15px] font-medium text-[#B98256]">
+        <div className="absolute top-4 left-4 flex h-10 w-10 items-center justify-center rounded-md border border-[#B98256]/50 bg-[#142438]/95 text-[15px] font-medium text-[#B98256]">
           {org.logo}
         </div>
         <div className="absolute top-4 right-4">
@@ -165,7 +165,7 @@ function FeaturedClubCard({
             </span>
           </div>
 
-          <h4 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[28px] md:leading-[34px]">
+          <h4 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[28px] md:leading-[34px]">
             {org.name}
           </h4>
 
@@ -203,7 +203,7 @@ function DirectoryClubCard({
   onSelectOrg: (org: StudentOrgProfile) => void;
 }) {
   return (
-    <article className="card-lift group flex flex-col overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-white">
+    <article className="group flex flex-col overflow-hidden rounded-md border border-[#E6E2DA] bg-white">
       <div className="relative aspect-[16/10] overflow-hidden bg-[#142438]">
         <img
           src={org.cover}
@@ -214,7 +214,7 @@ function DirectoryClubCard({
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#142438]/55 to-transparent"
         />
-        <div className="absolute top-3 left-3 flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#B98256]/50 bg-[#142438]/95 font-display text-[13px] font-medium text-[#B98256]">
+        <div className="absolute top-3 left-3 flex h-9 w-9 items-center justify-center rounded-md border border-[#B98256]/50 bg-[#142438]/95 text-[13px] font-medium text-[#B98256]">
           {org.logo}
         </div>
         <div className="absolute top-3 right-3">
@@ -227,7 +227,7 @@ function DirectoryClubCard({
           <span className="text-[11px] leading-4 font-semibold uppercase tracking-[1.1px] text-[#83542C]">
             {org.category} · {org.deptLabel}
           </span>
-          <h4 className="font-display text-[20px] leading-[26px] font-medium tracking-[-0.1px] text-[#142438]">
+          <h4 className="text-[20px] leading-[26px] font-medium tracking-[-0.1px] text-[#142438]">
             {org.name}
           </h4>
           <p className="line-clamp-2 text-[14px] leading-[22px] text-[#667085]">
@@ -268,7 +268,7 @@ function DirectoryClubRow({
   return (
     <article className="group grid grid-cols-1 items-center gap-4 py-5 md:grid-cols-12 md:gap-6">
       <div className="flex items-center gap-4 md:col-span-5">
-        <div className="relative hidden h-16 w-24 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] sm:block">
+        <div className="relative hidden h-16 w-24 shrink-0 overflow-hidden rounded-md border border-[#E6E2DA] bg-[#142438] sm:block">
           <img
             src={org.cover}
             alt={org.name}
@@ -438,7 +438,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             <motion.h1
               id="clubs-hero-heading"
               variants={fadeUp}
-              className="font-display text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[62px] md:leading-[68px] md:tracking-[-1px]"
+              className="text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] md:text-[62px] md:leading-[68px] md:tracking-[-1px]"
             >
               {clubsHero.headline}
             </motion.h1>
@@ -453,7 +453,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href={clubsHero.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {clubsHero.ctaLabel}
               </a>
@@ -466,7 +466,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
               <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Chartered Societies
               </dt>
-              <dd className="font-display mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
+              <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
                 {directoryMetrics.totalOrgs}
               </dd>
             </div>
@@ -474,7 +474,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
               <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Open Membership
               </dt>
-              <dd className="font-display mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
+              <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
                 {directoryMetrics.openCount}
               </dd>
             </div>
@@ -482,7 +482,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
               <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Interest Tracks
               </dt>
-              <dd className="font-display mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
+              <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
                 {directoryMetrics.categoryCount}
               </dd>
             </div>
@@ -490,7 +490,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
               <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Active Student Members
               </dt>
-              <dd className="font-display mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
+              <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
                 {directoryMetrics.totalMembersLabel}
               </dd>
             </div>
@@ -521,7 +521,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
               </span>
               <h2
                 id="club-discovery-heading"
-                className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+                className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
                 {clubsDirectory.headline}
               </h2>
@@ -543,14 +543,14 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search clubs by name..."
-                  className="h-10 w-full rounded-[2px] border border-[#E6E2DA] bg-white pr-8 pl-9 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                  className="h-10 w-full rounded-md border border-[#E6E2DA] bg-white pr-8 pl-9 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear club search"
-                    className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-[2px] text-[#667085] hover:text-[#142438] cursor-pointer"
+                    className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[#667085] hover:text-[#142438] cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -565,7 +565,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   id="dept-filter"
                   value={deptFilter}
                   onChange={(e) => setDeptFilter(e.target.value)}
-                  className="h-10 w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                  className="h-10 w-full rounded-md border border-[#E6E2DA] bg-white px-3 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
                 >
                   <option value="all">All Campuses / Depts</option>
                   <option value="technology">Institute of Technology</option>
@@ -583,7 +583,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   id="status-filter"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="h-10 w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                  className="h-10 w-full rounded-md border border-[#E6E2DA] bg-white px-3 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
                 >
                   <option value="all">All Statuses</option>
                   <option value="open">Open for Membership</option>
@@ -608,7 +608,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   type="button"
                   onClick={() => setActiveCategory(pill.value)}
                   aria-pressed={isActive}
-                  className={`pressable inline-flex items-center gap-2 rounded-[2px] px-3.5 py-2 text-[12px] leading-4 font-semibold tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                  className={`pressable inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-[12px] leading-4 font-semibold tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                     isActive
                       ? 'bg-[#142438] text-white'
                       : count === 0
@@ -619,7 +619,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   <span>{pill.label}</span>
                   <span
                     aria-hidden="true"
-                    className={`rounded-[2px] px-1.5 py-0.5 text-[11px] tabular-nums ${
+                    className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${
                       isActive
                         ? 'bg-[#223146] text-[#B98256]'
                         : 'bg-[#F4F0E8] text-[#667085]'
@@ -653,13 +653,13 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             <div
               role="group"
               aria-label="Directory layout view"
-              className="inline-flex items-center rounded-[2px] border border-[#E6E2DA] bg-white p-0.5"
+              className="inline-flex items-center rounded-md border border-[#E6E2DA] bg-white p-0.5"
             >
               <button
                 type="button"
                 aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[12px] font-semibold tracking-[0.4px] transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-semibold tracking-[0.4px] transition-colors cursor-pointer ${
                   viewMode === 'grid'
                     ? 'bg-[#142438] text-white'
                     : 'text-[#667085] hover:text-[#142438]'
@@ -672,7 +672,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                 type="button"
                 aria-pressed={viewMode === 'list'}
                 onClick={() => setViewMode('list')}
-                className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 text-[12px] font-semibold tracking-[0.4px] transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-semibold tracking-[0.4px] transition-colors cursor-pointer ${
                   viewMode === 'list'
                     ? 'bg-[#142438] text-white'
                     : 'text-[#667085] hover:text-[#142438]'
@@ -689,9 +689,9 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
             {filteredOrgs.length === 0 ? (
               <div
                 role="status"
-                className="rounded-[2px] border border-[#E6E2DA] bg-white p-12 text-center"
+                className="rounded-md border border-[#E6E2DA] bg-white p-12 text-center"
               >
-                <p className="font-display text-[22px] text-[#142438]">
+                <p className="text-[22px] text-[#142438]">
                   No student organizations match your current filters.
                 </p>
                 <p className="mt-2 text-[14px] text-[#667085]">
@@ -700,7 +700,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="pressable mt-5 rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#83542C] cursor-pointer"
+                  className="pressable mt-5 rounded-md bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#83542C] cursor-pointer"
                 >
                   Reset Filters
                 </button>
@@ -771,7 +771,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                         ))}
                       </div>
                     ) : (
-                      <div className="divide-y divide-[#E6E2DA] rounded-[2px] border border-[#E6E2DA] bg-white px-5 md:px-6">
+                      <div className="divide-y divide-[#E6E2DA] rounded-md border border-[#E6E2DA] bg-white px-5 md:px-6">
                         {directoryOrgs.map((org) => (
                           <DirectoryClubRow
                             key={org.id}

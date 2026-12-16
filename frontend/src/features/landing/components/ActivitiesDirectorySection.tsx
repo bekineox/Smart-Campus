@@ -84,7 +84,7 @@ export function ActivitiesDirectorySection() {
             </span>
             <h2
               id="discover-activities-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               {dirBlock.headline}
             </h2>
@@ -105,7 +105,7 @@ export function ActivitiesDirectorySection() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search event name..."
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] py-2 pr-3 pl-9 text-[14px] text-[#142438] placeholder:text-[#223146]/70 focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] py-2 pr-3 pl-9 text-[14px] text-[#142438] placeholder:text-[#223146]/70 focus:border-[#B98256] focus:outline-none"
               />
             </div>
 
@@ -117,7 +117,7 @@ export function ActivitiesDirectorySection() {
                 id="event-timeframe"
                 value={timeframe}
                 onChange={(e) => setTimeframe(e.target.value as 'upcoming' | 'all' | 'past')}
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
                 <option value="upcoming">Upcoming Events</option>
                 <option value="all">All Timeframes</option>
@@ -135,7 +135,7 @@ export function ActivitiesDirectorySection() {
                 onChange={(e) =>
                   setDateRange(e.target.value as 'all' | 'this-week' | 'this-month' | 'next-month')
                 }
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
                 <option value="all">Any Date</option>
                 <option value="this-week">This Week</option>
@@ -153,7 +153,7 @@ export function ActivitiesDirectorySection() {
               type="button"
               aria-pressed={activeCategory === 'all'}
               onClick={() => setActiveCategory('all')}
-              className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+              className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                 activeCategory === 'all'
                   ? 'bg-[#142438] text-white'
                   : 'bg-[#F4F0E8] text-[#142438] hover:bg-[#E6E2DA]'
@@ -169,7 +169,7 @@ export function ActivitiesDirectorySection() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setActiveCategory(category)}
-                  className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                  className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                     selected
                       ? 'bg-[#142438] text-white'
                       : 'bg-[#F4F0E8] text-[#142438] hover:bg-[#E6E2DA]'
@@ -211,9 +211,9 @@ export function ActivitiesDirectorySection() {
         {filteredItems.length === 0 ? (
           <div
             role="status"
-            className="mt-8 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] px-6 py-12 text-center"
+            className="mt-8 rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-6 py-12 text-center"
           >
-            <p className="font-display text-[22px] text-[#142438]">
+            <p className="text-[22px] text-[#142438]">
               No activities match your current filters.
             </p>
             <p className="mt-2 text-[14px] text-[#667085]">
@@ -222,7 +222,7 @@ export function ActivitiesDirectorySection() {
             <button
               type="button"
               onClick={resetFilters}
-              className="pressable mt-5 inline-flex items-center gap-2 rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+              className="pressable mt-5 inline-flex items-center gap-2 rounded-md bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
             >
               Show All Activities
             </button>
@@ -250,7 +250,7 @@ export function ActivitiesDirectorySection() {
 function FeaturedActivityRow({ event }: { event: CampusActivityItem }) {
   return (
     <article className="group grid grid-cols-1 items-center gap-8 border-b border-[#E6E2DA] pb-8 lg:grid-cols-12">
-      <div className="overflow-hidden rounded-[2px] lg:col-span-5">
+      <div className="overflow-hidden rounded-md lg:col-span-5">
         <img
           src={event.image}
           alt={event.imageAlt}
@@ -264,7 +264,7 @@ function FeaturedActivityRow({ event }: { event: CampusActivityItem }) {
             {event.category}
           </span>
           <span
-            className={`rounded-[2px] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${getStatusBadgeClasses(event.status)}`}
+            className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${getStatusBadgeClasses(event.status)}`}
           >
             {event.status}
           </span>
@@ -273,7 +273,7 @@ function FeaturedActivityRow({ event }: { event: CampusActivityItem }) {
           </span>
         </div>
 
-        <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.01em] text-[#142438] md:text-[32px] md:leading-[38px]">
+        <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.01em] text-[#142438] md:text-[32px] md:leading-[38px]">
           {event.title}
         </h3>
 
@@ -296,7 +296,7 @@ function FeaturedActivityRow({ event }: { event: CampusActivityItem }) {
 function CompactActivityRow({ event }: { event: CampusActivityItem }) {
   return (
     <article className="grid grid-cols-1 items-center gap-4 py-6 md:grid-cols-12">
-      <div className="overflow-hidden rounded-[2px] md:col-span-2">
+      <div className="overflow-hidden rounded-md md:col-span-2">
         <img
           src={event.image}
           alt={event.imageAlt}
@@ -310,7 +310,7 @@ function CompactActivityRow({ event }: { event: CampusActivityItem }) {
             {event.category}
           </span>
           <span
-            className={`rounded-[2px] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${getStatusBadgeClasses(event.status)}`}
+            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${getStatusBadgeClasses(event.status)}`}
           >
             {event.status}
           </span>

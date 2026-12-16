@@ -50,7 +50,7 @@ function NewsArticleBody({ slug }: { slug: string }) {
             <span className="text-[#FFEDE3]">{article.category}</span>
           </nav>
 
-          <h1 className="font-display text-balance text-[32px] leading-[1.14] font-medium text-white md:text-[48px] md:leading-[54px]">
+          <h1 className="text-balance text-[32px] leading-[1.14] font-medium text-white md:text-[48px] md:leading-[54px]">
             {article.title}
           </h1>
 
@@ -67,7 +67,7 @@ function NewsArticleBody({ slug }: { slug: string }) {
 
       <article className="bg-[#F4F0E8] py-14 md:py-20">
         <div className="mx-auto max-w-4xl px-6 md:px-12">
-          <div className="mb-8 rounded-[2px] border border-[#E6E2DA] bg-white p-6">
+          <div className="mb-8 rounded-md border border-[#E6E2DA] bg-white p-6">
             <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#364B41]">
               Key Highlights
             </span>
@@ -104,7 +104,7 @@ function NewsArticleBody({ slug }: { slug: string }) {
 
       <section className="border-t border-[#E6E2DA] bg-white py-14 md:py-20">
         <div className="mx-auto max-w-7xl px-6 md:px-12">
-          <h2 className="font-display mb-8 text-[26px] font-medium text-[#142438] md:text-[32px]">
+          <h2 className="mb-8 text-[26px] font-medium text-[#142438] md:text-[32px]">
             More from The Dispatch
           </h2>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -112,12 +112,12 @@ function NewsArticleBody({ slug }: { slug: string }) {
               <Link
                 key={item.slug}
                 href={`/news/${item.slug}`}
-                className="group flex flex-col gap-2.5 rounded-[2px] border border-[#E6E2DA] bg-[#FEFCF8] p-5"
+                className="group flex flex-col gap-2.5 rounded-md border border-[#E6E2DA] bg-[#FEFCF8] p-5"
               >
                 <span className="text-[11px] font-semibold uppercase tracking-[0.9px] text-[#83542C]">
                   {item.category} · {item.dateLabel}
                 </span>
-                <h3 className="font-display text-[22px] leading-[28px] font-medium text-[#142438] group-hover:text-[#83542C]">
+                <h3 className="text-[22px] leading-[28px] font-medium text-[#142438] group-hover:text-[#83542C]">
                   {item.title}
                 </h3>
                 <p className="text-[14px] leading-[22px] text-[#667085]">{item.summary}</p>

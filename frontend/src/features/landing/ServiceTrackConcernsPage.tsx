@@ -74,7 +74,7 @@ function TrackConcernsHeroAndClosingCta() {
               <span className="text-[#FFEDE3]">Track Reported Concerns</span>
             </nav>
 
-            <h1 className="font-display text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] lg:text-[60px] lg:leading-[66px]">
+            <h1 className="text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] lg:text-[60px] lg:leading-[66px]">
               {hero.headline}
             </h1>
 
@@ -85,13 +85,13 @@ function TrackConcernsHeroAndClosingCta() {
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href={hero.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {hero.ctaLabel}
               </Link>
               <Link
                 href={hero.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8]/60 px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md border border-[#F4F0E8]/60 px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {hero.secondaryCtaLabel}
               </Link>
@@ -106,7 +106,7 @@ function TrackConcernsHeroAndClosingCta() {
       <section className="bg-white py-16 text-center text-[#142438] md:py-24">
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 px-6 md:px-12">
           <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
-          <h2 className="font-display text-[28px] leading-[34px] font-medium text-[#142438] md:text-[40px] md:leading-[46px]">
+          <h2 className="text-[28px] leading-[34px] font-medium text-[#142438] md:text-[40px] md:leading-[46px]">
             {boardCta.subheadline}
           </h2>
           <p className="text-[16px] leading-[26px] text-[#667085]">
@@ -115,13 +115,13 @@ function TrackConcernsHeroAndClosingCta() {
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
               href={boardCta.ctaHref}
-              className="pressable rounded-[2px] bg-[#142438] px-7 py-3.5 text-[14px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438]"
+              className="pressable rounded-md bg-[#142438] px-7 py-3.5 text-[14px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438]"
             >
               {boardCta.ctaLabel}
             </Link>
             <Link
               href={boardCta.secondaryCtaHref}
-              className="pressable rounded-[2px] border border-[#142438] px-7 py-3.5 text-[14px] font-medium text-[#142438] hover:bg-[#142438] hover:text-white"
+              className="pressable rounded-md border border-[#142438] px-7 py-3.5 text-[14px] font-medium text-[#142438] hover:bg-[#142438] hover:text-white"
             >
               {boardCta.secondaryCtaLabel}
             </Link>

@@ -122,7 +122,7 @@ export function AcademicStoriesAndPrograms({
             </span>
             <h2
               id="innovation-stories-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {storiesBlock.headline}
             </h2>
@@ -136,7 +136,7 @@ export function AcademicStoriesAndPrograms({
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                 {leadStory.tag}
               </span>
-              <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+              <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
                 {leadStory.title}
               </h3>
               <p className="text-[16px] leading-[26px] text-[#F4F0E8]/80">
@@ -181,7 +181,7 @@ export function AcademicStoriesAndPrograms({
             </span>
             <h2
               id="competitions-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {competitionsBlock.headline}
             </h2>
@@ -191,7 +191,7 @@ export function AcademicStoriesAndPrograms({
             <div className="pt-2">
               <Link
                 href={competitionsBlock.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+                className="pressable inline-flex items-center justify-center rounded-md border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
               >
                 {competitionsBlock.ctaLabel}
               </Link>
@@ -225,21 +225,21 @@ export function AcademicStoriesAndPrograms({
           <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
           <h2
             id="start-initiative-heading"
-            className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
+            className="text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
           >
             {ctaBlock.headline}
           </h2>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
               href={ctaBlock.ctaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
               {ctaBlock.ctaLabel}
             </Link>
             <button
               type="button"
               onClick={() => onOpenInitiative()}
-              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
+              className="pressable inline-flex items-center justify-center rounded-md border border-[#F4F0E8] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
             >
               Register an Innovation Initiative
             </button>

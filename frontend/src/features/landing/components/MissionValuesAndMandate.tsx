@@ -115,7 +115,7 @@ export function MissionValuesAndMandate() {
               </span>
               <h2
                 id="mission-heading"
-                className="font-display text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]"
+                className="text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]"
               >
                 {missionBlock.headline}
               </h2>
@@ -126,7 +126,7 @@ export function MissionValuesAndMandate() {
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                 VISION
               </span>
-              <h2 className="font-display text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+              <h2 className="text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
                 {missionBlock.subheadline}
               </h2>
             </article>
@@ -151,7 +151,7 @@ export function MissionValuesAndMandate() {
                     val.accent ? 'border-[#B98256]' : 'border-[#38485D]'
                   }`}
                 >
-                  <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
+                  <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
                     {val.title}
                   </h3>
                 </div>
@@ -180,11 +180,11 @@ export function MissionValuesAndMandate() {
             </span>
             <h2
               id="stand-for-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {standForBlock.headline}
             </h2>
-            <figure className="group mt-2 overflow-hidden rounded-[2px]">
+            <figure className="group mt-2 overflow-hidden rounded-md">
               <img
                 src={standForBlock.imageUrl}
                 alt={standForBlock.imageAlt}

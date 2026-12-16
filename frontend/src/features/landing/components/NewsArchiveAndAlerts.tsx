@@ -66,7 +66,7 @@ export function NewsArchiveAndAlerts() {
               </span>
               <h2
                 id="news-archive-heading"
-                className="font-display mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+                className="mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
               >
                 {archiveBlock.headline}
               </h2>
@@ -86,7 +86,7 @@ export function NewsArchiveAndAlerts() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search headlines, committees..."
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               />
             </div>
           </div>
@@ -101,7 +101,7 @@ export function NewsArchiveAndAlerts() {
                 type="button"
                 aria-pressed={selectedCategory === 'all'}
                 onClick={() => setSelectedCategory('all')}
-                className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                   selectedCategory === 'all'
                     ? 'bg-[#142438] text-white'
                     : 'bg-[#F4F0E8] text-[#142438] hover:bg-[#E6E2DA]'
@@ -115,7 +115,7 @@ export function NewsArchiveAndAlerts() {
                   type="button"
                   aria-pressed={selectedCategory === category}
                   onClick={() => setSelectedCategory(category)}
-                  className={`rounded-[2px] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                  className={`rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                     selectedCategory === category
                       ? 'bg-[#142438] text-white'
                       : 'bg-[#F4F0E8] text-[#142438] hover:bg-[#E6E2DA]'
@@ -135,15 +135,15 @@ export function NewsArchiveAndAlerts() {
           {filteredArticles.length === 0 ? (
             <div
               role="status"
-              className="mt-8 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] px-6 py-12 text-center"
+              className="mt-8 rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-6 py-12 text-center"
             >
-              <p className="font-display text-[22px] text-[#142438]">
+              <p className="text-[22px] text-[#142438]">
                 No news dispatches match your filters.
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="pressable mt-4 inline-flex items-center gap-1.5 rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+                className="pressable mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Show All Dispatches</span>
@@ -154,10 +154,10 @@ export function NewsArchiveAndAlerts() {
               {filteredArticles.map((article) => (
                 <article
                   key={article.slug}
-                  className="group flex flex-col justify-between gap-4 rounded-[2px] border border-[#E6E2DA] bg-[#FEFCF8] p-5"
+                  className="group flex flex-col justify-between gap-4 rounded-md border border-[#E6E2DA] bg-[#FEFCF8] p-5"
                 >
                   <div>
-                    <div className="mb-4 overflow-hidden rounded-[2px] border border-[#E6E2DA]">
+                    <div className="mb-4 overflow-hidden rounded-md border border-[#E6E2DA]">
                       <img
                         src={article.image}
                         alt={article.imageAlt}
@@ -168,7 +168,7 @@ export function NewsArchiveAndAlerts() {
                       <span className="text-[#83542C]">{article.category}</span>
                       <span className="tabular-nums text-[#667085]">{article.dateLabel}</span>
                     </div>
-                    <h3 className="font-display mt-2 text-[21px] leading-[27px] font-medium text-[#142438]">
+                    <h3 className="mt-2 text-[21px] leading-[27px] font-medium text-[#142438]">
                       <Link
                         href={`/news/${article.slug}`}
                         className="transition-colors group-hover:text-[#83542C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
@@ -205,7 +205,7 @@ export function NewsArchiveAndAlerts() {
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
               Weekly Student Briefing
             </span>
-            <h2 className="font-display text-balance text-[28px] leading-[34px] font-medium text-white md:text-[38px] md:leading-[44px]">
+            <h2 className="text-balance text-[28px] leading-[34px] font-medium text-white md:text-[38px] md:leading-[44px]">
               {archiveBlock.subheadline}
             </h2>
             <p className="text-[15px] leading-[24px] text-[#F4F0E8]/80">
@@ -213,7 +213,7 @@ export function NewsArchiveAndAlerts() {
             </p>
           </div>
 
-          <div className="rounded-[2px] border border-[#38485D] bg-[#223146]/70 p-6 lg:col-span-6">
+          <div className="rounded-md border border-[#38485D] bg-[#223146]/70 p-6 lg:col-span-6">
             <form onSubmit={handleSubscribe} className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
                 <label htmlFor="dispatch-email" className="sr-only">
@@ -230,12 +230,12 @@ export function NewsArchiveAndAlerts() {
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="student@amu.edu.et"
-                  className="w-full rounded-[2px] border border-[#38485D] bg-[#142438] py-3 pr-3 pl-9 text-[14px] text-white placeholder:text-[#F4F0E8]/55 focus:border-[#B98256] focus:outline-none"
+                  className="w-full rounded-md border border-[#38485D] bg-[#142438] py-3 pr-3 pl-9 text-[14px] text-white placeholder:text-[#F4F0E8]/55 focus:border-[#B98256] focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="pressable shrink-0 rounded-[2px] bg-[#B98256] px-6 py-3 text-[14px] font-medium text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer"
+                className="pressable shrink-0 rounded-md bg-[#B98256] px-6 py-3 text-[14px] font-medium text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer"
               >
                 Subscribe
               </button>

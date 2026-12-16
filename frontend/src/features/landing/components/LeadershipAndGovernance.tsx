@@ -106,10 +106,10 @@ export function AllCampusPresidentSection() {
         variants={fadeUp}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="grid grid-cols-1 items-center gap-8 rounded-[4px] border border-[#E6E2DA] bg-[#F4F0E8]/55 p-6 md:p-8 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-8 rounded-lg border border-[#E6E2DA] bg-[#F4F0E8]/55 p-6 md:p-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
             {liveFeatured?.photoUrl ? (
-              <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#FEFCF8] shadow-xs">
+              <div className="overflow-hidden rounded-md border border-[#E6E2DA] bg-[#FEFCF8] shadow-xs">
                 <img
                   src={liveFeatured.photoUrl}
                   alt={`${liveFeatured.name} — ${liveFeatured.roleTitle}`}
@@ -119,8 +119,8 @@ export function AllCampusPresidentSection() {
                 />
               </div>
             ) : (
-              <div className="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-8 text-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B98256] bg-white font-display text-[28px] font-medium text-[#142438]">
+              <div className="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-md border border-[#E6E2DA] bg-[#F4F0E8] p-8 text-center">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B98256] bg-white text-[28px] font-medium text-[#142438]">
                   AT
                 </div>
                 <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#83542C]">
@@ -144,14 +144,14 @@ export function AllCampusPresidentSection() {
                 </span>
               </span>
 
-              <span className="rounded-[2px] border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.8px] text-[#364B41]">
+              <span className="rounded-md border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.8px] text-[#364B41]">
                 Main · Chamo · Abaya · Kulfo · Sawla · Nech Sar
               </span>
             </div>
 
             <h2
               id="all-campus-president-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {liveFeatured ? liveFeatured.name : 'Abebe Tadesse'}
             </h2>
@@ -220,7 +220,7 @@ export function LeadershipAndGovernance({
               </span>
               <h2
                 id="leadership-heading"
-                className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+                className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
                 {leadershipBlock.headline}
               </h2>
@@ -230,7 +230,7 @@ export function LeadershipAndGovernance({
               type="button"
               onClick={() => setShowOfficeHours((prev) => !prev)}
               aria-pressed={showOfficeHours}
-              className="pressable inline-flex shrink-0 items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white cursor-pointer"
+              className="pressable inline-flex shrink-0 items-center justify-center rounded-md border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white cursor-pointer"
             >
               {showOfficeHours ? 'Hide Office Hours' : leadershipBlock.ctaLabel}
             </button>
@@ -241,7 +241,7 @@ export function LeadershipAndGovernance({
             <div className="mt-12 grid grid-cols-1 items-center gap-8 border-b border-[#E6E2DA] pb-12 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 {liveFeatured?.photoUrl ? (
-                  <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
+                  <div className="overflow-hidden rounded-md border border-[#E6E2DA] bg-[#F4F0E8]">
                     <img
                       src={liveFeatured.photoUrl}
                       alt={`${liveFeatured.name} — ${liveFeatured.roleTitle}`}
@@ -249,8 +249,8 @@ export function LeadershipAndGovernance({
                     />
                   </div>
                 ) : (
-                  <div className="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-8 text-center">
-                    <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B98256] bg-white font-display text-[28px] font-medium text-[#142438]">
+                  <div className="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-md border border-[#E6E2DA] bg-[#F4F0E8] p-8 text-center">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#B98256] bg-white text-[28px] font-medium text-[#142438]">
                       AT
                     </div>
                     <span className="text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#83542C]">
@@ -269,7 +269,7 @@ export function LeadershipAndGovernance({
                     ? `${liveFeatured.roleTitle} · ${liveFeatured.campus}`
                     : 'All-Campus Student Union President · All Six Campuses'}
                 </span>
-                <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+                <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
                   {liveFeatured ? liveFeatured.name : 'Abebe Tadesse'}
                 </h3>
                 <p className="max-w-prose text-pretty text-[18px] leading-[28px] text-[#223146]">
@@ -293,7 +293,7 @@ export function LeadershipAndGovernance({
             </div>
           ) : (
             showOfficeHours && (
-              <div className="mt-8 flex flex-wrap items-center gap-6 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]/60 px-5 py-4 text-[14px] text-[#223146]">
+              <div className="mt-8 flex flex-wrap items-center gap-6 rounded-md border border-[#E6E2DA] bg-[#F4F0E8]/60 px-5 py-4 text-[14px] text-[#223146]">
                 <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                   Presidential Office Hours
                 </span>
@@ -314,7 +314,7 @@ export function LeadershipAndGovernance({
             {liveOfficers.length > 0
               ? liveOfficers.map((leader) => (
                   <article key={leader.id} className="flex flex-col gap-4">
-                    <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
+                    <div className="overflow-hidden rounded-md border border-[#E6E2DA] bg-[#F4F0E8]">
                       <img
                         src={leader.photoUrl}
                         alt={`${leader.name} — ${leader.roleTitle}`}
@@ -337,8 +337,8 @@ export function LeadershipAndGovernance({
                 ))
               : EXECUTIVE_LEADERS.map((leader) => (
               <article key={leader.id} className="flex flex-col gap-4">
-                <div className="flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-6 text-center transition-colors duration-150 hover:border-[#B98256]">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E6E2DA] bg-white font-display text-[20px] font-medium text-[#142438]">
+                <div className="flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-md border border-[#E6E2DA] bg-[#F4F0E8] p-6 text-center transition-colors duration-150 hover:border-[#B98256]">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#E6E2DA] bg-white text-[20px] font-medium text-[#142438]">
                     {leader.initials}
                   </div>
                   <User className="mt-1 h-4 w-4 text-[#83542C]" aria-hidden="true" />
@@ -384,7 +384,7 @@ export function LeadershipAndGovernance({
             </span>
             <h2
               id="departments-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {departmentsBlock.headline}
             </h2>

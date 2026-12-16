@@ -66,7 +66,7 @@ export function NewsFeaturedAndBulletins() {
           transition={{ duration: 0.55, ease: EASE_OUT }}
           className="group flex flex-col gap-4 lg:col-span-7"
         >
-          <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA]">
+          <div className="overflow-hidden rounded-md border border-[#E6E2DA]">
             <img
               src={featured.image}
               alt={featured.imageAlt}
@@ -75,7 +75,7 @@ export function NewsFeaturedAndBulletins() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-[12px]">
-            <span className="rounded-[2px] bg-[#142438] px-2.5 py-1 font-semibold uppercase tracking-[0.9px] text-white">
+            <span className="rounded-md bg-[#142438] px-2.5 py-1 font-semibold uppercase tracking-[0.9px] text-white">
               Featured Dispatch
             </span>
             <span className="font-semibold uppercase tracking-[0.9px] text-[#83542C]">
@@ -89,7 +89,7 @@ export function NewsFeaturedAndBulletins() {
 
           <h2
             id="featured-dispatch-heading"
-            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[38px] md:leading-[44px]"
+            className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[38px] md:leading-[44px]"
           >
             {featured.title}
           </h2>
@@ -109,13 +109,13 @@ export function NewsFeaturedAndBulletins() {
         </motion.article>
 
         {/* Live Official Bulletins Sidebar (5 cols) */}
-        <aside className="rounded-[2px] border border-[#E6E2DA] bg-white p-6 md:p-7 lg:col-span-5">
+        <aside className="rounded-md border border-[#E6E2DA] bg-white p-6 md:p-7 lg:col-span-5">
           <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#E6E2DA] pb-3">
             <div className="flex items-center gap-2">
               <BellRing className="h-4 w-4 text-[#83542C]" aria-hidden="true" />
               <h3 className="text-[16px] font-semibold text-[#142438]">Official Campus Bulletins</h3>
             </div>
-            <span className="rounded-[2px] bg-[#F4F0E8] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
+            <span className="rounded-md bg-[#F4F0E8] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
               {hasLiveFeed ? 'Live feed' : 'Union desk'}
             </span>
           </div>

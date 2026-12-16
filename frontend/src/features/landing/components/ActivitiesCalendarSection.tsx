@@ -52,7 +52,7 @@ export function ActivitiesCalendarSection() {
             </span>
             <h2
               id="event-calendar-heading"
-              className="font-display text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+              className="text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               Plan your campus experience.
             </h2>
@@ -63,7 +63,7 @@ export function ActivitiesCalendarSection() {
               type="button"
               aria-pressed={viewMode === 'calendar'}
               onClick={() => setViewMode('calendar')}
-              className={`rounded-[2px] px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+              className={`rounded-md px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                 viewMode === 'calendar'
                   ? 'bg-[#142438] text-white'
                   : 'border border-[#E6E2DA] bg-white text-[#142438] hover:bg-[#FEFCF8]'
@@ -75,7 +75,7 @@ export function ActivitiesCalendarSection() {
               type="button"
               aria-pressed={viewMode === 'list'}
               onClick={() => setViewMode('list')}
-              className={`rounded-[2px] px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+              className={`rounded-md px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                 viewMode === 'list'
                   ? 'bg-[#142438] text-white'
                   : 'border border-[#E6E2DA] bg-white text-[#142438] hover:bg-[#FEFCF8]'
@@ -89,13 +89,13 @@ export function ActivitiesCalendarSection() {
         {viewMode === 'calendar' ? (
           <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Monthly Grid */}
-            <div className="rounded-[2px] border border-[#E6E2DA] bg-white p-6 lg:col-span-7">
+            <div className="rounded-md border border-[#E6E2DA] bg-white p-6 lg:col-span-7">
               <div className="mb-6 flex items-center justify-between">
                 <button
                   type="button"
                   aria-label="Previous month"
                   onClick={() => handleMonthStep(-1)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#E6E2DA] text-[#142438] transition-colors hover:bg-[#F4F0E8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#E6E2DA] text-[#142438] transition-colors hover:bg-[#F4F0E8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -106,7 +106,7 @@ export function ActivitiesCalendarSection() {
                   type="button"
                   aria-label="Next month"
                   onClick={() => handleMonthStep(1)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-[#E6E2DA] text-[#142438] transition-colors hover:bg-[#F4F0E8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#E6E2DA] text-[#142438] transition-colors hover:bg-[#F4F0E8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -137,7 +137,7 @@ export function ActivitiesCalendarSection() {
                       onClick={() => setSelectedDay(day)}
                       aria-label={`${currentMonth.monthShort} ${day}, ${currentMonth.year}${hasEvent ? ', has scheduled activity' : ''}`}
                       aria-pressed={isSelected}
-                      className={`flex h-10 flex-col items-center justify-center rounded-[2px] text-[14px] tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                      className={`flex h-10 flex-col items-center justify-center rounded-md text-[14px] tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                         isSelected
                           ? 'bg-[#142438] font-semibold text-white'
                           : 'text-[#142438] hover:bg-[#F4F0E8]'
@@ -157,11 +157,11 @@ export function ActivitiesCalendarSection() {
             </div>
 
             {/* Selected Date Panel */}
-            <div className="flex flex-col gap-3 rounded-[2px] border border-[#E6E2DA] bg-white p-6 md:p-8 lg:col-span-5">
+            <div className="flex flex-col gap-3 rounded-md border border-[#E6E2DA] bg-white p-6 md:p-8 lg:col-span-5">
               <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                 Selected Date
               </span>
-              <h3 className="font-display text-[24px] leading-[30px] font-medium text-[#142438]">
+              <h3 className="text-[24px] leading-[30px] font-medium text-[#142438]">
                 {currentMonth.monthShort} {selectedDay}, {currentMonth.year}
               </h3>
 
@@ -193,7 +193,7 @@ export function ActivitiesCalendarSection() {
             </div>
           </div>
         ) : (
-          <div className="mt-10 divide-y divide-[#E6E2DA] rounded-[2px] border border-[#E6E2DA] bg-white px-6">
+          <div className="mt-10 divide-y divide-[#E6E2DA] rounded-md border border-[#E6E2DA] bg-white px-6">
             {upcomingList.map((ev) => (
               <div
                 key={ev.slug}

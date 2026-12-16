@@ -104,7 +104,7 @@ export function SportsHighlightsAndCta() {
             </motion.p>
             <motion.h2
               variants={fadeUp}
-              className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
+              className="mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
             >
               {sportsBlock.headline}
             </motion.h2>
@@ -121,14 +121,14 @@ export function SportsHighlightsAndCta() {
               transition={{ duration: 0.55, ease: EASE_OUT }}
               className="grid grid-cols-2 gap-4 lg:col-span-7"
             >
-              <div className="group aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
+              <div className="group aspect-[4/5] w-full overflow-hidden rounded-md border border-[#E6E2DA] bg-[#F4F0E8]">
                 <img
                   src={sportsBlock.imageUrl}
                   alt={sportsBlock.imageAlt}
                   className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
                 />
               </div>
-              <div className="group aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
+              <div className="group aspect-[4/5] w-full overflow-hidden rounded-md border border-[#E6E2DA] bg-[#F4F0E8]">
                 <img
                   src={sportsBlock.meta?.secondaryImageUrl || '/images/union/culture-basketball.jpg'}
                   alt={sportsBlock.meta?.secondaryImageAlt || 'Students playing basketball on the outdoor university court'}
@@ -192,7 +192,7 @@ export function SportsHighlightsAndCta() {
             </motion.p>
             <motion.h2
               variants={fadeUp}
-              className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
+              className="mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
             >
               {highlightsBlock.headline}
             </motion.h2>
@@ -208,7 +208,7 @@ export function SportsHighlightsAndCta() {
             transition={{ duration: 0.55, ease: EASE_OUT }}
             className="grid grid-cols-1 gap-6 lg:grid-cols-12"
           >
-            <figure className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] lg:col-span-8">
+            <figure className="group relative aspect-[16/10] w-full overflow-hidden rounded-md border border-[#E6E2DA] bg-[#142438] lg:col-span-8">
               <img
                 src={highlightsBlock.imageUrl}
                 alt={highlightsBlock.imageAlt}
@@ -224,7 +224,7 @@ export function SportsHighlightsAndCta() {
               </figcaption>
             </figure>
 
-            <figure className="group relative aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] lg:col-span-4 lg:aspect-auto lg:h-full">
+            <figure className="group relative aspect-[4/5] w-full overflow-hidden rounded-md border border-[#E6E2DA] bg-[#142438] lg:col-span-4 lg:aspect-auto lg:h-full">
               <img
                 src={highlightsBlock.meta?.secondaryImageUrl || '/images/union/culture-highlights-side.jpg'}
                 alt={highlightsBlock.meta?.secondaryImageAlt || 'Students cheering together during an inter-faculty championship final'}
@@ -255,7 +255,7 @@ export function SportsHighlightsAndCta() {
             <motion.div variants={fadeUp} className="mx-auto mb-8 h-px w-12 bg-[#B98256]" />
             <motion.h2
               variants={fadeUp}
-              className="font-display mb-6 text-[34px] leading-[1.15] font-bold tracking-[-0.015em] text-white lg:text-[46px]"
+              className="mb-6 text-[34px] leading-[1.15] font-bold tracking-[-0.015em] text-white lg:text-[46px]"
             >
               {ctaBlock.headline}
             </motion.h2>
@@ -268,13 +268,13 @@ export function SportsHighlightsAndCta() {
             <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-4">
               <Link
                 href={ctaBlock.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {ctaBlock.ctaLabel}
               </Link>
               <Link
                 href={ctaBlock.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] bg-[#223146] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md border border-[#38485D] bg-[#223146] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {ctaBlock.secondaryCtaLabel}
               </Link>

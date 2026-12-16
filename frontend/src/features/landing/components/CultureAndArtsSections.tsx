@@ -223,7 +223,7 @@ export function CultureAndArtsSections() {
               <span className="font-medium text-[#B98256]">Culture, Arts &amp; Sports</span>
             </nav>
 
-            <h1 className="font-display mb-6 text-[40px] leading-[1.1] font-bold tracking-[-0.02em] text-white sm:text-[52px] lg:text-[62px]">
+            <h1 className="mb-6 text-[40px] leading-[1.1] font-bold tracking-[-0.02em] text-white sm:text-[52px] lg:text-[62px]">
               {cultureHero.headline}
             </h1>
 
@@ -234,13 +234,13 @@ export function CultureAndArtsSections() {
             <div className="flex flex-wrap items-center gap-4">
               <a
                 href={cultureHero.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {cultureHero.ctaLabel}
               </a>
               <a
                 href={cultureHero.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8]/35 bg-transparent px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md border border-[#F4F0E8]/35 bg-transparent px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {cultureHero.secondaryCtaLabel}
               </a>
@@ -271,7 +271,7 @@ export function CultureAndArtsSections() {
               </motion.p>
               <motion.h2
                 variants={fadeUp}
-                className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
+                className="mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
               >
                 {culturalBlock.headline}
               </motion.h2>
@@ -329,7 +329,7 @@ export function CultureAndArtsSections() {
               transition={{ duration: 0.55, ease: EASE_OUT }}
               className="lg:col-span-7"
             >
-              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
+              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-md border border-[#E6E2DA] bg-[#142438]">
                 <img
                   src={culturalBlock.imageUrl}
                   alt={culturalBlock.imageAlt}
@@ -360,7 +360,7 @@ export function CultureAndArtsSections() {
               transition={{ duration: 0.55, ease: EASE_OUT }}
               className="order-2 lg:order-1 lg:col-span-6"
             >
-              <div className="group aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#38485D] bg-[#223146]">
+              <div className="group aspect-[4/3] w-full overflow-hidden rounded-md border border-[#38485D] bg-[#223146]">
                 <img
                   src={artsBlock.imageUrl}
                   alt={artsBlock.imageAlt}
@@ -385,7 +385,7 @@ export function CultureAndArtsSections() {
               </motion.p>
               <motion.h2
                 variants={fadeUp}
-                className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-white lg:text-[40px]"
+                className="mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-white lg:text-[40px]"
               >
                 {artsBlock.headline}
               </motion.h2>
@@ -427,7 +427,7 @@ export function CultureAndArtsSections() {
                 })}
               </motion.div>
 
-              <div className="mt-7 rounded-[2px] border border-[#38485D] bg-[#223146]/70 p-4">
+              <div className="mt-7 rounded-md border border-[#38485D] bg-[#223146]/70 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[14px] font-semibold text-white">{activeDiscipline.leadGroup}</p>
                   <span className="text-[12px] font-medium text-[#B98256]">{activeDiscipline.cadence}</span>

@@ -57,7 +57,7 @@ export function PastActivitiesArchiveSection() {
             </span>
             <h2
               id="past-archive-heading"
-              className="font-display mt-1 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+              className="mt-1 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
               {archiveBlock.headline}
             </h2>
@@ -78,7 +78,7 @@ export function PastActivitiesArchiveSection() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search past events..."
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-white py-2 pr-3 pl-9 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               />
             </div>
 
@@ -90,7 +90,7 @@ export function PastActivitiesArchiveSection() {
                 id="arch-year"
                 value={yearFilter}
                 onChange={(e) => setYearFilter(e.target.value as 'all' | '2026' | '2025')}
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
                 {YEARS.map((y) => (
                   <option key={y} value={y}>
@@ -110,7 +110,7 @@ export function PastActivitiesArchiveSection() {
                 onChange={(e) =>
                   setCategoryFilter(e.target.value as 'all' | PastArchiveCategory)
                 }
-                className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                className="w-full rounded-md border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -142,15 +142,15 @@ export function PastActivitiesArchiveSection() {
         {filteredItems.length === 0 ? (
           <div
             role="status"
-            className="mt-8 rounded-[2px] border border-[#E6E2DA] bg-white px-6 py-12 text-center"
+            className="mt-8 rounded-md border border-[#E6E2DA] bg-white px-6 py-12 text-center"
           >
-            <p className="font-display text-[22px] text-[#142438]">
+            <p className="text-[22px] text-[#142438]">
               No past highlights match your filters.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="pressable mt-4 inline-flex rounded-[2px] bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+              className="pressable mt-4 inline-flex rounded-md bg-[#142438] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
             >
               Show All Past Activities
             </button>
@@ -160,7 +160,7 @@ export function PastActivitiesArchiveSection() {
             {filteredItems.map((item) => (
               <article
                 key={item.id}
-                className="group flex flex-col overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-white"
+                className="group flex flex-col overflow-hidden rounded-md border border-[#E6E2DA] bg-white"
               >
                 <div className="overflow-hidden">
                   <img
@@ -177,7 +177,7 @@ export function PastActivitiesArchiveSection() {
                   >
                     {item.category} · {item.dateLabel}
                   </span>
-                  <h3 className="font-display text-[22px] leading-[28px] font-medium text-[#142438]">
+                  <h3 className="text-[22px] leading-[28px] font-medium text-[#142438]">
                     {item.title}
                   </h3>
                   <p className="mt-1 text-[14px] leading-[22px] text-[#667085]">{item.summary}</p>

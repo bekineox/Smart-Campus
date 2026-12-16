@@ -59,12 +59,12 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
                 <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#FFEDE3]">
                   {event.category}
                 </span>
-                <span className="rounded-[2px] bg-[#DEF7E8] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+                <span className="rounded-md bg-[#DEF7E8] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
                   {event.status}
                 </span>
               </div>
 
-              <h1 className="font-display text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white md:text-[56px] md:leading-[62px]">
+              <h1 className="text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white md:text-[56px] md:leading-[62px]">
                 {event.title}
               </h1>
 
@@ -73,7 +73,7 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
               </p>
             </div>
 
-            <div className="flex flex-col gap-2 rounded-[2px] border border-[#38485D] bg-[#223146]/95 p-6 lg:col-span-4">
+            <div className="flex flex-col gap-2 rounded-md border border-[#38485D] bg-[#223146]/95 p-6 lg:col-span-4">
               <p className="text-[14px] leading-[22px] tabular-nums text-[#F4F0E8]">
                 Date &amp; Time: {event.dateLabel} · {event.timeLabel}
               </p>
@@ -83,7 +83,7 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
               </p>
               <a
                 href="#event-registration"
-                className="pressable mt-2 inline-flex w-full items-center justify-center rounded-[2px] bg-[#B98256] px-6 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable mt-2 inline-flex w-full items-center justify-center rounded-md bg-[#B98256] px-6 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 Register for Event
               </a>
@@ -100,7 +100,7 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
               Event Overview
             </span>
-            <h2 className="font-display text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]">
+            <h2 className="text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]">
               About this gathering
             </h2>
             <p className="text-pretty text-[17px] leading-[28px] text-[#223146]">
@@ -142,11 +142,11 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
           </div>
 
           {/* Session Timeline */}
-          <aside className="rounded-[2px] border border-[#E6E2DA] bg-white p-7 lg:col-span-5">
+          <aside className="rounded-md border border-[#E6E2DA] bg-white p-7 lg:col-span-5">
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#364B41]">
               Program Schedule
             </span>
-            <h2 className="font-display mt-1 mb-6 text-[24px] leading-[30px] font-medium text-[#142438]">
+            <h2 className="mt-1 mb-6 text-[24px] leading-[30px] font-medium text-[#142438]">
               Session Timeline
             </h2>
 

@@ -83,14 +83,14 @@ export function ActivitiesGetInvolvedAndPast() {
             <motion.h2
               id="get-involved-heading"
               variants={fadeUp}
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-white md:text-[40px] md:leading-[46px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-white md:text-[40px] md:leading-[46px]"
             >
               {block.headline}
             </motion.h2>
             <motion.div variants={fadeUp} className="pt-2">
               <Link
                 href={block.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
                 {block.ctaLabel}
               </Link>
@@ -135,7 +135,7 @@ export function ActivitiesGetInvolvedAndPast() {
               </span>
               <h2
                 id="past-preview-heading"
-                className="font-display text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
+                className="text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
               >
                 Past activities &amp; highlights.
               </h2>
@@ -143,7 +143,7 @@ export function ActivitiesGetInvolvedAndPast() {
 
             <Link
               href="/activities/past"
-              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-3 text-[14px] font-medium text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+              className="pressable inline-flex items-center justify-center rounded-md border border-[#142438] px-6 py-3 text-[14px] font-medium text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
             >
               Explore Past Activities
             </Link>
@@ -151,7 +151,7 @@ export function ActivitiesGetInvolvedAndPast() {
 
           <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <article className="group flex flex-col gap-3 lg:col-span-7">
-              <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA]">
+              <div className="overflow-hidden rounded-md border border-[#E6E2DA]">
                 <img
                   src={previewPrimary.image}
                   alt={previewPrimary.imageAlt}
@@ -161,7 +161,7 @@ export function ActivitiesGetInvolvedAndPast() {
               <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                 {previewPrimary.dateLabel} · Cultural Showcase
               </span>
-              <h3 className="font-display text-[24px] leading-[30px] font-medium text-[#142438]">
+              <h3 className="text-[24px] leading-[30px] font-medium text-[#142438]">
                 {previewPrimary.title}
               </h3>
               <p className="text-[14px] leading-[22px] text-[#223146]">{previewPrimary.summary}</p>
@@ -175,7 +175,7 @@ export function ActivitiesGetInvolvedAndPast() {
             </article>
 
             <article className="group flex flex-col gap-3 lg:col-span-5">
-              <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA]">
+              <div className="overflow-hidden rounded-md border border-[#E6E2DA]">
                 <img
                   src={previewSecondary.image}
                   alt={previewSecondary.imageAlt}
@@ -185,7 +185,7 @@ export function ActivitiesGetInvolvedAndPast() {
               <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#364B41]">
                 {previewSecondary.dateLabel} · Arts &amp; Creative
               </span>
-              <h3 className="font-display text-[24px] leading-[30px] font-medium text-[#142438]">
+              <h3 className="text-[24px] leading-[30px] font-medium text-[#142438]">
                 {previewSecondary.title}
               </h3>
               <p className="text-[14px] leading-[22px] text-[#223146]">{previewSecondary.summary}</p>
@@ -213,7 +213,7 @@ export function ActivitiesGetInvolvedAndPast() {
           <motion.span variants={fadeUp} className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
           <motion.h2
             variants={fadeUp}
-            className="font-display text-balance text-[30px] leading-[1.14] font-medium tracking-[-0.02em] text-white md:text-[48px] md:leading-[54px]"
+            className="text-balance text-[30px] leading-[1.14] font-medium tracking-[-0.02em] text-white md:text-[48px] md:leading-[54px]"
           >
             {block.subheadline}
           </motion.h2>
@@ -223,7 +223,7 @@ export function ActivitiesGetInvolvedAndPast() {
           <motion.a
             variants={fadeUp}
             href={block.secondaryCtaHref}
-            className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-10 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-10 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
             {block.secondaryCtaLabel}
           </motion.a>

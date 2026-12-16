@@ -59,7 +59,7 @@ export function ClubsMembershipAndCta() {
           </span>
           <h2
             id="how-to-join-heading"
-            className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
             {membershipBlock.headline}
           </h2>

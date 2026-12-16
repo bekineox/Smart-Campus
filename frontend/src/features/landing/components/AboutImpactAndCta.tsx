@@ -77,7 +77,7 @@ export function AboutImpactAndCta({
               </span>
               <h2
                 id="impact-heading"
-                className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+                className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
                 {impactBlock.headline}
               </h2>
@@ -89,7 +89,7 @@ export function AboutImpactAndCta({
             </div>
           </div>
 
-          <figure className="overflow-hidden rounded-[2px]">
+          <figure className="overflow-hidden rounded-md">
             <img
               src={impactBlock.imageUrl}
               alt={impactBlock.imageAlt}
@@ -100,7 +100,7 @@ export function AboutImpactAndCta({
           <div className="grid grid-cols-1 gap-8 border-t border-[#E6E2DA] pt-6 md:grid-cols-3">
             {(impactBlock.meta?.items ?? DEFAULT_ABOUT_IMPACT.meta.items).slice(0, 2).map((stat) => (
               <div key={stat.id} className="flex flex-col gap-1">
-                <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]">
+                <span className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]">
                   {stat.title}
                 </span>
                 <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
@@ -111,7 +111,7 @@ export function AboutImpactAndCta({
             ))}
 
             <div className="flex flex-col gap-1">
-              <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] tabular-nums text-[#142438] md:text-[32px] md:leading-[38px]">
+              <span className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] tabular-nums text-[#142438] md:text-[32px] md:leading-[38px]">
                 {resolvedIssuesCount} Resolved
               </span>
               <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
@@ -142,7 +142,7 @@ export function AboutImpactAndCta({
           <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
           <h2
             id="about-join-heading"
-            className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
+            className="text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
           >
             {joinBlock.headline}
           </h2>
@@ -152,13 +152,13 @@ export function AboutImpactAndCta({
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
               href={joinBlock.ctaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
               {joinBlock.ctaLabel}
             </Link>
             <Link
               href={joinBlock.secondaryCtaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
+              className="pressable inline-flex items-center justify-center rounded-md border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
             >
               {joinBlock.secondaryCtaLabel}
             </Link>

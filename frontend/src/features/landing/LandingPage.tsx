@@ -47,7 +47,7 @@ export function LandingPage() {
         }
       })
       .catch(() => {
-        // Retain static editorial defaults when offline or during unit tests
+        // Retain static defaults when offline or during unit tests
       });
 
     return () => {
@@ -62,7 +62,10 @@ export function LandingPage() {
           <LandingHeader />
 
           <main>
-            <UnionHeroSection />
+            <UnionHeroSection
+              openIssuesCount={openIssuesCount}
+              resolvedIssuesCount={resolvedIssuesCount}
+            />
             <UnionAboutSection />
             <CommunityClubsSection />
             <RepresentationSection
