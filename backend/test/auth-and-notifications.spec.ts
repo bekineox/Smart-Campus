@@ -198,4 +198,176 @@ describe('Auth & Notifications NestJS modules', () => {
       else process.env.PASSWORD_RESET_WEBHOOK_URL = prevWebhook;
     }
   });
+
+  it('performs atomic refresh rotation without exposing raw tokens in JSON and revokes on race/reuse', async () => {
+    const userRecord = {
+      id: 'stu-1',
+      email: 'student@amu.edu.et',
+      name: 'Student',
+      role: 'STUDENT',
+      departmentId: null,
+      isManager: false,
+      isActive: true,
+      tokenVersion: 0,
+    };
+
+    const txRefreshFindUnique = jest.fn();
+    const txRefreshUpdateMany = jest.fn();
+    const txRefreshUpdate = jest.fn().mockResolvedValue({});
+    const txUserUpdate = jest.fn().mockResolvedValue({});
+    const prismaMock = {
+      $transaction: jest.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+        cb({
+          refreshToken: {
+            findUnique: txRefreshFindUnique,
+            updateMany: txRefreshUpdateMany,
+            update: txRefreshUpdate,
+          },
+          user: { update: txUserUpdate },
+        }),
+      ),
+    };
+
+    const setAuthCookies = jest.fn();
+    const clearAuthCookies = jest.fn();
+    const generateTokenPair = jest.fn().mockResolvedValue({
+      accessToken: 'new-access-jwt',
+      refreshToken: 'new-refresh-opaque',
+      refreshTokenId: 'rt-2',
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        { provide: PrismaService, useValue: prismaMock },
+        {
+          provide: AuthTokenService,
+          useValue: {
+            hashRefreshToken: jest.fn().mockReturnValue('hashed-rt-1'),
+            generateTokenPair,
+            setAuthCookies,
+            clearAuthCookies,
+            serializeAuthUser: (u: typeof userRecord) => ({
+              id: u.id,
+              email: u.email,
+              name: u.name,
+              role: u.role,
+              departmentId: u.departmentId,
+              isManager: u.isManager,
+            }),
+          },
+        },
+        { provide: PasswordResetService, useValue: {} },
+        { provide: BuildingWatchService, useValue: {} },
+        { provide: NotificationPreferencesService, useValue: {} },
+        { provide: NotificationsService, useValue: {} },
+      ],
+    }).compile();
+
+    const authService = moduleRef.get(AuthService);
+    const req = {
+      headers: {},
+      cookies: { sc_refresh_token: 'raw-rt-1' },
+      ip: '127.0.0.1',
+    } as any;
+    const res = {} as any;
+
+    // 1) Happy path: atomic claim succeeds, returns ONLY { user }, sets cookies
+    txRefreshFindUnique.mockResolvedValueOnce({
+      id: 'rt-1',
+      userId: 'stu-1',
+      revokedAt: null,
+      expiresAt: new Date(Date.now() + 60_000),
+      user: userRecord,
+    });
+    txRefreshUpdateMany.mockResolvedValueOnce({ count: 1 });
+
+    const okResult = await authService.refresh({}, req, res);
+    expect(okResult).toEqual({
+      user: {
+        id: 'stu-1',
+        email: 'student@amu.edu.et',
+        name: 'Student',
+        role: 'STUDENT',
+        departmentId: null,
+        isManager: false,
+      },
+    });
+    expect(okResult).not.toHaveProperty('accessToken');
+    expect(okResult).not.toHaveProperty('refreshToken');
+    expect(setAuthCookies).toHaveBeenCalledTimes(1);
+
+    // 2) Concurrent race condition (claimed.count === 0): revokes all sessions & increments tokenVersion
+    txRefreshFindUnique.mockResolvedValueOnce({
+      id: 'rt-1',
+      userId: 'stu-1',
+      revokedAt: null,
+      expiresAt: new Date(Date.now() + 60_000),
+      user: userRecord,
+    });
+    txRefreshUpdateMany
+      .mockResolvedValueOnce({ count: 0 }) // lost race on claim
+      .mockResolvedValueOnce({ count: 2 }); // revoke all active tokens
+
+    await expect(authService.refresh({}, req, res)).rejects.toThrow(UnauthorizedException);
+    expect(txUserUpdate).toHaveBeenCalledWith({
+      where: { id: 'stu-1' },
+      data: { tokenVersion: { increment: 1 } },
+    });
+    expect(clearAuthCookies).toHaveBeenCalled();
+    expect(generateTokenPair).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves loginHistory and audits when logoutAllDevices revokes sessions', async () => {
+    const userUpdate = jest.fn().mockResolvedValue({});
+    const loginHistoryDeleteMany = jest.fn();
+    const createAuditLog = jest.fn().mockResolvedValue({});
+    const clearAuthCookies = jest.fn();
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        {
+          provide: PrismaService,
+          useValue: {
+            user: { update: userUpdate },
+            loginHistory: { deleteMany: loginHistoryDeleteMany },
+          },
+        },
+        {
+          provide: AuthTokenService,
+          useValue: { clearAuthCookies },
+        },
+        { provide: PasswordResetService, useValue: {} },
+        { provide: BuildingWatchService, useValue: {} },
+        { provide: NotificationPreferencesService, useValue: {} },
+        { provide: NotificationsService, useValue: {} },
+        { provide: AuditService, useValue: { createAuditLog } },
+      ],
+    }).compile();
+
+    const authService = moduleRef.get(AuthService);
+    const result = await authService.logoutAllDevices(
+      {
+        id: 'stu-1',
+        email: 'student@amu.edu.et',
+        name: 'Student',
+        role: 'STUDENT',
+      },
+      { headers: {}, ip: '127.0.0.1' } as any,
+      {} as any,
+    );
+
+    expect(result).toEqual({ success: true });
+    expect(userUpdate).toHaveBeenCalled();
+    expect(loginHistoryDeleteMany).not.toHaveBeenCalled();
+    expect(createAuditLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'auth.logout_all_devices',
+        targetType: 'User',
+        targetId: 'stu-1',
+      }),
+    );
+    expect(clearAuthCookies).toHaveBeenCalled();
+  });
 });

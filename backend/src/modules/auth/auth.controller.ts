@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Patch,
@@ -38,6 +39,7 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('login')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.OK)
   login(
     @Body(new ZodValidationPipe(LoginSchema)) body: LoginDto,
@@ -51,6 +53,7 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 8, ttl: 60_000 } })
   @Post('register')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.CREATED)
   register(
     @Body(new ZodValidationPipe(RegisterSchema)) body: RegisterDto,
@@ -64,6 +67,7 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('google')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.OK)
   googleLogin(
     @Body() body: { token?: unknown },
@@ -74,7 +78,10 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('refresh')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.OK)
   refresh(
     @Body() body: unknown,
@@ -85,7 +92,10 @@ export class AuthController {
   }
 
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('logout')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.OK)
   logout(
     @Body() body: unknown,
@@ -95,7 +105,10 @@ export class AuthController {
     return this.authService.logout(body, req, res);
   }
 
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('logout-all-devices')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(HttpStatus.OK)
   logoutAllDevices(
     @CurrentUser() user: AuthenticatedUser,
@@ -144,6 +157,7 @@ export class AuthController {
   }
 
   @Get('profile')
+  @Header('Cache-Control', 'no-store')
   getProfile(@CurrentUser() user: AuthenticatedUser) {
     return this.authService.getProfile(user);
   }
@@ -158,6 +172,7 @@ export class AuthController {
   }
 
   @Get('security-info')
+  @Header('Cache-Control', 'no-store')
   getSecurityInfo(@CurrentUser() user: AuthenticatedUser) {
     return this.authService.getSecurityInfo(user.id);
   }

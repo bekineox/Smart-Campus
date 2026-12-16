@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { createHmac, randomBytes } from 'crypto';
 import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
@@ -63,6 +64,7 @@ export class AuthTokenService {
     user: { id: string; email: string; role: Role; tokenVersion?: number },
     ipAddress?: string,
     userAgent?: string,
+    db: Prisma.TransactionClient | PrismaService = this.prisma,
   ) {
     const payload: JwtPayload = {
       email: user.email,
@@ -72,6 +74,7 @@ export class AuthTokenService {
     };
 
     const accessToken = jwt.sign(payload, this.getJwtSecret(), {
+      algorithm: 'HS256',
       expiresIn: ACCESS_TOKEN_TTL_SECONDS,
     });
 
@@ -79,7 +82,7 @@ export class AuthTokenService {
     const refreshTokenHash = this.hashRefreshToken(refreshTokenPlain);
     const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
 
-    const stored = await this.prisma.refreshToken.create({
+    const stored = await db.refreshToken.create({
       data: {
         tokenHash: refreshTokenHash,
         userId: user.id,

@@ -30,6 +30,7 @@ import {
 } from '@smart-campus/shared';
 import { z } from 'zod';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { AuditService } from '../../common/services/audit.service';
 import { getClientIp, getUserAgent } from '../../common/utils/request-meta';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BuildingWatchService } from '../issues/building-watch.service';
@@ -66,6 +67,7 @@ export class AuthService {
     private readonly notificationPreferencesService: NotificationPreferencesService,
     private readonly notificationsService: NotificationsService,
     @Optional() private readonly jwtAuthGuard?: JwtAuthGuard,
+    @Optional() private readonly auditService?: AuditService,
   ) {}
 
   private getGoogleClientId(): string | undefined {
@@ -345,61 +347,96 @@ export class AuthService {
     }
 
     const tokenHash = this.tokenService.hashRefreshToken(refreshToken!);
-    const tokenRecord = await this.prisma.refreshToken.findUnique({
-      where: { tokenHash },
-      include: { user: true },
-    });
-
-    if (!tokenRecord) {
-      fail('Invalid refresh token');
-    }
-
-    if (tokenRecord!.revokedAt !== null) {
-      await this.prisma.refreshToken.updateMany({
-        where: { userId: tokenRecord!.userId, revokedAt: null },
-        data: { revokedAt: new Date() },
-      });
-      fail('Token reuse detected. All sessions revoked.');
-    }
-
-    if (new Date() > tokenRecord!.expiresAt) {
-      await this.prisma.refreshToken.update({
-        where: { id: tokenRecord!.id },
-        data: { revokedAt: new Date() },
-      });
-      fail('Refresh token expired');
-    }
-
-    const user = tokenRecord!.user;
-    if (!user) {
-      fail('User not found');
-    }
-
-    if (user.isActive === false) {
-      await this.prisma.refreshToken.updateMany({
-        where: { userId: tokenRecord!.userId, revokedAt: null },
-        data: { revokedAt: new Date() },
-      });
-      fail('This account has been suspended.');
-    }
-
     const ipAddress = getClientIp(req);
     const userAgent = getUserAgent(req) || undefined;
-    const newTokenPair = await this.tokenService.generateTokenPair(user, ipAddress, userAgent);
+    const now = new Date();
 
-    await this.prisma.refreshToken.update({
-      where: { id: tokenRecord!.id },
-      data: {
-        revokedAt: new Date(),
-        replacedByTokenId: newTokenPair.refreshTokenId,
-      },
+    const rotationResult = await this.prisma.$transaction(async (tx) => {
+      const tokenRecord = await tx.refreshToken.findUnique({
+        where: { tokenHash },
+        include: { user: true },
+      });
+
+      if (!tokenRecord) {
+        return { ok: false as const, error: 'Invalid refresh token' };
+      }
+
+      if (tokenRecord.revokedAt !== null) {
+        await tx.refreshToken.updateMany({
+          where: { userId: tokenRecord.userId, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        await tx.user.update({
+          where: { id: tokenRecord.userId },
+          data: { tokenVersion: { increment: 1 } },
+        });
+        return { ok: false as const, error: 'Token reuse detected. All sessions revoked.' };
+      }
+
+      if (now > tokenRecord.expiresAt) {
+        await tx.refreshToken.updateMany({
+          where: { id: tokenRecord.id, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        return { ok: false as const, error: 'Refresh token expired' };
+      }
+
+      const user = tokenRecord.user;
+      if (!user) {
+        return { ok: false as const, error: 'User not found' };
+      }
+
+      if (user.isActive === false) {
+        await tx.refreshToken.updateMany({
+          where: { userId: tokenRecord.userId, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        return { ok: false as const, error: 'This account has been suspended.' };
+      }
+
+      const claimed = await tx.refreshToken.updateMany({
+        where: { id: tokenRecord.id, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      if (claimed.count !== 1) {
+        await tx.refreshToken.updateMany({
+          where: { userId: tokenRecord.userId, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        await tx.user.update({
+          where: { id: tokenRecord.userId },
+          data: { tokenVersion: { increment: 1 } },
+        });
+        return { ok: false as const, error: 'Token reuse detected. All sessions revoked.' };
+      }
+
+      const newTokenPair = await this.tokenService.generateTokenPair(
+        user,
+        ipAddress,
+        userAgent,
+        tx,
+      );
+
+      await tx.refreshToken.update({
+        where: { id: tokenRecord.id },
+        data: { replacedByTokenId: newTokenPair.refreshTokenId },
+      });
+
+      return {
+        ok: true as const,
+        user,
+        tokens: newTokenPair,
+      };
     });
 
-    this.tokenService.setAuthCookies(res, newTokenPair, req);
+    if (!rotationResult.ok) {
+      fail(rotationResult.error);
+    }
+
+    const okResult = rotationResult as Extract<typeof rotationResult, { ok: true }>;
+    this.tokenService.setAuthCookies(res, okResult.tokens, req);
     return {
-      accessToken: newTokenPair.accessToken,
-      refreshToken: newTokenPair.refreshToken,
-      user: this.tokenService.serializeAuthUser(user),
+      user: this.tokenService.serializeAuthUser(okResult.user),
     };
   }
 
@@ -446,7 +483,14 @@ export class AuthService {
       },
     });
 
-    await this.prisma.loginHistory.deleteMany({ where: { userId: user.id } });
+    await this.auditService?.createAuditLog({
+      req,
+      actor: user,
+      action: 'auth.logout_all_devices',
+      targetType: 'User',
+      targetId: user.id,
+    });
+
     this.tokenService.clearAuthCookies(res, req);
     return { success: true };
   }
