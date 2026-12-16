@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Loader2, RotateCcw, Save } from 'lucide-react';
+import { ArrowUpRight, Eye, EyeOff, Loader2, RotateCcw, Save } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,12 @@ import {
   UNION_PAGE_SECTIONS,
 } from '@/features/union-cms/catalog-defaults';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import {
+  StudioRichTextarea,
+  StudioSearchInput,
+  StudioWorkspaceNav,
+} from '@/features/union-cms/components/StudioUiPrimitives';
+import { cn } from '@/lib/utils';
 
 interface BlockFormState {
   eyebrow: string;
@@ -63,6 +69,9 @@ export default function UnionStudioPagesEditor() {
   const [form, setForm] = useState<BlockFormState>(() =>
     toFormState(UNION_PAGE_SECTIONS[0], null)
   );
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'custom' | 'default'>('all');
+  const [showPreview, setShowPreview] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
@@ -102,6 +111,23 @@ export default function UnionStudioPagesEditor() {
       active = false;
     };
   }, [toast]);
+
+  const filteredSections = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return UNION_PAGE_SECTIONS.filter((sec) => {
+      const isCustomized = savedBlocks.some(
+        (b) => b.pageKey === sec.pageKey && b.sectionKey === sec.sectionKey
+      );
+      if (statusFilter === 'custom' && !isCustomized) return false;
+      if (statusFilter === 'default' && isCustomized) return false;
+      if (!q) return true;
+      return (
+        sec.pageLabel.toLowerCase().includes(q) ||
+        sec.sectionLabel.toLowerCase().includes(q) ||
+        sec.pageKey.toLowerCase().includes(q)
+      );
+    });
+  }, [savedBlocks, searchQuery, statusFilter]);
 
   const handleSelectSection = (def: PageSectionDefault) => {
     setSelectedKey(`${def.pageKey}:${def.sectionKey}`);
@@ -183,48 +209,104 @@ export default function UnionStudioPagesEditor() {
         subtitle="Edit hero photography, headlines, and calls to action across all public Student Union pages"
       />
       <PageContainer>
+        <StudioWorkspaceNav
+          publicHref={selectedDefault.publicHref}
+          publicLabel={`Preview ${selectedDefault.pageLabel}`}
+        />
+
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Section Picker (4 cols) */}
-          <aside className="rounded-xl border border-border bg-card p-4 lg:col-span-4">
-            <h2 className="px-2 pb-3 text-sm font-semibold text-foreground">
-              Public Site Sections ({UNION_PAGE_SECTIONS.length})
-            </h2>
+          <aside className="rounded-xl border border-border bg-card p-4 lg:col-span-4 lg:sticky lg:top-20">
+            <div className="space-y-3 border-b border-border pb-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-foreground">
+                  Public Site Sections ({UNION_PAGE_SECTIONS.length})
+                </h2>
+                <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+                  {savedBlocks.length} custom
+                </span>
+              </div>
+
+              <StudioSearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Search pages or sections..."
+                ariaLabel="Filter public site sections"
+              />
+
+              <div className="flex gap-1">
+                {(['all', 'custom', 'default'] as const).map((tabKey) => (
+                  <button
+                    key={tabKey}
+                    type="button"
+                    onClick={() => setStatusFilter(tabKey)}
+                    className={cn(
+                      'flex-1 rounded-md px-2 py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer',
+                      statusFilter === tabKey
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted/60 text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {tabKey}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {isLoading ? (
               <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Loading sections...
               </div>
+            ) : filteredSections.length === 0 ? (
+              <p className="py-8 text-center text-xs text-muted-foreground">
+                No sections match this filter.
+              </p>
             ) : (
-              <div className="space-y-1.5">
-                {UNION_PAGE_SECTIONS.map((sec) => {
+              <div className="mt-3 max-h-[540px] space-y-1.5 overflow-y-auto pr-1">
+                {filteredSections.map((sec) => {
                   const key = `${sec.pageKey}:${sec.sectionKey}`;
                   const isSelected = key === selectedKey;
-                  const isCustomized = savedBlocks.some(
+                  const savedOverride = savedBlocks.find(
                     (b) => b.pageKey === sec.pageKey && b.sectionKey === sec.sectionKey
                   );
+                  const isCustomized = Boolean(savedOverride);
+                  const thumbUrl = savedOverride?.imageUrl || sec.imageUrl;
+
                   return (
                     <button
                       key={key}
                       type="button"
                       onClick={() => handleSelectSection(sec)}
-                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition-colors cursor-pointer ${
+                      className={cn(
+                        'flex w-full items-center justify-between gap-2.5 rounded-lg border px-2.5 py-2 text-left text-sm transition-all cursor-pointer',
                         isSelected
-                          ? 'bg-primary text-primary-foreground'
-                          : 'text-foreground hover:bg-muted'
-                      }`}
+                          ? 'border-primary bg-primary text-primary-foreground shadow-xs'
+                          : 'border-transparent text-foreground hover:border-border hover:bg-muted/60'
+                      )}
                     >
-                      <div>
-                        <span className="block font-medium">{sec.pageLabel}</span>
-                        <span
-                          className={`block text-xs ${
-                            isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'
-                          }`}
-                        >
-                          {sec.sectionLabel}
-                        </span>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <img
+                          src={thumbUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-9 w-12 shrink-0 rounded object-cover border border-black/10"
+                        />
+                        <div className="min-w-0">
+                          <span className="block truncate font-medium">{sec.pageLabel}</span>
+                          <span
+                            className={cn(
+                              'block truncate text-xs',
+                              isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'
+                            )}
+                          >
+                            {sec.sectionLabel}
+                          </span>
+                        </div>
                       </div>
                       <span
-                        className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                        className={cn(
+                          'shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold uppercase',
                           isCustomized
                             ? isSelected
                               ? 'bg-white/20 text-white'
@@ -232,7 +314,7 @@ export default function UnionStudioPagesEditor() {
                             : isSelected
                               ? 'bg-white/10 text-white/80'
                               : 'bg-muted text-muted-foreground'
-                        }`}
+                        )}
                       >
                         {isCustomized ? 'Custom' : 'Default'}
                       </span>
@@ -243,165 +325,241 @@ export default function UnionStudioPagesEditor() {
             )}
           </aside>
 
-          {/* Right Form & Photo Editor (8 cols) */}
-          <div className="rounded-xl border border-border bg-card p-6 lg:col-span-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                  {selectedDefault.pageKey} · {selectedDefault.sectionKey}
-                </span>
-                <h1 className="text-xl font-bold text-foreground">
-                  {selectedDefault.pageLabel} — {selectedDefault.sectionLabel}
-                </h1>
-              </div>
+          {/* Right Form, Live Preview & Photo Editor (8 cols) */}
+          <div className="space-y-6 lg:col-span-8">
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    {selectedDefault.pageKey} · {selectedDefault.sectionKey}
+                  </span>
+                  <h1 className="text-xl font-bold text-foreground">
+                    {selectedDefault.pageLabel} — {selectedDefault.sectionLabel}
+                  </h1>
+                </div>
 
-              <div className="flex items-center gap-2">
-                <Link
-                  href={selectedDefault.publicHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
-                >
-                  <span>Open Live Page</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                {matchedSaved && (
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => setResetOpen(true)}
+                    onClick={() => setShowPreview((p) => !p)}
                   >
-                    <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                    Reset to Default
+                    {showPreview ? (
+                      <>
+                        <EyeOff className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                        Hide Preview
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                        Live Preview
+                      </>
+                    )}
                   </Button>
-                )}
-              </div>
-            </div>
-
-            <form onSubmit={handleSave} className="mt-6 space-y-5">
-              <StudioPhotoField
-                idPrefix="block-photo"
-                label="Section / Banner Photo"
-                aspectHint={selectedDefault.aspectHint}
-                imageUrl={form.imageUrl}
-                imagePublicId={form.imagePublicId}
-                imageAlt={form.imageAlt}
-                onChange={(next) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    imageUrl: next.imageUrl,
-                    imagePublicId: next.imagePublicId,
-                    imageAlt: next.imageAlt ?? prev.imageAlt,
-                  }))
-                }
-              />
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="block-eyebrow">Eyebrow / Kicker Label</Label>
-                  <Input
-                    id="block-eyebrow"
-                    value={form.eyebrow}
-                    onChange={(e) => setForm((p) => ({ ...p, eyebrow: e.target.value }))}
-                    className="mt-1.5"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="block-headline">Main Headline</Label>
-                  <Input
-                    id="block-headline"
-                    value={form.headline}
-                    onChange={(e) => setForm((p) => ({ ...p, headline: e.target.value }))}
-                    className="mt-1.5"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="block-subheadline">Subheadline</Label>
-                <Textarea
-                  id="block-subheadline"
-                  rows={2}
-                  value={form.subheadline}
-                  onChange={(e) => setForm((p) => ({ ...p, subheadline: e.target.value }))}
-                  className="mt-1.5"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="block-body">Body Description</Label>
-                <Textarea
-                  id="block-body"
-                  rows={3}
-                  value={form.body}
-                  onChange={(e) => setForm((p) => ({ ...p, body: e.target.value }))}
-                  className="mt-1.5"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="block-cta-label">Primary Button Label</Label>
-                  <Input
-                    id="block-cta-label"
-                    value={form.ctaLabel}
-                    onChange={(e) => setForm((p) => ({ ...p, ctaLabel: e.target.value }))}
-                    className="mt-1.5"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="block-cta-href">Primary Button Destination</Label>
-                  <Input
-                    id="block-cta-href"
-                    value={form.ctaHref}
-                    onChange={(e) => setForm((p) => ({ ...p, ctaHref: e.target.value }))}
-                    className="mt-1.5"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="block-cta2-label">Secondary Button Label (Optional)</Label>
-                  <Input
-                    id="block-cta2-label"
-                    value={form.secondaryCtaLabel}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, secondaryCtaLabel: e.target.value }))
-                    }
-                    className="mt-1.5"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="block-cta2-href">Secondary Button Link (Optional)</Label>
-                  <Input
-                    id="block-cta2-href"
-                    value={form.secondaryCtaHref}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, secondaryCtaHref: e.target.value }))
-                    }
-                    className="mt-1.5"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end border-t border-border pt-4">
-                <Button type="submit" disabled={isSaving}>
-                  {isSaving ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-                      Saving Section...
-                    </>
-                  ) : (
-                    <>
-                      <Save className="mr-2 h-4 w-4" aria-hidden="true" />
-                      Save Section Changes
-                    </>
+                  <Link
+                    href={selectedDefault.publicHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                  >
+                    <span>Open Live Page</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  {matchedSaved && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setResetOpen(true)}
+                    >
+                      <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                      Reset to Default
+                    </Button>
                   )}
-                </Button>
+                </div>
               </div>
-            </form>
+
+              {/* Live Public Site Hero/Section Preview */}
+              {showPreview && (
+                <div className="mt-5 overflow-hidden rounded-lg border border-[#38485D] bg-[#142438] text-white shadow-sm">
+                  <div className="relative flex min-h-[210px] items-end p-6">
+                    {form.imageUrl && (
+                      <img
+                        src={form.imageUrl}
+                        alt={form.imageAlt || form.headline}
+                        className="absolute inset-0 h-full w-full object-cover opacity-65"
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/45"
+                    />
+                    <div className="relative z-10 max-w-2xl space-y-2">
+                      <span className="inline-block text-[10px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+                        LIVE PREVIEW · {form.eyebrow || selectedDefault.eyebrow}
+                      </span>
+                      <p className="font-display text-xl leading-tight font-medium text-white sm:text-2xl">
+                        {form.headline || 'Headline preview'}
+                      </p>
+                      {form.subheadline && (
+                        <p className="line-clamp-2 text-xs leading-relaxed text-[#F4F0E8]/90">
+                          {form.subheadline}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {form.ctaLabel && (
+                          <span className="inline-flex items-center rounded-[2px] bg-[#B98256] px-3 py-1 text-[11px] font-medium text-[#142438]">
+                            {form.ctaLabel}
+                          </span>
+                        )}
+                        {form.secondaryCtaLabel && (
+                          <span className="inline-flex items-center rounded-[2px] border border-[#F4F0E8]/60 px-3 py-1 text-[11px] font-medium text-white">
+                            {form.secondaryCtaLabel}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleSave} className="mt-6 space-y-5">
+                <StudioPhotoField
+                  idPrefix="block-photo"
+                  label="Section / Banner Photo"
+                  aspectHint={selectedDefault.aspectHint}
+                  imageUrl={form.imageUrl}
+                  imagePublicId={form.imagePublicId}
+                  imageAlt={form.imageAlt}
+                  onChange={(next) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      imageUrl: next.imageUrl,
+                      imagePublicId: next.imagePublicId,
+                      imageAlt: next.imageAlt ?? prev.imageAlt,
+                    }))
+                  }
+                />
+
+                <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Editorial Text &amp; Messaging
+                  </h2>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor="block-eyebrow">Eyebrow / Kicker Label</Label>
+                      <Input
+                        id="block-eyebrow"
+                        value={form.eyebrow}
+                        onChange={(e) => setForm((p) => ({ ...p, eyebrow: e.target.value }))}
+                        className="mt-1.5 bg-background"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="block-headline">Main Headline</Label>
+                      <Input
+                        id="block-headline"
+                        value={form.headline}
+                        onChange={(e) => setForm((p) => ({ ...p, headline: e.target.value }))}
+                        className="mt-1.5 bg-background"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="block-subheadline">Subheadline</Label>
+                    <Textarea
+                      id="block-subheadline"
+                      rows={2}
+                      value={form.subheadline}
+                      onChange={(e) => setForm((p) => ({ ...p, subheadline: e.target.value }))}
+                      className="mt-1.5 bg-background"
+                    />
+                  </div>
+
+                  <StudioRichTextarea
+                    id="block-body"
+                    label="Body Description"
+                    rows={3}
+                    value={form.body}
+                    onChange={(body) => setForm((p) => ({ ...p, body }))}
+                  />
+                </div>
+
+                <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Call-to-Action Links
+                  </h2>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor="block-cta-label">Primary Button Label</Label>
+                      <Input
+                        id="block-cta-label"
+                        value={form.ctaLabel}
+                        onChange={(e) => setForm((p) => ({ ...p, ctaLabel: e.target.value }))}
+                        className="mt-1.5 bg-background"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="block-cta-href">Primary Button Destination</Label>
+                      <Input
+                        id="block-cta-href"
+                        value={form.ctaHref}
+                        onChange={(e) => setForm((p) => ({ ...p, ctaHref: e.target.value }))}
+                        className="mt-1.5 bg-background font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor="block-cta2-label">Secondary Button Label (Optional)</Label>
+                      <Input
+                        id="block-cta2-label"
+                        value={form.secondaryCtaLabel}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, secondaryCtaLabel: e.target.value }))
+                        }
+                        className="mt-1.5 bg-background"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="block-cta2-href">Secondary Button Link (Optional)</Label>
+                      <Input
+                        id="block-cta2-href"
+                        value={form.secondaryCtaHref}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, secondaryCtaHref: e.target.value }))
+                        }
+                        className="mt-1.5 bg-background font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-border pt-4">
+                  <span className="text-xs text-muted-foreground">
+                    {matchedSaved
+                      ? 'Saving updates your live custom override.'
+                      : 'Currently using built-in default copy until saved.'}
+                  </span>
+                  <Button type="submit" disabled={isSaving}>
+                    {isSaving ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                        Saving Section...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="mr-2 h-4 w-4" aria-hidden="true" />
+                        Save Section Changes
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       </PageContainer>

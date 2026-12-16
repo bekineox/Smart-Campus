@@ -177,4 +177,30 @@ describe('Union Studio Pages (/union-studio/*)', () => {
       expect(mockToastSuccess).toHaveBeenCalledWith('Club proposal approved');
     });
   });
+
+  it('supports Campus Library preset selection and Key Takeaways list builder', async () => {
+    mockFetchWithAuth.mockImplementation((_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        return jsonResponse({ item: { id: 'n-2', title: 'Campus Tech Showcase' } }, 201);
+      }
+      return jsonResponse({ items: [] });
+    });
+
+    render(<UnionStudioNewsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Headline/i)).toBeInTheDocument();
+    });
+
+    // Open Campus Media Library and pick a preset image
+    fireEvent.click(screen.getByRole('button', { name: /Campus Library/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Computing & Innovation Lab/i }));
+    expect(screen.getByText(/acad-cs\.jpg/i)).toBeInTheDocument();
+
+    // Add structured takeaway bullet via StudioListBuilder
+    const takeawayInput = screen.getByLabelText(/Key Takeaways/i);
+    fireEvent.change(takeawayInput, { target: { value: 'Student prototypes open at 14:00' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Add$/i }));
+    expect(screen.getByText('Student prototypes open at 14:00')).toBeInTheDocument();
+  });
 });

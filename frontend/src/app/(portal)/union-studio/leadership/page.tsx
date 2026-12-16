@@ -1,17 +1,23 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import {
+  StudioRichTextarea,
+  StudioSearchInput,
+  StudioSwitch,
+  StudioWorkspaceNav,
+} from '@/features/union-cms/components/StudioUiPrimitives';
+import { cn } from '@/lib/utils';
 
 interface LeaderRecord {
   id: string;
@@ -51,6 +57,7 @@ const EMPTY_FORM: LeaderFormState = {
 export default function UnionStudioLeadershipPage() {
   const toast = useToast();
   const [items, setItems] = useState<LeaderRecord[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [form, setForm] = useState<LeaderFormState>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -70,6 +77,17 @@ export default function UnionStudioLeadershipPage() {
   useEffect(() => {
     void loadLeaders();
   }, [loadLeaders]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (l) =>
+        l.name.toLowerCase().includes(q) ||
+        l.roleTitle.toLowerCase().includes(q) ||
+        l.campus.toLowerCase().includes(q)
+    );
+  }, [items, searchQuery]);
 
   const startEdit = (item: LeaderRecord) => {
     setForm({
@@ -138,16 +156,27 @@ export default function UnionStudioLeadershipPage() {
         subtitle="Manage Student Union President & Executive Cabinet portraits, titles, and bios"
       />
       <PageContainer>
+        <StudioWorkspaceNav publicHref="/about#leadership" publicLabel="View About Leadership" />
+
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-border bg-card p-5 lg:col-span-5">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h1 className="text-base font-semibold text-foreground">
-                Executive Cabinet ({items.length})
-              </h1>
-              <Button type="button" size="sm" variant="outline" onClick={() => setForm(EMPTY_FORM)}>
-                <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
-                Add Officer
-              </Button>
+          <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+            <div className="space-y-3 border-b border-border pb-3">
+              <div className="flex items-center justify-between">
+                <h1 className="text-base font-semibold text-foreground">
+                  Executive Cabinet ({items.length})
+                </h1>
+                <Button type="button" size="sm" variant="outline" onClick={() => setForm(EMPTY_FORM)}>
+                  <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+                  Add Officer
+                </Button>
+              </div>
+
+              <StudioSearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Search officers by name or role..."
+                ariaLabel="Filter leadership roster"
+              />
             </div>
 
             {isLoading ? (
@@ -155,52 +184,65 @@ export default function UnionStudioLeadershipPage() {
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Loading roster...
               </div>
-            ) : items.length === 0 ? (
+            ) : filteredItems.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No custom officers added yet.
+                {items.length === 0
+                  ? 'No custom officers added yet.'
+                  : 'No officers match your filter.'}
               </p>
             ) : (
-              <div className="mt-3 divide-y divide-border">
-                {items.map((leader) => (
-                  <div key={leader.id} className="flex items-start justify-between gap-3 py-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img
-                        src={leader.photoUrl}
-                        alt={leader.name}
-                        className="h-11 w-11 shrink-0 rounded-md object-cover border border-border"
-                      />
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-semibold uppercase text-primary">
-                          #{leader.displayOrder} · {leader.campus}
-                        </span>
-                        <p className="truncate text-sm font-semibold text-foreground">
-                          {leader.name}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">{leader.roleTitle}</p>
+              <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
+                {filteredItems.map((leader) => {
+                  const isEditing = form.id === leader.id;
+                  return (
+                    <div
+                      key={leader.id}
+                      className={cn(
+                        'flex items-start justify-between gap-3 rounded-lg px-2 py-3 transition-colors',
+                        isEditing && 'bg-primary/5 ring-1 ring-primary/25'
+                      )}
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <img
+                          src={leader.photoUrl}
+                          alt={leader.name}
+                          className="h-12 w-10 shrink-0 rounded-md border border-border object-cover"
+                        />
+                        <div className="min-w-0">
+                          <span className="text-[11px] font-semibold uppercase text-primary">
+                            #{leader.displayOrder} · {leader.campus}
+                          </span>
+                          <p className="truncate text-sm font-semibold text-foreground">
+                            {leader.name}
+                          </p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {leader.roleTitle}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 gap-1">
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Edit ${leader.name}`}
+                          onClick={() => startEdit(leader)}
+                        >
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Delete ${leader.name}`}
+                          onClick={() => setDeleteTarget(leader)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex shrink-0 gap-1">
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Edit ${leader.name}`}
-                        onClick={() => startEdit(leader)}
-                      >
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Delete ${leader.name}`}
-                        onClick={() => setDeleteTarget(leader)}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
@@ -218,6 +260,7 @@ export default function UnionStudioLeadershipPage() {
                     required
                     value={form.name}
                     onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                    placeholder="e.g., Meron Tadesse"
                     className="mt-1.5"
                   />
                 </div>
@@ -273,28 +316,30 @@ export default function UnionStudioLeadershipPage() {
                 }
               />
 
-              <div>
-                <Label htmlFor="leader-bio">Short Mandate Bio</Label>
-                <Textarea
-                  id="leader-bio"
-                  required
-                  rows={3}
-                  value={form.bio}
-                  onChange={(e) => setForm((p) => ({ ...p, bio: e.target.value }))}
-                  className="mt-1.5"
-                />
-              </div>
+              <StudioRichTextarea
+                id="leader-bio"
+                label="Short Mandate Bio"
+                required
+                rows={3}
+                value={form.bio}
+                onChange={(bio) => setForm((p) => ({ ...p, bio }))}
+                placeholder="Summarize the officer's mandate, campus focus, and student initiatives..."
+              />
 
-              <label className="inline-flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.isActive}
-                  onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))}
-                />
-                <span>Show on About Us Leadership section</span>
-              </label>
+              <StudioSwitch
+                id="leader-active"
+                checked={form.isActive}
+                onChange={(isActive) => setForm((p) => ({ ...p, isActive }))}
+                label="Show on About Us Leadership section"
+                description="Controls public visibility in the Executive Cabinet roster"
+              />
 
-              <div className="flex justify-end border-t border-border pt-4">
+              <div className="flex justify-end gap-2 border-t border-border pt-4">
+                {form.id && (
+                  <Button type="button" variant="ghost" onClick={() => setForm(EMPTY_FORM)}>
+                    Cancel Edit
+                  </Button>
+                )}
                 <Button type="submit" disabled={isSaving}>
                   {isSaving ? (
                     <>

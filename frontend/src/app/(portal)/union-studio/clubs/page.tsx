@@ -1,17 +1,23 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Loader2, Pencil, Plus, Save, Trash2, XCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Check, Loader2, Pencil, Plus, Save, Star, Trash2, XCircle } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import {
+  StudioRichTextarea,
+  StudioSearchInput,
+  StudioSwitch,
+  StudioWorkspaceNav,
+} from '@/features/union-cms/components/StudioUiPrimitives';
+import { cn } from '@/lib/utils';
 
 interface ClubRecord {
   id: string;
@@ -60,11 +66,13 @@ interface ClubFormState {
 }
 
 const CLUB_CATEGORIES = [
-  'Academic',
-  'Technology',
-  'Arts & Culture',
-  'Sports',
-  'Volunteering',
+  'Academic Clubs',
+  'Technology Clubs',
+  'Cultural Organizations',
+  'Sports Clubs',
+  'Arts and Creative Clubs',
+  'Social and Volunteer Organizations',
+  'Professional Societies',
 ] as const;
 
 const EMPTY_FORM: ClubFormState = {
@@ -88,6 +96,7 @@ export default function UnionStudioClubsPage() {
   const [tab, setTab] = useState<'clubs' | 'proposals'>('clubs');
   const [clubs, setClubs] = useState<ClubRecord[]>([]);
   const [proposals, setProposals] = useState<ProposalRecord[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [form, setForm] = useState<ClubFormState>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -111,6 +120,17 @@ export default function UnionStudioClubsPage() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  const filteredClubs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return clubs;
+    return clubs.filter(
+      (club) =>
+        club.name.toLowerCase().includes(q) ||
+        club.category.toLowerCase().includes(q) ||
+        club.department.toLowerCase().includes(q)
+    );
+  }, [clubs, searchQuery]);
 
   const startEdit = (item: ClubRecord) => {
     setTab('clubs');
@@ -203,6 +223,8 @@ export default function UnionStudioClubsPage() {
         subtitle="Update chartered societies and review new student organization charters"
       />
       <PageContainer>
+        <StudioWorkspaceNav publicHref="/community/clubs" publicLabel="View Clubs Directory" />
+
         <div className="flex flex-wrap gap-2 border-b border-border pb-4">
           <Button
             type="button"
@@ -222,65 +244,100 @@ export default function UnionStudioClubsPage() {
 
         {tab === 'clubs' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-border bg-card p-5 lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <h1 className="text-base font-semibold text-foreground">Directory Entries</h1>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setForm(EMPTY_FORM)}
-                >
-                  <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
-                  Add Club
-                </Button>
+            <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+              <div className="space-y-3 border-b border-border pb-3">
+                <div className="flex items-center justify-between">
+                  <h1 className="text-base font-semibold text-foreground">Directory Entries</h1>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setForm(EMPTY_FORM)}
+                  >
+                    <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+                    Add Club
+                  </Button>
+                </div>
+
+                <StudioSearchInput
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder="Search clubs by name or campus..."
+                  ariaLabel="Filter clubs directory"
+                />
               </div>
+
               {isLoading ? (
                 <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   Loading clubs...
                 </div>
-              ) : clubs.length === 0 ? (
+              ) : filteredClubs.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
-                  No custom club records saved yet.
+                  {clubs.length === 0
+                    ? 'No custom club records saved yet.'
+                    : 'No clubs match your filter.'}
                 </p>
               ) : (
-                <div className="mt-3 divide-y divide-border">
-                  {clubs.map((club) => (
-                    <div key={club.id} className="flex items-start justify-between gap-2 py-3">
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-semibold uppercase text-primary">
-                          {club.category} · {club.statusLabel}
-                        </span>
-                        <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
-                          {club.name}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {club.department} · {club.meetingSchedule}
-                        </p>
+                <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
+                  {filteredClubs.map((club) => {
+                    const isEditing = form.id === club.id;
+                    return (
+                      <div
+                        key={club.id}
+                        className={cn(
+                          'flex items-start justify-between gap-2 rounded-lg px-2 py-3 transition-colors',
+                          isEditing && 'bg-primary/5 ring-1 ring-primary/25'
+                        )}
+                      >
+                        <div className="flex min-w-0 items-start gap-2.5">
+                          <img
+                            src={club.imageUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="h-11 w-14 shrink-0 rounded border border-border object-cover"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase">
+                              <span className="text-primary">{club.category}</span>
+                              {club.featured && (
+                                <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
+                                  <Star className="h-2.5 w-2.5" aria-hidden="true" />
+                                  Featured
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
+                              {club.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {club.department} · {club.meetingSchedule}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 gap-1">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Edit ${club.name}`}
+                            onClick={() => startEdit(club)}
+                          >
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Delete ${club.name}`}
+                            onClick={() => setDeleteTarget(club)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex shrink-0 gap-1">
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`Edit ${club.name}`}
-                          onClick={() => startEdit(club)}
-                        >
-                          <Pencil className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`Delete ${club.name}`}
-                          onClick={() => setDeleteTarget(club)}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -309,6 +366,8 @@ export default function UnionStudioClubsPage() {
                       onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
                       className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
+                      {!CLUB_CATEGORIES.includes(form.category as (typeof CLUB_CATEGORIES)[number]) &&
+                        form.category && <option value={form.category}>{form.category}</option>}
                       {CLUB_CATEGORIES.map((c) => (
                         <option key={c} value={c}>
                           {c}
@@ -394,38 +453,39 @@ export default function UnionStudioClubsPage() {
                   }
                 />
 
-                <div>
-                  <Label htmlFor="club-desc">Description</Label>
-                  <Textarea
-                    id="club-desc"
-                    required
-                    rows={3}
-                    value={form.description}
-                    onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-                    className="mt-1.5"
+                <StudioRichTextarea
+                  id="club-desc"
+                  label="Description"
+                  required
+                  rows={3}
+                  value={form.description}
+                  onChange={(description) => setForm((p) => ({ ...p, description }))}
+                  placeholder="Describe the club's mission, weekly activities, and how students participate..."
+                />
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <StudioSwitch
+                    id="club-featured"
+                    checked={form.featured}
+                    onChange={(featured) => setForm((p) => ({ ...p, featured }))}
+                    label="Featured Society"
+                    description="Spotlighted at the top of Clubs & Organizations"
+                  />
+                  <StudioSwitch
+                    id="club-published"
+                    checked={form.published}
+                    onChange={(published) => setForm((p) => ({ ...p, published }))}
+                    label="Visible in Public Directory"
+                    description="Published to students on /community/clubs"
                   />
                 </div>
 
-                <div className="flex flex-wrap gap-6 text-sm">
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={form.featured}
-                      onChange={(e) => setForm((p) => ({ ...p, featured: e.target.checked }))}
-                    />
-                    <span>Featured Society</span>
-                  </label>
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={form.published}
-                      onChange={(e) => setForm((p) => ({ ...p, published: e.target.checked }))}
-                    />
-                    <span>Visible in Public Directory</span>
-                  </label>
-                </div>
-
-                <div className="flex justify-end border-t border-border pt-4">
+                <div className="flex justify-end gap-2 border-t border-border pt-4">
+                  {form.id && (
+                    <Button type="button" variant="ghost" onClick={() => setForm(EMPTY_FORM)}>
+                      Cancel Edit
+                    </Button>
+                  )}
                   <Button type="submit" disabled={isSaving}>
                     {isSaving ? (
                       <>

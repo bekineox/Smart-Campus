@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Eye, EyeOff, Loader2, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,15 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import {
+  StudioListBuilder,
+  StudioRichTextarea,
+  StudioSearchInput,
+  StudioSwitch,
+  StudioWorkspaceNav,
+} from '@/features/union-cms/components/StudioUiPrimitives';
 import { NEWS_CATEGORIES } from '@/features/landing/news-data';
+import { cn } from '@/lib/utils';
 
 interface NewsRecord {
   id: string;
@@ -69,6 +77,9 @@ export default function UnionStudioNewsPage() {
   const toast = useToast();
   const [items, setItems] = useState<NewsRecord[]>([]);
   const [form, setForm] = useState<NewsFormState>(EMPTY_FORM);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
+  const [showPreview, setShowPreview] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<NewsRecord | null>(null);
@@ -87,6 +98,20 @@ export default function UnionStudioNewsPage() {
   useEffect(() => {
     void loadItems();
   }, [loadItems]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (statusFilter === 'published' && !item.published) return false;
+      if (statusFilter === 'draft' && item.published) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.authorUnit.toLowerCase().includes(q)
+      );
+    });
+  }, [items, searchQuery, statusFilter]);
 
   const startEdit = (item: NewsRecord) => {
     setForm({
@@ -175,17 +200,46 @@ export default function UnionStudioNewsPage() {
         subtitle="Write official notices, union updates, and student feature stories"
       />
       <PageContainer>
+        <StudioWorkspaceNav publicHref="/news" publicLabel="View Newsroom" />
+
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Published & Draft List (5 cols) */}
-          <section className="rounded-xl border border-border bg-card p-5 lg:col-span-5">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <h1 className="text-base font-semibold text-foreground">
-                Dispatches ({items.length})
-              </h1>
-              <Button type="button" size="sm" variant="outline" onClick={() => setForm(EMPTY_FORM)}>
-                <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
-                New Dispatch
-              </Button>
+          <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+            <div className="space-y-3 border-b border-border pb-3">
+              <div className="flex items-center justify-between">
+                <h1 className="text-base font-semibold text-foreground">
+                  Dispatches ({items.length})
+                </h1>
+                <Button type="button" size="sm" variant="outline" onClick={() => setForm(EMPTY_FORM)}>
+                  <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+                  New Dispatch
+                </Button>
+              </div>
+
+              <StudioSearchInput
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Search dispatches by headline..."
+                ariaLabel="Filter dispatches"
+              />
+
+              <div className="flex gap-1">
+                {(['all', 'published', 'draft'] as const).map((tabKey) => (
+                  <button
+                    key={tabKey}
+                    type="button"
+                    onClick={() => setStatusFilter(tabKey)}
+                    className={cn(
+                      'flex-1 rounded-md px-2 py-1 text-[11px] font-medium capitalize transition-colors cursor-pointer',
+                      statusFilter === tabKey
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted/60 text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {tabKey}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {isLoading ? (
@@ -193,69 +247,139 @@ export default function UnionStudioNewsPage() {
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 Loading newsroom...
               </div>
-            ) : items.length === 0 ? (
+            ) : filteredItems.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No custom dispatches stored yet. Publish your first article using the composer.
+                {items.length === 0
+                  ? 'No custom dispatches stored yet. Publish your first article using the composer.'
+                  : 'No dispatches match your filter.'}
               </p>
             ) : (
-              <div className="mt-3 divide-y divide-border">
-                {items.map((item) => (
-                  <div key={item.id} className="flex items-start justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase">
-                        <span className="text-primary">{item.category}</span>
-                        {item.featured && (
-                          <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
-                            <Star className="h-2.5 w-2.5" aria-hidden="true" />
-                            Featured
-                          </span>
-                        )}
-                        <span
-                          className={`rounded px-1.5 py-0.5 ${
-                            item.published
-                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-muted text-muted-foreground'
-                          }`}
-                        >
-                          {item.published ? 'Published' : 'Draft'}
-                        </span>
+              <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
+                {filteredItems.map((item) => {
+                  const isEditing = form.id === item.id;
+                  return (
+                    <div
+                      key={item.id}
+                      className={cn(
+                        'flex items-start justify-between gap-3 rounded-lg px-2 py-3 transition-colors',
+                        isEditing && 'bg-primary/5 ring-1 ring-primary/25'
+                      )}
+                    >
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <img
+                          src={item.imageUrl}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-11 w-14 shrink-0 rounded border border-border object-cover"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase">
+                            <span className="text-primary">{item.category}</span>
+                            {item.featured && (
+                              <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
+                                <Star className="h-2.5 w-2.5" aria-hidden="true" />
+                                Featured
+                              </span>
+                            )}
+                            <span
+                              className={`rounded px-1.5 py-0.5 ${
+                                item.published
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                  : 'bg-muted text-muted-foreground'
+                              }`}
+                            >
+                              {item.published ? 'Published' : 'Draft'}
+                            </span>
+                          </div>
+                          <p className="mt-1 truncate text-sm font-semibold text-foreground">
+                            {item.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{item.dateLabel}</p>
+                        </div>
                       </div>
-                      <p className="mt-1 truncate text-sm font-semibold text-foreground">
-                        {item.title}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{item.dateLabel}</p>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Edit ${item.title}`}
+                          onClick={() => startEdit(item)}
+                        >
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Delete ${item.title}`}
+                          onClick={() => setDeleteTarget(item)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Edit ${item.title}`}
-                        onClick={() => startEdit(item)}
-                      >
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        aria-label={`Delete ${item.title}`}
-                        onClick={() => setDeleteTarget(item)}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
 
           {/* Composer (7 cols) */}
           <section className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
-            <h2 className="border-b border-border pb-3 text-lg font-bold text-foreground">
-              {form.id ? 'Edit Dispatch' : 'Publish New Dispatch'}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-foreground">
+                  {form.id ? 'Edit Dispatch' : 'Publish New Dispatch'}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Compose official announcements with cover photography and structured takeaways.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowPreview((p) => !p)}
+              >
+                {showPreview ? (
+                  <>
+                    <EyeOff className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                    Hide Card Preview
+                  </>
+                ) : (
+                  <>
+                    <Eye className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                    Preview Card
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {showPreview && (
+              <div className="mt-4 overflow-hidden rounded-lg border border-[#E6E2DA] bg-white text-[#142438] shadow-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-12">
+                  <div className="sm:col-span-5">
+                    <img
+                      src={form.imageUrl || '/images/union/news-library.jpg'}
+                      alt={form.imageAlt || form.title || 'Preview'}
+                      className="h-40 w-full object-cover sm:h-full"
+                    />
+                  </div>
+                  <div className="space-y-1.5 p-4 sm:col-span-7">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#83542C]">
+                      {form.category} · {form.dateLabel}
+                    </span>
+                    <h3 className="font-display text-lg leading-snug font-medium text-[#142438]">
+                      {form.title || 'Dispatch headline preview'}
+                    </h3>
+                    <p className="line-clamp-2 text-xs leading-relaxed text-[#667085]">
+                      {form.summary || 'Lead summary will appear here on the public Newsroom page.'}
+                    </p>
+                    <p className="pt-1 text-[11px] text-[#223146]">By {form.authorUnit}</p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <form onSubmit={handleSave} className="mt-5 space-y-4">
               <div>
@@ -316,6 +440,7 @@ export default function UnionStudioNewsPage() {
                   rows={2}
                   value={form.summary}
                   onChange={(e) => setForm((p) => ({ ...p, summary: e.target.value }))}
+                  placeholder="Concise 1–2 sentence overview displayed on the Newsroom card..."
                   className="mt-1.5"
                 />
               </div>
@@ -337,46 +462,40 @@ export default function UnionStudioNewsPage() {
                 }
               />
 
-              <div>
-                <Label htmlFor="news-takeaways">Key Takeaways (One bullet per line)</Label>
-                <Textarea
-                  id="news-takeaways"
-                  rows={3}
-                  value={form.takeawaysText}
-                  onChange={(e) => setForm((p) => ({ ...p, takeawaysText: e.target.value }))}
-                  placeholder="Reading halls remain open 24/7 through finals week"
-                  className="mt-1.5"
-                />
-              </div>
+              <StudioListBuilder
+                id="news-takeaways"
+                label="Key Takeaways"
+                value={form.takeawaysText}
+                onChange={(takeawaysText) => setForm((p) => ({ ...p, takeawaysText }))}
+                placeholder="e.g., Reading halls remain open 24/7 through finals week"
+                emptyHint="Optional: add key highlight bullets shown at the top of the article."
+              />
 
-              <div>
-                <Label htmlFor="news-body">Full Article Body (Separate paragraphs with blank line)</Label>
-                <Textarea
-                  id="news-body"
-                  rows={5}
-                  value={form.bodyText}
-                  onChange={(e) => setForm((p) => ({ ...p, bodyText: e.target.value }))}
-                  className="mt-1.5"
-                />
-              </div>
+              <StudioRichTextarea
+                id="news-body"
+                label="Full Article Body"
+                rows={5}
+                value={form.bodyText}
+                onChange={(bodyText) => setForm((p) => ({ ...p, bodyText }))}
+                placeholder="Write the full announcement or story..."
+                showReadingTime
+              />
 
-              <div className="flex flex-wrap items-center gap-6 pt-1 text-sm">
-                <label className="inline-flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={form.featured}
-                    onChange={(e) => setForm((p) => ({ ...p, featured: e.target.checked }))}
-                  />
-                  <span>Pin as Featured Dispatch</span>
-                </label>
-                <label className="inline-flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={form.published}
-                    onChange={(e) => setForm((p) => ({ ...p, published: e.target.checked }))}
-                  />
-                  <span>Published on Public Site</span>
-                </label>
+              <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
+                <StudioSwitch
+                  id="news-featured"
+                  checked={form.featured}
+                  onChange={(featured) => setForm((p) => ({ ...p, featured }))}
+                  label="Pin as Featured Dispatch"
+                  description="Highlights this post at the top of /news"
+                />
+                <StudioSwitch
+                  id="news-published"
+                  checked={form.published}
+                  onChange={(published) => setForm((p) => ({ ...p, published }))}
+                  label="Published on Public Site"
+                  description="Visible to students and visitors"
+                />
               </div>
 
               <div className="flex justify-end gap-2 border-t border-border pt-4">

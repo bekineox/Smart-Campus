@@ -1,17 +1,24 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, CheckCircle2, Loader2, Pencil, Plus, Save, Trash2, XCircle } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
+import {
+  StudioListBuilder,
+  StudioRichTextarea,
+  StudioSearchInput,
+  StudioSwitch,
+  StudioWorkspaceNav,
+} from '@/features/union-cms/components/StudioUiPrimitives';
 import { OPPORTUNITY_CATEGORIES } from '@/features/landing/services-data';
+import { cn } from '@/lib/utils';
 
 interface OpportunityRecord {
   id: string;
@@ -73,6 +80,7 @@ export default function UnionStudioOpportunitiesPage() {
   const [tab, setTab] = useState<'listings' | 'endorsements'>('listings');
   const [items, setItems] = useState<OpportunityRecord[]>([]);
   const [endorsements, setEndorsements] = useState<EndorsementRecord[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [form, setForm] = useState<OpportunityFormState>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -96,6 +104,17 @@ export default function UnionStudioOpportunitiesPage() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.sponsor.toLowerCase().includes(q)
+    );
+  }, [items, searchQuery]);
 
   const startEdit = (item: OpportunityRecord) => {
     setTab('listings');
@@ -192,6 +211,11 @@ export default function UnionStudioOpportunitiesPage() {
         subtitle="Publish grants & internships and process student union endorsement requests"
       />
       <PageContainer>
+        <StudioWorkspaceNav
+          publicHref="/services/scholarships-internships"
+          publicLabel="View Scholarships"
+        />
+
         <div className="flex flex-wrap gap-2 border-b border-border pb-4">
           <Button
             type="button"
@@ -211,66 +235,87 @@ export default function UnionStudioOpportunitiesPage() {
 
         {tab === 'listings' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-border bg-card p-5 lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <h1 className="text-base font-semibold text-foreground">Published Pathways</h1>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setForm(EMPTY_FORM)}
-                >
-                  <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
-                  Add Pathway
-                </Button>
+            <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+              <div className="space-y-3 border-b border-border pb-3">
+                <div className="flex items-center justify-between">
+                  <h1 className="text-base font-semibold text-foreground">Published Pathways</h1>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setForm(EMPTY_FORM)}
+                  >
+                    <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+                    Add Pathway
+                  </Button>
+                </div>
+
+                <StudioSearchInput
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder="Search scholarships or sponsors..."
+                  ariaLabel="Filter scholarships and pathways"
+                />
               </div>
+
               {isLoading ? (
                 <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   Loading opportunities...
                 </div>
-              ) : items.length === 0 ? (
+              ) : filteredItems.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
-                  No custom opportunities published yet.
+                  {items.length === 0
+                    ? 'No custom opportunities published yet.'
+                    : 'No pathways match your filter.'}
                 </p>
               ) : (
-                <div className="mt-3 divide-y divide-border">
-                  {items.map((item) => (
-                    <div key={item.id} className="flex items-start justify-between gap-2 py-3">
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-semibold uppercase text-primary">
-                          {item.category} · {item.statusLabel}
-                        </span>
-                        <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
-                          {item.title}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Deadline: {item.deadlineLabel} · {item._count?.endorsementRequests ?? 0}{' '}
-                          requests
-                        </p>
+                <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
+                  {filteredItems.map((item) => {
+                    const isEditing = form.id === item.id;
+                    return (
+                      <div
+                        key={item.id}
+                        className={cn(
+                          'flex items-start justify-between gap-2 rounded-lg px-2 py-3 transition-colors',
+                          isEditing && 'bg-primary/5 ring-1 ring-primary/25'
+                        )}
+                      >
+                        <div className="min-w-0">
+                          <span className="text-[11px] font-semibold uppercase text-primary">
+                            {item.category} · {item.statusLabel}
+                          </span>
+                          <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
+                            {item.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Deadline: {item.deadlineLabel} · {item._count?.endorsementRequests ?? 0}{' '}
+                            requests
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 gap-1">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Edit ${item.title}`}
+                            onClick={() => startEdit(item)}
+                          >
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Delete ${item.title}`}
+                            onClick={() => setDeleteTarget(item)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex shrink-0 gap-1">
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`Edit ${item.title}`}
-                          onClick={() => startEdit(item)}
-                        >
-                          <Pencil className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`Delete ${item.title}`}
-                          onClick={() => setDeleteTarget(item)}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -357,28 +402,24 @@ export default function UnionStudioOpportunitiesPage() {
                   </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="opp-summary">Summary</Label>
-                  <Textarea
-                    id="opp-summary"
-                    required
-                    rows={2}
-                    value={form.summary}
-                    onChange={(e) => setForm((p) => ({ ...p, summary: e.target.value }))}
-                    className="mt-1.5"
-                  />
-                </div>
+                <StudioRichTextarea
+                  id="opp-summary"
+                  label="Summary"
+                  required
+                  rows={2}
+                  value={form.summary}
+                  onChange={(summary) => setForm((p) => ({ ...p, summary }))}
+                  placeholder="Outline program scope, stipend benefits, and selection timeline..."
+                />
 
-                <div>
-                  <Label htmlFor="opp-checklist">Checklist Items (One requirement per line)</Label>
-                  <Textarea
-                    id="opp-checklist"
-                    rows={3}
-                    value={form.checklistText}
-                    onChange={(e) => setForm((p) => ({ ...p, checklistText: e.target.value }))}
-                    className="mt-1.5"
-                  />
-                </div>
+                <StudioListBuilder
+                  id="opp-checklist"
+                  label="Checklist Items"
+                  value={form.checklistText}
+                  onChange={(checklistText) => setForm((p) => ({ ...p, checklistText }))}
+                  placeholder="e.g., Official academic transcript (3.2+ GPA)"
+                  emptyHint="Optional: add required application documents or eligibility items."
+                />
 
                 <div>
                   <Label htmlFor="opp-note">Endorsement Instructions</Label>
@@ -391,7 +432,20 @@ export default function UnionStudioOpportunitiesPage() {
                   />
                 </div>
 
-                <div className="flex justify-end border-t border-border pt-4">
+                <StudioSwitch
+                  id="opp-published"
+                  checked={form.published}
+                  onChange={(published) => setForm((p) => ({ ...p, published }))}
+                  label="Visible on Public Site"
+                  description="Published in the Scholarships & Internships directory"
+                />
+
+                <div className="flex justify-end gap-2 border-t border-border pt-4">
+                  {form.id && (
+                    <Button type="button" variant="ghost" onClick={() => setForm(EMPTY_FORM)}>
+                      Cancel Edit
+                    </Button>
+                  )}
                   <Button type="submit" disabled={isSaving}>
                     {isSaving ? (
                       <>

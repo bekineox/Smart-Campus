@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, Pencil, Plus, Save, Trash2 } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Loader2, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,14 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import {
+  StudioRichTextarea,
+  StudioSearchInput,
+  StudioSwitch,
+  StudioWorkspaceNav,
+} from '@/features/union-cms/components/StudioUiPrimitives';
 import { ACTIVITY_CATEGORIES } from '@/features/landing/activities-data';
+import { cn } from '@/lib/utils';
 
 interface ActivityRecord {
   id: string;
@@ -94,6 +101,7 @@ export default function UnionStudioActivitiesPage() {
   const [tab, setTab] = useState<'events' | 'rsvps'>('events');
   const [items, setItems] = useState<ActivityRecord[]>([]);
   const [registrations, setRegistrations] = useState<RegistrationRecord[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [form, setForm] = useState<ActivityFormState>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -117,6 +125,17 @@ export default function UnionStudioActivitiesPage() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.venue.toLowerCase().includes(q)
+    );
+  }, [items, searchQuery]);
 
   const startEdit = (item: ActivityRecord) => {
     setTab('events');
@@ -221,6 +240,8 @@ export default function UnionStudioActivitiesPage() {
         subtitle="Manage upcoming campus events, registration status, past archives, and student RSVPs"
       />
       <PageContainer>
+        <StudioWorkspaceNav publicHref="/activities" publicLabel="View Activities" />
+
         <div className="flex flex-wrap gap-2 border-b border-border pb-4">
           <Button
             type="button"
@@ -240,65 +261,101 @@ export default function UnionStudioActivitiesPage() {
 
         {tab === 'events' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-border bg-card p-5 lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <h1 className="text-base font-semibold text-foreground">Scheduled Activities</h1>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setForm(EMPTY_FORM)}
-                >
-                  <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
-                  New Event
-                </Button>
+            <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
+              <div className="space-y-3 border-b border-border pb-3">
+                <div className="flex items-center justify-between">
+                  <h1 className="text-base font-semibold text-foreground">Scheduled Activities</h1>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setForm(EMPTY_FORM)}
+                  >
+                    <Plus className="mr-1 h-4 w-4" aria-hidden="true" />
+                    New Event
+                  </Button>
+                </div>
+
+                <StudioSearchInput
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder="Search events by title or venue..."
+                  ariaLabel="Filter scheduled activities"
+                />
               </div>
+
               {isLoading ? (
                 <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   Loading activities...
                 </div>
-              ) : items.length === 0 ? (
+              ) : filteredItems.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
-                  No custom activities added yet.
+                  {items.length === 0
+                    ? 'No custom activities added yet.'
+                    : 'No activities match your filter.'}
                 </p>
               ) : (
-                <div className="mt-3 divide-y divide-border">
-                  {items.map((item) => (
-                    <div key={item.id} className="flex items-start justify-between gap-2 py-3">
-                      <div className="min-w-0">
-                        <span className="text-[11px] font-semibold uppercase text-primary">
-                          {item.category} · {item.statusLabel}
-                        </span>
-                        <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
-                          {item.title}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {item.dateLabel} · {item.venue} · {item._count?.registrations ?? 0} RSVPs
-                        </p>
+                <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
+                  {filteredItems.map((item) => {
+                    const isEditing = form.id === item.id;
+                    return (
+                      <div
+                        key={item.id}
+                        className={cn(
+                          'flex items-start justify-between gap-2 rounded-lg px-2 py-3 transition-colors',
+                          isEditing && 'bg-primary/5 ring-1 ring-primary/25'
+                        )}
+                      >
+                        <div className="flex min-w-0 items-start gap-2.5">
+                          <img
+                            src={item.imageUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="h-11 w-14 shrink-0 rounded border border-border object-cover"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase">
+                              <span className="text-primary">{item.category}</span>
+                              {item.featured && (
+                                <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
+                                  <Star className="h-2.5 w-2.5" aria-hidden="true" />
+                                  Hero
+                                </span>
+                              )}
+                              <span className="text-muted-foreground">· {item.statusLabel}</span>
+                            </div>
+                            <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
+                              {item.title}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {item.dateLabel} · {item.venue} · {item._count?.registrations ?? 0} RSVPs
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 gap-1">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Edit ${item.title}`}
+                            onClick={() => startEdit(item)}
+                          >
+                            <Pencil className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Delete ${item.title}`}
+                            onClick={() => setDeleteTarget(item)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex shrink-0 gap-1">
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`Edit ${item.title}`}
-                          onClick={() => startEdit(item)}
-                        >
-                          <Pencil className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`Delete ${item.title}`}
-                          onClick={() => setDeleteTarget(item)}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -440,38 +497,41 @@ export default function UnionStudioActivitiesPage() {
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="act-overview">Detailed Overview</Label>
-                  <Textarea
-                    id="act-overview"
-                    required
-                    rows={3}
-                    value={form.overviewParagraph}
-                    onChange={(e) => setForm((p) => ({ ...p, overviewParagraph: e.target.value }))}
-                    className="mt-1.5"
+                <StudioRichTextarea
+                  id="act-overview"
+                  label="Detailed Overview"
+                  required
+                  rows={3}
+                  value={form.overviewParagraph}
+                  onChange={(overviewParagraph) =>
+                    setForm((p) => ({ ...p, overviewParagraph }))
+                  }
+                  placeholder="Share schedule details, speakers, and what attendees should expect..."
+                />
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <StudioSwitch
+                    id="act-featured"
+                    checked={form.featured}
+                    onChange={(featured) => setForm((p) => ({ ...p, featured }))}
+                    label="Feature on /activities Hero"
+                    description="Spotlights this event at the top of Activities"
+                  />
+                  <StudioSwitch
+                    id="act-published"
+                    checked={form.published}
+                    onChange={(published) => setForm((p) => ({ ...p, published }))}
+                    label="Visible on Public Site"
+                    description="Published on /activities and calendar"
                   />
                 </div>
 
-                <div className="flex flex-wrap gap-6 text-sm">
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={form.featured}
-                      onChange={(e) => setForm((p) => ({ ...p, featured: e.target.checked }))}
-                    />
-                    <span>Feature on /activities Hero</span>
-                  </label>
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={form.published}
-                      onChange={(e) => setForm((p) => ({ ...p, published: e.target.checked }))}
-                    />
-                    <span>Visible on Public Site</span>
-                  </label>
-                </div>
-
                 <div className="flex justify-end gap-2 border-t border-border pt-4">
+                  {form.id && (
+                    <Button type="button" variant="ghost" onClick={() => setForm(EMPTY_FORM)}>
+                      Cancel Edit
+                    </Button>
+                  )}
                   <Button type="submit" disabled={isSaving}>
                     {isSaving ? (
                       <>

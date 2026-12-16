@@ -171,7 +171,13 @@ export default function Sidebar() {
                         {user?.name ?? 'Loading...'}
                       </p>
                       <p className="text-[11px] text-muted-foreground truncate leading-tight">
-                        {role === 'ADMIN' ? 'Administrator' : role === 'STAFF' ? 'Staff' : 'Student'}
+                        {role === 'ADMIN'
+                          ? 'Administrator'
+                          : role === 'UNION_PRESIDENT'
+                            ? 'Union President'
+                            : role === 'STAFF'
+                              ? 'Staff'
+                              : 'Student'}
                       </p>
                     </div>
                     <ChevronDown
