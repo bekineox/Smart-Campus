@@ -25,6 +25,7 @@ import {
   useUnionBlock,
   useUnionContent,
 } from '@/features/landing/useUnionContent';
+import { ClubsPresidentSection } from '@/features/landing/components/ClubsPresidentSection';
 
 interface ClubsHeroAndDirectoryProps {
   onSelectOrg: (org: StudentOrgProfile) => void;
@@ -499,6 +500,9 @@ export function ClubsHeroAndDirectory({
           </dl>
         </div>
       </section>
+
+      {/* Clubs & Societies President Compact Strip */}
+      <ClubsPresidentSection onOpenRegister={onOpenRegister} />
 
       {/* B & C. Club Discovery + Directory (Warm Ivory) */}
       <section
