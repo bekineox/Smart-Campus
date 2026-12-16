@@ -152,8 +152,15 @@ export default function IssueDetailPage() {
   const isStudent = profile?.role === 'STUDENT';
   const isAffected = impact?.isAffected ?? issue?.isAffected ?? false;
   const affectedStudentsCount = impact?.affectedStudentsCount ?? issue?.affectedStudentsCount ?? 0;
-  const supportVotesCount = impact?.supportVotesCount ?? issue?.supportVotesCount ?? issue?.upvotes?.length ?? 0;
-  const hasUpvoted = issue?.upvotes?.some((u: { userId: string }) => u.userId === userId);
+  const supportVotesCount =
+    impact?.supportVotesCount ??
+    issue?.supportVotesCount ??
+    issue?._count?.upvotes ??
+    issue?.upvotes?.length ??
+    0;
+  const hasUpvoted =
+    Boolean(issue?.hasUpvoted) ||
+    Boolean(userId && issue?.upvotes?.some((u: { userId?: string }) => u.userId === userId));
 
   const presentationIssue = {
     ...issue,

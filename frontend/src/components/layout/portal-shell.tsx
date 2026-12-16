@@ -118,7 +118,7 @@ export function PortalShell({
       ? SIDEBAR_COLLAPSED_WIDTH
       : SIDEBAR_WIDTH;
 
-  const isCheckingManagerAccess = isManagerOnlyPath && verifiedAccess === null;
+  const isCheckingAccess = verifiedAccess === null;
   const isDeniedRoleAccess =
     verifiedAccess !== null && !isRoleAllowed(verifiedAccess.role, requiredRole);
   const isDeniedPermissionAccess =
@@ -130,24 +130,28 @@ export function PortalShell({
   const isDeniedManagerAccess =
     isDeniedRoleAccess ||
     isDeniedPermissionAccess ||
-      (isManagerOnlyPath &&
+    (isManagerOnlyPath &&
       verifiedAccess !== null &&
       (!isRoleAllowed(verifiedAccess.role, requiredRole) || !verifiedAccess.isManager));
 
-  const content = isCheckingManagerAccess ? (
+  const content = isCheckingAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
       <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Verifying manager access...
+        {isManagerOnlyPath ? 'Verifying manager access...' : 'Verifying session...'}
       </div>
     </div>
   ) : isDeniedManagerAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
       <div className="max-w-sm rounded-xl border border-border bg-card p-6 text-center shadow-xs space-y-2">
         <ShieldAlert className="mx-auto h-7 w-7 text-amber-600" />
-        <h2 className="text-[15px] font-semibold text-foreground">Manager access required</h2>
+        <h2 className="text-[15px] font-semibold text-foreground">
+          {isManagerOnlyPath ? 'Manager access required' : 'Access restricted'}
+        </h2>
         <p className="text-[12.5px] text-muted-foreground">
-          Redirecting you back to your department workspace...
+          {isDeniedRoleAccess
+            ? 'Redirecting you to your portal workspace...'
+            : 'Redirecting you back to your department workspace...'}
         </p>
       </div>
     </div>

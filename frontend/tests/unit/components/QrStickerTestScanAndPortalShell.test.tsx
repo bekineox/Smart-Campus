@@ -69,10 +69,14 @@ describe('QR Test Scan role routing & PortalShell session preservation', () => {
       </PortalShell>
     );
 
+    // Must not render children before session verification completes
+    expect(screen.queryByText('Student Content')).not.toBeInTheDocument();
+
     await waitFor(() => {
       expect(replaceMock).toHaveBeenCalledWith('/admin/dashboard');
     });
     expect(pushMock).not.toHaveBeenCalledWith('/login');
+    expect(screen.queryByText('Student Content')).not.toBeInTheDocument();
   });
 
   it('ReportIssueQrRedirectPage routes Admin, Staff, and Student to their role-appropriate QR screens', async () => {
@@ -243,9 +247,9 @@ describe('QR Test Scan role routing & PortalShell session preservation', () => {
       </PortalShell>
     );
 
-    expect(screen.getByText('Field Scan Preview')).toBeInTheDocument();
+    expect(screen.queryByText('Field Scan Preview')).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalled();
+      expect(screen.getByText('Field Scan Preview')).toBeInTheDocument();
     });
     expect(replaceMock).not.toHaveBeenCalled();
   });

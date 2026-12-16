@@ -83,7 +83,7 @@ export const issueInclude = {
   images: true,
 };
 
-const updateIssueInclude = {
+const buildUpdateIssueInclude = (userId: string) => ({
   author: { select: { name: true, email: true } },
   assignedDepartment: true,
   assignedStaff: {
@@ -96,9 +96,13 @@ const updateIssueInclude = {
       },
     },
   },
-  upvotes: true,
+  _count: { select: { upvotes: true } },
+  upvotes: {
+    where: { userId },
+    select: { id: true },
+  },
   images: true,
-};
+});
 
 type ExistingIssueWithRelations = Prisma.IssueGetPayload<{
   include: { images: true; helpers: { select: { userId: true } } };
@@ -424,7 +428,11 @@ export class IssueService {
             },
           },
         },
-        upvotes: true,
+        _count: { select: { upvotes: true } },
+        upvotes: {
+          where: { userId: user.id },
+          select: { id: true },
+        },
         images: true,
         impacts: { where: { studentId: user.id }, select: { id: true } },
         comments: {
@@ -510,7 +518,8 @@ export class IssueService {
         assignedDepartment: issue.assignedDepartment,
         assignedStaff: issue.assignedStaff,
         helpers: issue.helpers,
-        upvotes: issue.upvotes,
+        _count: issue._count,
+        hasUpvoted: Array.isArray(issue.upvotes) && issue.upvotes.length > 0,
         images: issue.images,
         comments,
         isAffected,
@@ -584,11 +593,19 @@ export class IssueService {
 
     await this.validateAssignments(user, existingIssue, sanitizedData);
 
+    const updateInclude = buildUpdateIssueInclude(user.id);
+
     if (this.isIdenticalUpdate(existingIssue, sanitizedData, newFiles)) {
-      return this.prisma.issue.findUnique({
+      const current = await this.prisma.issue.findUnique({
         where: { id },
-        include: updateIssueInclude,
+        include: updateInclude,
       });
+      if (!current) return current;
+      const { upvotes, ...rest } = current;
+      return {
+        ...rest,
+        hasUpvoted: Array.isArray(upvotes) && upvotes.length > 0,
+      };
     }
 
     let uploadedImages: CloudinaryUploadResult[] = [];
@@ -644,7 +661,7 @@ export class IssueService {
         const issue = await tx.issue.update({
           where: { id },
           data: issueFields as Prisma.IssueUpdateInput,
-          include: updateIssueInclude,
+          include: updateInclude,
         });
 
         const action =
@@ -715,7 +732,11 @@ export class IssueService {
     }
 
     await this.dispatchUpdateNotifications(existingIssue, updatedIssue, sanitizedData, id);
-    return updatedIssue;
+    const { upvotes, ...restUpdatedIssue } = updatedIssue;
+    return {
+      ...restUpdatedIssue,
+      hasUpvoted: Array.isArray(upvotes) && upvotes.length > 0,
+    };
   }
 
   private assertValidStatusTransition(
@@ -995,7 +1016,7 @@ export class IssueService {
 
   private async dispatchUpdateNotifications(
     existingIssue: ExistingIssueWithRelations,
-    updatedIssue: Prisma.IssueGetPayload<{ include: typeof updateIssueInclude }>,
+    updatedIssue: Prisma.IssueGetPayload<{ include: ReturnType<typeof buildUpdateIssueInclude> }>,
     sanitizedData: Record<string, unknown>,
     issueId: string,
   ) {

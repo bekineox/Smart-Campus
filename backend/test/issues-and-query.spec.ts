@@ -93,10 +93,10 @@ describe('IssuesModule & Query Utils', () => {
                 priority: 'HIGH',
                 isAnonymous: true,
                 helpers: [],
-                upvotes: [],
+                upvotes: [{ id: 'up-1' }],
                 images: [],
                 comments: [],
-                _count: { upvotes: 0 },
+                _count: { upvotes: 4 },
               }),
             },
             auditLog: { findMany: jest.fn().mockResolvedValue([]) },
@@ -120,10 +120,23 @@ describe('IssuesModule & Query Utils', () => {
       ],
     }).compile();
 
+    const prisma = moduleRef.get(PrismaService) as unknown as {
+      issue: { findUnique: jest.Mock };
+    };
     const service = moduleRef.get(IssueService);
     const result = await service.getIssueById('issue-1', studentUser);
     expect(result.id).toBe('issue-1');
     expect((result as { author?: { email?: string } }).author?.email).toBeUndefined();
+    expect((result as { upvotes?: unknown }).upvotes).toBeUndefined();
+    expect((result as { hasUpvoted?: boolean }).hasUpvoted).toBe(true);
+    expect(prisma.issue.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include: expect.objectContaining({
+          _count: { select: { upvotes: true } },
+          upvotes: { where: { userId: studentUser.id }, select: { id: true } },
+        }),
+      }),
+    );
   });
 
   it('rejects claimIssue for students and handles conflict when already claimed', async () => {
