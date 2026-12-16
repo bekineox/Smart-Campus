@@ -4,6 +4,7 @@ import { LandingPage } from '@/features/landing/LandingPage';
 import { AboutPage } from '@/features/landing/AboutPage';
 import { ServiceReportIssuePage } from '@/features/landing/ServiceReportIssuePage';
 import { PastActivitiesPage } from '@/features/landing/PastActivitiesPage';
+import { UnionContentProvider } from '@/features/landing/useUnionContent';
 
 beforeAll(() => {
   if (typeof globalThis.IntersectionObserver === 'undefined') {
@@ -318,5 +319,64 @@ describe('Public pages live CMS wiring', () => {
     expect(screen.getByText('press@amu.edu.et')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Campus Radio' })).toHaveAttribute('href', '/news');
     expect(screen.getByText('Live Cloudinary Campus Celebration')).toBeInTheDocument();
+  });
+
+  it('hydrates SSR initialData synchronously with zero fallback flash and optimizes versioned Cloudinary image URLs', () => {
+    const fetchSpy = vi.fn<(url: string) => Promise<Response>>(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ hasLiveData: false, advisories: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+
+    render(
+      <UnionContentProvider
+        initialData={{
+          hasLiveData: true,
+          blocks: [
+            {
+              id: 'blk-ssr-hero',
+              pageKey: 'home',
+              sectionKey: 'hero',
+              eyebrow: null,
+              headline: 'Instant SSR Campus View.',
+              subheadline: null,
+              body: null,
+              ctaLabel: null,
+              ctaHref: null,
+              secondaryCtaLabel: null,
+              secondaryCtaHref: null,
+              imageUrl:
+                'https://res.cloudinary.com/demo/image/upload/v1776345000/smart-campus/union/campus-ssr.jpg',
+              imageAlt: 'SSR Cloudinary hero image',
+            },
+          ],
+          news: [],
+          activities: [],
+          clubs: [],
+          leaders: [],
+          opportunities: [],
+        }}
+      >
+        <LandingPage />
+      </UnionContentProvider>
+    );
+
+    // Synchronously available on initial render (no waitFor, no AI fallback image flash)
+    expect(
+      screen.getByRole('heading', { name: /Instant SSR Campus View\./i })
+    ).toBeInTheDocument();
+    expect(screen.getByAltText('SSR Cloudinary hero image')).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto:good,c_limit,w_1600/v1776345000/smart-campus/union/campus-ssr.jpg'
+    );
+
+    const calledUnionContent = fetchSpy.mock.calls.some(
+      ([url]) => typeof url === 'string' && url.includes('/api/public/union-content')
+    );
+    expect(calledUnionContent).toBe(false);
   });
 });

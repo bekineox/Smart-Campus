@@ -30,7 +30,11 @@ export class PublicController {
   }
 
   @Get('union-content')
-  getUnionContent(@Query('pageKey') pageKey?: string) {
+  async getUnionContent(
+    @Res({ passthrough: true }) res: Response,
+    @Query('pageKey') pageKey?: string,
+  ) {
+    res.setHeader('Cache-Control', 'no-store');
     return this.publicService.getUnionContent(pageKey);
   }
 

@@ -13,6 +13,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { IssueDiscoveryService } from '../issues/issue-discovery.service';
 
 const OVERVIEW_CACHE_TTL_MS = 15_000;
+const UNION_CONTENT_CACHE_TTL_MS = 60_000;
 
 export interface OverviewPayload {
   hasLiveData: boolean;
@@ -54,6 +55,16 @@ export interface OverviewPayload {
 export class PublicService {
   private cachedOverview: { data: OverviewPayload; expiresAt: number } | null = null;
   private inFlightOverview: Promise<OverviewPayload> | null = null;
+  private cachedUnionContent = new Map<
+    string,
+    { data: Record<string, unknown>; expiresAt: number }
+  >();
+  private inFlightUnionContent = new Map<string, Promise<Record<string, unknown>>>();
+
+  invalidateUnionContentCache(): void {
+    this.cachedUnionContent.clear();
+    this.inFlightUnionContent.clear();
+  }
 
   constructor(
     private readonly prisma: PrismaService,
@@ -248,53 +259,180 @@ export class PublicService {
     }
   }
 
+  private async fetchUnionContentPayload(cleanPageKey?: string) {
+    const [blocks, news, leaders, activities, clubs, opportunities] = await Promise.all([
+      this.prisma.unionPageBlock.findMany({
+        where: cleanPageKey ? { pageKey: cleanPageKey } : undefined,
+        orderBy: [{ pageKey: 'asc' }, { sectionKey: 'asc' }],
+        select: {
+          id: true,
+          pageKey: true,
+          sectionKey: true,
+          eyebrow: true,
+          headline: true,
+          subheadline: true,
+          body: true,
+          ctaLabel: true,
+          ctaHref: true,
+          secondaryCtaLabel: true,
+          secondaryCtaHref: true,
+          imageUrl: true,
+          imageAlt: true,
+          metaJson: true,
+        },
+      }),
+      this.prisma.unionNewsPost.findMany({
+        where: { published: true },
+        orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }],
+        take: 30,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          summary: true,
+          category: true,
+          dateLabel: true,
+          readTime: true,
+          authorUnit: true,
+          imageUrl: true,
+          imageAlt: true,
+          featured: true,
+          takeaways: true,
+          bodyParagraphs: true,
+          publishedAt: true,
+        },
+      }),
+      this.prisma.unionLeader.findMany({
+        where: { isActive: true },
+        orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
+        take: 24,
+        select: {
+          id: true,
+          name: true,
+          roleTitle: true,
+          campus: true,
+          bio: true,
+          photoUrl: true,
+          displayOrder: true,
+        },
+      }),
+      this.prisma.unionActivity.findMany({
+        where: { published: true },
+        orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
+        take: 30,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          shortTitle: true,
+          summary: true,
+          overviewParagraph: true,
+          category: true,
+          statusLabel: true,
+          timeframe: true,
+          dateRangeBucket: true,
+          dateLabel: true,
+          timeLabel: true,
+          venue: true,
+          campusLocation: true,
+          organizer: true,
+          contactEmail: true,
+          participationModel: true,
+          objectives: true,
+          requirements: true,
+          speakers: true,
+          imageUrl: true,
+          imageAlt: true,
+          featured: true,
+          displayMode: true,
+          calendarMonthKey: true,
+          calendarDay: true,
+        },
+      }),
+      this.prisma.unionClub.findMany({
+        where: { published: true },
+        orderBy: [{ featured: 'desc' }, { name: 'asc' }],
+        take: 40,
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          category: true,
+          department: true,
+          statusLabel: true,
+          meetingSchedule: true,
+          memberCount: true,
+          description: true,
+          leadContact: true,
+          imageUrl: true,
+          imageAlt: true,
+          featured: true,
+          registrationOpen: true,
+        },
+      }),
+      this.prisma.unionOpportunity.findMany({
+        where: { published: true },
+        orderBy: [{ createdAt: 'desc' }],
+        take: 30,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          category: true,
+          eligibility: true,
+          sponsor: true,
+          fundingOrStipend: true,
+          deadlineLabel: true,
+          statusLabel: true,
+          summary: true,
+          checklist: true,
+          endorsementNote: true,
+        },
+      }),
+    ]);
+
+    return {
+      hasLiveData: true,
+      blocks,
+      news,
+      activities,
+      clubs,
+      leaders,
+      opportunities,
+    };
+  }
+
   async getUnionContent(pageKey?: string) {
     const cleanPageKey = pageKey?.trim();
+    const cacheKey = cleanPageKey || '__all__';
+    const isTestEnv = process.env.NODE_ENV === 'test';
+
+    if (!isTestEnv) {
+      const cached = this.cachedUnionContent.get(cacheKey);
+      if (cached && Date.now() < cached.expiresAt) {
+        return cached.data;
+      }
+    }
+
     try {
-      const [blocks, news, leaders] = await Promise.all([
-        this.prisma.unionPageBlock.findMany({
-          where: cleanPageKey ? { pageKey: cleanPageKey } : undefined,
-          orderBy: [{ pageKey: 'asc' }, { sectionKey: 'asc' }],
-        }),
-        this.prisma.unionNewsPost.findMany({
-          where: { published: true },
-          orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }],
-          take: 30,
-        }),
-        this.prisma.unionLeader.findMany({
-          where: { isActive: true },
-          orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
-          take: 24,
-        }),
-      ]);
+      if (isTestEnv) {
+        return await this.fetchUnionContentPayload(cleanPageKey);
+      }
 
-      const [activities, clubs, opportunities] = await Promise.all([
-        this.prisma.unionActivity.findMany({
-          where: { published: true },
-          orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
-          take: 30,
-        }),
-        this.prisma.unionClub.findMany({
-          where: { published: true },
-          orderBy: [{ featured: 'desc' }, { name: 'asc' }],
-          take: 40,
-        }),
-        this.prisma.unionOpportunity.findMany({
-          where: { published: true },
-          orderBy: [{ createdAt: 'desc' }],
-          take: 30,
-        }),
-      ]);
+      let pending = this.inFlightUnionContent.get(cacheKey);
+      if (!pending) {
+        pending = this.fetchUnionContentPayload(cleanPageKey).finally(() => {
+          this.inFlightUnionContent.delete(cacheKey);
+        });
+        this.inFlightUnionContent.set(cacheKey, pending);
+      }
 
-      return {
-        hasLiveData: true,
-        blocks,
-        news,
-        activities,
-        clubs,
-        leaders,
-        opportunities,
-      };
+      const payload = await pending;
+      this.cachedUnionContent.set(cacheKey, {
+        data: payload,
+        expiresAt: Date.now() + UNION_CONTENT_CACHE_TTL_MS,
+      });
+      return payload;
     } catch (error) {
       console.warn('Public union-content fallback:', error);
       return {

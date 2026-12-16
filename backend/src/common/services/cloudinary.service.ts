@@ -124,6 +124,9 @@ export class CloudinaryService {
         {
           folder,
           resource_type: resourceType,
+          ...(resourceType === 'image'
+            ? { transformation: [{ width: 1920, crop: 'limit', quality: 'auto:good' }] }
+            : {}),
         },
         (error, result) => {
           if (error || !result) {

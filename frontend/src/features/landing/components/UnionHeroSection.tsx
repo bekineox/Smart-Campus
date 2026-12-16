@@ -85,14 +85,16 @@ export function UnionHeroSection() {
       {/* Campus Hero Background Poster Image + Progressive Video Layer */}
       <motion.div
         style={reduceMotion ? undefined : { y: bgY, scale: bgScale }}
-        initial={reduceMotion ? false : { opacity: 0.72, scale: 1.07 }}
-        animate={{ opacity: 1, scale: 1.03 }}
-        transition={{ duration: 1.1, ease: EASE_OUT }}
+        initial={reduceMotion ? false : { opacity: 1, scale: 1.05 }}
+        animate={{ opacity: 1, scale: 1.02 }}
+        transition={{ duration: 0.9, ease: EASE_OUT }}
         className="absolute inset-0 will-change-transform"
       >
         <img
           src={block.imageUrl}
           alt={block.imageAlt}
+          loading="eager"
+          decoding="async"
           fetchPriority="high"
           className="h-full w-full object-cover"
         />

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityCategory, ActivityStatus, CampusActivityItem } from './activities-data';
 import { CLUB_DIRECTORY_CATEGORIES, type StudentOrgProfile } from './clubs-data';
 import { NewsArticleItem, NewsCategory } from './news-data';
@@ -163,35 +163,183 @@ const DEFAULT_STATE: UnionContentState = {
   opportunities: [],
 };
 
+const UNION_CONTENT_CACHE_KEY = 'amu_union_content_cache_v1';
+const UNION_CONTENT_CACHE_TTL_MS = 5 * 60 * 1000;
+
+export function optimizeCloudinaryImageUrl(rawUrl: string | null | undefined, maxWidth = 1600): string {
+  const clean = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  if (!clean) return '';
+  const marker = '/image/upload/';
+  if (!clean.includes('res.cloudinary.com') || !clean.includes(marker)) {
+    return clean;
+  }
+  const idx = clean.indexOf(marker);
+  const prefix = clean.slice(0, idx);
+  const rest = clean.slice(idx + marker.length);
+  // Only transform real versioned Cloudinary upload URLs (/v123456/...) that do not already declare transforms
+  if (!/^v\d+\//.test(rest) || /^[^/]*(f_|q_|w_|c_)/i.test(rest)) {
+    return clean;
+  }
+  return `${prefix}${marker}f_auto,q_auto:good,c_limit,w_${maxWidth}/${rest}`;
+}
+
+function optimizeBlock(block: LivePageBlock): LivePageBlock {
+  const meta = block.metaJson && typeof block.metaJson === 'object' ? { ...block.metaJson } : block.metaJson;
+  if (meta && typeof meta === 'object') {
+    const rawMeta = meta as Record<string, unknown>;
+    if (typeof rawMeta.secondaryImageUrl === 'string') {
+      rawMeta.secondaryImageUrl = optimizeCloudinaryImageUrl(rawMeta.secondaryImageUrl, 1400);
+    }
+    if (Array.isArray(rawMeta.items)) {
+      rawMeta.items = rawMeta.items.map((item) => {
+        if (!item || typeof item !== 'object') return item;
+        const rec = item as Record<string, unknown>;
+        return typeof rec.imageUrl === 'string'
+          ? { ...rec, imageUrl: optimizeCloudinaryImageUrl(rec.imageUrl, 900) }
+          : rec;
+      });
+    }
+  }
+  return {
+    ...block,
+    imageUrl: block.imageUrl ? optimizeCloudinaryImageUrl(block.imageUrl, 1600) : block.imageUrl,
+    metaJson: meta,
+  };
+}
+
+export function normalizeUnionContentState(
+  payload: Partial<UnionContentState> | null | undefined
+): UnionContentState {
+  if (!payload || !payload.hasLiveData) return DEFAULT_STATE;
+  return {
+    hasLiveData: true,
+    blocks: Array.isArray(payload.blocks) ? payload.blocks.map(optimizeBlock) : [],
+    news: Array.isArray(payload.news)
+      ? payload.news.map((item) => ({
+          ...item,
+          imageUrl: optimizeCloudinaryImageUrl(item.imageUrl, 1200),
+        }))
+      : [],
+    activities: Array.isArray(payload.activities)
+      ? payload.activities.map((item) => ({
+          ...item,
+          imageUrl: optimizeCloudinaryImageUrl(item.imageUrl, 1200),
+        }))
+      : [],
+    clubs: Array.isArray(payload.clubs)
+      ? payload.clubs.map((item) => ({
+          ...item,
+          imageUrl: optimizeCloudinaryImageUrl(item.imageUrl, 1000),
+        }))
+      : [],
+    leaders: Array.isArray(payload.leaders)
+      ? payload.leaders.map((item) => ({
+          ...item,
+          photoUrl: optimizeCloudinaryImageUrl(item.photoUrl, 1000),
+        }))
+      : [],
+    opportunities: Array.isArray(payload.opportunities) ? payload.opportunities : [],
+  };
+}
+
+export function clearUnionContentCache(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(UNION_CONTENT_CACHE_KEY);
+  } catch {
+    // Ignore storage access restrictions
+  }
+}
+
+function readCachedUnionContent(): UnionContentState | null {
+  if (typeof window === 'undefined' || process.env.NODE_ENV === 'test') return null;
+  try {
+    const raw = window.sessionStorage.getItem(UNION_CONTENT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { savedAt?: number; data?: Partial<UnionContentState> };
+    if (
+      !parsed ||
+      typeof parsed.savedAt !== 'number' ||
+      Date.now() - parsed.savedAt > UNION_CONTENT_CACHE_TTL_MS
+    ) {
+      return null;
+    }
+    const normalized = normalizeUnionContentState(parsed.data);
+    return normalized.hasLiveData ? normalized : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedUnionContent(data: UnionContentState): void {
+  if (typeof window === 'undefined' || process.env.NODE_ENV === 'test' || !data.hasLiveData) return;
+  try {
+    window.sessionStorage.setItem(
+      UNION_CONTENT_CACHE_KEY,
+      JSON.stringify({ savedAt: Date.now(), data })
+    );
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 const UnionContentContext = createContext<UnionContentState>(DEFAULT_STATE);
 
-export function UnionContentProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<UnionContentState>(DEFAULT_STATE);
+export function UnionContentProvider({
+  children,
+  initialData,
+}: {
+  children: React.ReactNode;
+  initialData?: UnionContentState;
+}) {
+  const parentContext = useContext(UnionContentContext);
+  const hasParentLiveData = parentContext.hasLiveData && !initialData?.hasLiveData;
+  const normalizedInitial = useMemo(
+    () => (initialData?.hasLiveData ? normalizeUnionContentState(initialData) : DEFAULT_STATE),
+    [initialData]
+  );
+
+  const [state, setState] = useState<UnionContentState>(normalizedInitial);
+  const initialLiveRef = useRef(normalizedInitial.hasLiveData);
 
   useEffect(() => {
+    if (normalizedInitial.hasLiveData) {
+      initialLiveRef.current = true;
+      setState(normalizedInitial);
+      writeCachedUnionContent(normalizedInitial);
+    }
+  }, [normalizedInitial]);
+
+  useEffect(() => {
+    if (hasParentLiveData || initialLiveRef.current) return;
     if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+
+    const cached = readCachedUnionContent();
+    if (cached) {
+      setState(cached);
+    }
+
     const controller = new AbortController();
 
-    fetch('/api/public/union-content', { signal: controller.signal })
+    fetch('/api/public/union-content', { signal: controller.signal, cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: Partial<UnionContentState> | null) => {
-        if (controller.signal.aborted || !payload || !payload.hasLiveData) return;
-        setState({
-          hasLiveData: true,
-          blocks: Array.isArray(payload.blocks) ? payload.blocks : [],
-          news: Array.isArray(payload.news) ? payload.news : [],
-          activities: Array.isArray(payload.activities) ? payload.activities : [],
-          clubs: Array.isArray(payload.clubs) ? payload.clubs : [],
-          leaders: Array.isArray(payload.leaders) ? payload.leaders : [],
-          opportunities: Array.isArray(payload.opportunities) ? payload.opportunities : [],
-        });
+        if (controller.signal.aborted) return;
+        const normalized = normalizeUnionContentState(payload);
+        if (!normalized.hasLiveData) return;
+        setState(normalized);
+        writeCachedUnionContent(normalized);
       })
       .catch(() => {
         // Fallback to static editorial defaults cleanly
       });
 
     return () => controller.abort();
-  }, []);
+  }, [hasParentLiveData]);
+
+  if (hasParentLiveData) {
+    return <>{children}</>;
+  }
 
   return (
     <UnionContentContext.Provider value={state}>{children}</UnionContentContext.Provider>

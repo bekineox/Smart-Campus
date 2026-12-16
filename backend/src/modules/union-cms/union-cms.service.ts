@@ -3,6 +3,7 @@ import {
   HttpException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { Request } from 'express';
@@ -26,6 +27,7 @@ import {
   type UploadedFileLike,
 } from '../../common/utils/upload-validation';
 import { PrismaService } from '../../prisma/prisma.service';
+import { PublicService } from '../public/public.service';
 
 @Injectable()
 export class UnionCmsService {
@@ -33,6 +35,7 @@ export class UnionCmsService {
     private readonly prisma: PrismaService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly auditService: AuditService,
+    @Optional() private readonly publicService?: PublicService,
   ) {}
 
   private async cleanupReplacedMedia(
@@ -128,6 +131,7 @@ export class UnionCmsService {
       metadata: { pageKey: data.pageKey, sectionKey: data.sectionKey },
     });
 
+    this.publicService?.invalidateUnionContentCache();
     return { block: saved };
   }
 
@@ -172,6 +176,7 @@ export class UnionCmsService {
       metadata: { pageKey: cleanPageKey, sectionKey: cleanSectionKey },
     });
 
+    this.publicService?.invalidateUnionContentCache();
     return { deleted: true };
   }
 
@@ -792,6 +797,7 @@ export class UnionCmsService {
       targetId: itemId,
     });
 
+    this.publicService?.invalidateUnionContentCache();
     return result;
   }
 
@@ -861,6 +867,7 @@ export class UnionCmsService {
       targetId: id,
     });
 
+    this.publicService?.invalidateUnionContentCache();
     return { deleted: true, id };
   }
 }

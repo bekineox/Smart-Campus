@@ -1,4 +1,5 @@
 import { fetchWithAuth } from '@/lib/api';
+import { clearUnionContentCache } from '@/features/landing/useUnionContent';
 
 export interface CmsPageBlockRecord {
   id: string;
@@ -34,6 +35,10 @@ export async function cmsJsonRequest<T>(url: string, init?: RequestInit): Promis
   const data = (await res.json().catch(() => ({}))) as { message?: string } & T;
   if (!res.ok) {
     throw new Error(data.message || `Request failed (${res.status})`);
+  }
+  const method = (init?.method ?? 'GET').toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD') {
+    clearUnionContentCache();
   }
   return data;
 }
