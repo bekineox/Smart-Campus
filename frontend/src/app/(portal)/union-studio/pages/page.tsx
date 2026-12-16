@@ -70,6 +70,7 @@ export default function UnionStudioPagesEditor() {
     toFormState(UNION_PAGE_SECTIONS[0], null)
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [pageFilter, setPageFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'custom' | 'default'>('all');
   const [showPreview, setShowPreview] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
@@ -112,9 +113,20 @@ export default function UnionStudioPagesEditor() {
     };
   }, [toast]);
 
+  const uniquePages = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const sec of UNION_PAGE_SECTIONS) {
+      if (!map.has(sec.pageKey)) {
+        map.set(sec.pageKey, sec.pageLabel);
+      }
+    }
+    return Array.from(map.entries()).map(([pageKey, pageLabel]) => ({ pageKey, pageLabel }));
+  }, []);
+
   const filteredSections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return UNION_PAGE_SECTIONS.filter((sec) => {
+      if (pageFilter !== 'all' && sec.pageKey !== pageFilter) return false;
       const isCustomized = savedBlocks.some(
         (b) => b.pageKey === sec.pageKey && b.sectionKey === sec.sectionKey
       );
@@ -124,10 +136,11 @@ export default function UnionStudioPagesEditor() {
       return (
         sec.pageLabel.toLowerCase().includes(q) ||
         sec.sectionLabel.toLowerCase().includes(q) ||
-        sec.pageKey.toLowerCase().includes(q)
+        sec.pageKey.toLowerCase().includes(q) ||
+        sec.publicHref.toLowerCase().includes(q)
       );
     });
-  }, [savedBlocks, searchQuery, statusFilter]);
+  }, [savedBlocks, pageFilter, searchQuery, statusFilter]);
 
   const handleSelectSection = (def: PageSectionDefault) => {
     setSelectedKey(`${def.pageKey}:${def.sectionKey}`);
@@ -230,9 +243,25 @@ export default function UnionStudioPagesEditor() {
               <StudioSearchInput
                 value={searchQuery}
                 onChange={setSearchQuery}
-                placeholder="Search pages or sections..."
+                placeholder="Search pages, routes, or sections..."
                 ariaLabel="Filter public site sections"
               />
+
+              <div>
+                <select
+                  aria-label="Filter by public page"
+                  value={pageFilter}
+                  onChange={(e) => setPageFilter(e.target.value)}
+                  className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+                >
+                  <option value="all">All Pages ({uniquePages.length} pages)</option>
+                  {uniquePages.map((pg) => (
+                    <option key={pg.pageKey} value={pg.pageKey}>
+                      {pg.pageLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
               <div className="flex gap-1">
                 {(['all', 'custom', 'default'] as const).map((tabKey) => (

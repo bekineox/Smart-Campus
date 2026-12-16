@@ -35,8 +35,15 @@ const DEFAULT_CLUBS_HERO = {
   headline: 'Find your people. Build your community.',
   subheadline:
     'Discover student-led societies, technical guilds, cultural circles, and service organizations open to every Arba Minch University student.',
+  ctaLabel: 'Explore Clubs',
+  ctaHref: '#club-discovery',
   imageUrl: '/images/union/clubs-hero.jpg',
   imageAlt: 'Arba Minch University student clubs fair on campus lawn',
+};
+
+const DEFAULT_CLUBS_DIRECTORY = {
+  eyebrow: 'DIRECTORY · /COMMUNITY/CLUBS',
+  headline: 'Explore student communities.',
 };
 
 function parseMemberCount(label: string): number {
@@ -307,6 +314,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
   const reduceMotion = useReducedMotion();
   const { clubs: liveClubs } = useUnionContent();
   const clubsHero = useUnionBlock('community-clubs', 'hero', DEFAULT_CLUBS_HERO);
+  const clubsDirectory = useUnionBlock('community-clubs', 'directory', DEFAULT_CLUBS_DIRECTORY);
   const allOrganizations = useMemo(
     () => mergeClubsWithCms(STUDENT_ORGANIZATIONS, liveClubs),
     [liveClubs]
@@ -444,10 +452,10 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
 
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
               <a
-                href="#club-discovery"
+                href={clubsHero.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                Explore Clubs
+                {clubsHero.ctaLabel}
               </a>
             </motion.div>
           </motion.div>
@@ -509,13 +517,13 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
           <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 lg:flex-row lg:items-end">
             <div className="flex max-w-2xl flex-col gap-2">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                DIRECTORY · /COMMUNITY/CLUBS
+                {clubsDirectory.eyebrow}
               </span>
               <h2
                 id="club-discovery-heading"
                 className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
-                Explore student communities.
+                {clubsDirectory.headline}
               </h2>
             </div>
 

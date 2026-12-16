@@ -6,9 +6,23 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { HighlightPhotoItem, PAST_PHOTO_HIGHLIGHTS } from '../activities-data';
 import { fadeUp, staggerContainer } from '../union-data';
+import { useUnionBlock } from '../useUnionContent';
+
+const DEFAULT_PAST_GALLERY = {
+  eyebrow: 'Featured Memory',
+  headline: 'Semester Opening Assembly & Community Fair',
+  subheadline:
+    'Welcoming incoming cohorts to Arba Minch University with student-led campus tours, club introductions, and an evening cultural program.',
+  body: 'The next memory could be yours.',
+  ctaLabel: 'Discover Upcoming Activities',
+  ctaHref: '/activities',
+  imageUrl: '/images/union/activities-hero.jpg',
+  imageAlt: 'Students gathering at the Semester Opening Assembly and Community Fair',
+};
 
 export function PastHighlightsGalleryAndCta() {
   const reduceMotion = useReducedMotion();
+  const galleryBlock = useUnionBlock('activities-past', 'gallery', DEFAULT_PAST_GALLERY);
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -88,21 +102,20 @@ export function PastHighlightsGalleryAndCta() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12">
           <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] lg:col-span-7">
             <img
-              src="/images/union/activities-hero.jpg"
-              alt="Students gathering at the Semester Opening Assembly and Community Fair"
+              src={galleryBlock.imageUrl}
+              alt={galleryBlock.imageAlt}
               className="aspect-[16/9] w-full object-cover"
             />
           </div>
           <div className="flex flex-col gap-4 lg:col-span-5">
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-              Featured Memory
+              {galleryBlock.eyebrow}
             </span>
             <h2 className="font-display text-[24px] leading-[30px] font-medium text-[#142438] md:text-[32px] md:leading-[38px]">
-              Semester Opening Assembly &amp; Community Fair
+              {galleryBlock.headline}
             </h2>
             <p className="text-[16px] leading-[26px] text-[#223146]">
-              Welcoming incoming cohorts to Arba Minch University with student-led campus tours,
-              club introductions, and an evening cultural program.
+              {galleryBlock.subheadline}
             </p>
           </div>
         </div>
@@ -122,14 +135,14 @@ export function PastHighlightsGalleryAndCta() {
             variants={fadeUp}
             className="font-display text-balance text-[30px] leading-[1.14] font-medium tracking-[-0.02em] text-white md:text-[48px] md:leading-[54px]"
           >
-            The next memory could be yours.
+            {galleryBlock.body}
           </motion.h2>
           <motion.div variants={fadeUp}>
             <Link
-              href="/activities"
+              href={galleryBlock.ctaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-10 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
-              Discover Upcoming Activities
+              {galleryBlock.ctaLabel}
             </Link>
           </motion.div>
         </motion.div>

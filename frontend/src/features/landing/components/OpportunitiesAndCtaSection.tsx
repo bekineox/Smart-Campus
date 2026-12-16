@@ -39,6 +39,15 @@ const OPPORTUNITY_ROWS = [
   },
 ];
 
+const DEFAULT_OPPORTUNITIES_BLOCK = {
+  eyebrow: 'OPPORTUNITIES',
+  headline: 'Make your next move.',
+  subheadline:
+    'Curated pathways connecting AMU students to funding, practical experience, and leadership growth.',
+  ctaLabel: 'Explore Opportunities',
+  ctaHref: '/services/scholarships-internships',
+};
+
 const DEFAULT_CTA_BLOCK = {
   headline: 'The university is ours to shape.',
   subheadline: 'Connect, participate and make your voice count.',
@@ -46,10 +55,13 @@ const DEFAULT_CTA_BLOCK = {
   ctaHref: '/register',
   secondaryCtaLabel: 'Sign in to Portal',
   secondaryCtaHref: '/login',
+  imageUrl: '/images/union/activities-past-orientation.jpg',
+  imageAlt: 'AMU Student Union members welcoming students on campus',
 };
 
 export function OpportunitiesAndCtaSection() {
   const reduceMotion = useReducedMotion();
+  const oppBlock = useUnionBlock('home', 'opportunities', DEFAULT_OPPORTUNITIES_BLOCK);
   const ctaBlock = useUnionBlock('home', 'cta', DEFAULT_CTA_BLOCK);
 
   return (
@@ -69,24 +81,23 @@ export function OpportunitiesAndCtaSection() {
         >
           <motion.div variants={fadeUp} className="flex flex-col gap-4 lg:col-span-4">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-              OPPORTUNITIES
+              {oppBlock.eyebrow}
             </span>
             <h2
               id="opportunities-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
-              Make your next move.
+              {oppBlock.headline}
             </h2>
             <p className="text-pretty text-[16px] leading-[26px] text-[#667085]">
-              Curated pathways connecting AMU students to funding, practical experience, and
-              leadership growth.
+              {oppBlock.subheadline}
             </p>
             <div className="pt-2">
               <Link
-                href="/services/scholarships-internships"
+                href={oppBlock.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
               >
-                Explore Opportunities
+                {oppBlock.ctaLabel}
               </Link>
             </div>
           </motion.div>
@@ -169,8 +180,8 @@ export function OpportunitiesAndCtaSection() {
             className="group overflow-hidden rounded-[2px] border border-[#38485D] bg-[#0B1C30] p-2 lg:col-span-5"
           >
             <img
-              src="/images/union/activities-past-orientation.jpg"
-              alt="AMU Student Union members welcoming students on campus"
+              src={ctaBlock.imageUrl}
+              alt={ctaBlock.imageAlt}
               className="media-zoom aspect-[4/3] w-full rounded-[2px] object-cover"
             />
           </motion.div>

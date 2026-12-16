@@ -63,13 +63,21 @@ const DEFAULT_ACAD_HERO = {
   headline: "Think boldly. Create what's next.",
   subheadline:
     'Explore the communities where ideas grow, knowledge is shared and innovation becomes reality.',
+  ctaLabel: 'Explore Communities',
+  ctaHref: '#academic-communities',
   imageUrl: '/images/union/acad-hero.jpg',
   imageAlt: 'Ethiopian university students collaborating on software and hardware prototypes',
+};
+
+const DEFAULT_ACAD_DIRECTORY = {
+  eyebrow: 'DISCIPLINES & LABS · /COMMUNITY/ACADEMIC-INNOVATION',
+  headline: 'Academic & innovation communities.',
 };
 
 export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDirectoryProps) {
   const reduceMotion = useReducedMotion();
   const acadHero = useUnionBlock('community-academic', 'hero', DEFAULT_ACAD_HERO);
+  const acadDirectory = useUnionBlock('community-academic', 'directory', DEFAULT_ACAD_DIRECTORY);
   const [filterText, setFilterText] = useState('');
 
   const q = filterText.trim().toLowerCase();
@@ -168,10 +176,10 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
 
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
               <a
-                href="#academic-communities"
+                href={acadHero.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                Explore Communities
+                {acadHero.ctaLabel}
               </a>
               <button
                 type="button"
@@ -201,13 +209,13 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
           <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
             <div className="flex max-w-2xl flex-col gap-2">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                DISCIPLINES &amp; LABS · /COMMUNITY/ACADEMIC-INNOVATION
+                {acadDirectory.eyebrow}
               </span>
               <h2
                 id="acad-directory-heading"
                 className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
-                Academic &amp; innovation communities.
+                {acadDirectory.headline}
               </h2>
             </div>
 

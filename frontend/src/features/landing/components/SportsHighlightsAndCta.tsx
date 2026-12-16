@@ -5,6 +5,36 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Trophy } from 'lucide-react';
 import { EASE_OUT, fadeUp, staggerContainer } from '../union-data';
+import { useUnionBlock } from '../useUnionContent';
+
+const DEFAULT_CULTURE_SPORTS = {
+  eyebrow: 'Sports & Recreation',
+  headline: 'More than a game.',
+  subheadline:
+    'Stay active, build team spirit, and represent your faculty or campus in friendly and competitive athletics.',
+  ctaLabel: 'Explore campus sports societies',
+  ctaHref: '/community/clubs',
+  imageUrl: '/images/union/clubs-athletics-cover.jpg',
+  imageAlt: 'Students competing in campus track and football athletics',
+};
+
+const DEFAULT_CULTURE_HIGHLIGHTS = {
+  eyebrow: 'Community Highlights',
+  headline: 'Moments that bring the campus together.',
+  subheadline:
+    'From annual cultural festivals to creative showcases and sports finals, these events create lasting campus memories.',
+  imageUrl: '/images/union/culture-highlights-main.jpg',
+  imageAlt: 'Large student gathering enjoying an outdoor campus music and arts festival',
+};
+
+const DEFAULT_CULTURE_CTA = {
+  headline: 'Bring your passion. Find your people.',
+  subheadline: 'Discover clubs, activities, and communities ready to welcome your energy and ideas.',
+  ctaLabel: 'Explore All Communities',
+  ctaHref: '/community/clubs',
+  secondaryCtaLabel: 'Start a New Organization',
+  secondaryCtaHref: '/community/clubs#register-org',
+};
 
 const SPORTS_TRACKS = [
   {
@@ -23,6 +53,9 @@ const SPORTS_TRACKS = [
 
 export function SportsHighlightsAndCta() {
   const reduceMotion = useReducedMotion();
+  const sportsBlock = useUnionBlock('community-culture', 'sports', DEFAULT_CULTURE_SPORTS);
+  const highlightsBlock = useUnionBlock('community-culture', 'highlights', DEFAULT_CULTURE_HIGHLIGHTS);
+  const ctaBlock = useUnionBlock('community-culture', 'cta', DEFAULT_CULTURE_CTA);
 
   return (
     <>
@@ -44,17 +77,16 @@ export function SportsHighlightsAndCta() {
               className="mb-3 inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
             >
               <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Sports &amp; Recreation</span>
+              <span>{sportsBlock.eyebrow}</span>
             </motion.p>
             <motion.h2
               variants={fadeUp}
               className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
             >
-              More than a game.
+              {sportsBlock.headline}
             </motion.h2>
             <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-[#667085]">
-              Stay active, build team spirit, and represent your faculty or campus in friendly and competitive
-              athletics.
+              {sportsBlock.subheadline}
             </motion.p>
           </motion.div>
 
@@ -68,8 +100,8 @@ export function SportsHighlightsAndCta() {
             >
               <div className="group aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
                 <img
-                  src="/images/union/clubs-athletics-cover.jpg"
-                  alt="Students competing in campus track and football athletics"
+                  src={sportsBlock.imageUrl}
+                  alt={sportsBlock.imageAlt}
                   className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
                 />
               </div>
@@ -104,10 +136,10 @@ export function SportsHighlightsAndCta() {
 
               <motion.div variants={fadeUp} className="pt-2">
                 <Link
-                  href="/community/clubs"
+                  href={sportsBlock.ctaHref}
                   className="icon-nudge inline-flex items-center gap-2 text-[14px] font-medium text-[#83542C] transition-colors hover:text-[#142438]"
                 >
-                  <span>Explore campus sports societies</span>
+                  <span>{sportsBlock.ctaLabel}</span>
                   <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
                 </Link>
               </motion.div>
@@ -133,17 +165,16 @@ export function SportsHighlightsAndCta() {
               variants={fadeUp}
               className="mb-3 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
             >
-              Community Highlights
+              {highlightsBlock.eyebrow}
             </motion.p>
             <motion.h2
               variants={fadeUp}
               className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
             >
-              Moments that bring the campus together.
+              {highlightsBlock.headline}
             </motion.h2>
             <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-[#667085]">
-              From annual cultural festivals to creative showcases and sports finals, these events create lasting
-              campus memories.
+              {highlightsBlock.subheadline}
             </motion.p>
           </motion.div>
 
@@ -156,8 +187,8 @@ export function SportsHighlightsAndCta() {
           >
             <figure className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] lg:col-span-8">
               <img
-                src="/images/union/culture-highlights-main.jpg"
-                alt="Large student gathering enjoying an outdoor campus music and arts festival"
+                src={highlightsBlock.imageUrl}
+                alt={highlightsBlock.imageAlt}
                 className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-6 py-4 text-white">
@@ -203,26 +234,26 @@ export function SportsHighlightsAndCta() {
               variants={fadeUp}
               className="font-display mb-6 text-[34px] leading-[1.15] font-bold tracking-[-0.015em] text-white lg:text-[46px]"
             >
-              Bring your passion. Find your people.
+              {ctaBlock.headline}
             </motion.h2>
             <motion.p
               variants={fadeUp}
               className="mx-auto mb-10 max-w-xl text-[16px] leading-[26px] text-[#F4F0E8]/80"
             >
-              Discover clubs, activities, and communities ready to welcome your energy and ideas.
+              {ctaBlock.subheadline}
             </motion.p>
             <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-4">
               <Link
-                href="/community/clubs"
+                href={ctaBlock.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                Explore All Communities
+                {ctaBlock.ctaLabel}
               </Link>
               <Link
-                href="/community/clubs#register-org"
+                href={ctaBlock.secondaryCtaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] bg-[#223146] px-8 py-4 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                Start a New Organization
+                {ctaBlock.secondaryCtaLabel}
               </Link>
             </motion.div>
           </motion.div>

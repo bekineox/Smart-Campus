@@ -6,6 +6,18 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { PAST_ARCHIVE_ITEMS } from '../activities-data';
 import { fadeUp, staggerContainer } from '../union-data';
+import { useUnionBlock } from '../useUnionContent';
+
+const DEFAULT_ACTIVITIES_GET_INVOLVED = {
+  eyebrow: 'Participate',
+  headline: "Don't just watch. Be part of it.",
+  subheadline: 'Your next university experience starts here.',
+  body: 'Explore opportunities, discover events and make your university journey more memorable.',
+  ctaLabel: 'Explore Opportunities',
+  ctaHref: '/#opportunities',
+  secondaryCtaLabel: 'Explore Activities',
+  secondaryCtaHref: '#discover-activities',
+};
 
 const PARTICIPATION_TRACKS = [
   {
@@ -32,6 +44,7 @@ const PARTICIPATION_TRACKS = [
 
 export function ActivitiesGetInvolvedAndPast() {
   const reduceMotion = useReducedMotion();
+  const block = useUnionBlock('activities', 'get-involved', DEFAULT_ACTIVITIES_GET_INVOLVED);
   const previewPrimary = PAST_ARCHIVE_ITEMS[3]; // Annual Campus Welcome & Cultural Day
   const previewSecondary = PAST_ARCHIVE_ITEMS[4]; // Open Studio & Photography Exhibition
 
@@ -55,21 +68,21 @@ export function ActivitiesGetInvolvedAndPast() {
               variants={fadeUp}
               className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#B98256]"
             >
-              Participate
+              {block.eyebrow}
             </motion.span>
             <motion.h2
               id="get-involved-heading"
               variants={fadeUp}
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-white md:text-[40px] md:leading-[46px]"
             >
-              Don&apos;t just watch. Be part of it.
+              {block.headline}
             </motion.h2>
             <motion.div variants={fadeUp} className="pt-2">
               <Link
-                href="/#opportunities"
+                href={block.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                Explore Opportunities
+                {block.ctaLabel}
               </Link>
             </motion.div>
           </motion.div>
@@ -192,17 +205,17 @@ export function ActivitiesGetInvolvedAndPast() {
             variants={fadeUp}
             className="font-display text-balance text-[30px] leading-[1.14] font-medium tracking-[-0.02em] text-white md:text-[48px] md:leading-[54px]"
           >
-            Your next university experience starts here.
+            {block.subheadline}
           </motion.h2>
           <motion.p variants={fadeUp} className="max-w-xl text-pretty text-[17px] leading-[28px] text-[#F4F0E8]/85">
-            Explore opportunities, discover events and make your university journey more memorable.
+            {block.body}
           </motion.p>
           <motion.a
             variants={fadeUp}
-            href="#discover-activities"
+            href={block.secondaryCtaHref}
             className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-10 py-4 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
-            Explore Activities
+            {block.secondaryCtaLabel}
           </motion.a>
         </motion.div>
       </section>

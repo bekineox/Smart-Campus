@@ -4,6 +4,18 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Megaphone } from 'lucide-react';
 import { VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_HOME_REPRESENTATION = {
+  eyebrow: 'REPRESENTATION & ADVOCACY',
+  headline: 'Your voice deserves to be heard.',
+  subheadline:
+    'From everyday campus challenges to ideas that shape the future, every student deserves a platform to be heard.',
+  ctaLabel: 'Report an Issue',
+  ctaHref: '/student/report-issue',
+  imageUrl: '/images/union/representation-assembly.jpg',
+  imageAlt: 'AMU Student Union council representatives speaking during an assembly',
+};
 
 interface RepresentationSectionProps {
   openIssuesCount: number;
@@ -46,6 +58,7 @@ export function RepresentationSection({
   resolvedIssuesCount,
 }: RepresentationSectionProps) {
   const reduceMotion = useReducedMotion();
+  const repBlock = useUnionBlock('home', 'representation', DEFAULT_HOME_REPRESENTATION);
 
   return (
     <section
@@ -63,8 +76,8 @@ export function RepresentationSection({
         <motion.div variants={editorialMedia} className="order-2 lg:order-1 lg:col-span-6">
           <figure className="group overflow-hidden rounded-[2px]">
             <img
-              src="/images/union/representation-assembly.jpg"
-              alt="AMU Student Union council representatives speaking during an assembly"
+              src={repBlock.imageUrl}
+              alt={repBlock.imageAlt}
               className="media-zoom aspect-[4/3] w-full object-cover"
             />
           </figure>
@@ -73,7 +86,7 @@ export function RepresentationSection({
         <motion.div variants={fadeUp} className="order-1 flex flex-col gap-6 lg:order-2 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
-              REPRESENTATION &amp; ADVOCACY
+              {repBlock.eyebrow}
             </span>
             <span className="rounded-[2px] border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 text-[11.5px] font-medium tabular-nums text-[#364B41]">
               {resolvedIssuesCount} resolved · {openIssuesCount} active Campus Care cases
@@ -84,12 +97,11 @@ export function RepresentationSection({
             id="representation-heading"
             className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
-            Your voice deserves to be heard.
+            {repBlock.headline}
           </h2>
 
           <p className="text-pretty text-[18px] leading-[28px] text-[#223146]">
-            From everyday campus challenges to ideas that shape the future, every student deserves
-            a platform to be heard.
+            {repBlock.subheadline}
           </p>
 
           <motion.div variants={staggerContainer} className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA]">
@@ -125,11 +137,11 @@ export function RepresentationSection({
 
           <div className="pt-1">
             <Link
-              href="/student/report-issue"
+              href={repBlock.ctaHref}
               className="pressable inline-flex items-center gap-2 rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
               <Megaphone className="h-4 w-4" aria-hidden="true" />
-              <span>Report an Issue</span>
+              <span>{repBlock.ctaLabel}</span>
             </Link>
           </div>
         </motion.div>

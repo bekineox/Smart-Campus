@@ -15,7 +15,12 @@ import {
   STUDENT_OPPORTUNITIES,
   StudentOpportunityItem,
 } from '../services-data';
-import { mergeOpportunitiesWithCms, useUnionContent } from '../useUnionContent';
+import { mergeOpportunitiesWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
+
+const DEFAULT_SCHOLARSHIPS_DIR = {
+  eyebrow: 'Pathways Directory · /services/scholarships-internships',
+  headline: 'Funded pathways for AMU students.',
+};
 
 function getOpportunityBadgeClasses(status: StudentOpportunityItem['statusLabel']): string {
   switch (status) {
@@ -30,6 +35,7 @@ function getOpportunityBadgeClasses(status: StudentOpportunityItem['statusLabel'
 
 export function ScholarshipsDirectorySection() {
   const { opportunities: liveOpportunities } = useUnionContent();
+  const dirBlock = useUnionBlock('services-scholarships', 'directory', DEFAULT_SCHOLARSHIPS_DIR);
   const allOpportunities = useMemo(
     () => mergeOpportunitiesWithCms(STUDENT_OPPORTUNITIES, liveOpportunities),
     [liveOpportunities]
@@ -124,13 +130,13 @@ export function ScholarshipsDirectorySection() {
         <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 lg:flex-row lg:items-end">
           <div className="max-w-xl">
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-              Pathways Directory · /services/scholarships-internships
+              {dirBlock.eyebrow}
             </span>
             <h2
               id="opportunities-dir-heading"
               className="font-display mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
-              Funded pathways for AMU students.
+              {dirBlock.headline}
             </h2>
           </div>
 

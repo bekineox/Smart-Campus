@@ -2,6 +2,22 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_ABOUT_MISSION = {
+  eyebrow: 'MISSION',
+  headline:
+    'Represent student interests and advocate for an inclusive, supportive university environment.',
+  subheadline: 'Build a connected, empowered and engaged student community.',
+  body: 'Six principles guiding every council decision, student service, and campus partnership.',
+};
+
+const DEFAULT_ABOUT_STAND_FOR = {
+  eyebrow: 'WHAT WE STAND FOR',
+  headline: 'Our mandate across campus life.',
+  imageUrl: '/images/union/about-stand-for.jpg',
+  imageAlt: 'Students collaborating on campus initiatives',
+};
 
 const CORE_VALUES = [
   { title: 'Representation', accent: true },
@@ -47,6 +63,8 @@ const MANDATE_ITEMS = [
 
 export function MissionValuesAndMandate() {
   const reduceMotion = useReducedMotion();
+  const missionBlock = useUnionBlock('about', 'mission', DEFAULT_ABOUT_MISSION);
+  const standForBlock = useUnionBlock('about', 'stand-for', DEFAULT_ABOUT_STAND_FOR);
 
   return (
     <>
@@ -67,14 +85,13 @@ export function MissionValuesAndMandate() {
             {/* Mission Block */}
             <article className="flex flex-col gap-4 lg:col-span-6 lg:border-r lg:border-[#38485D] lg:pr-8">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
-                MISSION
+                {missionBlock.eyebrow}
               </span>
               <h2
                 id="mission-heading"
                 className="font-display text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]"
               >
-                Represent student interests and advocate for an inclusive, supportive university
-                environment.
+                {missionBlock.headline}
               </h2>
             </article>
 
@@ -84,7 +101,7 @@ export function MissionValuesAndMandate() {
                 VISION
               </span>
               <h2 className="font-display text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
-                Build a connected, empowered and engaged student community.
+                {missionBlock.subheadline}
               </h2>
             </article>
           </div>
@@ -96,8 +113,7 @@ export function MissionValuesAndMandate() {
                 CORE VALUES
               </span>
               <p className="text-pretty text-[16px] leading-[26px] text-[#F4F0E8]">
-                Six principles guiding every council decision, student service, and campus
-                partnership.
+                {missionBlock.body}
               </p>
             </div>
 
@@ -134,18 +150,18 @@ export function MissionValuesAndMandate() {
         >
           <div className="flex flex-col gap-6 lg:col-span-5">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
-              WHAT WE STAND FOR
+              {standForBlock.eyebrow}
             </span>
             <h2
               id="stand-for-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
-              Our mandate across campus life.
+              {standForBlock.headline}
             </h2>
             <figure className="group mt-2 overflow-hidden rounded-[2px]">
               <img
-                src="/images/union/about-stand-for.jpg"
-                alt="Students collaborating on campus initiatives"
+                src={standForBlock.imageUrl}
+                alt={standForBlock.imageAlt}
                 className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
               />
             </figure>

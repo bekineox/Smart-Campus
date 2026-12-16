@@ -3,6 +3,12 @@
 import React, { useMemo, useState } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
 import { PAST_ARCHIVE_ITEMS, PastArchiveCategory } from '../activities-data';
+import { useUnionBlock } from '../useUnionContent';
+
+const DEFAULT_PAST_ARCHIVE = {
+  eyebrow: 'Activity Archive · /activities/past',
+  headline: 'Archive of campus life',
+};
 
 const YEARS = ['all', '2026', '2025'] as const;
 const CATEGORIES: readonly ('all' | PastArchiveCategory)[] = [
@@ -14,6 +20,7 @@ const CATEGORIES: readonly ('all' | PastArchiveCategory)[] = [
 ] as const;
 
 export function PastActivitiesArchiveSection() {
+  const archiveBlock = useUnionBlock('activities-past', 'archive', DEFAULT_PAST_ARCHIVE);
   const [searchQuery, setSearchQuery] = useState('');
   const [yearFilter, setYearFilter] = useState<'all' | '2026' | '2025'>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | PastArchiveCategory>('all');
@@ -46,13 +53,13 @@ export function PastActivitiesArchiveSection() {
         <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 lg:flex-row lg:items-end">
           <div>
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-              Activity Archive · /activities/past
+              {archiveBlock.eyebrow}
             </span>
             <h2
               id="past-archive-heading"
               className="font-display mt-1 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
-              Archive of campus life
+              {archiveBlock.headline}
             </h2>
           </div>
 

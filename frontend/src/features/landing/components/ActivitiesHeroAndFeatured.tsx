@@ -12,6 +12,10 @@ const DEFAULT_ACTIVITIES_HERO = {
   headline: 'Make every moment count.',
   subheadline:
     "Discover what's happening across our university. From inspiring conversations to unforgettable experiences, find your next reason to participate.",
+  ctaLabel: 'Explore Events',
+  ctaHref: '#discover-activities',
+  secondaryCtaLabel: 'View Calendar',
+  secondaryCtaHref: '#event-calendar',
   imageUrl: '/images/union/activities-hero.jpg',
   imageAlt: 'Arba Minch University students gathered at an open-air campus festival',
 };
@@ -66,16 +70,16 @@ export function ActivitiesHeroAndFeatured() {
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
-                href="#discover-activities"
+                href={hero.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                Explore Events
+                {hero.ctaLabel}
               </a>
               <a
-                href="#event-calendar"
+                href={hero.secondaryCtaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8]/70 px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                View Calendar
+                {hero.secondaryCtaLabel}
               </a>
             </div>
           </motion.div>

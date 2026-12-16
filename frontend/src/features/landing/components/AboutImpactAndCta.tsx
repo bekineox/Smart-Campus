@@ -3,6 +3,26 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_ABOUT_IMPACT = {
+  eyebrow: 'OUR IMPACT',
+  headline: 'Work grounded in everyday student life.',
+  subheadline:
+    'From university-wide campus representation to real-time Campus Care resolution tracking, every milestone reflects collective student action.',
+  imageUrl: '/images/union/about-impact.jpg',
+  imageAlt: 'Students walking along a sunlit tree-lined pathway at Arba Minch University',
+};
+
+const DEFAULT_ABOUT_JOIN = {
+  headline: 'Your voice belongs here.',
+  subheadline:
+    'Be part of a community that believes in representation, collaboration and meaningful change.',
+  ctaLabel: 'Join the Union',
+  ctaHref: '/register',
+  secondaryCtaLabel: 'Report a Campus Issue',
+  secondaryCtaHref: '/student/report-issue',
+};
 
 interface AboutImpactAndCtaProps {
   resolvedIssuesCount: number;
@@ -14,6 +34,8 @@ export function AboutImpactAndCta({
   openIssuesCount,
 }: AboutImpactAndCtaProps) {
   const reduceMotion = useReducedMotion();
+  const impactBlock = useUnionBlock('about', 'impact', DEFAULT_ABOUT_IMPACT);
+  const joinBlock = useUnionBlock('about', 'join', DEFAULT_ABOUT_JOIN);
 
   return (
     <>
@@ -33,27 +55,26 @@ export function AboutImpactAndCta({
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <div className="flex flex-col gap-2 lg:col-span-6">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
-                OUR IMPACT
+                {impactBlock.eyebrow}
               </span>
               <h2
                 id="impact-heading"
                 className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
-                Work grounded in everyday student life.
+                {impactBlock.headline}
               </h2>
             </div>
             <div className="lg:col-span-6">
               <p className="text-pretty text-[16px] leading-[26px] text-[#667085]">
-                From university-wide campus representation to real-time Campus Care resolution
-                tracking, every milestone reflects collective student action.
+                {impactBlock.subheadline}
               </p>
             </div>
           </div>
 
           <figure className="overflow-hidden rounded-[2px]">
             <img
-              src="/images/union/about-impact.jpg"
-              alt="Students walking along a sunlit tree-lined pathway at Arba Minch University"
+              src={impactBlock.imageUrl}
+              alt={impactBlock.imageAlt}
               className="aspect-[16/9] w-full object-cover"
             />
           </figure>
@@ -117,24 +138,23 @@ export function AboutImpactAndCta({
             id="about-join-heading"
             className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
           >
-            Your voice belongs here.
+            {joinBlock.headline}
           </h2>
           <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]">
-            Be part of a community that believes in representation, collaboration and meaningful
-            change.
+            {joinBlock.subheadline}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
-              href="/register"
+              href={joinBlock.ctaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
-              Join the Union
+              {joinBlock.ctaLabel}
             </Link>
             <Link
-              href="/student/report-issue"
+              href={joinBlock.secondaryCtaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
             >
-              Report a Campus Issue
+              {joinBlock.secondaryCtaLabel}
             </Link>
           </div>
         </motion.div>

@@ -103,14 +103,38 @@ const DEFAULT_CULTURE_HERO = {
   headline: 'Celebrate culture. Express yourself. Play together.',
   subheadline:
     'A vibrant community where creativity, culture, talent and teamwork bring students together.',
+  ctaLabel: 'Explore Communities',
+  ctaHref: '#cultural-communities',
+  secondaryCtaLabel: 'Discover Activities',
+  secondaryCtaHref: '#sports-recreation',
   imageUrl: '/images/union/culture-hero.jpg',
   imageAlt:
     'Students performing and celebrating culture on the Arba Minch University campus stage',
 };
 
+const DEFAULT_CULTURAL_SECTION = {
+  eyebrow: 'Cultural Communities · /community/culture-arts-sports',
+  headline: 'Culture connects us.',
+  subheadline:
+    'Celebrate diverse heritages, share traditions, and experience music, dance, and language on campus.',
+  imageUrl: '/images/union/clubs-cultural-cover.jpg',
+  imageAlt: 'Students celebrating traditional Ethiopian heritage and music at the AMU cultural festival',
+};
+
+const DEFAULT_ARTS_SECTION = {
+  eyebrow: 'Arts & Creative Communities',
+  headline: 'Creativity has a place here.',
+  subheadline:
+    'Whether behind a lens, on stage, or with a sketchbook, there is a space for your creative expression.',
+  imageUrl: '/images/union/clubs-arts-cover.jpg',
+  imageAlt: 'Students collaborating on creative photography, music, and stage arts projects',
+};
+
 export function CultureAndArtsSections() {
   const reduceMotion = useReducedMotion();
   const cultureHero = useUnionBlock('community-culture', 'hero', DEFAULT_CULTURE_HERO);
+  const culturalBlock = useUnionBlock('community-culture', 'cultural', DEFAULT_CULTURAL_SECTION);
+  const artsBlock = useUnionBlock('community-culture', 'arts', DEFAULT_ARTS_SECTION);
   const [selectedCulturalId, setSelectedCulturalId] = useState<string>('heritage');
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>('photography');
 
@@ -162,16 +186,16 @@ export function CultureAndArtsSections() {
 
             <div className="flex flex-wrap items-center gap-4">
               <a
-                href="#cultural-communities"
+                href={cultureHero.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                Explore Communities
+                {cultureHero.ctaLabel}
               </a>
               <a
-                href="#sports-recreation"
+                href={cultureHero.secondaryCtaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8]/35 bg-transparent px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
               >
-                Discover Activities
+                {cultureHero.secondaryCtaLabel}
               </a>
             </div>
           </motion.div>
@@ -196,16 +220,16 @@ export function CultureAndArtsSections() {
                 variants={fadeUp}
                 className="mb-3 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
               >
-                Cultural Communities · /community/culture-arts-sports
+                {culturalBlock.eyebrow}
               </motion.p>
               <motion.h2
                 variants={fadeUp}
                 className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
               >
-                Culture connects us.
+                {culturalBlock.headline}
               </motion.h2>
               <motion.p variants={fadeUp} className="mb-8 text-[16px] leading-[26px] text-[#667085]">
-                Celebrate diverse heritages, share traditions, and experience music, dance, and language on campus.
+                {culturalBlock.subheadline}
               </motion.p>
 
               <motion.div variants={fadeUp} className="space-y-2 border-t border-[#E6E2DA] pt-4">
@@ -260,8 +284,8 @@ export function CultureAndArtsSections() {
             >
               <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
                 <img
-                  src="/images/union/clubs-cultural-cover.jpg"
-                  alt="Students celebrating traditional Ethiopian heritage and music at the AMU cultural festival"
+                  src={culturalBlock.imageUrl}
+                  alt={culturalBlock.imageAlt}
                   className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/40 to-transparent px-6 py-5 text-white">
@@ -291,8 +315,8 @@ export function CultureAndArtsSections() {
             >
               <div className="group aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#38485D] bg-[#223146]">
                 <img
-                  src="/images/union/clubs-arts-cover.jpg"
-                  alt="Students collaborating on creative photography, music, and stage arts projects"
+                  src={artsBlock.imageUrl}
+                  alt={artsBlock.imageAlt}
                   className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
                 />
               </div>
@@ -310,16 +334,16 @@ export function CultureAndArtsSections() {
                 className="mb-3 inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]"
               >
                 <Palette className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Arts &amp; Creative Communities</span>
+                <span>{artsBlock.eyebrow}</span>
               </motion.p>
               <motion.h2
                 variants={fadeUp}
                 className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-white lg:text-[40px]"
               >
-                Creativity has a place here.
+                {artsBlock.headline}
               </motion.h2>
               <motion.p variants={fadeUp} className="mb-8 text-[16px] leading-[26px] text-[#F4F0E8]/80">
-                Whether behind a lens, on stage, or with a sketchbook, there is a space for your creative expression.
+                {artsBlock.subheadline}
               </motion.p>
 
               <motion.div

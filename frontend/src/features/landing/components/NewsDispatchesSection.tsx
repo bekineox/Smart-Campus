@@ -4,6 +4,16 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { EASE_OUT, VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer, type PublicAdvisoryItem } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_HOME_NEWS = {
+  eyebrow: 'THE DISPATCH',
+  headline: "What's happening around us.",
+  ctaLabel: 'Read All Dispatches',
+  ctaHref: '/news',
+  imageUrl: '/images/union/news-library.jpg',
+  imageAlt: 'Arba Minch University student center plaza in morning light',
+};
 
 interface NewsDispatchesSectionProps {
   advisories: PublicAdvisoryItem[];
@@ -68,6 +78,7 @@ function formatDateShort(isoDate: string): string {
 
 export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps) {
   const reduceMotion = useReducedMotion();
+  const newsBlock = useUnionBlock('home', 'news', DEFAULT_HOME_NEWS);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const stories =
@@ -108,20 +119,20 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
         <motion.div variants={fadeUp} className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
           <div className="flex flex-col gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-              THE DISPATCH
+              {newsBlock.eyebrow}
             </span>
             <h2
               id="news-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
-              What&apos;s happening around us.
+              {newsBlock.headline}
             </h2>
           </div>
           <Link
-            href="/news"
+            href={newsBlock.ctaHref}
             className="text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors duration-150 hover:text-[#83542C]"
           >
-            Read All Dispatches
+            {newsBlock.ctaLabel}
           </Link>
         </motion.div>
 
@@ -130,8 +141,8 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
           <motion.article variants={editorialMedia} className="group flex flex-col gap-4 lg:col-span-6">
             <div className="overflow-hidden rounded-[2px]">
               <img
-                src="/images/union/news-library.jpg"
-                alt="Arba Minch University student center plaza in morning light"
+                src={newsBlock.imageUrl}
+                alt={newsBlock.imageAlt}
                 className="media-zoom aspect-[16/9] w-full object-cover"
               />
             </div>

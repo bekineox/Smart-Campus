@@ -108,6 +108,13 @@ describe('Union Studio Pages (/union-studio/*)', () => {
         expect.stringContaining('Saved About Us')
       );
     });
+
+    const pageSelect = screen.getByLabelText(/Filter by public page/i) as HTMLSelectElement;
+    expect(pageSelect).toBeInTheDocument();
+    fireEvent.change(pageSelect, { target: { value: 'services-report' } });
+    expect(
+      screen.getAllByRole('button', { name: /Service: Report a Campus Issue/i }).length
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it('publishes a new dispatch in Newsroom Dispatch', async () => {

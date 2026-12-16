@@ -9,6 +9,13 @@ import {
   PublicAdvisoryItem,
   PublicOverviewResponse,
 } from '../services-data';
+import { useUnionBlock } from '../useUnionContent';
+
+const DEFAULT_REPORT_TRIAGE = {
+  eyebrow: 'Campus Care Triage · /services/report-issue',
+  headline: 'Route your concern to the right team.',
+  subheadline: 'From student intake to verified fix.',
+};
 
 const DISPATCH_STEPS = [
   {
@@ -32,6 +39,7 @@ const DISPATCH_STEPS = [
 ] as const;
 
 export function ReportIssuePreTriage() {
+  const triageBlock = useUnionBlock('services-report', 'triage', DEFAULT_REPORT_TRIAGE);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(INTAKE_CATEGORY_GUIDES[0].id);
   const [advisories, setAdvisories] = useState<readonly PublicAdvisoryItem[]>(
     FALLBACK_PUBLIC_ADVISORIES
@@ -74,13 +82,13 @@ export function ReportIssuePreTriage() {
           <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                Campus Care Triage · /services/report-issue
+                {triageBlock.eyebrow}
               </span>
               <h2
                 id="triage-guide-heading"
                 className="font-display mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
               >
-                Route your concern to the right team.
+                {triageBlock.headline}
               </h2>
             </div>
 
@@ -209,7 +217,7 @@ export function ReportIssuePreTriage() {
               Three-Step Resolution Protocol
             </span>
             <h2 className="font-display mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]">
-              From student intake to verified fix.
+              {triageBlock.subheadline}
             </h2>
           </div>
 

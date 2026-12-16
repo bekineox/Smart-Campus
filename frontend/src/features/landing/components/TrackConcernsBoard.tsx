@@ -16,6 +16,12 @@ import {
   PublicConcernSummary,
   PublicOverviewResponse,
 } from '../services-data';
+import { useUnionBlock } from '../useUnionContent';
+
+const DEFAULT_TRACK_BOARD = {
+  eyebrow: 'Public Transparency Ledger · /services/track-concerns',
+  headline: 'Active & resolved concern feed',
+};
 
 function normalizeStatusGroup(status: string): 'open' | 'progress' | 'resolved' {
   const upper = status.toUpperCase();
@@ -66,6 +72,7 @@ const TIMELINE_STAGES = [
 ] as const;
 
 export function TrackConcernsBoard() {
+  const boardBlock = useUnionBlock('services-track', 'board', DEFAULT_TRACK_BOARD);
   const [issues, setIssues] = useState<readonly PublicConcernSummary[]>(FALLBACK_PUBLIC_CONCERNS);
   const [stats, setStats] = useState({
     openCount: 12,
@@ -184,7 +191,7 @@ export function TrackConcernsBoard() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                Public Transparency Ledger · /services/track-concerns
+                {boardBlock.eyebrow}
               </span>
               <span className="rounded-[2px] bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
                 {hasLiveData ? 'Live campus sync' : 'Representative log'}
@@ -194,7 +201,7 @@ export function TrackConcernsBoard() {
               id="concerns-tracker-heading"
               className="font-display mt-1 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[38px]"
             >
-              Active &amp; resolved concern feed
+              {boardBlock.headline}
             </h2>
           </div>
 

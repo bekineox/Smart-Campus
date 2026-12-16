@@ -2,6 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { AboutPage } from '@/features/landing/AboutPage';
+import { ServiceReportIssuePage } from '@/features/landing/ServiceReportIssuePage';
+import { PastActivitiesPage } from '@/features/landing/PastActivitiesPage';
 
 beforeAll(() => {
   if (typeof globalThis.IntersectionObserver === 'undefined') {
@@ -131,6 +133,84 @@ describe('Public pages live CMS wiring', () => {
     ).toHaveAttribute(
       'src',
       'https://res.cloudinary.com/demo/image/upload/smart-campus/union/meron.jpg'
+    );
+  });
+
+  it('wires custom Union Studio blocks into Home secondary sections, Services, and Past Activities', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.includes('/api/public/union-content')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                hasLiveData: true,
+                blocks: [
+                  {
+                    id: 'blk-rep',
+                    pageKey: 'home',
+                    sectionKey: 'representation',
+                    headline: 'Student Senate Voice Direct.',
+                    imageUrl: '/images/union/about-stand-for.jpg',
+                    imageAlt: 'Custom representation image',
+                  },
+                  {
+                    id: 'blk-svc',
+                    pageKey: 'services-report',
+                    sectionKey: 'hero',
+                    headline: 'Report Facility Issues Fast.',
+                    imageUrl: '/images/union/about-impact.jpg',
+                    imageAlt: 'Custom report service banner',
+                  },
+                  {
+                    id: 'blk-past',
+                    pageKey: 'activities-past',
+                    sectionKey: 'hero',
+                    headline: 'Campus Memories Preserved.',
+                    imageUrl: '/images/union/activities-past-orientation.jpg',
+                    imageAlt: 'Custom past archive hero',
+                  },
+                ],
+                news: [],
+                activities: [],
+                clubs: [],
+                leaders: [],
+                opportunities: [],
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } }
+            )
+          );
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify({ hasLiveData: false, advisories: [] }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        );
+      })
+    );
+
+    const { unmount: unmountReport } = render(<ServiceReportIssuePage />);
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /Report Facility Issues Fast\./i })
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByAltText('Custom report service banner')).toHaveAttribute(
+      'src',
+      '/images/union/about-impact.jpg'
+    );
+    unmountReport();
+
+    render(<PastActivitiesPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /Campus Memories Preserved\./i })
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByAltText('Custom past archive hero')).toHaveAttribute(
+      'src',
+      '/images/union/activities-past-orientation.jpg'
     );
   });
 });

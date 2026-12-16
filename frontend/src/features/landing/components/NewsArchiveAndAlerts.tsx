@@ -4,10 +4,18 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Mail, RotateCcw, Search } from 'lucide-react';
 import { NEWS_ARTICLES, NEWS_CATEGORIES } from '../news-data';
-import { mergeNewsWithCms, useUnionContent } from '../useUnionContent';
+import { mergeNewsWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
+
+const DEFAULT_NEWS_ARCHIVE = {
+  eyebrow: 'The Dispatch Archive · /news',
+  headline: 'All stories & official notices.',
+  subheadline: 'Get campus updates before Monday lectures.',
+  body: 'Receive verified council resolutions, grant deadlines, and campus facility alerts in one concise weekly summary.',
+};
 
 export function NewsArchiveAndAlerts() {
   const { news: liveNews } = useUnionContent();
+  const archiveBlock = useUnionBlock('news', 'archive', DEFAULT_NEWS_ARCHIVE);
   const allArticles = useMemo(() => mergeNewsWithCms(NEWS_ARTICLES, liveNews), [liveNews]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -54,13 +62,13 @@ export function NewsArchiveAndAlerts() {
           <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 lg:flex-row lg:items-end">
             <div className="max-w-xl">
               <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#364B41]">
-                The Dispatch Archive · /news
+                {archiveBlock.eyebrow}
               </span>
               <h2
                 id="news-archive-heading"
                 className="font-display mt-1.5 text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
               >
-                All stories &amp; official notices.
+                {archiveBlock.headline}
               </h2>
             </div>
 
@@ -198,11 +206,10 @@ export function NewsArchiveAndAlerts() {
               Weekly Student Briefing
             </span>
             <h2 className="font-display text-balance text-[28px] leading-[34px] font-medium text-white md:text-[38px] md:leading-[44px]">
-              Get campus updates before Monday lectures.
+              {archiveBlock.subheadline}
             </h2>
             <p className="text-[15px] leading-[24px] text-[#F4F0E8]/80">
-              Receive verified council resolutions, grant deadlines, and campus facility alerts in
-              one concise weekly summary.
+              {archiveBlock.body}
             </p>
           </div>
 

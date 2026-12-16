@@ -9,7 +9,12 @@ import {
   CAMPUS_ACTIVITIES,
   CampusActivityItem,
 } from '../activities-data';
-import { mergeActivitiesWithCms, useUnionContent } from '../useUnionContent';
+import { mergeActivitiesWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
+
+const DEFAULT_ACTIVITIES_DIRECTORY = {
+  eyebrow: 'Discover Activities · /activities',
+  headline: 'Find something happening.',
+};
 
 function getStatusBadgeClasses(status: ActivityStatus): string {
   switch (status) {
@@ -28,6 +33,7 @@ function getStatusBadgeClasses(status: ActivityStatus): string {
 
 export function ActivitiesDirectorySection() {
   const { activities: liveActivities } = useUnionContent();
+  const dirBlock = useUnionBlock('activities', 'directory', DEFAULT_ACTIVITIES_DIRECTORY);
   const [searchQuery, setSearchQuery] = useState('');
   const [timeframe, setTimeframe] = useState<'upcoming' | 'all' | 'past'>('upcoming');
   const [dateRange, setDateRange] = useState<'all' | 'this-week' | 'this-month' | 'next-month'>('all');
@@ -74,13 +80,13 @@ export function ActivitiesDirectorySection() {
         <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 lg:flex-row lg:items-end">
           <div className="flex max-w-xl flex-col gap-1.5">
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-              Discover Activities · /activities
+              {dirBlock.eyebrow}
             </span>
             <h2
               id="discover-activities-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
-              Find something happening.
+              {dirBlock.headline}
             </h2>
           </div>
 

@@ -4,7 +4,20 @@ import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CalendarClock, MapPin, User } from 'lucide-react';
 import { fadeUp } from '@/features/landing/union-data';
-import { useUnionContent } from '@/features/landing/useUnionContent';
+import { useUnionBlock, useUnionContent } from '@/features/landing/useUnionContent';
+
+const DEFAULT_ABOUT_LEADERSHIP = {
+  eyebrow: 'LEADERSHIP',
+  headline: 'The people behind your voice.',
+  ctaLabel: 'Meet Our Leadership',
+};
+
+const DEFAULT_ABOUT_DEPARTMENTS = {
+  eyebrow: 'GOVERNANCE & STRUCTURE',
+  headline: 'Departments and structure.',
+  subheadline:
+    'The Student Union operates through dedicated executive offices and standing committees chartered to serve every Arba Minch University campus.',
+};
 
 const EXECUTIVE_LEADERS = [
   {
@@ -72,6 +85,8 @@ export function LeadershipAndGovernance() {
   const reduceMotion = useReducedMotion();
   const [showOfficeHours, setShowOfficeHours] = useState(false);
   const { leaders } = useUnionContent();
+  const leadershipBlock = useUnionBlock('about', 'leadership', DEFAULT_ABOUT_LEADERSHIP);
+  const departmentsBlock = useUnionBlock('about', 'departments', DEFAULT_ABOUT_DEPARTMENTS);
 
   const liveFeatured = leaders.length > 0 ? leaders[0] : null;
   const liveOfficers = leaders.length > 1 ? leaders.slice(1) : [];
@@ -94,13 +109,13 @@ export function LeadershipAndGovernance() {
           <div className="flex flex-col justify-between gap-6 border-b border-[#E6E2DA] pb-8 md:flex-row md:items-end">
             <div className="flex max-w-2xl flex-col gap-2">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                LEADERSHIP
+                {leadershipBlock.eyebrow}
               </span>
               <h2
                 id="leadership-heading"
                 className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
               >
-                The people behind your voice.
+                {leadershipBlock.headline}
               </h2>
             </div>
 
@@ -110,7 +125,7 @@ export function LeadershipAndGovernance() {
               aria-pressed={showOfficeHours}
               className="pressable inline-flex shrink-0 items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white cursor-pointer"
             >
-              {showOfficeHours ? 'Hide Office Hours' : 'Meet Our Leadership'}
+              {showOfficeHours ? 'Hide Office Hours' : leadershipBlock.ctaLabel}
             </button>
           </div>
 
@@ -240,17 +255,16 @@ export function LeadershipAndGovernance() {
         >
           <div className="flex flex-col gap-4 lg:col-span-4">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-              GOVERNANCE &amp; STRUCTURE
+              {departmentsBlock.eyebrow}
             </span>
             <h2
               id="departments-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
-              Departments and structure.
+              {departmentsBlock.headline}
             </h2>
             <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
-              The Student Union operates through dedicated executive offices and standing committees
-              chartered to serve every Arba Minch University campus.
+              {departmentsBlock.subheadline}
             </p>
           </div>
 

@@ -5,9 +5,23 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CAREER_ADVISORY_PILLARS } from '../services-data';
 import { fadeUp, staggerContainer } from '../union-data';
+import { useUnionBlock } from '../useUnionContent';
+
+const DEFAULT_SCHOLARSHIPS_ADVISORY = {
+  eyebrow: 'Union Career Advisory',
+  headline: 'Application support at every step.',
+  subheadline:
+    'Visit the Student Union Academic & Career Desk at Main Campus Student Center (Room 104) for document endorsements, placement verification, and fellowship essay reviews.',
+  body: 'Prepare your next milestone with union support.',
+  ctaLabel: 'Academic & Innovation Hub',
+  ctaHref: '/community/academic-innovation',
+  secondaryCtaLabel: 'Upcoming Career Workshops',
+  secondaryCtaHref: '/activities',
+};
 
 export function ScholarshipsAdvisorySection() {
   const reduceMotion = useReducedMotion();
+  const advBlock = useUnionBlock('services-scholarships', 'advisory', DEFAULT_SCHOLARSHIPS_ADVISORY);
 
   return (
     <>
@@ -29,18 +43,17 @@ export function ScholarshipsAdvisorySection() {
               variants={fadeUp}
               className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#364B41]"
             >
-              Union Career Advisory
+              {advBlock.eyebrow}
             </motion.span>
             <motion.h2
               id="application-support-heading"
               variants={fadeUp}
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
-              Application support at every step.
+              {advBlock.headline}
             </motion.h2>
             <motion.p variants={fadeUp} className="text-[16px] leading-[26px] text-[#667085]">
-              Visit the Student Union Academic &amp; Career Desk at Main Campus Student Center
-              (Room 104) for document endorsements, placement verification, and fellowship essay reviews.
+              {advBlock.subheadline}
             </motion.p>
           </motion.div>
 
@@ -79,23 +92,23 @@ export function ScholarshipsAdvisorySection() {
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 md:px-12">
           <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
           <h2 className="font-display text-balance text-[30px] leading-[1.15] font-medium text-white md:text-[44px] md:leading-[52px]">
-            Prepare your next milestone with union support.
+            {advBlock.body}
           </h2>
           <p className="max-w-xl text-[16px] leading-[26px] text-[#F4F0E8]/80">
             Pair academic research societies and campus leadership workshops with upcoming funding cycles.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/community/academic-innovation"
+              href={advBlock.ctaHref}
               className="pressable rounded-[2px] bg-[#B98256] px-8 py-3.5 text-[14px] font-medium text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white"
             >
-              Academic &amp; Innovation Hub
+              {advBlock.ctaLabel}
             </Link>
             <Link
-              href="/activities"
+              href={advBlock.secondaryCtaHref}
               className="pressable rounded-[2px] border border-[#38485D] bg-[#223146] px-8 py-3.5 text-[14px] font-medium text-white transition-colors hover:border-[#B98256] hover:text-[#B98256]"
             >
-              Upcoming Career Workshops
+              {advBlock.secondaryCtaLabel}
             </Link>
           </div>
         </div>

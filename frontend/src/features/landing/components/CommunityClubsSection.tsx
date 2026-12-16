@@ -12,6 +12,15 @@ import {
   fadeUp,
   staggerContainer,
 } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_HOME_COMMUNITY = {
+  eyebrow: 'STUDENT ORGANIZATIONS',
+  headline: 'Find your people.',
+  subheadline:
+    'Student-led societies, technical collectives, and cultural ensembles shaping life across Arba Minch University.',
+  ctaLabel: 'Explore All Communities',
+};
 
 const COMMUNITY_TILES = [
   {
@@ -63,6 +72,7 @@ const COMMUNITY_TILES = [
 
 export function CommunityClubsSection() {
   const reduceMotion = useReducedMotion();
+  const communityBlock = useUnionBlock('home', 'community', DEFAULT_HOME_COMMUNITY);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [joinedIds, setJoinedIds] = useState<string[]>([]);
@@ -97,17 +107,16 @@ export function CommunityClubsSection() {
         <motion.div variants={fadeUp} className="flex flex-col justify-between gap-6 border-b border-[#38485D] pb-8 md:flex-row md:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
-              STUDENT ORGANIZATIONS
+              {communityBlock.eyebrow}
             </span>
             <h2
               id="community-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
-              Find your people.
+              {communityBlock.headline}
             </h2>
             <p className="text-pretty text-[16px] leading-[26px] text-[#F4F0E8]">
-              Student-led societies, technical collectives, and cultural ensembles shaping life
-              across Arba Minch University.
+              {communityBlock.subheadline}
             </p>
           </div>
 
@@ -120,7 +129,7 @@ export function CommunityClubsSection() {
             aria-expanded={directoryOpen}
             className="pressable inline-flex shrink-0 items-center justify-center rounded-[2px] border border-[#B98256] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
           >
-            {directoryOpen ? 'Hide Club Directory' : 'Explore All Communities'}
+            {directoryOpen ? 'Hide Club Directory' : communityBlock.ctaLabel}
           </button>
         </motion.div>
 

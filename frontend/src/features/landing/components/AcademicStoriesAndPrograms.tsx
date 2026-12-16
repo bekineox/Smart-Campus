@@ -3,6 +3,29 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_ACAD_STORIES = {
+  eyebrow: 'FEATURED INNOVATION STORIES',
+  headline: 'Ideas taking shape on campus.',
+  subheadline:
+    'Student-engineered prototypes, campus research circles, and national competition milestones across Arba Minch University.',
+};
+
+const DEFAULT_ACAD_COMPETITIONS = {
+  eyebrow: 'COMPETITIONS & PROGRAMS',
+  headline: 'Put your curiosity to work.',
+  subheadline:
+    'Year-round hackathons, research symposia, and entrepreneurship workshops open to all AMU students.',
+  ctaLabel: 'Explore Opportunities',
+  ctaHref: '/#opportunities',
+};
+
+const DEFAULT_ACAD_CTA = {
+  headline: 'Your next big idea starts with a community.',
+  ctaLabel: 'Explore Existing Organizations',
+  ctaHref: '/#community',
+};
 
 const PROGRAMS = [
   {
@@ -39,6 +62,9 @@ export function AcademicStoriesAndPrograms({
   onOpenInitiative,
 }: AcademicStoriesAndProgramsProps) {
   const reduceMotion = useReducedMotion();
+  const storiesBlock = useUnionBlock('community-academic', 'stories', DEFAULT_ACAD_STORIES);
+  const competitionsBlock = useUnionBlock('community-academic', 'competitions', DEFAULT_ACAD_COMPETITIONS);
+  const ctaBlock = useUnionBlock('community-academic', 'cta', DEFAULT_ACAD_CTA);
 
   return (
     <>
@@ -56,17 +82,16 @@ export function AcademicStoriesAndPrograms({
         >
           <div className="mb-12 flex max-w-2xl flex-col gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
-              FEATURED INNOVATION STORIES
+              {storiesBlock.eyebrow}
             </span>
             <h2
               id="innovation-stories-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-white md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
-              Ideas taking shape on campus.
+              {storiesBlock.headline}
             </h2>
             <p className="text-pretty text-[16px] leading-[26px] text-[#F4F0E8]">
-              Student-engineered prototypes, campus research circles, and national competition
-              milestones across Arba Minch University.
+              {storiesBlock.subheadline}
             </p>
           </div>
 
@@ -130,24 +155,23 @@ export function AcademicStoriesAndPrograms({
         >
           <div className="flex flex-col gap-4 lg:col-span-5">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
-              COMPETITIONS &amp; PROGRAMS
+              {competitionsBlock.eyebrow}
             </span>
             <h2
               id="competitions-heading"
               className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
-              Put your curiosity to work.
+              {competitionsBlock.headline}
             </h2>
             <p className="text-pretty text-[16px] leading-[26px] text-[#667085]">
-              Year-round hackathons, research symposia, and entrepreneurship workshops open to all
-              AMU students.
+              {competitionsBlock.subheadline}
             </p>
             <div className="pt-2">
               <Link
-                href="/#opportunities"
+                href={competitionsBlock.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
               >
-                Explore Opportunities
+                {competitionsBlock.ctaLabel}
               </Link>
             </div>
           </div>
@@ -181,14 +205,14 @@ export function AcademicStoriesAndPrograms({
             id="start-initiative-heading"
             className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
           >
-            Your next big idea starts with a community.
+            {ctaBlock.headline}
           </h2>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
-              href="/#community"
+              href={ctaBlock.ctaHref}
               className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
             >
-              Explore Existing Organizations
+              {ctaBlock.ctaLabel}
             </Link>
             <button
               type="button"

@@ -2,6 +2,12 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_CLUBS_MEMBERSHIP = {
+  eyebrow: 'MEMBERSHIP',
+  headline: 'Your next community starts here.',
+};
 
 const JOIN_STEPS = [
   {
@@ -25,6 +31,7 @@ const JOIN_STEPS = [
 
 export function ClubsMembershipAndCta() {
   const reduceMotion = useReducedMotion();
+  const membershipBlock = useUnionBlock('community-clubs', 'membership', DEFAULT_CLUBS_MEMBERSHIP);
 
   return (
     <section aria-labelledby="how-to-join-heading" className="bg-white py-16 text-[#142438] md:py-24">
@@ -37,13 +44,13 @@ export function ClubsMembershipAndCta() {
       >
         <div className="flex flex-col gap-2 lg:col-span-4">
           <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-            MEMBERSHIP
+            {membershipBlock.eyebrow}
           </span>
           <h2
             id="how-to-join-heading"
             className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
           >
-            Your next community starts here.
+            {membershipBlock.headline}
           </h2>
         </div>
 
