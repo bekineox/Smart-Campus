@@ -98,7 +98,7 @@ export function MissionValuesAndMandate() {
       <section
         id="mission-vision-values"
         aria-labelledby="mission-heading"
-        className="bg-[#142438] py-16 text-white md:py-24"
+        className="bg-[#09090D] py-16 text-white md:py-24"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
@@ -107,15 +107,15 @@ export function MissionValuesAndMandate() {
           variants={fadeUp}
           className="mx-auto max-w-7xl px-6 md:px-12"
         >
-          <div className="grid grid-cols-1 gap-8 border-b border-[#38485D] pb-12 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-8 border-b border-white/10 pb-12 lg:grid-cols-12">
             {/* Mission Block */}
-            <article className="flex flex-col gap-4 lg:col-span-6 lg:border-r lg:border-[#38485D] lg:pr-8">
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+            <article className="flex flex-col gap-4 lg:col-span-6 lg:border-r lg:border-white/10 lg:pr-8">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal)]">
                 {missionBlock.eyebrow}
               </span>
               <h2
                 id="mission-heading"
-                className="font-display text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]"
+                className="text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]"
               >
                 {missionBlock.headline}
               </h2>
@@ -123,10 +123,10 @@ export function MissionValuesAndMandate() {
 
             {/* Vision Block */}
             <article className="flex flex-col gap-4 lg:col-span-6 lg:pl-8">
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal)]">
                 VISION
               </span>
-              <h2 className="font-display text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+              <h2 className="text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
                 {missionBlock.subheadline}
               </h2>
             </article>
@@ -135,10 +135,10 @@ export function MissionValuesAndMandate() {
           {/* Core Values Block */}
           <div className="grid grid-cols-1 items-start gap-8 pt-12 lg:grid-cols-12">
             <div className="flex flex-col gap-2 lg:col-span-4">
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal)]">
                 CORE VALUES
               </span>
-              <p className="text-pretty text-[16px] leading-[26px] text-[#F4F0E8]">
+              <p className="text-pretty text-[16px] leading-[26px] text-zinc-100">
                 {missionBlock.body}
               </p>
             </div>
@@ -147,11 +147,11 @@ export function MissionValuesAndMandate() {
               {coreValues.map((val) => (
                 <div
                   key={val.title}
-                  className={`border-t pt-4 transition-colors duration-150 hover:border-[#B98256] ${
-                    val.accent ? 'border-[#B98256]' : 'border-[#38485D]'
+                  className={`border-t pt-4 transition-colors duration-150 hover:border-[var(--accent-signal)] ${
+                    val.accent ? 'border-[var(--accent-signal)]' : 'border-white/10'
                   }`}
                 >
-                  <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
+                  <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.15px] text-white">
                     {val.title}
                   </h3>
                 </div>
@@ -165,7 +165,7 @@ export function MissionValuesAndMandate() {
       <section
         id="what-we-stand-for"
         aria-labelledby="stand-for-heading"
-        className="bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
+        className="bg-background py-16 text-foreground md:py-24"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
@@ -175,16 +175,16 @@ export function MissionValuesAndMandate() {
           className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12"
         >
           <div className="flex flex-col gap-6 lg:col-span-5">
-            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
               {standForBlock.eyebrow}
             </span>
             <h2
               id="stand-for-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {standForBlock.headline}
             </h2>
-            <figure className="group mt-2 overflow-hidden rounded-[2px]">
+            <figure className="group mt-2 overflow-hidden rounded-md">
               <img
                 src={standForBlock.imageUrl}
                 alt={standForBlock.imageAlt}
@@ -193,13 +193,13 @@ export function MissionValuesAndMandate() {
             </figure>
           </div>
 
-          <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-7">
+          <div className="divide-y divide-border border-y border-border lg:col-span-7">
             {mandateItems.map((item) => (
               <div key={item.title} className="flex flex-col gap-1.5 py-6">
-                <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438]">
+                <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-foreground">
                   {item.title}
                 </h3>
-                <p className="text-[16px] leading-[26px] text-[#223146]">{item.description}</p>
+                <p className="text-[16px] leading-[26px] text-muted-foreground">{item.description}</p>
               </div>
             ))}
           </div>

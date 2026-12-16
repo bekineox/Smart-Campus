@@ -42,7 +42,7 @@ export function ProfileTab({
       <CardHeader className="border-b border-border/70 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--surface-mint)] text-lg font-semibold text-primary dark:bg-primary/15 dark:text-[#7FE0C7]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted/40 text-lg font-semibold text-primary dark:bg-primary/15 dark:text-sky-300">
               {profile?.name ? profile.name.charAt(0).toUpperCase() : 'S'}
             </div>
             <div>
@@ -61,7 +61,7 @@ export function ProfileTab({
                   </span>
                 )}
                 {profile?.specialty && (
-                  <span className="rounded-md border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/60 px-2 py-0.5 text-[11px] font-medium text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
+                  <span className="rounded-md border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-sky-300">
                     {profile.specialty}
                   </span>
                 )}

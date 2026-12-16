@@ -128,7 +128,7 @@ export function ShiftHandoffDialog({
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Popup
           aria-label="1-Click Shift Handoff"
-          className="fixed inset-x-0 bottom-0 top-10 z-50 flex flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl"
+          className="fixed inset-x-0 bottom-0 top-10 z-50 flex flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg"
         >
           {/* Header */}
           <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
@@ -176,7 +176,7 @@ export function ShiftHandoffDialog({
                     className={cn(
                       'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors disabled:opacity-50',
                       action === 'TRANSFER'
-                        ? 'border-[var(--surface-mint-border)] bg-[var(--surface-mint)]/45 ring-1 ring-primary/20'
+                        ? 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] ring-1 ring-primary/20'
                         : 'border-border bg-background hover:bg-secondary/40'
                     )}
                   >
@@ -225,7 +225,7 @@ export function ShiftHandoffDialog({
                     className={cn(
                       'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                       action === 'RELEASE'
-                        ? 'border-[var(--surface-mint-border)] bg-[var(--surface-mint)]/45 ring-1 ring-primary/20'
+                        ? 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] ring-1 ring-primary/20'
                         : 'border-border bg-background hover:bg-secondary/40'
                     )}
                   >
@@ -247,7 +247,7 @@ export function ShiftHandoffDialog({
                     className={cn(
                       'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                       action === 'KEEP'
-                        ? 'border-[var(--surface-mint-border)] bg-[var(--surface-mint)]/45 ring-1 ring-primary/20'
+                        ? 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] ring-1 ring-primary/20'
                         : 'border-border bg-background hover:bg-secondary/40'
                     )}
                   >

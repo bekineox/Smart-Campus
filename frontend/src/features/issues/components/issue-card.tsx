@@ -46,7 +46,7 @@ export function IssueCard({
     <article
       onClick={!href ? onClick : undefined}
       className={cn(
-        'group relative flex h-full w-full flex-col justify-between rounded-lg border border-border bg-card p-4 text-left shadow-xs transition-all duration-150 hover:border-primary/35 hover:shadow-sm',
+        'mica-surface group relative flex h-full w-full flex-col justify-between rounded-lg p-4 text-left transition-[border-color,background-color] duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]',
         (onClick || href) && 'cursor-pointer',
         className
       )}
@@ -60,11 +60,10 @@ export function IssueCard({
       )}
 
       <div>
-        {/* Row 1: Category icon + non-wrapping ticket ID (left) | Priority + Status (right) */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex shrink-0 items-center gap-2">
             <CategoryIconBadge category={issue.category} size="sm" />
-            <span className="font-mono text-[11.5px] font-medium whitespace-nowrap text-muted-foreground">
+            <span className="font-mono text-[11px] font-medium whitespace-nowrap text-muted-foreground">
               {ticketId}
             </span>
           </div>
@@ -76,7 +75,6 @@ export function IssueCard({
           </div>
         </div>
 
-        {/* Row 2: Title + single clean location/department line */}
         <div className="mt-3 space-y-1">
           {onClick ? (
             <button
@@ -85,12 +83,12 @@ export function IssueCard({
                 e.stopPropagation();
                 onClick();
               }}
-              className="relative z-10 text-left text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
+              className="relative z-10 rounded-sm text-left text-[14.5px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               {issue.title}
             </button>
           ) : (
-            <h3 className="text-[15px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+            <h3 className="text-[14.5px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
               {issue.title}
             </h3>
           )}
@@ -101,16 +99,15 @@ export function IssueCard({
             {deptName && (
               <>
                 <span aria-hidden="true" className="shrink-0">·</span>
-                <span className="shrink-0 font-medium text-foreground/75">{deptName}</span>
+                <span className="shrink-0 font-medium text-foreground/80">{deptName}</span>
               </>
             )}
           </p>
         </div>
       </div>
 
-      {/* Row 3: Quiet timing/impact signal + single action */}
-      <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-border/60 pt-2.5">
-        <div className="flex min-w-0 items-center gap-2 text-[12px] tabular-nums text-muted-foreground">
+      <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-2.5">
+        <div className="flex min-w-0 items-center gap-2 font-mono text-[11.5px] tabular-nums text-muted-foreground">
           {isOverdue ? (
             <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-destructive">
               <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -143,10 +140,10 @@ export function IssueCard({
               aria-label={hasUpvoted ? 'Remove support vote' : 'Add support vote'}
               aria-pressed={hasUpvoted}
               className={cn(
-                'relative z-10 inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[11.5px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                'relative z-10 inline-flex h-7 items-center gap-1.5 rounded-md border px-2 font-mono text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 hasUpvoted
-                  ? 'border-primary/30 bg-primary/10 text-primary'
-                  : 'border-border bg-background text-muted-foreground hover:border-primary/25 hover:bg-secondary hover:text-foreground'
+                  ? 'border-[var(--accent-signal)]/35 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]'
+                  : 'border-border bg-background text-muted-foreground hover:border-[var(--border-hover)] hover:bg-secondary hover:text-foreground'
               )}
             >
               <ThumbsUp className={cn('h-3 w-3', hasUpvoted && 'fill-current')} />
@@ -156,7 +153,7 @@ export function IssueCard({
             <>
               {votes > 0 && (
                 <span
-                  className="inline-flex items-center gap-1 text-[11.5px] tabular-nums text-muted-foreground"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-muted-foreground"
                   aria-label={`${votes} support votes`}
                 >
                   <ThumbsUp className="h-3 w-3" aria-hidden="true" />
@@ -164,7 +161,7 @@ export function IssueCard({
                 </span>
               )}
               {(onClick || href) && (
-                <span className="inline-flex items-center gap-0.5 text-[12px] font-medium text-muted-foreground transition-colors group-hover:text-primary">
+                <span className="inline-flex items-center gap-0.5 text-[12px] font-medium text-muted-foreground transition-colors group-hover:text-foreground">
                   Open
                   <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>

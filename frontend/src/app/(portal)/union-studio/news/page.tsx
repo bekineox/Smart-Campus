@@ -226,7 +226,7 @@ export default function UnionStudioNewsPage() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Published & Draft List (5 cols) */}
-          <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
+          <section className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
             <div className="space-y-3 border-b border-border pb-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-foreground">
@@ -341,10 +341,10 @@ export default function UnionStudioNewsPage() {
           </section>
 
           {/* Composer (7 cols) */}
-          <section className="rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7">
+          <section className="rounded-lg border border-border bg-card p-6 shadow-xs lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
+                <h1 className="text-xl font-semibold tracking-tight text-foreground">
                   {form.id ? 'Edit Dispatch' : 'Publish New Dispatch'}
                 </h1>
                 <p className="text-xs text-muted-foreground">
@@ -372,7 +372,7 @@ export default function UnionStudioNewsPage() {
             </div>
 
             {showPreview && (
-              <div className="mt-4 overflow-hidden rounded-lg border border-[#E6E2DA] bg-white text-[#142438] shadow-xs">
+              <div className="mt-4 overflow-hidden rounded-lg border border-[#E6E2DA] bg-white text-foreground shadow-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-12">
                   <div className="sm:col-span-5">
                     <img
@@ -385,7 +385,7 @@ export default function UnionStudioNewsPage() {
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#83542C]">
                       {form.category} · {form.dateLabel}
                     </span>
-                    <h3 className="font-display text-lg leading-snug font-medium text-[#142438]">
+                    <h3 className="text-lg leading-snug font-medium text-foreground">
                       {form.title || 'Dispatch headline preview'}
                     </h3>
                     <p className="line-clamp-2 text-xs leading-relaxed text-[#667085]">

@@ -120,9 +120,9 @@ function getActionBadgeStyle(action: string): string {
     return 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300';
   }
   if (action.includes('preventive')) {
-    return 'border-[var(--color-status-resolved-fg)]/20 bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]';
+    return 'border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]';
   }
-  return 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/70 text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]';
+  return 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]';
 }
 
 export function getTargetHref(targetType: string, targetId: string | null): string | null {
@@ -355,15 +355,15 @@ export function AuditLogsExplorer() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Topbar
         title="Audit Log Explorer"
         subtitle="System governance, security events, and change history"
       />
-      <PageContainer className="space-y-6">
-        <PageHeader variant="banner">
+      <PageContainer>
+        <PageHeader>
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
               Compliance &amp; Governance
             </p>
             <PageHeaderHeading className="mt-1">Audit Log Explorer</PageHeaderHeading>
@@ -378,7 +378,7 @@ export function AuditLogsExplorer() {
               size="sm"
               disabled={isLoading || logs.length === 0 || isExporting}
               onClick={() => void handleExportCsv()}
-              className="h-9 gap-1.5"
+              className="gap-1.5"
             >
               <Download className="h-3.5 w-3.5" />
               {isExporting ? 'Exporting...' : 'Export Compliance CSV'}
@@ -524,7 +524,7 @@ export function AuditLogsExplorer() {
                 const subjectLabel = entry.metadata?.title ?? entry.metadata?.name;
 
                 return (
-                  <div key={entry.id} className="transition-colors hover:bg-[var(--surface-mint)]/20">
+                  <div key={entry.id} className="transition-colors hover:bg-[var(--surface-hover)]">
                     <div className="flex flex-col gap-3 px-5 py-3.5 md:flex-row md:items-center md:justify-between">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -607,17 +607,17 @@ export function AuditLogsExplorer() {
                           <div className="overflow-x-auto rounded-md border border-border bg-card">
                             <table className="w-full border-collapse text-left text-[12px]">
                               <thead>
-                                <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[10.5px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                                <tr className="border-b border-border bg-muted/40 font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
                                   <th className="px-3 py-2">Field</th>
                                   <th className="px-3 py-2">Before</th>
                                   <th className="px-3 py-2">After</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-border/50">
+                              <tbody className="divide-y divide-border">
                                 {diffRows.map((row) => (
                                   <tr
                                     key={row.key}
-                                    className={row.changed ? 'bg-[var(--surface-mint)]/25' : undefined}
+                                    className={row.changed ? 'bg-[var(--accent-signal-soft)]/50' : undefined}
                                   >
                                     <td className="px-3 py-2 font-medium text-foreground">
                                       {row.label}
@@ -628,7 +628,7 @@ export function AuditLogsExplorer() {
                                     <td
                                       className={`px-3 py-2 font-mono text-[11.5px] ${
                                         row.changed
-                                          ? 'font-semibold text-primary dark:text-[#7FE0C7]'
+                                          ? 'font-semibold text-[var(--accent-signal-foreground)]'
                                           : 'text-foreground'
                                       }`}
                                     >

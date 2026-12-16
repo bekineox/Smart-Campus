@@ -59,6 +59,7 @@ function parseChordKey(shortcut?: string): string | null {
 
 /**
  * Global Command Palette (`Ctrl+K` / `Cmd+K`) + `G then <key>` chord navigator.
+ * Opens instantaneously for 100+/day keyboard-first workflows using true Acrylic glass.
  */
 export function CommandPalette() {
   const router = useRouter();
@@ -240,7 +241,6 @@ export function CommandPalette() {
     return Array.from(groups.entries());
   }, [filteredActions]);
 
-  // Global Ctrl+K / Cmd+K and `G then <key>` chord shortcuts
   useEffect(() => {
     const clearChord = () => {
       pendingGRef.current = false;
@@ -331,28 +331,28 @@ export function CommandPalette() {
           setActiveIndex(0);
           setOpen(true);
         }}
-        className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-secondary/50 px-2.5 text-[12px] text-muted-foreground transition-colors hover:border-primary/30 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+        className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-card/70 px-2.5 text-[12px] text-muted-foreground shadow-[inset_0_1px_0_var(--specular-edge)] transition-colors duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Open quick navigation (Ctrl+K)"
       >
         <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Jump to...</span>
-        <kbd className="hidden md:inline-flex items-center gap-0.5 rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
-          Ctrl K
+        <span className="hidden sm:inline">Command...</span>
+        <kbd className="hidden items-center gap-0.5 rounded border border-border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground md:inline-flex">
+          ⌘K
         </kbd>
       </button>
 
       <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
+          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
           <DialogPrimitive.Popup
             onKeyDown={handleListKeyDown}
-            className="fixed top-[18%] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-card shadow-xl outline-none"
+            className="acrylic-surface fixed top-[16%] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg outline-none"
           >
             <DialogPrimitive.Title className="sr-only">
               Quick navigation command palette
             </DialogPrimitive.Title>
             <div className="flex items-center border-b border-border px-3.5">
-              <Search className="mr-2.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <Search className="mr-2.5 h-4 w-4 shrink-0 text-[var(--accent-signal)]" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
@@ -361,27 +361,27 @@ export function CommandPalette() {
                   setQuery(e.target.value);
                   setActiveIndex(0);
                 }}
-                placeholder="Search tickets, QR assets, or pages..."
+                placeholder="Search tickets, QR assets, or commands..."
                 className="h-11 w-full bg-transparent text-[13.5px] text-foreground placeholder:text-muted-foreground focus:outline-none"
                 aria-label="Search navigation, tickets, and campus assets"
               />
               {isSearchingIssues && (
-                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-muted-foreground" aria-hidden="true" />
+                <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-[var(--accent-signal)]" aria-hidden="true" />
               )}
               <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                 Esc
               </kbd>
             </div>
 
-            <div className="max-h-80 overflow-y-auto p-2">
+            <div className="max-h-80 overflow-y-auto p-1.5">
               {filteredActions.length === 0 ? (
                 <p className="py-8 text-center text-[13px] text-muted-foreground">
-                  No matching pages or actions found.
+                  No matching commands, tickets, or assets found.
                 </p>
               ) : (
                 groupedActions.map(([groupName, groupItems]) => (
                   <div key={groupName} className="mb-2 last:mb-0">
-                    <p className="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <p className="px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                       {groupName}
                     </p>
                     <div className="space-y-0.5">
@@ -400,17 +400,23 @@ export function CommandPalette() {
                             onMouseEnter={() => setActiveIndex(globalIndex)}
                             onClick={() => handleSelect(action)}
                             className={cn(
-                              'flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[13px] transition-colors',
+                              'relative flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[13px] transition-colors',
                               isActive
-                                ? 'bg-primary/10 text-primary font-medium'
-                                : 'text-foreground hover:bg-secondary/70'
+                                ? 'bg-[var(--accent-signal-soft)] font-medium text-foreground'
+                                : 'text-foreground hover:bg-[var(--sidebar-item-hover)]'
                             )}
                           >
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-1/2 left-0 h-4 w-[2.5px] -translate-y-1/2 rounded-full bg-[var(--accent-signal)]"
+                              />
+                            )}
                             <span className="flex items-center gap-2.5 truncate">
                               <Icon
                                 className={cn(
-                                  'h-4 w-4 shrink-0',
-                                  isActive ? 'text-primary' : 'text-muted-foreground'
+                                  'h-3.5 w-3.5 shrink-0',
+                                  isActive ? 'text-[var(--accent-signal)]' : 'text-muted-foreground'
                                 )}
                                 aria-hidden="true"
                               />
@@ -422,7 +428,7 @@ export function CommandPalette() {
                                   {keys.map((k) => (
                                     <kbd
                                       key={k}
-                                      className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                                      className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
                                     >
                                       {k}
                                     </kbd>
@@ -430,7 +436,7 @@ export function CommandPalette() {
                                 </span>
                               )}
                               {isActive && (
-                                <CornerDownLeft className="h-3.5 w-3.5 text-primary/70" aria-hidden="true" />
+                                <CornerDownLeft className="h-3.5 w-3.5 text-[var(--accent-signal)]" aria-hidden="true" />
                               )}
                             </span>
                           </button>

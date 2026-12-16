@@ -51,7 +51,7 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
   });
 
   return (
-    <div className="bg-primary/5 border border-primary/20 rounded-xl p-5 space-y-4 shadow-sm">
+    <div className="bg-primary/5 border border-primary/20 rounded-lg p-5 space-y-4 shadow-sm">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
           <HelpCircle className="w-5 h-5" />

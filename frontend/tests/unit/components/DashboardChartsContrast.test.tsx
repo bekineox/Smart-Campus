@@ -5,7 +5,7 @@ import { StatusDistribution } from '@/features/dashboard/components/admin-analyt
 import { StudentSatisfactionCard } from '@/features/departments/components/analytics/StudentSatisfactionCard';
 
 describe('Dashboard graphical contrast & rendering', () => {
-  it('renders TrendChart series bars and legend swatches with SC 1.4.11 compliant light-mode fills', () => {
+  it('renders TrendChart SVG telemetry series and legend totals cleanly', () => {
     const { container } = render(
       <TrendChart
         data={[
@@ -15,14 +15,11 @@ describe('Dashboard graphical contrast & rendering', () => {
       />
     );
 
-    expect(screen.getByTitle('Oct: 12 opened')).toBeInTheDocument();
-    expect(screen.getByTitle('Oct: 9 resolved')).toBeInTheDocument();
+    expect(screen.getByText('Oct: 12 opened')).toBeInTheDocument();
+    expect(screen.getByText('Oct: 9 resolved')).toBeInTheDocument();
     expect(screen.getByText('20')).toBeInTheDocument();
     expect(screen.getByText('15')).toBeInTheDocument();
-
-    const resolvedBar = screen.getByTitle('Oct: 9 resolved');
-    expect(resolvedBar).toHaveClass('bg-teal-600', 'dark:bg-[#7FE0C7]');
-    expect(resolvedBar).not.toHaveClass('bg-[var(--teal)]');
+    expect(container.querySelector('svg[aria-label="Monthly opened and resolved issue telemetry"]')).not.toBeNull();
     expect(container.querySelector('.bg-\\[var\\(--teal\\)\\]')).toBeNull();
   });
 
@@ -54,11 +51,11 @@ describe('Dashboard graphical contrast & rendering', () => {
 
     const verificationLink = screen.getByRole('link', { name: /Verification/i });
     expect(verificationLink).toHaveAttribute('href', '/admin/issues?status=VERIFICATION');
-    expect(verificationLink.querySelector('.bg-teal-600.dark\\:bg-\\[\\#7FE0C7\\]')).not.toBeNull();
+    expect(verificationLink.querySelector('.bg-sky-500.dark\\:bg-sky-400')).not.toBeNull();
     expect(container.querySelector('.bg-\\[var\\(--teal\\)\\]')).toBeNull();
   });
 
-  it('renders StudentSatisfactionCard progress bar without low-contrast light gradient endpoint', () => {
+  it('renders StudentSatisfactionCard progress bar with high-contrast Fluent/emerald gradient', () => {
     const { container } = render(
       <StudentSatisfactionCard
         data={{
@@ -75,7 +72,7 @@ describe('Dashboard graphical contrast & rendering', () => {
     );
 
     expect(screen.getByText('88%')).toBeInTheDocument();
-    expect(container.querySelector('.to-teal-600.dark\\:to-\\[\\#7FE0C7\\]')).not.toBeNull();
+    expect(container.querySelector('.to-emerald-600.dark\\:to-emerald-400')).not.toBeNull();
     expect(container.querySelector('.to-\\[var\\(--teal\\)\\]')).toBeNull();
   });
 });

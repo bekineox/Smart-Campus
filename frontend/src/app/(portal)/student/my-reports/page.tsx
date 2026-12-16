@@ -239,7 +239,7 @@ function MyReportsPageContent() {
                         isSelected
                           ? 'bg-primary-foreground/20 text-primary-foreground'
                           : tab.highlight
-                          ? 'bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-[#7FE0C7]'
+                          ? 'bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)]'
                           : 'bg-secondary text-muted-foreground'
                       )}
                     >
@@ -312,7 +312,7 @@ function MyReportsPageContent() {
           />
         ) : (
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+            <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
@@ -337,7 +337,7 @@ function MyReportsPageContent() {
                         className={cn(
                           'group transition-colors',
                           needsVerify
-                            ? 'bg-[var(--surface-mint)]/35 hover:bg-[var(--surface-mint)]/60 dark:bg-teal-500/[0.08] dark:hover:bg-teal-500/[0.14]'
+                            ? 'bg-[var(--accent-signal-soft)]/50 hover:bg-[var(--accent-signal-soft)] dark:bg-teal-500/[0.08] dark:hover:bg-teal-500/[0.14]'
                             : 'hover:bg-secondary/30'
                         )}
                       >
@@ -350,7 +350,7 @@ function MyReportsPageContent() {
                                   {formatIssueTicketId(issue.id, issue.category)}
                                 </span>
                                 {needsVerify && (
-                                  <span className="rounded-md bg-[var(--color-status-verification)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-[#7FE0C7]">
+                                  <span className="rounded-md bg-[var(--color-status-verification)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-sky-300">
                                     Verify Fix
                                   </span>
                                 )}

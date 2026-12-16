@@ -192,7 +192,7 @@ export function SlaPolicyPanel() {
             </div>
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1.5 rounded-xl border border-rose-500/20 bg-rose-500/[0.03] p-3.5">
+            <div className="space-y-1.5 rounded-lg border border-rose-500/20 bg-rose-500/[0.03] p-3.5">
               <Label htmlFor="sla-critical" className="text-xs font-semibold text-rose-700 dark:text-rose-300">
                 Critical Target (hours)
               </Label>
@@ -207,7 +207,7 @@ export function SlaPolicyPanel() {
               <p className="text-[11px] text-muted-foreground">Default: 4h</p>
             </div>
 
-            <div className="space-y-1.5 rounded-xl border border-amber-500/20 bg-amber-500/[0.03] p-3.5">
+            <div className="space-y-1.5 rounded-lg border border-amber-500/20 bg-amber-500/[0.03] p-3.5">
               <Label htmlFor="sla-high" className="text-xs font-semibold text-amber-700 dark:text-amber-300">
                 High Target (hours)
               </Label>
@@ -222,7 +222,7 @@ export function SlaPolicyPanel() {
               <p className="text-[11px] text-muted-foreground">Default: 24h (1 day)</p>
             </div>
 
-            <div className="space-y-1.5 rounded-xl border border-border bg-secondary/20 p-3.5">
+            <div className="space-y-1.5 rounded-lg border border-border bg-secondary/20 p-3.5">
               <Label htmlFor="sla-medium" className="text-xs font-semibold text-foreground">
                 Medium Target (hours)
               </Label>
@@ -237,7 +237,7 @@ export function SlaPolicyPanel() {
               <p className="text-[11px] text-muted-foreground">Default: 72h (3 days)</p>
             </div>
 
-            <div className="space-y-1.5 rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/55 p-3.5">
+            <div className="space-y-1.5 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] p-3.5">
               <Label htmlFor="sla-low" className="text-xs font-semibold text-foreground">
                 Low Target (hours)
               </Label>
@@ -254,7 +254,7 @@ export function SlaPolicyPanel() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="space-y-1.5 rounded-xl border border-border p-4">
+            <div className="space-y-1.5 rounded-lg border border-border p-4">
               <div className="flex items-center gap-2">
                 <BellRing className="h-4 w-4 text-primary" />
                 <Label htmlFor="sla-verify-remind" className="text-xs font-semibold">
@@ -274,7 +274,7 @@ export function SlaPolicyPanel() {
               </p>
             </div>
 
-            <div className="space-y-1.5 rounded-xl border border-border p-4">
+            <div className="space-y-1.5 rounded-lg border border-border p-4">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
                 <Label htmlFor="sla-verify-autoclose" className="text-xs font-semibold">
@@ -295,7 +295,7 @@ export function SlaPolicyPanel() {
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-secondary/15 p-3.5">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-secondary/15 p-3.5">
             <input
               type="checkbox"
               checked={autoBumpPriorityOnSweep}
@@ -313,7 +313,7 @@ export function SlaPolicyPanel() {
           </label>
 
           {/* Last Watchdog Run Status */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--surface-mint-border)]/40 bg-[var(--surface-mint)]/40 px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-4 py-3 text-xs">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Clock className="h-3.5 w-3.5" />
               <span>

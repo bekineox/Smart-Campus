@@ -15,7 +15,7 @@ export function AffectedAreasBreakdown({
     return (
       <div
         className={cn(
-          'rounded-xl border border-dashed border-border bg-secondary/30 p-5 text-center',
+          'rounded-lg border border-dashed border-border bg-secondary/30 p-5 text-center',
           className
         )}
       >
@@ -30,7 +30,7 @@ export function AffectedAreasBreakdown({
   return (
     <div
       className={cn(
-        'rounded-xl border border-border bg-card p-5 shadow-card',
+        'rounded-lg border border-border bg-card p-5 shadow-[inset_0_1px_0_var(--specular-edge)]',
         className
       )}
     >

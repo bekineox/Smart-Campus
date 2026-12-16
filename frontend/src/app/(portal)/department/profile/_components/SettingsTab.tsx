@@ -122,11 +122,11 @@ export function SettingsTab({
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/45 space-y-1">
+                <div className="p-4 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] space-y-1">
                   <span className="text-[12px] font-semibold text-muted-foreground block">Active Sessions</span>
                   <span className="text-2xl font-bold text-foreground block">{securityInfo?.activeSessions ?? 1} Device(s)</span>
                 </div>
-                <div className="p-4 rounded-xl border border-border bg-secondary/20 space-y-1">
+                <div className="p-4 rounded-lg border border-border bg-secondary/20 space-y-1">
                   <span className="text-[12px] font-semibold text-muted-foreground block">Account Registered</span>
                   <span className="text-[14px] font-bold text-foreground block">
                     {securityInfo?.accountCreated ? new Date(securityInfo.accountCreated).toLocaleDateString() : 'N/A'}

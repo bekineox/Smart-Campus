@@ -1,13 +1,8 @@
 'use client';
 
 /**
- * Topbar — Global header bar with breadcrumbs, search, notifications, and user menu.
- *
- * Architecture:
- *  - Uses `useSession()` for user data (no independent fetch)
- *  - Breadcrumbs derived from current pathname + navigation config
- *  - Notification bell with dropdown panel (not a page redirect)
- *  - Mobile hamburger trigger for the sidebar drawer
+ * Topbar — Sticky Acrylic Global Header (`48px`) with breadcrumbs, `⌘K` Command Palette,
+ * live SSE connection telemetry pill, notifications popover, and theme toggle.
  */
 
 import { fetchWithAuth, logout } from '@/lib/api';
@@ -20,15 +15,13 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/components/providers/session-provider';
 import { useTheme } from '@/components/providers/theme-provider';
+import { useNotificationStreamStatus } from '@/components/providers/notification-provider';
 import { MobileMenuTrigger } from '@/components/layout/sidebar';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { ActiveAdvisoryBanner } from '@/features/notifications/components/ActiveAdvisoryBanner';
 import { getNavigationForRole } from '@/lib/navigation.config';
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-
 interface TopbarProps {
-  /** Override page title (used when breadcrumbs alone aren't sufficient) */
   title?: string;
   subtitle?: string;
   searchQuery?: string;
@@ -43,19 +36,16 @@ type Notification = {
   issueId?: string;
 };
 
-// ─── Topbar Component ────────────────────────────────────────────────────────
-
 export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChange }: TopbarProps) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const { user, role, isManager, roleBasePath } = useSession();
   const { theme, toggleTheme } = useTheme();
+  const streamStatus = useNotificationStreamStatus();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
-
-  // ─── Notifications Query ─────────────────────────────────────────────────
 
   const { data: notifications } = useQuery<Notification[]>({
     queryKey: ['notifications'],
@@ -109,12 +99,9 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     },
   });
 
-  // ─── Breadcrumbs ─────────────────────────────────────────────────────────
-
   const navConfig = getNavigationForRole(role, { isManager });
 
   const breadcrumbs = useMemo(() => {
-    // Build a label map from the navigation config
     const labelMap = new Map<string, string>();
     labelMap.set(roleBasePath, navConfig.logoText);
 
@@ -126,41 +113,32 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     labelMap.set(navConfig.settingsHref, 'Settings');
     labelMap.set(navConfig.profileHref, 'Profile');
 
-    // Construct breadcrumbs from the pathname and navigation config
     const segments = (pathname || '').split('/').filter(Boolean);
     const crumbs: { label: string; href: string }[] = [];
 
-    // First crumb: portal name
     crumbs.push({
       label: navConfig.logoText,
       href: `/${segments[0] ?? ''}`,
     });
 
-    // Build subsequent crumbs
     let currentPath = '';
     for (let i = 0; i < segments.length; i++) {
       currentPath += `/${segments[i]}`;
-
-      // Skip the base role segment (already added as portal name)
       if (i === 0) continue;
 
       const knownLabel = labelMap.get(currentPath);
       if (knownLabel) {
         crumbs.push({ label: knownLabel, href: currentPath });
       } else {
-        // For dynamic segments (IDs, slugs), show a cleaned version
         const segment = segments[i];
-        // Check if it looks like an ID (UUID-ish or numeric)
         const isId = /^[0-9a-f-]{8,}$/i.test(segment) || /^\d+$/.test(segment);
         if (!isId) {
-          // Convert kebab-case to Title Case
           const label = segment
             .split('-')
             .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
             .join(' ');
           crumbs.push({ label, href: currentPath });
         } else {
-          // Show truncated ID
           crumbs.push({
             label: segment.length > 8 ? `${segment.slice(0, 8)}…` : segment,
             href: currentPath,
@@ -170,9 +148,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     }
 
     return crumbs;
-  }, [pathname, role, isManager, roleBasePath, navConfig]);
-
-  // ─── Close menus on outside click ────────────────────────────────────────
+  }, [pathname, roleBasePath, navConfig]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -190,228 +166,252 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
   const avatarInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
   const settingsPath = `${roleBasePath}/profile`;
 
-  // ─── Render ──────────────────────────────────────────────────────────────
+  const sseLabel =
+    streamStatus === 'live'
+      ? 'SSE Live'
+      : streamStatus === 'polling'
+        ? 'Sync'
+        : streamStatus === 'connecting'
+          ? 'Connecting'
+          : null;
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/80 bg-card px-4 md:px-6">
-      {/* Left: Mobile menu + Breadcrumbs or Title */}
-      <div className="flex items-center gap-3 min-w-0">
-        <MobileMenuTrigger />
+      <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b border-border bg-popover px-4 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_var(--specular-edge)] md:rounded-tl-xl md:px-6">
+        {/* Left: Mobile menu + Breadcrumbs */}
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MobileMenuTrigger />
 
-        {/* Breadcrumbs */}
-        <nav className="flex items-center gap-1 min-w-0" aria-label="Breadcrumb">
-          {breadcrumbs.map((crumb, idx) => {
-            const isLast = idx === breadcrumbs.length - 1;
-            return (
-              <div key={crumb.href} className="flex items-center gap-1 min-w-0">
-                {idx > 0 && (
-                  <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
-                )}
-                {isLast ? (
-                  <span className="text-[14px] font-semibold text-foreground truncate">
-                    {title && idx === breadcrumbs.length - 1 ? title : crumb.label}
-                  </span>
-                ) : (
-                  <Link
-                    href={crumb.href}
-                    className="text-[14px] text-muted-foreground hover:text-foreground transition-colors truncate"
-                  >
-                    {crumb.label}
-                  </Link>
-                )}
-              </div>
-            );
-          })}
-        </nav>
+          <nav className="flex min-w-0 items-center gap-1" aria-label="Breadcrumb">
+            {breadcrumbs.map((crumb, idx) => {
+              const isLast = idx === breadcrumbs.length - 1;
+              return (
+                <div key={crumb.href} className="flex min-w-0 items-center gap-1">
+                  {idx > 0 && (
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/55" />
+                  )}
+                  {isLast ? (
+                    <span className="truncate text-[13px] font-semibold tracking-tight text-foreground">
+                      {title && idx === breadcrumbs.length - 1 ? title : crumb.label}
+                    </span>
+                  ) : (
+                    <Link
+                      href={crumb.href}
+                      className="truncate text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {crumb.label}
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
 
-        {subtitle && (
-          <p className="text-[12px] text-muted-foreground hidden md:block ml-2">
-            {subtitle}
-          </p>
-        )}
-      </div>
-
-      {/* Right: Command Palette + Search + Notifications + User */}
-      <div className="flex items-center gap-2">
-        <CommandPalette />
-
-        {/* Optional Page Search */}
-        {onSearchQueryChange && (
-          <div className="relative hidden md:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search..."
-              className="pl-9 w-56 h-8 text-[13px] bg-secondary border-border/60 focus:bg-card focus:border-ring rounded-lg"
-              value={searchQuery || ''}
-              onChange={(e) => onSearchQueryChange(e.target.value)}
-            />
-          </div>
-        )}
-
-        {/* Color Theme Toggle */}
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-accent/70 transition-colors text-muted-foreground hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {theme === 'dark' ? (
-            <Sun className="w-[17px] h-[17px]" />
-          ) : (
-            <Moon className="w-[17px] h-[17px]" />
+          {subtitle && (
+            <p className="ml-2 hidden text-[12px] text-muted-foreground md:block">
+              {subtitle}
+            </p>
           )}
-        </button>
+        </div>
 
-        {/* Notification Bell with Dropdown */}
-        <div className="relative" ref={notifRef}>
+        {/* Right: Live SSE pill + Command Palette + Search + Theme + Notifications + User */}
+        <div className="flex items-center gap-1.5">
+          {sseLabel && (
+            <span
+              className="hidden items-center gap-1.5 rounded-md border border-border bg-card/60 px-2 py-1 font-mono text-[10.5px] font-medium text-muted-foreground lg:inline-flex"
+              title={`Real-time notification stream: ${sseLabel}`}
+            >
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full',
+                  streamStatus === 'live'
+                    ? 'bg-emerald-500 motion-safe:animate-pulse'
+                    : streamStatus === 'connecting'
+                      ? 'bg-[var(--accent-signal)] motion-safe:animate-pulse'
+                      : 'bg-amber-500'
+                )}
+                aria-hidden="true"
+              />
+              {sseLabel}
+            </span>
+          )}
+
+          <CommandPalette />
+
+          {onSearchQueryChange && (
+            <div className="relative hidden md:block">
+              <Search className="absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Filter..."
+                className="h-8 w-48 rounded-md bg-card/70 pl-8 text-[12.5px]"
+                value={searchQuery || ''}
+                onChange={(e) => onSearchQueryChange(e.target.value)}
+              />
+            </div>
+          )}
+
+          {/* Theme Toggle */}
           <button
-            onClick={() => setIsNotifOpen(!isNotifOpen)}
-            className="relative w-8 h-8 rounded-lg flex items-center justify-center hover:bg-accent/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            title="Notifications"
-            aria-label={`Notifications${unreadCount > 0 ? ` — ${unreadCount} unread` : ''}`}
-            aria-expanded={isNotifOpen}
+            type="button"
+            onClick={toggleTheme}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            <Bell className="w-[18px] h-[18px] text-muted-foreground" />
-            {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] flex items-center justify-center bg-primary text-[10px] font-bold text-primary-foreground rounded-full px-1 ring-2 ring-card">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
             )}
           </button>
 
-          {/* Notification Dropdown Panel */}
-          {isNotifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-xl shadow-card-hover bg-popover border border-border z-50 overflow-hidden">
-              <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-[14px] font-semibold text-foreground">Notifications</h3>
+          {/* Notification Bell with Acrylic Dropdown */}
+          <div className="relative" ref={notifRef}>
+            <button
+              onClick={() => setIsNotifOpen(!isNotifOpen)}
+              className="relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title="Notifications"
+              aria-label={`Notifications${unreadCount > 0 ? ` — ${unreadCount} unread` : ''}`}
+              aria-expanded={isNotifOpen}
+            >
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-signal)] px-1 font-mono text-[9.5px] font-semibold text-white ring-2 ring-background">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+
+            {isNotifOpen && (
+              <div className="acrylic-surface absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-lg">
+                <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-[13px] font-semibold text-foreground">Notifications</h3>
+                    {unreadCount > 0 && (
+                      <span className="rounded-md border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-signal-foreground)]">
+                        {unreadCount} new
+                      </span>
+                    )}
+                  </div>
                   {unreadCount > 0 && (
-                    <span className="text-[11px] font-medium text-accent-foreground bg-accent px-2 py-0.5 rounded-full">
-                      {unreadCount} new
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => markAllReadMutation.mutate()}
+                      disabled={markAllReadMutation.isPending}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-signal-foreground)] hover:underline disabled:opacity-50"
+                    >
+                      <CheckCheck className="h-3.5 w-3.5" />
+                      Mark read
+                    </button>
                   )}
                 </div>
-                {unreadCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => markAllReadMutation.mutate()}
-                    disabled={markAllReadMutation.isPending}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
+                <div className="max-h-80 overflow-y-auto divide-y divide-border">
+                  {!notifications || notifications.length === 0 ? (
+                    <div className="px-4 py-8 text-center">
+                      <Bell className="mx-auto mb-2 h-6 w-6 text-muted-foreground/40" />
+                      <p className="text-[12.5px] text-muted-foreground">No notifications yet</p>
+                    </div>
+                  ) : (
+                    notifications.slice(0, 5).map((notif) => (
+                      <Link
+                        key={notif.id}
+                        href={notif.issueId ? `${roleBasePath}/issues/${notif.issueId}` : `${roleBasePath}/notifications`}
+                        onClick={() => {
+                          if (!notif.read) {
+                            markReadMutation.mutate(notif.id);
+                          }
+                          setIsNotifOpen(false);
+                        }}
+                        className={cn(
+                          'flex items-start gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-[var(--sidebar-item-hover)]',
+                          !notif.read && 'bg-[var(--accent-signal-soft)]/50',
+                        )}
+                      >
+                        <div className="mt-1.5 shrink-0">
+                          <div
+                            className={cn(
+                              'h-1.5 w-1.5 rounded-full',
+                              notif.read ? 'bg-muted-foreground/35' : 'bg-[var(--accent-signal)]',
+                            )}
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={cn(
+                              'truncate text-[12.5px] leading-snug',
+                              notif.read ? 'text-muted-foreground' : 'font-medium text-foreground',
+                            )}
+                          >
+                            {notif.message}
+                          </p>
+                          <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
+                            {formatRelativeTime(notif.createdAt)}
+                          </p>
+                        </div>
+                      </Link>
+                    ))
+                  )}
+                </div>
+                <div className="border-t border-border px-3.5 py-2">
+                  <Link
+                    href={`${roleBasePath}/notifications`}
+                    onClick={() => setIsNotifOpen(false)}
+                    className="text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    <CheckCheck className="w-3.5 h-3.5" />
-                    Mark read
+                    View all notifications →
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* User Avatar with Acrylic Dropdown */}
+          <div className="relative" ref={menuRef}>
+            <button
+              onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card font-mono text-[11px] font-semibold text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              title="User Menu"
+              aria-label="User menu"
+              aria-expanded={isUserMenuOpen}
+            >
+              {avatarInitial}
+            </button>
+
+            {isUserMenuOpen && (
+              <div className="acrylic-surface absolute right-0 z-50 mt-2 w-52 rounded-lg py-1">
+                <div className="border-b border-border px-3 py-2">
+                  <p className="truncate text-[12.5px] font-medium text-foreground">{user?.name || 'Loading...'}</p>
+                  <p className="truncate font-mono text-[11px] text-muted-foreground">{user?.email || 'Loading...'}</p>
+                </div>
+                <div className="py-1">
+                  <Link
+                    href={settingsPath}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    className="flex items-center gap-2 px-3 py-1.5 text-[12.5px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                  >
+                    <User className="h-3.5 w-3.5 text-muted-foreground" /> Profile &amp; Settings
+                  </Link>
+                </div>
+                <div className="border-t border-border py-1">
+                  <button
+                    onClick={async () => {
+                      setIsUserMenuOpen(false);
+                      await logout();
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-1.5 text-[12.5px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <LogOut className="h-3.5 w-3.5" /> Sign Out
                   </button>
-                )}
+                </div>
               </div>
-              <div className="max-h-80 overflow-y-auto">
-                {(!notifications || notifications.length === 0) ? (
-                  <div className="px-4 py-8 text-center">
-                    <Bell className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
-                    <p className="text-[13px] text-muted-foreground">No notifications yet</p>
-                  </div>
-                ) : (
-                  notifications.slice(0, 5).map((notif) => (
-                    <Link
-                      key={notif.id}
-                      href={notif.issueId ? `${roleBasePath}/issues/${notif.issueId}` : `${roleBasePath}/notifications`}
-                      onClick={() => {
-                        if (!notif.read) {
-                          markReadMutation.mutate(notif.id);
-                        }
-                        setIsNotifOpen(false);
-                      }}
-                      className={cn(
-                        'flex items-start gap-3 px-4 py-3 hover:bg-secondary/60 transition-colors border-b border-border/40 last:border-0',
-                        !notif.read && 'bg-accent/35',
-                      )}
-                    >
-                      <div className="mt-1.5 shrink-0">
-                        <div
-                          className={cn(
-                            'w-2 h-2 rounded-full',
-                            notif.read ? 'bg-muted-foreground/30' : 'bg-primary',
-                          )}
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className={cn(
-                          'text-[13px] leading-snug truncate',
-                          notif.read ? 'text-muted-foreground' : 'text-foreground font-medium',
-                        )}>
-                          {notif.message}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {formatRelativeTime(notif.createdAt)}
-                        </p>
-                      </div>
-                    </Link>
-                  ))
-                )}
-              </div>
-              <div className="px-4 py-2.5 border-t border-border/40">
-                <Link
-                  href={`${roleBasePath}/notifications`}
-                  onClick={() => setIsNotifOpen(false)}
-                  className="text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  View all notifications →
-                </Link>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-
-        {/* User Avatar with Dropdown */}
-        <div className="relative" ref={menuRef}>
-          <button
-            onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-            className="w-8 h-8 rounded-full bg-accent ring-1 ring-primary/15 flex items-center justify-center text-[12px] font-semibold text-accent-foreground hover:ring-2 hover:ring-ring/45 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            title="User Menu"
-            aria-label="User menu"
-            aria-expanded={isUserMenuOpen}
-          >
-            {avatarInitial}
-          </button>
-
-          {isUserMenuOpen && (
-            <div className="absolute right-0 mt-2 w-52 rounded-xl shadow-card-hover bg-popover border border-border py-1 z-50">
-              <div className="px-3 py-2.5 border-b border-border/40">
-                <p className="text-[13px] font-medium text-foreground truncate">{user?.name || 'Loading...'}</p>
-                <p className="text-[11px] text-muted-foreground truncate">{user?.email || 'Loading...'}</p>
-              </div>
-              <div className="py-1">
-                <Link
-                  href={settingsPath}
-                  onClick={() => setIsUserMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors"
-                >
-                  <User className="w-4 h-4 text-muted-foreground" /> Profile & Settings
-                </Link>
-              </div>
-              <div className="py-1 border-t border-border/40">
-                <button
-                  onClick={async () => {
-                    setIsUserMenuOpen(false);
-                    await logout();
-                  }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-rose-600 hover:bg-rose-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <LogOut className="w-4 h-4" /> Sign Out
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </header>
+      </header>
       <ActiveAdvisoryBanner />
     </>
   );
 }
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function formatRelativeTime(dateString: string): string {
   const now = Date.now();

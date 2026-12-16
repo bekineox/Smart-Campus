@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Search, X } from 'lucide-react';
 import {
   Select,
@@ -86,7 +85,6 @@ export function IssueFilterBar({
     updateFiltersRef.current = updateFilters;
   }, [updateFilters]);
 
-  // Cleanup timeout on unmount
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {
@@ -95,8 +93,6 @@ export function IssueFilterBar({
     };
   }, []);
 
-  // Use a local ref-based timeout to debounce the router.push call
-  // without triggering effect loops or global state pollution.
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchVal(value);
@@ -111,13 +107,12 @@ export function IssueFilterBar({
   };
 
   return (
-    <Card>
-      <CardContent className="space-y-4 p-5">
+    <div className="mica-surface space-y-3 rounded-lg p-3.5">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Search issues by title or location..."
-          className="w-full pl-9"
+          placeholder="Search issues by title, ticket ID, or location..."
+          className="h-9 w-full pl-8.5"
           value={searchVal}
           onChange={handleSearchChange}
         />
@@ -129,144 +124,141 @@ export function IssueFilterBar({
               setSearchVal('');
               updateFilters({ search: '' });
             }}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-1 flex-wrap gap-3">
-          
-          {showAssignmentFilter && (
-            <div
-              className="flex rounded-lg bg-secondary/50 p-1 border border-border/50"
-              role="group"
-              aria-label="Filter by assignment"
-            >
-              <button
-                type="button"
-                aria-pressed={!filterParams.assignment || filterParams.assignment === 'all'}
-                onClick={() => updateFilters({ assignment: 'all' })}
-                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${(!filterParams.assignment || filterParams.assignment === 'all') ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-              >All</button>
-              <button
-                type="button"
-                aria-pressed={filterParams.assignment === 'unassigned'}
-                onClick={() => updateFilters({ assignment: 'unassigned' })}
-                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${filterParams.assignment === 'unassigned' ? 'bg-background shadow-sm text-amber-600' : 'text-muted-foreground hover:text-foreground'}`}
-              >Unassigned</button>
-              <button
-                type="button"
-                aria-pressed={filterParams.assignment === 'assigned'}
-                onClick={() => updateFilters({ assignment: 'assigned' })}
-                className={`px-3 py-1.5 text-[12px] font-semibold rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ${filterParams.assignment === 'assigned' ? 'bg-background shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
-              >Assigned</button>
-            </div>
-          )}
-
-          <Select 
-            items={STATUS_OPTIONS}
-            value={filterParams.status || undefined}
-            onValueChange={(value) => updateFilters({ status: value || undefined })}
+      <div className="flex flex-wrap items-center gap-2">
+        {showAssignmentFilter && (
+          <div
+            className="inline-flex h-9 items-center rounded-md border border-border bg-muted/60 p-0.5"
+            role="group"
+            aria-label="Filter by assignment"
           >
-            <SelectTrigger className="w-[180px] cursor-pointer">
-              <SelectValue placeholder="Filter by Status" />
+            <button
+              type="button"
+              aria-pressed={!filterParams.assignment || filterParams.assignment === 'all'}
+              onClick={() => updateFilters({ assignment: 'all' })}
+              className={`h-7.5 rounded-[5px] px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${(!filterParams.assignment || filterParams.assignment === 'all') ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+            >All</button>
+            <button
+              type="button"
+              aria-pressed={filterParams.assignment === 'unassigned'}
+              onClick={() => updateFilters({ assignment: 'unassigned' })}
+              className={`h-7.5 rounded-[5px] px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${filterParams.assignment === 'unassigned' ? 'bg-card text-amber-600 dark:text-amber-400 shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+            >Unassigned</button>
+            <button
+              type="button"
+              aria-pressed={filterParams.assignment === 'assigned'}
+              onClick={() => updateFilters({ assignment: 'assigned' })}
+              className={`h-7.5 rounded-[5px] px-2.5 text-[12px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${filterParams.assignment === 'assigned' ? 'bg-card text-[var(--accent-signal-foreground)] shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+            >Assigned</button>
+          </div>
+        )}
+
+        <Select
+          items={STATUS_OPTIONS}
+          value={filterParams.status || undefined}
+          onValueChange={(value) => updateFilters({ status: value || undefined })}
+        >
+          <SelectTrigger className="w-[164px] cursor-pointer">
+            <SelectValue placeholder="Filter by Status" />
+          </SelectTrigger>
+          <SelectContent>
+            {STATUS_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          items={categoryOptions}
+          value={filterParams.category || undefined}
+          onValueChange={(value) => updateFilters({ category: value || undefined })}
+        >
+          <SelectTrigger className="w-[168px] cursor-pointer">
+            <SelectValue placeholder="Filter by Category" />
+          </SelectTrigger>
+          <SelectContent>
+            {categoryOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          items={PRIORITY_OPTIONS}
+          value={filterParams.priority || undefined}
+          onValueChange={(value) => updateFilters({ priority: value || undefined })}
+        >
+          <SelectTrigger className="w-[156px] cursor-pointer">
+            <SelectValue placeholder="Filter by Priority" />
+          </SelectTrigger>
+          <SelectContent>
+            {PRIORITY_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        {buildings && buildings.length > 0 && (
+          <Select
+            items={buildingOptions}
+            value={filterParams.building || undefined}
+            onValueChange={(value) => updateFilters({ building: value || undefined })}
+          >
+            <SelectTrigger className="w-[164px] cursor-pointer">
+              <SelectValue placeholder="Filter by Building" />
             </SelectTrigger>
             <SelectContent>
-              {STATUS_OPTIONS.map((option) => (
+              {buildingOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+        )}
 
-          <Select 
-            items={categoryOptions}
-            value={filterParams.category || undefined}
-            onValueChange={(value) => updateFilters({ category: value || undefined })}
+        {showSortFilter && sortParams && (
+          <Select
+            items={SORT_OPTIONS}
+            value={sortParams.sortBy || 'impactLevel'}
+            onValueChange={(value) => updateFilters({ sortBy: (value as SortParams['sortBy']) || undefined })}
           >
-            <SelectTrigger className="w-[180px] cursor-pointer">
-              <SelectValue placeholder="Filter by Category" />
+            <SelectTrigger aria-label="Sort issues" className="w-[164px] cursor-pointer">
+              <SelectValue placeholder="Sort By" />
             </SelectTrigger>
             <SelectContent>
-              {categoryOptions.map((option) => (
+              {SORT_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+        )}
 
-          <Select 
-            items={PRIORITY_OPTIONS}
-            value={filterParams.priority || undefined}
-            onValueChange={(value) => updateFilters({ priority: value || undefined })}
+        {hasActiveFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={clearFilters}
+            className="h-9 cursor-pointer text-xs text-muted-foreground hover:text-foreground"
           >
-            <SelectTrigger className="w-[180px] cursor-pointer">
-              <SelectValue placeholder="Filter by Priority" />
-            </SelectTrigger>
-            <SelectContent>
-              {PRIORITY_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {buildings && buildings.length > 0 && (
-            <Select 
-              items={buildingOptions}
-              value={filterParams.building || undefined}
-              onValueChange={(value) => updateFilters({ building: value || undefined })}
-            >
-              <SelectTrigger className="w-[180px] cursor-pointer">
-                <SelectValue placeholder="Filter by Building" />
-              </SelectTrigger>
-              <SelectContent>
-                {buildingOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          {showSortFilter && sortParams && (
-            <Select 
-              items={SORT_OPTIONS}
-              value={sortParams.sortBy || 'impactLevel'} 
-              onValueChange={(value) => updateFilters({ sortBy: (value as SortParams['sortBy']) || undefined })}
-            >
-              <SelectTrigger aria-label="Sort issues" className="w-[180px] cursor-pointer">
-                <SelectValue placeholder="Sort By" />
-              </SelectTrigger>
-              <SelectContent>
-                {SORT_OPTIONS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-
-          {hasActiveFilters && (
-            <Button
-              variant="ghost"
-              onClick={clearFilters}
-              className="text-xs text-muted-foreground hover:text-foreground cursor-pointer h-10"
-            >
-              Clear Filters
-            </Button>
-          )}
-        </div>
+            Clear Filters
+          </Button>
+        )}
       </div>
-    </CardContent>
-    </Card>
+    </div>
   );
 }

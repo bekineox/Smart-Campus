@@ -1,13 +1,23 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useRef, useContext } from 'react';
+import React, { createContext, useState, useCallback, useEffect, useRef, useContext } from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
-import { useNotificationStream, RealtimeNotification } from '@/features/notifications/hooks/use-notification-stream';
+import {
+  useNotificationStream,
+  type RealtimeNotification,
+  type StreamConnectionState,
+} from '@/features/notifications/hooks/use-notification-stream';
 import { useSession } from '@/components/providers/session-provider';
 import { Bell, X, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+
+const StreamStatusContext = createContext<StreamConnectionState>('idle');
+
+export function useNotificationStreamStatus(): StreamConnectionState {
+  return useContext(StreamStatusContext);
+}
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<RealtimeNotification[]>([]);
@@ -15,6 +25,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const queryClient = useContext(QueryClientContext);
   const { roleBasePath } = useSession();
   const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const timers = timersRef.current;
@@ -37,7 +48,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     timersRef.current.set(notification.id, timer);
   }, []);
 
-  useNotificationStream(handleNewNotification);
+  const streamStatus = useNotificationStream(handleNewNotification);
 
   const removeToast = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -70,58 +81,57 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   };
 
   return (
-    <>
+    <StreamStatusContext.Provider value={streamStatus}>
       {children}
 
-      {/* Floating Real-Time Notification Toasts Container */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 md:px-0">
+      {/* Floating Acrylic Real-Time Notification Toasts */}
+      <div className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2.5 px-4 md:px-0">
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: 30, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 50, scale: 0.9 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
+              animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.97 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               onClick={() => handleToastClick(toast)}
-              className="pointer-events-auto cursor-pointer flex items-start gap-3 p-4 bg-card border border-primary/30 text-foreground rounded-xl shadow-2xl backdrop-blur-md hover:border-primary transition-all group relative overflow-hidden"
+              className="acrylic-surface group pointer-events-auto relative flex cursor-pointer items-start gap-3 overflow-hidden rounded-lg p-3.5 text-foreground transition-colors hover:border-[var(--border-hover)]"
             >
-              {/* Subtle top indicator bar */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-[var(--teal)] to-[#7FE0C7]" />
+              {/* Top Fluent Azure telemetry hairline */}
+              <div className="absolute top-0 right-0 left-0 h-[2px] bg-[var(--accent-signal)]" />
 
-              {/* Icon Container */}
-              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary flex-shrink-0 mt-0.5">
-                <Bell className="w-5 h-5 animate-bounce" />
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-[var(--accent-signal)]">
+                <Bell className="h-4 w-4" />
               </div>
 
-              {/* Content */}
-              <div className="flex-1 min-w-0 pr-4">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <span className="text-[12px] font-bold text-primary tracking-wide uppercase">New Notification</span>
+              <div className="min-w-0 flex-1 pr-3">
+                <div className="mb-0.5 flex items-center gap-1.5">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-signal-foreground)]">
+                    Live Update
+                  </span>
                 </div>
-                <p className="text-[13px] font-medium leading-snug text-foreground group-hover:text-primary transition-colors">
+                <p className="text-[13px] leading-snug font-medium text-foreground">
                   {toast.message}
                 </p>
                 {toast.issueId && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground mt-2 group-hover:underline">
-                    View details <ExternalLink className="w-3 h-3" />
+                  <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground group-hover:text-foreground">
+                    View details <ExternalLink className="h-3 w-3" />
                   </span>
                 )}
               </div>
 
-              {/* Close button */}
               <button
                 onClick={(e) => removeToast(toast.id, e)}
-                className="p-1 text-muted-foreground hover:text-foreground rounded-md hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="rounded p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 title="Dismiss"
                 aria-label="Dismiss notification"
               >
-                <X className="w-4 h-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
-    </>
+    </StreamStatusContext.Provider>
   );
 }

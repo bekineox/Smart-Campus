@@ -182,7 +182,7 @@ export function FieldRouteView({
               key={cluster.buildingKey}
               aria-label={`Building stop ${stopNumber}: ${cluster.buildingName}`}
               className={cn(
-                'overflow-hidden rounded-xl border bg-card shadow-xs transition-colors',
+                'overflow-hidden rounded-lg border bg-card shadow-xs transition-colors',
                 cluster.overdueCount > 0
                   ? 'border-rose-500/35'
                   : cluster.dueSoonCount > 0

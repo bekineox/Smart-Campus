@@ -40,7 +40,7 @@ function isRoleAllowed(role: string, required: PortalRole | ReadonlyArray<Portal
 }
 
 /**
- * Shared authenticated portal layout shell (Sidebar + role-verified session guard).
+ * Shared authenticated portal layout shell (Mica Sidebar + elevated workspace panel + role-verified session guard).
  */
 export function PortalShell({
   requiredRole,
@@ -136,16 +136,16 @@ export function PortalShell({
 
   const content = isCheckingAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
+      <div className="flex items-center gap-2 font-mono text-[12.5px] font-medium text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-signal)]" />
         {isManagerOnlyPath ? 'Verifying manager access...' : 'Verifying session...'}
       </div>
     </div>
   ) : isDeniedManagerAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="max-w-sm rounded-xl border border-border bg-card p-6 text-center shadow-xs space-y-2">
-        <ShieldAlert className="mx-auto h-7 w-7 text-amber-600" />
-        <h2 className="text-[15px] font-semibold text-foreground">
+      <div className="mica-surface max-w-sm space-y-2 rounded-lg p-6 text-center">
+        <ShieldAlert className="mx-auto h-6 w-6 text-amber-500" />
+        <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
           {isManagerOnlyPath ? 'Manager access required' : 'Access restricted'}
         </h2>
         <p className="text-[12.5px] text-muted-foreground">
@@ -163,14 +163,16 @@ export function PortalShell({
     <div className="flex min-h-screen bg-background">
       <Sidebar />
       <main
-        className="flex-1 transition-[margin-left] duration-200 ease-out print:!ml-0"
+        className="min-w-0 flex-1 transition-[margin-left] duration-200 ease-[var(--ease-fluent)] md:pt-1.5 md:pr-1.5 print:!m-0 print:!p-0"
         style={{ marginLeft }}
       >
-        {maxWidth ? (
-          <div className="mx-auto w-full max-w-[1440px]">{content}</div>
-        ) : (
-          content
-        )}
+        <div className="min-h-screen bg-[#FAFAFB] dark:bg-[#0D0D12] md:min-h-[calc(100vh-0.375rem)] md:rounded-tl-xl md:rounded-tr-lg md:border-t md:border-r md:border-l md:border-border md:shadow-[inset_0_1px_0_var(--specular-edge)] print:border-0 print:bg-white">
+          {maxWidth ? (
+            <div className="mx-auto w-full max-w-[1440px]">{content}</div>
+          ) : (
+            content
+          )}
+        </div>
       </main>
     </div>
   );

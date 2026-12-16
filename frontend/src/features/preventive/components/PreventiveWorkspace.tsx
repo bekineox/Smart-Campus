@@ -61,7 +61,7 @@ const SEVERITY_BADGE: Record<ChronicFaultAlert['severity'], { label: string; cla
   },
   WATCH: {
     label: 'Recurring Watch',
-    className: 'border-[var(--color-status-verification-fg)]/20 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
+    className: 'border-[var(--color-status-verification-border)] bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)]',
   },
 };
 
@@ -320,8 +320,8 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
       label: 'Active PM Schedules',
       value: summary.activeScheduleCount,
       icon: CalendarClock,
-      color: 'text-primary dark:text-[#7FE0C7]',
-      bg: 'bg-[var(--surface-mint)]',
+      color: 'text-primary dark:text-sky-300',
+      bg: 'bg-muted/40',
       subtitle: 'Recurring inspection plans',
     },
     {
@@ -385,7 +385,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
         </PageHeader>
 
         {profileLoading ? (
-          <div className="flex items-center justify-center rounded-xl border border-border bg-card py-16 text-[13px] font-medium text-muted-foreground shadow-xs">
+          <div className="flex items-center justify-center rounded-lg border border-border bg-card py-16 text-[13px] font-medium text-muted-foreground shadow-xs">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             Checking department permissions...
           </div>
@@ -422,7 +422,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
             {bannerSuccess && (
               <div
                 role="status"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/60 px-4 py-2.5 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-sky-300"
               >
                 <span className="inline-flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -432,7 +432,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                   {bannerSuccess.issueId && (
                     <Link
                       href={`${issueHrefPrefix}/${bannerSuccess.issueId}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--surface-mint-border)]/50 bg-card px-2.5 py-1 text-[12px] font-semibold text-primary hover:bg-accent/50 dark:text-[#7FE0C7]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[12px] font-semibold text-primary hover:bg-accent/50 dark:text-sky-300"
                     >
                       Open Work Order
                       <ArrowRight className="h-3 w-3" />
@@ -442,7 +442,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                     type="button"
                     onClick={() => setBannerSuccess(null)}
                     aria-label="Dismiss message"
-                    className="rounded p-1 hover:bg-[var(--surface-mint-border)]/20"
+                    className="rounded p-1 hover:bg-[var(--surface-hover)]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -493,7 +493,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
               ) : alerts.length === 0 ? (
                 <Card className="py-6">
                   <CardContent className="text-center">
-                    <CheckCircle2 className="mx-auto h-7 w-7 text-primary dark:text-[#7FE0C7]" />
+                    <CheckCircle2 className="mx-auto h-7 w-7 text-primary dark:text-sky-300" />
                     <p className="mt-2 text-[14px] font-semibold text-foreground">
                       No unhandled chronic faults in this window
                     </p>
@@ -532,7 +532,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                               </h3>
                             </div>
 
-                            <div className="shrink-0 rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/65 px-2.5 py-1.5 text-center">
+                            <div className="shrink-0 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 py-1.5 text-center">
                               <p className="text-base font-bold tabular-nums text-foreground">
                                 {alert.occurrences}×
                               </p>
@@ -651,7 +651,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                     <div className="overflow-x-auto">
                       <table className="w-full border-collapse text-left">
                         <thead>
-                          <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                          <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                             <th className="py-2.5 pl-5 pr-3">Inspection Plan</th>
                             <th className="px-3 py-2.5 whitespace-nowrap">Cadence</th>
                             <th className="px-3 py-2.5 whitespace-nowrap">Lead Technician</th>
@@ -667,7 +667,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                             const isRunning =
                               runNowMutation.isPending && runNowMutation.variables === schedule.id;
                             return (
-                              <tr key={schedule.id} className="transition-colors hover:bg-[var(--surface-mint)]/25">
+                              <tr key={schedule.id} className="transition-colors hover:bg-[var(--surface-hover)]">
                                 <td className="py-3.5 pl-5 pr-3">
                                   <div className="min-w-[220px] space-y-0.5">
                                     <p className="font-medium text-foreground">{schedule.title}</p>

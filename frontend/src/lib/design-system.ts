@@ -2,24 +2,22 @@ import type { ImpactLevel, IssueBlockerInfo } from '@/shared';
 import { IMPACT_LEVEL_RANK } from '@/shared';
 import { getCategoryTicketPrefix } from '@/features/issues/utils/categories';
 
-/** Smart Campus brand & status tokens (mirrors globals.css) */
+/** Smart Campus design tokens (mirrors globals.css) */
 export const brand = {
-  primary: '#0F6B5B',
-  primaryHover: '#0F3D36',
-  purple: '#6D28D9',
-  teal: '#1CA88A',
-  amber: '#B45309',
-  success: '#0F6B5B',
+  primary: '#09090B',
+  primaryHover: '#18181B',
+  accentSignal: '#3B82F6',
+  accentSignalDark: '#60A5FA',
+  amber: '#D97706',
+  success: '#059669',
   critical: '#E11D48',
-  background: '#F5F9F7',
+  background: '#F4F5F7',
   surface: '#FFFFFF',
-  surfaceMint: '#DAF1DE',
-  surfaceMintBorder: '#8EB69B',
-  accent: '#CFF5EA',
-  border: '#D7E7DE',
-  textPrimary: '#051F20',
-  textSecondary: '#235347',
-  textMuted: '#3E5C50',
+  surfaceDark: '#111116',
+  border: '#E4E4E7',
+  textPrimary: '#09090B',
+  textSecondary: '#3F3F46',
+  textMuted: '#52525B',
 } as const;
 
 export type IssueStatus =
@@ -32,14 +30,53 @@ export type IssueStatus =
 
 export const STATUS_CONFIG: Record<
   IssueStatus,
-  { label: string; bg: string; text: string; dot: string }
+  { label: string; bg: string; text: string; border: string; dot: string; pulse?: boolean }
 > = {
-  REPORTED: { label: 'Open', bg: 'bg-[var(--color-status-open)]', text: 'text-[var(--color-status-open-fg)]', dot: 'bg-[var(--color-status-open-fg)]' },
-  ASSIGNED: { label: 'Assigned', bg: 'bg-[var(--color-status-assigned)]', text: 'text-[var(--color-status-assigned-fg)]', dot: 'bg-[var(--color-status-assigned-fg)]' },
-  IN_PROGRESS: { label: 'In Progress', bg: 'bg-[var(--color-status-progress)]', text: 'text-[var(--color-status-progress-fg)]', dot: 'bg-[var(--color-status-progress-fg)]' },
-  VERIFICATION: { label: 'Verification', bg: 'bg-[var(--color-status-verification)]', text: 'text-[var(--color-status-verification-fg)]', dot: 'bg-[var(--color-status-verification-fg)]' },
-  RESOLVED: { label: 'Resolved', bg: 'bg-[var(--color-status-resolved)]', text: 'text-[var(--color-status-resolved-fg)]', dot: 'bg-[var(--color-status-resolved-fg)]' },
-  REJECTED: { label: 'Rejected', bg: 'bg-[var(--color-status-critical)]', text: 'text-[var(--color-status-critical-fg)]', dot: 'bg-[var(--color-status-critical-fg)]' },
+  REPORTED: {
+    label: 'Open',
+    bg: 'bg-[var(--color-status-open)]',
+    text: 'text-[var(--color-status-open-fg)]',
+    border: 'border-[var(--color-status-open-border)]',
+    dot: 'bg-[var(--color-status-open-fg)]',
+    pulse: true,
+  },
+  ASSIGNED: {
+    label: 'Assigned',
+    bg: 'bg-[var(--color-status-assigned)]',
+    text: 'text-[var(--color-status-assigned-fg)]',
+    border: 'border-[var(--color-status-assigned-border)]',
+    dot: 'bg-[var(--color-status-assigned-fg)]',
+  },
+  IN_PROGRESS: {
+    label: 'In Progress',
+    bg: 'bg-[var(--color-status-progress)]',
+    text: 'text-[var(--color-status-progress-fg)]',
+    border: 'border-[var(--color-status-progress-border)]',
+    dot: 'bg-[var(--color-status-progress-fg)]',
+    pulse: true,
+  },
+  VERIFICATION: {
+    label: 'Verification',
+    bg: 'bg-[var(--color-status-verification)]',
+    text: 'text-[var(--color-status-verification-fg)]',
+    border: 'border-[var(--color-status-verification-border)]',
+    dot: 'bg-[var(--color-status-verification-fg)]',
+    pulse: true,
+  },
+  RESOLVED: {
+    label: 'Resolved',
+    bg: 'bg-[var(--color-status-resolved)]',
+    text: 'text-[var(--color-status-resolved-fg)]',
+    border: 'border-[var(--color-status-resolved-border)]',
+    dot: 'bg-[var(--color-status-resolved-fg)]',
+  },
+  REJECTED: {
+    label: 'Rejected',
+    bg: 'bg-[var(--color-status-critical)]',
+    text: 'text-[var(--color-status-critical-fg)]',
+    border: 'border-[var(--color-status-critical-border)]',
+    dot: 'bg-[var(--color-status-critical-fg)]',
+  },
 };
 
 export const ISSUE_CATEGORY_EMOJI: Record<string, string> = {
@@ -56,10 +93,30 @@ export const IMPACT_LEVEL_STYLES: Record<
   ImpactLevel,
   { label: string; bg: string; text: string; border: string }
 > = {
-  LOW: { label: 'Low Impact', bg: 'bg-[var(--color-status-resolved)]', text: 'text-[var(--color-status-resolved-fg)]', border: 'border-[var(--color-status-resolved-fg)]/20' },
-  MEDIUM: { label: 'Medium Impact', bg: 'bg-[var(--color-status-progress)]', text: 'text-[var(--color-status-progress-fg)]', border: 'border-[var(--color-status-progress-fg)]/20' },
-  HIGH: { label: 'High Impact', bg: 'bg-[#FFEDD5]', text: 'text-[#C2410C]', border: 'border-[#FED7AA]' },
-  CRITICAL: { label: 'Critical Impact', bg: 'bg-[var(--color-status-critical)]', text: 'text-[var(--color-status-critical-fg)]', border: 'border-[var(--color-status-critical-fg)]/20' },
+  LOW: {
+    label: 'Low Impact',
+    bg: 'bg-[var(--color-status-resolved)]',
+    text: 'text-[var(--color-status-resolved-fg)]',
+    border: 'border-[var(--color-status-resolved-border)]',
+  },
+  MEDIUM: {
+    label: 'Medium Impact',
+    bg: 'bg-[var(--color-status-progress)]',
+    text: 'text-[var(--color-status-progress-fg)]',
+    border: 'border-[var(--color-status-progress-border)]',
+  },
+  HIGH: {
+    label: 'High Impact',
+    bg: 'bg-orange-500/10',
+    text: 'text-orange-700 dark:text-orange-300',
+    border: 'border-orange-500/25',
+  },
+  CRITICAL: {
+    label: 'Critical Impact',
+    bg: 'bg-[var(--color-status-critical)]',
+    text: 'text-[var(--color-status-critical-fg)]',
+    border: 'border-[var(--color-status-critical-border)]',
+  },
 };
 
 /** Format a display ticket ID e.g. #WTR-1024 */

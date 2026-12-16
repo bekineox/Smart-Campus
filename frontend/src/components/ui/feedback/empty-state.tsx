@@ -20,21 +20,21 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-card py-16 px-6 text-center shadow-sm',
+        'mica-surface architectural-grid relative flex flex-col items-center justify-center rounded-lg px-6 py-14 text-center',
         className
       )}
       {...props}
     >
       {Icon && (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
-          <Icon className="h-6 w-6 text-muted-foreground" />
+        <div className="mb-3.5 flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">
+          <Icon className="h-4 w-4 text-muted-foreground" />
         </div>
       )}
-      <h3 className="text-lg font-bold text-foreground tracking-tight">{title}</h3>
+      <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>
       {description && (
-        <p className="mt-2 max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted-foreground">{description}</p>
       )}
-      {action && <div className="mt-6">{action}</div>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

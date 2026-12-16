@@ -13,6 +13,8 @@ export interface RealtimeNotification {
   createdAt: string;
 }
 
+export type StreamConnectionState = 'idle' | 'connecting' | 'live' | 'polling';
+
 const POLL_INTERVAL_MS = 10_000;
 const SSE_RETRY_DELAY_MS = 3_000;
 
@@ -28,9 +30,10 @@ function hasAuthCookieMarker(): boolean {
  */
 export function useNotificationStream(
   onNewNotification?: (notification: RealtimeNotification) => void
-) {
+): StreamConnectionState {
   const queryClient = useQueryClient();
   const [hasSession, setHasSession] = useState(false);
+  const [streamState, setStreamState] = useState<StreamConnectionState>('idle');
   const callbackRef = useRef(onNewNotification);
 
   useEffect(() => {
@@ -50,7 +53,10 @@ export function useNotificationStream(
   }, []);
 
   useEffect(() => {
-    if (!hasSession) return;
+    if (!hasSession) {
+      setStreamState('idle');
+      return;
+    }
 
     let isCancelled = false;
     let isFetching = false;
@@ -140,6 +146,7 @@ export function useNotificationStream(
 
     const startPolling = () => {
       if (pollIntervalId !== null) return;
+      setStreamState('polling');
       pollIntervalId = window.setInterval(() => {
         void pollUpdates();
       }, POLL_INTERVAL_MS);
@@ -156,6 +163,7 @@ export function useNotificationStream(
       }
 
       closeEventSource();
+      setStreamState('connecting');
       const source = new EventSource(
         `/api/notifications/stream?since=${encodeURIComponent(cursorIso)}`,
         { withCredentials: true }
@@ -164,6 +172,9 @@ export function useNotificationStream(
 
       source.addEventListener('connected', () => {
         stopPolling();
+        if (!isCancelled) {
+          setStreamState('live');
+        }
       });
 
       source.addEventListener('notification', (event) => {
@@ -223,4 +234,6 @@ export function useNotificationStream(
       window.removeEventListener('focus', handleWakeup);
     };
   }, [hasSession, queryClient]);
+
+  return streamState;
 }

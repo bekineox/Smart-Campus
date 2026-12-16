@@ -293,7 +293,7 @@ export default function StudentProfilePage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Feedback Alerts */}
         {successMsg && (
-          <div className="mb-8 p-4 bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)] border border-emerald-600/20 dark:bg-emerald-500/15 dark:text-[#7FE0C7] dark:border-emerald-500/30 rounded-lg text-sm font-medium flex items-center gap-2">
+          <div className="mb-8 p-4 bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)] border border-emerald-600/20 dark:bg-emerald-500/15 dark:text-sky-300 dark:border-emerald-500/30 rounded-lg text-sm font-medium flex items-center gap-2">
             <Check className="w-4 h-4" /> {successMsg}
           </div>
         )}

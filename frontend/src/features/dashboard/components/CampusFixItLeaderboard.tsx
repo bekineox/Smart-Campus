@@ -51,12 +51,12 @@ export function CampusFixItLeaderboard({
 
   return (
     <Card className="py-0">
-      <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
         <div>
           <h2 className="text-[14px] font-semibold text-foreground">
             Campus Fix-It Leaderboard
           </h2>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[11.5px] text-muted-foreground">
             Civic badges &amp; top student spotters
           </p>
         </div>
@@ -66,37 +66,35 @@ export function CampusFixItLeaderboard({
       <CardContent className="space-y-4 p-4">
         {isLoading ? (
           <div className="space-y-2.5">
-            <div className="h-14 animate-pulse rounded-lg bg-secondary" />
-            <div className="h-24 animate-pulse rounded-lg bg-secondary" />
+            <div className="h-14 animate-pulse rounded-md bg-muted" />
+            <div className="h-24 animate-pulse rounded-md bg-muted" />
           </div>
         ) : (
           <>
-            {/* Personal Impact Summary */}
-            <div className="flex items-center justify-between rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/45 px-3.5 py-2.5">
+            <div className="flex items-center justify-between rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3.5 py-2.5">
               <div>
                 <p className="text-[11px] font-medium text-muted-foreground">
                   Your Campus Impact
                 </p>
-                <p className="text-[14px] font-bold tabular-nums text-foreground">
+                <p className="font-mono text-[14px] font-semibold tabular-nums text-foreground">
                   {impactScore} pts
-                  <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">
+                  <span className="ml-1.5 font-sans text-[11px] font-normal text-muted-foreground">
                     · {studentsHelped} helped
                   </span>
                 </p>
               </div>
               <div className="text-right">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--surface-mint-border)]/60 bg-card/85 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-signal)]/30 bg-card px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-signal-foreground)]">
                   {rank ? `Rank #${rank}` : 'Unranked'}
                 </span>
-                <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
                   {earnedCount}/{badges.length} badges
                 </p>
               </div>
             </div>
 
-            {/* Earned & Next Reputation Badges */}
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
                 Your Badges
               </p>
               <div className="grid grid-cols-1 gap-1.5">
@@ -106,23 +104,23 @@ export function CampusFixItLeaderboard({
                     <div
                       key={badge.id}
                       title={badge.description}
-                      className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[12px] ${
+                      className={`flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-[12px] ${
                         badge.earned
-                          ? 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/45 text-foreground'
-                          : 'border-border/70 bg-background text-muted-foreground opacity-80'
+                          ? 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)]/70 text-foreground'
+                          : 'border-border bg-background/50 text-muted-foreground opacity-80'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <Icon
                           className={`h-3.5 w-3.5 shrink-0 ${
-                            badge.earned ? 'text-primary dark:text-[#7FE0C7]' : 'text-muted-foreground'
+                            badge.earned ? 'text-[var(--accent-signal)]' : 'text-muted-foreground'
                           }`}
                         />
                         <span className="truncate font-medium">{badge.title}</span>
                       </div>
                       <span
-                        className={`shrink-0 text-[10.5px] font-semibold ${
-                          badge.earned ? 'text-[var(--color-status-open-fg)] dark:text-[#7FE0C7]' : 'text-muted-foreground'
+                        className={`shrink-0 font-mono text-[10.5px] font-semibold ${
+                          badge.earned ? 'text-[var(--accent-signal-foreground)]' : 'text-muted-foreground'
                         }`}
                       >
                         {badge.progressLabel}
@@ -133,9 +131,8 @@ export function CampusFixItLeaderboard({
               </div>
             </div>
 
-            {/* Campus Top Contributors */}
-            <div className="space-y-2 border-t border-border/60 pt-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="space-y-2 border-t border-border pt-3">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
                 Top Campus Contributors
               </p>
               {leaderboard.length === 0 ? (
@@ -147,15 +144,15 @@ export function CampusFixItLeaderboard({
                   {leaderboard.map((entry) => (
                     <li
                       key={entry.id}
-                      className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-[12px] ${
+                      className={`flex items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-[12px] ${
                         entry.isCurrentUser
-                          ? 'border-[var(--surface-mint-border)] bg-[var(--surface-mint)]/40'
-                          : 'border-border/70 bg-card'
+                          ? 'border-[var(--accent-signal)]/30 bg-[var(--accent-signal-soft)]/70'
+                          : 'border-border bg-card'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span
-                          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10.5px] font-bold tabular-nums ${
+                          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-[10.5px] font-bold tabular-nums ${
                             RANK_STYLE[entry.rank] ?? 'border-border bg-secondary text-muted-foreground'
                           }`}
                         >
@@ -167,7 +164,7 @@ export function CampusFixItLeaderboard({
                               {entry.displayName}
                             </span>
                             {entry.isCurrentUser && (
-                              <span className="rounded-full bg-[var(--surface-mint)] px-1.5 py-0.2 text-[10px] font-semibold text-[var(--color-status-open-fg)] dark:bg-primary/20 dark:text-[#7FE0C7]">
+                              <span className="rounded bg-[var(--accent-signal-soft)] px-1.5 py-0.2 font-mono text-[10px] font-semibold text-[var(--accent-signal-foreground)]">
                                 You
                               </span>
                             )}
@@ -178,7 +175,7 @@ export function CampusFixItLeaderboard({
                           </p>
                         </div>
                       </div>
-                      <span className="shrink-0 font-semibold tabular-nums text-foreground">
+                      <span className="shrink-0 font-mono font-semibold tabular-nums text-foreground">
                         {entry.impactScore} pts
                       </span>
                     </li>

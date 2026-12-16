@@ -267,7 +267,7 @@ export function CommentForm({
       onDrop={handleDrop}
       className={cn(
         'flex flex-col gap-2.5 border-t border-border bg-card p-3.5 transition-colors',
-        isDraggingFile && 'bg-[var(--surface-mint)]/35'
+        isDraggingFile && 'bg-muted/40'
       )}
     >
       {permissions.canViewInternalNotes && (
@@ -394,7 +394,7 @@ export function CommentForm({
       {/* Unified Input Shell */}
       <div
         className={cn(
-          'relative rounded-xl border bg-background p-2 transition-shadow focus-within:ring-2',
+          'relative rounded-lg border bg-background p-2 transition-shadow focus-within:ring-2',
           isInternal
             ? 'border-amber-500/40 bg-amber-500/[0.02] focus-within:border-amber-600 focus-within:ring-amber-500/20'
             : 'border-input focus-within:border-primary focus-within:ring-primary/20'

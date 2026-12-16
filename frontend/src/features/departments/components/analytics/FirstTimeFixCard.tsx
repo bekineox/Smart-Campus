@@ -31,7 +31,7 @@ export function FirstTimeFixCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-              <span className="rounded-lg bg-[var(--surface-mint)] p-1 text-primary dark:bg-primary/15 dark:text-[#7FE0C7]">
+              <span className="rounded-lg bg-muted/40 p-1 text-primary dark:bg-primary/15 dark:text-sky-300">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               </span>
               First-Time-Fix Rate &amp; Disputed Verifications
@@ -60,21 +60,21 @@ export function FirstTimeFixCard({
           <div className="space-y-1.5">
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-rose-500/20">
               <div
-                className="h-full rounded-full bg-primary transition-all dark:bg-[#1CA88A]"
+                className="h-full rounded-full bg-primary transition-all dark:bg-[var(--accent-signal)]"
                 style={{ width: `${ftfRate ?? 0}%` }}
               />
             </div>
             <div className="grid grid-cols-3 gap-2 pt-1 text-[12px]">
-              <div className="rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/50 px-3 py-2">
+              <div className="rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-2">
                 <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <CheckCircle2 className="h-3 w-3 text-primary dark:text-[#7FE0C7]" aria-hidden="true" />
+                  <CheckCircle2 className="h-3 w-3 text-primary dark:text-sky-300" aria-hidden="true" />
                   1st-Try Verified
                 </span>
                 <span className="mt-0.5 block text-lg font-bold tabular-nums text-foreground">
                   {verifiedFirstTry}
                 </span>
               </div>
-              <div className="rounded-xl border border-border bg-secondary/25 px-3 py-2">
+              <div className="rounded-lg border border-border bg-secondary/25 px-3 py-2">
                 <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                   <RotateCcw className="h-3 w-3 text-rose-600" aria-hidden="true" />
                   Disputed Fixes
@@ -88,7 +88,7 @@ export function FirstTimeFixCard({
                   )}
                 </span>
               </div>
-              <div className="rounded-xl border border-border bg-secondary/25 px-3 py-2">
+              <div className="rounded-lg border border-border bg-secondary/25 px-3 py-2">
                 <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
                   <AlertCircle className="h-3 w-3 text-amber-600" aria-hidden="true" />
                   Open Reopened

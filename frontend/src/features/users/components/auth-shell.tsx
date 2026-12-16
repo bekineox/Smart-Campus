@@ -18,13 +18,19 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   const [policyOpen, setPolicyOpen] = useState<PolicyKind>(null);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
-      <main className="w-full max-w-[440px]">
+    <div className="architectural-grid relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-10">
+      {/* Subtle Fluent ambient backdrop glow (4-6% accent tint) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-[var(--accent-signal)]/[0.06] blur-3xl"
+      />
+
+      <main className="relative z-10 w-full max-w-[440px]">
         <div
           aria-labelledby="auth-title"
-          className="rounded-xl border border-border bg-card p-7 shadow-card sm:p-8"
+          className="acrylic-surface rounded-lg p-7 sm:p-8"
         >
-          <div className="mb-6">
+          <div className="mb-6 flex items-center justify-between border-b border-border pb-5">
             <Link href="/" className="inline-flex">
               <SmartCampusLogo
                 size="md"
@@ -32,16 +38,19 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
                 subtitle="Campus Issue Reporting Platform"
               />
             </Link>
+            <span className="rounded-md border border-border bg-card/70 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+              Auth
+            </span>
           </div>
 
           <div className="mb-6">
             <h2
               id="auth-title"
-              className="text-[22px] font-bold tracking-tight text-foreground"
+              className="text-[20px] font-semibold tracking-tight text-foreground"
             >
               {title}
             </h2>
-            <p className="mt-1 text-[13.5px] text-muted-foreground">
+            <p className="mt-1 text-[13px] text-muted-foreground">
               {subtitle}
             </p>
           </div>
@@ -50,13 +59,13 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         </div>
       </main>
 
-      <footer className="mt-6 flex items-center gap-2 text-[12px] text-muted-foreground">
+      <footer className="relative z-10 mt-6 flex items-center gap-2 font-mono text-[11.5px] text-muted-foreground">
         <span>© 2026 Smart Campus</span>
         <span aria-hidden="true">·</span>
         <button
           type="button"
           onClick={() => setPolicyOpen('terms')}
-          className="hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+          className="rounded-sm hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Terms
         </button>
@@ -64,7 +73,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         <button
           type="button"
           onClick={() => setPolicyOpen('privacy')}
-          className="hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+          className="rounded-sm hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Privacy
         </button>
@@ -77,9 +86,9 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         }}
       >
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px]" />
-          <DialogPrimitive.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card p-6 shadow-xl outline-none">
-            <DialogPrimitive.Title className="text-base font-semibold text-foreground">
+          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
+          <DialogPrimitive.Popup className="acrylic-surface fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg p-6 outline-none">
+            <DialogPrimitive.Title className="text-[15px] font-semibold tracking-tight text-foreground">
               {policyOpen === 'terms' ? 'Terms of Use' : 'Privacy Notice'}
             </DialogPrimitive.Title>
             <DialogPrimitive.Description className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
@@ -87,7 +96,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
                 ? 'Smart Campus is provided for university students, facility staff, and administrators to report and resolve campus infrastructure issues responsibly.'
                 : 'Your account details and submitted issue reports are stored securely in the university system solely for authentication, assignment routing, and resolution tracking.'}
             </DialogPrimitive.Description>
-            <div className="mt-5 flex justify-end">
+            <div className="mt-5 flex justify-end border-t border-border pt-4">
               <Button type="button" size="sm" onClick={() => setPolicyOpen(null)}>
                 Close
               </Button>

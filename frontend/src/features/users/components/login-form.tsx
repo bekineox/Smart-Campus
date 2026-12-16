@@ -70,7 +70,7 @@ export function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="h-10"
+            className="h-9"
           />
         </div>
 
@@ -82,7 +82,7 @@ export function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
             <button
               type="button"
               onClick={() => setShowForgotHelp((prev) => !prev)}
-              className="text-[12px] font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+              className="rounded-sm text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Forgot password?
             </button>
@@ -100,7 +100,7 @@ export function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
         <Button
           type="submit"
           disabled={isPending}
-          className="h-10 w-full font-semibold"
+          className="h-9 w-full font-semibold"
         >
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Continue with Email
@@ -129,7 +129,7 @@ export function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
         Don&apos;t have an account?{' '}
         <Link
           href={buildRegisterRedirectUrl(effectiveRedirect)}
-          className="font-semibold text-primary hover:underline"
+          className="font-semibold text-[var(--accent-signal-foreground)] hover:underline"
         >
           Sign up
         </Link>

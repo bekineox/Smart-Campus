@@ -18,7 +18,7 @@ import {
   PageHeaderDescription,
   PageHeaderActions,
 } from '@/components/layout/page-header';
-import { OverviewMetricCard } from '@/features/dashboard/components/OverviewMetricCard';
+import { KpiStrip } from '@/features/dashboard/components/KpiStrip';
 import { TrendChart } from '@/features/dashboard/components/TrendChart';
 import { ImpactWidget } from '@/features/dashboard/components/ImpactWidget';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
@@ -58,16 +58,42 @@ export default function AdminDashboardPage() {
   }
 
   const categoryEntries = Object.entries(mergedByCategory).sort(([, a], [, b]) => b - a);
-
   const recentActivity: AuditActivityItem[] = dashboard.recentActivity ?? [];
+  const trendOpenedSeries = (dashboard.trend ?? []).map((t: { opened: number }) => t.opened);
+  const trendResolvedSeries = (dashboard.trend ?? []).map((t: { resolved: number }) => t.resolved);
+
+  const kpiItems = overviewCards.map((card, index) => ({
+    label: card.label,
+    value: card.value,
+    subtitle: card.subtitle,
+    icon: card.icon,
+    iconClassName: index === 0 ? 'text-[var(--accent-signal)]' : card.color,
+    href: card.href,
+    sparkline:
+      index === 0 && trendOpenedSeries.length >= 2
+        ? trendOpenedSeries
+        : index === 3 && trendResolvedSeries.length >= 2
+          ? trendResolvedSeries
+          : undefined,
+    sparklineColor: index === 3 ? '#10B981' : 'var(--accent-signal)',
+  }));
+
+  const lifecycleStages = [
+    { label: 'Reported', value: dashboard.reported, href: '/admin/issues?status=REPORTED', dot: 'bg-[var(--accent-signal)]', pulse: true },
+    { label: 'Assigned', value: dashboard.assigned, href: '/admin/issues?status=ASSIGNED', dot: 'bg-indigo-500 dark:bg-indigo-400' },
+    { label: 'In Progress', value: dashboard.inProgress, href: '/admin/issues?status=IN_PROGRESS', dot: 'bg-amber-500 dark:bg-amber-400', pulse: true },
+    { label: 'Verification', value: dashboard.verification, href: '/admin/issues?status=VERIFICATION', dot: 'bg-sky-500 dark:bg-sky-400' },
+    { label: 'Resolved', value: dashboard.resolved, href: '/admin/issues?status=RESOLVED', dot: 'bg-emerald-600 dark:bg-emerald-400' },
+    { label: 'Rejected', value: dashboard.rejected, href: '/admin/issues?status=REJECTED', dot: 'bg-rose-600 dark:bg-rose-400' },
+  ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Topbar />
-      <PageContainer className="space-y-6">
-        <PageHeader variant="banner">
+      <PageContainer>
+        <PageHeader>
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
               University Operations Center
             </p>
             <PageHeaderHeading className="mt-1">
@@ -78,85 +104,74 @@ export default function AdminDashboardPage() {
             </PageHeaderDescription>
           </div>
 
-          <PageHeaderActions className="flex-wrap">
+          <PageHeaderActions>
             <Link href="/admin/assignments">
-              <Button variant="outline" className="h-9">
+              <Button variant="outline" size="sm">
                 Assign Queue ({dashboard.unassigned ?? 0})
               </Button>
             </Link>
             <Link href="/admin/analytics">
-              <Button className="h-9">
+              <Button size="sm">
                 View Analytics
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
           </PageHeaderActions>
         </PageHeader>
 
-        {/* Issue Lifecycle Strip */}
-        <section aria-label="Campus issue lifecycle breakdown" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[
-            { label: 'Reported', value: dashboard.reported, href: '/admin/issues?status=REPORTED', dot: 'bg-primary' },
-            { label: 'Assigned', value: dashboard.assigned, href: '/admin/issues?status=ASSIGNED', dot: 'bg-[#235347] dark:bg-[#8EB69B]' },
-            { label: 'In Progress', value: dashboard.inProgress, href: '/admin/issues?status=IN_PROGRESS', dot: 'bg-amber-600 dark:bg-amber-400' },
-            { label: 'Verification', value: dashboard.verification, href: '/admin/issues?status=VERIFICATION', dot: 'bg-teal-600 dark:bg-[#7FE0C7]' },
-            { label: 'Resolved', value: dashboard.resolved, href: '/admin/issues?status=RESOLVED', dot: 'bg-emerald-600 dark:bg-emerald-400' },
-            { label: 'Rejected', value: dashboard.rejected, href: '/admin/issues?status=REJECTED', dot: 'bg-rose-600 dark:bg-rose-400' },
-          ].map((stage) => (
+        {/* Unified Border-Grid Primary Executive KPI Strip */}
+        <KpiStrip items={kpiItems} isLoading={isLoading} />
+
+        {/* Unified Border-Grid Issue Lifecycle Strip */}
+        <section
+          aria-label="Campus issue lifecycle breakdown"
+          className="mica-surface grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-lg sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0"
+        >
+          {lifecycleStages.map((stage) => (
             <Link
               key={stage.label}
               href={stage.href}
-              className="group rounded-xl border border-border bg-card px-4 py-3 shadow-card transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/45"
+              className="group block px-4 py-3 transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
-              <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
-                <span className={`h-2 w-2 rounded-full ${stage.dot}`} aria-hidden="true" />
+              <div className="flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground group-hover:text-foreground">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${stage.dot} ${stage.pulse ? 'motion-safe:animate-pulse' : ''}`}
+                  aria-hidden="true"
+                />
                 {stage.label}
               </div>
-              <p className="mt-1.5 text-xl font-semibold tabular-nums text-foreground">
+              <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-foreground">
                 {isLoading ? '—' : stage.value}
               </p>
             </Link>
           ))}
         </section>
 
-        {/* Primary Executive KPIs */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {overviewCards.map((card, index) => (
-            <OverviewMetricCard
-              key={card.label}
-              metric={card}
-              variant={index === 0 ? 'mint' : 'default'}
-              isLoading={isLoading}
-            />
-          ))}
-        </div>
-
         <ChronicFaultAlertsCard portal="admin" enabled={true} />
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="space-y-6">
-            {/* Monthly Volume & Resolution Performance */}
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="space-y-5">
+            {/* Monthly Volume & Resolution Telemetry */}
             <Card className="py-0">
-              <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2.5 border-b border-border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
-                    Resolution & Volume Trend
+                  <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
+                    Resolution &amp; Volume Telemetry
                   </h2>
-                  <p className="mt-0.5 text-[12px] text-muted-foreground tabular-nums">
-                    {dashboard.resolutionRate}% campus resolution rate · {dashboard.assignmentRate}% assigned · avg. {avgResolutionLabel} to resolve
+                  <p className="mt-0.5 font-mono text-[11.5px] text-muted-foreground tabular-nums">
+                    {dashboard.resolutionRate}% resolved · {dashboard.assignmentRate}% assigned · avg {avgResolutionLabel}
                   </p>
                 </div>
-                <div className="inline-flex h-8 items-center gap-1.5 self-start rounded-lg border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/55 px-2.5 text-[11px] font-medium text-secondary-foreground">
-                  <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="inline-flex h-7 items-center gap-1.5 self-start rounded-md border border-border bg-secondary/70 px-2.5 font-mono text-[11px] font-medium text-muted-foreground">
+                  <Clock3 className="h-3 w-3" aria-hidden="true" />
                   Last 8 months
                 </div>
               </div>
-              <CardContent className="p-5">
+              <CardContent className="p-4">
                 <TrendChart data={dashboard.trend} />
               </CardContent>
             </Card>
 
-            {/* Department Performance */}
             <DepartmentWorkloadWidget
               departmentRows={dashboard.departmentRows}
               departmentPerformance={dashboard.departmentPerformance}
@@ -165,9 +180,9 @@ export default function AdminDashboardPage() {
 
             {/* Issue Distribution by Category */}
             <Card className="py-0">
-              <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5">
                 <div>
-                  <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
+                  <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
                     Issue Distribution by Category
                   </h2>
                   <p className="mt-0.5 text-[12px] text-muted-foreground">
@@ -176,11 +191,11 @@ export default function AdminDashboardPage() {
                 </div>
                 <Layers className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               </div>
-              <CardContent className="p-5">
+              <CardContent className="p-4">
                 {isLoading ? (
                   <div className="space-y-3">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <div key={i} className="h-6 animate-pulse rounded bg-secondary" />
+                      <div key={i} className="h-6 animate-pulse rounded bg-muted" />
                     ))}
                   </div>
                 ) : categoryEntries.length === 0 ? (
@@ -188,7 +203,7 @@ export default function AdminDashboardPage() {
                     No category data recorded yet.
                   </p>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {categoryEntries.map(([category, count]) => {
                       const pct = dashboard.total
                         ? Math.round((count / dashboard.total) * 100)
@@ -197,19 +212,19 @@ export default function AdminDashboardPage() {
                         <Link
                           key={category}
                           href={`/admin/issues?category=${category}`}
-                          className="group -mx-2 block rounded-lg px-2 py-1.5 transition-colors hover:bg-[var(--surface-mint)]/45"
+                          className="group -mx-2 block rounded-md px-2 py-1.5 transition-colors hover:bg-[var(--surface-hover)]"
                         >
                           <div className="flex items-center justify-between text-[12.5px]">
-                            <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                            <span className="font-medium text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
                               {getCategoryLabel(category)}
                             </span>
-                            <span className="tabular-nums text-muted-foreground">
+                            <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
                               <span className="font-semibold text-foreground">{count}</span> ({pct}%)
                             </span>
                           </div>
                           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
                             <div
-                              className="h-full rounded-full bg-primary transition-all"
+                              className="h-full rounded-full bg-[var(--accent-signal)] transition-all"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -221,7 +236,6 @@ export default function AdminDashboardPage() {
               </CardContent>
             </Card>
 
-            {/* Live Reports Feed */}
             <RecentIssues
               title="Recent Student Reports"
               subtitle="Latest submissions across campus"
@@ -232,7 +246,7 @@ export default function AdminDashboardPage() {
               headerAction={
                 <Link
                   href="/admin/issues"
-                  className="text-[12px] font-medium text-primary hover:underline"
+                  className="text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
                 >
                   All issues
                 </Link>
@@ -240,8 +254,7 @@ export default function AdminDashboardPage() {
             />
           </div>
 
-          <div className="space-y-6">
-            {/* Attention Queue: Critical & Oldest Active */}
+          <div className="space-y-5">
             <RecentIssues
               title="Priority Attention Queue"
               subtitle="Highest-priority and longest-open unresolved issues"
@@ -251,14 +264,13 @@ export default function AdminDashboardPage() {
               showDepartment={true}
               isLoading={isLoading}
               headerAction={
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--color-status-critical-fg)]">
                   <ShieldAlert className="h-3.5 w-3.5" />
                   {dashboard.critical} critical
                 </span>
               }
             />
 
-            {/* High Impact Issues */}
             <ImpactWidget
               issues={sortedIssues}
               isLoading={isLoading}
@@ -267,11 +279,10 @@ export default function AdminDashboardPage() {
               getRouteUrl={(id) => `/admin/issues/${id}`}
             />
 
-            {/* Recent Administrative Activity */}
             <Card className="py-0">
-              <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5">
                 <div>
-                  <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
+                  <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
                     Recent Administrative Activity
                   </h2>
                   <p className="mt-0.5 text-[12px] text-muted-foreground">
@@ -280,39 +291,39 @@ export default function AdminDashboardPage() {
                 </div>
                 <Link
                   href="/admin/audit-logs"
-                  className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
                 >
                   <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-                  View full trail
+                  Full trail
                 </Link>
               </div>
               <CardContent className="p-0">
                 {isLoading ? (
-                  <div className="divide-y divide-border/60">
+                  <div className="divide-y divide-border">
                     {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="space-y-1.5 px-5 py-3">
-                        <div className="h-3.5 w-2/3 animate-pulse rounded bg-secondary" />
-                        <div className="h-3 w-1/3 animate-pulse rounded bg-secondary" />
+                      <div key={i} className="space-y-1.5 px-4 py-3">
+                        <div className="h-3.5 w-2/3 animate-pulse rounded bg-muted" />
+                        <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
                       </div>
                     ))}
                   </div>
                 ) : recentActivity.length === 0 ? (
-                  <p className="px-5 py-8 text-center text-[12.5px] text-muted-foreground">
+                  <p className="px-4 py-8 text-center text-[12.5px] text-muted-foreground">
                     No administrative actions logged yet.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-border/60">
+                  <ul className="divide-y divide-border">
                     {recentActivity.map((log) => (
-                      <li key={log.id} className="px-5 py-3">
+                      <li key={log.id} className="px-4 py-2.5 transition-colors hover:bg-[var(--surface-hover)]">
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-[12.5px] font-medium text-foreground">
                             {formatAuditAction(log.action)}
                           </p>
-                          <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                          <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground">
                             {formatRelativeTime(log.createdAt)}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
                           {log.actor?.name ?? 'System'} ({log.actor?.role ?? 'SYSTEM'}) · {log.targetType}
                         </p>
                       </li>

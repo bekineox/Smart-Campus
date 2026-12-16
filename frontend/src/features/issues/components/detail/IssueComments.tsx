@@ -238,12 +238,12 @@ export function IssueComments({
     <>
       <section
         aria-label="Issue activity and discussion"
-        className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card"
+        className="flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]"
       >
         {/* Header & Conversation Scope Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/40 text-primary">
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
@@ -457,7 +457,7 @@ export function IssueComments({
             <img
               src={lightboxUrl}
               alt="Fullscreen attachment"
-              className="max-h-[85vh] max-w-[90vw] rounded-xl border border-white/15 bg-black/40 object-contain shadow-2xl"
+              className="max-h-[85vh] max-w-[90vw] rounded-lg border border-white/15 bg-black/40 object-contain shadow-2xl"
             />
           </div>
         </div>

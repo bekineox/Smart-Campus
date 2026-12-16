@@ -29,7 +29,7 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-secondary-foreground font-semibold">
+              <tr className="border-b border-border bg-muted/40 text-secondary-foreground font-semibold">
                 <th className="py-2.5 pl-3 pr-4 font-bold uppercase text-[11px] tracking-wider">Technician</th>
                 <th className="py-2.5 px-4 font-bold uppercase text-[11px] tracking-wider text-center">Resolved Issues</th>
                 <th className="py-2.5 px-4 font-bold uppercase text-[11px] tracking-wider text-center">First-Time Fix</th>
@@ -38,7 +38,7 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
             </thead>
             <tbody className="divide-y divide-border/60">
               {data.scoreboard.map((tech) => (
-                <tr key={tech.id} className="hover:bg-[var(--surface-mint)]/25 transition-colors">
+                <tr key={tech.id} className="hover:bg-[var(--surface-hover)] transition-colors">
                   <td className="py-3.5 pl-3 pr-4 font-semibold text-foreground">{tech.name}</td>
                   <td className="py-3.5 px-4 font-bold text-foreground text-center">
                     <span className="inline-flex items-center justify-center bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)] px-2.5 py-0.5 rounded-full text-[12px] font-bold">

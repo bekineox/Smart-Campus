@@ -12,7 +12,7 @@ export function CultureArtsSportsPage() {
   return (
     <MotionConfig reducedMotion="user">
       <UnionContentProvider>
-        <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+        <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
           <LandingHeader activePage="community-culture" />
           <main>
             <CultureAndArtsSections />

@@ -117,7 +117,7 @@ export default function AdminProfilePage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Notifications */}
         {successMsg && (
-          <div className="mb-8 bg-[var(--surface-mint)]/80 text-[var(--color-status-open-fg)] border border-[var(--surface-mint-border)]/60 dark:bg-emerald-500/15 dark:text-[#7FE0C7] dark:border-emerald-500/30 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
+          <div className="mb-8 bg-muted/40 text-[var(--color-status-open-fg)] border border-border dark:bg-emerald-500/15 dark:text-sky-300 dark:border-emerald-500/30 px-4 py-3 rounded-lg text-sm font-medium flex items-center gap-2">
             <Check className="w-4 h-4" />
             {successMsg}
           </div>
@@ -141,7 +141,7 @@ export default function AdminProfilePage() {
                   'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
                   activeTab === 'general'
                     ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:bg-[var(--surface-mint)]/45 hover:text-foreground',
+                    : 'text-muted-foreground hover:bg-[var(--surface-hover)] hover:text-foreground',
                 )}
                 aria-label="General Settings"
               >
@@ -156,7 +156,7 @@ export default function AdminProfilePage() {
                   'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
                   activeTab === 'security'
                     ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:bg-[var(--surface-mint)]/45 hover:text-foreground',
+                    : 'text-muted-foreground hover:bg-[var(--surface-hover)] hover:text-foreground',
                 )}
                 aria-label="Security Settings"
               >
@@ -171,7 +171,7 @@ export default function AdminProfilePage() {
                   'flex items-center gap-3 px-3 py-2 text-[14px] font-medium rounded-lg transition-colors whitespace-nowrap',
                   activeTab === 'sessions'
                     ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:bg-[var(--surface-mint)]/45 hover:text-foreground',
+                    : 'text-muted-foreground hover:bg-[var(--surface-hover)] hover:text-foreground',
                 )}
                 aria-label="Active Sessions"
               >

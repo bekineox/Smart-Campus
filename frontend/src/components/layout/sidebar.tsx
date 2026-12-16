@@ -1,17 +1,11 @@
 'use client';
 
 /**
- * Sidebar — Production-grade SaaS navigation component.
+ * Sidebar — Windows 11 Mica × Vercel Precision Navigation.
  *
- * Architecture:
- *  - Config-driven: Navigation defined in `navigation.config.ts`, rendered generically
- *  - Session context: User/role data from `useSession()`, no independent fetches
- *  - Sidebar context: Collapsed/mobile state from `useSidebar()`, synced with layouts
- *  - Permission-ready: Items can be filtered by permission (future RBAC)
- *  - Collapsible: Desktop icon-only mode with tooltips, persisted to localStorage
- *  - Responsive: Mobile overlay drawer with backdrop
- *
- * Visual style: Vercel's restraint + Linear's hierarchy + Stripe's clarity.
+ * - Sits directly on the Mica base canvas (`228px` expanded / `56px` collapsed)
+ * - Active item features a subtle translucent pill fill + 3px Fluent Azure vertical indicator bar
+ * - Popovers use Acrylic translucency with 1px specular rim
  */
 
 import Link from 'next/link';
@@ -44,8 +38,6 @@ import {
   type NavGroup,
 } from '@/lib/navigation.config';
 
-// ─── Sidebar Component ───────────────────────────────────────────────────────
-
 export default function Sidebar() {
   const pathname = usePathname();
   const { user, role, isManager } = useSession();
@@ -53,7 +45,6 @@ export default function Sidebar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  // When an ADMIN navigates into /union-studio/*, display Union Studio sections in the sidebar
   const isUnionStudioRoute = Boolean(
     pathname === '/union-studio' || pathname?.startsWith('/union-studio/'),
   );
@@ -62,7 +53,6 @@ export default function Sidebar() {
     role === 'ADMIN' && isUnionStudioRoute ? 'UNION_PRESIDENT' : role;
   const config = getNavigationForRole(effectiveNavRole, { isManager });
 
-  // Close user menu on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
@@ -73,7 +63,6 @@ export default function Sidebar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Close mobile drawer on route change
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname, setMobileOpen]);
@@ -83,15 +72,13 @@ export default function Sidebar() {
     await logout();
   };
 
-  // ─── Sidebar Content (shared between desktop & mobile) ───────────────────
-
   const sidebarContent = (
-    <div className="flex flex-1 flex-col bg-[var(--sidebar-bg)] overflow-hidden">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--sidebar-bg)]">
       {/* Compact Brand Header */}
       <div
         className={cn(
-          'flex h-14 items-center border-b border-[var(--sidebar-border)] shrink-0',
-          collapsed && !isMobile ? 'justify-center px-2' : 'px-4 gap-3',
+          'flex h-12 shrink-0 items-center',
+          collapsed && !isMobile ? 'justify-center px-2' : 'gap-2.5 px-3.5',
         )}
       >
         <SmartCampusLogo
@@ -100,41 +87,38 @@ export default function Sidebar() {
           subtitle={config.logoText}
           showText={!collapsed || isMobile}
         />
-        {/* Collapse toggle — desktop only, inside header */}
         {!isMobile && !collapsed && (
           <button
             onClick={toggleCollapsed}
-            className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-accent-foreground hover:bg-[var(--sidebar-item-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+            className="ml-auto flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title="Collapse sidebar"
             aria-label="Collapse sidebar"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="h-3.5 w-3.5" />
           </button>
         )}
-        {/* Close button — mobile only */}
         {isMobile && (
           <button
             onClick={() => setMobileOpen(false)}
-            className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-accent-foreground hover:bg-[var(--sidebar-item-hover)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+            className="ml-auto flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Close sidebar"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         )}
       </div>
 
       {/* Navigation + Footer */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto py-4 space-y-5" role="navigation" aria-label="Main navigation">
+        <nav className="flex-1 space-y-4 overflow-y-auto py-3" role="navigation" aria-label="Main navigation">
           {role === 'ADMIN' && isUnionStudioRoute && (!collapsed || isMobile) && (
-            <div className="px-3">
+            <div className="px-2.5">
               <Link
                 href="/admin/dashboard"
-                className="flex items-center justify-between rounded-lg border border-border/80 bg-[var(--surface-mint)]/40 px-3 py-2 text-[12px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-[var(--surface-mint)]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="truncate">Back to Admin Portal</span>
-                <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-[var(--accent-signal)]" aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -149,9 +133,8 @@ export default function Sidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-[var(--sidebar-border)] shrink-0">
-          {/* Context-aware utility link: Public Site in Union Studio, Profile & Settings elsewhere */}
-          <div className={cn('pt-2', collapsed && !isMobile ? 'px-2' : 'px-3')}>
+        <div className="shrink-0 border-t border-[var(--sidebar-border)]">
+          <div className={cn('pt-2', collapsed && !isMobile ? 'px-1.5' : 'px-2.5')}>
             {isUnionContext ? (
               <Link
                 href="/"
@@ -159,21 +142,21 @@ export default function Sidebar() {
                 rel="noopener noreferrer"
                 title={collapsed && !isMobile ? 'View Public Website' : undefined}
                 className={cn(
-                  'group relative flex items-center gap-2.5 rounded-lg py-[7px] text-[var(--sidebar-text)] transition-colors hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  collapsed && !isMobile ? 'justify-center px-0' : 'px-3',
+                  'group relative flex items-center gap-2.5 rounded-md py-1.5 text-[var(--sidebar-text)] transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  collapsed && !isMobile ? 'justify-center px-0' : 'px-2.5',
                 )}
               >
-                <Globe className="h-[17px] w-[17px] shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
+                <Globe className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-[var(--accent-signal)]" />
                 {(!collapsed || isMobile) && (
                   <>
                     <span className="flex-1 truncate text-[13px] leading-none font-medium">
                       View Public Site
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
                   </>
                 )}
                 {collapsed && !isMobile && (
-                  <div className="pointer-events-none absolute left-full z-50 ml-2 whitespace-nowrap rounded-md border border-border/60 bg-popover px-2.5 py-1.5 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                  <div className="acrylic-surface pointer-events-none absolute left-full z-50 ml-2 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-popover-foreground opacity-0 transition-opacity group-hover:opacity-100">
                     View Public Website
                   </div>
                 )}
@@ -193,31 +176,30 @@ export default function Sidebar() {
 
           {/* User Menu */}
           <div
-            className={cn('px-3 pb-3 pt-2', collapsed && !isMobile && 'px-2')}
+            className={cn('px-2.5 pt-1.5 pb-2.5', collapsed && !isMobile && 'px-1.5')}
             ref={userMenuRef}
           >
             <div className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className={cn(
-                  'group flex items-center gap-3 w-full rounded-lg py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                  'text-foreground hover:bg-[var(--sidebar-item-hover)]',
-                  collapsed && !isMobile ? 'justify-center px-0' : 'px-3',
+                  'group flex w-full items-center gap-2.5 rounded-md py-1.5 text-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  collapsed && !isMobile ? 'justify-center px-0' : 'px-2.5',
                 )}
                 title={collapsed && !isMobile ? user?.name ?? 'User' : undefined}
                 aria-label="User menu"
                 aria-expanded={userMenuOpen}
               >
-                <div className="w-7 h-7 rounded-full bg-accent ring-1 ring-primary/15 flex items-center justify-center text-[12px] font-semibold text-accent-foreground shrink-0">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border bg-card font-mono text-[11px] font-semibold text-foreground">
                   {user?.name?.charAt(0).toUpperCase() ?? 'U'}
                 </div>
                 {(!collapsed || isMobile) && (
                   <>
-                    <div className="flex-1 text-left min-w-0">
-                      <p className="text-[13px] font-medium text-foreground truncate leading-tight">
+                    <div className="min-w-0 flex-1 text-left">
+                      <p className="truncate text-[12.5px] leading-tight font-medium text-foreground">
                         {user?.name ?? 'Loading...'}
                       </p>
-                      <p className="text-[11px] text-muted-foreground truncate leading-tight">
+                      <p className="truncate font-mono text-[10.5px] leading-tight text-muted-foreground">
                         {role === 'ADMIN'
                           ? 'Administrator'
                           : role === 'UNION_PRESIDENT'
@@ -229,41 +211,41 @@ export default function Sidebar() {
                     </div>
                     <ChevronDown
                       className={cn(
-                        'w-3.5 h-3.5 text-muted-foreground shrink-0 transition-transform duration-200',
+                        'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
                         userMenuOpen && 'rotate-180',
                       )}
                     />
                   </>
                 )}
 
-                {/* Tooltip for collapsed */}
                 {collapsed && !isMobile && (
-                  <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-popover text-popover-foreground text-xs font-medium rounded-md shadow-md border border-border/60 opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 transition-opacity">
+                  <div className="acrylic-surface pointer-events-none absolute left-full z-50 ml-2 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-popover-foreground opacity-0 transition-opacity group-hover:opacity-100">
                     {user?.name ?? 'User'}
                   </div>
                 )}
               </button>
 
-              {/* User Menu Dropdown */}
               {userMenuOpen && (
-                <div className={cn(
-                  'absolute z-50 w-52 rounded-xl shadow-card-hover bg-popover border border-border py-1',
-                  collapsed && !isMobile
-                    ? 'left-full bottom-0 ml-2'
-                    : 'bottom-full left-0 mb-1',
-                )}>
-                  <div className="px-3 py-2 border-b border-border/40">
-                    <p className="text-[13px] font-medium text-foreground truncate">{user?.name}</p>
-                    <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+                <div
+                  className={cn(
+                    'acrylic-surface absolute z-50 w-52 rounded-lg py-1',
+                    collapsed && !isMobile
+                      ? 'bottom-0 left-full ml-2'
+                      : 'bottom-full left-0 mb-1.5',
+                  )}
+                >
+                  <div className="border-b border-border px-3 py-2">
+                    <p className="truncate text-[12.5px] font-medium text-foreground">{user?.name}</p>
+                    <p className="truncate font-mono text-[11px] text-muted-foreground">{user?.email}</p>
                   </div>
                   <div className="py-1">
                     {!isUnionContext ? (
                       <Link
                         href={config.profileHref}
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors"
+                        className="flex items-center gap-2 px-3 py-1.5 text-[12.5px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
                       >
-                        <User className="w-4 h-4 text-muted-foreground" /> Profile &amp; Settings
+                        <User className="h-3.5 w-3.5 text-muted-foreground" /> Profile &amp; Settings
                       </Link>
                     ) : (
                       <Link
@@ -271,18 +253,18 @@ export default function Sidebar() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors"
+                        className="flex items-center gap-2 px-3 py-1.5 text-[12.5px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
                       >
-                        <Globe className="w-4 h-4 text-muted-foreground" /> View Public Site
+                        <Globe className="h-3.5 w-3.5 text-muted-foreground" /> View Public Site
                       </Link>
                     )}
                   </div>
-                  <div className="py-1 border-t border-border/40">
+                  <div className="border-t border-border py-1">
                     <button
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-rose-600 hover:bg-rose-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="flex w-full items-center gap-2 px-3 py-1.5 text-[12.5px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <LogOut className="w-4 h-4" /> Sign Out
+                      <LogOut className="h-3.5 w-3.5" /> Sign Out
                     </button>
                   </div>
                 </div>
@@ -290,16 +272,15 @@ export default function Sidebar() {
             </div>
           </div>
 
-          {/* Expand button — collapsed desktop only */}
           {collapsed && !isMobile && (
-            <div className="px-2 pb-2">
+            <div className="px-1.5 pb-2">
               <button
                 onClick={toggleCollapsed}
-                className="flex items-center justify-center w-full py-1.5 rounded-lg text-muted-foreground hover:bg-[var(--sidebar-item-hover)] hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="flex w-full items-center justify-center rounded-md py-1.5 text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
               >
-                <ChevronLeft className="w-4 h-4 rotate-180" />
+                <ChevronLeft className="h-3.5 w-3.5 rotate-180" />
               </button>
             </div>
           )}
@@ -308,14 +289,10 @@ export default function Sidebar() {
     </div>
   );
 
-  // ─── Desktop Sidebar ─────────────────────────────────────────────────────
-
   if (!isMobile) {
     return (
       <aside
-        className={cn(
-          'fixed left-0 top-0 h-screen flex flex-col z-40 border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] transition-[width] duration-200 ease-out',
-        )}
+        className="fixed top-0 left-0 z-40 flex h-screen flex-col bg-[var(--sidebar-bg)] transition-[width] duration-200 ease-[var(--ease-fluent)]"
         style={{ width: collapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_WIDTH }}
         role="complementary"
         aria-label="Sidebar"
@@ -325,23 +302,19 @@ export default function Sidebar() {
     );
   }
 
-  // ─── Mobile Drawer ───────────────────────────────────────────────────────
-
   return (
     <>
-      {/* Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] transition-opacity"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Drawer */}
       <aside
         className={cn(
-          'fixed left-0 top-0 h-screen flex flex-col z-50 bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] transition-transform duration-200 ease-out',
+          'fixed top-0 left-0 z-50 flex h-screen flex-col border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] transition-transform duration-200 ease-[var(--ease-fluent)]',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
         )}
         style={{ width: SIDEBAR_WIDTH }}
@@ -353,8 +326,6 @@ export default function Sidebar() {
     </>
   );
 }
-
-// ─── NavGroupSection ─────────────────────────────────────────────────────────
 
 function NavGroupSection({
   group,
@@ -370,20 +341,18 @@ function NavGroupSection({
     <section
       aria-labelledby={!collapsed ? headingId : undefined}
       aria-label={collapsed ? group.label : undefined}
-      className={cn(collapsed ? 'px-2' : 'px-3')}
+      className={cn(collapsed ? 'px-1.5' : 'px-2.5')}
     >
-      {/* Section header */}
       {!collapsed && (
         <h2
           id={headingId}
-          className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/85"
+          className="mb-1 px-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-muted-foreground/75"
         >
           {group.label}
         </h2>
       )}
-      {/* Thin separator for collapsed mode instead of text headers */}
       {collapsed && (
-        <div className="mx-1 mb-2 h-px bg-border/50" role="presentation" />
+        <div className="mx-1.5 mb-1.5 h-px bg-border" role="presentation" />
       )}
       <ul role="list" className="space-y-0.5">
         {group.items.map((item) => (
@@ -399,8 +368,6 @@ function NavGroupSection({
     </section>
   );
 }
-
-// ─── NavLink ─────────────────────────────────────────────────────────────────
 
 function NavLink({
   item,
@@ -422,41 +389,42 @@ function NavLink({
       href={item.href}
       title={collapsed ? item.label : undefined}
       className={cn(
-        'group relative flex items-center gap-2.5 rounded-lg py-[7px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
-        collapsed ? 'justify-center px-0' : 'px-3',
+        'group relative flex items-center gap-2.5 rounded-md py-[7px] transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        collapsed ? 'justify-center px-0' : 'px-2.5',
         active
-          ? 'bg-[var(--sidebar-item-active)] text-[var(--sidebar-text-active)] font-semibold shadow-xs'
+          ? 'bg-foreground/[0.06] font-semibold text-foreground'
           : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
       )}
       aria-current={active ? 'page' : undefined}
     >
+      {/* Windows 11 Fluent 2 signature 3px vertical accent indicator pill */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'absolute top-1/2 left-0 w-[3px] -translate-y-1/2 rounded-full bg-[var(--accent-signal)] transition-[opacity,transform] duration-150 ease-[var(--ease-fluent)]',
+          active ? 'h-4 scale-y-100 opacity-100' : 'h-3 scale-y-50 opacity-0',
+        )}
+      />
+
       <Icon
         className={cn(
-          'w-[17px] h-[17px] shrink-0 transition-colors',
-          active ? 'text-[var(--sidebar-text-active)]' : 'text-muted-foreground group-hover:text-foreground',
+          'h-4 w-4 shrink-0 transition-colors duration-150',
+          active
+            ? 'text-[var(--accent-signal)]'
+            : 'text-muted-foreground group-hover:text-foreground',
         )}
       />
 
       {!collapsed && (
-        <span className="text-[13px] leading-none flex-1 truncate">{item.label}</span>
+        <span className="flex-1 truncate text-[13px] leading-none">{item.label}</span>
       )}
 
       {!collapsed && shortKeys && (
-        <span
-          className={cn(
-            'hidden lg:inline-flex items-center gap-0.5 text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity',
-            active ? 'text-white/85' : 'text-muted-foreground/60',
-          )}
-        >
+        <span className="hidden items-center gap-0.5 font-mono text-[10px] text-muted-foreground/70 opacity-0 transition-opacity group-hover:opacity-100 lg:inline-flex">
           {shortKeys.map((k) => (
             <kbd
               key={k}
-              className={cn(
-                'rounded border px-1 py-0.5 leading-none',
-                active
-                  ? 'border-white/25 bg-white/15 text-white'
-                  : 'border-border/80 bg-background/70',
-              )}
+              className="rounded border border-border bg-card px-1 py-0.5 leading-none"
             >
               {k}
             </kbd>
@@ -464,17 +432,14 @@ function NavLink({
         </span>
       )}
 
-      {/* Tooltip for collapsed state */}
       {collapsed && (
-        <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-popover text-popover-foreground text-xs font-medium rounded-md shadow-md border border-border/60 opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 transition-opacity">
+        <div className="acrylic-surface pointer-events-none absolute left-full z-50 ml-2 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-popover-foreground opacity-0 transition-opacity group-hover:opacity-100">
           {item.label}
         </div>
       )}
     </Link>
   );
 }
-
-// ─── Mobile Trigger (exported for use in topbar) ─────────────────────────────
 
 export function MobileMenuTrigger() {
   const { isMobile, setMobileOpen } = useSidebar();
@@ -484,10 +449,10 @@ export function MobileMenuTrigger() {
   return (
     <button
       onClick={() => setMobileOpen(true)}
-      className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-[var(--sidebar-item-hover)] transition-colors md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="flex h-8 w-8 items-center justify-center rounded-md text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
       aria-label="Open navigation menu"
     >
-      <Menu className="w-5 h-5 text-foreground" />
+      <Menu className="h-4 w-4" />
     </button>
   );
 }

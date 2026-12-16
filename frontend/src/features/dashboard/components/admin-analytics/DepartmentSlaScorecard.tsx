@@ -43,27 +43,23 @@ function getComplianceTone(rate: number | null) {
     return {
       bar: 'bg-muted-foreground/30',
       text: 'text-muted-foreground',
-      badge: 'border-border bg-secondary/60 text-muted-foreground',
     };
   }
   if (rate >= 85) {
     return {
       bar: 'bg-emerald-500',
       text: 'text-emerald-700 dark:text-emerald-400',
-      badge: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
     };
   }
   if (rate >= 65) {
     return {
       bar: 'bg-amber-500',
       text: 'text-amber-700 dark:text-amber-400',
-      badge: 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400',
     };
   }
   return {
     bar: 'bg-rose-500',
     text: 'text-rose-700 dark:text-rose-400',
-    badge: 'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400',
   };
 }
 
@@ -114,7 +110,6 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
   const sortedRows = useMemo(() => {
     const copy = [...rows];
     copy.sort((a, b) => {
-      // Keep non-operational / unassigned row at bottom unless explicitly sorting by name/total
       if (sortField !== 'departmentName' && sortField !== 'totalIssues') {
         if (a.isOperational !== b.isOperational) {
           return a.isOperational ? -1 : 1;
@@ -187,20 +182,20 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
   };
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="border-b border-border bg-[var(--surface-mint)]/25 pb-4">
+    <Card className="overflow-hidden py-0">
+      <CardHeader className="border-b border-border bg-muted/20 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <Award className="h-4 w-4 text-primary" />
-              <CardTitle className="text-base font-semibold">
+              <Award className="h-4 w-4 text-[var(--accent-signal)]" />
+              <CardTitle>
                 Department SLA &amp; Accountability Scorecard
               </CardTitle>
-              <Badge variant="outline" className="text-[11px]">
+              <Badge variant="outline" className="font-mono text-[10.5px]">
                 {rangeLabel}
               </Badge>
             </div>
-            <CardDescription className="mt-1">
+            <CardDescription className="mt-1 text-[12px]">
               Tracks per-department SLA compliance, resolution speed, active overdue backlog, and student verification ratings.
             </CardDescription>
           </div>
@@ -209,7 +204,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 shrink-0 gap-1.5"
+            className="shrink-0 gap-1.5"
             disabled={sortedRows.length === 0}
             onClick={handleExportScorecardCsv}
           >
@@ -218,36 +213,36 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
           </Button>
         </div>
 
-        {/* Scorecard Mini-KPI Strip */}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border border-border bg-card px-3 py-2">
+        {/* Unified Border-Grid Scorecard Mini-KPI Strip */}
+        <div className="mt-4 grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-4 sm:divide-y-0">
+          <div className="px-3.5 py-2.5">
             <p className="text-[11px] font-medium text-muted-foreground">Operational Teams</p>
-            <p className="mt-0.5 text-lg font-bold tabular-nums">{summary.departmentCount}</p>
+            <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{summary.departmentCount}</p>
           </div>
-          <div className="rounded-lg border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/45 px-3 py-2">
+          <div className="px-3.5 py-2.5">
             <p className="text-[11px] font-medium text-muted-foreground">Campus SLA Compliance</p>
             <p
               className={cn(
-                'mt-0.5 text-lg font-bold tabular-nums',
+                'mt-0.5 font-mono text-lg font-semibold tabular-nums',
                 getComplianceTone(summary.overallCompliance).text
               )}
             >
               {summary.overallCompliance !== null ? `${summary.overallCompliance}%` : '—'}
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-card px-3 py-2">
+          <div className="px-3.5 py-2.5">
             <p className="text-[11px] font-medium text-muted-foreground">Avg Resolution Time</p>
-            <p className="mt-0.5 text-lg font-bold tabular-nums">
+            <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">
               {formatResolutionDurationHours(summary.overallAvgHours)}
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-card px-3 py-2">
+          <div className="px-3.5 py-2.5">
             <p className="text-[11px] font-medium text-muted-foreground">Avg Verification Rating</p>
-            <p className="mt-0.5 flex items-center gap-1 text-lg font-bold tabular-nums">
+            <p className="mt-0.5 flex items-center gap-1 font-mono text-lg font-semibold tabular-nums">
               {summary.overallRating !== null ? (
                 <>
                   <span>{summary.overallRating.toFixed(1)}</span>
-                  <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                 </>
               ) : (
                 <span className="text-muted-foreground">—</span>
@@ -259,7 +254,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
 
       <CardContent className="p-0">
         {sortedRows.length === 0 ? (
-          <div className="p-6">
+          <div className="p-5">
             <EmptyState
               icon={Building2}
               title="No department scorecard data"
@@ -270,8 +265,8 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
-                  <th className="py-2.5 pl-4 pr-3">
+                <tr className="border-b border-border bg-muted/40 font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <th className="py-2.5 pr-3 pl-4">
                     <button
                       type="button"
                       onClick={() => handleSort('departmentName')}
@@ -291,7 +286,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="px-3 py-2.5 whitespace-nowrap min-w-[170px]">
+                  <th className="min-w-[170px] px-3 py-2.5 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => handleSort('slaComplianceRate')}
@@ -331,7 +326,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                       <ArrowUpDown className="h-3 w-3" />
                     </button>
                   </th>
-                  <th className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">
+                  <th className="py-2.5 pr-4 pl-3 text-right whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => handleSort('resolvedIssues')}
@@ -343,7 +338,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60 text-[13px]">
+              <tbody className="divide-y divide-border text-[13px]">
                 {sortedRows.map((row) => {
                   const tone = getComplianceTone(row.slaComplianceRate);
                   const rowKey = row.departmentId ?? '__unassigned__';
@@ -355,37 +350,37 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                     <tr
                       key={rowKey}
                       className={cn(
-                        'transition-colors hover:bg-[var(--surface-mint)]/25',
+                        'transition-colors hover:bg-[var(--surface-hover)]',
                         !row.isOperational && 'bg-amber-500/[0.03]'
                       )}
                     >
-                      <td className="py-3 pl-4 pr-3 align-middle">
+                      <td className="py-2.5 pr-3 pl-4 align-middle">
                         <div className="flex items-center gap-2">
                           <Link
                             href={detailHref}
-                            className="font-medium text-foreground hover:text-primary hover:underline"
+                            className="font-medium text-foreground hover:text-[var(--accent-signal-foreground)] hover:underline"
                           >
                             {row.departmentName}
                           </Link>
                           {!row.isOperational && (
-                            <Badge variant="outline" className="text-[10px] border-amber-500/30 text-amber-700 dark:text-amber-300">
+                            <Badge variant="outline" className="border-amber-500/30 text-[10px] text-amber-700 dark:text-amber-300">
                               Needs Routing
                             </Badge>
                           )}
                         </div>
                       </td>
 
-                      <td className="px-3 py-3 align-middle whitespace-nowrap tabular-nums">
+                      <td className="px-3 py-2.5 align-middle font-mono text-[12px] whitespace-nowrap tabular-nums">
                         <span className="font-semibold text-foreground">{row.totalIssues}</span>
-                        <span className="ml-1.5 text-xs text-muted-foreground">
+                        <span className="ml-1.5 text-muted-foreground">
                           ({row.activeIssues} active)
                         </span>
                       </td>
 
-                      <td className="px-3 py-3 align-middle">
+                      <td className="px-3 py-2.5 align-middle">
                         {row.slaComplianceRate !== null ? (
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center justify-between gap-2 font-mono text-[11.5px]">
                               <span className={cn('font-semibold tabular-nums', tone.text)}>
                                 {row.slaComplianceRate}%
                               </span>
@@ -405,44 +400,44 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                         )}
                       </td>
 
-                      <td className="px-3 py-3 align-middle whitespace-nowrap tabular-nums">
+                      <td className="px-3 py-2.5 align-middle font-mono text-[12px] whitespace-nowrap tabular-nums">
                         <span className="inline-flex items-center gap-1 text-foreground">
                           <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                           {formatResolutionDurationHours(row.avgResolutionHours)}
                         </span>
                       </td>
 
-                      <td className="px-3 py-3 align-middle whitespace-nowrap">
+                      <td className="px-3 py-2.5 align-middle whitespace-nowrap">
                         {row.currentlyOverdueCount > 0 ? (
                           <Link
                             href="/admin/issues?tab=breached"
-                            className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-xs font-semibold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--color-status-critical-fg)] hover:opacity-90"
                           >
                             <AlertTriangle className="h-3 w-3" />
                             {row.currentlyOverdueCount} overdue
                           </Link>
                         ) : (
-                          <span className="text-xs font-medium text-primary dark:text-[#7FE0C7]">
+                          <span className="font-mono text-[11.5px] font-medium text-[var(--color-status-resolved-fg)]">
                             0 overdue
                           </span>
                         )}
                       </td>
 
-                      <td className="px-3 py-3 align-middle whitespace-nowrap">
+                      <td className="px-3 py-2.5 align-middle whitespace-nowrap">
                         {row.avgRating !== null ? (
-                          <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+                          <span className="inline-flex items-center gap-1 font-mono text-[12px] font-medium tabular-nums">
                             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                             <span>{row.avgRating.toFixed(1)}</span>
-                            <span className="text-xs text-muted-foreground">({row.ratedCount})</span>
+                            <span className="text-muted-foreground">({row.ratedCount})</span>
                           </span>
                         ) : (
                           <span className="text-xs text-muted-foreground">No ratings</span>
                         )}
                       </td>
 
-                      <td className="py-3 pl-3 pr-4 align-middle text-right whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 pr-4 pl-3 text-right align-middle font-mono text-[12px] whitespace-nowrap tabular-nums">
                         <span className="font-semibold text-foreground">{row.resolvedIssues}</span>
-                        <span className="ml-1 text-xs text-muted-foreground">
+                        <span className="ml-1 text-muted-foreground">
                           ({row.resolutionRate}%)
                         </span>
                       </td>

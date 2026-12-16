@@ -51,7 +51,7 @@ function QrSvgImage({ url, label }: { url: string; label: string }) {
       type: 'svg',
       margin: 1,
       errorCorrectionLevel: 'M',
-      color: { dark: '#051F20', light: '#ffffff' },
+      color: { dark: '#09090B', light: '#ffffff' },
     })
       .then((svg) => {
         if (!cancelled) {
@@ -354,7 +354,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
           </PageHeader>
 
           {checkingAccess ? (
-            <div className="flex items-center justify-center rounded-xl border border-border bg-card py-16 text-[13px] font-medium text-muted-foreground shadow-xs">
+            <div className="flex items-center justify-center rounded-lg border border-border bg-card py-16 text-[13px] font-medium text-muted-foreground shadow-xs">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Checking department permissions...
             </div>
@@ -509,7 +509,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                     </p>
                   )}
                   {saveMessage && (
-                    <p role="status" className="rounded-md bg-[var(--surface-mint)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--color-status-open-fg)]">
+                    <p role="status" className="rounded-md bg-muted/40 px-2.5 py-1.5 text-[12px] font-medium text-[var(--color-status-open-fg)]">
                       {saveMessage}
                     </p>
                   )}
@@ -708,7 +708,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                 return (
                   <article
                     key={sticker.assetId}
-                    className="flex items-center gap-4 rounded-xl border-2 border-dashed border-[#8EB69B] bg-white p-4 text-[#051F20] shadow-xs print:break-inside-avoid print:shadow-none"
+                    className="flex items-center gap-4 rounded-lg border-2 border-dashed border-zinc-400 bg-white p-4 text-[#09090B] shadow-xs print:break-inside-avoid print:shadow-none"
                   >
                     <QrSvgImage url={fullUrl} label={`${sticker.building} ${sticker.room}`} />
 
@@ -717,12 +717,12 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#3E5C50]">
                           Smart Campus Fix-It
                         </span>
-                        <span className="rounded bg-[#0F6B5B] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white">
+                        <span className="rounded bg-[#09090B] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white">
                           {sticker.category}
                         </span>
                       </div>
 
-                      <h3 className="text-[14px] font-bold leading-snug text-[#051F20]">
+                      <h3 className="text-[14px] font-bold leading-snug text-[#09090B]">
                         {sticker.building}
                       </h3>
                       <p className="flex items-center gap-1 text-[12px] font-medium text-[#235347]">

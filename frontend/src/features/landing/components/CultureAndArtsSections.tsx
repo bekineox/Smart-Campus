@@ -193,7 +193,7 @@ export function CultureAndArtsSections() {
       {/* SECTION A — HERO */}
       <section
         id="culture-hero"
-        className="relative flex min-h-[78vh] items-center overflow-hidden bg-[#142438] text-white"
+        className="relative flex min-h-[78vh] items-center overflow-hidden bg-[#09090D] text-white"
       >
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
@@ -201,7 +201,7 @@ export function CultureAndArtsSections() {
             alt={cultureHero.imageAlt}
             className="h-full w-full object-cover opacity-55"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1C30]/95 via-[#142438]/75 to-[#142438]/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#09090D]/95 via-[#111116]/75 to-[#09090D]/30" />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1280px] px-6 py-24 lg:px-12 lg:py-32">
@@ -211,36 +211,36 @@ export function CultureAndArtsSections() {
             transition={{ duration: 0.65, ease: EASE_OUT }}
             className="max-w-3xl"
           >
-            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-[13px] text-[#F4F0E8]/70">
-              <Link href="/" className="transition-colors hover:text-[#B98256]">
+            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-[13px] text-zinc-300">
+              <Link href="/" className="transition-colors hover:text-[var(--accent-signal)]">
                 Home
               </Link>
               <span aria-hidden="true">/</span>
-              <Link href="/community/clubs" className="transition-colors hover:text-[#B98256]">
+              <Link href="/community/clubs" className="transition-colors hover:text-[var(--accent-signal)]">
                 Community
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="font-medium text-[#B98256]">Culture, Arts &amp; Sports</span>
+              <span className="font-medium text-[var(--accent-signal)]">Culture, Arts &amp; Sports</span>
             </nav>
 
-            <h1 className="font-display mb-6 text-[40px] leading-[1.1] font-bold tracking-[-0.02em] text-white sm:text-[52px] lg:text-[62px]">
+            <h1 className="mb-6 text-[40px] leading-[1.1] font-bold tracking-[-0.02em] text-white sm:text-[52px] lg:text-[62px]">
               {cultureHero.headline}
             </h1>
 
-            <p className="mb-10 max-w-2xl text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
+            <p className="mb-10 max-w-2xl text-[17px] leading-[28px] text-zinc-300 sm:text-[18px]">
               {cultureHero.subheadline}
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
               <a
                 href={cultureHero.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md bg-primary px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-primary-foreground transition-colors duration-150 hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
               >
                 {cultureHero.ctaLabel}
               </a>
               <a
                 href={cultureHero.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8]/35 bg-transparent px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[#B98256] hover:text-[#B98256] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md border border-white/25/35 bg-transparent px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:border-[var(--accent-signal)] hover:text-[var(--accent-signal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
               >
                 {cultureHero.secondaryCtaLabel}
               </a>
@@ -252,7 +252,7 @@ export function CultureAndArtsSections() {
       {/* SECTION B — CULTURAL COMMUNITIES (WARM IVORY) */}
       <section
         id="cultural-communities"
-        className="border-t border-[#E6E2DA] bg-[#F4F0E8] py-20 text-[#142438] lg:py-28"
+        className="border-t border-border bg-background py-20 text-foreground lg:py-28"
       >
         <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
@@ -265,53 +265,53 @@ export function CultureAndArtsSections() {
             >
               <motion.p
                 variants={fadeUp}
-                className="mb-3 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]"
+                className="mb-3 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]"
               >
                 {culturalBlock.eyebrow}
               </motion.p>
               <motion.h2
                 variants={fadeUp}
-                className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-[#142438] lg:text-[40px]"
+                className="mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-foreground lg:text-[40px]"
               >
                 {culturalBlock.headline}
               </motion.h2>
-              <motion.p variants={fadeUp} className="mb-8 text-[16px] leading-[26px] text-[#667085]">
+              <motion.p variants={fadeUp} className="mb-8 text-[16px] leading-[26px] text-muted-foreground">
                 {culturalBlock.subheadline}
               </motion.p>
 
-              <motion.div variants={fadeUp} className="space-y-2 border-t border-[#E6E2DA] pt-4">
+              <motion.div variants={fadeUp} className="space-y-2 border-t border-border pt-4">
                 {culturalFocusItems.map((item) => {
                   const isOpen = selectedCulturalId === item.id;
                   return (
-                    <div key={item.id} className="border-b border-[#E6E2DA]">
+                    <div key={item.id} className="border-b border-border">
                       <button
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => setSelectedCulturalId(isOpen ? '' : item.id)}
-                        className="flex w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                        className="flex w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:text-[var(--accent-signal-foreground)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
                       >
                         <div className="flex items-center gap-3">
                           <Sparkles
                             className={`h-4 w-4 shrink-0 ${
-                              isOpen ? 'text-[#B98256]' : 'text-[#83542C]/70'
+                              isOpen ? 'text-[var(--accent-signal)]' : 'text-[var(--accent-signal-foreground)]/70'
                             }`}
                             aria-hidden="true"
                           />
-                          <span className="text-[15px] leading-[22px] font-semibold text-[#142438]">
+                          <span className="text-[15px] leading-[22px] font-semibold text-foreground">
                             {item.title}
                           </span>
                         </div>
                         <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-[#667085] transition-transform duration-200 ${
-                            isOpen ? 'rotate-180 text-[#83542C]' : ''
+                          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-[var(--accent-signal-foreground)]' : ''
                           }`}
                           aria-hidden="true"
                         />
                       </button>
                       {isOpen && (
-                        <div className="pb-4 pl-7 text-[14px] leading-[22px] text-[#667085]">
+                        <div className="pb-4 pl-7 text-[14px] leading-[22px] text-muted-foreground">
                           <p className="mb-1.5">{item.summary}</p>
-                          <p className="text-[12px] font-medium uppercase tracking-[0.6px] text-[#83542C]">
+                          <p className="text-[12px] font-medium uppercase tracking-[0.6px] text-[var(--accent-signal-foreground)]">
                             {item.schedule} · {item.venue}
                           </p>
                         </div>
@@ -329,17 +329,17 @@ export function CultureAndArtsSections() {
               transition={{ duration: 0.55, ease: EASE_OUT }}
               className="lg:col-span-7"
             >
-              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
+              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-md border border-border bg-[#09090D]">
                 <img
                   src={culturalBlock.imageUrl}
                   alt={culturalBlock.imageAlt}
                   className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/40 to-transparent px-6 py-5 text-white">
-                  <p className="text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#09090D]/85 via-[#09090D]/40 to-transparent px-6 py-5 text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[1px] text-[var(--accent-signal)]">
                     {culturalBlock.meta?.calloutTitle}
                   </p>
-                  <p className="text-[14px] text-[#F4F0E8]/90">
+                  <p className="text-[14px] text-zinc-300">
                     {culturalBlock.meta?.primaryImageCaption}
                   </p>
                 </div>
@@ -350,7 +350,7 @@ export function CultureAndArtsSections() {
       </section>
 
       {/* SECTION C — ARTS & CREATIVE COMMUNITIES (MIDNIGHT INK) */}
-      <section id="arts-creative" className="bg-[#142438] py-20 text-white lg:py-28">
+      <section id="arts-creative" className="bg-[#09090D] py-20 text-white lg:py-28">
         <div className="mx-auto max-w-[1280px] px-6 lg:px-12">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <motion.div
@@ -360,7 +360,7 @@ export function CultureAndArtsSections() {
               transition={{ duration: 0.55, ease: EASE_OUT }}
               className="order-2 lg:order-1 lg:col-span-6"
             >
-              <div className="group aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#38485D] bg-[#223146]">
+              <div className="group aspect-[4/3] w-full overflow-hidden rounded-md border border-white/10 bg-[#111116]">
                 <img
                   src={artsBlock.imageUrl}
                   alt={artsBlock.imageAlt}
@@ -378,18 +378,18 @@ export function CultureAndArtsSections() {
             >
               <motion.p
                 variants={fadeUp}
-                className="mb-3 inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]"
+                className="mb-3 inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal)]"
               >
                 <Palette className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{artsBlock.eyebrow}</span>
               </motion.p>
               <motion.h2
                 variants={fadeUp}
-                className="font-display mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-white lg:text-[40px]"
+                className="mb-5 text-[32px] leading-[1.18] font-bold tracking-[-0.015em] text-white lg:text-[40px]"
               >
                 {artsBlock.headline}
               </motion.h2>
-              <motion.p variants={fadeUp} className="mb-8 text-[16px] leading-[26px] text-[#F4F0E8]/80">
+              <motion.p variants={fadeUp} className="mb-8 text-[16px] leading-[26px] text-zinc-300">
                 {artsBlock.subheadline}
               </motion.p>
 
@@ -408,18 +408,18 @@ export function CultureAndArtsSections() {
                       role="tab"
                       aria-selected={isSelected}
                       onClick={() => setSelectedDisciplineId(discipline.id)}
-                      className={`border-t pt-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                      className={`border-t pt-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)] ${
                         isSelected
-                          ? 'border-[#B98256] text-white'
+                          ? 'border-[var(--accent-signal)] text-white'
                           : discipline.highlighted
-                            ? 'border-[#B98256]/70 text-[#F4F0E8]/90 hover:text-white'
-                            : 'border-[#38485D] text-[#F4F0E8]/80 hover:border-[#B98256]/60 hover:text-white'
+                            ? 'border-[var(--accent-signal)]/70 text-zinc-300 hover:text-white'
+                            : 'border-white/10 text-zinc-300 hover:border-[var(--accent-signal)]/60 hover:text-white'
                       }`}
                     >
                       <span className="block text-[14px] leading-5 font-semibold tracking-[0.2px]">
                         {discipline.name}
                       </span>
-                      <span className="mt-0.5 block text-[12px] text-[#B98256]/90">
+                      <span className="mt-0.5 block text-[12px] text-[var(--accent-signal)]/90">
                         {isSelected ? 'Selected' : 'View circle'}
                       </span>
                     </button>
@@ -427,12 +427,12 @@ export function CultureAndArtsSections() {
                 })}
               </motion.div>
 
-              <div className="mt-7 rounded-[2px] border border-[#38485D] bg-[#223146]/70 p-4">
+              <div className="mt-7 rounded-md border border-white/10 bg-[#111116] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[14px] font-semibold text-white">{activeDiscipline.leadGroup}</p>
-                  <span className="text-[12px] font-medium text-[#B98256]">{activeDiscipline.cadence}</span>
+                  <span className="text-[12px] font-medium text-[var(--accent-signal)]">{activeDiscipline.cadence}</span>
                 </div>
-                <p className="mt-1.5 text-[14px] leading-[21px] text-[#F4F0E8]/80">
+                <p className="mt-1.5 text-[14px] leading-[21px] text-zinc-300">
                   {activeDiscipline.description}
                 </p>
               </div>

@@ -65,14 +65,14 @@ function NotificationRow({
     <div
       className={cn(
         'group flex items-start gap-3.5 px-5 py-4 transition-colors',
-        !notification.read ? 'bg-[var(--surface-mint)]/35 hover:bg-[var(--surface-mint)]/55' : 'hover:bg-secondary/35'
+        !notification.read ? 'bg-[var(--accent-signal-soft)]/50 hover:bg-[var(--accent-signal-soft)]' : 'hover:bg-secondary/35'
       )}
     >
       <div
         className={cn(
           'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border',
           !notification.read
-            ? 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)] text-primary dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]'
+            ? 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]'
             : 'border-border bg-secondary/70 text-muted-foreground'
         )}
       >

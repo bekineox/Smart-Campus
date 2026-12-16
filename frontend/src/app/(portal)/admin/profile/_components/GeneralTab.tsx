@@ -110,7 +110,7 @@ export const GeneralTab = ({
       </SettingsCard>
 
       {/* Email */}
-      <div className="border border-border rounded-xl overflow-hidden shadow-card bg-card mb-8">
+      <div className="border border-border rounded-lg overflow-hidden shadow-[inset_0_1px_0_var(--specular-edge)] bg-card mb-8">
         <div className="p-6 md:p-8 space-y-6">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -137,7 +137,7 @@ export const GeneralTab = ({
       </div>
 
       {/* Account Overview */}
-      <div className="border border-border rounded-xl overflow-hidden shadow-card bg-card mb-8">
+      <div className="border border-border rounded-lg overflow-hidden shadow-[inset_0_1px_0_var(--specular-edge)] bg-card mb-8">
         <div className="p-6 md:p-8 space-y-6">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -209,7 +209,7 @@ export const GeneralTab = ({
                   className={
                     savedConfig?.maintenanceMode
                       ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
-                      : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--surface-mint)] text-[var(--color-status-open-fg)] border border-[var(--surface-mint-border)]/50 dark:bg-emerald-500/15 dark:text-[#7FE0C7] dark:border-emerald-500/30'
+                      : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-muted/40 text-[var(--color-status-open-fg)] border border-border dark:bg-emerald-500/15 dark:text-sky-300 dark:border-emerald-500/30'
                   }
                 >
                   {savedConfig?.maintenanceMode ? 'Maintenance' : 'Online'}

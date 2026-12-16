@@ -17,7 +17,7 @@ function NewsArticleBody({ slug }: { slug: string }) {
 
   return (
     <>
-      <section className="relative flex min-h-[62vh] items-end overflow-hidden bg-[#142438] text-white">
+      <section className="relative flex min-h-[62vh] items-end overflow-hidden bg-[#09090D] text-white">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
             src={article.image}
@@ -26,7 +26,7 @@ function NewsArticleBody({ slug }: { slug: string }) {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/85 to-[#142438]/55"
+            className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/85 to-[#09090D]/55"
           />
         </div>
 
@@ -35,47 +35,47 @@ function NewsArticleBody({ slug }: { slug: string }) {
             aria-label="Breadcrumb"
             className="mb-4 flex flex-wrap items-center gap-2 text-[12px] font-semibold uppercase tracking-[1.2px]"
           >
-            <Link href="/" className="text-[#F4F0E8]/80 hover:text-[#FFEDE3]">
+            <Link href="/" className="text-zinc-300 hover:text-[#93C5FD]">
               Home
             </Link>
-            <span aria-hidden="true" className="text-[#FFEDE3]">
+            <span aria-hidden="true" className="text-[#93C5FD]">
               /
             </span>
-            <Link href="/news" className="text-[#F4F0E8]/80 hover:text-[#FFEDE3]">
+            <Link href="/news" className="text-zinc-300 hover:text-[#93C5FD]">
               News
             </Link>
-            <span aria-hidden="true" className="text-[#FFEDE3]">
+            <span aria-hidden="true" className="text-[#93C5FD]">
               /
             </span>
-            <span className="text-[#FFEDE3]">{article.category}</span>
+            <span className="text-[#93C5FD]">{article.category}</span>
           </nav>
 
-          <h1 className="font-display text-balance text-[32px] leading-[1.14] font-medium text-white md:text-[48px] md:leading-[54px]">
+          <h1 className="text-balance text-[32px] leading-[1.14] font-medium text-white md:text-[48px] md:leading-[54px]">
             {article.title}
           </h1>
 
-          <div className="mt-5 flex flex-wrap items-center gap-4 text-[13px] text-[#F4F0E8]/85">
-            <span className="font-medium text-[#B98256]">{article.authorUnit}</span>
+          <div className="mt-5 flex flex-wrap items-center gap-4 text-[13px] text-zinc-300">
+            <span className="font-medium text-[var(--accent-signal)]">{article.authorUnit}</span>
             <span>·</span>
             <span className="inline-flex items-center gap-1 tabular-nums">
-              <Clock className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 text-[var(--accent-signal)]" aria-hidden="true" />
               {article.dateLabel} · {article.readTime}
             </span>
           </div>
         </div>
       </section>
 
-      <article className="bg-[#F4F0E8] py-14 md:py-20">
+      <article className="bg-background py-14 md:py-20">
         <div className="mx-auto max-w-4xl px-6 md:px-12">
-          <div className="mb-8 rounded-[2px] border border-[#E6E2DA] bg-white p-6">
-            <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#364B41]">
+          <div className="mb-8 rounded-md border border-border bg-card p-6">
+            <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[var(--accent-signal-foreground)]">
               Key Highlights
             </span>
-            <ul className="mt-3 space-y-2 text-[15px] text-[#142438]">
+            <ul className="mt-3 space-y-2 text-[15px] text-foreground">
               {article.takeaways.map((point) => (
                 <li key={point} className="flex items-start gap-2.5">
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#83542C]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-signal-foreground)]"
                     aria-hidden="true"
                   />
                   <span>{point}</span>
@@ -84,16 +84,16 @@ function NewsArticleBody({ slug }: { slug: string }) {
             </ul>
           </div>
 
-          <div className="space-y-5 text-[17px] leading-[29px] text-[#223146]">
+          <div className="space-y-5 text-[17px] leading-[29px] text-muted-foreground">
             {article.body.map((paragraph, idx) => (
               <p key={idx}>{paragraph}</p>
             ))}
           </div>
 
-          <div className="mt-10 border-t border-[#E6E2DA] pt-6">
+          <div className="mt-10 border-t border-border pt-6">
             <Link
               href="/news"
-              className="inline-flex items-center gap-2 text-[14px] font-medium text-[#83542C] hover:text-[#142438]"
+              className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--accent-signal-foreground)] hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back to All News Dispatches</span>
@@ -102,9 +102,9 @@ function NewsArticleBody({ slug }: { slug: string }) {
         </div>
       </article>
 
-      <section className="border-t border-[#E6E2DA] bg-white py-14 md:py-20">
+      <section className="border-t border-border bg-white py-14 md:py-20">
         <div className="mx-auto max-w-7xl px-6 md:px-12">
-          <h2 className="font-display mb-8 text-[26px] font-medium text-[#142438] md:text-[32px]">
+          <h2 className="mb-8 text-[26px] font-medium text-foreground md:text-[32px]">
             More from The Dispatch
           </h2>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -112,15 +112,15 @@ function NewsArticleBody({ slug }: { slug: string }) {
               <Link
                 key={item.slug}
                 href={`/news/${item.slug}`}
-                className="group flex flex-col gap-2.5 rounded-[2px] border border-[#E6E2DA] bg-[#FEFCF8] p-5"
+                className="group flex flex-col gap-2.5 rounded-md border border-border bg-card p-5"
               >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.9px] text-[#83542C]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.9px] text-[var(--accent-signal-foreground)]">
                   {item.category} · {item.dateLabel}
                 </span>
-                <h3 className="font-display text-[22px] leading-[28px] font-medium text-[#142438] group-hover:text-[#83542C]">
+                <h3 className="text-[22px] leading-[28px] font-medium text-foreground group-hover:text-[var(--accent-signal-foreground)]">
                   {item.title}
                 </h3>
-                <p className="text-[14px] leading-[22px] text-[#667085]">{item.summary}</p>
+                <p className="text-[14px] leading-[22px] text-muted-foreground">{item.summary}</p>
               </Link>
             ))}
           </div>
@@ -134,7 +134,7 @@ export function NewsArticlePage({ slug = 'extended-24-hour-library-access' }: { 
   return (
     <MotionConfig reducedMotion="user">
       <UnionContentProvider>
-        <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+        <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
           <LandingHeader activePage="news" />
           <main>
             <NewsArticleBody slug={slug} />

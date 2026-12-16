@@ -19,19 +19,19 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        'flex flex-col items-center justify-center rounded-lg border border-destructive/20 bg-destructive/5 py-16 px-6 text-center',
+        'flex flex-col items-center justify-center rounded-lg border border-destructive/25 bg-destructive/5 px-6 py-14 text-center',
         className
       )}
       {...props}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-        <AlertCircle className="h-6 w-6 text-destructive" />
+      <div className="mb-3.5 flex h-10 w-10 items-center justify-center rounded-lg border border-destructive/25 bg-destructive/10">
+        <AlertCircle className="h-4 w-4 text-destructive" />
       </div>
-      <h3 className="text-lg font-bold text-foreground tracking-tight">{title}</h3>
+      <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>
       {description && (
-        <p className="mt-2 max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted-foreground">{description}</p>
       )}
-      {action && <div className="mt-6">{action}</div>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -57,7 +57,7 @@ export function InlineErrorAlert({
     <div
       role="alert"
       className={cn(
-        'flex items-start justify-between gap-2.5 rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-[12.5px] font-medium text-destructive',
+        'flex items-start justify-between gap-2.5 rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2 text-[12.5px] font-medium text-destructive',
         className
       )}
       {...props}

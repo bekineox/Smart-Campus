@@ -57,17 +57,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         aria-live="polite"
         aria-label="Status notifications"
-        className="pointer-events-none fixed top-16 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
+        className="pointer-events-none fixed top-14 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
       >
         {toasts.map((item) => (
           <div
             key={item.id}
             role={item.variant === 'error' ? 'alert' : 'status'}
             className={cn(
-              'pointer-events-auto flex items-start gap-3 rounded-xl border bg-card p-3.5 text-[13px] font-medium shadow-lg transition-all',
-              item.variant === 'success' && 'border-[var(--color-status-resolved-fg)]/25 text-foreground',
-              item.variant === 'error' && 'border-destructive/30 text-destructive',
-              item.variant === 'info' && 'border-primary/25 text-foreground'
+              'acrylic-surface pointer-events-auto flex items-start gap-2.5 rounded-lg p-3 text-[13px] font-medium transition-[transform,opacity] duration-150 ease-[var(--ease-fluent)]',
+              item.variant === 'success' && 'border-[var(--color-status-resolved-border)] text-foreground',
+              item.variant === 'error' && 'border-destructive/35 text-destructive',
+              item.variant === 'info' && 'border-[var(--accent-signal)]/30 text-foreground'
             )}
           >
             {item.variant === 'success' && (
@@ -77,7 +77,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
             )}
             {item.variant === 'info' && (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-signal)]" />
             )}
             <p className="flex-1 leading-snug">{item.message}</p>
             <button

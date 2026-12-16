@@ -26,7 +26,7 @@ export function EventDetailsPage({ slug = 'nech-sar-culture-ideas-festival' }: {
   return (
     <MotionConfig reducedMotion="user">
       <UnionContentProvider>
-        <div className="min-h-screen bg-[#F4F0E8] pb-16 text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438] md:pb-0">
+        <div className="min-h-screen bg-background pb-16 text-foreground antialiased selection:bg-primary selection:text-primary-foreground md:pb-0">
           <LandingHeader activePage="activities" />
           <main>
             <EventDetailsResolvedContent slug={slug} />

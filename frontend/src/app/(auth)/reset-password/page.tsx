@@ -75,7 +75,7 @@ function ResetPasswordContent() {
         </div>
 
         <Link href="/login" className="block">
-          <Button className="h-10 w-full font-semibold">Back to Sign In</Button>
+          <Button className="h-9 w-full font-semibold">Back to Sign In</Button>
         </Link>
       </div>
     );
@@ -104,7 +104,7 @@ function ResetPasswordContent() {
               onChange={(e) => setToken(e.target.value)}
               placeholder="Paste token from your reset link"
               required
-              className="h-10"
+              className="h-9"
             />
           </div>
         )}
@@ -137,7 +137,7 @@ function ResetPasswordContent() {
           />
         </div>
 
-        <Button type="submit" disabled={isPending} className="h-10 w-full font-semibold">
+        <Button type="submit" disabled={isPending} className="h-9 w-full font-semibold">
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Reset Password
         </Button>
@@ -145,7 +145,7 @@ function ResetPasswordContent() {
 
       <p className="text-center text-[13px] text-muted-foreground">
         Need a new link?{' '}
-        <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
+        <Link href="/forgot-password" className="font-semibold text-[var(--accent-signal-foreground)] hover:underline">
           Request password reset
         </Link>
       </p>

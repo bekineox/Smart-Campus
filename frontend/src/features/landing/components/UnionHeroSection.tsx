@@ -46,7 +46,13 @@ const DEFAULT_HERO = {
   },
 };
 
-export function UnionHeroSection() {
+export function UnionHeroSection({
+  openIssuesCount = 12,
+  resolvedIssuesCount = 48,
+}: {
+  openIssuesCount?: number;
+  resolvedIssuesCount?: number;
+}) {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -87,7 +93,7 @@ export function UnionHeroSection() {
     if (!video) return;
     if (video.paused) {
       void video.play().catch(() => {
-        // Autoplay may be blocked by browser policy; poster fallback stays visible
+        // Autoplay may be blocked by browser policy
       });
     }
   }, [showHeroVideo, isPosterSettled, heroVideoUrl]);
@@ -107,13 +113,12 @@ export function UnionHeroSection() {
       ref={sectionRef}
       id="home"
       aria-labelledby="hero-heading"
-      className="relative flex min-h-[820px] items-end overflow-hidden bg-[#142438] text-white lg:min-h-screen"
+      className="relative flex min-h-[760px] flex-col justify-end overflow-hidden bg-[#09090D] text-white lg:min-h-screen"
     >
-      {/* Campus Hero Background Poster Image + Progressive Video Layer */}
       <motion.div
         style={reduceMotion ? undefined : { y: bgY, scale: bgScale }}
-        initial={reduceMotion ? false : { opacity: 1, scale: 1.05 }}
-        animate={{ opacity: 1, scale: 1.02 }}
+        initial={reduceMotion ? false : { opacity: 1, scale: 1.04 }}
+        animate={{ opacity: 1, scale: 1.01 }}
         transition={{ duration: 0.9, ease: EASE_OUT }}
         className="absolute inset-0 will-change-transform"
       >
@@ -126,7 +131,7 @@ export function UnionHeroSection() {
           fetchPriority="high"
           onLoad={() => setPosterSettledUrl(block.imageUrl)}
           onError={() => setPosterSettledUrl(block.imageUrl)}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover opacity-65"
         />
         {showHeroVideo && (
           <video
@@ -148,81 +153,106 @@ export function UnionHeroSection() {
               }
             }}
             onError={() => setFailedVideoUrl(heroVideoUrl)}
-            className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-              isVideoReady ? 'opacity-100' : 'opacity-0'
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover opacity-65 transition-opacity duration-700 ${
+              isVideoReady ? 'opacity-65' : 'opacity-0'
             }`}
           />
         )}
       </motion.div>
 
-      {/* Light bottom/left edge fade & text-shadow keep white copy readable while keeping video/image crystal clear */}
+      {/* Architectural Obsidian gradient + subtle Fluent Azure ambient halo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#09090D]/55 to-[#09090D]/40"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-80 bg-[radial-gradient(ellipse_70%_60%_at_50%_100%,rgba(59,130,246,0.12),transparent)]"
       />
 
       <motion.div
         style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
-        className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24 will-change-transform"
+        className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-12 will-change-transform md:px-10 md:pb-16"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
           animate="visible"
           variants={staggerContainer}
-          className="flex max-w-3xl flex-col gap-6 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
+          className="flex max-w-3xl flex-col gap-5"
         >
           <motion.span
             variants={fadeUp}
-            className="text-[12px] leading-4 font-semibold uppercase tracking-[0.14em] text-[#FFEDE3]"
+            className="inline-flex w-fit items-center gap-2 rounded-md border border-white/15 bg-[#14141A]/75 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-200 backdrop-blur-xl"
           >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA] motion-safe:animate-pulse" aria-hidden="true" />
             {block.eyebrow}
           </motion.span>
 
           <motion.h1
             id="hero-heading"
             variants={fadeUp}
-            className="font-display text-balance text-[38px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[52px] md:text-[64px] md:leading-[70px] md:tracking-[-1px]"
+            className="text-balance text-[40px] leading-[1.06] font-semibold tracking-tight text-white sm:text-[54px] md:text-[64px]"
           >
             {block.headline}
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
-            className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]"
+            className="max-w-xl text-pretty text-[17px] leading-relaxed text-zinc-300"
           >
             {block.subheadline}
           </motion.p>
 
-          <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 pt-2">
+          <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-3 pt-2">
             <a
               href={block.ctaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              className="pressable inline-flex h-10 items-center justify-center rounded-md bg-white px-6 text-[13.5px] font-semibold text-[#09090D] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] transition-colors duration-150 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
             >
               {block.ctaLabel}
             </a>
             <a
               href={block.secondaryCtaHref}
-              className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
+              className="pressable inline-flex h-10 items-center justify-center rounded-md border border-white/15 bg-[#14141A]/75 px-6 text-[13.5px] font-medium text-white backdrop-blur-xl transition-colors duration-150 hover:border-white/30 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {block.secondaryCtaLabel}
             </a>
           </motion.div>
         </motion.div>
 
-        {/* Subtle Scroll Indicator */}
+        {/* Live Campus Telemetry Strip (Vercel × Render unified border-grid) */}
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
           animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          transition={{ duration: 0.6, delay: 0.28, ease: EASE_OUT }}
-          className="mt-12 flex items-center gap-2 text-[#F4F0E8]/80"
+          transition={{ duration: 0.5, delay: 0.2, ease: EASE_OUT }}
+          className="mt-10 grid grid-cols-2 divide-x divide-y divide-white/10 overflow-hidden rounded-lg border border-white/10 bg-[#111116]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:grid-cols-4 sm:divide-y-0"
         >
-          <span className="h-px w-8 bg-[#B98256]" aria-hidden="true" />
-          <a
-            href="#about"
-            className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] transition-colors duration-150 hover:text-[#B98256]"
-          >
-            Scroll to explore
-          </a>
+          <div className="px-4 py-3">
+            <p className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">Campus Network</p>
+            <p className="mt-1 font-mono text-[15px] font-semibold tabular-nums text-white">6 Campuses Live</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">Active Cases</p>
+            <p className="mt-1 flex items-center gap-2 font-mono text-[15px] font-semibold tabular-nums text-white">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA] motion-safe:animate-pulse" aria-hidden="true" />
+              {openIssuesCount} Open
+            </p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">Resolved Fixes</p>
+            <p className="mt-1 font-mono text-[15px] font-semibold tabular-nums text-emerald-400">{resolvedIssuesCount} Verified</p>
+          </div>
+          <div className="flex items-center justify-between px-4 py-3">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">Campus Care SLA</p>
+              <p className="mt-1 font-mono text-[15px] font-semibold text-white">Real-time SSE</p>
+            </div>
+            <a
+              href="#about"
+              className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10.5px] text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Explore ↓
+            </a>
+          </div>
         </motion.div>
       </motion.div>
     </section>

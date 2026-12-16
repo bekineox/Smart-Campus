@@ -47,10 +47,10 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
 
   if (!hasBefore && !hasAfter) {
     return (
-      <div className="relative flex h-36 items-center justify-center bg-gradient-to-br from-emerald-500/10 via-secondary/40 to-primary/5 px-4">
+      <div className="architectural-grid relative flex h-34 items-center justify-center border-b border-border bg-muted/25 px-4">
         <div className="flex flex-col items-center gap-1.5 text-center">
           <CategoryIconBadge category={item.category} size="md" />
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--color-status-resolved-fg)]">
             <CheckCircle2 className="h-3 w-3" />
             Verified Resolved{item.departmentName ? ` · ${item.departmentName}` : ''}
           </span>
@@ -60,7 +60,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
   }
 
   return (
-    <div className="relative h-40 overflow-hidden bg-muted/40">
+    <div className="relative h-38 overflow-hidden border-b border-border bg-muted/40">
       {mode === 'split' && hasBefore && hasAfter ? (
         <div className="grid h-full grid-cols-2 divide-x divide-background/80">
           <div className="relative h-full overflow-hidden">
@@ -69,7 +69,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
               alt={`Before repair: ${item.title}`}
               className="h-full w-full object-cover"
             />
-            <span className="absolute bottom-2 left-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="absolute bottom-2 left-2 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
               Before
             </span>
           </div>
@@ -79,7 +79,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
               alt={`After repair: ${item.title}`}
               className="h-full w-full object-cover"
             />
-            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded bg-emerald-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
               <CheckCircle2 className="h-2.5 w-2.5" />
               After
             </span>
@@ -93,8 +93,8 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
             className="h-full w-full object-cover"
           />
           <span
-            className={`absolute bottom-2 left-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white ${
-              mode === 'before' ? 'bg-black/70' : 'bg-emerald-700'
+            className={`absolute bottom-2 left-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white ${
+              mode === 'before' ? 'bg-black/75' : 'bg-emerald-700'
             }`}
           >
             {mode === 'before' ? 'Before' : 'After Fix ✓'}
@@ -104,7 +104,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
 
       {hasBefore && hasAfter && (
         <div
-          className="absolute right-2 top-2 inline-flex rounded-md border border-black/10 bg-background/90 p-0.5 text-[10px] font-semibold shadow-xs backdrop-blur-xs"
+          className="acrylic-surface absolute top-2 right-2 inline-flex rounded-md p-0.5 font-mono text-[10px] font-semibold"
           role="group"
           aria-label="Compare before and after photos"
         >
@@ -145,13 +145,13 @@ export function VerifiedImpactFeed({
           <div className="flex items-center gap-2">
             <h2
               id="verified-impact-heading"
-              className="text-[16px] font-semibold tracking-tight text-foreground"
+              className="text-[15px] font-semibold tracking-tight text-foreground"
             >
               You Spoke, We Fixed
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--color-status-resolved-fg)]">
               <Sparkles className="h-3 w-3" />
-              Verified Campus Impact
+              Verified Impact
             </span>
           </div>
           <p className="text-[12px] text-muted-foreground">
@@ -163,7 +163,7 @@ export function VerifiedImpactFeed({
           {awaitingVerification.length > 0 && (
             <Link
               href={`/student/issues/${awaitingVerification[0].id}`}
-              className="inline-flex items-center gap-1 rounded-full border border-teal-600/25 bg-[var(--color-status-verification)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--color-status-verification-fg)] transition-colors hover:bg-[var(--accent-hover)] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7] dark:hover:bg-teal-500/25"
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-signal)]/30 bg-[var(--accent-signal-soft)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--accent-signal-foreground)] transition-colors hover:bg-[var(--accent-signal)]/20"
             >
               {awaitingVerification.length} fix awaiting your verification
               <ArrowRight className="h-3 w-3" />
@@ -171,7 +171,7 @@ export function VerifiedImpactFeed({
           )}
           <Link
             href="/student/issues?status=RESOLVED"
-            className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
           >
             All resolved
             <ArrowRight className="h-3.5 w-3.5" />
@@ -182,7 +182,7 @@ export function VerifiedImpactFeed({
       {isLoading ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-64 animate-pulse rounded-xl border border-border bg-secondary/40" />
+            <div key={i} className="h-60 animate-pulse rounded-lg border border-border bg-muted/40" />
           ))}
         </div>
       ) : visibleItems.length === 0 ? (
@@ -198,13 +198,13 @@ export function VerifiedImpactFeed({
             return (
               <Card
                 key={item.id}
-                className="group flex flex-col overflow-hidden py-0 transition-all hover:border-primary/40 hover:shadow-card-hover"
+                className="group flex flex-col overflow-hidden py-0 transition-[border-color,background-color] duration-150 hover:border-[var(--border-hover)]"
               >
                 <BeforeAfterVisual item={item} />
 
                 <CardContent className="flex flex-1 flex-col justify-between gap-3 p-4">
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
                       <span className="font-medium text-foreground/80">
                         {item.departmentName ?? item.category.replaceAll('_', ' ')}
                       </span>
@@ -213,7 +213,7 @@ export function VerifiedImpactFeed({
 
                     <Link
                       href={`/student/issues/${item.id}`}
-                      className="line-clamp-1 text-[14px] font-semibold text-foreground transition-colors group-hover:text-primary"
+                      className="line-clamp-1 text-[14px] font-semibold text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]"
                     >
                       {item.title}
                     </Link>
@@ -224,20 +224,20 @@ export function VerifiedImpactFeed({
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-[11.5px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[11.5px]">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold tabular-nums ${
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums ${
                           isHeroImpact
                             ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                            : 'border-border bg-secondary/60 text-foreground'
+                            : 'border-border bg-secondary text-foreground'
                         }`}
                       >
                         <Users className="h-3 w-3" />
                         {item.affectedStudentsCount} helped
                       </span>
                       {item.rating ? (
-                        <span className="inline-flex items-center gap-0.5 font-semibold text-amber-700 dark:text-amber-400">
+                        <span className="inline-flex items-center gap-0.5 font-mono font-semibold text-amber-600 dark:text-amber-400">
                           <Star className="h-3 w-3 fill-current" />
                           {item.rating}/5
                         </span>
@@ -246,7 +246,7 @@ export function VerifiedImpactFeed({
 
                     <Link
                       href={`/student/issues/${item.id}`}
-                      className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                      className="inline-flex items-center gap-1 font-medium text-[var(--accent-signal-foreground)] hover:underline"
                     >
                       View proof
                       <ArrowRight className="h-3 w-3" />

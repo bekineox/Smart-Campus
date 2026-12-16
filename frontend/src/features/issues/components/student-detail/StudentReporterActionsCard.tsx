@@ -218,7 +218,7 @@ export function StudentReporterActionsCard({
   return (
     <section
       aria-label="Manage your report"
-      className="rounded-xl border border-border bg-card p-5 shadow-card space-y-4"
+      className="rounded-lg border border-border bg-card p-5 shadow-[inset_0_1px_0_var(--specular-edge)] space-y-4"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>

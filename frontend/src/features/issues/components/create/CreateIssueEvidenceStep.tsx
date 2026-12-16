@@ -16,7 +16,7 @@ export function CreateIssueEvidenceStep({
       <div className="space-y-2">
         <Label className="text-[13px] font-medium">Select Media Files</Label>
 
-        <div className="border-2 border-dashed border-border rounded-xl p-8 flex flex-col items-center justify-center bg-secondary/10 hover:bg-secondary/20 transition-colors cursor-pointer relative group">
+        <div className="border-2 border-dashed border-border rounded-lg p-8 flex flex-col items-center justify-center bg-secondary/10 hover:bg-secondary/20 transition-colors cursor-pointer relative group">
           <input
             type="file"
             multiple

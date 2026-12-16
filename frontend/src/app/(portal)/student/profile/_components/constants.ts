@@ -112,13 +112,13 @@ export const statusConfig: Record<string, { label: string; class: string; dot: s
   },
   VERIFICATION: {
     label: 'Verification',
-    class: 'text-[var(--color-status-verification-fg)] bg-[var(--color-status-verification)] border-[var(--color-status-verification-fg)]/20 dark:text-[#7FE0C7] dark:bg-teal-500/15 dark:border-teal-400/35',
-    dot: 'bg-[var(--color-status-verification-fg)] dark:bg-[#7FE0C7]',
+    class: 'text-[var(--color-status-verification-fg)] bg-[var(--color-status-verification)] border-[var(--color-status-verification-fg)]/20 dark:text-sky-300 dark:bg-teal-500/15 dark:border-teal-400/35',
+    dot: 'bg-[var(--color-status-verification-fg)]',
   },
   RESOLVED: {
     label: 'Resolved',
-    class: 'text-[var(--color-status-resolved-fg)] bg-[var(--color-status-resolved)] border-[var(--color-status-resolved-fg)]/20 dark:text-[#7FE0C7] dark:bg-emerald-500/15 dark:border-emerald-500/30',
-    dot: 'bg-[var(--color-status-resolved-fg)] dark:bg-[#7FE0C7]',
+    class: 'text-[var(--color-status-resolved-fg)] bg-[var(--color-status-resolved)] border-[var(--color-status-resolved-fg)]/20 dark:text-sky-300 dark:bg-emerald-500/15 dark:border-emerald-500/30',
+    dot: 'bg-[var(--color-status-resolved-fg)]',
   },
   REJECTED: {
     label: 'Rejected',

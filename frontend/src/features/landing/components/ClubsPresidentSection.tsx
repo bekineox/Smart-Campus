@@ -26,7 +26,7 @@ export function ClubsPresidentSection() {
     <section
       id="clubs-president"
       aria-labelledby="clubs-president-heading"
-      className="border-b border-[#E6E2DA] bg-white py-10 text-[#142438] md:py-12"
+      className="border-b border-border bg-white py-10 text-foreground md:py-12"
     >
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
@@ -35,9 +35,9 @@ export function ClubsPresidentSection() {
         variants={fadeUp}
         className="mx-auto max-w-7xl px-6 md:px-12"
       >
-        <div className="grid grid-cols-1 items-center gap-6 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]/45 p-5 md:grid-cols-12 md:gap-8 md:p-6">
+        <div className="grid grid-cols-1 items-center gap-6 rounded-md border border-border bg-background p-5 md:grid-cols-12 md:gap-8 md:p-6">
           <div className="md:col-span-4 lg:col-span-3">
-            <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
+            <div className="overflow-hidden rounded-md border border-border bg-[#09090D]">
               <img
                 src={clubsPresident.imageUrl}
                 alt={clubsPresident.imageAlt || `${clubsPresident.headline} portrait`}
@@ -48,14 +48,14 @@ export function ClubsPresidentSection() {
 
           <div className="flex flex-col gap-3 md:col-span-8 lg:col-span-9">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-signal)]" aria-hidden="true" />
                 <span>{clubsPresident.eyebrow}</span>
               </span>
 
               {clubsPresident.subheadline && (
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] leading-[18px] font-medium text-[#223146]">
-                  <Mail className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-[12.5px] leading-[18px] font-medium text-muted-foreground">
+                  <Mail className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
                   <span>{clubsPresident.subheadline}</span>
                 </span>
               )}
@@ -63,19 +63,19 @@ export function ClubsPresidentSection() {
 
             <h2
               id="clubs-president-heading"
-              className="font-display text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]"
+              className="text-balance text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-foreground md:text-[32px] md:leading-[38px]"
             >
               {clubsPresident.headline}
             </h2>
 
-            <p className="max-w-3xl text-[14.5px] leading-[23px] text-[#667085]">
+            <p className="max-w-3xl text-[14.5px] leading-[23px] text-muted-foreground">
               {clubsPresident.body}
             </p>
 
             <div className="pt-1">
               <a
                 href="#club-discovery"
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#83542C] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#142438]"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent-signal-foreground)] underline decoration-[#3B82F6] underline-offset-4 transition-colors hover:text-foreground"
               >
                 <span>Browse Directory</span>
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />

@@ -218,14 +218,14 @@ export default function UnionStudioOverviewPage() {
       />
       <PageContainer>
         {/* Studio Header */}
-        <section className="rounded-xl border border-[var(--surface-mint-border)]/70 bg-gradient-to-br from-card via-card to-[var(--surface-mint)]/45 p-6 shadow-xs sm:p-7">
+        <section className="mica-surface rounded-lg p-6 sm:p-7">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                 <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
                 <span>AMU Student Union CMS</span>
               </div>
-              <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Student Union Content Studio
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -261,7 +261,7 @@ export default function UnionStudioOverviewPage() {
                   href="/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-[var(--surface-mint)]/55 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-muted/40 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span>View Public Website</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -274,7 +274,7 @@ export default function UnionStudioOverviewPage() {
         {loadError && (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
           >
             {loadError}
           </div>
@@ -282,11 +282,11 @@ export default function UnionStudioOverviewPage() {
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="rounded-xl border-border bg-card shadow-xs">
+          <Card className="rounded-lg border-border bg-card shadow-xs">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardDescription className="font-medium">Customized Page Sections</CardDescription>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/40 text-primary">
                   <Layers className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
@@ -321,11 +321,11 @@ export default function UnionStudioOverviewPage() {
             </CardHeader>
           </Card>
 
-          <Card className="rounded-xl border-border bg-card shadow-xs">
+          <Card className="rounded-lg border-border bg-card shadow-xs">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardDescription className="font-medium">Newsroom &amp; Activities</CardDescription>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/40 text-primary">
                   <Megaphone className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
@@ -352,11 +352,11 @@ export default function UnionStudioOverviewPage() {
             </CardHeader>
           </Card>
 
-          <Card className="rounded-xl border-border bg-card shadow-xs">
+          <Card className="rounded-lg border-border bg-card shadow-xs">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardDescription className="font-medium">Clubs, Leaders &amp; Grants</CardDescription>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/40 text-primary">
                   <Users className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
@@ -385,7 +385,7 @@ export default function UnionStudioOverviewPage() {
             </CardHeader>
           </Card>
 
-          <Card className="rounded-xl border-border bg-card shadow-xs">
+          <Card className="rounded-lg border-border bg-card shadow-xs">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <CardDescription className="font-medium">Pending Student Requests</CardDescription>
@@ -419,7 +419,7 @@ export default function UnionStudioOverviewPage() {
 
         {/* Actionable Pending Inbox Strip (shown when items await review) */}
         {metrics && totalPendingInbox > 0 && (
-          <section className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+          <section className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
               <div className="flex items-center gap-2">
                 <Inbox className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -505,7 +505,7 @@ export default function UnionStudioOverviewPage() {
         )}
 
         {metrics && totalPendingInbox === 0 && (
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground shadow-xs">
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground shadow-xs">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>Inbox clear — all club charter proposals and endorsement requests are up to date.</span>
           </div>
@@ -520,11 +520,11 @@ export default function UnionStudioOverviewPage() {
                 <Link
                   key={card.href}
                   href={card.href}
-                  className="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-xs transition-all duration-150 hover:border-primary/45 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group flex flex-col justify-between rounded-lg border border-border bg-card p-5 shadow-xs transition-all duration-150 hover:border-primary/45 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/40 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <span className="rounded-full border border-border/80 bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">

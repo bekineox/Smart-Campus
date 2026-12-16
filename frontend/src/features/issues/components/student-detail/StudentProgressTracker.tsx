@@ -148,7 +148,7 @@ export function StudentProgressTracker({
         : sla.state === 'resolved'
           ? 'bg-emerald-700 dark:bg-emerald-400'
           : sla.state === 'verification'
-            ? 'bg-teal-700 dark:bg-[#7FE0C7]'
+            ? 'bg-sky-600 dark:bg-sky-400'
             : 'bg-primary';
 
   const statusPillTone = hasBlocker
@@ -158,10 +158,10 @@ export function StudentProgressTracker({
       : sla.state === 'due-soon'
         ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
         : sla.state === 'verification'
-          ? 'border-teal-600/25 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7]'
+          ? 'border-teal-600/25 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-sky-300'
           : sla.state === 'resolved'
             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-            : 'border-primary/25 bg-primary/10 text-primary dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7]';
+            : 'border-primary/25 bg-primary/10 text-primary dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-sky-300';
 
   const blockerMeta = issue.blocker ? getWorkBlockerMeta(issue.blocker.reason) : null;
 
@@ -169,7 +169,7 @@ export function StudentProgressTracker({
     <section
       aria-label="Live resolution countdown and progress tracker"
       className={cn(
-        'rounded-xl border border-border bg-card p-5 shadow-xs space-y-4',
+        'rounded-lg border border-border bg-card p-5 shadow-xs space-y-4',
         className
       )}
     >

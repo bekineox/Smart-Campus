@@ -38,7 +38,7 @@ const SEVERITY_BADGE: Record<ChronicFaultAlert['severity'], { label: string; cla
   },
   WATCH: {
     label: 'Recurring Watch',
-    className: 'border-[var(--color-status-verification-fg)]/20 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
+    className: 'border-[var(--color-status-verification-border)] bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)]',
   },
 };
 
@@ -153,7 +153,7 @@ export function ChronicFaultAlertsCard({ portal, enabled }: ChronicFaultAlertsCa
 
         <CardContent className="divide-y divide-border/60 p-0">
           {feedback && (
-            <div className="flex items-center justify-between gap-2 bg-[var(--surface-mint)]/65 px-5 py-2.5 text-[12.5px] font-medium text-[var(--color-status-open-fg)] dark:bg-emerald-500/15 dark:text-[#7FE0C7]">
+            <div className="flex items-center justify-between gap-2 bg-muted/40 px-5 py-2.5 text-[12.5px] font-medium text-[var(--color-status-open-fg)] dark:bg-emerald-500/15 dark:text-sky-300">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {feedback}
@@ -162,7 +162,7 @@ export function ChronicFaultAlertsCard({ portal, enabled }: ChronicFaultAlertsCa
                 type="button"
                 onClick={() => setFeedback(null)}
                 aria-label="Dismiss message"
-                className="rounded p-1 hover:bg-[var(--surface-mint-border)]/20"
+                className="rounded p-1 hover:bg-[var(--surface-hover)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -187,7 +187,7 @@ export function ChronicFaultAlertsCard({ portal, enabled }: ChronicFaultAlertsCa
                     <span className="text-[13.5px] font-semibold text-foreground">
                       {alert.title}
                     </span>
-                    <span className="rounded-md bg-[var(--surface-mint)]/70 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-[#7FE0C7]">
+                    <span className="rounded-md bg-muted/40 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-sky-300">
                       {alert.occurrences} reports / {alert.windowDays}d
                     </span>
                     {alert.resolvedCount > 0 && (

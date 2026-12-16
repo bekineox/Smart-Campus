@@ -37,11 +37,11 @@ export function PaginationBar({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
+        'mica-surface flex flex-col gap-2 rounded-lg px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
         className
       )}
     >
-      <p>
+      <p className="font-mono tabular-nums">
         Showing <span className="font-semibold text-foreground">{start}</span>–
         <span className="font-semibold text-foreground">{end}</span> of{' '}
         <span className="font-semibold text-foreground">{totalItems}</span> {itemLabel}
@@ -58,8 +58,8 @@ export function PaginationBar({
           <ChevronLeft className="h-3.5 w-3.5" />
           Previous
         </Button>
-        <span className="px-1.5 font-medium text-foreground tabular-nums">
-          Page {page} of {totalPages}
+        <span className="px-1.5 font-mono text-[11.5px] font-medium text-foreground tabular-nums">
+          {page} / {totalPages}
         </span>
         <Button
           type="button"

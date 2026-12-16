@@ -127,7 +127,7 @@ export function SectionMetaEditor({
       )}
 
       {hasBanner && (
-        <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
+        <div className="space-y-4 rounded-lg border border-border bg-muted/10 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -168,7 +168,7 @@ export function SectionMetaEditor({
       )}
 
       {hasSecondaryPhoto && (
-        <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
+        <div className="space-y-4 rounded-lg border border-border bg-muted/10 p-4">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Secondary Section Photo
           </h2>
@@ -216,7 +216,7 @@ export function SectionMetaEditor({
       )}
 
       {hasCaptionsOrExtras && (
-        <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
+        <div className="space-y-4 rounded-lg border border-border bg-muted/10 p-4">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Section Highlights, Captions &amp; Tabs
           </h2>
@@ -329,7 +329,7 @@ export function SectionMetaEditor({
       )}
 
       {hasItems && (
-        <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
+        <div className="space-y-3 rounded-lg border border-border bg-muted/10 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

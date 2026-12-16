@@ -460,7 +460,7 @@ export default function AdminDepartmentWorkloadPage() {
                           return (
                             <div
                               key={issue.id}
-                              className="flex flex-col gap-3 p-4 transition-colors hover:bg-[var(--surface-mint)]/25 sm:flex-row sm:items-center sm:justify-between"
+                              className="flex flex-col gap-3 p-4 transition-colors hover:bg-[var(--surface-hover)] sm:flex-row sm:items-center sm:justify-between"
                             >
                               <div className="flex min-w-0 items-start gap-3">
                                 <CategoryIconBadge category={issue.category} size="sm" />
@@ -673,7 +673,7 @@ export default function AdminDepartmentWorkloadPage() {
                         {routingRules.map((rule) => (
                           <span
                             key={rule.category}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/60 px-3 py-1 text-[11.5px] font-semibold text-foreground dark:border-primary/30 dark:bg-primary/15"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-1 text-[11.5px] font-semibold text-foreground dark:border-primary/30 dark:bg-primary/15"
                           >
                             <span>{getCategoryLabel(rule.category)}</span>
                             <span className="font-mono text-[10px] text-muted-foreground">

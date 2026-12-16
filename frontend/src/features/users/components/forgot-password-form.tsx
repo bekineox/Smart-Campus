@@ -69,11 +69,11 @@ export function ForgotPasswordForm({
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-2">
           <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
-            <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <Mail className="h-3.5 w-3.5 text-[var(--accent-signal)]" aria-hidden="true" />
             Reset your password
           </p>
           {compact && (
-            <Link href="/forgot-password" className="text-[11.5px] font-medium text-primary hover:underline">
+            <Link href="/forgot-password" className="text-[11.5px] font-medium text-[var(--accent-signal-foreground)] hover:underline">
               Open reset page
             </Link>
           )}
@@ -105,7 +105,7 @@ export function ForgotPasswordForm({
           </p>
           {directResetPath && (
             <p className="pl-6">
-              <Link href={directResetPath} className="font-semibold text-primary hover:underline">
+              <Link href={directResetPath} className="font-semibold text-[var(--accent-signal-foreground)] hover:underline">
                 Continue to reset password →
               </Link>
             </p>

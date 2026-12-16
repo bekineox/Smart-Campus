@@ -12,19 +12,19 @@ export function DiagnosticAdvice({ stats }: { stats: AnalyticsStats }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-[15px] font-semibold">Operational Summary</CardTitle>
+        <CardTitle>Operational Summary</CardTitle>
         <CardDescription className="text-[12px]">
           Live queue bottlenecks and verification actions derived from campus metrics.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-3 text-[12.5px] leading-relaxed text-muted-foreground">
+      <CardContent className="space-y-2.5 text-[12.5px] leading-relaxed text-muted-foreground">
         <Link
           href="/admin/assignments"
-          className="group block rounded-xl border border-[var(--surface-mint-border)]/45 bg-[var(--surface-mint)]/25 p-3.5 transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/50"
+          className="group block rounded-lg border border-border bg-muted/30 p-3.5 transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground group-hover:text-primary transition-colors">
-              <Clock3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
+              <Clock3 className="h-3.5 w-3.5 text-[var(--accent-signal)]" aria-hidden="true" />
               Active &amp; Unassigned Queue
             </span>
             <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
@@ -38,10 +38,10 @@ export function DiagnosticAdvice({ stats }: { stats: AnalyticsStats }) {
 
         <Link
           href="/admin/issues?status=VERIFICATION"
-          className="group block rounded-xl border border-[var(--surface-mint-border)]/45 bg-[var(--surface-mint)]/25 p-3.5 transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/50"
+          className="group block rounded-lg border border-border bg-muted/30 p-3.5 transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground group-hover:text-primary transition-colors">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               Resolution &amp; Verification Health
             </span>

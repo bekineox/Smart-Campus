@@ -38,8 +38,8 @@ function getRoleMeta(role?: string) {
       return {
         label: 'Admin',
         badgeClass:
-          'border-[#0F6B5B]/25 bg-[#0F6B5B]/10 text-[#0F6B5B] dark:text-[#7FE0C7]',
-        avatarClass: 'bg-[#0F6B5B] text-white',
+          'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]',
+        avatarClass: 'bg-[#09090B] text-white',
       };
     case 'STAFF':
     case 'DEPARTMENT_MANAGER':
@@ -47,7 +47,7 @@ function getRoleMeta(role?: string) {
         label: 'Staff',
         badgeClass:
           'border-teal-600/25 bg-teal-500/10 text-teal-800 dark:text-teal-300',
-        avatarClass: 'bg-[#163832] text-[#DAF1DE]',
+        avatarClass: 'bg-zinc-800 text-zinc-100',
       };
     default:
       return {
@@ -130,7 +130,7 @@ export function CommentItem({
           comment.isInternal
             ? 'border-amber-500/35 bg-amber-500/[0.06] dark:bg-amber-500/[0.09]'
             : isOwn
-              ? 'border-[var(--surface-mint-border)]/70 bg-[var(--surface-mint)]/55 dark:border-emerald-500/30 dark:bg-emerald-500/12'
+              ? 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] dark:border-emerald-500/30 dark:bg-emerald-500/12'
               : 'border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.03)]',
           comment.isOptimistic && 'opacity-70'
         )}
@@ -326,12 +326,12 @@ export function CommentItem({
             return (
               <div className="mt-1 space-y-1.5 rounded-lg border border-emerald-600/25 bg-card/85 p-3 text-[12.5px] shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary dark:text-[#7FE0C7]">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary dark:text-sky-300">
                     <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     Completion Diagnostic Log
                   </span>
                   {diagnostic.safetyTested && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-mint)] px-2 py-0.5 text-[10.5px] font-semibold text-[#0F3D36] dark:bg-emerald-500/15 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted/40 px-2 py-0.5 text-[10.5px] font-semibold text-foreground dark:bg-emerald-500/15 dark:text-emerald-300">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       Safety Tested
                     </span>

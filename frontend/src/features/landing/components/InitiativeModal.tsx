@@ -58,7 +58,7 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0B1C30]/80 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#09090D]/80 backdrop-blur-xs"
           />
 
           <motion.div
@@ -75,12 +75,12 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
             }
             transition={{ duration: 0.22, ease: EASE_OUT }}
             style={{ transformOrigin: 'center' }}
-            className="relative z-10 w-full max-w-lg rounded-[2px] border border-[#E6E2DA] bg-white p-8 text-[#142438] shadow-xl"
+            className="relative z-10 w-full max-w-lg rounded-md border border-border bg-card p-8 text-foreground shadow-xl"
           >
-            <div className="mb-6 flex items-center justify-between border-b border-[#E6E2DA] pb-4">
+            <div className="mb-6 flex items-center justify-between border-b border-border pb-4">
               <h3
                 id="initiative-dialog-title"
-                className="font-display text-[24px] leading-[30px] font-medium text-[#142438]"
+                className="text-[24px] leading-[30px] font-medium text-foreground"
               >
                 Start an Academic or Innovation Initiative
               </h3>
@@ -88,7 +88,7 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
                 type="button"
                 aria-label="Close"
                 onClick={onClose}
-                className="p-1 text-[#142438] transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="p-1 text-foreground transition-colors hover:text-[var(--accent-signal-foreground)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -96,10 +96,10 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
 
             {submittedTitle ? (
               <div role="status" className="space-y-4 py-2">
-                <div className="flex items-start gap-3 rounded-[2px] border border-[#364B41]/30 bg-[#DEF7E8] p-4 text-[#364B41]">
+                <div className="flex items-start gap-3 rounded-md border border-[#3B82F6]/30 bg-[#DEF7E8] p-4 text-[var(--accent-signal-foreground)]">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="text-[15px] font-semibold text-[#142438]">
+                    <p className="text-[15px] font-semibold text-foreground">
                       Initiative proposal logged
                     </p>
                     <p className="mt-1 text-[13.5px] leading-relaxed">
@@ -113,7 +113,7 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
                   <button
                     type="button"
                     onClick={onClose}
-                    className="pressable rounded-[2px] bg-[#142438] px-6 py-2.5 text-[14px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+                    className="pressable rounded-md bg-primary px-6 py-2.5 text-[14px] font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground cursor-pointer"
                   >
                     Done
                   </button>
@@ -124,7 +124,7 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
                 <div>
                   <label
                     htmlFor="init-title"
-                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#142438]"
+                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-foreground"
                   >
                     Initiative or Society Title
                   </label>
@@ -136,14 +136,14 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g., Rift Valley Water Data Lab"
-                    className="w-full rounded-[2px] border border-[#E6E2DA] px-4 py-2.5 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-border px-4 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="init-desc"
-                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#142438]"
+                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-foreground"
                   >
                     Research or Project Focus
                   </label>
@@ -154,7 +154,7 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Describe your technical focus, student team, or faculty sponsor..."
-                    className="w-full rounded-[2px] border border-[#E6E2DA] px-4 py-2.5 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-border px-4 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                   />
                 </div>
 
@@ -162,13 +162,13 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-[2px] border border-[#E6E2DA] px-4 py-2 text-[14px] font-medium text-[#142438] hover:bg-[#F4F0E8] cursor-pointer"
+                    className="rounded-md border border-border px-4 py-2 text-[14px] font-medium text-foreground hover:bg-background cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="pressable rounded-[2px] bg-[#142438] px-6 py-2.5 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+                    className="pressable rounded-md bg-primary px-6 py-2.5 text-[14px] font-medium text-primary-foreground transition-colors duration-150 hover:bg-primary hover:text-primary-foreground cursor-pointer"
                   >
                     Submit Initiative
                   </button>

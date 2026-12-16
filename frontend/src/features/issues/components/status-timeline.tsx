@@ -28,7 +28,7 @@ type StatusTimelineProps = {
 export function StatusTimeline({ steps, className }: StatusTimelineProps) {
   return (
     <section
-      className={cn('rounded-xl border border-border bg-card p-6 shadow-sm', className)}
+      className={cn('rounded-lg border border-border bg-card p-6 shadow-sm', className)}
       aria-labelledby="status-timeline-heading"
     >
       <h3

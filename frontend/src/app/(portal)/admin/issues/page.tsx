@@ -86,8 +86,8 @@ const TRIAGE_TABS: Array<{ key: TriageTab; label: string }> = [
 const SLA_PILL_STYLES: Record<ReturnType<typeof getSlaInfo>['state'], string> = {
   overdue: 'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300',
   'due-soon': 'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
-  'on-track': 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)] text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]',
-  verification: 'border-[var(--color-status-verification-fg)]/20 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
+  'on-track': 'border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]',
+  verification: 'border-[var(--color-status-verification-border)] bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)]',
   resolved: 'border-border bg-secondary/70 text-muted-foreground',
   rejected: 'border-border bg-secondary/70 text-muted-foreground',
 };
@@ -506,7 +506,7 @@ function IssuesPageContent() {
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : isAlert
                       ? 'border-rose-500/30 bg-rose-500/5 text-rose-700 hover:bg-rose-500/10 dark:text-rose-300'
-                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--surface-mint)]/50 hover:text-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:bg-[var(--surface-hover)] hover:text-foreground'
                   )}
                 >
                   <span>{tab.label}</span>
@@ -571,7 +571,7 @@ function IssuesPageContent() {
         )}
 
         {bulkSuccess && (
-          <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/70 px-4 py-2.5 text-sm text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]">
+          <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-4 py-2.5 text-sm text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-sky-300">
             <span>{bulkSuccess}</span>
             <button type="button" onClick={clearMessages} className="text-xs underline">
               Dismiss
@@ -633,11 +633,11 @@ function IssuesPageContent() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+              <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                    <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       <th className="w-10 py-2.5 pl-4 pr-1">
                         <input
                           type="checkbox"
@@ -679,10 +679,10 @@ function IssuesPageContent() {
                           className={cn(
                             'group transition-colors',
                             isSelected
-                              ? 'bg-[var(--surface-mint)]/45 hover:bg-[var(--surface-mint)]/65'
+                              ? 'bg-[var(--accent-signal-soft)]/50 hover:bg-[var(--accent-signal-soft)]'
                               : isOverdue
                               ? 'bg-rose-500/[0.025] hover:bg-rose-500/[0.05]'
-                              : 'hover:bg-[var(--surface-mint)]/25'
+                              : 'hover:bg-[var(--surface-hover)]'
                           )}
                         >
                           <td className="py-3 pl-4 pr-1 align-middle">

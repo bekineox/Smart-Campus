@@ -585,7 +585,7 @@ export default function UnionStudioClubsPage() {
 
         {tab === 'clubs' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
+            <section className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
               <div className="space-y-3 border-b border-border pb-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-foreground">
@@ -752,8 +752,8 @@ export default function UnionStudioClubsPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7">
-              <h1 className="border-b border-border pb-3 font-display text-xl font-semibold tracking-tight text-foreground">
+            <section className="rounded-lg border border-border bg-card p-6 shadow-xs lg:col-span-7">
+              <h1 className="border-b border-border pb-3 text-xl font-semibold tracking-tight text-foreground">
                 {form.id ? 'Edit Club' : 'Publish New Club'}
               </h1>
               <form onSubmit={handleSave} className="mt-5 space-y-4">
@@ -875,7 +875,7 @@ export default function UnionStudioClubsPage() {
                   placeholder="Describe the club's mission, weekly activities, and how students participate..."
                 />
 
-                <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
+                <div className="space-y-3 rounded-lg border border-border bg-muted/10 p-4">
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                       Student Registration Form &amp; Excel Roster
@@ -938,7 +938,7 @@ export default function UnionStudioClubsPage() {
         ) : tab === 'president' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             {/* Live Preview Card (5 cols) */}
-            <section className="rounded-xl border border-border bg-card p-5 lg:col-span-5">
+            <section className="rounded-lg border border-border bg-card p-5 lg:col-span-5">
               <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
                 <span className="text-xs font-semibold uppercase tracking-wider text-primary">
                   Public Page Preview (/community/clubs)
@@ -955,7 +955,7 @@ export default function UnionStudioClubsPage() {
                 </span>
               </div>
 
-              <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] text-[#142438]">
+              <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] text-foreground">
                 <div className="aspect-[4/5] w-full overflow-hidden bg-[#142438]">
                   <img
                     src={presidentForm.imageUrl || DEFAULT_PRESIDENT_FORM.imageUrl}
@@ -967,7 +967,7 @@ export default function UnionStudioClubsPage() {
                   <span className="block text-[11px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                     {presidentForm.eyebrow || 'Clubs & Societies President'}
                   </span>
-                  <h3 className="font-display text-xl font-medium text-[#142438]">
+                  <h3 className="text-xl font-medium text-foreground">
                     {presidentForm.headline || 'President Name'}
                   </h3>
                   <p className="text-xs font-medium text-[#223146]">
@@ -979,7 +979,7 @@ export default function UnionStudioClubsPage() {
             </section>
 
             {/* Editor Form (7 cols) */}
-            <section className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
+            <section className="rounded-lg border border-border bg-card p-6 lg:col-span-7">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
                 <div>
                   <h2 className="text-lg font-bold text-foreground">
@@ -1094,7 +1094,7 @@ export default function UnionStudioClubsPage() {
             </section>
           </div>
         ) : tab === 'registrations' ? (
-          <section className="space-y-5 rounded-xl border border-border bg-card p-6">
+          <section className="space-y-5 rounded-lg border border-border bg-card p-6">
             <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 lg:flex-row lg:items-center">
               <div>
                 <h2 className="text-lg font-bold text-foreground">
@@ -1279,7 +1279,7 @@ export default function UnionStudioClubsPage() {
             )}
           </section>
         ) : (
-          <section className="rounded-xl border border-border bg-card p-6">
+          <section className="rounded-lg border border-border bg-card p-6">
             <h2 className="mb-4 text-lg font-bold text-foreground">
               Incoming Club Charter Proposals
             </h2>

@@ -89,7 +89,7 @@ export function OpportunitiesAndCtaSection() {
       <section
         id="opportunities"
         aria-labelledby="opportunities-heading"
-        className="bg-white py-16 text-[#142438] md:py-24"
+        className="border-t border-border bg-card py-16 text-foreground md:py-24"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
@@ -99,37 +99,37 @@ export function OpportunitiesAndCtaSection() {
           className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-6 md:px-12 lg:grid-cols-12"
         >
           <motion.div variants={fadeUp} className="flex flex-col gap-4 lg:col-span-4">
-            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
               {oppBlock.eyebrow}
             </span>
             <h2
               id="opportunities-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {oppBlock.headline}
             </h2>
-            <p className="text-pretty text-[16px] leading-[26px] text-[#667085]">
+            <p className="text-pretty text-[16px] leading-[26px] text-muted-foreground">
               {oppBlock.subheadline}
             </p>
             <div className="pt-2">
               <Link
                 href={oppBlock.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+                className="pressable inline-flex items-center justify-center rounded-md border border-foreground/25 px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-foreground transition-colors duration-150 hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {oppBlock.ctaLabel}
               </Link>
             </div>
           </motion.div>
 
-          <motion.div variants={staggerContainer} className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
+          <motion.div variants={staggerContainer} className="divide-y divide-border border-y border-border lg:col-span-8">
             {opportunityRows.map((item) => (
               <motion.div key={item.title} variants={cardReveal}>
                 <Link
                   href={item.href}
-                  className="icon-nudge-group group flex items-center justify-between gap-4 py-5 transition-colors duration-200 hover:bg-[#FEFCF8]"
+                  className="icon-nudge-group group flex items-center justify-between gap-4 py-5 transition-colors duration-200 hover:bg-card"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="hidden h-16 w-24 shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:block">
+                    <div className="hidden h-16 w-24 shrink-0 overflow-hidden rounded-md border border-border sm:block">
                       <img
                         src={item.image}
                         alt={item.imageAlt}
@@ -137,14 +137,14 @@ export function OpportunitiesAndCtaSection() {
                       />
                     </div>
                     <div className="flex flex-col gap-1">
-                      <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438] transition-colors duration-150 group-hover:text-[#83542C]">
+                      <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-foreground transition-colors duration-150 group-hover:text-[var(--accent-signal-foreground)]">
                         {item.title}
                       </h3>
-                      <p className="text-[14px] leading-[22px] text-[#667085]">{item.description}</p>
+                      <p className="text-[14px] leading-[22px] text-muted-foreground">{item.description}</p>
                     </div>
                   </div>
                   <ArrowRight
-                    className="icon-nudge h-5 w-5 shrink-0 text-[#B98256]"
+                    className="icon-nudge h-5 w-5 shrink-0 text-[var(--accent-signal)]"
                     aria-hidden="true"
                   />
                 </Link>
@@ -158,7 +158,7 @@ export function OpportunitiesAndCtaSection() {
       <section
         id="join"
         aria-labelledby="join-heading"
-        className="border-t border-[#38485D] bg-[#142438] py-24 text-white md:py-32"
+        className="border-t border-white/10 bg-[#09090D] py-24 text-white md:py-32"
       >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
@@ -168,26 +168,26 @@ export function OpportunitiesAndCtaSection() {
           className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-6 md:px-12 lg:grid-cols-12"
         >
           <motion.div variants={fadeUp} className="flex flex-col items-start gap-6 text-left lg:col-span-7">
-            <span className="h-px w-12 bg-[#B98256]" aria-hidden="true" />
+            <span className="h-px w-12 bg-[var(--accent-signal)]" aria-hidden="true" />
             <h2
               id="join-heading"
-              className="font-display text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
+              className="text-balance text-[30px] leading-[36px] font-medium tracking-[-0.4px] text-white md:text-[48px] md:leading-[54px] md:tracking-[-0.75px]"
             >
               {ctaBlock.headline}
             </h2>
-            <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-[#F4F0E8]">
+            <p className="max-w-xl text-pretty text-[18px] leading-[28px] text-zinc-100">
               {ctaBlock.subheadline}
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href={ctaBlock.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="pressable inline-flex items-center justify-center rounded-md bg-white px-10 py-3.5 text-[14px] leading-5 font-semibold tracking-tight text-[#09090D] transition-colors duration-150 hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
               >
                 {ctaBlock.ctaLabel}
               </Link>
               <Link
                 href={ctaBlock.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
+                className="pressable inline-flex items-center justify-center rounded-md border border-white/10 px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-zinc-100 transition-colors duration-150 hover:border-[var(--accent-signal)] hover:text-white"
               >
                 {ctaBlock.secondaryCtaLabel}
               </Link>
@@ -196,12 +196,12 @@ export function OpportunitiesAndCtaSection() {
 
           <motion.div
             variants={editorialMedia}
-            className="group overflow-hidden rounded-[2px] border border-[#38485D] bg-[#0B1C30] p-2 lg:col-span-5"
+            className="group overflow-hidden rounded-md border border-white/10 bg-[#09090D] p-2 lg:col-span-5"
           >
             <img
               src={ctaBlock.imageUrl}
               alt={ctaBlock.imageAlt}
-              className="media-zoom aspect-[4/3] w-full rounded-[2px] object-cover"
+              className="media-zoom aspect-[4/3] w-full rounded-md object-cover"
             />
           </motion.div>
         </motion.div>

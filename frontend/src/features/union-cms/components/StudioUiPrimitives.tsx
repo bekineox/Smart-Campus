@@ -88,7 +88,7 @@ export function StudioAutoRefreshControl({
         className={cn(
           'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           active
-            ? 'bg-[var(--surface-mint)] text-primary'
+            ? 'bg-muted/40 text-primary'
             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
         )}
       >
@@ -166,9 +166,9 @@ export function StudioWorkspaceNav({
   const pathname = usePathname() || '';
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-card px-3 py-2 shadow-xs">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-card px-3 py-2 shadow-xs">
       <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/60 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-secondary-foreground sm:inline-flex">
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-secondary-foreground sm:inline-flex">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
           Union Studio
         </span>
@@ -207,7 +207,7 @@ export function StudioWorkspaceNav({
           href={publicHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-primary/25 bg-[var(--surface-mint)]/45 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-primary/25 bg-muted/40 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span>{publicLabel}</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -266,9 +266,9 @@ export function StudioEmptyState({
   return (
     <div
       role="status"
-      className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/15 px-4 py-8 text-center"
+      className="mt-3 flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/15 px-4 py-8 text-center"
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary">
+      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/40 text-primary">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </div>
       <p className="mt-3 text-sm font-semibold text-foreground">{title}</p>

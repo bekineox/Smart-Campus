@@ -23,7 +23,7 @@ function PastActivitiesHeroSection() {
   const hero = useUnionBlock('activities-past', 'hero', DEFAULT_PAST_HERO);
 
   return (
-    <section className="relative flex min-h-[75vh] items-end overflow-hidden bg-[#142438] text-white">
+    <section className="relative flex min-h-[75vh] items-end overflow-hidden bg-[#09090D] text-white">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <img
           src={hero.imageUrl}
@@ -32,7 +32,7 @@ function PastActivitiesHeroSection() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
+          className="absolute inset-0 bg-gradient-to-t from-[#09090D] via-[#111116]/80 to-[#09090D]/55"
         />
       </div>
 
@@ -47,29 +47,29 @@ function PastActivitiesHeroSection() {
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-[12px] font-semibold uppercase tracking-[1.2px]"
           >
-            <Link href="/" className="text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]">
+            <Link href="/" className="text-zinc-300 transition-colors hover:text-[#93C5FD]">
               Home
             </Link>
-            <span className="text-[#FFEDE3]" aria-hidden="true">
+            <span className="text-[#93C5FD]" aria-hidden="true">
               /
             </span>
             <Link
               href="/activities"
-              className="text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]"
+              className="text-zinc-300 transition-colors hover:text-[#93C5FD]"
             >
               Activities
             </Link>
-            <span className="text-[#FFEDE3]" aria-hidden="true">
+            <span className="text-[#93C5FD]" aria-hidden="true">
               /
             </span>
-            <span className="text-[#FFEDE3]">Past Activities</span>
+            <span className="text-[#93C5FD]">Past Activities</span>
           </nav>
 
-          <h1 className="font-display text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white md:text-[64px] md:leading-[70px]">
+          <h1 className="text-balance text-[34px] leading-[1.12] font-medium tracking-[-0.02em] text-white md:text-[64px] md:leading-[70px]">
             {hero.headline}
           </h1>
 
-          <p className="max-w-2xl text-pretty text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
+          <p className="max-w-2xl text-pretty text-[17px] leading-[28px] text-zinc-300 sm:text-[18px]">
             {hero.subheadline}
           </p>
         </motion.div>
@@ -82,7 +82,7 @@ export function PastActivitiesPage() {
   return (
     <MotionConfig reducedMotion="user">
       <UnionContentProvider>
-        <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
+        <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
           <LandingHeader activePage="activities" />
           <main>
             <PastActivitiesHeroSection />

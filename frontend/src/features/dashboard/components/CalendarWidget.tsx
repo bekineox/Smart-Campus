@@ -151,7 +151,7 @@ export function CalendarWidget({
                 : count === 2
                   ? 'bg-[#FEF3C7] text-[#92400E] dark:bg-amber-500/20 dark:text-amber-300'
                   : count === 1
-                    ? 'bg-[#DAF1DE] text-[#0F3D36] dark:bg-[#163832] dark:text-[#7FE0C7]'
+                    ? 'bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]'
                     : 'bg-secondary text-muted-foreground';
 
             if (!cell.inMonth) {
@@ -234,7 +234,7 @@ export function CalendarWidget({
           {[
             { label: 'High', value: totals.high, color: 'bg-[#E11D48]' },
             { label: 'Medium', value: totals.medium, color: 'bg-[#F59E0B]' },
-            { label: 'Low', value: totals.low, color: 'bg-[#0F6B5B] dark:bg-[#1CA88A]' },
+            { label: 'Low', value: totals.low, color: 'bg-[var(--accent-signal)]' },
             { label: 'Quiet', value: totals.quiet, color: 'bg-muted-foreground' },
           ].map((item) => (
             <div key={item.label} className="min-w-0 text-center">

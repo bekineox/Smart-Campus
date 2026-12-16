@@ -14,13 +14,13 @@ export function LoadingState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-xl border border-border bg-card py-16 px-6 text-center shadow-card',
+        'mica-surface flex flex-col items-center justify-center rounded-lg px-6 py-14 text-center',
         className
       )}
       {...props}
     >
-      <Loader2 className="mb-4 h-8 w-8 animate-spin text-primary" />
-      <p className="text-sm font-medium text-foreground">{message}</p>
+      <Loader2 className="mb-3 h-6 w-6 animate-spin text-[var(--accent-signal)]" />
+      <p className="text-[13px] font-medium text-muted-foreground">{message}</p>
     </div>
   );
 }
@@ -35,27 +35,27 @@ export function CardSkeletonList({
   className?: string;
 }) {
   return (
-    <div className={cn('grid gap-4', columns, className)} aria-busy="true" aria-label="Loading content">
+    <div className={cn('grid gap-3', columns, className)} aria-busy="true" aria-label="Loading content">
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="rounded-xl border border-border bg-card p-5 shadow-card space-y-4"
+          className="mica-surface rounded-lg p-4 space-y-3"
         >
           <div className="flex items-start gap-3">
-            <div className="h-10 w-10 shrink-0 rounded-lg bg-secondary animate-pulse" />
+            <div className="h-9 w-9 shrink-0 rounded-md bg-muted animate-pulse" />
             <div className="flex-1 space-y-2">
-              <div className="h-3 w-20 rounded bg-secondary animate-pulse" />
-              <div className="h-4 w-3/4 rounded bg-secondary animate-pulse" />
+              <div className="h-3 w-20 rounded bg-muted animate-pulse" />
+              <div className="h-4 w-3/4 rounded bg-muted animate-pulse" />
             </div>
-            <div className="h-6 w-20 rounded-md bg-secondary animate-pulse" />
+            <div className="h-5.5 w-20 rounded-md bg-muted animate-pulse" />
           </div>
           <div className="flex gap-2">
-            <div className="h-3 w-24 rounded bg-secondary animate-pulse" />
-            <div className="h-3 w-28 rounded bg-secondary animate-pulse" />
+            <div className="h-3 w-24 rounded bg-muted animate-pulse" />
+            <div className="h-3 w-28 rounded bg-muted animate-pulse" />
           </div>
-          <div className="flex justify-between border-t border-border/60 pt-3">
-            <div className="h-3 w-24 rounded bg-secondary animate-pulse" />
-            <div className="h-6 w-14 rounded-md bg-secondary animate-pulse" />
+          <div className="flex justify-between border-t border-border pt-3">
+            <div className="h-3 w-24 rounded bg-muted animate-pulse" />
+            <div className="h-5.5 w-14 rounded-md bg-muted animate-pulse" />
           </div>
         </div>
       ))}
@@ -71,15 +71,15 @@ export function TableSkeleton({
   columns?: number;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card" aria-busy="true" aria-label="Loading table">
-      <div className="border-b border-border bg-secondary/40 px-6 py-4">
-        <div className="h-4 w-40 rounded bg-secondary animate-pulse" />
+    <div className="mica-surface overflow-hidden rounded-lg" aria-busy="true" aria-label="Loading table">
+      <div className="border-b border-border bg-muted/50 px-4 py-3">
+        <div className="h-3.5 w-40 rounded bg-muted animate-pulse" />
       </div>
-      <div className="divide-y divide-border/60">
+      <div className="divide-y divide-border">
         {Array.from({ length: rows }).map((_, rowIdx) => (
-          <div key={rowIdx} className="grid gap-4 px-6 py-4" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+          <div key={rowIdx} className="grid gap-4 px-4 py-3.5" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
             {Array.from({ length: columns }).map((__, colIdx) => (
-              <div key={colIdx} className="h-4 rounded bg-secondary animate-pulse" />
+              <div key={colIdx} className="h-3.5 rounded bg-muted animate-pulse" />
             ))}
           </div>
         ))}

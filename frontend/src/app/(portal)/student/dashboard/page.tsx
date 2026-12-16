@@ -10,7 +10,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { IssueCard } from "@/features/issues/components/issue-card";
 import { CategoryIconBadge } from "@/features/issues/components/category-icon";
 import { RecentIssues } from "@/features/dashboard/components/RecentIssues";
-import { OverviewMetricCard } from "@/features/dashboard/components/OverviewMetricCard";
+import { KpiStrip } from "@/features/dashboard/components/KpiStrip";
 import { VerifiedImpactFeed } from "@/features/dashboard/components/VerifiedImpactFeed";
 import { CampusFixItLeaderboard } from "@/features/dashboard/components/CampusFixItLeaderboard";
 import { MyBuildingsWatchCard } from "@/features/issues/components/MyBuildingsWatchCard";
@@ -66,14 +66,23 @@ export default function DashboardPage() {
     ? Math.round((campusStats.resolvedIssues / campusTotal) * 100)
     : 0;
 
+  const kpiItems = kpis.map((kpi, idx) => ({
+    label: kpi.label,
+    value: kpi.value,
+    subtitle: kpi.subtitle,
+    icon: kpi.icon,
+    iconClassName: idx === 0 ? "text-[var(--accent-signal)]" : kpi.color,
+    href: kpi.href,
+  }));
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Topbar />
 
-      <PageContainer className="space-y-6">
-        <PageHeader variant="banner">
+      <PageContainer>
+        <PageHeader>
           <div>
-            <p className="text-[12px] font-semibold uppercase tracking-wider text-primary">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
               Student Portal
             </p>
             <PageHeaderHeading className="mt-1">
@@ -86,28 +95,27 @@ export default function DashboardPage() {
           <PageHeaderActions>
             <Button
               type="button"
-              variant="outline"
+              variant="accent"
+              size="sm"
               onClick={() => setScannerOpen(true)}
-              className="h-9 gap-1.5 border-primary/30 bg-primary/5 text-primary hover:bg-primary/10"
             >
-              <QrCode className="h-4 w-4" />
+              <QrCode className="h-3.5 w-3.5" />
               Scan Asset QR
             </Button>
             <Link href="/student/issues">
-              <Button variant="outline" className="h-9">
+              <Button variant="outline" size="sm">
                 Browse Campus Issues
               </Button>
             </Link>
             <Link href="/student/report-issue">
-              <Button className="h-9 shadow-xs">
-                <PlusCircle className="mr-2 h-4 w-4" />
+              <Button size="sm">
+                <PlusCircle className="h-3.5 w-3.5" />
                 Report Issue
               </Button>
             </Link>
           </PageHeaderActions>
         </PageHeader>
 
-        {/* Student-specific metrics */}
         {isError && !dashboardData ? (
           <ErrorState
             title="Unable to load your dashboard"
@@ -132,55 +140,42 @@ export default function DashboardPage() {
             onRetry={() => void refetch()}
           />
         )}
-        <section aria-labelledby="student-activity-heading" className="space-y-3">
+        <section aria-labelledby="student-activity-heading" className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h2
               id="student-activity-heading"
-              className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground"
+              className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
             >
               Your Activity
             </h2>
             <Link
               href="/student/my-reports"
-              className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
             >
               View your submissions
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {kpis.map((kpi, index) => (
-              <OverviewMetricCard
-                key={kpi.label}
-                metric={kpi}
-                variant={index === 0 ? "mint" : "default"}
-                isLoading={isLoading}
-              />
-            ))}
-          </div>
+          <KpiStrip items={kpiItems} isLoading={isLoading} columnsClassName="sm:grid-cols-2 lg:grid-cols-4" />
         </section>
 
-        {/* Needs Your Verification — 1-tap Verify Fixed + Rate or Reopen */}
         <NeedsVerificationBanner items={awaitingVerification} />
 
-        {/* My Buildings Today — Live Status & Outage Watch */}
         <MyBuildingsWatchCard />
 
-        {/* Recently Fixed on Campus ("You Spoke, We Fixed") */}
         <VerifiedImpactFeed
           items={recentlyFixed}
           awaitingVerification={awaitingVerification}
           isLoading={isLoading}
         />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Recent Campus Issues */}
-          <section className="space-y-4 lg:col-span-2" aria-labelledby="recent-issues-heading">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <section className="space-y-3.5 lg:col-span-2" aria-labelledby="recent-issues-heading">
             <div className="flex items-center justify-between">
               <div>
                 <h2
                   id="recent-issues-heading"
-                  className="text-[16px] font-semibold tracking-tight text-foreground"
+                  className="text-[15px] font-semibold tracking-tight text-foreground"
                 >
                   Recent Campus Issues
                 </h2>
@@ -190,7 +185,7 @@ export default function DashboardPage() {
               </div>
               <Link
                 href="/student/issues"
-                className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
               >
                 View all
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -217,12 +212,12 @@ export default function DashboardPage() {
                 description="Everything looks clear across campus. Submit a report if you spot a maintenance issue."
                 action={
                   <Link href="/student/report-issue">
-                    <Button>Report an Issue</Button>
+                    <Button size="sm">Report an Issue</Button>
                   </Link>
                 }
               />
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {recentIssues.map((issue: IssueLike) => (
                   <IssueCard
                     key={issue.id}
@@ -240,65 +235,63 @@ export default function DashboardPage() {
             )}
           </section>
 
-          {/* Institutional Snapshot + Priorities + Updates */}
-          <div className="space-y-6">
-            {/* Institution-wide overview separated cleanly from student metrics */}
+          <div className="space-y-5">
             <Card className="py-0">
-              <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+              <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
                 <div>
                   <h2 className="text-[14px] font-semibold text-foreground">
                     Campus Status
                   </h2>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[11.5px] text-muted-foreground">
                     Institution-wide active vs. resolved reports
                   </p>
                 </div>
                 <Building2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               </div>
-              <CardContent className="p-4 space-y-3">
+              <CardContent className="space-y-3 p-4">
                 {isLoading ? (
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="h-16 animate-pulse rounded-lg bg-secondary" />
-                    <div className="h-16 animate-pulse rounded-lg bg-secondary" />
+                    <div className="h-16 animate-pulse rounded-md bg-muted" />
+                    <div className="h-16 animate-pulse rounded-md bg-muted" />
                   </div>
                 ) : (
                   <>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg border border-border bg-muted/25">
                       <Link
                         href="/student/issues?status=ACTIVE"
-                        className="rounded-lg border border-border bg-secondary/30 p-3 transition-colors hover:border-primary/30 hover:bg-secondary/60"
+                        className="p-3 transition-colors hover:bg-[var(--surface-hover)]"
                       >
                         <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                          <Clock3 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                          <Clock3 className="h-3.5 w-3.5 text-[var(--color-status-progress-fg)]" />
                           Campus Open
                         </div>
-                        <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
+                        <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
                           {campusStats.openIssues}
                         </p>
                       </Link>
                       <Link
                         href="/student/issues?status=RESOLVED"
-                        className="rounded-lg border border-border bg-secondary/30 p-3 transition-colors hover:border-primary/30 hover:bg-secondary/60"
+                        className="p-3 transition-colors hover:bg-[var(--surface-hover)]"
                       >
                         <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-status-resolved-fg)]" />
                           Campus Resolved
                         </div>
-                        <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
+                        <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
                           {campusStats.resolvedIssues}
                         </p>
                       </Link>
                     </div>
                     <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center justify-between text-[11.5px]">
                         <span className="text-muted-foreground">Campus resolution rate</span>
-                        <span className="font-semibold tabular-nums text-foreground">
+                        <span className="font-mono font-semibold tabular-nums text-foreground">
                           {campusResolutionPct}%
                         </span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
                         <div
-                          className="h-full rounded-full bg-primary transition-all"
+                          className="h-full rounded-full bg-[var(--accent-signal)] transition-all"
                           style={{ width: `${campusResolutionPct}%` }}
                         />
                       </div>
@@ -327,7 +320,7 @@ export default function DashboardPage() {
               headerAction={
                 <Link
                   href="/student/issues?status=ACTIVE"
-                  className="text-[12px] font-medium text-primary hover:underline"
+                  className="text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
                 >
                   All active
                 </Link>
@@ -335,8 +328,8 @@ export default function DashboardPage() {
             />
 
             <Card className="py-0">
-              <div className="border-b border-border px-5 py-4">
-                <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
+              <div className="border-b border-border px-4 py-3.5">
+                <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
                   Recent Updates
                 </h2>
                 <p className="mt-0.5 text-[12px] text-muted-foreground">
@@ -345,23 +338,23 @@ export default function DashboardPage() {
               </div>
               <CardContent className="p-0">
                 {isLoading ? (
-                  <div className="divide-y divide-border/60">
+                  <div className="divide-y divide-border">
                     {Array.from({ length: 3 }).map((_, idx) => (
-                      <div key={idx} className="flex items-start gap-3 px-4 py-3.5">
-                        <div className="h-8 w-8 animate-pulse rounded-lg bg-secondary" />
+                      <div key={idx} className="flex items-start gap-3 px-4 py-3">
+                        <div className="h-8 w-8 animate-pulse rounded-md bg-muted" />
                         <div className="flex-1 space-y-2">
-                          <div className="h-4 w-3/4 animate-pulse rounded bg-secondary" />
-                          <div className="h-3 w-1/2 animate-pulse rounded bg-secondary" />
+                          <div className="h-3.5 w-3/4 animate-pulse rounded bg-muted" />
+                          <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : mappedRecentUpdates.length === 0 ? (
-                  <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">
+                  <p className="px-4 py-8 text-center text-[13px] text-muted-foreground">
                     No recent issue updates yet.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-border/60">
+                  <ul className="divide-y divide-border">
                     {mappedRecentUpdates.map((update: {
                       id: string;
                       title: string;
@@ -373,20 +366,20 @@ export default function DashboardPage() {
                       <li key={update.id}>
                         <Link
                           href={`/student/issues/${update.id}`}
-                          className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-secondary/50"
+                          className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[var(--surface-hover)]"
                         >
                           <CategoryIconBadge category={update.category} size="sm" />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-[13px] font-semibold leading-snug text-foreground group-hover:text-primary transition-colors">
+                              <p className="text-[13px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
                                 {update.title}
                               </p>
-                              <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                              <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground">
                                 {formatRelativeTime(update.updatedAt)}
                               </span>
                             </div>
                             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                              <StatusBadge status={update.status} className="text-[10px] px-2 py-0.5" />
+                              <StatusBadge status={update.status} className="px-1.5 py-0.5 text-[10px]" />
                               <span className="text-[11px] text-muted-foreground">
                                 {update.text}
                               </span>

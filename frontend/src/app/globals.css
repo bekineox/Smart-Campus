@@ -2,43 +2,34 @@
 @import "tw-animate-css";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Local Playfair Display (CSP font-src 'self' compliant) */
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url('/fonts/playfair-8.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/playfair-4.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 @theme {
-  --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
+  --font-sans: Inter, "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, ui-monospace, monospace;
 
-  /* Semantic status colors (WCAG AA compliant) */
-  --color-status-open: #DAF1DE;
-  --color-status-open-fg: #163832;
-  --color-status-assigned: #EDE9FE;
-  --color-status-assigned-fg: #5B21B6;
-  --color-status-progress: #FEF3C7;
-  --color-status-progress-fg: #92400E;
-  --color-status-verification: #CFF5EA;
-  --color-status-verification-fg: #0F3D36;
-  --color-status-resolved: #BFEFD9;
-  --color-status-resolved-fg: #0B2B26;
-  --color-status-critical: #FFE4E6;
+  /* Semantic status colors (WCAG AA compliant, compact badge surfaces) */
+  --color-status-open: rgba(59, 130, 246, 0.10);
+  --color-status-open-fg: #1D4ED8;
+  --color-status-open-border: rgba(59, 130, 246, 0.25);
+
+  --color-status-assigned: rgba(99, 102, 241, 0.10);
+  --color-status-assigned-fg: #4338CA;
+  --color-status-assigned-border: rgba(99, 102, 241, 0.25);
+
+  --color-status-progress: rgba(245, 158, 11, 0.12);
+  --color-status-progress-fg: #B45309;
+  --color-status-progress-border: rgba(245, 158, 11, 0.28);
+
+  --color-status-verification: rgba(14, 165, 233, 0.11);
+  --color-status-verification-fg: #0369A1;
+  --color-status-verification-border: rgba(14, 165, 233, 0.26);
+
+  --color-status-resolved: rgba(16, 185, 129, 0.11);
+  --color-status-resolved-fg: #047857;
+  --color-status-resolved-border: rgba(16, 185, 129, 0.26);
+
+  --color-status-critical: rgba(244, 63, 94, 0.11);
   --color-status-critical-fg: #BE123C;
+  --color-status-critical-border: rgba(244, 63, 94, 0.28);
 
   --radius-card: 8px;
   --radius-button: 6px;
@@ -46,105 +37,151 @@
   --radius-badge: 6px;
 }
 
-/* ── Smart Campus Design System ── */
+/* ── Smart Campus Design System: Vercel × Render × Windows 11 (Fluent 2) ── */
 :root {
-  /* Brand - Forest Emerald & Teal */
-  --primary: #0F6B5B;
-  --primary-hover: #0F3D36;
+  /* High-contrast monochrome primary CTA */
+  --primary: #09090B;
+  --primary-hover: #18181B;
   --primary-foreground: #FFFFFF;
 
-  /* Accent: Soft Mint wash for interactive highlights */
-  --accent: #CFF5EA;
-  --accent-hover: #B5EEDF;
-  --accent-foreground: #0B2B26;
+  /* Single futuristic Fluent Azure accent */
+  --accent-signal: #3B82F6;
+  --accent-signal-hover: #2563EB;
+  --accent-signal-soft: rgba(59, 130, 246, 0.10);
+  --accent-signal-foreground: #1D4ED8;
+
+  /* Interactive neutral hover/accent wash */
+  --accent: #F4F4F5;
+  --accent-hover: #E4E4E7;
+  --accent-foreground: #09090B;
 
   /* Semantic */
-  --success: #0F6B5B;
-  --warning: #B45309;
+  --success: #059669;
+  --warning: #D97706;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  --info: #0F6B5B;
-  --purple: #6D28D9;
-  --teal: #1CA88A;
+  --info: #3B82F6;
 
-  /* Neutrals & Mint Surfaces (3rd Ref SaaS Palette) */
-  --background: #F5F9F7;
-  --foreground: #051F20;
+  /* Light Mode: Vercel Crisp + Windows 11 Mica */
+  --background: #F4F5F7;
+  --foreground: #09090B;
   --card: #FFFFFF;
-  --card-foreground: #051F20;
-  --popover: #FFFFFF;
-  --popover-foreground: #051F20;
+  --card-foreground: #09090B;
+  --surface-hover: #F9FAFB;
+  --popover: rgba(255, 255, 255, 0.84);
+  --popover-foreground: #09090B;
 
-  --secondary: #EAF4EE;
-  --secondary-foreground: #235347;
+  --secondary: #F4F4F5;
+  --secondary-foreground: #3F3F46;
 
-  --muted: #EDF5F0;
-  --muted-foreground: #3E5C50;
+  --muted: #F1F2F4;
+  --muted-foreground: #52525B;
 
-  --surface-mint: #DAF1DE;
-  --surface-mint-border: #8EB69B;
-
-  --border: #D7E7DE;
-  --input: #D7E7DE;
-  --ring: #0F6B5B;
+  /* Hairlines & Specular Edge */
+  --border: #E4E4E7;
+  --border-hover: #D4D4D8;
+  --input: #E4E4E7;
+  --ring: #3B82F6;
+  --specular-edge: rgba(255, 255, 255, 0.9);
+  --floating-shadow: 0 16px 40px rgba(9, 9, 13, 0.10), 0 2px 8px rgba(9, 9, 13, 0.04);
+  --ambient-tint: rgba(59, 130, 246, 0.045);
 
   --radius: 8px;
 
-  /* Motion Curves (Emil Kowalski / easing.dev standards) */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Fluent 2 / Exponential Deceleration Motion Curves */
+  --ease-fluent: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Sidebar */
-  --sidebar-bg: #FFFFFF;
-  --sidebar-border: #D7E7DE;
-  --sidebar-text: #235347;
-  --sidebar-text-active: #FFFFFF;
-  --sidebar-item-hover: #DAF1DE;
-  --sidebar-item-active: #0F6B5B;
+  /* Sidebar (Mica base canvas) */
+  --sidebar-bg: #F4F5F7;
+  --sidebar-border: #E4E4E7;
+  --sidebar-text: #52525B;
+  --sidebar-text-active: #09090B;
+  --sidebar-item-hover: rgba(9, 9, 11, 0.045);
+  --sidebar-item-active: rgba(9, 9, 11, 0.06);
 }
 
 .dark {
-  --background: #051F20;
-  --foreground: #DAF1DE;
-  --card: #0B2B26;
-  --card-foreground: #DAF1DE;
-  --popover: #0B2B26;
-  --popover-foreground: #DAF1DE;
+  /* High-contrast monochrome primary CTA */
+  --primary: #FFFFFF;
+  --primary-hover: #E4E4E7;
+  --primary-foreground: #09090D;
 
-  --primary: #1CA88A;
-  --primary-hover: #7FE0C7;
-  --primary-foreground: #051F20;
+  /* Single futuristic Fluent Azure accent */
+  --accent-signal: #60A5FA;
+  --accent-signal-hover: #3B82F6;
+  --accent-signal-soft: rgba(96, 165, 250, 0.14);
+  --accent-signal-foreground: #93C5FD;
 
-  --accent: #163832;
-  --accent-hover: #235347;
-  --accent-foreground: #7FE0C7;
+  /* Interactive neutral hover/accent wash */
+  --accent: #18181F;
+  --accent-hover: #22222B;
+  --accent-foreground: #FAFAFA;
 
-  --secondary: #163832;
-  --secondary-foreground: #DAF1DE;
+  /* Semantic status overrides for dark mode contrast */
+  --color-status-open: rgba(96, 165, 250, 0.12);
+  --color-status-open-fg: #93C5FD;
+  --color-status-open-border: rgba(96, 165, 250, 0.25);
 
-  --muted: #163832;
-  --muted-foreground: #8EB69B;
+  --color-status-assigned: rgba(129, 140, 248, 0.12);
+  --color-status-assigned-fg: #A5B4FC;
+  --color-status-assigned-border: rgba(129, 140, 248, 0.25);
 
-  --surface-mint: #163832;
-  --surface-mint-border: #235347;
+  --color-status-progress: rgba(251, 191, 36, 0.12);
+  --color-status-progress-fg: #FCD34D;
+  --color-status-progress-border: rgba(251, 191, 36, 0.25);
 
+  --color-status-verification: rgba(56, 189, 248, 0.12);
+  --color-status-verification-fg: #7DD3FC;
+  --color-status-verification-border: rgba(56, 189, 248, 0.25);
+
+  --color-status-resolved: rgba(52, 211, 153, 0.12);
+  --color-status-resolved-fg: #6EE7B7;
+  --color-status-resolved-border: rgba(52, 211, 153, 0.25);
+
+  --color-status-critical: rgba(251, 113, 133, 0.14);
+  --color-status-critical-fg: #FDA4AF;
+  --color-status-critical-border: rgba(251, 113, 133, 0.28);
+
+  --success: #34D399;
+  --warning: #FBBF24;
   --destructive: #F87171;
-  --destructive-foreground: #051F20;
+  --destructive-foreground: #09090D;
+  --info: #60A5FA;
 
-  --color-status-resolved: #0F3D36;
-  --color-status-resolved-fg: #7FE0C7;
+  /* Dark Mode: Obsidian + Windows 11 Mica */
+  --background: #09090D;
+  --foreground: #F4F4F6;
+  --card: #111116;
+  --card-foreground: #F4F4F6;
+  --surface-hover: #18181F;
+  --popover: rgba(20, 20, 26, 0.82);
+  --popover-foreground: #F4F4F6;
 
-  --border: #163832;
-  --input: #163832;
-  --ring: #1CA88A;
+  --secondary: #18181F;
+  --secondary-foreground: #A1A1AA;
 
-  --sidebar-bg: #0B2B26;
-  --sidebar-border: #163832;
-  --sidebar-text: #8EB69B;
-  --sidebar-text-active: #FFFFFF;
-  --sidebar-item-hover: #163832;
-  --sidebar-item-active: #0F6B5B;
+  --muted: #15151B;
+  --muted-foreground: #8E8E99;
+
+  /* Hairlines & Specular Edge */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.10);
+  --ring: #60A5FA;
+  --specular-edge: rgba(255, 255, 255, 0.08);
+  --floating-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --ambient-tint: rgba(59, 130, 246, 0.055);
+
+  /* Sidebar (Mica base canvas) */
+  --sidebar-bg: #09090D;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-text: #8E8E99;
+  --sidebar-text-active: #F4F4F6;
+  --sidebar-item-hover: rgba(255, 255, 255, 0.045);
+  --sidebar-item-active: rgba(255, 255, 255, 0.065);
 }
 
 @theme inline {
@@ -152,6 +189,7 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-surface-hover: var(--surface-hover);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -164,16 +202,17 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
-  --color-surface-mint: var(--surface-mint);
-  --color-surface-mint-border: var(--surface-mint-border);
+  --color-accent-signal: var(--accent-signal);
+  --color-accent-signal-hover: var(--accent-signal-hover);
+  --color-accent-signal-soft: var(--accent-signal-soft);
+  --color-accent-signal-foreground: var(--accent-signal-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
-  --color-purple: var(--purple);
-  --color-teal: var(--teal);
   --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-sidebar-bg: var(--sidebar-bg);
@@ -185,7 +224,7 @@
   --radius-sm: 6px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-xl: 10px;
 }
 
 @layer base {
@@ -203,72 +242,73 @@
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background-image: radial-gradient(
+      ellipse 80% 50% at 50% -10%,
+      var(--ambient-tint),
+      transparent 70%
+    );
+    background-attachment: fixed;
   }
   .font-mono {
     font-family: var(--font-mono);
-  }
-  .font-display {
-    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* ── Status System (WCAG — dot + text, not color-only) ── */
+/* ── Fluent 2 × Vercel Materiality & Utility Classes ── */
 @layer utilities {
-  .shadow-card { box-shadow: 0 2px 10px rgba(5, 31, 32, 0.04), 0 1px 2px rgba(15, 107, 91, 0.03); }
-  .shadow-card-hover { box-shadow: 0 8px 20px rgba(15, 107, 91, 0.10), 0 2px 6px rgba(5, 31, 32, 0.04); }
+  /* Elevated static surface with 1px specular top edge (no blur, no heavy shadow) */
+  .mica-surface {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--specular-edge);
+  }
 
-  /* Legacy badge aliases (subdued) */
-  .badge-open { background-color: var(--color-status-open); color: var(--color-status-open-fg); }
-  .badge-in-progress { background-color: var(--color-status-progress); color: var(--color-status-progress-fg); }
-  .badge-resolved { background-color: var(--color-status-resolved); color: var(--color-status-resolved-fg); }
-  .badge-closed { background-color: var(--secondary); color: var(--secondary-foreground); }
-  .badge-critical { background-color: var(--color-status-critical); color: var(--color-status-critical-fg); }
-  .badge-high { background-color: #FFEDD5; color: #9A3412; }
-  .badge-medium { background-color: var(--color-status-progress); color: var(--color-status-progress-fg); }
-  .badge-low { background-color: var(--color-status-resolved); color: var(--color-status-resolved-fg); }
+  /* True Acrylic floating surface (Topbar, Command Palette, Popovers, Modals ONLY) */
+  .acrylic-surface {
+    background-color: var(--popover);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid var(--border);
+    box-shadow: var(--floating-shadow), inset 0 1px 0 var(--specular-edge);
+  }
 
-  /* Tactile press feedback & pointer-gated hover lifts */
+  /* Subtle Vercel-style architectural dot grid */
+  .architectural-grid {
+    background-image: radial-gradient(var(--border-hover) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  /* Tactile press feedback & pointer-gated hover transitions */
   .pressable {
     transition:
-      transform 160ms var(--ease-out),
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease,
-      box-shadow 160ms ease;
+      transform 150ms var(--ease-fluent),
+      background-color 150ms var(--ease-fluent),
+      border-color 150ms var(--ease-fluent),
+      color 150ms var(--ease-fluent);
   }
   .pressable:active {
-    transform: scale(0.97);
-  }
-
-  .card-lift {
-    transition:
-      transform 280ms var(--ease-out),
-      box-shadow 280ms var(--ease-out),
-      border-color 220ms ease,
-      background-color 220ms ease;
+    transform: scale(0.98);
   }
 
   .media-zoom {
-    transition: transform 650ms var(--ease-out);
+    transition: transform 550ms var(--ease-fluent);
+  }
+
+  .icon-nudge {
+    transition: transform 180ms var(--ease-fluent);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .card-lift:hover {
-      transform: translateY(-3px);
-    }
     .group:hover .media-zoom {
-      transform: scale(1.045);
+      transform: scale(1.035);
     }
     .icon-nudge-group:hover .icon-nudge {
       transform: translateX(3px);
     }
   }
 
-  .icon-nudge {
-    transition: transform 180ms var(--ease-out);
-  }
-
-  /* Continuous linear marquee for Union ticker */
+  /* Continuous linear marquee for Union telemetry/ticker */
   @keyframes union-marquee {
     0% { transform: translateX(0); }
     100% { transform: translateX(-50%); }
@@ -286,9 +326,6 @@
     .pressable:active {
       transform: none;
     }
-    .card-lift:hover {
-      transform: none;
-    }
     .group:hover .media-zoom {
       transform: none;
     }
@@ -301,9 +338,10 @@
   }
 }
 
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--secondary-foreground); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
 
 @media print {
   @page {
@@ -311,7 +349,8 @@
   }
   body {
     background: #ffffff !important;
-    color: #051F20 !important;
+    background-image: none !important;
+    color: #09090B !important;
   }
   aside,
   header {

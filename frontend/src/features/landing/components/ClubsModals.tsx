@@ -124,7 +124,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0B1C30]/80 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#09090D]/80 backdrop-blur-xs"
           />
 
           <motion.div
@@ -133,7 +133,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.96)' }}
             transition={{ duration: 0.22, ease: EASE_OUT }}
             style={{ transformOrigin: 'center' }}
-            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2px] border border-[#E6E2DA] bg-white text-[#142438] shadow-xl"
+            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-border bg-white text-foreground shadow-xl"
           >
             <div className="relative">
               <img
@@ -146,76 +146,76 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                 type="button"
                 aria-label="Close organization profile"
                 onClick={onClose}
-                className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-[2px] bg-[#142438] text-white transition-colors hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-md bg-[#09090D] text-white transition-colors hover:bg-primary hover:text-primary-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             <div className="flex flex-col gap-5 p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
+              <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
                 <div>
-                  <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+                  <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
                     {org.category} · {org.deptLabel}
                   </span>
                   <h3
                     id="org-modal-title"
-                    className="font-display mt-1 text-[24px] leading-[30px] font-medium text-[#142438] md:text-[32px] md:leading-[38px]"
+                    className="mt-1 text-[24px] leading-[30px] font-medium text-foreground md:text-[32px] md:leading-[38px]"
                   >
                     {org.name}
                   </h3>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[13px] tabular-nums text-[#223146]">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[13px] tabular-nums text-muted-foreground">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${
                         org.status === 'selective'
-                          ? 'bg-[#FFEDE3] text-[#83542C]'
-                          : 'bg-[#DEF7E8] text-[#364B41]'
+                          ? 'bg-[#FFEDE3] text-[var(--accent-signal-foreground)]'
+                          : 'bg-[#DEF7E8] text-[var(--accent-signal-foreground)]'
                       }`}
                     >
                       <span
                         aria-hidden="true"
                         className={`h-1.5 w-1.5 rounded-full ${
-                          org.status === 'selective' ? 'bg-[#83542C]' : 'bg-[#364B41]'
+                          org.status === 'selective' ? 'bg-[var(--accent-signal)]' : 'bg-[#3B82F6]'
                         }`}
                       />
                       {org.statusLabel}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
+                      <Users className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
                       {org.memberLabel}
                     </span>
                     {org.meetingSchedule && (
-                      <span className="inline-flex items-center gap-1.5 text-[#667085]">
-                        <CalendarClock className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                        <CalendarClock className="h-3.5 w-3.5 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
                         {org.meetingSchedule}
                       </span>
                     )}
                   </div>
                 </div>
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[2px] bg-[#142438] font-display text-[20px] font-medium text-[#B98256]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-[#09090D] text-[20px] font-medium text-[var(--accent-signal)]">
                   {org.logo}
                 </div>
               </div>
 
               <div>
-                <h4 className="mb-1 text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+                <h4 className="mb-1 text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[var(--accent-signal-foreground)]">
                   About &amp; Mission
                 </h4>
-                <p className="text-[15.5px] leading-[25px] text-[#667085]">{org.about}</p>
+                <p className="text-[15.5px] leading-[25px] text-muted-foreground">{org.about}</p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 rounded-[2px] bg-[#F4F0E8] p-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 rounded-md bg-background p-4 sm:grid-cols-2">
                 <div>
-                  <h4 className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+                  <h4 className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
                     Leadership &amp; Contact
                   </h4>
-                  <p className="mt-1 text-[14px] leading-[22px] text-[#223146]">{org.contact}</p>
+                  <p className="mt-1 text-[14px] leading-[22px] text-muted-foreground">{org.contact}</p>
                 </div>
                 <div>
-                  <h4 className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+                  <h4 className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
                     Activities &amp; Requirements
                   </h4>
-                  <p className="mt-1 text-[14px] leading-[22px] text-[#223146]">
+                  <p className="mt-1 text-[14px] leading-[22px] text-muted-foreground">
                     {org.requirements}
                   </p>
                 </div>
@@ -224,7 +224,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
               {!isRegistrationOpen ? (
                 <div
                   role="status"
-                  className="rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-4 text-[14px] text-[#223146]"
+                  className="rounded-md border border-border bg-background p-4 text-[14px] text-muted-foreground"
                 >
                   Registration for this club is currently closed. Reach out to {org.contact} for the
                   next onboarding intake.
@@ -232,14 +232,14 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
               ) : isRequested ? (
                 <div
                   role="status"
-                  className="flex items-start gap-3 rounded-[2px] border border-[#364B41]/30 bg-[#DEF7E8] p-4 text-[#364B41]"
+                  className="flex items-start gap-3 rounded-md border border-[#3B82F6]/30 bg-[#DEF7E8] p-4 text-[var(--accent-signal-foreground)]"
                 >
                   <Check className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="text-[14px] font-semibold text-[#142438]">
+                    <p className="text-[14px] font-semibold text-foreground">
                       Membership request recorded for coordinator review.
                     </p>
-                    <p className="mt-0.5 text-[13px] text-[#364B41]">
+                    <p className="mt-0.5 text-[13px] text-[var(--accent-signal-foreground)]">
                       Your details have been added to {org.name}&apos;s member roster in Union Studio.
                     </p>
                   </div>
@@ -247,20 +247,20 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
               ) : (
                 <form
                   onSubmit={handleJoinSubmit}
-                  className="space-y-3 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]/60 p-4"
+                  className="space-y-3 rounded-md border border-border bg-background p-4"
                 >
-                  <div className="flex items-center justify-between border-b border-[#E6E2DA] pb-2">
-                    <h4 className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                  <div className="flex items-center justify-between border-b border-border pb-2">
+                    <h4 className="text-[12px] font-semibold uppercase tracking-[1px] text-[var(--accent-signal-foreground)]">
                       Student Registration Form
                     </h4>
-                    <span className="text-[11px] font-medium text-[#364B41]">Open Intake</span>
+                    <span className="text-[11px] font-medium text-[var(--accent-signal-foreground)]">Open Intake</span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="join-student-name"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-muted-foreground"
                       >
                         Full Name *
                       </label>
@@ -271,14 +271,14 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                         value={studentName}
                         onChange={(e) => setStudentName(e.target.value)}
                         placeholder="e.g., Abebe Kebede"
-                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                        className="w-full rounded-md border border-border bg-white px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="join-student-id"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-muted-foreground"
                       >
                         AMU Student ID *
                       </label>
@@ -289,7 +289,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                         value={studentIdCode}
                         onChange={(e) => setStudentIdCode(e.target.value)}
                         placeholder="e.g., NSR/1420/16"
-                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                        className="w-full rounded-md border border-border bg-white px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -298,7 +298,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <div>
                       <label
                         htmlFor="join-department"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-muted-foreground"
                       >
                         Department / Campus *
                       </label>
@@ -309,14 +309,14 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
                         placeholder="e.g., Software Eng · Main Campus"
-                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                        className="w-full rounded-md border border-border bg-white px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="join-year-level"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-muted-foreground"
                       >
                         Year Level
                       </label>
@@ -324,7 +324,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                         id="join-year-level"
                         value={yearLevel}
                         onChange={(e) => setYearLevel(e.target.value)}
-                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                        className="w-full rounded-md border border-border bg-white px-3 py-2 text-[13.5px] text-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                       >
                         {YEAR_LEVELS.map((y) => (
                           <option key={y} value={y}>
@@ -339,7 +339,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <div>
                       <label
                         htmlFor="join-phone"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-muted-foreground"
                       >
                         Phone Number (Optional)
                       </label>
@@ -349,13 +349,13 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+251 9..."
-                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                        className="w-full rounded-md border border-border bg-white px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="join-email"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-muted-foreground"
                       >
                         AMU Email (Optional)
                       </label>
@@ -365,7 +365,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="student@amu.edu.et"
-                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                        className="w-full rounded-md border border-border bg-white px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -373,7 +373,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                   <div>
                     <label
                       htmlFor="join-interest-note"
-                      className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                      className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-muted-foreground"
                     >
                       Interest Note (Optional)
                     </label>
@@ -383,7 +383,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                       value={interestNote}
                       onChange={(e) => setInterestNote(e.target.value)}
                       placeholder="Skills or sessions you want to join"
-                      className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-border bg-white px-3 py-2 text-[13.5px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                     />
                   </div>
 
@@ -397,7 +397,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="pressable inline-flex items-center gap-2 rounded-[2px] bg-[#B98256] px-7 py-3 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                      className="pressable inline-flex items-center gap-2 rounded-md bg-primary px-7 py-3 text-[14px] font-medium tracking-[0.2px] text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
                     >
                       {isSubmitting ? (
                         <>
@@ -497,7 +497,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0B1C30]/80 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#09090D]/80 backdrop-blur-xs"
           />
 
           <motion.div
@@ -506,12 +506,12 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.96)' }}
             transition={{ duration: 0.22, ease: EASE_OUT }}
             style={{ transformOrigin: 'center' }}
-            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[2px] border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-xl sm:p-8"
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-md border border-border bg-card p-6 text-foreground shadow-xl sm:p-8"
           >
-            <div className="mb-6 flex items-center justify-between border-b border-[#E6E2DA] pb-4">
+            <div className="mb-6 flex items-center justify-between border-b border-border pb-4">
               <h3
                 id="register-club-title"
-                className="font-display text-[24px] leading-[30px] font-medium text-[#142438]"
+                className="text-[24px] leading-[30px] font-medium text-foreground"
               >
                 Register a Student Organization
               </h3>
@@ -519,7 +519,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                 type="button"
                 aria-label="Close registration form"
                 onClick={onClose}
-                className="p-1 text-[#142438] transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                className="p-1 text-foreground transition-colors hover:text-[var(--accent-signal-foreground)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -527,10 +527,10 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
 
             {submittedName ? (
               <div role="status" className="space-y-4">
-                <div className="flex items-start gap-3 rounded-[2px] border border-[#364B41]/30 bg-[#DEF7E8] p-4 text-[#364B41]">
+                <div className="flex items-start gap-3 rounded-md border border-[#3B82F6]/30 bg-[#DEF7E8] p-4 text-[var(--accent-signal-foreground)]">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="text-[15px] font-semibold text-[#142438]">
+                    <p className="text-[15px] font-semibold text-foreground">
                       Proposal received for Student Union review.
                     </p>
                     <p className="mt-1 text-[13.5px]">
@@ -543,7 +543,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="pressable rounded-[2px] bg-[#142438] px-6 py-2.5 text-[14px] font-medium text-white hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+                    className="pressable rounded-md bg-primary px-6 py-2.5 text-[14px] font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground cursor-pointer"
                   >
                     Close
                   </button>
@@ -554,7 +554,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                 <div>
                   <label
                     htmlFor="reg-name"
-                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#142438]"
+                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-foreground"
                   >
                     Proposed Organization Name
                   </label>
@@ -566,14 +566,14 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                     value={orgName}
                     onChange={(e) => setOrgName(e.target.value)}
                     placeholder="e.g., AMU Renewable Energy Society"
-                    className="w-full rounded-[2px] border border-[#E6E2DA] px-4 py-2.5 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-border px-4 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="reg-cat"
-                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#142438]"
+                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-foreground"
                   >
                     Category
                   </label>
@@ -581,7 +581,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                     id="reg-cat"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-[2px] border border-[#E6E2DA] px-4 py-2.5 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-border px-4 py-2.5 text-[14px] text-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                   >
                     {CLUB_DIRECTORY_CATEGORIES.filter((c) => c.value !== 'all').map((cat) => (
                       <option key={cat.value} value={cat.value}>
@@ -595,7 +595,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                   <div>
                     <label
                       htmlFor="reg-proposer"
-                      className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#142438]"
+                      className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-foreground"
                     >
                       Coordinator Name
                     </label>
@@ -605,13 +605,13 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                       value={proposerName}
                       onChange={(e) => setProposerName(e.target.value)}
                       placeholder="Full name"
-                      className="w-full rounded-[2px] border border-[#E6E2DA] px-3.5 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-border px-3.5 py-2 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="reg-student-id"
-                      className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#142438]"
+                      className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-foreground"
                     >
                       Student ID
                     </label>
@@ -621,7 +621,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                       value={studentIdCode}
                       onChange={(e) => setStudentIdCode(e.target.value)}
                       placeholder="e.g., NSR/0412/16"
-                      className="w-full rounded-[2px] border border-[#E6E2DA] px-3.5 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-border px-3.5 py-2 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -629,7 +629,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                 <div>
                   <label
                     htmlFor="reg-email"
-                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#142438]"
+                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-foreground"
                   >
                     AMU Email
                   </label>
@@ -639,14 +639,14 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                     value={proposerEmail}
                     onChange={(e) => setProposerEmail(e.target.value)}
                     placeholder="student@amu.edu.et"
-                    className="w-full rounded-[2px] border border-[#E6E2DA] px-4 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-border px-4 py-2 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="reg-desc"
-                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-[#142438]"
+                    className="mb-1 block text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] text-foreground"
                   >
                     Mission &amp; Planned Activities
                   </label>
@@ -657,7 +657,7 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                     value={mission}
                     onChange={(e) => setMission(e.target.value)}
                     placeholder="Briefly describe your objectives and founding student members..."
-                    className="w-full rounded-[2px] border border-[#E6E2DA] px-4 py-2.5 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-border px-4 py-2.5 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-[var(--accent-signal)] focus:outline-none"
                   />
                 </div>
 
@@ -665,13 +665,13 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-[2px] border border-[#E6E2DA] px-4 py-2 text-[14px] font-medium text-[#142438] hover:bg-[#F4F0E8] cursor-pointer"
+                    className="rounded-md border border-border px-4 py-2 text-[14px] font-medium text-foreground hover:bg-background cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="pressable rounded-[2px] bg-[#142438] px-6 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+                    className="pressable rounded-md bg-primary px-6 py-2.5 text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary hover:text-primary-foreground cursor-pointer"
                   >
                     Submit Proposal
                   </button>

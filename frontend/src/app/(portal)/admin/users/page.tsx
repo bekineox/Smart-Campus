@@ -471,7 +471,7 @@ export default function UsersAdminPage() {
         {/* Search + Role Filter Pills */}
         {!isLoading && (roleCounts.ALL > 0 || searchQuery.trim().length > 0 || roleFilter !== 'ALL') && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-xs">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1 shadow-xs">
               {filterTabs.map((tab) => (
                 <button
                   key={tab.key}
@@ -530,10 +530,10 @@ export default function UsersAdminPage() {
           />
         ) : (
           <div className="space-y-4">
-            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+            <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-left text-sm">
-                <thead className="bg-[var(--surface-mint)]/45">
+                <thead className="bg-muted/40">
                   <tr className="border-b border-border">
                     <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       User &amp; Status
@@ -565,7 +565,7 @@ export default function UsersAdminPage() {
                       <tr
                         key={user.id}
                         className={cn(
-                          'transition-colors hover:bg-[var(--surface-mint)]/25',
+                          'transition-colors hover:bg-[var(--surface-hover)]',
                           isSuspended && 'bg-rose-500/[0.03]'
                         )}
                       >
@@ -587,12 +587,12 @@ export default function UsersAdminPage() {
                                   Suspended
                                 </span>
                               ) : (
-                                <span className="rounded border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                <span className="rounded border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                                   Active
                                 </span>
                               )}
                               {isSelf && (
-                                <span className="rounded-full bg-[var(--surface-mint)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-[#7FE0C7]">
+                                <span className="rounded-full bg-muted/40 px-2 py-0.5 text-[10px] font-semibold text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-sky-300">
                                   You
                                 </span>
                               )}
@@ -659,7 +659,7 @@ export default function UsersAdminPage() {
                                   ? 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                                   : user.role === 'STAFF'
                                     ? 'border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                                    : 'border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/70 text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]'
+                                    : 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]'
                               }`}
                             >
                               {user.role}
@@ -807,7 +807,7 @@ export default function UsersAdminPage() {
                                   onClick={() =>
                                     updateUserMutation.mutate({ userId: user.id, isActive: true })
                                   }
-                                  className="h-8 gap-1 border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/60 px-2.5 text-[11px] font-semibold text-[var(--color-status-open-fg)] hover:bg-[var(--surface-mint)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                  className="h-8 gap-1 border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 text-[11px] font-semibold text-[var(--color-status-open-fg)] hover:bg-[var(--surface-hover)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
                                 >
                                   <CheckCircle2 className="h-3 w-3" />
                                   Reactivate

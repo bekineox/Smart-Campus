@@ -77,7 +77,7 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
   });
 
   return (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+    <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
       <h3 className="text-[15px] font-bold text-foreground">Are you affected?</h3>
       <p className="mt-1 text-[13px] text-muted-foreground">
         Mark yourself as affected to help departments understand real campus impact.

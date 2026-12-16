@@ -423,7 +423,7 @@ function AssignmentsContent() {
 
         {/* Triage Toolbar */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-xs">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-1 shadow-xs">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
@@ -505,10 +505,10 @@ function AssignmentsContent() {
               onBulkStatus={handleBulkStatus}
               onClearSelection={clearSelection}
             />
-            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+            <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[920px] text-left text-sm">
-                  <thead className="border-b border-border bg-[var(--surface-mint)]/45">
+                  <thead className="border-b border-border bg-muted/40">
                     <tr>
                       <th className="w-10 py-3 pl-4 pr-1">
                         <input
@@ -571,8 +571,8 @@ function AssignmentsContent() {
                         className={cn(
                           'transition-colors',
                           selectedIds.has(issue.id)
-                            ? 'bg-[var(--surface-mint)]/45 hover:bg-[var(--surface-mint)]/65'
-                            : 'hover:bg-[var(--surface-mint)]/25'
+                            ? 'bg-[var(--accent-signal-soft)]/50 hover:bg-[var(--accent-signal-soft)]'
+                            : 'hover:bg-[var(--surface-hover)]'
                         )}
                       >
                         <td className="py-3.5 pl-4 pr-1 align-middle">

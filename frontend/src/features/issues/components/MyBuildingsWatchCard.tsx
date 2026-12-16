@@ -256,7 +256,7 @@ export function MyBuildingsWatchCard({
                     ? 'border-rose-500/35 bg-rose-500/10 text-rose-900 dark:text-rose-100'
                     : adv.severity === 'MAINTENANCE'
                       ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-100'
-                      : 'border-[var(--surface-mint-border)]/70 bg-[var(--surface-mint)]/60 text-[#0F3D36] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#CFF5EA]'
+                      : 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-foreground dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#CFF5EA]'
                 )}
               >
                 <div className="flex items-start gap-2">
@@ -340,7 +340,7 @@ export function MyBuildingsWatchCard({
 
             {/* Active Building Detail Panel */}
             {!compact && activeEntry && (
-              <div className="space-y-4 rounded-xl border border-border bg-secondary/15 p-4">
+              <div className="space-y-4 rounded-lg border border-border bg-secondary/15 p-4">
                 {/* Summary header */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
                   <div className="flex flex-wrap items-center gap-2 text-[12px]">

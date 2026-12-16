@@ -82,7 +82,7 @@ export function DueSoonRescueWidget({
               className={
                 dueSoonItems.length > 0
                   ? 'h-4 w-4 text-amber-600'
-                  : 'h-4 w-4 text-primary dark:text-[#7FE0C7]'
+                  : 'h-4 w-4 text-primary dark:text-sky-300'
               }
               aria-hidden="true"
             />
@@ -121,7 +121,7 @@ export function DueSoonRescueWidget({
             <div className="h-24 animate-pulse rounded-lg bg-secondary/50" />
           </div>
         ) : dueSoonItems.length === 0 ? (
-          <div className="flex items-center gap-2.5 rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/55 px-4 py-3 text-[12.5px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]">
+          <div className="flex items-center gap-2.5 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-4 py-3 text-[12.5px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-sky-300">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               No tickets are currently in the final 25% SLA warning window.
@@ -144,7 +144,7 @@ export function DueSoonRescueWidget({
               return (
                 <article
                   key={issue.id}
-                  className="rounded-xl border border-amber-500/30 bg-card p-3.5 shadow-card space-y-3"
+                  className="rounded-lg border border-amber-500/30 bg-card p-3.5 shadow-[inset_0_1px_0_var(--specular-edge)] space-y-3"
                 >
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0 flex-1 space-y-1.5">
@@ -217,7 +217,7 @@ export function DueSoonRescueWidget({
                           variant="outline"
                           disabled={isBusy}
                           onClick={() => onReassignLead(issue.id, suggestedTech.id)}
-                          className="h-8 gap-1 border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/70 px-2.5 text-[11.5px] font-semibold text-[var(--color-status-open-fg)] hover:bg-[var(--surface-mint)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]"
+                          className="h-8 gap-1 border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 text-[11.5px] font-semibold text-[var(--color-status-open-fg)] hover:bg-[var(--surface-hover)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-sky-300"
                         >
                           {isBusy ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -269,7 +269,7 @@ export function DueSoonRescueWidget({
                             onAddHelper(issue.id, [...existingHelperIds, helper.id]);
                             setHelperPickerIssueId(null);
                           }}
-                          className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/60 hover:text-foreground disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/40 px-2.5 py-1 text-[11px] font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:text-foreground disabled:opacity-50"
                         >
                           <UserPlus className="h-3 w-3" />
                           {helper.name || helper.email} ({helper.activeCount})

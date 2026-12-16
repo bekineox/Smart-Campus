@@ -190,8 +190,8 @@ export function DepartmentTeamWorkspace() {
       label: 'Department Technicians',
       value: staffMembers.length,
       icon: Users,
-      color: 'text-primary dark:text-[#7FE0C7]',
-      bg: 'bg-[var(--surface-mint)]',
+      color: 'text-primary dark:text-sky-300',
+      bg: 'bg-muted/40',
       subtitle: userProfile?.department?.name
         ? `${userProfile.department.name} roster`
         : 'Active department staff',
@@ -218,8 +218,8 @@ export function DepartmentTeamWorkspace() {
       label: 'Team Student Rating',
       value: ratingsCount > 0 && avgRating != null ? `${Number(avgRating).toFixed(1)}/5` : '—',
       icon: Star,
-      color: 'text-primary dark:text-[#7FE0C7]',
-      bg: 'bg-[var(--surface-mint)]',
+      color: 'text-primary dark:text-sky-300',
+      bg: 'bg-muted/40',
       subtitle: ratingsCount > 0 ? `From ${ratingsCount} verified fixes` : 'No student ratings yet',
     },
   ];
@@ -310,7 +310,7 @@ export function DepartmentTeamWorkspace() {
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                       <thead>
-                        <tr className="border-b border-border bg-[var(--surface-mint)]/45 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                        <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
                           <th className="py-2.5 pl-5 pr-3">Technician &amp; Specialty</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">Availability</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">Active Load</th>
@@ -325,7 +325,7 @@ export function DepartmentTeamWorkspace() {
                         {teamRows.map((member) => {
                           const isEditingSpecialty = editingSpecialtyId === member.id;
                           return (
-                            <tr key={member.id} className="hover:bg-[var(--surface-mint)]/25 transition-colors">
+                            <tr key={member.id} className="hover:bg-[var(--surface-hover)] transition-colors">
                               <td className="py-3.5 pl-5 pr-3">
                                 <div className="flex items-start gap-3">
                                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-[12px] font-semibold text-accent-foreground">
@@ -436,7 +436,7 @@ export function DepartmentTeamWorkspace() {
                                 )}
                               </td>
                               <td className="px-3 py-3.5 tabular-nums">
-                                <span className="inline-flex items-center gap-1 font-medium text-primary dark:text-[#7FE0C7]">
+                                <span className="inline-flex items-center gap-1 font-medium text-primary dark:text-sky-300">
                                   <CheckCircle2 className="h-3.5 w-3.5" />
                                   {member.resolvedCount}
                                 </span>

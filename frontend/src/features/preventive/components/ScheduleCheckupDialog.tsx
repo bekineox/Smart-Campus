@@ -155,10 +155,10 @@ export function ScheduleCheckupDialog({
       aria-modal="true"
       aria-labelledby="schedule-pm-title"
     >
-      <div className="w-full max-w-lg rounded-xl border border-border bg-card shadow-xl">
+      <div className="w-full max-w-lg rounded-lg border border-border bg-card shadow-xl">
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex items-start gap-2.5">
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-mint)] text-primary dark:bg-primary/15 dark:text-[#7FE0C7]">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/40 text-primary dark:bg-primary/15 dark:text-sky-300">
               <CalendarClock className="h-4 w-4" />
             </div>
             <div>

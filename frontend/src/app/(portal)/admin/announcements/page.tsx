@@ -64,7 +64,7 @@ interface CampusAdvisoryRecord {
 }
 
 const SEVERITY_BADGE_MAP: Record<AdvisorySeverity, string> = {
-  INFO: 'border-[var(--color-status-verification-fg)]/20 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
+  INFO: 'border-[var(--color-status-verification-border)] bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)]',
   MAINTENANCE: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
   EMERGENCY: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
 };
@@ -355,8 +355,8 @@ export default function AnnouncementsPage() {
                                     ? 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300'
                                     : opt.value === 'MAINTENANCE'
                                     ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                                    : 'border-primary bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-400 dark:bg-teal-500/15 dark:text-[#7FE0C7]'
-                                  : 'border-border bg-card text-muted-foreground hover:bg-[var(--surface-mint)]/45 hover:text-foreground'
+                                    : 'border-primary bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-400 dark:bg-teal-500/15 dark:text-sky-300'
+                                  : 'border-border bg-card text-muted-foreground hover:bg-[var(--surface-hover)] hover:text-foreground'
                               )}
                             >
                               <Icon className="h-3.5 w-3.5" />
@@ -428,7 +428,7 @@ export default function AnnouncementsPage() {
                   </div>
 
                   {/* Pinned Banner Settings */}
-                  <div className="space-y-3 rounded-xl border border-[var(--surface-mint-border)]/50 bg-[var(--surface-mint)]/35 p-4">
+                  <div className="space-y-3 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] p-4">
                     <label className="flex cursor-pointer items-start gap-3">
                       <input
                         type="checkbox"

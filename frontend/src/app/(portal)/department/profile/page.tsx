@@ -189,7 +189,7 @@ export default function StaffProfilePage() {
         </PageHeader>
 
         {isProfileError || (!isProfileLoading && !profile) ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card py-16 text-center shadow-card">
+          <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card py-16 text-center shadow-[inset_0_1px_0_var(--specular-edge)]">
             <X className="mb-3 h-8 w-8 text-destructive" />
             <h2 className="text-[15px] font-semibold text-foreground">Unable to load your profile</h2>
             <p className="mt-1 text-[13px] text-muted-foreground">
@@ -200,14 +200,14 @@ export default function StaffProfilePage() {
             </Button>
           </div>
         ) : isProfileLoading ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card py-20 text-muted-foreground shadow-card">
+          <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card py-20 text-muted-foreground shadow-[inset_0_1px_0_var(--specular-edge)]">
             <Loader2 className="mb-3 h-7 w-7 animate-spin" />
             <p className="text-[13px] font-medium">Loading profile details...</p>
           </div>
         ) : (
           <>
             {successMsg && (
-              <div className="flex items-center gap-2 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/60 px-4 py-3 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]">
+              <div className="flex items-center gap-2 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-4 py-3 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-sky-300">
                 <Check className="h-4 w-4 shrink-0" />
                 {successMsg}
               </div>

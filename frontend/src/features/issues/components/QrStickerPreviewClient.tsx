@@ -109,7 +109,7 @@ function QrStickerPreviewInner({ portal }: { portal: 'admin' | 'department' }) {
           </Card>
         ) : (
           <>
-            <Card className="border-primary/30 bg-[var(--surface-mint)]/35 py-0">
+            <Card className="border-primary/30 bg-muted/40 py-0">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/15 px-5 py-4">
                 <div className="flex items-start gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -201,7 +201,7 @@ function QrStickerPreviewInner({ portal }: { portal: 'admin' | 'department' }) {
                             <Link
                               key={issue.id}
                               href={`${basePortalPath}/issues/${issue.id}`}
-                              className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/40 hover:bg-[var(--surface-mint)]/30"
+                              className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/40 hover:bg-[var(--surface-hover)]"
                             >
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">

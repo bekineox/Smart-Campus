@@ -24,7 +24,7 @@ export function MapPinInfo({ latitude, longitude, location }: MapPinInfoProps) {
   return (
     <section
       aria-label="Issue map pin"
-      className="rounded-xl border border-border bg-card p-5 shadow-card space-y-3"
+      className="rounded-lg border border-border bg-card p-5 shadow-[inset_0_1px_0_var(--specular-edge)] space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

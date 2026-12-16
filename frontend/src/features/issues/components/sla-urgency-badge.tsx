@@ -4,15 +4,15 @@ import type { SlaInfo } from '@/features/issues/utils/sla';
 
 export const SLA_PILL_STYLES: Record<SlaInfo['state'], string> = {
   overdue:
-    'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300',
+    'border-[var(--color-status-critical-border)] bg-[var(--color-status-critical)] text-[var(--color-status-critical-fg)]',
   'due-soon':
-    'border-amber-500/25 bg-amber-500/10 text-amber-700 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
+    'border-[var(--color-status-progress-border)] bg-[var(--color-status-progress)] text-[var(--color-status-progress-fg)]',
   'on-track':
-    'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
+    'border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]',
   verification:
-    'border-teal-600/25 bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:border-teal-400/35 dark:bg-teal-500/15 dark:text-[#7FE0C7]',
-  resolved: 'border-border bg-secondary/70 text-muted-foreground',
-  rejected: 'border-border bg-secondary/70 text-muted-foreground',
+    'border-[var(--color-status-verification-border)] bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)]',
+  resolved: 'border-border bg-secondary text-muted-foreground',
+  rejected: 'border-border bg-secondary text-muted-foreground',
 };
 
 export function getCompactSlaLabel(state: SlaInfo['state']): string {
@@ -47,7 +47,7 @@ export function SlaUrgencyBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums',
+        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums',
         SLA_PILL_STYLES[sla.state],
         className
       )}

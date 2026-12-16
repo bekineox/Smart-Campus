@@ -72,7 +72,7 @@ export function RegisterForm({ onSuccess, redirectTo }: RegisterFormProps) {
             onChange={(e) => setName(e.target.value)}
             minLength={2}
             required
-            className="h-10"
+            className="h-9"
           />
         </div>
 
@@ -88,7 +88,7 @@ export function RegisterForm({ onSuccess, redirectTo }: RegisterFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="h-10"
+            className="h-9"
           />
         </div>
 
@@ -110,7 +110,7 @@ export function RegisterForm({ onSuccess, redirectTo }: RegisterFormProps) {
         <Button
           type="submit"
           disabled={isPending}
-          className="h-10 w-full font-semibold"
+          className="h-9 w-full font-semibold"
         >
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Continue with Email
@@ -131,7 +131,7 @@ export function RegisterForm({ onSuccess, redirectTo }: RegisterFormProps) {
         Already have an account?{' '}
         <Link
           href={buildLoginRedirectUrl(effectiveRedirect)}
-          className="font-semibold text-primary hover:underline"
+          className="font-semibold text-[var(--accent-signal-foreground)] hover:underline"
         >
           Sign in
         </Link>

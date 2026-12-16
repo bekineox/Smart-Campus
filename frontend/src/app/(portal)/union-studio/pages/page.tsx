@@ -354,13 +354,13 @@ export default function UnionStudioPagesEditor() {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Section Picker (4 cols) */}
-          <aside className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-4 lg:sticky lg:top-20">
+          <aside className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-4 lg:sticky lg:top-20">
             <div className="space-y-3 border-b border-border/70 pb-3.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-foreground">
                   Public Site Sections ({UNION_PAGE_SECTIONS.length})
                 </h2>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-mint)] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-secondary-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/40 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-secondary-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                   {savedBlocks.length} custom
                 </span>
@@ -474,7 +474,7 @@ export default function UnionStudioPagesEditor() {
 
           {/* Right Form, Live Preview & Photo Editor (8 cols) */}
           <div className="space-y-6 lg:col-span-8">
-            <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
+            <div className="rounded-lg border border-border bg-card p-6 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
                 <div>
                   <div className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-primary">
@@ -482,7 +482,7 @@ export default function UnionStudioPagesEditor() {
                     <span aria-hidden="true">·</span>
                     <span>{selectedDefault.sectionKey}</span>
                   </div>
-                  <h1 className="mt-1.5 font-display text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                  <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                     {selectedDefault.pageLabel} — {selectedDefault.sectionLabel}
                   </h1>
                 </div>
@@ -581,7 +581,7 @@ export default function UnionStudioPagesEditor() {
 
               {/* Live Public Site Hero/Section Preview */}
               {showPreview && (
-                <div className="mt-5 rounded-xl border border-border/80 bg-muted/25 p-3">
+                <div className="mt-5 rounded-lg border border-border/80 bg-muted/25 p-3">
                   <div
                     className={cn(
                       'mx-auto overflow-hidden rounded-lg border border-[#38485D] bg-[#142438] text-white shadow-md transition-all duration-300',
@@ -629,7 +629,7 @@ export default function UnionStudioPagesEditor() {
                       <span className="inline-block text-[10px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                         LIVE PREVIEW · {form.eyebrow || selectedDefault.eyebrow}
                       </span>
-                      <p className="font-display text-xl leading-tight font-medium text-white sm:text-2xl">
+                      <p className="text-xl leading-tight font-medium text-white sm:text-2xl">
                         {form.headline || 'Headline preview'}
                       </p>
                       {form.subheadline && (
@@ -639,7 +639,7 @@ export default function UnionStudioPagesEditor() {
                       )}
                       <div className="flex flex-wrap gap-2 pt-1">
                         {form.ctaLabel && (
-                          <span className="inline-flex items-center rounded-[2px] bg-[#B98256] px-3 py-1 text-[11px] font-medium text-[#142438]">
+                          <span className="inline-flex items-center rounded-[2px] bg-[#B98256] px-3 py-1 text-[11px] font-medium text-foreground">
                             {form.ctaLabel}
                           </span>
                         )}
@@ -673,7 +673,7 @@ export default function UnionStudioPagesEditor() {
                   }
                 />
 
-                <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
+                <div className="space-y-4 rounded-lg border border-border bg-muted/10 p-4">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Editorial Text &amp; Messaging
                   </h2>
@@ -718,7 +718,7 @@ export default function UnionStudioPagesEditor() {
                   />
                 </div>
 
-                <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
+                <div className="space-y-4 rounded-lg border border-border bg-muted/10 p-4">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Call-to-Action Links
                   </h2>
@@ -777,7 +777,7 @@ export default function UnionStudioPagesEditor() {
                   onChange={(meta) => setForm((p) => ({ ...p, meta }))}
                 />
 
-                <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-card/95 px-4 py-3 shadow-md backdrop-blur-sm">
+                <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/80 bg-card/95 px-4 py-3 shadow-md backdrop-blur-sm">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     {isDirty && (
                       <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">

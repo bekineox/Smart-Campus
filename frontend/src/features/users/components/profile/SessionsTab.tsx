@@ -29,7 +29,7 @@ export const SessionsTab = ({
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-8 overflow-hidden rounded-xl border border-border/60 bg-card shadow-card">
+      <div className="mb-8 overflow-hidden rounded-lg border border-border/60 bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">
         <div className="space-y-6 p-6 md:p-8">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -48,7 +48,7 @@ export const SessionsTab = ({
             <div className="space-y-6">
               {showSummaryStats && (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="space-y-1 rounded-xl border border-border/60 bg-secondary/20 p-4">
+                  <div className="space-y-1 rounded-lg border border-border/60 bg-secondary/20 p-4">
                     <span className="block text-[12px] font-semibold text-muted-foreground">
                       Active Sessions
                     </span>
@@ -56,7 +56,7 @@ export const SessionsTab = ({
                       {securityInfo?.activeSessions ?? 1} Device(s)
                     </span>
                   </div>
-                  <div className="space-y-1 rounded-xl border border-border/60 bg-secondary/20 p-4">
+                  <div className="space-y-1 rounded-lg border border-border/60 bg-secondary/20 p-4">
                     <span className="block text-[12px] font-semibold text-muted-foreground">
                       Account Registered
                     </span>
@@ -73,7 +73,7 @@ export const SessionsTab = ({
                 {(securityInfo?.loginHistory?.length ?? 0) > 0 ? (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-border/60 bg-[var(--surface-mint)]/45">
+                      <tr className="border-b border-border/60 bg-muted/40">
                         <th className="p-3 text-left text-xs font-medium uppercase tracking-wider text-secondary-foreground">
                           Device
                         </th>
@@ -95,7 +95,7 @@ export const SessionsTab = ({
                         const deviceStr = parseUserAgent(entry.userAgent);
 
                         return (
-                          <tr key={entry.id} className="transition-colors hover:bg-[var(--surface-mint)]/25">
+                          <tr key={entry.id} className="transition-colors hover:bg-[var(--surface-hover)]">
                             <td className="p-4">
                               <div className="flex items-center gap-3">
                                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-muted-foreground">

@@ -87,7 +87,7 @@ export const GeneralTab = ({
       )}
 
       {/* Account Overview */}
-      <div className="border border-border/60 rounded-xl overflow-hidden shadow-card bg-card mb-8">
+      <div className="border border-border/60 rounded-lg overflow-hidden shadow-[inset_0_1px_0_var(--specular-edge)] bg-card mb-8">
         <div className="p-6 md:p-8 space-y-6">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -152,7 +152,7 @@ export const GeneralTab = ({
       </div>
 
       {/* Campus Impact Score */}
-      <div className="border border-[var(--surface-mint-border)]/50 rounded-xl overflow-hidden shadow-card bg-gradient-to-b from-[var(--surface-mint)]/45 via-card to-card mb-8">
+      <div className="mica-surface mb-8 overflow-hidden rounded-lg">
         <div className="p-6 md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
             <div className="flex items-center gap-2">
@@ -164,7 +164,7 @@ export const GeneralTab = ({
             {(rank || totalBadgesCount !== undefined) && (
               <div className="flex items-center gap-2 text-[12px]">
                 {rank && (
-                  <span className="inline-flex items-center rounded-full border border-[var(--surface-mint-border)]/60 bg-card/85 px-2.5 py-0.5 font-semibold text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
+                  <span className="inline-flex items-center rounded-full border border-border bg-card/85 px-2.5 py-0.5 font-semibold text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-sky-300">
                     Rank #{rank}
                   </span>
                 )}
@@ -214,7 +214,7 @@ export const GeneralTab = ({
 
       {/* Quick Stat Counter Boxes */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-card">
+        <div className="bg-card border border-border rounded-lg p-5 flex items-center justify-between shadow-[inset_0_1px_0_var(--specular-edge)]">
           <div>
             <p className="text-[13px] font-semibold text-muted-foreground">Reports Submitted</p>
             <h3 className="text-3xl font-black text-foreground mt-1.5">{reportsSubmitted}</h3>
@@ -224,7 +224,7 @@ export const GeneralTab = ({
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-card">
+        <div className="bg-card border border-border rounded-lg p-5 flex items-center justify-between shadow-[inset_0_1px_0_var(--specular-edge)]">
           <div>
             <p className="text-[13px] font-semibold text-muted-foreground">Reports Resolved</p>
             <h3 className="text-3xl font-black text-emerald-700 dark:text-emerald-400 mt-1.5">{reportsResolved}</h3>
@@ -234,7 +234,7 @@ export const GeneralTab = ({
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 flex items-center justify-between shadow-card">
+        <div className="bg-card border border-border rounded-lg p-5 flex items-center justify-between shadow-[inset_0_1px_0_var(--specular-edge)]">
           <div>
             <p className="text-[13px] font-semibold text-muted-foreground">Upvotes Received</p>
             <h3 className="text-3xl font-black text-primary mt-1.5">{upvotesReceived}</h3>
@@ -257,13 +257,13 @@ export const GeneralTab = ({
         </div>
 
         {reportsSubmitted === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center bg-card border border-border/60 rounded-xl">
+          <div className="flex flex-col items-center justify-center py-12 text-center bg-card border border-border/60 rounded-lg">
             <FileText className="w-8 h-8 text-muted-foreground opacity-40 mb-2" />
             <h4 className="text-[14px] font-semibold text-foreground">No reports yet</h4>
             <p className="text-[13px] text-muted-foreground max-w-xs mt-1">Issues you submit will show up here.</p>
           </div>
         ) : (
-          <div className="bg-card border border-border/60 rounded-xl overflow-hidden shadow-card">
+          <div className="bg-card border border-border/60 rounded-lg overflow-hidden shadow-[inset_0_1px_0_var(--specular-edge)]">
             {myIssues.slice(0, 5).map((issue, index) => {
               const status = statusConfig[issue.status] || statusConfig.REPORTED;
               const emoji = categoryEmoji[issue.category] || '📋';

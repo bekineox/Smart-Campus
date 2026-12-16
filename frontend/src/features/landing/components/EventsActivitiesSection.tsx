@@ -58,7 +58,7 @@ const UPCOMING_LIST = [
   {
     id: 'evt-assembly',
     tag: 'Leadership',
-    tagColor: 'text-[#83542C]',
+    tagColor: 'text-[var(--accent-signal-foreground)]',
     meta: 'Nov 20 · Senate Hall',
     title: 'Annual Student Assembly & Town Hall',
     description:
@@ -71,7 +71,7 @@ const UPCOMING_LIST = [
   {
     id: 'evt-hackathon',
     tag: 'Technology',
-    tagColor: 'text-[#364B41]',
+    tagColor: 'text-[var(--accent-signal-foreground)]',
     meta: 'Nov 28 · Engineering Block',
     title: 'Water & Climate Hackathon',
     description:
@@ -84,7 +84,7 @@ const UPCOMING_LIST = [
   {
     id: 'evt-athletics',
     tag: 'Sports',
-    tagColor: 'text-[#83542C]',
+    tagColor: 'text-[var(--accent-signal-foreground)]',
     meta: 'Dec 05 · Main Stadium',
     title: 'Inter-College Athletics Cup',
     description:
@@ -107,7 +107,7 @@ export function EventsActivitiesSection() {
       return {
         id: item.id || def.id,
         tag: item.tag || def.tag,
-        tagColor: idx % 2 === 1 ? 'text-[#364B41]' : 'text-[#83542C]',
+        tagColor: idx % 2 === 1 ? 'text-[var(--accent-signal-foreground)]' : 'text-[var(--accent-signal-foreground)]',
         meta: item.subtitle || def.meta,
         title: item.title,
         description: item.description || def.description,
@@ -131,7 +131,7 @@ export function EventsActivitiesSection() {
     <section
       id="activities"
       aria-labelledby="activities-heading"
-      className="bg-white py-16 text-[#142438] md:py-24"
+      className="border-t border-border bg-card py-16 text-foreground md:py-24"
     >
       <motion.div
         initial={reduceMotion ? false : 'hidden'}
@@ -142,12 +142,12 @@ export function EventsActivitiesSection() {
       >
         <motion.div variants={fadeUp} className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex max-w-2xl flex-col gap-2">
-            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
               {eventsBlock.eyebrow}
             </span>
             <h2
               id="activities-heading"
-              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+              className="text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-foreground md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
             >
               {eventsBlock.headline}
             </h2>
@@ -156,14 +156,14 @@ export function EventsActivitiesSection() {
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href={eventsBlock.ctaHref}
-              className="icon-nudge inline-flex items-center gap-1.5 text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C]"
+              className="icon-nudge inline-flex items-center gap-1.5 text-[14px] font-medium text-foreground underline decoration-[#3B82F6] underline-offset-4 transition-colors hover:text-[var(--accent-signal-foreground)]"
             >
               <span>{eventsBlock.ctaLabel}</span>
               <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
             </Link>
             <Link
               href={eventsBlock.secondaryCtaHref}
-              className="text-[14px] font-medium text-[#667085] transition-colors hover:text-[#142438]"
+              className="text-[14px] font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {eventsBlock.secondaryCtaLabel}
             </Link>
@@ -173,7 +173,7 @@ export function EventsActivitiesSection() {
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
           {/* Featured Event (7 cols) */}
           <motion.article variants={editorialMedia} className="group flex flex-col gap-6 lg:col-span-7">
-            <div className="overflow-hidden rounded-[2px]">
+            <div className="overflow-hidden rounded-md">
               <img
                 src={eventsBlock.imageUrl}
                 alt={eventsBlock.imageAlt}
@@ -182,19 +182,19 @@ export function EventsActivitiesSection() {
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
+              <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[var(--accent-signal-foreground)]">
                 {eventsBlock.meta?.tag}
               </span>
-              <span className="text-[14px] leading-[22px] tabular-nums text-[#667085]">
+              <span className="text-[14px] leading-[22px] tabular-nums text-muted-foreground">
                 {eventsBlock.meta?.subtitle}
               </span>
             </div>
 
-            <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
+            <h3 className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-foreground md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
               {eventsBlock.meta?.calloutTitle}
             </h3>
 
-            <p className="max-w-prose text-[16px] leading-[26px] text-[#667085]">
+            <p className="max-w-prose text-[16px] leading-[26px] text-muted-foreground">
               {eventsBlock.meta?.calloutDescription}
             </p>
 
@@ -203,10 +203,10 @@ export function EventsActivitiesSection() {
                 type="button"
                 onClick={() => toggleRegister('evt-festival')}
                 aria-pressed={festivalRegistered}
-                className={`pressable inline-flex items-center justify-center gap-2 rounded-[2px] px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438] ${
+                className={`pressable inline-flex items-center justify-center gap-2 rounded-md px-6 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   festivalRegistered
-                    ? 'bg-[#364B41] text-[#DEF7E8]'
-                    : 'bg-[#142438] text-white hover:bg-[#B98256] hover:text-[#142438]'
+                    ? 'bg-[#3B82F6] text-white'
+                    : 'bg-[#09090D] text-white hover:bg-primary hover:text-primary-foreground'
                 }`}
               >
                 {festivalRegistered ? (
@@ -220,7 +220,7 @@ export function EventsActivitiesSection() {
               </button>
               <Link
                 href="/activities/nech-sar-culture-ideas-festival"
-                className="icon-nudge inline-flex items-center gap-1.5 text-[14px] font-medium text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C]"
+                className="icon-nudge inline-flex items-center gap-1.5 text-[14px] font-medium text-foreground underline decoration-[#3B82F6] underline-offset-4 transition-colors hover:text-[var(--accent-signal-foreground)]"
               >
                 <span>Event details</span>
                 <ArrowRight className="h-4 w-4 transition-transform" aria-hidden="true" />
@@ -229,7 +229,7 @@ export function EventsActivitiesSection() {
           </motion.article>
 
           {/* Upcoming Events List (5 cols) */}
-          <motion.div variants={staggerContainer} className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-5">
+          <motion.div variants={staggerContainer} className="flex flex-col divide-y divide-border border-t border-border lg:col-span-5">
             {upcomingEvents.map((evt) => {
               const isSaved = registeredIds.includes(evt.id);
               return (
@@ -238,7 +238,7 @@ export function EventsActivitiesSection() {
                   key={evt.id}
                   className="group flex flex-col gap-4 py-6 sm:flex-row sm:items-start"
                 >
-                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-[2px] border border-[#E6E2DA] sm:h-28 sm:w-32">
+                  <div className="h-36 w-full shrink-0 overflow-hidden rounded-md border border-border sm:h-28 sm:w-32">
                     <img
                       src={evt.image}
                       alt={evt.imageAlt}
@@ -252,24 +252,24 @@ export function EventsActivitiesSection() {
                       >
                         {evt.tag}
                       </span>
-                      <span className="text-[14px] leading-[22px] tabular-nums text-[#667085]">
+                      <span className="text-[14px] leading-[22px] tabular-nums text-muted-foreground">
                         {evt.meta}
                       </span>
                     </div>
-                    <h3 className="text-balance text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438]">
+                    <h3 className="text-balance text-[20px] leading-7 font-semibold tracking-[-0.1px] text-foreground">
                       {evt.title}
                     </h3>
-                    <p className="text-[14px] leading-[22px] text-[#667085]">{evt.description}</p>
+                    <p className="text-[14px] leading-[22px] text-muted-foreground">{evt.description}</p>
                     <button
                       type="button"
                       onClick={() => toggleRegister(evt.id)}
                       aria-pressed={isSaved}
-                      className="icon-nudge-group mt-1 inline-flex w-fit items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:text-[#83542C] cursor-pointer"
+                      className="icon-nudge-group mt-1 inline-flex w-fit items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-foreground transition-colors duration-150 hover:text-[var(--accent-signal-foreground)] cursor-pointer"
                     >
                       {isSaved ? (
                         <>
-                          <Check className="h-4 w-4 text-[#364B41]" aria-hidden="true" />
-                          <span className="text-[#364B41]">{evt.savedCta}</span>
+                          <Check className="h-4 w-4 text-[var(--accent-signal-foreground)]" aria-hidden="true" />
+                          <span className="text-[var(--accent-signal-foreground)]">{evt.savedCta}</span>
                         </>
                       ) : (
                         <>

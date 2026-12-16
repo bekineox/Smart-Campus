@@ -3,17 +3,13 @@ import { cn } from '@/lib/utils';
 
 export function PageHeader({
   className,
-  variant = 'default',
   children,
   ...props
 }: React.ComponentProps<'div'> & { variant?: 'default' | 'banner' }) {
   return (
     <div
       className={cn(
-        'flex flex-col gap-4 md:flex-row md:items-center md:justify-between',
-        variant === 'banner'
-          ? 'rounded-xl border border-border bg-card px-6 py-5 shadow-card'
-          : 'pb-5 border-b border-border/80',
+        'flex flex-col gap-3 border-b border-border pb-4 md:flex-row md:items-center md:justify-between',
         className
       )}
       {...props}
@@ -30,7 +26,7 @@ export function PageHeaderHeading({
 }: React.ComponentProps<'h1'>) {
   return (
     <h1
-      className={cn('text-2xl font-bold tracking-tight text-foreground', className)}
+      className={cn('text-[22px] leading-tight font-semibold tracking-tight text-foreground', className)}
       {...props}
     >
       {children}
@@ -45,7 +41,7 @@ export function PageHeaderDescription({
 }: React.ComponentProps<'p'>) {
   return (
     <p
-      className={cn('text-[14px] text-muted-foreground mt-1', className)}
+      className={cn('mt-1 text-[13px] text-muted-foreground', className)}
       {...props}
     >
       {children}
@@ -60,7 +56,7 @@ export function PageHeaderActions({
 }: React.ComponentProps<'div'>) {
   return (
     <div
-      className={cn('flex items-center gap-3', className)}
+      className={cn('flex flex-wrap items-center gap-2', className)}
       {...props}
     >
       {children}

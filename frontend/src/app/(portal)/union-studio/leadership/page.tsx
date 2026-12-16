@@ -180,7 +180,7 @@ export default function UnionStudioLeadershipPage() {
         />
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
+          <section className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
             <div className="space-y-3 border-b border-border pb-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-foreground">
@@ -269,8 +269,8 @@ export default function UnionStudioLeadershipPage() {
             )}
           </section>
 
-          <section className="rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7">
-            <h1 className="border-b border-border pb-3 font-display text-xl font-semibold tracking-tight text-foreground">
+          <section className="rounded-lg border border-border bg-card p-6 shadow-xs lg:col-span-7">
+            <h1 className="border-b border-border pb-3 text-xl font-semibold tracking-tight text-foreground">
               {form.id ? 'Edit Officer Profile' : 'Add Executive Officer'}
             </h1>
             <form onSubmit={handleSave} className="mt-5 space-y-4">

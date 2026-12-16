@@ -137,7 +137,7 @@ export function ShiftRunSheetModal({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] print:hidden data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Popup
-          className="fixed inset-x-0 bottom-0 top-8 z-50 flex flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl outline-none print:hidden sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl"
+          className="fixed inset-x-0 bottom-0 top-8 z-50 flex flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl outline-none print:hidden sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg"
           aria-label="My Shift Run Sheet"
         >
           {/* Sticky Header */}
@@ -249,7 +249,7 @@ export function ShiftRunSheetModal({
           {/* Scrollable Building Route Checklist */}
           <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
             {clusters.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border py-12 text-center">
+              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-12 text-center">
                 <ClipboardList className="h-8 w-8 text-muted-foreground/50" />
                 <p className="mt-3 text-[14px] font-semibold text-foreground">
                   No active jobs on this shift sheet

@@ -322,13 +322,13 @@ export function NeedsVerificationBanner({
       role="region"
       aria-label="Issues needing your verification"
       className={cn(
-        'rounded-xl border border-[var(--surface-mint-border)]/70 bg-[var(--surface-mint)]/60 p-4 shadow-card space-y-3 dark:border-teal-400/35 dark:bg-teal-500/[0.08]',
+        'rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] p-4 shadow-[inset_0_1px_0_var(--specular-edge)] space-y-3 dark:border-teal-400/35 dark:bg-teal-500/[0.08]',
         className
       )}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-[#7FE0C7]">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-status-verification)] text-[var(--color-status-verification-fg)]">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -347,7 +347,7 @@ export function NeedsVerificationBanner({
             size="sm"
             variant="outline"
             onClick={onFilterPending}
-            className="shrink-0 border-primary/30 bg-card text-primary hover:bg-accent/70 hover:text-accent-foreground dark:border-teal-400/35 dark:text-[#7FE0C7] dark:hover:bg-teal-500/15"
+            className="shrink-0 border-primary/30 bg-card text-primary hover:bg-accent/70 hover:text-accent-foreground dark:border-teal-400/35 dark:text-sky-300 dark:hover:bg-teal-500/15"
           >
             Filter pending tab
           </Button>

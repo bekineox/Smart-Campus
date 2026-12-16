@@ -611,7 +611,7 @@ function DepartmentWorkQueueContent() {
         {actionSuccess && (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/60 px-4 py-2.5 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#7FE0C7]"
+            className="flex items-center justify-between gap-3 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-4 py-2.5 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-sky-300"
           >
             <span className="inline-flex items-center gap-2">
               <Check className="h-4 w-4 shrink-0" />
@@ -620,7 +620,7 @@ function DepartmentWorkQueueContent() {
             <button
               type="button"
               onClick={() => setActionSuccess(null)}
-              className="rounded p-1 hover:bg-[var(--surface-mint-border)]/20"
+              className="rounded p-1 hover:bg-[var(--surface-hover)]"
               aria-label="Dismiss message"
             >
               <X className="h-3.5 w-3.5" />
@@ -629,10 +629,10 @@ function DepartmentWorkQueueContent() {
         )}
 
         {selectedTechnicianName && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/55 px-4 py-2.5 text-[13px]">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-4 py-2.5 text-[13px]">
             <span className="font-medium text-foreground">
               Filtered by technician:{' '}
-              <span className="font-semibold text-primary dark:text-[#7FE0C7]">{selectedTechnicianName}</span>
+              <span className="font-semibold text-primary dark:text-sky-300">{selectedTechnicianName}</span>
             </span>
             <Button
               type="button"
@@ -698,7 +698,7 @@ function DepartmentWorkQueueContent() {
           <div
             role="region"
             aria-label="Bulk dispatch actions"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--surface-mint-border)]/60 bg-[var(--surface-mint)]/45 px-4 py-3 shadow-card"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-4 py-3 shadow-[inset_0_1px_0_var(--specular-edge)]"
           >
             <div className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
               <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-[12px] font-bold text-primary-foreground tabular-nums">

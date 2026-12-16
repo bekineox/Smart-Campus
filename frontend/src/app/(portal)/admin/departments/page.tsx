@@ -195,7 +195,7 @@ export default function DepartmentsAdminPage() {
                 description="No departments are registered yet."
               />
             ) : (
-              <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+              <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-5">
                   <div>
                     <h2 className="text-lg font-semibold tracking-tight text-foreground">
@@ -243,7 +243,7 @@ export default function DepartmentsAdminPage() {
                     return (
                       <div
                         key={dept.id}
-                        className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-[var(--surface-mint)]/30"
+                        className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-[var(--surface-hover)]"
                       >
                         {isEditing ? (
                           <form
@@ -296,7 +296,7 @@ export default function DepartmentsAdminPage() {
                             href={`/admin/departments/${dept.id}`}
                             className="group flex min-w-0 flex-1 items-center gap-3"
                           >
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--surface-mint-border)]/45 bg-[var(--surface-mint)] text-primary dark:border-primary/30 dark:bg-primary/15 dark:text-[#7FE0C7]">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]">
                               <Building2 className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
@@ -333,7 +333,7 @@ export default function DepartmentsAdminPage() {
                           <div className="flex items-center gap-2">
                             <Link
                               href={`/admin/departments/${dept.id}`}
-                              className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-[var(--surface-mint-border)] hover:bg-[var(--surface-mint)]/45"
+                              className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
                             >
                               View workload
                             </Link>
@@ -345,7 +345,7 @@ export default function DepartmentsAdminPage() {
                                 setEditingDeptName(dept.name);
                               }}
                               aria-label={`Edit ${dept.name}`}
-                              className="h-8 w-8 text-muted-foreground hover:bg-[var(--surface-mint)]/45 hover:text-foreground"
+                              className="h-8 w-8 text-muted-foreground hover:bg-[var(--surface-hover)] hover:text-foreground"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </Button>
@@ -399,7 +399,7 @@ export default function DepartmentsAdminPage() {
 
           {/* Right column - Create new department */}
           <div>
-            <div className="sticky top-20 rounded-xl border border-border bg-card p-6 shadow-card">
+            <div className="sticky top-20 rounded-lg border border-border bg-card p-6 shadow-[inset_0_1px_0_var(--specular-edge)]">
               <div className="mb-6">
                 <h2 className="text-lg font-semibold tracking-tight text-foreground">Add Department</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
