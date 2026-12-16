@@ -24,6 +24,10 @@ import {
   QrCode,
   ShieldCheck,
   Route,
+  Home,
+  Info,
+  LifeBuoy,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -44,6 +48,8 @@ export type NavItem = {
   permission?: Permission;
   /** Keyboard shortcut hint, e.g. "G then D" */
   shortcut?: string;
+  /** Optional nested sub-items rendered as a collapsible group in the sidebar */
+  children?: NavItem[];
 };
 
 export type NavGroup = {
@@ -341,45 +347,127 @@ const unionStudioNavigation: PortalConfig = {
   settingsHref: '/union-studio',
   profileHref: '/union-studio',
   groups: [
-    {
-      label: 'Overview',
-      items: [
-        {
-          label: 'Studio Overview',
-          href: '/union-studio',
-          icon: LayoutDashboard,
-          exact: true,
-          permission: 'union:cms',
-          shortcut: 'G then O',
-        },
-      ],
-    },
-    {
-      label: 'Content & Media',
-      items: [
-        {
-          label: 'Pages & Photos',
-          href: '/union-studio/pages',
-          icon: FileText,
-          permission: 'union:cms',
-          shortcut: 'G then P',
-        },
-        {
-          label: 'Newsroom Dispatch',
-          href: '/union-studio/news',
-          icon: Megaphone,
-          permission: 'union:cms',
-          shortcut: 'G then N',
-        },
-        {
-          label: 'Activities & Gallery',
-          href: '/union-studio/activities',
-          icon: CalendarClock,
-          permission: 'union:cms',
-          shortcut: 'G then A',
-        },
-      ],
-    },
+      {
+        label: 'Overview',
+        items: [
+          {
+            label: 'Studio Overview',
+            href: '/union-studio',
+            icon: LayoutDashboard,
+            exact: true,
+            permission: 'union:cms',
+            shortcut: 'G then O',
+          },
+        ],
+      },
+      {
+        label: 'Public Pages',
+        items: [
+          {
+            label: 'Home',
+            href: '/union-studio/pages/home',
+            icon: Home,
+            permission: 'union:cms',
+          },
+          {
+            label: 'Community',
+            href: '/union-studio/pages/community',
+            icon: Users,
+            permission: 'union:cms',
+            children: [
+              {
+                label: 'Clubs & Organizations',
+                href: '/union-studio/pages/community/clubs',
+                icon: Users,
+                permission: 'union:cms',
+              },
+              {
+                label: 'Academic & Innovation',
+                href: '/union-studio/pages/community/academic',
+                icon: GraduationCap,
+                permission: 'union:cms',
+              },
+              {
+                label: 'Culture, Arts & Sports',
+                href: '/union-studio/pages/community/culture',
+                icon: Sparkles,
+                permission: 'union:cms',
+              },
+            ],
+          },
+          {
+            label: 'Activities',
+            href: '/union-studio/pages/activities',
+            icon: CalendarClock,
+            permission: 'union:cms',
+          },
+          {
+            label: 'Student Services',
+            href: '/union-studio/pages/services',
+            icon: LifeBuoy,
+            permission: 'union:cms',
+            children: [
+              {
+                label: 'Report a Campus Issue',
+                href: '/union-studio/pages/services/report-issue',
+                icon: PlusCircle,
+                permission: 'union:cms',
+              },
+              {
+                label: 'Track Reported Concerns',
+                href: '/union-studio/pages/services/track-concerns',
+                icon: ClipboardList,
+                permission: 'union:cms',
+              },
+              {
+                label: 'Scholarships & Internships',
+                href: '/union-studio/pages/services/scholarships',
+                icon: GraduationCap,
+                permission: 'union:cms',
+              },
+            ],
+          },
+          {
+            label: 'News',
+            href: '/union-studio/pages/news',
+            icon: Megaphone,
+            permission: 'union:cms',
+          },
+          {
+            label: 'About',
+            href: '/union-studio/pages/about',
+            icon: Info,
+            permission: 'union:cms',
+          },
+        ],
+      },
+      {
+        label: 'Content & Media',
+        items: [
+          {
+            label: 'Pages & Photos',
+            href: '/union-studio/pages',
+            icon: FileText,
+            exact: true,
+            permission: 'union:cms',
+            shortcut: 'G then P',
+          },
+          {
+            label: 'Newsroom Dispatch',
+            href: '/union-studio/news',
+            icon: Megaphone,
+            permission: 'union:cms',
+            shortcut: 'G then N',
+          },
+          {
+            label: 'Activities & Gallery',
+            href: '/union-studio/activities',
+            icon: CalendarClock,
+            permission: 'union:cms',
+            shortcut: 'G then A',
+          },
+        ],
+      },
     {
       label: 'Community & Inbox',
       items: [
@@ -443,6 +531,28 @@ export function injectManagerExtras(baseConfig: PortalConfig, extras: NavItem[])
   };
 }
 
+function filterNavItemsByPermissions(
+  items: NavItem[],
+  role: Role,
+  options?: { isManager?: boolean },
+): NavItem[] {
+  return items
+    .filter(
+      (item) =>
+        !item.permission ||
+        hasPermission(role, item.permission, { isManager: options?.isManager }),
+    )
+    .map((item) =>
+      item.children
+        ? {
+            ...item,
+            children: filterNavItemsByPermissions(item.children, role, options),
+          }
+        : item,
+    )
+    .filter((item) => !item.children || item.children.length > 0);
+}
+
 function filterConfigByPermissions(
   config: PortalConfig,
   role: Role,
@@ -453,11 +563,7 @@ function filterConfigByPermissions(
     groups: config.groups
       .map((group) => ({
         ...group,
-        items: group.items.filter(
-          (item) =>
-            !item.permission ||
-            hasPermission(role, item.permission, { isManager: options?.isManager })
-        ),
+        items: filterNavItemsByPermissions(group.items, role, options),
       }))
       .filter((group) => group.items.length > 0),
   };
@@ -527,13 +633,16 @@ export function getRequiredRoleForPortalPath(pathname: string): Role | null {
  * using the navigation configs as the single source of truth.
  */
 export function getRequiredPermissionForRoute(pathname: string): Permission | null {
-  const allItems: NavItem[] = [
+  const topLevelItems: NavItem[] = [
     ...adminNavigation.groups.flatMap((g) => g.items),
     ...unionStudioNavigation.groups.flatMap((g) => g.items),
     ...staffNavigation.groups.flatMap((g) => g.items),
     ...staffManagerTeamGroup.items,
     ...studentNavigation.groups.flatMap((g) => g.items),
   ];
+  const allItems: NavItem[] = topLevelItems.flatMap((item) =>
+    item.children ? [...item.children, item] : [item],
+  );
 
   // Match more specific routes before broader ones (e.g. /department/qr-stickers vs /department/qr-stickers/preview)
   for (const item of allItems) {

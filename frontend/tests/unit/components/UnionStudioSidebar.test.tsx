@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockUsePathname = vi.fn();
@@ -51,13 +51,78 @@ describe('Sidebar in Union Studio', () => {
     render(<Sidebar />);
 
     expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Public Pages' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Content & Media' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Community & Inbox' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/home'
+    );
+    expect(screen.getByRole('link', { name: 'Activities' })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/activities'
+    );
+    expect(screen.getByRole('link', { name: 'News' })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/news'
+    );
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/about'
+    );
     expect(screen.getByRole('link', { name: /Newsroom Dispatch/i })).toHaveAttribute(
       'aria-current',
       'page'
     );
     expect(screen.getByRole('link', { name: /View Public Site/i })).toHaveAttribute('href', '/');
+
+    fireEvent.click(screen.getByRole('button', { name: /Community/i }));
+    expect(screen.getByRole('link', { name: /Clubs & Organizations/i })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/community/clubs'
+    );
+    expect(screen.getByRole('link', { name: /Academic & Innovation/i })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/community/academic'
+    );
+    expect(screen.getByRole('link', { name: /Culture, Arts & Sports/i })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/community/culture'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Student Services/i }));
+    expect(screen.getByRole('link', { name: /Report a Campus Issue/i })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/services/report-issue'
+    );
+    expect(screen.getByRole('link', { name: /Track Reported Concerns/i })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/services/track-concerns'
+    );
+    expect(screen.getByRole('link', { name: /Scholarships & Internships/i })).toHaveAttribute(
+      'href',
+      '/union-studio/pages/services/scholarships'
+    );
+  });
+
+  it('auto-expands Student Services submenu when visiting a nested service customizer route', () => {
+    mockUsePathname.mockReturnValue('/union-studio/pages/services/scholarships');
+    mockUseSession.mockReturnValue({
+      user: {
+        id: 'union-1',
+        name: 'Union President',
+        email: 'union@amu.edu.et',
+        role: 'UNION_PRESIDENT',
+      },
+      role: 'UNION_PRESIDENT',
+      isManager: false,
+    });
+
+    render(<Sidebar />);
+
+    expect(
+      screen.getByRole('link', { name: /Scholarships & Internships/i })
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   it('shows Union Studio groups and Back to Admin Portal link when ADMIN visits /union-studio/*', () => {

@@ -88,15 +88,29 @@ export function CommandPalette() {
 
     for (const group of navConfig.groups) {
       for (const item of group.items) {
-        items.push({
-          id: `nav-${item.href}`,
-          label: item.label,
-          group: group.label,
-          icon: item.icon,
-          shortcut: item.shortcut,
-          keywords: `${group.label} ${item.label} ${item.href}`,
-          onSelect: () => router.push(item.href),
-        });
+        if (item.children && item.children.length > 0) {
+          for (const child of item.children) {
+            items.push({
+              id: `nav-${child.href}`,
+              label: `${item.label} — ${child.label}`,
+              group: group.label,
+              icon: child.icon,
+              shortcut: child.shortcut,
+              keywords: `${group.label} ${item.label} ${child.label} ${child.href}`,
+              onSelect: () => router.push(child.href),
+            });
+          }
+        } else {
+          items.push({
+            id: `nav-${item.href}`,
+            label: item.label,
+            group: group.label,
+            icon: item.icon,
+            shortcut: item.shortcut,
+            keywords: `${group.label} ${item.label} ${item.href}`,
+            onSelect: () => router.push(item.href),
+          });
+        }
       }
     }
 

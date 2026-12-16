@@ -27,6 +27,7 @@ vi.mock('@/components/layout/topbar', () => ({
 
 import UnionStudioOverviewPage from '@/app/(portal)/union-studio/page';
 import UnionStudioPagesEditor from '@/app/(portal)/union-studio/pages/page';
+import { UnionStudioPagesEditor as ScopedUnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
 import UnionStudioNewsPage from '@/app/(portal)/union-studio/news/page';
 import UnionStudioClubsPage from '@/app/(portal)/union-studio/clubs/page';
 
@@ -43,6 +44,26 @@ describe('Union Studio Pages (/union-studio/*)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
+
+  it('opens scoped to a specific public page when initialPageKey and lockPageFilter are provided', async () => {
+    mockFetchWithAuth.mockImplementation(() => jsonResponse({ blocks: [] }));
+
+    render(
+      <ScopedUnionStudioPagesEditor
+        initialPageKey="community-clubs"
+        lockPageFilter
+        pageTitle="Customize Clubs & Organizations"
+      />
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /Community: Clubs & Organizations — Clubs Directory Hero/i })
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Page Sections \(/i)).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: /Filter by public page/i })).not.toBeInTheDocument();
+  }, 15000);
 
   it('renders Studio Overview KPI counts and launchpad links', async () => {
     mockFetchWithAuth.mockImplementation((url: string) => {

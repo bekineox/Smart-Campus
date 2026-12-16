@@ -108,6 +108,11 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     for (const group of navConfig.groups) {
       for (const item of group.items) {
         labelMap.set(item.href, item.label);
+        if (item.children) {
+          for (const child of item.children) {
+            labelMap.set(child.href, child.label);
+          }
+        }
       }
     }
     labelMap.set(navConfig.settingsHref, 'Settings');

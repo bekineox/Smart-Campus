@@ -357,11 +357,19 @@ function NavGroupSection({
       <ul role="list" className="space-y-0.5">
         {group.items.map((item) => (
           <li key={item.href}>
-            <NavLink
-              item={item}
-              pathname={pathname}
-              collapsed={collapsed}
-            />
+            {item.children && item.children.length > 0 ? (
+              <CollapsibleNavItem
+                item={item}
+                pathname={pathname}
+                collapsed={collapsed}
+              />
+            ) : (
+              <NavLink
+                item={item}
+                pathname={pathname}
+                collapsed={collapsed}
+              />
+            )}
           </li>
         ))}
       </ul>
@@ -369,7 +377,7 @@ function NavGroupSection({
   );
 }
 
-function NavLink({
+function CollapsibleNavItem({
   item,
   pathname,
   collapsed,
@@ -378,6 +386,126 @@ function NavLink({
   pathname: string;
   collapsed: boolean;
 }) {
+  const children = item.children ?? [];
+  const hasActiveChild = children.some((child) =>
+    isRouteActive(pathname, child.href, child.exact),
+  );
+  const [expanded, setExpanded] = useState(hasActiveChild);
+
+  useEffect(() => {
+    if (hasActiveChild) {
+      setExpanded(true);
+    }
+  }, [hasActiveChild]);
+
+  const Icon = item.icon;
+  const firstChildHref = children[0]?.href ?? item.href;
+
+  if (collapsed) {
+    return (
+      <Link
+        href={firstChildHref}
+        title={item.label}
+        className={cn(
+          'group relative flex items-center justify-center rounded-md px-0 py-[7px] transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          hasActiveChild
+            ? 'bg-foreground/[0.06] font-semibold text-foreground'
+            : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
+        )}
+        aria-current={hasActiveChild ? 'page' : undefined}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute top-1/2 left-0 w-[3px] -translate-y-1/2 rounded-full bg-[var(--accent-signal)] transition-[opacity,transform] duration-150 ease-[var(--ease-fluent)]',
+            hasActiveChild ? 'h-4 scale-y-100 opacity-100' : 'h-3 scale-y-50 opacity-0',
+          )}
+        />
+        <Icon
+          className={cn(
+            'h-4 w-4 shrink-0 transition-colors duration-150',
+            hasActiveChild
+              ? 'text-[var(--accent-signal)]'
+              : 'text-muted-foreground group-hover:text-foreground',
+          )}
+        />
+        <div className="acrylic-surface pointer-events-none absolute left-full z-50 ml-2 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium text-popover-foreground opacity-0 transition-opacity group-hover:opacity-100">
+          {item.label}
+        </div>
+      </Link>
+    );
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-expanded={expanded}
+        className={cn(
+          'group relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-[7px] text-left transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          hasActiveChild
+            ? 'bg-foreground/[0.04] font-semibold text-foreground'
+            : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute top-1/2 left-0 w-[3px] -translate-y-1/2 rounded-full bg-[var(--accent-signal)] transition-[opacity,transform] duration-150 ease-[var(--ease-fluent)]',
+            hasActiveChild && !expanded ? 'h-4 scale-y-100 opacity-100' : 'h-3 scale-y-50 opacity-0',
+          )}
+        />
+        <Icon
+          className={cn(
+            'h-4 w-4 shrink-0 transition-colors duration-150',
+            hasActiveChild
+              ? 'text-[var(--accent-signal)]'
+              : 'text-muted-foreground group-hover:text-foreground',
+          )}
+        />
+        <span className="flex-1 truncate text-[13px] leading-none">{item.label}</span>
+        <ChevronDown
+          className={cn(
+            'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-150 ease-[var(--ease-fluent)]',
+            expanded && 'rotate-180',
+          )}
+          aria-hidden="true"
+        />
+      </button>
+
+      {expanded && (
+        <ul
+          role="list"
+          className="mt-0.5 ml-4 space-y-0.5 border-l border-border/80 pl-2"
+        >
+          {children.map((child) => (
+            <li key={child.href}>
+              <NavLink
+                item={child}
+                pathname={pathname}
+                collapsed={false}
+                nested
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function NavLink({
+  item,
+  pathname,
+  collapsed,
+  nested = false,
+}: {
+  item: NavItem;
+  pathname: string;
+  collapsed: boolean;
+  nested?: boolean;
+}) {
   const active = isRouteActive(pathname, item.href, item.exact);
   const Icon = item.icon;
   const shortKeys = item.shortcut
@@ -385,18 +513,19 @@ function NavLink({
     : null;
 
   return (
-    <Link
-      href={item.href}
-      title={collapsed ? item.label : undefined}
-      className={cn(
-        'group relative flex items-center gap-2.5 rounded-md py-[7px] transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        collapsed ? 'justify-center px-0' : 'px-2.5',
-        active
-          ? 'bg-foreground/[0.06] font-semibold text-foreground'
-          : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
-      )}
-      aria-current={active ? 'page' : undefined}
-    >
+      <Link
+        href={item.href}
+        title={collapsed ? item.label : undefined}
+        className={cn(
+          'group relative flex items-center gap-2.5 rounded-md transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          nested ? 'py-[5.5px]' : 'py-[7px]',
+          collapsed ? 'justify-center px-0' : 'px-2.5',
+          active
+            ? 'bg-foreground/[0.06] font-semibold text-foreground'
+            : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
+        )}
+        aria-current={active ? 'page' : undefined}
+      >
       {/* Windows 11 Fluent 2 signature 3px vertical accent indicator pill */}
       <span
         aria-hidden="true"
@@ -416,7 +545,14 @@ function NavLink({
       />
 
       {!collapsed && (
-        <span className="flex-1 truncate text-[13px] leading-none">{item.label}</span>
+        <span
+          className={cn(
+            'flex-1 truncate leading-none',
+            nested ? 'text-[12.5px]' : 'text-[13px]',
+          )}
+        >
+          {item.label}
+        </span>
       )}
 
       {!collapsed && shortKeys && (
