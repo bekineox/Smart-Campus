@@ -327,4 +327,38 @@ describe('App HTTP Pipeline (Integration)', () => {
       .set('Cookie', [`sc_access_token=${studentToken}`])
       .expect(403);
   });
+
+  it('rejects non-HS256 JWTs, missing sub, and non-access purpose JWTs in JwtAuthGuard', async () => {
+    const server = app.getHttpServer();
+
+    const hs384Token = jwt.sign(
+      { sub: 'student-1', role: 'STUDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { algorithm: 'HS384', expiresIn: '15m' },
+    );
+    await request(server)
+      .get('/api/auth/profile')
+      .set('Cookie', [`sc_access_token=${hs384Token}`])
+      .expect(401);
+
+    const purposeToken = jwt.sign(
+      { sub: 'student-1', role: 'STUDENT', purpose: 'password-reset', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { algorithm: 'HS256', expiresIn: '15m' },
+    );
+    await request(server)
+      .get('/api/auth/profile')
+      .set('Cookie', [`sc_access_token=${purposeToken}`])
+      .expect(401);
+
+    const missingSubToken = jwt.sign(
+      { role: 'STUDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { algorithm: 'HS256', expiresIn: '15m' },
+    );
+    await request(server)
+      .get('/api/auth/profile')
+      .set('Cookie', [`sc_access_token=${missingSubToken}`])
+      .expect(401);
+  });
 });

@@ -1,4 +1,5 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { createHmac } from 'node:crypto';
 import type { Request } from 'express';
 import jwt from 'jsonwebtoken';
 import { getClientIp, getUserAgent } from '../../common/utils/request-meta';
@@ -25,10 +26,13 @@ export class PasswordResetService {
   constructor(private readonly prisma: PrismaService) {}
 
   private getResetBaseSecret(): string {
-    if (!process.env.JWT_SECRET) {
+    const jwtSecret = process.env.JWT_SECRET?.trim();
+    if (!jwtSecret) {
       throw new Error('JWT_SECRET must be configured.');
     }
-    return process.env.JWT_SECRET;
+    return createHmac('sha256', jwtSecret)
+      .update('smart-campus:password-reset')
+      .digest('hex');
   }
 
   private getPasswordResetSecret(currentPasswordHash: string): string {

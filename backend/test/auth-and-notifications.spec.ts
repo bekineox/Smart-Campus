@@ -1,5 +1,7 @@
 import { ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { createHmac } from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { NotificationPreferencesService } from '../src/modules/notifications/notification-preferences.service';
 import { AuditService } from '../src/common/services/audit.service';
@@ -369,5 +371,103 @@ describe('Auth & Notifications NestJS modules', () => {
       }),
     );
     expect(clearAuthCookies).toHaveBeenCalled();
+  });
+
+  it('enforces distinct high-entropy REFRESH_TOKEN_SECRET in production and domain-separates dev keys', () => {
+    const prevEnv = process.env.NODE_ENV;
+    const prevJwt = process.env.JWT_SECRET;
+    const prevRefresh = process.env.REFRESH_TOKEN_SECRET;
+
+    try {
+      const tokenService = new AuthTokenService({} as any);
+
+      // Non-production derives a domain-separated key instead of raw JWT_SECRET
+      process.env.NODE_ENV = 'test';
+      process.env.JWT_SECRET = 'dev-jwt-secret-value';
+      delete process.env.REFRESH_TOKEN_SECRET;
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const devHash = tokenService.hashRefreshToken('sample-token');
+      const rawJwtHmac = createHmac('sha256', 'dev-jwt-secret-value')
+        .update('sample-token')
+        .digest('hex');
+      expect(devHash).not.toBe(rawJwtHmac);
+      warnSpy.mockRestore();
+
+      // Production rejects missing, weak, or identical REFRESH_TOKEN_SECRET
+      process.env.NODE_ENV = 'production';
+      process.env.JWT_SECRET = 'a'.repeat(32);
+      delete process.env.REFRESH_TOKEN_SECRET;
+      expect(() => tokenService.onModuleInit()).toThrow(
+        'REFRESH_TOKEN_SECRET must be configured in production.',
+      );
+
+      process.env.REFRESH_TOKEN_SECRET = 'short-secret';
+      expect(() => tokenService.onModuleInit()).toThrow(
+        'REFRESH_TOKEN_SECRET must be at least 32 characters in production.',
+      );
+
+      process.env.REFRESH_TOKEN_SECRET = 'a'.repeat(32);
+      expect(() => tokenService.onModuleInit()).toThrow(
+        'REFRESH_TOKEN_SECRET must be distinct from JWT_SECRET in production.',
+      );
+
+      process.env.REFRESH_TOKEN_SECRET = 'b'.repeat(32);
+      expect(() => tokenService.onModuleInit()).not.toThrow();
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+      if (prevJwt === undefined) delete process.env.JWT_SECRET;
+      else process.env.JWT_SECRET = prevJwt;
+      if (prevRefresh === undefined) delete process.env.REFRESH_TOKEN_SECRET;
+      else process.env.REFRESH_TOKEN_SECRET = prevRefresh;
+    }
+  });
+
+  it('pins HS256 and domain-separates PasswordResetService tokens', async () => {
+    const prevJwt = process.env.JWT_SECRET;
+    process.env.JWT_SECRET = 'test-jwt-secret-for-reset-123456';
+
+    try {
+      const resetService = new PasswordResetService({
+        user: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: 'stu-1',
+            email: 'student@amu.edu.et',
+            password: 'bcrypt-hash-value',
+            tokenVersion: 0,
+            isActive: true,
+          }),
+        },
+      } as any);
+
+      const validToken = resetService.createPasswordResetToken({
+        id: 'stu-1',
+        email: 'student@amu.edu.et',
+        password: 'bcrypt-hash-value',
+        tokenVersion: 0,
+      });
+
+      const verified = await resetService.verifyPasswordResetToken(validToken);
+      expect(verified).toEqual({
+        id: 'stu-1',
+        email: 'student@amu.edu.et',
+        tokenVersion: 0,
+      });
+
+      // Raw JWT_SECRET:passwordHash token must not verify because base secret is domain-separated
+      const coupledToken = jwt.sign(
+        {
+          sub: 'stu-1',
+          email: 'student@amu.edu.et',
+          purpose: 'password-reset',
+          tokenVersion: 0,
+        },
+        `${process.env.JWT_SECRET}:bcrypt-hash-value`,
+        { algorithm: 'HS256', expiresIn: '15m' },
+      );
+      expect(await resetService.verifyPasswordResetToken(coupledToken)).toBeNull();
+    } finally {
+      if (prevJwt === undefined) delete process.env.JWT_SECRET;
+      else process.env.JWT_SECRET = prevJwt;
+    }
   });
 });

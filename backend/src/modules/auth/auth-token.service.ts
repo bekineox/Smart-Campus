@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { createHmac, randomBytes } from 'crypto';
 import type { Request, Response } from 'express';
@@ -26,19 +26,73 @@ export interface AuthUserSource {
   isManager?: boolean | null;
 }
 
+const MIN_PROD_SECRET_LENGTH = 32;
+
 @Injectable()
-export class AuthTokenService {
+export class AuthTokenService implements OnModuleInit {
+  private warnedDevRefreshFallback = false;
+
   constructor(private readonly prisma: PrismaService) {}
 
+  onModuleInit(): void {
+    if (process.env.NODE_ENV === 'production') {
+      this.getJwtSecret();
+      this.getRefreshTokenSecret();
+    }
+  }
+
   private getJwtSecret(): string {
-    if (!process.env.JWT_SECRET) {
+    const secret = process.env.JWT_SECRET?.trim();
+    if (!secret) {
       throw new Error('JWT_SECRET must be configured.');
     }
-    return process.env.JWT_SECRET;
+    if (process.env.NODE_ENV === 'production' && secret.length < MIN_PROD_SECRET_LENGTH) {
+      throw new Error(
+        `JWT_SECRET must be at least ${MIN_PROD_SECRET_LENGTH} characters in production.`,
+      );
+    }
+    return secret;
   }
 
   private getRefreshTokenSecret(): string {
-    return process.env.REFRESH_TOKEN_SECRET || this.getJwtSecret();
+    const jwtSecret = this.getJwtSecret();
+    const refreshSecret = process.env.REFRESH_TOKEN_SECRET?.trim();
+
+    if (process.env.NODE_ENV === 'production') {
+      if (!refreshSecret) {
+        throw new Error('REFRESH_TOKEN_SECRET must be configured in production.');
+      }
+      if (refreshSecret.length < MIN_PROD_SECRET_LENGTH) {
+        throw new Error(
+          `REFRESH_TOKEN_SECRET must be at least ${MIN_PROD_SECRET_LENGTH} characters in production.`,
+        );
+      }
+      if (refreshSecret === jwtSecret) {
+        throw new Error(
+          'REFRESH_TOKEN_SECRET must be distinct from JWT_SECRET in production.',
+        );
+      }
+      return refreshSecret;
+    }
+
+    if (refreshSecret) {
+      if (refreshSecret === jwtSecret) {
+        return createHmac('sha256', refreshSecret)
+          .update('smart-campus:refresh-token-separated')
+          .digest('hex');
+      }
+      return refreshSecret;
+    }
+
+    if (!this.warnedDevRefreshFallback) {
+      this.warnedDevRefreshFallback = true;
+      console.warn(
+        'REFRESH_TOKEN_SECRET is not set; deriving a domain-separated key for non-production use.',
+      );
+    }
+    return createHmac('sha256', jwtSecret)
+      .update('smart-campus:refresh-token-dev-only')
+      .digest('hex');
   }
 
   normalizeEmail(email: string): string {
