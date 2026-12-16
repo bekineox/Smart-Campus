@@ -70,7 +70,10 @@ export class JwtAuthGuard implements CanActivate {
 
     for (const token of candidates) {
       try {
-        const payload = jwt.verify(token, secret) as JwtPayload;
+        const payload = jwt.verify(token, secret, { algorithms: ['HS256'] }) as JwtPayload;
+        if (!payload || typeof payload.sub !== 'string' || payload.sub.length === 0) {
+          continue;
+        }
         const user = await this.prisma.user.findUnique({
           where: { id: payload.sub },
           select: {

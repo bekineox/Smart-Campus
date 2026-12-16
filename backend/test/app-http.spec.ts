@@ -302,4 +302,29 @@ describe('App HTTP Pipeline (Integration)', () => {
       .send({ message: 'Unauthorized broadcast message' })
       .expect(403);
   });
+
+  it('rejects GET /api/cron/maintenance with admin cookie (GET-CSRF protection) and non-admin POST', async () => {
+    const server = app.getHttpServer();
+
+    const adminToken = jwt.sign(
+      { sub: 'admin-1', role: 'ADMIN', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { expiresIn: '15m' },
+    );
+
+    await request(server)
+      .get('/api/cron/maintenance')
+      .set('Cookie', [`sc_access_token=${adminToken}`])
+      .expect(401);
+
+    const studentToken = jwt.sign(
+      { sub: 'student-1', role: 'STUDENT', tokenVersion: 0 },
+      process.env.JWT_SECRET!,
+      { expiresIn: '15m' },
+    );
+    await request(server)
+      .post('/api/cron/maintenance')
+      .set('Cookie', [`sc_access_token=${studentToken}`])
+      .expect(403);
+  });
 });
