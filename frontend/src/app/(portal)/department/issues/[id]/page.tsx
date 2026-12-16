@@ -28,6 +28,7 @@ export default function DepartmentIssueDetailPage() {
   const {
     issue,
     issueLoading,
+    workLogs,
     userProfile: profile,
     isManager,
     staffMembers,
@@ -110,7 +111,7 @@ export default function DepartmentIssueDetailPage() {
       }}
       backUrl="/department/issues"
       comments={comments}
-      workLogs={issue.workLogs ?? []}
+      workLogs={workLogs}
       currentUserId={currentUserId ?? ''}
       typingUsers={typingUsers}
       mentionCandidates={mentionCandidates}

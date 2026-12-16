@@ -57,15 +57,6 @@ export class UsersController {
     return this.usersService.createUser(actor, body, req);
   }
 
-  @Get('admin/stats')
-  @RequirePermissions('manage', 'analytics:view')
-  getAdminStats(@CurrentUser() user: AuthenticatedUser) {
-    if (user.role !== 'ADMIN') {
-      throw new ForbiddenException('Forbidden');
-    }
-    return this.usersService.getPlatformStats();
-  }
-
   @Get('department-staff')
   @RequirePermissions('team:manage')
   listDepartmentStaff(

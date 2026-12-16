@@ -526,18 +526,12 @@ describe('App HTTP Pipeline (Integration)', () => {
       staffManagerUser,
     );
 
-    // UsersController: base STAFF denied team:manage and ADMIN-only department/stats/session endpoints
+    // UsersController: base STAFF denied team:manage and ADMIN-only department/session endpoints
     await expectGuardForbidden(
       request(server)
         .get('/api/users/department-staff')
         .set('Cookie', [`sc_access_token=${staffTechToken}`]),
       staffTechUser,
-    );
-    await expectGuardForbidden(
-      request(server)
-        .get('/api/users/admin/stats')
-        .set('Cookie', [`sc_access_token=${staffManagerToken}`]),
-      staffManagerUser,
     );
     await expectGuardForbidden(
       request(server)

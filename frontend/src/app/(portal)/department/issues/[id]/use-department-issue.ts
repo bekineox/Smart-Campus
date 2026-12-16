@@ -106,7 +106,7 @@ export function useDepartmentIssue(issueId: string, token: string | null | undef
     enabled: Boolean(token && issueId),
   });
 
-  const workLogs: WorkLog[] = [];
+  const workLogs: WorkLog[] = issue?.workLogs ?? [];
 
   const updateStatusMutation = useMutation({
     mutationFn: async (

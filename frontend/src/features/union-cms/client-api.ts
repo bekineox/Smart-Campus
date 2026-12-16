@@ -52,6 +52,24 @@ export async function uploadStudioPhoto(file: File): Promise<{ url: string; publ
   });
 }
 
+export async function deleteStudioMedia(payload: {
+  publicId?: string | null;
+  imageUrl?: string | null;
+}): Promise<void> {
+  if (!payload.publicId && !payload.imageUrl) return;
+  try {
+    await cmsJsonRequest('/api/union-cms/media', {
+      method: 'DELETE',
+      body: JSON.stringify({
+        ...(payload.publicId ? { publicId: payload.publicId } : {}),
+        ...(payload.imageUrl ? { imageUrl: payload.imageUrl } : {}),
+      }),
+    });
+  } catch {
+    // Non-fatal best-effort cleanup when discarding an uncommitted upload
+  }
+}
+
 export interface SignedVideoUploadParams {
   cloudName: string;
   apiKey: string;

@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { uploadStudioPhoto } from '../client-api';
+import { deleteStudioMedia, uploadStudioPhoto } from '../client-api';
 
 interface StudioPhotoFieldProps {
   idPrefix: string;
@@ -145,6 +145,7 @@ export function StudioPhotoField({
   showAltInput = true,
 }: StudioPhotoFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const sessionUploadsRef = useRef<Set<string>>(new Set());
   const [isUploading, setIsUploading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -173,6 +174,13 @@ export function StudioPhotoField({
     setIsUploading(true);
     try {
       const uploaded = await uploadStudioPhoto(file);
+      if (imagePublicId && sessionUploadsRef.current.has(imagePublicId) && imagePublicId !== uploaded.publicId) {
+        sessionUploadsRef.current.delete(imagePublicId);
+        void deleteStudioMedia({ publicId: imagePublicId });
+      }
+      if (uploaded.publicId) {
+        sessionUploadsRef.current.add(uploaded.publicId);
+      }
       recordRecentUpload(uploaded.url, uploaded.publicId, file.name);
       setRecentUploads(readRecentUploads());
       onChange({
@@ -314,9 +322,13 @@ export function StudioPhotoField({
                     variant="ghost"
                     size="sm"
                     className="h-7 px-2 text-xs text-destructive hover:text-destructive"
-                    onClick={() =>
-                      onChange({ imageUrl: '', imagePublicId: null, imageAlt })
-                    }
+                    onClick={() => {
+                      if (imagePublicId && sessionUploadsRef.current.has(imagePublicId)) {
+                        sessionUploadsRef.current.delete(imagePublicId);
+                        void deleteStudioMedia({ publicId: imagePublicId });
+                      }
+                      onChange({ imageUrl: '', imagePublicId: null, imageAlt });
+                    }}
                   >
                     <Trash2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
                     Clear
