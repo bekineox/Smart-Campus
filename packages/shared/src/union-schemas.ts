@@ -210,6 +210,7 @@ export const PublicClubRegistrationSchema = z.object({
 export const PublicEndorsementRequestSchema = z.object({
   kind: z.literal('endorsement-request'),
   opportunitySlugOrId: z.string().trim().min(1).max(140),
+  opportunityTitle: z.string().trim().min(2).max(180).optional(),
   studentName: z.string().trim().min(2, 'Full name is required').max(120),
   studentIdCode: z.string().trim().min(3, 'AMU Student ID is required').max(60),
   campus: z.string().trim().max(80).optional(),

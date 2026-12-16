@@ -2,9 +2,11 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   Bookmark,
   Calendar,
   CheckCircle2,
+  Loader2,
   RotateCcw,
   Search,
   X,
@@ -49,6 +51,8 @@ export function ScholarshipsDirectorySection() {
   const [activeOpportunity, setActiveOpportunity] = useState<StudentOpportunityItem | null>(null);
   const [endorseName, setEndorseName] = useState('');
   const [endorseStudentId, setEndorseStudentId] = useState('');
+  const [isSubmittingEndorse, setIsSubmittingEndorse] = useState(false);
+  const [endorseError, setEndorseError] = useState<string | null>(null);
   const [endorseConfirmation, setEndorseConfirmation] = useState<string | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -92,30 +96,70 @@ export function ScholarshipsDirectorySection() {
 
   const openModal = (item: StudentOpportunityItem) => {
     setActiveOpportunity(item);
+    setEndorseError(null);
     setEndorseConfirmation(null);
   };
 
-  const handleEndorsementSubmit = (e: React.FormEvent) => {
+  const handleEndorsementSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeOpportunity || !endorseName.trim() || !endorseStudentId.trim()) return;
+    if (!activeOpportunity || isSubmittingEndorse) return;
 
     const cleanName = endorseName.trim();
     const cleanId = endorseStudentId.trim().toUpperCase();
-    setEndorseConfirmation(
-      `Endorsement request queued for ${cleanName} (${cleanId}) for ${activeOpportunity.title}. Pickup notice will be sent within 48 hours.`
-    );
+    if (cleanName.length < 2) {
+      setEndorseError('Please enter your full name.');
+      return;
+    }
+    if (cleanId.length < 3) {
+      setEndorseError('Please enter your valid AMU Student ID.');
+      return;
+    }
 
-    if (typeof fetch === 'function') {
-      void fetch('/api/public/union-intake', {
+    setEndorseError(null);
+    setEndorseConfirmation(null);
+    setIsSubmittingEndorse(true);
+
+    try {
+      const res = await fetch('/api/public/union-intake', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           kind: 'endorsement-request',
           opportunitySlugOrId: activeOpportunity.id,
+          opportunityTitle: activeOpportunity.title,
           studentName: cleanName,
           studentIdCode: cleanId,
         }),
-      }).catch(() => {});
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        message?: string;
+        errors?: Array<{ message?: string }>;
+        alreadyRequested?: boolean;
+      };
+
+      if (!res.ok) {
+        const fieldError = Array.isArray(payload.errors)
+          ? payload.errors[0]?.message
+          : undefined;
+        throw new Error(
+          fieldError || payload.message || 'Unable to submit endorsement request.'
+        );
+      }
+
+      setEndorseConfirmation(
+        payload.alreadyRequested
+          ? `An endorsement request for ${cleanId} is already on file for ${activeOpportunity.title}.`
+          : `Endorsement request queued for ${cleanName} (${cleanId}) for ${activeOpportunity.title}. Pickup notice will be sent within 48 hours.`
+      );
+      setEndorseName('');
+      setEndorseStudentId('');
+    } catch (err) {
+      setEndorseError(
+        err instanceof Error ? err.message : 'Unable to submit endorsement request.'
+      );
+    } finally {
+      setIsSubmittingEndorse(false);
     }
   };
 
@@ -403,10 +447,11 @@ export function ScholarshipsDirectorySection() {
                       id="endorse-name"
                       type="text"
                       required
+                      disabled={isSubmittingEndorse}
                       value={endorseName}
                       onChange={(e) => setEndorseName(e.target.value)}
                       placeholder="Your full name"
-                      className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                     />
                   </div>
                   <div>
@@ -417,13 +462,24 @@ export function ScholarshipsDirectorySection() {
                       id="endorse-id"
                       type="text"
                       required
+                      disabled={isSubmittingEndorse}
                       value={endorseStudentId}
                       onChange={(e) => setEndorseStudentId(e.target.value)}
                       placeholder="AMU Student ID (e.g. AMU/1234/16)"
-                      className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-[#E6E2DA] bg-[#F4F0E8] px-3 py-2 text-[14px] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                     />
                   </div>
                 </div>
+
+                {endorseError && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-[13px] text-red-700"
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{endorseError}</span>
+                  </p>
+                )}
 
                 {endorseConfirmation && (
                   <p
@@ -437,9 +493,15 @@ export function ScholarshipsDirectorySection() {
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="pressable rounded-md bg-[#B98256] px-6 py-2.5 text-[14px] font-medium text-[#142438] hover:bg-[#83542C] hover:text-white cursor-pointer"
+                    disabled={isSubmittingEndorse}
+                    className="pressable inline-flex items-center gap-2 rounded-md bg-[#B98256] px-6 py-2.5 text-[14px] font-medium text-[#142438] hover:bg-[#83542C] hover:text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    Submit Endorsement Request
+                    {isSubmittingEndorse && (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    )}
+                    <span>
+                      {isSubmittingEndorse ? 'Submitting...' : 'Submit Endorsement Request'}
+                    </span>
                   </button>
                 </div>
               </form>

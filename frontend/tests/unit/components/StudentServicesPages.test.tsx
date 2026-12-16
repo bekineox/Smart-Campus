@@ -4,6 +4,8 @@ import { ServiceReportIssuePage } from '@/features/landing/ServiceReportIssuePag
 import { ServiceTrackConcernsPage } from '@/features/landing/ServiceTrackConcernsPage';
 import { ServiceScholarshipsPage } from '@/features/landing/ServiceScholarshipsPage';
 
+let failEndorsementPost = false;
+
 beforeAll(() => {
   if (typeof globalThis.IntersectionObserver === 'undefined') {
     globalThis.IntersectionObserver = class IntersectionObserver {
@@ -21,8 +23,31 @@ beforeAll(() => {
 
   vi.stubGlobal(
     'fetch',
-    vi.fn(() =>
-      Promise.resolve(
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/api/public/union-intake') && init?.method === 'POST') {
+        if (failEndorsementPost) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({ message: 'Endorsement window closed for this cycle.' }),
+              { status: 400, headers: { 'Content-Type': 'application/json' } }
+            )
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              id: 'end-1',
+              opportunityTitle: 'AMU Merit Scholarship',
+              status: 'PENDING',
+              alreadyRequested: false,
+            }),
+            { status: 201, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+
+      return Promise.resolve(
         new Response(
           JSON.stringify({
             hasLiveData: true,
@@ -33,8 +58,8 @@ beforeAll(() => {
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         )
-      )
-    )
+      );
+    })
   );
 });
 
@@ -91,7 +116,8 @@ describe('Student Services Pages', () => {
     expect(screen.getByText(/Case Inspector · AMU-CARE-402/i)).toBeInTheDocument();
   });
 
-  it('renders Scholarships & Internships directory, bookmarks items, and opens endorsement modal', () => {
+  it('renders Scholarships & Internships directory, bookmarks items, surfaces endorsement errors, and persists request', async () => {
+    failEndorsementPost = true;
     render(<ServiceScholarshipsPage />);
 
     expect(
@@ -120,8 +146,22 @@ describe('Student Services Pages', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Submit Endorsement Request/i }));
 
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Endorsement window closed for this cycle.'
+      );
+    });
     expect(
-      screen.getByText(/Endorsement request queued for Selamawit Tadesse \(AMU\/2219\/16\)/i)
-    ).toBeInTheDocument();
+      screen.queryByText(/Endorsement request queued for Selamawit Tadesse/i)
+    ).not.toBeInTheDocument();
+
+    failEndorsementPost = false;
+    fireEvent.click(screen.getByRole('button', { name: /Submit Endorsement Request/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Endorsement request queued for Selamawit Tadesse \(AMU\/2219\/16\)/i)
+      ).toBeInTheDocument();
+    });
   });
 });

@@ -432,6 +432,8 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
   const [proposerEmail, setProposerEmail] = useState('');
   const [studentIdCode, setStudentIdCode] = useState('');
   const [mission, setMission] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedName, setSubmittedName] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -443,6 +445,8 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
     setProposerEmail('');
     setStudentIdCode('');
     setMission('');
+    setIsSubmitting(false);
+    setSubmitError(null);
     setSubmittedName(null);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -458,27 +462,66 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
     };
   }, [isOpen, onClose]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!orgName.trim() || !mission.trim()) return;
+    if (isSubmitting) return;
 
     const trimmedName = orgName.trim();
-    setSubmittedName(trimmedName);
+    const cleanProposer = proposerName.trim();
+    const cleanEmail = proposerEmail.trim().toLowerCase();
+    const cleanStudentId = studentIdCode.trim().toUpperCase();
+    const cleanMission = mission.trim();
 
-    if (typeof fetch === 'function') {
-      void fetch('/api/public/union-intake', {
+    if (trimmedName.length < 3) {
+      setSubmitError('Organization name must be at least 3 characters.');
+      return;
+    }
+    if (cleanProposer.length < 2 || cleanStudentId.length < 3 || !cleanEmail) {
+      setSubmitError('Please fill in coordinator name, AMU Student ID, and AMU email.');
+      return;
+    }
+    if (cleanMission.length < 10) {
+      setSubmitError('Please summarize your mission in at least 10 characters.');
+      return;
+    }
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch('/api/public/union-intake', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           kind: 'club-proposal',
           clubName: trimmedName,
           category,
-          proposerName: proposerName.trim() || 'Student Proposer',
-          proposerEmail: proposerEmail.trim() || 'student@amu.edu.et',
-          studentIdCode: studentIdCode.trim() || 'AMU/PROPOSAL',
-          missionSummary: mission.trim(),
+          proposerName: cleanProposer,
+          proposerEmail: cleanEmail,
+          studentIdCode: cleanStudentId,
+          missionSummary: cleanMission,
         }),
-      }).catch(() => {});
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        message?: string;
+        errors?: Array<{ message?: string }>;
+      };
+
+      if (!res.ok) {
+        const fieldError = Array.isArray(payload.errors)
+          ? payload.errors[0]?.message
+          : undefined;
+        throw new Error(fieldError || payload.message || 'Unable to submit club proposal.');
+      }
+
+      setSubmittedName(trimmedName);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Unable to submit club proposal.'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -602,10 +645,12 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                     <input
                       id="reg-proposer"
                       type="text"
+                      required
+                      disabled={isSubmitting}
                       value={proposerName}
                       onChange={(e) => setProposerName(e.target.value)}
                       placeholder="Full name"
-                      className="w-full rounded-md border border-[#E6E2DA] px-3.5 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-[#E6E2DA] px-3.5 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                     />
                   </div>
                   <div>
@@ -618,10 +663,12 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                     <input
                       id="reg-student-id"
                       type="text"
+                      required
+                      disabled={isSubmitting}
                       value={studentIdCode}
                       onChange={(e) => setStudentIdCode(e.target.value)}
                       placeholder="e.g., NSR/0412/16"
-                      className="w-full rounded-md border border-[#E6E2DA] px-3.5 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-md border border-[#E6E2DA] px-3.5 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -636,10 +683,12 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                   <input
                     id="reg-email"
                     type="email"
+                    required
+                    disabled={isSubmitting}
                     value={proposerEmail}
                     onChange={(e) => setProposerEmail(e.target.value)}
                     placeholder="student@amu.edu.et"
-                    className="w-full rounded-md border border-[#E6E2DA] px-4 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-[#E6E2DA] px-4 py-2 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                   />
                 </div>
 
@@ -654,26 +703,39 @@ export function RegisterClubModal({ isOpen, onClose }: RegisterClubModalProps) {
                     id="reg-desc"
                     rows={3}
                     required
+                    disabled={isSubmitting}
                     value={mission}
                     onChange={(e) => setMission(e.target.value)}
                     placeholder="Briefly describe your objectives and founding student members..."
-                    className="w-full rounded-md border border-[#E6E2DA] px-4 py-2.5 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-[#E6E2DA] px-4 py-2.5 text-[14px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                   />
                 </div>
+
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700"
+                  >
+                    {submitError}
+                  </div>
+                )}
 
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     onClick={onClose}
-                    className="rounded-md border border-[#E6E2DA] px-4 py-2 text-[14px] font-medium text-[#142438] hover:bg-[#F4F0E8] cursor-pointer"
+                    className="rounded-md border border-[#E6E2DA] px-4 py-2 text-[14px] font-medium text-[#142438] hover:bg-[#F4F0E8] cursor-pointer disabled:opacity-60"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="pressable rounded-md bg-[#142438] px-6 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#B98256] hover:text-[#142438] cursor-pointer"
+                    disabled={isSubmitting}
+                    className="pressable inline-flex items-center gap-2 rounded-md bg-[#142438] px-6 py-2.5 text-[14px] font-medium text-white transition-colors hover:bg-[#B98256] hover:text-[#142438] cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
                   >
-                    Submit Proposal
+                    {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                    <span>{isSubmitting ? 'Submitting...' : 'Submit Proposal'}</span>
                   </button>
                 </div>
               </form>

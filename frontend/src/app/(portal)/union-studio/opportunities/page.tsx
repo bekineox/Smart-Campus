@@ -54,12 +54,14 @@ interface OpportunityRecord {
 
 interface EndorsementRecord {
   id: string;
+  opportunitySlug?: string;
+  opportunityTitle?: string;
   studentName: string;
   studentIdCode: string;
   campus?: string | null;
   status: string;
   createdAt: string;
-  opportunity: { title: string };
+  opportunity?: { title: string } | null;
 }
 
 interface OpportunityFormState {
@@ -513,7 +515,7 @@ export default function UnionStudioOpportunitiesPage() {
                         {reqItem.studentName} ({reqItem.studentIdCode})
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {reqItem.opportunity.title} · Status: {reqItem.status}
+                        {reqItem.opportunity?.title ?? reqItem.opportunityTitle ?? reqItem.opportunitySlug ?? 'Student Opportunity'} · Status: {reqItem.status}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">

@@ -547,19 +547,23 @@ model UnionOpportunity {
 }
 
 model UnionEndorsementRequest {
-  id            String   @id @default(uuid())
-  opportunityId String
-  studentName   String
-  studentIdCode String
-  campus        String?
-  notes         String?
-  status        String   @default("PENDING")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id               String   @id @default(uuid())
+  opportunityId    String?
+  opportunitySlug  String
+  opportunityTitle String
+  studentName      String
+  studentIdCode    String
+  campus           String?
+  notes            String?
+  status           String   @default("PENDING")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  opportunity UnionOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  opportunity UnionOpportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@index([opportunityId, status, createdAt])
+  @@index([opportunitySlug, createdAt])
+  @@index([status, createdAt])
 }
 
 model UnionNewsletterSubscriber {

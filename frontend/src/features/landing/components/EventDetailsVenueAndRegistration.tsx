@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Compass, MapPin } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Compass, Loader2, MapPin } from 'lucide-react';
 import { CAMPUS_ACTIVITIES, CampusActivityItem } from '../activities-data';
 
 const AMU_CAMPUSES = [
@@ -18,6 +18,8 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
   const [studentName, setStudentName] = useState('');
   const [studentId, setStudentId] = useState('');
   const [campus, setCampus] = useState<string>('Main Campus');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmationPass, setConfirmationPass] = useState<string | null>(null);
   const [directionsOpen, setDirectionsOpen] = useState(false);
 
@@ -25,18 +27,27 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
     (item) => item.slug !== event.slug && item.timeframe === 'upcoming'
   ).slice(0, 2);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const cleanedName = studentName.trim();
     const cleanedId = studentId.trim().toUpperCase();
-    if (!cleanedName || !cleanedId) return;
+    if (cleanedName.length < 2) {
+      setSubmitError('Please enter your full name.');
+      return;
+    }
+    if (cleanedId.length < 3) {
+      setSubmitError('Please enter your valid AMU Student ID.');
+      return;
+    }
 
-    setConfirmationPass(
-      `Registration confirmed for ${cleanedName} (${cleanedId} · ${campus}). Check your university email for your entry pass.`
-    );
+    setSubmitError(null);
+    setConfirmationPass(null);
+    setIsSubmitting(true);
 
-    if (typeof fetch === 'function') {
-      void fetch('/api/public/union-intake', {
+    try {
+      const res = await fetch('/api/public/union-intake', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -47,7 +58,38 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
           studentIdCode: cleanedId,
           campus,
         }),
-      }).catch(() => {});
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        message?: string;
+        errors?: Array<{ message?: string }>;
+        alreadyRegistered?: boolean;
+      };
+
+      if (!res.ok) {
+        const fieldError = Array.isArray(payload.errors)
+          ? payload.errors[0]?.message
+          : undefined;
+        throw new Error(
+          fieldError || payload.message || 'Unable to complete registration. Please try again.'
+        );
+      }
+
+      setConfirmationPass(
+        payload.alreadyRegistered
+          ? `${cleanedId} is already registered for ${event.title}.`
+          : `Registration confirmed for ${cleanedName} (${cleanedId} · ${campus}). Check your university email for your entry pass.`
+      );
+      setStudentName('');
+      setStudentId('');
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to complete registration. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -125,10 +167,11 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
                   id="reg-student-name"
                   type="text"
                   required
+                  disabled={isSubmitting}
                   value={studentName}
                   onChange={(e) => setStudentName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full rounded-md border border-[#E6E2DA] bg-white px-4 py-2.5 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                  className="w-full rounded-md border border-[#E6E2DA] bg-white px-4 py-2.5 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                 />
               </div>
 
@@ -144,10 +187,11 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
                     id="reg-student-id"
                     type="text"
                     required
+                    disabled={isSubmitting}
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
                     placeholder="e.g., AMU/1234/16"
-                    className="w-full rounded-md border border-[#E6E2DA] bg-white px-4 py-2.5 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-[#E6E2DA] bg-white px-4 py-2.5 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                   />
                 </div>
                 <div>
@@ -159,9 +203,10 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
                   </label>
                   <select
                     id="reg-campus"
+                    disabled={isSubmitting}
                     value={campus}
                     onChange={(e) => setCampus(e.target.value)}
-                    className="w-full rounded-md border border-[#E6E2DA] bg-white px-4 py-2.5 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                    className="w-full rounded-md border border-[#E6E2DA] bg-white px-4 py-2.5 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                   >
                     {AMU_CAMPUSES.map((item) => (
                       <option key={item} value={item}>
@@ -171,6 +216,16 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
                   </select>
                 </div>
               </div>
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-md border border-red-200 bg-red-50 p-3.5 text-[13px] leading-[20px] text-red-700"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{submitError}</span>
+                </div>
+              )}
 
               {confirmationPass && (
                 <div
@@ -185,9 +240,11 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
               <div className="flex justify-end pt-2">
                 <button
                   type="submit"
-                  className="pressable rounded-md bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438]"
+                  disabled={isSubmitting}
+                  className="pressable inline-flex items-center gap-2 rounded-md bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142438] disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  Confirm Registration
+                  {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  <span>{isSubmitting ? 'Confirming...' : 'Confirm Registration'}</span>
                 </button>
               </div>
             </form>

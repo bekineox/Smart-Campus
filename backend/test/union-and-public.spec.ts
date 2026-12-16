@@ -124,6 +124,24 @@ describe('UnionCms & Public Modules', () => {
                 status: 'REGISTERED',
               }),
             },
+            unionOpportunity: {
+              findFirst: jest.fn().mockResolvedValue(null),
+            },
+            unionEndorsementRequest: {
+              findFirst: jest
+                .fn()
+                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce({
+                  id: 'end-1',
+                  opportunityTitle: 'AMU Merit Scholarship',
+                  status: 'PENDING',
+                }),
+              create: jest.fn().mockResolvedValue({
+                id: 'end-1',
+                opportunityTitle: 'AMU Merit Scholarship',
+                status: 'PENDING',
+              }),
+            },
             unionNewsletterSubscriber: {
               findUnique: jest
                 .fn()
@@ -310,6 +328,44 @@ describe('UnionCms & Public Modules', () => {
     await expect(
       service.unsubscribeNewsletter('missing-token-123456'),
     ).rejects.toThrow(NotFoundException);
+
+    // Endorsement requests: unknown slug without title throws 404; built-in with title persists & dedupes
+    await expect(
+      service.submitUnionIntake({
+        kind: 'endorsement-request',
+        opportunitySlugOrId: 'missing-opp',
+        studentName: 'Selamawit',
+        studentIdCode: 'AMU/2219/16',
+      }),
+    ).rejects.toThrow(NotFoundException);
+
+    const newEndorse = await service.submitUnionIntake({
+      kind: 'endorsement-request',
+      opportunitySlugOrId: 'amu-merit-scholarship',
+      opportunityTitle: 'AMU Merit Scholarship',
+      studentName: 'Selamawit Tadesse',
+      studentIdCode: 'amu/2219/16',
+    });
+    expect(newEndorse).toEqual({
+      id: 'end-1',
+      opportunityTitle: 'AMU Merit Scholarship',
+      status: 'PENDING',
+      alreadyRequested: false,
+    });
+
+    const dupEndorse = await service.submitUnionIntake({
+      kind: 'endorsement-request',
+      opportunitySlugOrId: 'amu-merit-scholarship',
+      opportunityTitle: 'AMU Merit Scholarship',
+      studentName: 'Selamawit Tadesse',
+      studentIdCode: 'AMU/2219/16',
+    });
+    expect(dupEndorse).toEqual({
+      id: 'end-1',
+      opportunityTitle: 'AMU Merit Scholarship',
+      status: 'PENDING',
+      alreadyRequested: true,
+    });
   });
 
   it('validates and uploads Union Studio hero videos via Cloudinary', async () => {

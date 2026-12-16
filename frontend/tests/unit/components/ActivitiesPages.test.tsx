@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ActivitiesPage } from '@/features/landing/ActivitiesPage';
 import { EventDetailsPage } from '@/features/landing/EventDetailsPage';
 import { PastActivitiesPage } from '@/features/landing/PastActivitiesPage';
@@ -87,34 +87,83 @@ describe('ActivitiesPage (/activities)', () => {
 });
 
 describe('EventDetailsPage (/activities/[slug])', () => {
-  it('renders event overview, timeline, campus directions toggle, and submits registration form', () => {
-    render(<EventDetailsPage slug="nech-sar-culture-ideas-festival" />);
-
-    expect(
-      screen.getByRole('heading', { name: /Nech Sar Student Culture & Ideas Festival/i })
-    ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Session Timeline/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Reserve your seat/i })).toBeInTheDocument();
-
-    // Directions toggle
-    fireEvent.click(screen.getByRole('button', { name: /Get Campus Directions/i }));
-    expect(screen.getByText(/Shuttle drop-offs from Chamo/i)).toBeInTheDocument();
-
-    // Fill registration form
-    fireEvent.change(screen.getByLabelText(/Full Name/i), {
-      target: { value: 'Abebe Bikila' },
+  it('renders event overview, timeline, campus directions toggle, surfaces backend errors, and submits registration form', async () => {
+    let shouldFail = true;
+    const mockFetch = vi.fn((url: string, init?: RequestInit) => {
+      if (url.includes('/api/public/union-intake') && init?.method === 'POST') {
+        if (shouldFail) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ message: 'Event registration is full.' }), {
+              status: 400,
+              headers: { 'Content-Type': 'application/json' },
+            })
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              id: 'areg-1',
+              activityTitle: 'Nech Sar Student Culture & Ideas Festival',
+              status: 'REGISTERED',
+              alreadyRegistered: false,
+            }),
+            { status: 201, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ hasLiveData: false }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
     });
-    fireEvent.change(screen.getByLabelText(/AMU Student ID/i), {
-      target: { value: 'amu/0421/16' },
-    });
-    fireEvent.change(screen.getByLabelText(/^Campus$/i), {
-      target: { value: 'Chamo Campus' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Registration/i }));
+    vi.stubGlobal('fetch', mockFetch);
 
-    expect(
-      screen.getByText(/Registration confirmed for Abebe Bikila \(AMU\/0421\/16 · Chamo Campus\)/i)
-    ).toBeInTheDocument();
+    try {
+      render(<EventDetailsPage slug="nech-sar-culture-ideas-festival" />);
+
+      expect(
+        screen.getByRole('heading', { name: /Nech Sar Student Culture & Ideas Festival/i })
+      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Session Timeline/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Reserve your seat/i })).toBeInTheDocument();
+
+      // Directions toggle
+      fireEvent.click(screen.getByRole('button', { name: /Get Campus Directions/i }));
+      expect(screen.getByText(/Shuttle drop-offs from Chamo/i)).toBeInTheDocument();
+
+      // Fill registration form and verify failure does NOT show optimistic confirmation
+      fireEvent.change(screen.getByLabelText(/Full Name/i), {
+        target: { value: 'Abebe Bikila' },
+      });
+      fireEvent.change(screen.getByLabelText(/AMU Student ID/i), {
+        target: { value: 'amu/0421/16' },
+      });
+      fireEvent.change(screen.getByLabelText(/^Campus$/i), {
+        target: { value: 'Chamo Campus' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Confirm Registration/i }));
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent('Event registration is full.');
+      });
+      expect(
+        screen.queryByText(/Registration confirmed for Abebe Bikila/i)
+      ).not.toBeInTheDocument();
+
+      // Retry succeeds and shows confirmation
+      shouldFail = false;
+      fireEvent.click(screen.getByRole('button', { name: /Confirm Registration/i }));
+
+      await waitFor(() => {
+        expect(
+          screen.getByText(/Registration confirmed for Abebe Bikila \(AMU\/0421\/16 · Chamo Campus\)/i)
+        ).toBeInTheDocument();
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

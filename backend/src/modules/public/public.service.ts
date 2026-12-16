@@ -614,27 +614,53 @@ export class PublicService {
         where: {
           OR: [{ id: input.opportunitySlugOrId }, { slug: input.opportunitySlugOrId }],
         },
-        select: { id: true, title: true },
+        select: { id: true, slug: true, title: true },
       });
-      if (!opportunity) {
+      const cleanTitle = input.opportunityTitle?.trim();
+      if (!opportunity && !cleanTitle) {
         throw new NotFoundException(
           'Opportunity is not listed in the live database yet.',
         );
       }
 
+      const opportunitySlug = opportunity?.slug ?? input.opportunitySlugOrId;
+      const opportunityTitle = opportunity?.title ?? cleanTitle!;
+      const studentIdCode = input.studentIdCode.trim().toUpperCase();
+
+      const existing = await this.prisma.unionEndorsementRequest.findFirst({
+        where: {
+          studentIdCode,
+          status: { not: 'REJECTED' },
+          ...(opportunity ? { opportunityId: opportunity.id } : { opportunitySlug }),
+        },
+        select: { id: true, opportunityTitle: true, status: true },
+      });
+
+      if (existing) {
+        return {
+          id: existing.id,
+          opportunityTitle: existing.opportunityTitle,
+          status: existing.status,
+          alreadyRequested: true,
+        };
+      }
+
       const created = await this.prisma.unionEndorsementRequest.create({
         data: {
-          opportunityId: opportunity.id,
+          opportunityId: opportunity?.id ?? null,
+          opportunitySlug,
+          opportunityTitle,
           studentName: input.studentName,
-          studentIdCode: input.studentIdCode.toUpperCase(),
+          studentIdCode,
           campus: input.campus ?? null,
           notes: input.notes ?? null,
         },
       });
       return {
         id: created.id,
-        opportunityTitle: opportunity.title,
+        opportunityTitle,
         status: 'PENDING',
+        alreadyRequested: false,
       };
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof BadRequestException) {
