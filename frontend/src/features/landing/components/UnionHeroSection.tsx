@@ -25,9 +25,11 @@ export function UnionHeroSection() {
   const reduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const block = useUnionBlock('home', 'hero', DEFAULT_HERO);
+  const [readyVideoUrl, setReadyVideoUrl] = useState<string | null>(null);
   const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
   const heroVideoUrl = block.meta?.videoUrl?.trim() || '';
   const showHeroVideo = Boolean(heroVideoUrl && !reduceMotion && failedVideoUrl !== heroVideoUrl);
+  const isVideoReady = showHeroVideo && readyVideoUrl === heroVideoUrl;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -46,7 +48,7 @@ export function UnionHeroSection() {
       aria-labelledby="hero-heading"
       className="relative flex min-h-[820px] items-end overflow-hidden bg-[#142438] text-white lg:min-h-screen"
     >
-      {/* Campus Hero Background Video or Image with subtle Apple-style scroll depth */}
+      {/* Campus Hero Background Poster Image + Progressive Video Layer */}
       <motion.div
         style={reduceMotion ? undefined : { y: bgY, scale: bgScale }}
         initial={reduceMotion ? false : { opacity: 0.72, scale: 1.07 }}
@@ -54,7 +56,13 @@ export function UnionHeroSection() {
         transition={{ duration: 1.1, ease: EASE_OUT }}
         className="absolute inset-0 will-change-transform"
       >
-        {showHeroVideo ? (
+        <img
+          src={block.imageUrl}
+          alt={block.imageAlt}
+          fetchPriority="high"
+          className="h-full w-full object-cover"
+        />
+        {showHeroVideo && (
           <video
             key={heroVideoUrl}
             src={heroVideoUrl}
@@ -63,16 +71,14 @@ export function UnionHeroSection() {
             loop
             muted
             playsInline
-            preload="metadata"
-            aria-label={block.imageAlt}
+            preload="auto"
+            aria-hidden="true"
+            onCanPlay={() => setReadyVideoUrl(heroVideoUrl)}
+            onPlaying={() => setReadyVideoUrl(heroVideoUrl)}
             onError={() => setFailedVideoUrl(heroVideoUrl)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <img
-            src={block.imageUrl}
-            alt={block.imageAlt}
-            className="h-full w-full object-cover"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+              isVideoReady ? 'opacity-100' : 'opacity-0'
+            }`}
           />
         )}
       </motion.div>

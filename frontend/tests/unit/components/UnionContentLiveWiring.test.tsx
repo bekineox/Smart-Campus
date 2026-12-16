@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { AboutPage } from '@/features/landing/AboutPage';
@@ -130,6 +130,9 @@ describe('Public pages live CMS wiring', () => {
       expect(screen.getByRole('heading', { name: /Campus Motion Hero\./i })).toBeInTheDocument();
     });
 
+    const posterImg = screen.getByAltText('Campus aerial video fallback');
+    expect(posterImg).toHaveAttribute('src', '/images/union/hero-campus.jpg');
+
     const videoEl = container.querySelector('video');
     expect(videoEl).toBeTruthy();
     expect(videoEl).toHaveAttribute(
@@ -137,6 +140,12 @@ describe('Public pages live CMS wiring', () => {
       'https://res.cloudinary.com/demo/video/upload/smart-campus/union/campus-tour.mp4'
     );
     expect(videoEl).toHaveAttribute('poster', '/images/union/hero-campus.jpg');
+    expect(videoEl).toHaveClass('opacity-0');
+
+    if (videoEl) {
+      fireEvent.canPlay(videoEl);
+    }
+    expect(videoEl).toHaveClass('opacity-100');
   });
 
   it('renders live executive cabinet portraits uploaded in Union Studio on About Us', async () => {
