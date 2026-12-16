@@ -192,7 +192,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     publicHref: '/',
     sectionKey: 'representation',
     sectionLabel: 'Student Representation & 4 Advocacy Cards',
-    aspectHint: '4:3 Editorial Photo',
+    aspectHint: '4:5 Portrait or 4:3 Editorial Photo',
     eyebrow: 'REPRESENTATION & ADVOCACY',
     headline: 'Your voice deserves to be heard.',
     subheadline:

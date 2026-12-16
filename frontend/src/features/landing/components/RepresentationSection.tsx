@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Megaphone } from 'lucide-react';
@@ -94,7 +95,18 @@ export function RepresentationSection({
   resolvedIssuesCount,
 }: RepresentationSectionProps) {
   const reduceMotion = useReducedMotion();
+  const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait');
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const repBlock = useUnionBlock('home', 'representation', DEFAULT_HOME_REPRESENTATION);
+
+  const syncOrientation = useCallback((img: HTMLImageElement | null) => {
+    if (!img || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
+    setOrientation(img.naturalWidth > img.naturalHeight * 1.15 ? 'landscape' : 'portrait');
+  }, []);
+
+  useEffect(() => {
+    syncOrientation(imgRef.current);
+  }, [repBlock.imageUrl, syncOrientation]);
   const advocacyRows = (repBlock.meta?.items ?? DEFAULT_HOME_REPRESENTATION.meta.items).map(
     (item, idx) => ({
       title: item.title,
@@ -118,17 +130,37 @@ export function RepresentationSection({
         variants={staggerContainer}
         className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-6 md:px-12 lg:grid-cols-12 lg:gap-12"
       >
-        <motion.div variants={editorialMedia} className="order-2 lg:order-1 lg:col-span-6">
-          <figure className="group overflow-hidden rounded-[2px]">
-            <img
-              src={repBlock.imageUrl}
-              alt={repBlock.imageAlt}
-              className="media-zoom aspect-[4/3] w-full object-cover"
-            />
+        <motion.div variants={editorialMedia} className="order-2 lg:order-1 lg:col-span-5">
+          <figure className="group overflow-hidden rounded-[4px] border border-[#E6E2DA] bg-[#FEFCF8] p-2.5 shadow-[0_18px_40px_-24px_rgba(20,36,56,0.22)]">
+            <div
+              className={
+                orientation === 'landscape'
+                  ? 'aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-[#EAE4D8]'
+                  : 'aspect-[4/5] w-full overflow-hidden rounded-[2px] bg-[#EAE4D8]'
+              }
+            >
+              <img
+                ref={imgRef}
+                key={repBlock.imageUrl}
+                src={repBlock.imageUrl}
+                alt={repBlock.imageAlt}
+                onLoad={(e) => syncOrientation(e.currentTarget)}
+                className="media-zoom h-full w-full object-cover object-top"
+              />
+            </div>
+            <figcaption className="flex items-center justify-between gap-3 px-1 pt-3 pb-0.5 text-[12px] leading-4 text-[#5A6577]">
+              <span className="inline-flex items-center gap-2 font-medium text-[#142438]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#B98256]" aria-hidden="true" />
+                Student Council · Campus Care
+              </span>
+              <span className="truncate text-[11px] uppercase tracking-[0.8px] text-[#83542C]">
+                Direct Advocacy
+              </span>
+            </figcaption>
           </figure>
         </motion.div>
 
-        <motion.div variants={fadeUp} className="order-1 flex flex-col gap-6 lg:order-2 lg:col-span-6">
+        <motion.div variants={fadeUp} className="order-1 flex flex-col gap-6 lg:order-2 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
               {repBlock.eyebrow}
@@ -161,7 +193,7 @@ export function RepresentationSection({
                       <img
                         src={row.image}
                         alt={row.imageAlt}
-                        className="media-zoom h-full w-full object-cover"
+                        className="media-zoom h-full w-full object-cover object-top"
                       />
                     </div>
                     <div>
