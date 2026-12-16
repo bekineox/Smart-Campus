@@ -29,7 +29,6 @@ import { ClubsPresidentSection } from '@/features/landing/components/ClubsPresid
 
 interface ClubsHeroAndDirectoryProps {
   onSelectOrg: (org: StudentOrgProfile) => void;
-  onOpenRegister: () => void;
 }
 
 const DEFAULT_CLUBS_HERO = {
@@ -304,10 +303,7 @@ function DirectoryClubRow({
   );
 }
 
-export function ClubsHeroAndDirectory({
-  onSelectOrg,
-  onOpenRegister,
-}: ClubsHeroAndDirectoryProps) {
+export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProps) {
   const reduceMotion = useReducedMotion();
   const { clubs: liveClubs } = useUnionContent();
   const clubsHero = useUnionBlock('community-clubs', 'hero', DEFAULT_CLUBS_HERO);
@@ -453,13 +449,6 @@ export function ClubsHeroAndDirectory({
               >
                 Explore Clubs
               </a>
-              <button
-                type="button"
-                onClick={onOpenRegister}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#F4F0E8] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-white transition-colors duration-150 hover:bg-white hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
-              >
-                Register a Club
-              </button>
             </motion.div>
           </motion.div>
 
@@ -502,7 +491,7 @@ export function ClubsHeroAndDirectory({
       </section>
 
       {/* Clubs & Societies President Compact Strip */}
-      <ClubsPresidentSection onOpenRegister={onOpenRegister} />
+      <ClubsPresidentSection />
 
       {/* B & C. Club Discovery + Directory (Warm Ivory) */}
       <section

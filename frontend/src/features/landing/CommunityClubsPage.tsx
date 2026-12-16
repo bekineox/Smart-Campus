@@ -5,17 +5,13 @@ import { MotionConfig } from 'framer-motion';
 import { LandingHeader } from '@/features/landing/components/LandingHeader';
 import { ClubsHeroAndDirectory } from '@/features/landing/components/ClubsHeroAndDirectory';
 import { ClubsMembershipAndCta } from '@/features/landing/components/ClubsMembershipAndCta';
-import {
-  OrganizationProfileModal,
-  RegisterClubModal,
-} from '@/features/landing/components/ClubsModals';
+import { OrganizationProfileModal } from '@/features/landing/components/ClubsModals';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
 import { UnionContentProvider } from '@/features/landing/useUnionContent';
 import type { StudentOrgProfile } from '@/features/landing/clubs-data';
 
 export function CommunityClubsPage() {
   const [selectedOrg, setSelectedOrg] = useState<StudentOrgProfile | null>(null);
-  const [registerOpen, setRegisterOpen] = useState(false);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -24,15 +20,11 @@ export function CommunityClubsPage() {
           <LandingHeader activePage="community-clubs" />
 
           <main>
-            <ClubsHeroAndDirectory
-              onSelectOrg={(org) => setSelectedOrg(org)}
-              onOpenRegister={() => setRegisterOpen(true)}
-            />
-            <ClubsMembershipAndCta onOpenRegister={() => setRegisterOpen(true)} />
+            <ClubsHeroAndDirectory onSelectOrg={(org) => setSelectedOrg(org)} />
+            <ClubsMembershipAndCta />
           </main>
 
           <OrganizationProfileModal org={selectedOrg} onClose={() => setSelectedOrg(null)} />
-          <RegisterClubModal isOpen={registerOpen} onClose={() => setRegisterOpen(false)} />
 
           <LandingFooter />
         </div>

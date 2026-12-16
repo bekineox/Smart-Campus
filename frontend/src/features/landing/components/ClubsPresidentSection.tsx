@@ -9,17 +9,12 @@ const DEFAULT_CLUBS_PRESIDENT = {
   eyebrow: 'Clubs & Societies President',
   headline: 'Student Union Clubs & Societies Coordinator',
   subheadline: 'Main Campus · Student Union Annex Room 104 · clubs@amu.edu.et',
-  body: 'Overseeing all chartered student clubs, societies, cultural ensembles, and campus volunteer networks across Arba Minch University—supporting charter approvals, activity grants, and student onboarding.',
-  ctaLabel: 'Register a New Club',
+  body: 'Overseeing all chartered student clubs, societies, cultural ensembles, and campus volunteer networks across Arba Minch University—supporting activity grants, compliance, and student onboarding.',
   imageUrl: '/images/union/representation-assembly.jpg',
   imageAlt: 'President of Arba Minch University Student Clubs and Societies',
 };
 
-interface ClubsPresidentSectionProps {
-  onOpenRegister: () => void;
-}
-
-export function ClubsPresidentSection({ onOpenRegister }: ClubsPresidentSectionProps) {
+export function ClubsPresidentSection() {
   const reduceMotion = useReducedMotion();
   const clubsPresident = useUnionBlock(
     'community-clubs',
@@ -77,14 +72,7 @@ export function ClubsPresidentSection({ onOpenRegister }: ClubsPresidentSectionP
               {clubsPresident.body}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <button
-                type="button"
-                onClick={onOpenRegister}
-                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] bg-white px-5 py-2.5 text-[13px] leading-4 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-              >
-                {clubsPresident.ctaLabel || 'Propose a New Club'}
-              </button>
+            <div className="pt-1">
               <a
                 href="#club-discovery"
                 className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#83542C] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#142438]"

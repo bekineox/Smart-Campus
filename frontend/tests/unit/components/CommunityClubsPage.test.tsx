@@ -19,7 +19,7 @@ beforeAll(() => {
 });
 
 describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
-  it('renders hero, breadcrumb, directory, featured orgs, membership steps, and registration CTA', () => {
+  it('renders hero, breadcrumb, directory, featured orgs, and membership steps without online club charter registration', () => {
     render(<CommunityClubsPage />);
 
     expect(
@@ -40,8 +40,14 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
       screen.getByRole('heading', { name: /Your next community starts here\./i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /Have an idea for a new community\?/i })
-    ).toBeInTheDocument();
+      screen.queryByRole('heading', { name: /Have an idea for a new community\?/i })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Register a Club/i })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Register Your Organization/i })
+    ).not.toBeInTheDocument();
   });
 
   it('filters clubs by category pill, department, status, search, and resets empty state', () => {
@@ -139,27 +145,6 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
     } finally {
       vi.unstubAllGlobals();
     }
-  });
-
-  it('opens RegisterClubModal and submits new organization proposal', () => {
-    render(<CommunityClubsPage />);
-
-    fireEvent.click(screen.getByRole('button', { name: /Register a Club/i }));
-    expect(
-      screen.getByRole('heading', { name: /Register a Student Organization/i })
-    ).toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText(/Proposed Organization Name/i), {
-      target: { value: 'AMU Renewable Energy Society' },
-    });
-    fireEvent.change(screen.getByLabelText(/Mission & Planned Activities/i), {
-      target: { value: 'Student solar design workshops and campus audits.' },
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: /Submit Proposal/i }));
-    expect(
-      screen.getByText('Proposal received for Student Union review.')
-    ).toBeInTheDocument();
   });
 
   it('supports Cards/List layout toggle and accurately categorizes 12 live+static clubs', async () => {
