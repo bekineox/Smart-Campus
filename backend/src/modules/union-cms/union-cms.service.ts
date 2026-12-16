@@ -46,7 +46,7 @@ export class UnionCmsService {
     if (
       oldPublicId &&
       oldPublicId !== nextPublicId &&
-      oldPublicId.startsWith('smart-campus/union/')
+      this.cloudinaryService.isValidUnionMediaPublicId(oldPublicId)
     ) {
       await this.cloudinaryService.deleteAsset(oldPublicId, resourceType);
     }
@@ -394,11 +394,16 @@ export class UnionCmsService {
     body: { imageUrl?: unknown; publicId?: unknown } | undefined,
     req: Request,
   ) {
-    const explicitPublicId =
-      typeof body?.publicId === 'string' &&
-      body.publicId.startsWith('smart-campus/union/')
-        ? body.publicId.trim()
-        : null;
+    const rawPublicId = typeof body?.publicId === 'string' ? body.publicId.trim() : '';
+    const explicitPublicId = rawPublicId
+      ? this.cloudinaryService.normalizeUnionMediaPublicId(rawPublicId)
+      : null;
+    if (rawPublicId && !explicitPublicId) {
+      throw new BadRequestException(
+        'Valid Union Studio asset URL or publicId is required.',
+      );
+    }
+
     const parsedFromUrl =
       typeof body?.imageUrl === 'string'
         ? this.cloudinaryService.extractUnionMediaPublicId(body.imageUrl.trim())

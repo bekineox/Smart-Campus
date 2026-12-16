@@ -2,6 +2,34 @@ import { z } from 'zod';
 
 const optionalTrimmed = (max: number) => z.string().trim().max(max).nullable().optional();
 
+export const UNION_MEDIA_FOLDER_PREFIX = 'smart-campus/union/';
+
+export function isValidUnionMediaPublicId(value: string): boolean {
+  const trimmed = value.trim();
+  if (
+    !trimmed.startsWith(UNION_MEDIA_FOLDER_PREFIX) ||
+    trimmed.length <= UNION_MEDIA_FOLDER_PREFIX.length ||
+    trimmed.length > 300
+  ) {
+    return false;
+  }
+  if (!/^[a-zA-Z0-9._/-]+$/.test(trimmed)) {
+    return false;
+  }
+  return !trimmed.split('/').some((seg) => seg === '' || seg === '.' || seg === '..');
+}
+
+const optionalUnionPublicId = z
+  .string()
+  .trim()
+  .max(300)
+  .refine(
+    (val) => val.length === 0 || isValidUnionMediaPublicId(val),
+    'Media publicId must be a valid smart-campus/union/ asset identifier',
+  )
+  .nullable()
+  .optional();
+
 const urlOrLocalPath = z
   .string()
   .trim()
@@ -24,9 +52,21 @@ export const PageBlockUpsertSchema = z.object({
   secondaryCtaLabel: optionalTrimmed(80),
   secondaryCtaHref: optionalTrimmed(240),
   imageUrl: urlOrLocalPath.nullable().optional(),
-  imagePublicId: optionalTrimmed(300),
+  imagePublicId: optionalUnionPublicId,
   imageAlt: optionalTrimmed(240),
-  metaJson: z.record(z.string(), z.unknown()).nullable().optional(),
+  metaJson: z
+    .record(z.string(), z.unknown())
+    .refine((meta) => {
+      const videoPublicId = meta.videoPublicId;
+      return (
+        videoPublicId === undefined ||
+        videoPublicId === null ||
+        videoPublicId === '' ||
+        (typeof videoPublicId === 'string' && isValidUnionMediaPublicId(videoPublicId))
+      );
+    }, 'Video publicId must be a valid smart-campus/union/ asset identifier')
+    .nullable()
+    .optional(),
 });
 
 export type PageBlockUpsertDto = z.infer<typeof PageBlockUpsertSchema>;
@@ -41,7 +81,7 @@ export const NewsPostUpsertSchema = z.object({
   readTime: z.string().trim().min(2).max(30).default('3 min read'),
   authorUnit: z.string().trim().min(2).max(120).default('AMU Student Union'),
   imageUrl: urlOrLocalPath,
-  imagePublicId: optionalTrimmed(300),
+  imagePublicId: optionalUnionPublicId,
   imageAlt: z.string().trim().min(3).max(240),
   featured: z.boolean().default(false),
   published: z.boolean().default(true),
@@ -77,7 +117,7 @@ export const ActivityUpsertSchema = z.object({
   requirements: z.string().trim().min(4).max(400),
   speakers: z.string().trim().min(2).max(300),
   imageUrl: urlOrLocalPath,
-  imagePublicId: optionalTrimmed(300),
+  imagePublicId: optionalUnionPublicId,
   imageAlt: z.string().trim().min(3).max(240),
   featured: z.boolean().default(false),
   displayMode: z.enum(['row', 'compact']).default('row'),
@@ -99,7 +139,7 @@ export const ClubUpsertSchema = z.object({
   description: z.string().trim().min(10).max(1500),
   leadContact: z.string().trim().min(3).max(140),
   imageUrl: urlOrLocalPath,
-  imagePublicId: optionalTrimmed(300),
+  imagePublicId: optionalUnionPublicId,
   imageAlt: z.string().trim().min(3).max(240),
   featured: z.boolean().default(false),
   published: z.boolean().default(true),
@@ -113,7 +153,7 @@ export const LeaderUpsertSchema = z.object({
   campus: z.string().trim().min(2).max(80),
   bio: z.string().trim().min(10).max(1200),
   photoUrl: urlOrLocalPath,
-  photoPublicId: optionalTrimmed(300),
+  photoPublicId: optionalUnionPublicId,
   displayOrder: z.number().int().min(0).max(200).default(0),
   isActive: z.boolean().default(true),
 });

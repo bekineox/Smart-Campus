@@ -1,6 +1,10 @@
 import { BadRequestException, HttpException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import type { AuthenticatedUser } from '@smart-campus/shared';
+import {
+  NewsPostUpsertSchema,
+  PageBlockUpsertSchema,
+  type AuthenticatedUser,
+} from '@smart-campus/shared';
 import { AuditService } from '../src/common/services/audit.service';
 import { CloudinaryService } from '../src/common/services/cloudinary.service';
 import { IssueDiscoveryService } from '../src/modules/issues/issue-discovery.service';
@@ -243,5 +247,94 @@ describe('UnionCms & Public Modules', () => {
       signature: 'sig-abc123',
       resourceType: 'video',
     });
+  });
+
+  it('rejects traversal publicIds in deleteMedia, cleanupReplacedMedia, and Union CMS schemas', async () => {
+    const cloudinary = new CloudinaryService();
+    const deleteImageSpy = jest.spyOn(cloudinary, 'deleteImage').mockResolvedValue(undefined);
+    const deleteAssetSpy = jest.spyOn(cloudinary, 'deleteAsset').mockResolvedValue(undefined);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        UnionCmsService,
+        {
+          provide: PrismaService,
+          useValue: {
+            unionNewsPost: {
+              findUnique: jest.fn().mockResolvedValue({
+                id: 'news-legacy-1',
+                imagePublicId: 'smart-campus/union/../issues/legacy-secret',
+              }),
+              delete: jest.fn().mockResolvedValue({ id: 'news-legacy-1' }),
+            },
+          },
+        },
+        { provide: CloudinaryService, useValue: cloudinary },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(UnionCmsService);
+    const req = { headers: {}, ip: '127.0.0.1' } as never;
+
+    for (const badId of [
+      'smart-campus/union/../issues/secret',
+      'smart-campus/union/../comments/user-1/pic',
+      'smart-campus/union/./hero',
+      'smart-campus/union//hero',
+      'smart-campus/issues/secret',
+    ]) {
+      await expect(service.deleteMedia(adminUser, { publicId: badId }, req)).rejects.toThrow(
+        BadRequestException,
+      );
+    }
+
+    // Even if paired with a valid imageUrl, an invalid publicId must be rejected
+    await expect(
+      service.deleteMedia(
+        adminUser,
+        {
+          publicId: 'smart-campus/union/../issues/secret',
+          imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/union/hero.jpg',
+        },
+        req,
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(deleteImageSpy).not.toHaveBeenCalled();
+
+    // Valid Union Studio publicId succeeds
+    const ok = await service.deleteMedia(
+      adminUser,
+      { publicId: 'smart-campus/union/hero-banner' },
+      req,
+    );
+    expect(ok).toEqual({ deleted: true, publicId: 'smart-campus/union/hero-banner' });
+    expect(deleteImageSpy).toHaveBeenCalledWith('smart-campus/union/hero-banner');
+
+    // Legacy/tampered DB imagePublicId outside strict smart-campus/union/ is skipped during cleanup
+    await service.deleteResource(adminUser, 'news', 'news-legacy-1', req);
+    expect(deleteAssetSpy).not.toHaveBeenCalled();
+
+    // Schemas reject traversal publicIds on upsert payloads
+    expect(
+      NewsPostUpsertSchema.safeParse({
+        title: 'Valid Headline',
+        summary: 'Valid summary paragraph here.',
+        category: 'News',
+        dateLabel: 'Dec 16, 2026',
+        imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/smart-campus/union/hero.jpg',
+        imagePublicId: 'smart-campus/union/../issues/secret',
+        imageAlt: 'Hero alt',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      PageBlockUpsertSchema.safeParse({
+        pageKey: 'home',
+        sectionKey: 'hero',
+        metaJson: { videoPublicId: 'smart-campus/union/../issues/video' },
+      }).success,
+    ).toBe(false);
   });
 });

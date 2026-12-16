@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { v2 as cloudinary } from 'cloudinary';
+import {
+  isValidUnionMediaPublicId as isSharedValidUnionPublicId,
+  UNION_MEDIA_FOLDER_PREFIX,
+} from '@smart-campus/shared';
 import { UploadValidationError } from '../utils/upload-validation';
 
 export interface CloudinaryUploadResult {
@@ -214,6 +218,34 @@ export class CloudinaryService {
     }
   }
 
+  private normalizeFolderPublicId(
+    publicId: string | null | undefined,
+    folderMarker: string,
+  ): string | null {
+    if (!publicId || typeof publicId !== 'string') return null;
+    const trimmed = publicId.trim();
+    if (!trimmed.startsWith(folderMarker) || trimmed.length <= folderMarker.length) {
+      return null;
+    }
+    if (!/^[a-zA-Z0-9._/-]+$/.test(trimmed)) {
+      return null;
+    }
+    if (trimmed.split('/').some((seg) => seg === '' || seg === '.' || seg === '..')) {
+      return null;
+    }
+    return trimmed;
+  }
+
+  normalizeUnionMediaPublicId(publicId?: string | null): string | null {
+    if (!publicId || typeof publicId !== 'string') return null;
+    const trimmed = publicId.trim();
+    return isSharedValidUnionPublicId(trimmed) ? trimmed : null;
+  }
+
+  isValidUnionMediaPublicId(publicId?: string | null): boolean {
+    return this.normalizeUnionMediaPublicId(publicId) !== null;
+  }
+
   private extractFolderPublicId(
     imageUrl: string | null | undefined,
     folderMarker: string,
@@ -261,14 +293,7 @@ export class CloudinaryService {
       const lastDot = assetPath.lastIndexOf('.');
       const publicId = lastDot > lastSlash ? assetPath.slice(0, lastDot) : assetPath;
 
-      if (!publicId.startsWith(folderMarker) || publicId.length <= folderMarker.length) {
-        return null;
-      }
-      if (!/^[a-zA-Z0-9._/-]+$/.test(publicId) || publicId.endsWith('/') || publicId.endsWith('.')) {
-        return null;
-      }
-
-      return publicId;
+      return this.normalizeFolderPublicId(publicId, folderMarker);
     } catch {
       return null;
     }
@@ -279,7 +304,7 @@ export class CloudinaryService {
   }
 
   extractUnionMediaPublicId(imageUrl?: string | null): string | null {
-    return this.extractFolderPublicId(imageUrl, 'smart-campus/union/');
+    return this.extractFolderPublicId(imageUrl, UNION_MEDIA_FOLDER_PREFIX);
   }
 
   resolveImageUploadError(
