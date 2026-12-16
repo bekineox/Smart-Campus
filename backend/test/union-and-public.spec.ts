@@ -109,6 +109,64 @@ describe('UnionCms & Public Modules', () => {
             unionActivity: {
               findFirst: jest.fn().mockResolvedValue(null),
             },
+            unionActivityRegistration: {
+              findFirst: jest
+                .fn()
+                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce({
+                  id: 'areg-1',
+                  activityTitle: 'Nech Sar Student Culture & Ideas Festival',
+                  status: 'REGISTERED',
+                }),
+              create: jest.fn().mockResolvedValue({
+                id: 'areg-1',
+                activityTitle: 'Nech Sar Student Culture & Ideas Festival',
+                status: 'REGISTERED',
+              }),
+            },
+            unionNewsletterSubscriber: {
+              findUnique: jest
+                .fn()
+                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce({
+                  id: 'sub-1',
+                  email: 'student@amu.edu.et',
+                  status: 'SUBSCRIBED',
+                  unsubscribeToken: 'tok-active-1234567890',
+                })
+                .mockResolvedValueOnce({
+                  id: 'sub-2',
+                  email: 'alumni@amu.edu.et',
+                  status: 'UNSUBSCRIBED',
+                  unsubscribeToken: 'tok-old-1234567890',
+                })
+                .mockResolvedValueOnce({
+                  id: 'sub-1',
+                  email: 'student@amu.edu.et',
+                  status: 'SUBSCRIBED',
+                  unsubscribeToken: 'tok-active-1234567890',
+                })
+                .mockResolvedValueOnce(null),
+              create: jest.fn().mockResolvedValue({
+                id: 'sub-1',
+                email: 'student@amu.edu.et',
+                status: 'SUBSCRIBED',
+                unsubscribeToken: 'tok-new-1234567890',
+              }),
+              update: jest
+                .fn()
+                .mockResolvedValueOnce({
+                  id: 'sub-2',
+                  email: 'alumni@amu.edu.et',
+                  status: 'SUBSCRIBED',
+                  unsubscribeToken: 'tok-reactivated-123456',
+                })
+                .mockResolvedValueOnce({
+                  id: 'sub-1',
+                  email: 'student@amu.edu.et',
+                  status: 'UNSUBSCRIBED',
+                }),
+            },
           },
         },
         {
@@ -145,6 +203,37 @@ describe('UnionCms & Public Modules', () => {
       }),
     ).rejects.toThrow(NotFoundException);
 
+    // Built-in home/editorial event with activityTitle persists even without a DB UnionActivity row
+    const builtInActReg = await service.submitUnionIntake({
+      kind: 'activity-registration',
+      activitySlugOrId: 'nech-sar-culture-ideas-festival',
+      activityTitle: 'Nech Sar Student Culture & Ideas Festival',
+      studentName: 'Abebe Bikila',
+      studentIdCode: 'nsr/001/15',
+      campus: 'Main Campus',
+    });
+    expect(builtInActReg).toEqual({
+      id: 'areg-1',
+      activityTitle: 'Nech Sar Student Culture & Ideas Festival',
+      status: 'REGISTERED',
+      alreadyRegistered: false,
+    });
+
+    const dupActReg = await service.submitUnionIntake({
+      kind: 'activity-registration',
+      activitySlugOrId: 'nech-sar-culture-ideas-festival',
+      activityTitle: 'Nech Sar Student Culture & Ideas Festival',
+      studentName: 'Abebe Bikila',
+      studentIdCode: 'NSR/001/15',
+      campus: 'Main Campus',
+    });
+    expect(dupActReg).toEqual({
+      id: 'areg-1',
+      activityTitle: 'Nech Sar Student Culture & Ideas Festival',
+      status: 'REGISTERED',
+      alreadyRegistered: true,
+    });
+
     const clubReg = await service.submitUnionIntake({
       kind: 'club-registration',
       clubIdOrSlug: 'eng-innovation',
@@ -171,6 +260,56 @@ describe('UnionCms & Public Modules', () => {
         yearLevel: '3rd Year',
       }),
     ).rejects.toThrow(BadRequestException);
+
+    // Newsletter subscription: new, duplicate active, reactivation, and unsubscribe
+    const newSub = await service.submitUnionIntake({
+      kind: 'newsletter-subscribe',
+      email: 'STUDENT@AMU.EDU.ET',
+      source: 'news-archive',
+    });
+    expect(newSub).toEqual({
+      id: 'sub-1',
+      email: 'student@amu.edu.et',
+      status: 'SUBSCRIBED',
+      alreadySubscribed: false,
+      unsubscribeToken: 'tok-new-1234567890',
+    });
+
+    const dupSub = await service.submitUnionIntake({
+      kind: 'newsletter-subscribe',
+      email: 'student@amu.edu.et',
+    });
+    expect(dupSub).toEqual({
+      id: 'sub-1',
+      email: 'student@amu.edu.et',
+      status: 'SUBSCRIBED',
+      alreadySubscribed: true,
+      unsubscribeToken: 'tok-active-1234567890',
+    });
+
+    const reactivatedSub = await service.submitUnionIntake({
+      kind: 'newsletter-subscribe',
+      email: 'alumni@amu.edu.et',
+    });
+    expect(reactivatedSub).toEqual({
+      id: 'sub-2',
+      email: 'alumni@amu.edu.et',
+      status: 'SUBSCRIBED',
+      alreadySubscribed: false,
+      reactivated: true,
+      unsubscribeToken: 'tok-reactivated-123456',
+    });
+
+    const unsub = await service.unsubscribeNewsletter('tok-active-1234567890');
+    expect(unsub).toEqual({
+      email: 'student@amu.edu.et',
+      status: 'UNSUBSCRIBED',
+      alreadyUnsubscribed: false,
+    });
+
+    await expect(
+      service.unsubscribeNewsletter('missing-token-123456'),
+    ).rejects.toThrow(NotFoundException);
   });
 
   it('validates and uploads Union Studio hero videos via Cloudinary', async () => {

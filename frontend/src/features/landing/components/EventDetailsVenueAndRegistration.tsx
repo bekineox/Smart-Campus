@@ -42,6 +42,7 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
         body: JSON.stringify({
           kind: 'activity-registration',
           activitySlugOrId: event.slug,
+          activityTitle: event.title,
           studentName: cleanedName,
           studentIdCode: cleanedId,
           campus,

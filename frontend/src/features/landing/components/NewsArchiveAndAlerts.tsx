@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Mail, RotateCcw, Search } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Mail, RotateCcw, Search } from 'lucide-react';
 import { NEWS_ARTICLES, NEWS_CATEGORIES } from '../news-data';
 import { mergeNewsWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
 
@@ -13,6 +13,15 @@ const DEFAULT_NEWS_ARCHIVE = {
   body: 'Receive verified council resolutions, grant deadlines, and campus facility alerts in one concise weekly summary.',
 };
 
+interface SubscriptionFeedback {
+  email: string;
+  message: string;
+  unsubscribeToken: string | null;
+  unsubscribed?: boolean;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function NewsArchiveAndAlerts() {
   const { news: liveNews } = useUnionContent();
   const archiveBlock = useUnionBlock('news', 'archive', DEFAULT_NEWS_ARCHIVE);
@@ -20,7 +29,10 @@ export function NewsArchiveAndAlerts() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [emailInput, setEmailInput] = useState('');
-  const [subscribedMsg, setSubscribedMsg] = useState<string | null>(null);
+  const [isSubscribing, setIsSubscribing] = useState(false);
+  const [isUnsubscribing, setIsUnsubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
+  const [subscription, setSubscription] = useState<SubscriptionFeedback | null>(null);
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -40,14 +52,108 @@ export function NewsArchiveAndAlerts() {
     setSelectedCategory('all');
   };
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = emailInput.trim();
-    if (!cleaned) return;
-    setSubscribedMsg(
-      `Subscribed ${cleaned} to the weekly AMU Student Union Dispatch summary.`
-    );
-    setEmailInput('');
+    if (isSubscribing) return;
+
+    const cleaned = emailInput.trim().toLowerCase();
+    if (!cleaned || !EMAIL_PATTERN.test(cleaned)) {
+      setSubscribeError('Please enter a valid university or personal email address.');
+      return;
+    }
+
+    setSubscribeError(null);
+    setSubscription(null);
+    setIsSubscribing(true);
+
+    try {
+      const res = await fetch('/api/public/union-intake', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          kind: 'newsletter-subscribe',
+          email: cleaned,
+          source: 'news-archive',
+        }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        message?: string;
+        errors?: Array<{ message?: string }>;
+        email?: string;
+        alreadySubscribed?: boolean;
+        reactivated?: boolean;
+        unsubscribeToken?: string | null;
+      };
+
+      if (!res.ok) {
+        const fieldError = Array.isArray(payload.errors)
+          ? payload.errors[0]?.message
+          : undefined;
+        throw new Error(
+          fieldError || payload.message || 'Unable to subscribe right now. Please try again.',
+        );
+      }
+
+      const resolvedEmail = payload.email || cleaned;
+      const message = payload.alreadySubscribed
+        ? `${resolvedEmail} is already subscribed to the weekly AMU Student Union Dispatch.`
+        : payload.reactivated
+          ? `Welcome back! Re-subscribed ${resolvedEmail} to the weekly AMU Student Union Dispatch summary.`
+          : `Subscribed ${resolvedEmail} to the weekly AMU Student Union Dispatch summary.`;
+
+      setSubscription({
+        email: resolvedEmail,
+        message,
+        unsubscribeToken: payload.unsubscribeToken ?? null,
+        unsubscribed: false,
+      });
+      setEmailInput('');
+    } catch (err) {
+      setSubscribeError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to subscribe right now. Please try again.',
+      );
+    } finally {
+      setIsSubscribing(false);
+    }
+  };
+
+  const handleUnsubscribe = async () => {
+    if (!subscription?.unsubscribeToken || isUnsubscribing) return;
+    setSubscribeError(null);
+    setIsUnsubscribing(true);
+
+    try {
+      const res = await fetch('/api/public/newsletter/unsubscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: subscription.unsubscribeToken }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as { message?: string };
+      if (!res.ok) {
+        throw new Error(payload.message || 'Unable to unsubscribe right now.');
+      }
+
+      setSubscription((prev) =>
+        prev
+          ? {
+              ...prev,
+              message: `Unsubscribed ${prev.email} from the weekly AMU Student Union Dispatch.`,
+              unsubscribeToken: null,
+              unsubscribed: true,
+            }
+          : null,
+      );
+    } catch (err) {
+      setSubscribeError(
+        err instanceof Error ? err.message : 'Unable to unsubscribe right now.',
+      );
+    } finally {
+      setIsUnsubscribing(false);
+    }
   };
 
   return (
@@ -214,7 +320,7 @@ export function NewsArchiveAndAlerts() {
           </div>
 
           <div className="rounded-md border border-[#38485D] bg-[#223146]/70 p-6 lg:col-span-6">
-            <form onSubmit={handleSubscribe} className="flex flex-col gap-3 sm:flex-row">
+            <form onSubmit={handleSubscribe} noValidate className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
                 <label htmlFor="dispatch-email" className="sr-only">
                   University email address
@@ -227,28 +333,57 @@ export function NewsArchiveAndAlerts() {
                   id="dispatch-email"
                   type="email"
                   required
+                  disabled={isSubscribing}
+                  aria-invalid={Boolean(subscribeError)}
                   value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
+                  onChange={(e) => {
+                    setEmailInput(e.target.value);
+                    if (subscribeError) setSubscribeError(null);
+                  }}
                   placeholder="student@amu.edu.et"
-                  className="w-full rounded-md border border-[#38485D] bg-[#142438] py-3 pr-3 pl-9 text-[14px] text-white placeholder:text-[#F4F0E8]/55 focus:border-[#B98256] focus:outline-none"
+                  className="w-full rounded-md border border-[#38485D] bg-[#142438] py-3 pr-3 pl-9 text-[14px] text-white placeholder:text-[#F4F0E8]/55 focus:border-[#B98256] focus:outline-none disabled:opacity-60"
                 />
               </div>
               <button
                 type="submit"
-                className="pressable shrink-0 rounded-md bg-[#B98256] px-6 py-3 text-[14px] font-medium text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer"
+                disabled={isSubscribing}
+                className="pressable inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-[#B98256] px-6 py-3 text-[14px] font-medium text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Subscribe
+                {isSubscribing && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                <span>{isSubscribing ? 'Subscribing...' : 'Subscribe'}</span>
               </button>
             </form>
 
-            {subscribedMsg && (
+            {subscribeError && (
               <p
-                role="status"
-                className="mt-3 inline-flex items-center gap-2 text-[13px] text-[#DEF7E8]"
+                role="alert"
+                className="mt-3 inline-flex items-center gap-2 text-[13px] text-[#FECACA]"
               >
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{subscribedMsg}</span>
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{subscribeError}</span>
               </p>
+            )}
+
+            {subscription && (
+              <div
+                role="status"
+                className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#DEF7E8]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{subscription.message}</span>
+                </span>
+                {subscription.unsubscribeToken && !subscription.unsubscribed && (
+                  <button
+                    type="button"
+                    disabled={isUnsubscribing}
+                    onClick={handleUnsubscribe}
+                    className="text-[12px] font-medium text-[#B98256] underline underline-offset-4 hover:text-white cursor-pointer disabled:opacity-60"
+                  >
+                    {isUnsubscribing ? 'Unsubscribing...' : 'Unsubscribe'}
+                  </button>
+                )}
+              </div>
             )}
 
             <p className="mt-4 border-t border-[#38485D] pt-3 text-[13px] text-[#F4F0E8]/75">

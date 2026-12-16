@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from '@/features/landing/LandingPage';
 
 beforeAll(() => {
@@ -91,7 +91,36 @@ describe('LandingPage (AMU Student Union Editorial Design)', () => {
     expect(screen.getByRole('menuitem', { name: /Scholarships & Internships/i })).toBeInTheDocument();
   });
 
-  it('supports interactive Club Directory drawer and Event registration toggles', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('supports interactive Club Directory drawer and persisted Event registration modal', async () => {
+    const mockFetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.includes('/api/public/union-intake') && init?.method === 'POST') {
+        const body = JSON.parse(String(init.body ?? '{}')) as { activityTitle?: string };
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              id: 'areg-1',
+              activityTitle: body.activityTitle ?? 'Campus Event',
+              status: 'REGISTERED',
+              alreadyRegistered: false,
+            }),
+            { status: 201, headers: { 'Content-Type': 'application/json' } }
+          )
+        );
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ hasLiveData: false, advisories: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      );
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
     render(<LandingPage />);
 
     // Open Club Directory
@@ -107,15 +136,67 @@ describe('LandingPage (AMU Student Union Editorial Design)', () => {
     fireEvent.click(joinButtons[0]);
     expect(screen.getByRole('button', { name: /Interest Saved/i })).toBeInTheDocument();
 
-    // Featured Festival & Upcoming Event RSVP toggles
+    // Featured Festival modal -> persists via POST /api/public/union-intake
     const festivalBtn = screen.getByRole('button', { name: /Register for Festival/i });
     fireEvent.click(festivalBtn);
-    expect(festivalBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: /Registered for Festival/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
 
+    fireEvent.change(screen.getByLabelText(/Full Name/i), {
+      target: { value: 'Abebe Bikila' },
+    });
+    fireEvent.change(screen.getByLabelText(/AMU Student ID/i), {
+      target: { value: 'nsr/0421/16' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Registration/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Registration confirmed for Abebe Bikila \(NSR\/0421\/16 · Main Campus\)\./i)
+      ).toBeInTheDocument();
+    });
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/public/union-intake',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          kind: 'activity-registration',
+          activitySlugOrId: 'nech-sar-culture-ideas-festival',
+          activityTitle: 'Nech Sar Student Culture & Ideas Festival',
+          studentName: 'Abebe Bikila',
+          studentIdCode: 'NSR/0421/16',
+          campus: 'Main Campus',
+        }),
+      })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Done$/i }));
+    const registeredFestivalBtn = screen.getByRole('button', { name: /Registered for Festival/i });
+    expect(registeredFestivalBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Upcoming Event card opens modal and persists registration
     const reserveBtn = screen.getByRole('button', { name: /Reserve Seat/i });
     fireEvent.click(reserveBtn);
-    expect(screen.getByRole('button', { name: /Seat Reserved/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Full Name/i), {
+      target: { value: 'Hanna Tesfaye' },
+    });
+    fireEvent.change(screen.getByLabelText(/AMU Student ID/i), {
+      target: { value: 'nsr/2045/16' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Registration/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Registration confirmed for Hanna Tesfaye \(NSR\/2045\/16 · Main Campus\)\./i)
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Done$/i }));
+    expect(screen.getByRole('button', { name: /Seat Reserved/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
   });
 
   it('links Report an Issue actions directly to Campus Care intake', () => {

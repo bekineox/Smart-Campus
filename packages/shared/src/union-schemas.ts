@@ -177,10 +177,11 @@ export const OpportunityUpsertSchema = z.object({
 export const PublicActivityRegistrationSchema = z.object({
   kind: z.literal('activity-registration'),
   activitySlugOrId: z.string().trim().min(1).max(140),
+  activityTitle: z.string().trim().min(2).max(180).optional(),
   studentName: z.string().trim().min(2, 'Full name is required').max(120),
   studentIdCode: z.string().trim().min(3, 'AMU Student ID is required').max(60),
   campus: z.string().trim().min(2).max(80),
-  email: z.string().trim().email().max(160).optional(),
+  email: z.string().trim().email('Valid email required').max(160).optional().or(z.literal('')),
 });
 
 export const PublicClubProposalSchema = z.object({
@@ -215,13 +216,31 @@ export const PublicEndorsementRequestSchema = z.object({
   notes: z.string().trim().max(600).optional(),
 });
 
+export const PublicNewsletterSubscribeSchema = z.object({
+  kind: z.literal('newsletter-subscribe'),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid email address')
+    .max(160),
+  source: z.string().trim().min(1).max(60).optional(),
+});
+
+export const PublicNewsletterUnsubscribeSchema = z.object({
+  token: z.string().trim().min(16, 'Invalid unsubscribe token').max(128),
+});
+
 export const PublicUnionIntakeSchema = z.discriminatedUnion('kind', [
   PublicActivityRegistrationSchema,
   PublicClubProposalSchema,
   PublicClubRegistrationSchema,
   PublicEndorsementRequestSchema,
+  PublicNewsletterSubscribeSchema,
 ]);
 
+export type PublicNewsletterSubscribeDto = z.infer<typeof PublicNewsletterSubscribeSchema>;
+export type PublicNewsletterUnsubscribeDto = z.infer<typeof PublicNewsletterUnsubscribeSchema>;
 export type PublicUnionIntakeDto = z.infer<typeof PublicUnionIntakeSchema>;
 
 export const InboxReviewUpdateSchema = z.object({
@@ -230,9 +249,19 @@ export const InboxReviewUpdateSchema = z.object({
     'club-registration',
     'endorsement-request',
     'activity-registration',
+    'newsletter-subscriber',
   ]),
   id: z.string().uuid(),
-  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'COMPLETED', 'REGISTERED', 'CANCELLED']),
+  status: z.enum([
+    'PENDING',
+    'APPROVED',
+    'REJECTED',
+    'COMPLETED',
+    'REGISTERED',
+    'CANCELLED',
+    'SUBSCRIBED',
+    'UNSUBSCRIBED',
+  ]),
   reviewNotes: optionalTrimmed(600),
 });
 

@@ -1,7 +1,19 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, EyeOff, Loader2, Megaphone, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
+import {
+  Download,
+  Eye,
+  EyeOff,
+  Loader2,
+  Mail,
+  Megaphone,
+  Pencil,
+  Plus,
+  Save,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -11,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
+import { downloadCsv, getCsvDateStamp } from '@/lib/csv';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
 import {
   StudioEmptyState,
@@ -46,6 +59,16 @@ interface NewsRecord {
   takeaways: string[];
   bodyParagraphs: string[];
   isBuiltInSample?: boolean;
+}
+
+interface NewsletterSubscriberRecord {
+  id: string;
+  email: string;
+  status: string;
+  source: string;
+  subscribedAt: string;
+  unsubscribedAt?: string | null;
+  createdAt: string;
 }
 
 interface NewsFormState {
@@ -89,6 +112,10 @@ const EMPTY_FORM: NewsFormState = {
 export default function UnionStudioNewsPage() {
   const toast = useToast();
   const [items, setItems] = useState<NewsRecord[]>([]);
+  const [subscribers, setSubscribers] = useState<NewsletterSubscriberRecord[]>([]);
+  const [subscriberSearch, setSubscriberSearch] = useState('');
+  const [subscriberFilter, setSubscriberFilter] = useState<'all' | 'SUBSCRIBED' | 'UNSUBSCRIBED'>('all');
+  const [updatingSubscriberId, setUpdatingSubscriberId] = useState<string | null>(null);
   const [form, setForm] = useState<NewsFormState>(EMPTY_FORM);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
@@ -100,8 +127,16 @@ export default function UnionStudioNewsPage() {
   const loadItems = useCallback(
     async (source: 'initial' | StudioRefreshSource = 'initial') => {
       try {
-        const res = await cmsJsonRequest<{ items: NewsRecord[] }>('/api/union-cms/news');
-        setItems(res.items);
+        const [newsRes, inboxRes] = await Promise.all([
+          cmsJsonRequest<{ items: NewsRecord[] }>('/api/union-cms/news'),
+          cmsJsonRequest<{ newsletterSubscribers?: NewsletterSubscriberRecord[] }>(
+            '/api/union-cms/inbox',
+          ).catch(() => ({ newsletterSubscribers: [] })),
+        ]);
+        setItems(Array.isArray(newsRes.items) ? newsRes.items : []);
+        setSubscribers(
+          Array.isArray(inboxRes.newsletterSubscribers) ? inboxRes.newsletterSubscribers : [],
+        );
       } catch (err) {
         if (source !== 'auto') {
           toast.error(err instanceof Error ? err.message : 'Unable to load dispatches');
@@ -250,6 +285,63 @@ export default function UnionStudioNewsPage() {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const activeSubscriberCount = useMemo(
+    () => subscribers.filter((sub) => sub.status === 'SUBSCRIBED').length,
+    [subscribers],
+  );
+
+  const filteredSubscribers = useMemo(() => {
+    const q = subscriberSearch.trim().toLowerCase();
+    return subscribers.filter((sub) => {
+      if (subscriberFilter !== 'all' && sub.status !== subscriberFilter) return false;
+      if (!q) return true;
+      return (
+        sub.email.toLowerCase().includes(q) ||
+        sub.source.toLowerCase().includes(q)
+      );
+    });
+  }, [subscribers, subscriberSearch, subscriberFilter]);
+
+  const toggleSubscriberStatus = async (sub: NewsletterSubscriberRecord) => {
+    const nextStatus = sub.status === 'SUBSCRIBED' ? 'UNSUBSCRIBED' : 'SUBSCRIBED';
+    setUpdatingSubscriberId(sub.id);
+    try {
+      await cmsJsonRequest('/api/union-cms/inbox', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          inboxType: 'newsletter-subscriber',
+          id: sub.id,
+          status: nextStatus,
+        }),
+      });
+      toast.success(
+        nextStatus === 'SUBSCRIBED'
+          ? `Reactivated ${sub.email}`
+          : `Unsubscribed ${sub.email}`,
+      );
+      await loadItems();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to update subscriber');
+    } finally {
+      setUpdatingSubscriberId(null);
+    }
+  };
+
+  const handleExportSubscribersCsv = () => {
+    if (filteredSubscribers.length === 0) return;
+    downloadCsv(
+      `union-briefing-subscribers-${getCsvDateStamp()}.csv`,
+      ['Email', 'Status', 'Source', 'Subscribed At', 'Unsubscribed At'],
+      filteredSubscribers.map((sub) => [
+        sub.email,
+        sub.status,
+        sub.source,
+        sub.subscribedAt ? sub.subscribedAt.slice(0, 10) : '',
+        sub.unsubscribedAt ? sub.unsubscribedAt.slice(0, 10) : '',
+      ]),
+    );
   };
 
   return (
@@ -606,6 +698,120 @@ export default function UnionStudioNewsPage() {
             </form>
           </section>
         </div>
+
+        {/* Weekly Briefing Subscribers */}
+        <section className="mt-6 rounded-lg border border-border bg-card p-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                Weekly Briefing Subscribers ({activeSubscriberCount} active)
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Students and visitors subscribed on <span className="font-mono">/news</span> to receive weekly AMU Student Union Dispatch summaries.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={filteredSubscribers.length === 0}
+              onClick={handleExportSubscribersCsv}
+            >
+              <Download className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              Export CSV
+            </Button>
+          </div>
+
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="w-full sm:max-w-xs">
+              <StudioSearchInput
+                value={subscriberSearch}
+                onChange={setSubscriberSearch}
+                placeholder="Search subscribers by email..."
+                ariaLabel="Search briefing subscribers"
+              />
+            </div>
+            <StudioSegmentedFilter
+              ariaLabel="Filter briefing subscribers by status"
+              value={subscriberFilter}
+              onChange={setSubscriberFilter}
+              options={[
+                { key: 'all', label: `All (${subscribers.length})` },
+                { key: 'SUBSCRIBED', label: `Active (${activeSubscriberCount})` },
+                {
+                  key: 'UNSUBSCRIBED',
+                  label: `Unsubscribed (${subscribers.length - activeSubscriberCount})`,
+                },
+              ]}
+            />
+          </div>
+
+          {isLoading ? (
+            <StudioListSkeleton rows={3} label="Loading subscribers..." />
+          ) : filteredSubscribers.length === 0 ? (
+            <StudioEmptyState
+              icon={Mail}
+              title={
+                subscribers.length === 0
+                  ? 'No briefing subscribers yet'
+                  : 'No matching subscribers'
+              }
+              description={
+                subscribers.length === 0
+                  ? 'Subscriptions submitted on the public /news page will appear here.'
+                  : 'Adjust your search query or status filter.'
+              }
+            />
+          ) : (
+            <div className="mt-4 divide-y divide-border rounded-md border border-border">
+              {filteredSubscribers.map((sub) => {
+                const isActive = sub.status === 'SUBSCRIBED';
+                const isBusy = updatingSubscriberId === sub.id;
+                return (
+                  <div
+                    key={sub.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium text-foreground">{sub.email}</span>
+                        <span
+                          className={cn(
+                            'rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase',
+                            isActive
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-muted text-muted-foreground',
+                          )}
+                        >
+                          {isActive ? 'Subscribed' : 'Unsubscribed'}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        Source: {sub.source} · Subscribed{' '}
+                        {new Date(sub.subscribedAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={isBusy}
+                      onClick={() => void toggleSubscriberStatus(sub)}
+                    >
+                      {isBusy ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      ) : isActive ? (
+                        'Unsubscribe'
+                      ) : (
+                        'Reactivate'
+                      )}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </PageContainer>
 
       <ConfirmDialog

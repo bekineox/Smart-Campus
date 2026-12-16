@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   Injectable,
@@ -502,27 +503,110 @@ export class PublicService {
           where: {
             OR: [{ id: input.activitySlugOrId }, { slug: input.activitySlugOrId }],
           },
-          select: { id: true, title: true },
+          select: { id: true, slug: true, title: true },
         });
-        if (!activity) {
+        const cleanTitle = input.activityTitle?.trim();
+        if (!activity && !cleanTitle) {
           throw new NotFoundException(
             'Activity is not registered in the live schedule yet.',
           );
         }
 
+        const activitySlug = activity?.slug ?? input.activitySlugOrId;
+        const activityTitle = activity?.title ?? cleanTitle!;
+        const studentIdCode = input.studentIdCode.trim().toUpperCase();
+
+        const existing = await this.prisma.unionActivityRegistration.findFirst({
+          where: {
+            studentIdCode,
+            status: { not: 'CANCELLED' },
+            ...(activity ? { activityId: activity.id } : { activitySlug }),
+          },
+          select: { id: true, activityTitle: true, status: true },
+        });
+
+        if (existing) {
+          return {
+            id: existing.id,
+            activityTitle: existing.activityTitle,
+            status: existing.status,
+            alreadyRegistered: true,
+          };
+        }
+
         const created = await this.prisma.unionActivityRegistration.create({
           data: {
-            activityId: activity.id,
+            activityId: activity?.id ?? null,
+            activitySlug,
+            activityTitle,
             studentName: input.studentName,
-            studentIdCode: input.studentIdCode.toUpperCase(),
+            studentIdCode,
             campus: input.campus,
             email: input.email ? input.email.toLowerCase() : null,
           },
         });
         return {
           id: created.id,
-          activityTitle: activity.title,
+          activityTitle,
           status: 'REGISTERED',
+          alreadyRegistered: false,
+        };
+      }
+
+      if (input.kind === 'newsletter-subscribe') {
+        const normalizedEmail = input.email.trim().toLowerCase();
+        const source = input.source?.trim() || 'news-archive';
+        const existing = await this.prisma.unionNewsletterSubscriber.findUnique({
+          where: { email: normalizedEmail },
+        });
+
+        if (existing) {
+          if (existing.status === 'SUBSCRIBED') {
+            return {
+              id: existing.id,
+              email: existing.email,
+              status: 'SUBSCRIBED',
+              alreadySubscribed: true,
+              unsubscribeToken: existing.unsubscribeToken,
+            };
+          }
+
+          const reactivated = await this.prisma.unionNewsletterSubscriber.update({
+            where: { id: existing.id },
+            data: {
+              status: 'SUBSCRIBED',
+              source,
+              subscribedAt: new Date(),
+              unsubscribedAt: null,
+              unsubscribeToken: randomBytes(24).toString('hex'),
+            },
+          });
+
+          return {
+            id: reactivated.id,
+            email: reactivated.email,
+            status: 'SUBSCRIBED',
+            alreadySubscribed: false,
+            reactivated: true,
+            unsubscribeToken: reactivated.unsubscribeToken,
+          };
+        }
+
+        const created = await this.prisma.unionNewsletterSubscriber.create({
+          data: {
+            email: normalizedEmail,
+            status: 'SUBSCRIBED',
+            source,
+            unsubscribeToken: randomBytes(24).toString('hex'),
+          },
+        });
+
+        return {
+          id: created.id,
+          email: created.email,
+          status: 'SUBSCRIBED',
+          alreadySubscribed: false,
+          unsubscribeToken: created.unsubscribeToken,
         };
       }
 
@@ -554,6 +638,50 @@ export class PublicService {
       };
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof BadRequestException) {
+        throw error;
+      }
+      if (isDatabaseConnectionError(error)) {
+        throw new ServiceUnavailableException(
+          'Union database temporarily unavailable. Please retry shortly.',
+        );
+      }
+      throw error;
+    }
+  }
+
+  async unsubscribeNewsletter(token: string) {
+    try {
+      const existing = await this.prisma.unionNewsletterSubscriber.findUnique({
+        where: { unsubscribeToken: token.trim() },
+      });
+
+      if (!existing) {
+        throw new NotFoundException('Subscription link is invalid or expired.');
+      }
+
+      if (existing.status === 'UNSUBSCRIBED') {
+        return {
+          email: existing.email,
+          status: 'UNSUBSCRIBED',
+          alreadyUnsubscribed: true,
+        };
+      }
+
+      const updated = await this.prisma.unionNewsletterSubscriber.update({
+        where: { id: existing.id },
+        data: {
+          status: 'UNSUBSCRIBED',
+          unsubscribedAt: new Date(),
+        },
+      });
+
+      return {
+        email: updated.email,
+        status: 'UNSUBSCRIBED',
+        alreadyUnsubscribed: false,
+      };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
         throw error;
       }
       if (isDatabaseConnectionError(error)) {

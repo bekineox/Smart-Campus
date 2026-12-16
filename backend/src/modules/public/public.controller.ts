@@ -7,10 +7,14 @@ import {
   Post,
   Query,
   Res,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import type { Response } from 'express';
 import {
+  PublicNewsletterUnsubscribeSchema,
   PublicUnionIntakeSchema,
+  type PublicNewsletterUnsubscribeDto,
   type PublicUnionIntakeDto,
 } from '@smart-campus/shared';
 import { Public } from '../../common/decorators/public.decorator';
@@ -38,11 +42,24 @@ export class PublicController {
     return this.publicService.getUnionContent(pageKey);
   }
 
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @Post('union-intake')
   @HttpCode(HttpStatus.CREATED)
   submitUnionIntake(
     @Body(new ZodValidationPipe(PublicUnionIntakeSchema)) body: PublicUnionIntakeDto,
   ) {
     return this.publicService.submitUnionIntake(body);
+  }
+
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
+  @Post('newsletter/unsubscribe')
+  @HttpCode(HttpStatus.OK)
+  unsubscribeNewsletter(
+    @Body(new ZodValidationPipe(PublicNewsletterUnsubscribeSchema))
+    body: PublicNewsletterUnsubscribeDto,
+  ) {
+    return this.publicService.unsubscribeNewsletter(body.token);
   }
 }

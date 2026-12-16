@@ -421,7 +421,9 @@ model UnionActivity {
 
 model UnionActivityRegistration {
   id            String   @id @default(uuid())
-  activityId    String
+  activityId    String?
+  activitySlug  String
+  activityTitle String
   studentName   String
   studentIdCode String
   campus        String
@@ -429,9 +431,11 @@ model UnionActivityRegistration {
   status        String   @default("REGISTERED")
   createdAt     DateTime @default(now())
 
-  activity UnionActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  activity UnionActivity? @relation(fields: [activityId], references: [id], onDelete: Cascade)
 
   @@index([activityId, createdAt])
+  @@index([activitySlug, createdAt])
+  @@index([status, createdAt])
 }
 
 model UnionClub {
@@ -556,6 +560,20 @@ model UnionEndorsementRequest {
   opportunity UnionOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
 
   @@index([opportunityId, status, createdAt])
+}
+
+model UnionNewsletterSubscriber {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  status           String    @default("SUBSCRIBED")
+  source           String    @default("news-archive")
+  unsubscribeToken String    @unique
+  subscribedAt     DateTime  @default(now())
+  unsubscribedAt   DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, createdAt])
 }
 
 enum AdvisoryAudience {

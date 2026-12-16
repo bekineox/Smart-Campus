@@ -57,12 +57,14 @@ interface ActivityRecord {
 
 interface RegistrationRecord {
   id: string;
+  activitySlug?: string;
+  activityTitle?: string;
   studentName: string;
   studentIdCode: string;
   campus: string;
   status: string;
   createdAt: string;
-  activity: { title: string; dateLabel: string };
+  activity?: { title: string; dateLabel: string } | null;
 }
 
 interface ActivityFormState {
@@ -590,7 +592,8 @@ export default function UnionStudioActivitiesPage() {
                         {reg.studentName} ({reg.studentIdCode})
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {reg.campus} · {reg.activity.title} ({reg.activity.dateLabel})
+                        {reg.campus} · {reg.activity?.title ?? reg.activityTitle ?? reg.activitySlug ?? 'Campus Activity'}
+                        {reg.activity?.dateLabel ? ` (${reg.activity.dateLabel})` : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">

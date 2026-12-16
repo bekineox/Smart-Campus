@@ -181,35 +181,55 @@ export class UnionCmsService {
   }
 
   async getInbox() {
-    const [clubProposals, clubRegistrations, endorsementRequests, activityRegistrations] =
-      await Promise.all([
-        this.prisma.unionClubProposal.findMany({
-          orderBy: [{ createdAt: 'desc' }],
-          take: 100,
-        }),
-        this.prisma.unionClubRegistration.findMany({
-          orderBy: [{ createdAt: 'desc' }],
-          take: 500,
-        }),
-        this.prisma.unionEndorsementRequest.findMany({
-          orderBy: [{ createdAt: 'desc' }],
-          include: { opportunity: { select: { title: true, slug: true } } },
-          take: 100,
-        }),
-        this.prisma.unionActivityRegistration.findMany({
-          orderBy: [{ createdAt: 'desc' }],
-          include: {
-            activity: { select: { title: true, slug: true, dateLabel: true } },
-          },
-          take: 100,
-        }),
-      ]);
+    const [
+      clubProposals,
+      clubRegistrations,
+      endorsementRequests,
+      activityRegistrations,
+      newsletterSubscribers,
+    ] = await Promise.all([
+      this.prisma.unionClubProposal.findMany({
+        orderBy: [{ createdAt: 'desc' }],
+        take: 100,
+      }),
+      this.prisma.unionClubRegistration.findMany({
+        orderBy: [{ createdAt: 'desc' }],
+        take: 500,
+      }),
+      this.prisma.unionEndorsementRequest.findMany({
+        orderBy: [{ createdAt: 'desc' }],
+        include: { opportunity: { select: { title: true, slug: true } } },
+        take: 100,
+      }),
+      this.prisma.unionActivityRegistration.findMany({
+        orderBy: [{ createdAt: 'desc' }],
+        include: {
+          activity: { select: { title: true, slug: true, dateLabel: true } },
+        },
+        take: 100,
+      }),
+      this.prisma.unionNewsletterSubscriber.findMany({
+        orderBy: [{ createdAt: 'desc' }],
+        select: {
+          id: true,
+          email: true,
+          status: true,
+          source: true,
+          subscribedAt: true,
+          unsubscribedAt: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        take: 500,
+      }),
+    ]);
 
     return {
       clubProposals,
       clubRegistrations,
       endorsementRequests,
       activityRegistrations,
+      newsletterSubscribers,
     };
   }
 
@@ -270,6 +290,38 @@ export class UnionCmsService {
         targetType: 'UnionEndorsementRequest',
         targetId: id,
         metadata: { status },
+      });
+      return { item: updated };
+    }
+
+    if (inboxType === 'newsletter-subscriber') {
+      const nextStatus = status === 'UNSUBSCRIBED' ? 'UNSUBSCRIBED' : 'SUBSCRIBED';
+      const updated = await this.prisma.unionNewsletterSubscriber.update({
+        where: { id },
+        data: {
+          status: nextStatus,
+          ...(nextStatus === 'UNSUBSCRIBED'
+            ? { unsubscribedAt: new Date() }
+            : { subscribedAt: new Date(), unsubscribedAt: null }),
+        },
+        select: {
+          id: true,
+          email: true,
+          status: true,
+          source: true,
+          subscribedAt: true,
+          unsubscribedAt: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+      await this.auditService.createAuditLog({
+        req,
+        actor: user,
+        action: 'union.cms.newsletter_subscriber.review',
+        targetType: 'UnionNewsletterSubscriber',
+        targetId: id,
+        metadata: { status: nextStatus },
       });
       return { item: updated };
     }

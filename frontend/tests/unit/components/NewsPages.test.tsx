@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NewsPage } from '@/features/landing/NewsPage';
 import { NewsArticlePage } from '@/features/landing/NewsArticlePage';
 
-beforeAll(() => {
+const mockFetch = vi.fn();
+
+beforeEach(() => {
   if (typeof globalThis.IntersectionObserver === 'undefined') {
     globalThis.IntersectionObserver = class IntersectionObserver {
       readonly root = null;
@@ -18,23 +20,53 @@ beforeAll(() => {
     } as unknown as typeof IntersectionObserver;
   }
 
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(() =>
-      Promise.resolve(
+  mockFetch.mockReset();
+  mockFetch.mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.includes('/api/public/union-intake') && init?.method === 'POST') {
+      const body = JSON.parse(String(init.body ?? '{}')) as { email?: string };
+      return Promise.resolve(
         new Response(
           JSON.stringify({
-            hasLiveData: true,
-            stats: { openCount: 4, resolvedCount: 19, teamsCount: 5, avgResponseLabel: '16m' },
-            categories: [],
-            issues: [],
-            advisories: [],
+            id: 'sub-1',
+            email: body.email ?? 'dawit.kebede@amu.edu.et',
+            status: 'SUBSCRIBED',
+            alreadySubscribed: false,
+            unsubscribeToken: 'tok-1234567890abcdef',
+          }),
+          { status: 201, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    }
+
+    if (url.includes('/api/public/newsletter/unsubscribe') && init?.method === 'POST') {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            email: 'dawit.kebede@amu.edu.et',
+            status: 'UNSUBSCRIBED',
+            alreadyUnsubscribed: false,
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         )
+      );
+    }
+
+    return Promise.resolve(
+      new Response(
+        JSON.stringify({
+          hasLiveData: true,
+          stats: { openCount: 4, resolvedCount: 19, teamsCount: 5, avgResponseLabel: '16m' },
+          categories: [],
+          issues: [],
+          advisories: [],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
       )
-    )
-  );
+    );
+  });
+
+  vi.stubGlobal('fetch', mockFetch);
 });
 
 describe('NewsPage (/news)', () => {
@@ -64,7 +96,7 @@ describe('NewsPage (/news)', () => {
     });
   });
 
-  it('filters dispatches by category and search, resets empty state, and handles briefing subscription', () => {
+  it('filters dispatches by category and search, resets empty state, and persists briefing subscription', async () => {
     render(<NewsPage />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Research & Makerspace' }));
@@ -83,13 +115,53 @@ describe('NewsPage (/news)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Show All Dispatches/i }));
     expect(screen.getByText('Showing 6 dispatches')).toBeInTheDocument();
 
+    // Rejects invalid email locally without calling backend
     fireEvent.change(screen.getByLabelText(/University email address/i), {
-      target: { value: 'dawit.kebede@amu.edu.et' },
+      target: { value: 'not-an-email' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Subscribe/i }));
     expect(
-      screen.getByText(/Subscribed dawit\.kebede@amu\.edu\.et to the weekly AMU Student Union Dispatch/i)
-    ).toBeInTheDocument();
+      screen.getByRole('alert')
+    ).toHaveTextContent(/Please enter a valid university or personal email address\./i);
+
+    // Persists valid email via POST /api/public/union-intake and supports 1-click unsubscribe
+    fireEvent.change(screen.getByLabelText(/University email address/i), {
+      target: { value: 'Dawit.Kebede@amu.edu.et' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Subscribe/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Subscribed dawit\.kebede@amu\.edu\.et to the weekly AMU Student Union Dispatch/i)
+      ).toBeInTheDocument();
+    });
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/public/union-intake',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          kind: 'newsletter-subscribe',
+          email: 'dawit.kebede@amu.edu.et',
+          source: 'news-archive',
+        }),
+      })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Unsubscribe$/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Unsubscribed dawit\.kebede@amu\.edu\.et from the weekly AMU Student Union Dispatch\./i)
+      ).toBeInTheDocument();
+    });
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      '/api/public/newsletter/unsubscribe',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ token: 'tok-1234567890abcdef' }),
+      })
+    );
   });
 });
 
