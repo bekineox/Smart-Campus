@@ -15,7 +15,7 @@ export type ActivityStatus =
   | 'Registration Closed'
   | 'Cancelled';
 
-export type CalendarMonthKey = '2026-12' | '2027-01' | '2027-02';
+export type CalendarMonthKey = '2026-12' | '2027-01' | '2027-02' | (string & {});
 
 export interface ActivitySessionItem {
   time: string;
@@ -442,7 +442,7 @@ export type PastArchiveCategory = 'Cultural' | 'Innovation' | 'Sports' | 'Volunt
 export interface PastArchiveItem {
   id: string;
   title: string;
-  year: '2026' | '2025';
+  year: string;
   dateLabel: string;
   category: PastArchiveCategory;
   summary: string;

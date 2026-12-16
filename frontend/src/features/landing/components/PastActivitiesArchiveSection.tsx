@@ -2,15 +2,19 @@
 
 import React, { useMemo, useState } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
-import { PAST_ARCHIVE_ITEMS, PastArchiveCategory } from '../activities-data';
-import { useUnionBlock } from '../useUnionContent';
+import {
+  CAMPUS_ACTIVITIES,
+  PAST_ARCHIVE_ITEMS,
+  type PastArchiveCategory,
+  type PastArchiveItem,
+} from '../activities-data';
+import { mergeActivitiesWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
 
 const DEFAULT_PAST_ARCHIVE = {
   eyebrow: 'Activity Archive · /activities/past',
   headline: 'Archive of campus life',
 };
 
-const YEARS = ['all', '2026', '2025'] as const;
 const CATEGORIES: readonly ('all' | PastArchiveCategory)[] = [
   'all',
   'Cultural',
@@ -19,15 +23,66 @@ const CATEGORIES: readonly ('all' | PastArchiveCategory)[] = [
   'Volunteering',
 ] as const;
 
+function mapActivityCategoryToArchive(category: string): PastArchiveCategory {
+  const lower = category.toLowerCase();
+  if (lower.includes('sport')) return 'Sports';
+  if (lower.includes('volunteer')) return 'Volunteering';
+  if (
+    lower.includes('tech') ||
+    lower.includes('innov') ||
+    lower.includes('workshop') ||
+    lower.includes('competi')
+  ) {
+    return 'Innovation';
+  }
+  return 'Cultural';
+}
+
+function extractArchiveYear(dateLabel: string): string {
+  const match = dateLabel.match(/\b(20\d{2})\b/);
+  return match ? match[1] : '2026';
+}
+
 export function PastActivitiesArchiveSection() {
+  const { activities: liveActivities } = useUnionContent();
   const archiveBlock = useUnionBlock('activities-past', 'archive', DEFAULT_PAST_ARCHIVE);
   const [searchQuery, setSearchQuery] = useState('');
-  const [yearFilter, setYearFilter] = useState<'all' | '2026' | '2025'>('all');
+  const [yearFilter, setYearFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | PastArchiveCategory>('all');
+
+  const allArchiveItems = useMemo<PastArchiveItem[]>(() => {
+    const mergedActivities = mergeActivitiesWithCms(CAMPUS_ACTIVITIES, liveActivities);
+    const livePast: PastArchiveItem[] = mergedActivities
+      .filter((item) => item.timeframe === 'past')
+      .map((item) => ({
+        id: item.slug,
+        title: item.title,
+        year: extractArchiveYear(item.dateLabel),
+        dateLabel: item.dateLabel,
+        category: mapActivityCategoryToArchive(item.category),
+        summary: item.summary,
+        image: item.image,
+        imageAlt: item.imageAlt,
+      }));
+
+    const seenTitles = new Set(livePast.map((item) => item.title.toLowerCase()));
+    return [
+      ...livePast,
+      ...PAST_ARCHIVE_ITEMS.filter((item) => !seenTitles.has(item.title.toLowerCase())),
+    ];
+  }, [liveActivities]);
+
+  const years = useMemo(() => {
+    const unique = new Set<string>(['2026', '2025']);
+    for (const item of allArchiveItems) {
+      unique.add(item.year);
+    }
+    return ['all', ...Array.from(unique).sort((a, b) => b.localeCompare(a))];
+  }, [allArchiveItems]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PAST_ARCHIVE_ITEMS.filter((item) => {
+    return allArchiveItems.filter((item) => {
       const matchesQuery =
         !q ||
         item.title.toLowerCase().includes(q) ||
@@ -36,7 +91,7 @@ export function PastActivitiesArchiveSection() {
       const matchesCategory = categoryFilter === 'all' || item.category === categoryFilter;
       return matchesQuery && matchesYear && matchesCategory;
     });
-  }, [searchQuery, yearFilter, categoryFilter]);
+  }, [allArchiveItems, searchQuery, yearFilter, categoryFilter]);
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -89,10 +144,10 @@ export function PastActivitiesArchiveSection() {
               <select
                 id="arch-year"
                 value={yearFilter}
-                onChange={(e) => setYearFilter(e.target.value as 'all' | '2026' | '2025')}
+                onChange={(e) => setYearFilter(e.target.value)}
                 className="w-full rounded-md border border-[#E6E2DA] bg-white px-3 py-2 text-[14px] text-[#142438] focus:border-[#B98256] focus:outline-none"
               >
-                {YEARS.map((y) => (
+                {years.map((y) => (
                   <option key={y} value={y}>
                     {y === 'all' ? 'All Years' : y}
                   </option>

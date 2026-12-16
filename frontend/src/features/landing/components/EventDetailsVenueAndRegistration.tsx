@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, CheckCircle2, Compass, Loader2, MapPin } from 'lucide-react';
 import { CAMPUS_ACTIVITIES, CampusActivityItem } from '../activities-data';
+import { mergeActivitiesWithCms, useUnionContent } from '../useUnionContent';
 
 const AMU_CAMPUSES = [
   'Main Campus',
@@ -15,6 +16,7 @@ const AMU_CAMPUSES = [
 ] as const;
 
 export function EventDetailsVenueAndRegistration({ event }: { event: CampusActivityItem }) {
+  const { activities: liveActivities } = useUnionContent();
   const [studentName, setStudentName] = useState('');
   const [studentId, setStudentId] = useState('');
   const [campus, setCampus] = useState<string>('Main Campus');
@@ -23,9 +25,13 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
   const [confirmationPass, setConfirmationPass] = useState<string | null>(null);
   const [directionsOpen, setDirectionsOpen] = useState(false);
 
-  const relatedEvents = CAMPUS_ACTIVITIES.filter(
-    (item) => item.slug !== event.slug && item.timeframe === 'upcoming'
-  ).slice(0, 2);
+  const relatedEvents = useMemo(
+    () =>
+      mergeActivitiesWithCms(CAMPUS_ACTIVITIES, liveActivities)
+        .filter((item) => item.slug !== event.slug && item.timeframe === 'upcoming')
+        .slice(0, 2),
+    [liveActivities, event.slug]
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

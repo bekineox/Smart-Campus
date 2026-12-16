@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { AboutPage } from '@/features/landing/AboutPage';
+import { ActivitiesPage } from '@/features/landing/ActivitiesPage';
+import { EventDetailsPage } from '@/features/landing/EventDetailsPage';
 import { ServiceReportIssuePage } from '@/features/landing/ServiceReportIssuePage';
 import { PastActivitiesPage } from '@/features/landing/PastActivitiesPage';
 import { UnionContentProvider } from '@/features/landing/useUnionContent';
@@ -384,5 +386,119 @@ describe('Public pages live CMS wiring', () => {
       ([url]) => typeof url === 'string' && url.includes('/api/public/union-content')
     );
     expect(calledUnionContent).toBe(false);
+  });
+
+  it('merges live CMS activities into Activities Calendar, Past Activities Archive, and Event Details related events', () => {
+    const liveData = {
+      hasLiveData: true,
+      blocks: [],
+      news: [],
+      clubs: [],
+      leaders: [],
+      opportunities: [],
+      activities: [
+        {
+          id: 'cms-act-1',
+          slug: 'spring-ai-makers-summit-2027',
+          title: 'Spring AI & Makers Summit 2027',
+          shortTitle: 'Spring AI Summit',
+          summary: 'Campus-wide engineering and AI build summit.',
+          overviewParagraph: 'Hands-on student hardware and AI prototypes.',
+          category: 'Workshops & Seminars',
+          statusLabel: 'Registration Open',
+          timeframe: 'upcoming',
+          dateRangeBucket: 'next-month',
+          dateLabel: 'Mar 15, 2027',
+          timeLabel: '10:00 AM – 4:00 PM',
+          venue: 'Engineering Innovation Hall',
+          campusLocation: 'Main Campus',
+          organizer: 'AMU Student Union',
+          contactEmail: 'union@amu.edu.et',
+          participationModel: 'Free registration',
+          objectives: 'Showcase student prototypes',
+          requirements: 'AMU Student ID',
+          speakers: 'Student Makers',
+          imageUrl: '/images/union/acad-cs.jpg',
+          imageAlt: 'Spring AI Summit',
+          featured: false,
+          displayMode: 'row',
+          calendarMonthKey: null,
+          calendarDay: null,
+        },
+        {
+          id: 'cms-act-2',
+          slug: 'archived-rift-valley-symposium-2027',
+          title: 'Archived Rift Valley Water Symposium',
+          shortTitle: 'Water Symposium',
+          summary: 'Recap of student hydrology presentations.',
+          overviewParagraph: 'Archived recap.',
+          category: 'Technology',
+          statusLabel: 'Registration Closed',
+          timeframe: 'past',
+          dateRangeBucket: 'this-month',
+          dateLabel: 'Jan 12, 2027',
+          timeLabel: '2:00 PM – 5:00 PM',
+          venue: 'Senate Hall',
+          campusLocation: 'Main Campus',
+          organizer: 'AMU Student Union',
+          contactEmail: 'union@amu.edu.et',
+          participationModel: 'Open',
+          objectives: 'Share research',
+          requirements: 'None',
+          speakers: 'Hydrology Club',
+          imageUrl: '/images/union/acad-engineering.jpg',
+          imageAlt: 'Water Symposium archive',
+          featured: false,
+          displayMode: 'row',
+          calendarMonthKey: null,
+          calendarDay: null,
+        },
+      ],
+    };
+
+    // 1. Activities Calendar picks up March 2027 from dateLabel "Mar 15, 2027"
+    const { unmount: unmountAct } = render(
+      <UnionContentProvider initialData={liveData}>
+        <ActivitiesPage />
+      </UnionContentProvider>
+    );
+
+    // Step Dec 2026 -> Jan 2027 -> Feb 2027 -> Mar 2027
+    const nextMonthBtn = screen.getByRole('button', { name: 'Next month' });
+    fireEvent.click(nextMonthBtn);
+    fireEvent.click(nextMonthBtn);
+    fireEvent.click(nextMonthBtn);
+    expect(screen.getByRole('heading', { name: 'March 2027' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'March 15, 2027' })).toBeInTheDocument();
+    expect(screen.getAllByText('Spring AI & Makers Summit 2027').length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'List View' }));
+    expect(screen.getAllByText('Spring AI & Makers Summit 2027').length).toBeGreaterThanOrEqual(1);
+    unmountAct();
+
+    // 2. Past Activities Archive merges CMS timeframe === 'past' activities
+    const { unmount: unmountPast } = render(
+      <UnionContentProvider initialData={liveData}>
+        <PastActivitiesPage />
+      </UnionContentProvider>
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Archived Rift Valley Water Symposium' })
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Filter archive by year/i), {
+      target: { value: '2027' },
+    });
+    expect(screen.getByText('Showing 1 past activity')).toBeInTheDocument();
+    unmountPast();
+
+    // 3. Event Details related events includes CMS upcoming activity
+    render(
+      <UnionContentProvider initialData={liveData}>
+        <EventDetailsPage slug="nech-sar-culture-ideas-festival" />
+      </UnionContentProvider>
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Spring AI & Makers Summit 2027' })
+    ).toBeInTheDocument();
   });
 });

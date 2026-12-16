@@ -1,7 +1,12 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityCategory, ActivityStatus, CampusActivityItem } from './activities-data';
+import {
+  ActivityCategory,
+  ActivityStatus,
+  CalendarMonthKey,
+  CampusActivityItem,
+} from './activities-data';
 import { CLUB_DIRECTORY_CATEGORIES, type StudentOrgProfile } from './clubs-data';
 import { NewsArticleItem, NewsCategory } from './news-data';
 import { EligibilityLevel, OpportunityCategory, StudentOpportunityItem } from './services-data';
@@ -469,40 +474,104 @@ export function mergeNewsWithCms(
   return [...mapped, ...defaults.filter((d) => !seen.has(d.slug))];
 }
 
+const MONTH_NAME_TO_NUM: Record<string, number> = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+function resolveActivityCalendarDay(
+  item: LiveActivityRecord,
+  fallback?: CampusActivityItem['calendarDay'],
+): CampusActivityItem['calendarDay'] {
+  if (
+    item.calendarMonthKey &&
+    typeof item.calendarDay === 'number' &&
+    item.calendarDay >= 1 &&
+    item.calendarDay <= 31
+  ) {
+    return {
+      monthKey: item.calendarMonthKey as CalendarMonthKey,
+      day: item.calendarDay,
+    };
+  }
+
+  const match = item.dateLabel.trim().match(/^([A-Za-z]+)\s+(\d{1,2})(?:,?\s*(\d{4}))?/);
+  if (match) {
+    const monthNum = MONTH_NAME_TO_NUM[match[1].toLowerCase()];
+    const day = Number(match[2]);
+    const year = match[3] ? Number(match[3]) : 2026;
+    if (monthNum && day >= 1 && day <= 31) {
+      return {
+        monthKey: `${year}-${String(monthNum).padStart(2, '0')}` as CalendarMonthKey,
+        day,
+      };
+    }
+  }
+
+  return fallback;
+}
+
 export function mergeActivitiesWithCms(
   defaults: readonly CampusActivityItem[],
   live: readonly LiveActivityRecord[]
 ): CampusActivityItem[] {
   if (!live || live.length === 0) return [...defaults];
-  const mapped: CampusActivityItem[] = live.map((item) => ({
-    slug: item.slug,
-    title: item.title,
-    shortTitle: item.shortTitle,
-    summary: item.summary,
-    overviewParagraph: item.overviewParagraph,
-    category: (item.category as ActivityCategory) || 'Cultural Events',
-    status: (item.statusLabel as ActivityStatus) || 'Registration Open',
-    timeframe: item.timeframe === 'past' ? 'past' : 'upcoming',
-    dateRangeBucket:
-      item.dateRangeBucket === 'this-week' || item.dateRangeBucket === 'next-month'
-        ? item.dateRangeBucket
-        : 'this-month',
-    dateLabel: item.dateLabel,
-    timeLabel: item.timeLabel,
-    venue: item.venue,
-    campusLocation: item.campusLocation,
-    organizer: item.organizer,
-    contactEmail: item.contactEmail,
-    participationModel: item.participationModel,
-    objectives: item.objectives,
-    requirements: item.requirements,
-    speakers: item.speakers,
-    image: item.imageUrl,
-    imageAlt: item.imageAlt,
-    featured: item.featured,
-    displayMode: item.displayMode === 'compact' ? 'compact' : 'row',
-    schedule: [],
-  }));
+  const defaultBySlug = new Map(defaults.map((d) => [d.slug, d]));
+  const mapped: CampusActivityItem[] = live.map((item) => {
+    const fallbackItem = defaultBySlug.get(item.slug);
+    return {
+      slug: item.slug,
+      title: item.title,
+      shortTitle: item.shortTitle,
+      summary: item.summary,
+      overviewParagraph: item.overviewParagraph,
+      category: (item.category as ActivityCategory) || 'Cultural Events',
+      status: (item.statusLabel as ActivityStatus) || 'Registration Open',
+      timeframe: item.timeframe === 'past' ? 'past' : 'upcoming',
+      dateRangeBucket:
+        item.dateRangeBucket === 'this-week' || item.dateRangeBucket === 'next-month'
+          ? item.dateRangeBucket
+          : 'this-month',
+      dateLabel: item.dateLabel,
+      timeLabel: item.timeLabel,
+      venue: item.venue,
+      campusLocation: item.campusLocation,
+      organizer: item.organizer,
+      contactEmail: item.contactEmail,
+      participationModel: item.participationModel,
+      objectives: item.objectives,
+      requirements: item.requirements,
+      speakers: item.speakers,
+      image: item.imageUrl,
+      imageAlt: item.imageAlt,
+      featured: item.featured,
+      displayMode: item.displayMode === 'compact' ? 'compact' : 'row',
+      calendarDay: resolveActivityCalendarDay(item, fallbackItem?.calendarDay),
+      schedule: fallbackItem?.schedule ?? [],
+    };
+  });
   const seen = new Set(mapped.map((m) => m.slug));
   return [...mapped, ...defaults.filter((d) => !seen.has(d.slug))];
 }

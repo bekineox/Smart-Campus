@@ -3,18 +3,73 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { CALENDAR_MONTHS, CAMPUS_ACTIVITIES } from '../activities-data';
+import {
+  CALENDAR_MONTHS,
+  CAMPUS_ACTIVITIES,
+  type CalendarMonthConfig,
+  type CalendarMonthKey,
+  type CampusActivityItem,
+} from '../activities-data';
+import { mergeActivitiesWithCms, useUnionContent } from '../useUnionContent';
+
+const MONTH_FORMATTER = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+const MONTH_SHORT_FORMATTER = new Intl.DateTimeFormat('en-US', { month: 'long' });
+
+function buildCalendarMonthConfig(monthKey: string): CalendarMonthConfig | null {
+  const match = monthKey.match(/^(\d{4})-(\d{2})$/);
+  if (!match) return null;
+  const yearNum = Number(match[1]);
+  const monthNum = Number(match[2]);
+  if (!Number.isInteger(yearNum) || !Number.isInteger(monthNum) || monthNum < 1 || monthNum > 12) {
+    return null;
+  }
+  const firstDay = new Date(yearNum, monthNum - 1, 1);
+  const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
+  return {
+    key: monthKey as CalendarMonthKey,
+    label: MONTH_FORMATTER.format(firstDay),
+    monthShort: MONTH_SHORT_FORMATTER.format(firstDay),
+    year: String(yearNum),
+    daysInMonth,
+    leadingEmptyDays: firstDay.getDay(),
+  };
+}
 
 export function ActivitiesCalendarSection() {
+  const { activities: liveActivities } = useUnionContent();
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
   const [monthIndex, setMonthIndex] = useState(0);
   const [selectedDay, setSelectedDay] = useState(18);
 
-  const currentMonth = CALENDAR_MONTHS[monthIndex];
+  const mergedActivities = useMemo(
+    () => mergeActivitiesWithCms(CAMPUS_ACTIVITIES, liveActivities),
+    [liveActivities]
+  );
+
+  const calendarMonths = useMemo(() => {
+    const byKey = new Map<string, CalendarMonthConfig>();
+    for (const m of CALENDAR_MONTHS) {
+      byKey.set(m.key, m);
+    }
+    for (const item of mergedActivities) {
+      if (item.timeframe !== 'upcoming' || !item.calendarDay?.monthKey) continue;
+      const key = item.calendarDay.monthKey;
+      if (!byKey.has(key)) {
+        const dynamicConfig = buildCalendarMonthConfig(key);
+        if (dynamicConfig) {
+          byKey.set(key, dynamicConfig);
+        }
+      }
+    }
+    return Array.from(byKey.values()).sort((a, b) => a.key.localeCompare(b.key));
+  }, [mergedActivities]);
+
+  const safeMonthIndex = monthIndex < calendarMonths.length ? monthIndex : 0;
+  const currentMonth = calendarMonths[safeMonthIndex] ?? CALENDAR_MONTHS[0];
 
   const monthEventsByDay = useMemo(() => {
-    const map = new Map<number, typeof CAMPUS_ACTIVITIES[number][]>();
-    for (const item of CAMPUS_ACTIVITIES) {
+    const map = new Map<number, CampusActivityItem[]>();
+    for (const item of mergedActivities) {
       if (item.calendarDay?.monthKey === currentMonth.key) {
         const list = map.get(item.calendarDay.day) ?? [];
         list.push(item);
@@ -22,21 +77,24 @@ export function ActivitiesCalendarSection() {
       }
     }
     return map;
-  }, [currentMonth.key]);
+  }, [mergedActivities, currentMonth.key]);
 
   const selectedDayEvents = monthEventsByDay.get(selectedDay) ?? [];
 
   const handleMonthStep = (delta: number) => {
-    const nextIndex = (monthIndex + delta + CALENDAR_MONTHS.length) % CALENDAR_MONTHS.length;
-    const nextMonth = CALENDAR_MONTHS[nextIndex];
-    const firstScheduled = CAMPUS_ACTIVITIES.find(
+    const nextIndex = (safeMonthIndex + delta + calendarMonths.length) % calendarMonths.length;
+    const nextMonth = calendarMonths[nextIndex];
+    const firstScheduled = mergedActivities.find(
       (item) => item.calendarDay?.monthKey === nextMonth.key
     );
     setMonthIndex(nextIndex);
     setSelectedDay(firstScheduled?.calendarDay?.day ?? 1);
   };
 
-  const upcomingList = CAMPUS_ACTIVITIES.filter((item) => item.timeframe === 'upcoming');
+  const upcomingList = useMemo(
+    () => mergedActivities.filter((item) => item.timeframe === 'upcoming'),
+    [mergedActivities]
+  );
 
   return (
     <section
