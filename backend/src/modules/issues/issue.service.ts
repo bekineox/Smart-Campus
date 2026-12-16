@@ -704,8 +704,50 @@ export class IssueService {
       await this.cloudinary.deleteImagesBulk(oldImageRecords.map((img) => img.public_id));
     }
 
+    if (typeof sanitizedData.status === 'string' && sanitizedData.status !== existingIssue.status) {
+      await this.workBlockerService?.clearBlockerOnTerminalTransition?.(
+        id,
+        sanitizedData.status,
+        updatedIssue.title,
+        user,
+        req,
+      );
+    }
+
     await this.dispatchUpdateNotifications(existingIssue, updatedIssue, sanitizedData, id);
     return updatedIssue;
+  }
+
+  private assertValidStatusTransition(
+    user: AuthenticatedUser,
+    issue: { status: IssueStatus | string; afterImageUrl?: string | null },
+    nextStatus: IssueStatus | string,
+  ) {
+    if (nextStatus === issue.status) return;
+
+    if (user.role === 'STAFF') {
+      if (issue.status === 'RESOLVED' || issue.status === 'REJECTED') {
+        throw new BadRequestException('Resolved or rejected tickets cannot be reopened by staff.');
+      }
+      if (nextStatus === 'RESOLVED') {
+        throw new ForbiddenException(
+          'Department staff must mark completed work as VERIFICATION so the reporter can verify resolution.',
+        );
+      }
+    }
+
+    if (
+      nextStatus === 'REJECTED' &&
+      (issue.status === 'RESOLVED' || issue.status === 'VERIFICATION')
+    ) {
+      throw new BadRequestException('Resolved or verification-stage tickets cannot be rejected.');
+    }
+
+    if (nextStatus === 'VERIFICATION' && !issue.afterImageUrl) {
+      throw new BadRequestException(
+        'An after photo is required before marking issue for verification.',
+      );
+    }
   }
 
   private authorizeUpdate(
@@ -761,6 +803,17 @@ export class IssueService {
       if (('assignedStaffId' in updateData || 'helperStaffIds' in updateData) && !user.isManager) {
         throw new ForbiddenException('Only department managers can assign technicians.');
       }
+      if (
+        'priority' in updateData &&
+        updateData.priority !== existingIssue.priority &&
+        !user.isManager
+      ) {
+        throw new ForbiddenException('Only admins and department managers can change issue priority.');
+      }
+    }
+
+    if ('status' in updateData && typeof updateData.status === 'string') {
+      this.assertValidStatusTransition(user, existingIssue, updateData.status);
     }
   }
 
@@ -1653,20 +1706,11 @@ export class IssueService {
       throw new ForbiddenException(getIssueExecuteForbiddenMessage(user));
     }
 
-    if (newStatus === 'REJECTED') {
-      if (!canUpdateIssue(user, issue)) {
-        throw new ForbiddenException(getIssueUpdateForbiddenMessage(user));
-      }
-      if (issue.status === 'RESOLVED' || issue.status === 'VERIFICATION') {
-        throw new BadRequestException('Resolved or verification-stage tickets cannot be rejected.');
-      }
+    if (newStatus === 'REJECTED' && !canUpdateIssue(user, issue)) {
+      throw new ForbiddenException(getIssueUpdateForbiddenMessage(user));
     }
 
-    if (newStatus === 'VERIFICATION' && !issue.afterImageUrl) {
-      throw new BadRequestException(
-        'An after photo is required before marking issue for verification.',
-      );
-    }
+    this.assertValidStatusTransition(user, issue, newStatus);
 
     const updated = await this.prisma.issue.update({
       where: { id },

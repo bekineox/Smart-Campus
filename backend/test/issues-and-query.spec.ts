@@ -603,4 +603,192 @@ describe('IssuesModule & Query Utils', () => {
     expect(userFindMany).not.toHaveBeenCalled();
     expect(issueUpdate).not.toHaveBeenCalled();
   });
+
+  it('enforces workflow state guards and manager-only priority updates on updateIssue and updateStatus', async () => {
+    const clearBlockerOnTerminalTransition = jest.fn().mockResolvedValue(undefined);
+    const issueFindUnique = jest.fn();
+    const issueUpdate = jest.fn().mockResolvedValue({
+      id: 'issue-wf-1',
+      title: 'Broken Fan',
+      category: 'ELECTRICITY',
+      location: 'Main Hall',
+      status: 'RESOLVED',
+      priority: 'HIGH',
+      authorId: 'stu-1',
+      assignedDepartmentId: 'dept-1',
+      assignedStaffId: 'tech-1',
+      helpers: [],
+      upvotes: [],
+      images: [],
+    });
+
+    const mockTx = {
+      issue: { update: issueUpdate },
+      auditLog: { create: jest.fn().mockResolvedValue({}) },
+      issueHelper: { deleteMany: jest.fn(), createMany: jest.fn() },
+      issueImage: { deleteMany: jest.fn(), createMany: jest.fn() },
+    };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        IssueService,
+        {
+          provide: PrismaService,
+          useValue: {
+            issue: {
+              findUnique: issueFindUnique,
+              update: issueUpdate,
+            },
+            department: {
+              findFirst: jest.fn().mockResolvedValue({ id: 'dept-1' }),
+            },
+            user: {
+              findFirst: jest.fn().mockResolvedValue({ id: 'tech-1' }),
+            },
+            $transaction: jest.fn(async (cb: (tx: typeof mockTx) => Promise<unknown>) => cb(mockTx)),
+          },
+        },
+        { provide: CloudinaryService, useValue: new CloudinaryService() },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+        { provide: NotificationsService, useValue: { createNotification: jest.fn() } },
+        { provide: RoutingService, useValue: {} },
+        { provide: SystemConfigService, useValue: {} },
+        {
+          provide: WorkBlockerService,
+          useValue: { clearBlockerOnTerminalTransition },
+        },
+        { provide: IssueImpactService, useValue: {} },
+        { provide: CommentCollaborationService, useValue: {} },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(IssueService);
+    const techUser: AuthenticatedUser = {
+      id: 'tech-1',
+      email: 'tech@amu.edu.et',
+      name: 'Tech One',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+      isManager: false,
+    };
+    const mgrUser: AuthenticatedUser = {
+      id: 'mgr-1',
+      email: 'mgr@amu.edu.et',
+      name: 'Dept Manager',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+      isManager: true,
+    };
+    const adminUser: AuthenticatedUser = {
+      id: 'adm-1',
+      email: 'admin@amu.edu.et',
+      name: 'Campus Admin',
+      role: 'ADMIN',
+      departmentId: null,
+      isManager: false,
+    };
+    const req = { headers: {}, ip: '127.0.0.1' } as never;
+
+    // 1. Non-manager STAFF lead cannot change priority
+    issueFindUnique.mockResolvedValue({
+      id: 'issue-wf-1',
+      status: 'IN_PROGRESS',
+      priority: 'LOW',
+      afterImageUrl: 'https://res.cloudinary.com/demo/image/upload/after.jpg',
+      assignedDepartmentId: 'dept-1',
+      assignedStaffId: 'tech-1',
+      helpers: [],
+      images: [],
+    });
+    await expect(
+      service.updateIssue('issue-wf-1', { priority: 'CRITICAL' }, [], techUser, req),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 2. STAFF cannot set status: VERIFICATION via updateIssue without an after photo
+    issueFindUnique.mockResolvedValue({
+      id: 'issue-wf-1',
+      status: 'IN_PROGRESS',
+      priority: 'MEDIUM',
+      afterImageUrl: null,
+      assignedDepartmentId: 'dept-1',
+      assignedStaffId: 'tech-1',
+      helpers: [],
+      images: [],
+    });
+    await expect(
+      service.updateIssue('issue-wf-1', { status: 'VERIFICATION' }, [], techUser, req),
+    ).rejects.toThrow(BadRequestException);
+
+    // 3. STAFF cannot directly set status: RESOLVED via updateIssue or updateStatus
+    issueFindUnique.mockResolvedValue({
+      id: 'issue-wf-1',
+      status: 'IN_PROGRESS',
+      priority: 'MEDIUM',
+      afterImageUrl: 'https://res.cloudinary.com/demo/image/upload/after.jpg',
+      assignedDepartmentId: 'dept-1',
+      assignedStaffId: 'tech-1',
+      helpers: [],
+      images: [],
+    });
+    await expect(
+      service.updateIssue('issue-wf-1', { status: 'RESOLVED' }, [], mgrUser, req),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      service.updateStatus('issue-wf-1', mgrUser, { status: 'RESOLVED' }, req),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 4. STAFF cannot reject a VERIFICATION ticket or reopen a RESOLVED ticket via updateIssue
+    issueFindUnique.mockResolvedValue({
+      id: 'issue-wf-1',
+      status: 'VERIFICATION',
+      priority: 'MEDIUM',
+      afterImageUrl: 'https://res.cloudinary.com/demo/image/upload/after.jpg',
+      assignedDepartmentId: 'dept-1',
+      assignedStaffId: 'tech-1',
+      helpers: [],
+      images: [],
+    });
+    await expect(
+      service.updateIssue('issue-wf-1', { status: 'REJECTED' }, [], mgrUser, req),
+    ).rejects.toThrow(BadRequestException);
+
+    issueFindUnique.mockResolvedValue({
+      id: 'issue-wf-1',
+      status: 'RESOLVED',
+      priority: 'MEDIUM',
+      afterImageUrl: 'https://res.cloudinary.com/demo/image/upload/after.jpg',
+      assignedDepartmentId: 'dept-1',
+      assignedStaffId: 'tech-1',
+      helpers: [],
+      images: [],
+    });
+    await expect(
+      service.updateIssue('issue-wf-1', { status: 'IN_PROGRESS' }, [], mgrUser, req),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(issueUpdate).not.toHaveBeenCalled();
+
+    // 5. STAFF manager CAN update priority, and ADMIN resolving via updateIssue clears active blockers
+    issueFindUnique.mockResolvedValue({
+      id: 'issue-wf-1',
+      title: 'Broken Fan',
+      status: 'IN_PROGRESS',
+      priority: 'MEDIUM',
+      assignedDepartmentId: 'dept-1',
+      assignedStaffId: 'tech-1',
+      helpers: [],
+      images: [],
+    });
+    await service.updateIssue('issue-wf-1', { priority: 'HIGH' }, [], mgrUser, req);
+    expect(issueUpdate).toHaveBeenCalledTimes(1);
+
+    await service.updateIssue('issue-wf-1', { status: 'RESOLVED' }, [], adminUser, req);
+    expect(clearBlockerOnTerminalTransition).toHaveBeenCalledWith(
+      'issue-wf-1',
+      'RESOLVED',
+      'Broken Fan',
+      adminUser,
+      req,
+    );
+  });
 });
