@@ -97,4 +97,76 @@ describe('proxy Edge RBAC & JWT verification', () => {
     const res = await proxy(req);
     expect(res.status).toBe(200);
   });
+
+  it('rejects dummy sc_auth_present or arbitrary sc_refresh_token without sc_access_token', async () => {
+    const authPresentReq = new NextRequest('http://localhost/admin/dashboard', {
+      headers: { cookie: 'sc_auth_present=1' },
+    });
+    const authPresentRes = await proxy(authPresentReq);
+    expect(authPresentRes.status).toBe(307);
+    expect(authPresentRes.headers.get('location')).toBe(
+      'http://localhost/login?redirect=%2Fadmin%2Fdashboard'
+    );
+
+    const refreshOnlyReq = new NextRequest('http://localhost/admin/dashboard', {
+      headers: { cookie: 'sc_refresh_token=arbitrary-dummy-token' },
+    });
+    const refreshOnlyRes = await proxy(refreshOnlyReq);
+    expect(refreshOnlyRes.status).toBe(307);
+    expect(refreshOnlyRes.headers.get('location')).toBe(
+      'http://localhost/login?redirect=%2Fadmin%2Fdashboard'
+    );
+  });
+
+  it('fails closed and clears invalid sc_access_token even when sc_refresh_token is present', async () => {
+    const tamperedToken = signHs256Jwt({ sub: 'adm-1', role: 'ADMIN' }, 'wrong-secret', 15 * 60);
+    const req = new NextRequest('http://localhost/admin/dashboard', {
+      headers: {
+        cookie: `sc_access_token=${tamperedToken}; sc_refresh_token=arbitrary-dummy-token`,
+      },
+    });
+    const res = await proxy(req);
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(
+      'http://localhost/login?redirect=%2Fadmin%2Fdashboard'
+    );
+    expect(res.cookies.get('sc_access_token')?.value ?? '').toBe('');
+    expect(res.headers.get('set-cookie')).toContain('sc_access_token=');
+  });
+
+  it('clears expired sc_access_token and redirects to login when no sc_refresh_token exists', async () => {
+    const expiredToken = signToken({ sub: 'adm-1', role: 'ADMIN', tokenVersion: 0 }, -10);
+    const req = new NextRequest('http://localhost/admin/dashboard', {
+      headers: { cookie: `sc_access_token=${expiredToken}` },
+    });
+    const res = await proxy(req);
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(
+      'http://localhost/login?redirect=%2Fadmin%2Fdashboard'
+    );
+    expect(res.headers.get('set-cookie')).toContain('sc_access_token=');
+  });
+
+  it('still enforces role redirects on expired tokens when sc_refresh_token is present', async () => {
+    const expiredStudent = signToken({ sub: 'stu-1', role: 'STUDENT', tokenVersion: 0 }, -10);
+    const req = new NextRequest('http://localhost/admin/dashboard', {
+      headers: { cookie: `sc_access_token=${expiredStudent}; sc_refresh_token=opaque-refresh` },
+    });
+    const res = await proxy(req);
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('http://localhost/student/dashboard');
+  });
+
+  it('fails closed when JWT_SECRET is not configured in Edge runtime', async () => {
+    const token = signToken({ sub: 'adm-1', role: 'ADMIN', tokenVersion: 0 });
+    delete process.env.JWT_SECRET;
+    const req = new NextRequest('http://localhost/admin/dashboard', {
+      headers: { cookie: `sc_access_token=${token}; sc_refresh_token=opaque-refresh` },
+    });
+    const res = await proxy(req);
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(
+      'http://localhost/login?redirect=%2Fadmin%2Fdashboard'
+    );
+  });
 });

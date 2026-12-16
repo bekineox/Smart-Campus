@@ -160,12 +160,14 @@ export class AuthTokenService implements OnModuleInit {
   ) {
     const secure = isHttpsRequest(req);
 
+    // Keep the cookie alive for the refresh window while the JWT exp stays 15m so
+    // Next.js proxy can still verify the expired signature before deferring to refresh.
     res.cookie(ACCESS_TOKEN_COOKIE, tokens.accessToken, {
       httpOnly: true,
       secure,
       sameSite: 'lax',
       path: '/',
-      maxAge: ACCESS_TOKEN_TTL_SECONDS * 1000,
+      maxAge: REFRESH_TOKEN_TTL_SECONDS * 1000,
     });
 
     res.cookie(REFRESH_TOKEN_COOKIE, tokens.refreshToken, {

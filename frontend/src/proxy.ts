@@ -23,63 +23,56 @@ function redirectToLogin(request: NextRequest, clearAccessToken = false) {
 export async function proxy(request: NextRequest) {
   const accessToken = request.cookies.get('sc_access_token')?.value;
   const refreshToken = request.cookies.get('sc_refresh_token')?.value;
-  const hasAuthCookie =
-    Boolean(accessToken) ||
-    Boolean(refreshToken) ||
-    request.cookies.has('sc_auth_present');
 
-  if (!hasAuthCookie) {
+  // Require an access token cookie; client-side hints (sc_auth_present) or
+  // unverified opaque refresh cookies alone must never grant portal shell access.
+  if (!accessToken) {
     return redirectToLogin(request);
+  }
+
+  const verified = await verifyAccessTokenEdge(accessToken);
+
+  if (verified.status === 'invalid' || verified.status === 'unconfigured') {
+    return redirectToLogin(request, true);
+  }
+
+  if (verified.status === 'expired' && !refreshToken) {
+    return redirectToLogin(request, true);
   }
 
   const pathname = request.nextUrl.pathname;
   const requiredRole = getRequiredRoleForPortalPath(pathname);
+  const tokenRole = String(verified.payload.role ?? '').toUpperCase() as Role;
+  const isRecognizedRole =
+    tokenRole === 'ADMIN' ||
+    tokenRole === 'STAFF' ||
+    tokenRole === 'STUDENT' ||
+    tokenRole === 'UNION_PRESIDENT';
 
-  if (accessToken) {
-    const verified = await verifyAccessTokenEdge(accessToken);
+  if (!isRecognizedRole) {
+    return redirectToLogin(request, true);
+  }
 
-    if (verified.status === 'invalid') {
-      // Fail closed if the access token signature or format is tampered, unless a valid refresh token can re-issue
-      if (!refreshToken) {
-        return redirectToLogin(request, true);
-      }
-      return NextResponse.next();
-    }
+  const roleAllowed =
+    !requiredRole ||
+    tokenRole === requiredRole ||
+    (requiredRole === 'UNION_PRESIDENT' && tokenRole === 'ADMIN');
 
-    if (verified.status === 'valid') {
-      const tokenRole = String(verified.payload.role ?? '').toUpperCase() as Role;
-      const isRecognizedRole =
-        tokenRole === 'ADMIN' ||
-        tokenRole === 'STAFF' ||
-        tokenRole === 'STUDENT' ||
-        tokenRole === 'UNION_PRESIDENT';
+  if (!roleAllowed) {
+    const home = PORTAL_HOME_BY_ROLE[tokenRole] ?? '/login';
+    return NextResponse.redirect(new URL(home, request.url));
+  }
 
-      if (!isRecognizedRole) {
-        return redirectToLogin(request, true);
-      }
-
-      const roleAllowed =
-        !requiredRole ||
-        tokenRole === requiredRole ||
-        (requiredRole === 'UNION_PRESIDENT' && tokenRole === 'ADMIN');
-
-      if (!roleAllowed) {
-        const home = PORTAL_HOME_BY_ROLE[tokenRole] ?? '/login';
-        return NextResponse.redirect(new URL(home, request.url));
-      }
-
-      // Enforce fine-grained permission check for non-STAFF-manager routes at Edge level
-      // (STAFF manager flags live in DB and are verified inside PortalShell & API routes)
-      const requiredPermission = getRequiredPermissionForRoute(pathname);
-      if (
-        requiredPermission &&
-        tokenRole !== 'STAFF' &&
-        !hasPermission(tokenRole, requiredPermission)
-      ) {
-        const home = PORTAL_HOME_BY_ROLE[tokenRole] ?? '/login';
-        return NextResponse.redirect(new URL(home, request.url));
-      }
-    }
+  // Enforce fine-grained permission check for non-STAFF-manager routes at Edge level
+  // (STAFF manager flags live in DB and are verified inside PortalShell & API routes)
+  const requiredPermission = getRequiredPermissionForRoute(pathname);
+  if (
+    requiredPermission &&
+    tokenRole !== 'STAFF' &&
+    !hasPermission(tokenRole, requiredPermission)
+  ) {
+    const home = PORTAL_HOME_BY_ROLE[tokenRole] ?? '/login';
+    return NextResponse.redirect(new URL(home, request.url));
   }
 
   return NextResponse.next();
