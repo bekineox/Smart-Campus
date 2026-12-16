@@ -10,6 +10,7 @@ const ROLE_DASHBOARD_HOME: Record<string, string> = {
   ADMIN: '/admin/dashboard',
   STAFF: '/department/dashboard',
   STUDENT: '/student/dashboard',
+  UNION_PRESIDENT: '/union-studio',
 };
 
 function getBackendBaseUrl(): string {

@@ -44,7 +44,7 @@ export type SessionContextValue = {
   isLoading: boolean;
   /** Check a permission against the current user's role */
   checkPermission: (action: Permission) => boolean;
-  /** Role-based base path for routing (/admin, /department, /student) */
+  /** Role-based base path for routing (/admin, /department, /student, /union-studio) */
   roleBasePath: string;
 };
 
@@ -112,14 +112,16 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         ? '/admin'
         : role === 'STAFF'
           ? '/department'
-          : '/student';
+          : role === 'UNION_PRESIDENT'
+            ? '/union-studio'
+            : '/student';
 
     return {
       user,
       role,
       isManager,
       isLoading: false, // synchronous read from localStorage — never loading
-      checkPermission: (action: Permission) => hasPermission(role, action),
+      checkPermission: (action: Permission) => hasPermission(role, action, { isManager }),
       roleBasePath,
     };
   }, [user]);

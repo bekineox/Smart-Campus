@@ -50,7 +50,7 @@ describe('enforceServerDepartmentManager', () => {
     expect(mocks.redirect).toHaveBeenCalledWith('/department/dashboard');
   });
 
-  it('redirects STUDENT and ADMIN callers to their own portal dashboards', async () => {
+  it('redirects STUDENT, ADMIN, and UNION_PRESIDENT callers to their own portal dashboards', async () => {
     mocks.cookiesGet.mockReturnValue({ value: 'student-jwt' });
     mocks.fetchMock.mockResolvedValueOnce({
       ok: true,
@@ -72,6 +72,17 @@ describe('enforceServerDepartmentManager', () => {
     });
     await expect(enforceServerDepartmentManager()).rejects.toThrow(
       'NEXT_REDIRECT:/admin/dashboard'
+    );
+
+    mocks.fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        id: 'union-1',
+        role: 'UNION_PRESIDENT',
+      }),
+    });
+    await expect(enforceServerDepartmentManager()).rejects.toThrow(
+      'NEXT_REDIRECT:/union-studio'
     );
   });
 
