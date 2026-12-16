@@ -25,14 +25,55 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { buildSlaBreachedWhere } from '../issues/issue-query.util';
 import { WorkBlockerService } from '../issues/work-blocker.service';
 
+const ADMIN_OVERVIEW_CACHE_TTL_MS = 15_000;
+
 @Injectable()
 export class DashboardService {
+  private readonly adminOverviewCache = new Map<
+    AnalyticsRange,
+    { data: unknown; expiresAt: number }
+  >();
+  private readonly inFlightAdminOverview = new Map<AnalyticsRange, Promise<unknown>>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly workBlockerService: WorkBlockerService,
   ) {}
 
   async getAdminOverview(range: AnalyticsRange = 'all') {
+    type AdminOverviewPayload = Awaited<ReturnType<DashboardService['computeAdminOverview']>>;
+
+    if (process.env.NODE_ENV === 'test') {
+      return this.computeAdminOverview(range);
+    }
+
+    const cached = this.adminOverviewCache.get(range);
+    if (cached && Date.now() < cached.expiresAt) {
+      return cached.data as AdminOverviewPayload;
+    }
+
+    const existingFlight = this.inFlightAdminOverview.get(range);
+    if (existingFlight) {
+      return existingFlight as Promise<AdminOverviewPayload>;
+    }
+
+    const promise = this.computeAdminOverview(range)
+      .then((payload) => {
+        this.adminOverviewCache.set(range, {
+          data: payload,
+          expiresAt: Date.now() + ADMIN_OVERVIEW_CACHE_TTL_MS,
+        });
+        return payload;
+      })
+      .finally(() => {
+        this.inFlightAdminOverview.delete(range);
+      });
+
+    this.inFlightAdminOverview.set(range, promise);
+    return promise;
+  }
+
+  private async computeAdminOverview(range: AnalyticsRange = 'all') {
     const now = new Date();
     const monthFormatter = new Intl.DateTimeFormat('en-US', {
       month: 'short',

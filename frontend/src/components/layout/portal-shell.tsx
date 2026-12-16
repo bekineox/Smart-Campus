@@ -71,8 +71,9 @@ export function PortalShell({
     let cancelled = false;
 
     const getLoginUrl = () => {
+      const path = typeof window !== 'undefined' ? window.location.pathname : '';
       const search = typeof window !== 'undefined' ? window.location.search : '';
-      return buildLoginRedirectUrl(`${pathname}${search}`);
+      return buildLoginRedirectUrl(`${path}${search}`);
     };
 
     async function verifySession() {
@@ -86,31 +87,36 @@ export function PortalShell({
       const profile = await response.json();
       if (cancelled) return;
       const isManager = Boolean(profile.isManager);
-      setVerifiedAccess({ role: profile.role, isManager });
-
-      if (!isRoleAllowed(profile.role, requiredRole)) {
-        const homeRoute = ROLE_DASHBOARD_HOME[profile.role as PortalRole] ?? '/login';
-        routerRef.current.replace(homeRoute);
-        return;
-      }
-
       markAuthenticated(profile);
-
-      const lacksPermission =
-        Boolean(requiredPermission) &&
-        !hasPermission(profile.role, requiredPermission!, { isManager });
-
-      const defaultRole = Array.isArray(requiredRole) ? requiredRole[0] : requiredRole;
-      if ((isManagerOnlyPath && !isManager) || lacksPermission) {
-        routerRef.current.replace(nonManagerFallbackRoute ?? ROLE_DASHBOARD_HOME[defaultRole]);
-      }
+      setVerifiedAccess({ role: profile.role, isManager });
     }
 
     verifySession().catch(() => routerRef.current.push(getLoginUrl()));
     return () => {
       cancelled = true;
     };
-  }, [requiredRole, isManagerOnlyPath, requiredPermission, nonManagerFallbackRoute, pathname]);
+  }, [requiredRole]);
+
+  useEffect(() => {
+    if (!verifiedAccess) return;
+
+    if (!isRoleAllowed(verifiedAccess.role, requiredRole)) {
+      const homeRoute = ROLE_DASHBOARD_HOME[verifiedAccess.role as PortalRole] ?? '/login';
+      routerRef.current.replace(homeRoute);
+      return;
+    }
+
+    const lacksPermission =
+      Boolean(requiredPermission) &&
+      !hasPermission(verifiedAccess.role, requiredPermission!, {
+        isManager: verifiedAccess.isManager,
+      });
+
+    const defaultRole = Array.isArray(requiredRole) ? requiredRole[0] : requiredRole;
+    if ((isManagerOnlyPath && !verifiedAccess.isManager) || lacksPermission) {
+      routerRef.current.replace(nonManagerFallbackRoute ?? ROLE_DASHBOARD_HOME[defaultRole]);
+    }
+  }, [verifiedAccess, requiredRole, isManagerOnlyPath, requiredPermission, nonManagerFallbackRoute]);
 
   const marginLeft = isMobile
     ? 0

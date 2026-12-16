@@ -16,12 +16,95 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
+const GUARD_USER_CACHE_TTL_MS = 5_000;
+const MAX_GUARD_CACHE_ENTRIES = 1000;
+
+interface CachedGuardUser extends AuthenticatedUser {
+  isActive: boolean;
+  tokenVersion: number;
+}
+
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
+  private readonly userCache = new Map<string, { user: CachedGuardUser | null; expiresAt: number }>();
+  private readonly inFlightUserLookups = new Map<string, Promise<CachedGuardUser | null>>();
+
   constructor(
     private readonly reflector: Reflector,
     private readonly prisma: PrismaService,
   ) {}
+
+  private async fetchUserById(userId: string): Promise<CachedGuardUser | null> {
+    const dbUser = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        departmentId: true,
+        isManager: true,
+        isActive: true,
+        tokenVersion: true,
+      },
+    });
+    if (!dbUser) return null;
+    return {
+      id: dbUser.id,
+      email: dbUser.email,
+      name: dbUser.name,
+      role: dbUser.role,
+      departmentId: dbUser.departmentId,
+      isManager: dbUser.isManager,
+      isActive: dbUser.isActive,
+      tokenVersion: dbUser.tokenVersion,
+    };
+  }
+
+  private async lookupUserById(userId: string, forceRefresh = false): Promise<CachedGuardUser | null> {
+    const isTestEnv = process.env.NODE_ENV === 'test';
+    if (isTestEnv) {
+      return this.fetchUserById(userId);
+    }
+
+    if (!forceRefresh) {
+      const cached = this.userCache.get(userId);
+      if (cached && Date.now() < cached.expiresAt) {
+        return cached.user;
+      }
+      if (cached) {
+        this.userCache.delete(userId);
+      }
+    } else {
+      this.userCache.delete(userId);
+    }
+
+    const existingFlight = this.inFlightUserLookups.get(userId);
+    if (existingFlight && !forceRefresh) {
+      return existingFlight;
+    }
+
+    const promise = this.fetchUserById(userId)
+      .then((user) => {
+        if (this.userCache.size >= MAX_GUARD_CACHE_ENTRIES) {
+          const oldestKey = this.userCache.keys().next().value;
+          if (oldestKey !== undefined) {
+            this.userCache.delete(oldestKey);
+          }
+        }
+        this.userCache.set(userId, {
+          user,
+          expiresAt: Date.now() + GUARD_USER_CACHE_TTL_MS,
+        });
+        return user;
+      })
+      .finally(() => {
+        this.inFlightUserLookups.delete(userId);
+      });
+
+    this.inFlightUserLookups.set(userId, promise);
+    return promise;
+  }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
@@ -81,19 +164,11 @@ export class JwtAuthGuard implements CanActivate {
         ) {
           continue;
         }
-        const user = await this.prisma.user.findUnique({
-          where: { id: payload.sub },
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            role: true,
-            departmentId: true,
-            isManager: true,
-            isActive: true,
-            tokenVersion: true,
-          },
-        });
+        let user = await this.lookupUserById(payload.sub);
+
+        if (user && user.tokenVersion !== (payload.tokenVersion ?? 0)) {
+          user = await this.lookupUserById(payload.sub, true);
+        }
 
         if (!user || user.isActive === false) {
           continue;

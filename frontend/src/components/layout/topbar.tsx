@@ -57,7 +57,8 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
       return res.json();
     },
     enabled: !!user,
-    refetchInterval: 30000,
+    staleTime: 60_000,
+    refetchInterval: streamStatus === 'live' || streamStatus === 'polling' ? false : 30_000,
   });
 
   const unreadNotifications = notifications?.filter((n) => !n.read) ?? [];
