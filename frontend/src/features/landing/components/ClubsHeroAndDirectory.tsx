@@ -96,6 +96,40 @@ function ClubPresidentStrip({
   );
 }
 
+function ClubActionButtons({
+  org,
+  onSelectOrg,
+  compact = false,
+}: {
+  org: StudentOrgProfile;
+  onSelectOrg: (org: StudentOrgProfile) => void;
+  compact?: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {org.registrationOpen !== false && (
+        <button
+          type="button"
+          onClick={() => onSelectOrg(org)}
+          className="pressable inline-flex items-center rounded-[2px] bg-[#B98256] px-3 py-1.5 text-[12px] font-semibold tracking-[0.2px] text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+        >
+          Register
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={() => onSelectOrg(org)}
+        className={`icon-nudge-group inline-flex items-center gap-1.5 font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+          compact ? 'text-[13.5px]' : 'text-[14px]'
+        }`}
+      >
+        <span>View Organization</span>
+        <ArrowRight className="icon-nudge h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 function ClubStatusBadge({ org }: { org: StudentOrgProfile }) {
   const isSelective = org.status === 'selective';
   return (
@@ -198,14 +232,7 @@ function FeaturedClubCard({
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => onSelectOrg(org)}
-              className="icon-nudge-group inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-            >
-              <span>View Organization</span>
-              <ArrowRight className="icon-nudge h-4 w-4" aria-hidden="true" />
-            </button>
+            <ClubActionButtons org={org} onSelectOrg={onSelectOrg} />
           </div>
         </div>
       </div>
@@ -269,14 +296,7 @@ function DirectoryClubCard({
           </div>
 
           <div className="flex items-center justify-between pt-0.5">
-            <button
-              type="button"
-              onClick={() => onSelectOrg(org)}
-              className="icon-nudge-group inline-flex items-center gap-1.5 text-[13.5px] font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-            >
-              <span>View Organization</span>
-              <ArrowRight className="icon-nudge h-3.5 w-3.5" aria-hidden="true" />
-            </button>
+            <ClubActionButtons org={org} onSelectOrg={onSelectOrg} compact />
           </div>
         </div>
       </div>
@@ -333,14 +353,7 @@ function DirectoryClubRow({
 
       <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3 md:flex-col md:items-end md:justify-center">
         <ClubStatusBadge org={org} />
-        <button
-          type="button"
-          onClick={() => onSelectOrg(org)}
-          className="icon-nudge-group inline-flex items-center gap-1.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] underline decoration-[#B98256] underline-offset-4 transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-        >
-          <span>View Organization</span>
-          <ArrowRight className="icon-nudge h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <ClubActionButtons org={org} onSelectOrg={onSelectOrg} compact />
       </div>
     </article>
   );

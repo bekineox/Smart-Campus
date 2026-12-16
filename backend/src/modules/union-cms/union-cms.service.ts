@@ -161,11 +161,15 @@ export class UnionCmsService {
   }
 
   async getInbox() {
-    const [clubProposals, endorsementRequests, activityRegistrations] =
+    const [clubProposals, clubRegistrations, endorsementRequests, activityRegistrations] =
       await Promise.all([
         this.prisma.unionClubProposal.findMany({
           orderBy: [{ createdAt: 'desc' }],
           take: 100,
+        }),
+        this.prisma.unionClubRegistration.findMany({
+          orderBy: [{ createdAt: 'desc' }],
+          take: 500,
         }),
         this.prisma.unionEndorsementRequest.findMany({
           orderBy: [{ createdAt: 'desc' }],
@@ -183,6 +187,7 @@ export class UnionCmsService {
 
     return {
       clubProposals,
+      clubRegistrations,
       endorsementRequests,
       activityRegistrations,
     };
@@ -208,6 +213,22 @@ export class UnionCmsService {
         actor: user,
         action: 'union.cms.proposal.review',
         targetType: 'UnionClubProposal',
+        targetId: id,
+        metadata: { status },
+      });
+      return { item: updated };
+    }
+
+    if (inboxType === 'club-registration') {
+      const updated = await this.prisma.unionClubRegistration.update({
+        where: { id },
+        data: { status },
+      });
+      await this.auditService.createAuditLog({
+        req,
+        actor: user,
+        action: 'union.cms.club_registration.review',
+        targetType: 'UnionClubRegistration',
         targetId: id,
         metadata: { status },
       });
@@ -336,6 +357,7 @@ export class UnionCmsService {
       case 'clubs':
         return this.prisma.unionClub.findMany({
           orderBy: [{ featured: 'desc' }, { name: 'asc' }],
+          include: { _count: { select: { registrations: true } } },
         });
       case 'leaders':
         return this.prisma.unionLeader.findMany({
@@ -548,6 +570,7 @@ export class UnionCmsService {
               imageAlt: d.imageAlt,
               featured: d.featured,
               published: d.published,
+              registrationOpen: d.registrationOpen,
             },
           });
           await this.cleanupReplacedMedia(prev.imagePublicId, d.imagePublicId);
@@ -576,6 +599,7 @@ export class UnionCmsService {
               imageAlt: d.imageAlt,
               featured: d.featured,
               published: d.published,
+              registrationOpen: d.registrationOpen,
               createdById: actorId,
             },
           });

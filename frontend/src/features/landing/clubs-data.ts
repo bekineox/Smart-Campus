@@ -1,11 +1,13 @@
 export interface StudentOrgProfile {
   id: string;
+  slug?: string;
   name: string;
   category: string;
   dept: 'technology' | 'natural' | 'social' | 'cross';
   deptLabel: string;
   status: 'open' | 'selective';
   statusLabel: string;
+  registrationOpen?: boolean;
   subLabel: string;
   meetingSchedule?: string;
   memberLabel: string;

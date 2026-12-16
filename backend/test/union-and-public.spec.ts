@@ -80,6 +80,28 @@ describe('UnionCms & Public Modules', () => {
             unionClubProposal: {
               create: jest.fn().mockResolvedValue({ id: 'prop-1' }),
             },
+            unionClub: {
+              findFirst: jest
+                .fn()
+                .mockResolvedValueOnce({
+                  id: 'club-1',
+                  slug: 'eng-innovation',
+                  name: 'AMU Engineering & Innovation Society',
+                  registrationOpen: true,
+                })
+                .mockResolvedValueOnce({
+                  id: 'club-2',
+                  slug: 'closed-club',
+                  name: 'Closed Club',
+                  registrationOpen: false,
+                }),
+            },
+            unionClubRegistration: {
+              create: jest.fn().mockResolvedValue({
+                id: 'creg-1',
+                clubName: 'AMU Engineering & Innovation Society',
+              }),
+            },
             unionActivity: {
               findFirst: jest.fn().mockResolvedValue(null),
             },
@@ -118,5 +140,32 @@ describe('UnionCms & Public Modules', () => {
         campus: 'Main',
       }),
     ).rejects.toThrow(NotFoundException);
+
+    const clubReg = await service.submitUnionIntake({
+      kind: 'club-registration',
+      clubIdOrSlug: 'eng-innovation',
+      clubName: 'AMU Engineering & Innovation Society',
+      studentName: 'Hanna Tesfaye',
+      studentIdCode: 'nsr/2045/16',
+      department: 'Software Engineering',
+      yearLevel: '3rd Year',
+    });
+    expect(clubReg).toEqual({
+      id: 'creg-1',
+      clubName: 'AMU Engineering & Innovation Society',
+      status: 'PENDING',
+    });
+
+    await expect(
+      service.submitUnionIntake({
+        kind: 'club-registration',
+        clubIdOrSlug: 'closed-club',
+        clubName: 'Closed Club',
+        studentName: 'Hanna Tesfaye',
+        studentIdCode: 'nsr/2045/16',
+        department: 'Software Engineering',
+        yearLevel: '3rd Year',
+      }),
+    ).rejects.toThrow(BadRequestException);
   });
 });

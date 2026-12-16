@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { CalendarClock, Check, CheckCircle2, Users, X } from 'lucide-react';
+import { CalendarClock, Check, CheckCircle2, Loader2, Users, X } from 'lucide-react';
 import {
   CLUB_DIRECTORY_CATEGORIES,
   type StudentOrgProfile,
@@ -14,17 +14,39 @@ interface OrganizationProfileModalProps {
   onClose: () => void;
 }
 
+const YEAR_LEVELS = [
+  '1st Year',
+  '2nd Year',
+  '3rd Year',
+  '4th Year',
+  '5th Year',
+  'Postgraduate',
+] as const;
+
 export function OrganizationProfileModal({ org, onClose }: OrganizationProfileModalProps) {
   const reduceMotion = useReducedMotion();
   const [requestedIds, setRequestedIds] = useState<string[]>([]);
+  const [studentName, setStudentName] = useState('');
   const [studentIdCode, setStudentIdCode] = useState('');
+  const [department, setDepartment] = useState('');
+  const [yearLevel, setYearLevel] = useState<string>(YEAR_LEVELS[0]);
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [interestNote, setInterestNote] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!org) return;
+    setStudentName('');
     setStudentIdCode('');
+    setDepartment('');
+    setYearLevel(YEAR_LEVELS[0]);
+    setPhone('');
+    setEmail('');
     setInterestNote('');
+    setSubmitError(null);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 20);
@@ -40,10 +62,51 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
   }, [org, onClose]);
 
   const isRequested = org ? requestedIds.includes(org.id) : false;
+  const isRegistrationOpen = org ? org.registrationOpen !== false : false;
 
-  const handleJoin = () => {
-    if (!org) return;
-    setRequestedIds((prev) => (prev.includes(org.id) ? prev : [...prev, org.id]));
+  const handleJoinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!org || !isRegistrationOpen) return;
+    const cleanName = studentName.trim();
+    const cleanId = studentIdCode.trim().toUpperCase();
+    const cleanDept = department.trim();
+    if (!cleanName || !cleanId || !cleanDept) {
+      setSubmitError('Please fill in your full name, AMU Student ID, and department/campus.');
+      return;
+    }
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      if (typeof fetch === 'function') {
+        const res = await fetch('/api/public/union-intake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            kind: 'club-registration',
+            clubIdOrSlug: org.slug || org.id,
+            clubName: org.name,
+            studentName: cleanName,
+            studentIdCode: cleanId,
+            department: cleanDept,
+            yearLevel,
+            phone: phone.trim() || undefined,
+            email: email.trim() || undefined,
+            interestNote: interestNote.trim() || undefined,
+          }),
+        });
+        if (!res.ok) {
+          const errPayload = (await res.json().catch(() => ({}))) as { message?: string };
+          throw new Error(errPayload.message || 'Unable to submit club registration');
+        }
+      }
+      setRequestedIds((prev) => (prev.includes(org.id) ? prev : [...prev, org.id]));
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to submit club registration');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -185,24 +248,155 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                 </div>
               </div>
 
-              {!isRequested && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {!isRegistrationOpen ? (
+                <div
+                  role="status"
+                  className="rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] p-4 text-[14px] text-[#223146]"
+                >
+                  Registration for this club is currently closed. Reach out to {org.contact} for the
+                  next onboarding intake.
+                </div>
+              ) : isRequested ? (
+                <div
+                  role="status"
+                  className="flex items-start gap-3 rounded-[2px] border border-[#364B41]/30 bg-[#DEF7E8] p-4 text-[#364B41]"
+                >
+                  <Check className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                   <div>
-                    <label
-                      htmlFor="join-student-id"
-                      className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
-                    >
-                      Student ID (Optional)
-                    </label>
-                    <input
-                      id="join-student-id"
-                      type="text"
-                      value={studentIdCode}
-                      onChange={(e) => setStudentIdCode(e.target.value)}
-                      placeholder="e.g., NSR/1420/16"
-                      className="w-full rounded-[2px] border border-[#E6E2DA] px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
-                    />
+                    <p className="text-[14px] font-semibold text-[#142438]">
+                      Membership request recorded for coordinator review.
+                    </p>
+                    <p className="mt-0.5 text-[13px] text-[#364B41]">
+                      Your details have been added to {org.name}&apos;s member roster in Union Studio.
+                    </p>
                   </div>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleJoinSubmit}
+                  className="space-y-3 rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]/60 p-4"
+                >
+                  <div className="flex items-center justify-between border-b border-[#E6E2DA] pb-2">
+                    <h4 className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                      Student Registration Form
+                    </h4>
+                    <span className="text-[11px] font-medium text-[#364B41]">Open Intake</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="join-student-name"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                      >
+                        Full Name *
+                      </label>
+                      <input
+                        id="join-student-name"
+                        type="text"
+                        required
+                        value={studentName}
+                        onChange={(e) => setStudentName(e.target.value)}
+                        placeholder="e.g., Abebe Kebede"
+                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="join-student-id"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                      >
+                        AMU Student ID *
+                      </label>
+                      <input
+                        id="join-student-id"
+                        type="text"
+                        required
+                        value={studentIdCode}
+                        onChange={(e) => setStudentIdCode(e.target.value)}
+                        placeholder="e.g., NSR/1420/16"
+                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="join-department"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                      >
+                        Department / Campus *
+                      </label>
+                      <input
+                        id="join-department"
+                        type="text"
+                        required
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                        placeholder="e.g., Software Eng · Main Campus"
+                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="join-year-level"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                      >
+                        Year Level
+                      </label>
+                      <select
+                        id="join-year-level"
+                        value={yearLevel}
+                        onChange={(e) => setYearLevel(e.target.value)}
+                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] focus:border-[#B98256] focus:outline-none"
+                      >
+                        {YEAR_LEVELS.map((y) => (
+                          <option key={y} value={y}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="join-phone"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                      >
+                        Phone Number (Optional)
+                      </label>
+                      <input
+                        id="join-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+251 9..."
+                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="join-email"
+                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                      >
+                        AMU Email (Optional)
+                      </label>
+                      <input
+                        id="join-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="student@amu.edu.et"
+                        className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
                   <div>
                     <label
                       htmlFor="join-interest-note"
@@ -216,35 +410,34 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                       value={interestNote}
                       onChange={(e) => setInterestNote(e.target.value)}
                       placeholder="Skills or sessions you want to join"
-                      className="w-full rounded-[2px] border border-[#E6E2DA] px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
+                      className="w-full rounded-[2px] border border-[#E6E2DA] bg-white px-3 py-2 text-[13.5px] text-[#142438] placeholder:text-[#667085] focus:border-[#B98256] focus:outline-none"
                     />
                   </div>
-                </div>
-              )}
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E6E2DA] pt-4">
-                <span role="status" className="text-[14px] text-[#364B41]">
-                  {isRequested ? 'Membership request recorded for coordinator review.' : ''}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleJoin}
-                  className={`pressable inline-flex items-center gap-2 rounded-[2px] px-8 py-3.5 text-[14px] font-medium tracking-[0.2px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
-                    isRequested
-                      ? 'bg-[#364B41] text-[#DEF7E8]'
-                      : 'bg-[#B98256] text-[#142438] hover:bg-[#83542C] hover:text-white'
-                  }`}
-                >
-                  {isRequested ? (
-                    <>
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      <span>Request Sent</span>
-                    </>
-                  ) : (
-                    <span>Join Organization</span>
+                  {submitError && (
+                    <p role="alert" className="text-[13px] font-medium text-[#BA1A1A]">
+                      {submitError}
+                    </p>
                   )}
-                </button>
-              </div>
+
+                  <div className="flex justify-end pt-2">
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="pressable inline-flex items-center gap-2 rounded-[2px] bg-[#B98256] px-7 py-3 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors hover:bg-[#83542C] hover:text-white cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          <span>Submitting...</span>
+                        </>
+                      ) : (
+                        <span>Join Organization</span>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </motion.div>
         </div>

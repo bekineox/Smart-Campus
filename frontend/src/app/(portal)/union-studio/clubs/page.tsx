@@ -1,7 +1,19 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Pencil, Plus, Save, Star, Trash2, XCircle } from 'lucide-react';
+import {
+  Check,
+  Download,
+  FileSpreadsheet,
+  Loader2,
+  Pencil,
+  Plus,
+  Save,
+  Star,
+  Trash2,
+  Users,
+  XCircle,
+} from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -17,10 +29,16 @@ import {
   StudioSwitch,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
+import {
+  exportClubMembersCsv,
+  exportClubMembersXlsx,
+  type ExportableClubMember,
+} from '@/features/union-cms/utils/export-club-members';
 import { cn } from '@/lib/utils';
 
 interface ClubRecord {
   id: string;
+  slug?: string;
   name: string;
   category: string;
   department: string;
@@ -37,6 +55,8 @@ interface ClubRecord {
   imageAlt: string;
   featured: boolean;
   published: boolean;
+  registrationOpen?: boolean;
+  _count?: { registrations: number };
 }
 
 interface ProposalRecord {
@@ -69,6 +89,7 @@ interface ClubFormState {
   imageAlt: string;
   featured: boolean;
   published: boolean;
+  registrationOpen: boolean;
 }
 
 const CLUB_CATEGORIES = [
@@ -98,14 +119,21 @@ const EMPTY_FORM: ClubFormState = {
   imageAlt: 'Student society gathering on campus',
   featured: false,
   published: true,
+  registrationOpen: true,
 };
 
 export default function UnionStudioClubsPage() {
   const toast = useToast();
-  const [tab, setTab] = useState<'clubs' | 'proposals'>('clubs');
+  const [tab, setTab] = useState<'clubs' | 'registrations' | 'proposals'>('clubs');
   const [clubs, setClubs] = useState<ClubRecord[]>([]);
   const [proposals, setProposals] = useState<ProposalRecord[]>([]);
+  const [registrations, setRegistrations] = useState<ExportableClubMember[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedClubFilter, setSelectedClubFilter] = useState<string>('all');
+  const [regSearch, setRegSearch] = useState('');
+  const [regStatusFilter, setRegStatusFilter] = useState<'all' | 'PENDING' | 'APPROVED' | 'REJECTED'>(
+    'all',
+  );
   const [form, setForm] = useState<ClubFormState>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -115,10 +143,16 @@ export default function UnionStudioClubsPage() {
     try {
       const [clubsRes, inboxRes] = await Promise.all([
         cmsJsonRequest<{ items: ClubRecord[] }>('/api/union-cms/clubs'),
-        cmsJsonRequest<{ clubProposals: ProposalRecord[] }>('/api/union-cms/inbox'),
+        cmsJsonRequest<{
+          clubProposals?: ProposalRecord[];
+          clubRegistrations?: ExportableClubMember[];
+        }>('/api/union-cms/inbox'),
       ]);
       setClubs(clubsRes.items);
-      setProposals(inboxRes.clubProposals);
+      setProposals(Array.isArray(inboxRes.clubProposals) ? inboxRes.clubProposals : []);
+      setRegistrations(
+        Array.isArray(inboxRes.clubRegistrations) ? inboxRes.clubRegistrations : [],
+      );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to load clubs data');
     } finally {
@@ -137,9 +171,70 @@ export default function UnionStudioClubsPage() {
       (club) =>
         club.name.toLowerCase().includes(q) ||
         club.category.toLowerCase().includes(q) ||
-        club.department.toLowerCase().includes(q)
+        club.department.toLowerCase().includes(q),
     );
   }, [clubs, searchQuery]);
+
+  const clubGroups = useMemo(() => {
+    const map = new Map<string, { name: string; count: number }>();
+    for (const reg of registrations) {
+      const existing = map.get(reg.clubName);
+      map.set(reg.clubName, {
+        name: reg.clubName,
+        count: (existing?.count ?? 0) + 1,
+      });
+    }
+    for (const club of clubs) {
+      if (!map.has(club.name)) {
+        map.set(club.name, { name: club.name, count: 0 });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [registrations, clubs]);
+
+  const filteredRegistrations = useMemo(() => {
+    const q = regSearch.trim().toLowerCase();
+    return registrations.filter((reg) => {
+      if (selectedClubFilter !== 'all' && reg.clubName !== selectedClubFilter) return false;
+      if (regStatusFilter !== 'all' && reg.status !== regStatusFilter) return false;
+      if (!q) return true;
+      return (
+        reg.studentName.toLowerCase().includes(q) ||
+        reg.studentIdCode.toLowerCase().includes(q) ||
+        reg.department.toLowerCase().includes(q) ||
+        reg.clubName.toLowerCase().includes(q)
+      );
+    });
+  }, [registrations, selectedClubFilter, regStatusFilter, regSearch]);
+
+  const countRegistrationsForClub = (club: ClubRecord) =>
+    registrations.filter(
+      (r) =>
+        r.clubName.toLowerCase() === club.name.toLowerCase() ||
+        (club.slug && r.clubSlug === club.slug),
+    ).length || (club._count?.registrations ?? 0);
+
+  const handleExportClubExcel = (clubName: string, list: ExportableClubMember[]) => {
+    if (list.length === 0) {
+      toast.error(`No student registrations yet for ${clubName}`);
+      return;
+    }
+    const ok = exportClubMembersXlsx(clubName, list);
+    if (ok) {
+      toast.success(`Exported ${list.length} member(s) for ${clubName} (.xlsx)`);
+    }
+  };
+
+  const handleExportClubCsv = (clubName: string, list: ExportableClubMember[]) => {
+    if (list.length === 0) {
+      toast.error(`No student registrations yet for ${clubName}`);
+      return;
+    }
+    const ok = exportClubMembersCsv(clubName, list);
+    if (ok) {
+      toast.success(`Exported ${list.length} member(s) for ${clubName} (.csv)`);
+    }
+  };
 
   const startEdit = (item: ClubRecord) => {
     setTab('clubs');
@@ -161,6 +256,7 @@ export default function UnionStudioClubsPage() {
       imageAlt: item.imageAlt,
       featured: item.featured,
       published: item.published,
+      registrationOpen: item.registrationOpen ?? true,
     });
   };
 
@@ -188,6 +284,7 @@ export default function UnionStudioClubsPage() {
           imageAlt: form.imageAlt || form.name,
           featured: form.featured,
           published: form.published,
+          registrationOpen: form.registrationOpen,
         }),
       });
       toast.success(form.id ? 'Club updated' : 'Club published');
@@ -231,11 +328,27 @@ export default function UnionStudioClubsPage() {
     }
   };
 
+  const reviewMemberRegistration = async (id: string, status: 'APPROVED' | 'REJECTED') => {
+    try {
+      await cmsJsonRequest('/api/union-cms/inbox', {
+        method: 'PATCH',
+        body: JSON.stringify({ inboxType: 'club-registration', id, status }),
+      });
+      toast.success(`Member registration ${status.toLowerCase()}`);
+      await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to update registration');
+    }
+  };
+
+  const exportLabel =
+    selectedClubFilter === 'all' ? 'All Clubs' : selectedClubFilter;
+
   return (
     <>
       <Topbar
         title="Clubs & Proposals"
-        subtitle="Update chartered societies and review new student organization charters"
+        subtitle="Manage chartered societies, student member registrations, Excel exports, and charter proposals"
       />
       <PageContainer>
         <StudioWorkspaceNav publicHref="/community/clubs" publicLabel="View Clubs Directory" />
@@ -247,6 +360,14 @@ export default function UnionStudioClubsPage() {
             onClick={() => setTab('clubs')}
           >
             Chartered Clubs ({clubs.length})
+          </Button>
+          <Button
+            type="button"
+            variant={tab === 'registrations' ? 'default' : 'outline'}
+            onClick={() => setTab('registrations')}
+          >
+            <Users className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            Member Registrations ({registrations.length})
           </Button>
           <Button
             type="button"
@@ -297,12 +418,18 @@ export default function UnionStudioClubsPage() {
                 <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
                   {filteredClubs.map((club) => {
                     const isEditing = form.id === club.id;
+                    const regCount = countRegistrationsForClub(club);
+                    const clubMembers = registrations.filter(
+                      (r) =>
+                        r.clubName.toLowerCase() === club.name.toLowerCase() ||
+                        (club.slug && r.clubSlug === club.slug),
+                    );
                     return (
                       <div
                         key={club.id}
                         className={cn(
                           'flex items-start justify-between gap-2 rounded-lg px-2 py-3 transition-colors',
-                          isEditing && 'bg-primary/5 ring-1 ring-primary/25'
+                          isEditing && 'bg-primary/5 ring-1 ring-primary/25',
                         )}
                       >
                         <div className="flex min-w-0 items-start gap-2.5">
@@ -321,12 +448,22 @@ export default function UnionStudioClubsPage() {
                                   Featured
                                 </span>
                               )}
+                              <span
+                                className={cn(
+                                  'rounded px-1.5 py-0.5',
+                                  club.registrationOpen === false
+                                    ? 'bg-muted text-muted-foreground'
+                                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+                                )}
+                              >
+                                {club.registrationOpen === false ? 'Reg Closed' : 'Reg Open'}
+                              </span>
                             </div>
                             <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
                               {club.name}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              {club.department} · {club.meetingSchedule}
+                              {club.department} · {club.meetingSchedule} · {regCount} registered
                             </p>
                             {(club.presidentName || club.presidentPhotoUrl) && (
                               <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
@@ -334,7 +471,7 @@ export default function UnionStudioClubsPage() {
                                   <img
                                     src={club.presidentPhotoUrl}
                                     alt={club.presidentName || `${club.name} president`}
-                                    className="h-4 w-4 rounded-full object-cover border border-border"
+                                    className="h-4 w-4 rounded-full border border-border object-cover"
                                   />
                                 )}
                                 <span className="truncate">
@@ -345,6 +482,16 @@ export default function UnionStudioClubsPage() {
                           </div>
                         </div>
                         <div className="flex shrink-0 gap-1">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            title={`Export ${club.name} members to Excel`}
+                            aria-label={`Export Excel for ${club.name}`}
+                            onClick={() => handleExportClubExcel(club.name, clubMembers)}
+                          >
+                            <FileSpreadsheet className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                          </Button>
                           <Button
                             type="button"
                             size="icon"
@@ -528,6 +675,26 @@ export default function UnionStudioClubsPage() {
                   placeholder="Describe the club's mission, weekly activities, and how students participate..."
                 />
 
+                <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
+                  <div>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Student Registration Form &amp; Excel Roster
+                    </h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      When open, students can register directly on the public Clubs page with Full Name,
+                      AMU Student ID, Department, Year Level, Phone, and Email — exportable per club
+                      as Excel (.xlsx) in the Member Registrations tab.
+                    </p>
+                  </div>
+                  <StudioSwitch
+                    id="club-registration-open"
+                    checked={form.registrationOpen}
+                    onChange={(registrationOpen) => setForm((p) => ({ ...p, registrationOpen }))}
+                    label="Open Student Registration Form"
+                    description="Students can submit membership registration for this club"
+                  />
+                </div>
+
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <StudioSwitch
                     id="club-featured"
@@ -568,6 +735,183 @@ export default function UnionStudioClubsPage() {
               </form>
             </section>
           </div>
+        ) : tab === 'registrations' ? (
+          <section className="space-y-5 rounded-xl border border-border bg-card p-6">
+            <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 lg:flex-row lg:items-center">
+              <div>
+                <h2 className="text-lg font-bold text-foreground">
+                  Club Member Registrations &amp; Excel Export
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Select any club below to view registered students and download its Excel (.xlsx) or
+                  CSV roster.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleExportClubExcel(exportLabel, filteredRegistrations)}
+                >
+                  <FileSpreadsheet className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  Export Excel (.xlsx)
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleExportClubCsv(exportLabel, filteredRegistrations)}
+                >
+                  <Download className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  Export CSV
+                </Button>
+              </div>
+            </div>
+
+            {/* Per-Club Quick Filter Chips */}
+            {clubGroups.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter registrations by club">
+                <button
+                  type="button"
+                  onClick={() => setSelectedClubFilter('all')}
+                  className={cn(
+                    'rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                    selectedClubFilter === 'all'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'border border-border bg-background text-foreground hover:bg-muted',
+                  )}
+                >
+                  All Clubs ({registrations.length})
+                </button>
+                {clubGroups.map((group) => (
+                  <button
+                    key={group.name}
+                    type="button"
+                    onClick={() => setSelectedClubFilter(group.name)}
+                    className={cn(
+                      'rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                      selectedClubFilter === group.name
+                        ? 'bg-primary text-primary-foreground'
+                        : 'border border-border bg-background text-foreground hover:bg-muted',
+                    )}
+                  >
+                    {group.name} ({group.count})
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Search + Status Filters */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <StudioSearchInput
+                  value={regSearch}
+                  onChange={setRegSearch}
+                  placeholder="Search by student name, ID, department, or club..."
+                  ariaLabel="Search club member registrations"
+                />
+              </div>
+              <select
+                aria-label="Filter registration status"
+                value={regStatusFilter}
+                onChange={(e) =>
+                  setRegStatusFilter(
+                    e.target.value as 'all' | 'PENDING' | 'APPROVED' | 'REJECTED',
+                  )
+                }
+                className="h-8 rounded-md border border-input bg-background px-3 text-xs text-foreground"
+              >
+                <option value="all">All Statuses</option>
+                <option value="PENDING">Pending Review</option>
+                <option value="APPROVED">Approved Members</option>
+                <option value="REJECTED">Declined</option>
+              </select>
+            </div>
+
+            {filteredRegistrations.length === 0 ? (
+              <p className="py-10 text-center text-sm text-muted-foreground">
+                {registrations.length === 0
+                  ? 'No students have registered for clubs yet. Registrations from /community/clubs will appear here.'
+                  : 'No member registrations match your current filter.'}
+              </p>
+            ) : (
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-border bg-muted/40 text-xs uppercase text-muted-foreground">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Student</th>
+                      <th className="px-4 py-3 font-semibold">Club</th>
+                      <th className="px-4 py-3 font-semibold">Department &amp; Year</th>
+                      <th className="px-4 py-3 font-semibold">Contact</th>
+                      <th className="px-4 py-3 font-semibold">Status</th>
+                      <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {filteredRegistrations.map((reg) => (
+                      <tr key={reg.id} className="hover:bg-muted/20">
+                        <td className="px-4 py-3">
+                          <p className="font-semibold text-foreground">{reg.studentName}</p>
+                          <p className="font-mono text-xs text-muted-foreground">
+                            {reg.studentIdCode}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 text-xs font-medium text-foreground">
+                          {reg.clubName}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-muted-foreground">
+                          <p className="text-foreground">{reg.department}</p>
+                          <p>{reg.yearLevel}</p>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-muted-foreground">
+                          {reg.phone && <p>{reg.phone}</p>}
+                          {reg.email && <p>{reg.email}</p>}
+                          {!reg.phone && !reg.email && <span>—</span>}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={cn(
+                              'inline-flex rounded px-2 py-0.5 text-[11px] font-semibold uppercase',
+                              reg.status === 'APPROVED'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : reg.status === 'REJECTED'
+                                  ? 'bg-destructive/15 text-destructive'
+                                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+                            )}
+                          >
+                            {reg.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => reviewMemberRegistration(reg.id, 'APPROVED')}
+                            >
+                              <Check className="mr-1 h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                              Approve
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => reviewMemberRegistration(reg.id, 'REJECTED')}
+                            >
+                              <XCircle className="mr-1 h-3.5 w-3.5 text-destructive" aria-hidden="true" />
+                              Decline
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         ) : (
           <section className="rounded-xl border border-border bg-card p-6">
             <h2 className="mb-4 text-lg font-bold text-foreground">

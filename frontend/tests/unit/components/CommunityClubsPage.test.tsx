@@ -75,19 +75,70 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
     expect(screen.getByText('Showing 6 organizations')).toBeInTheDocument();
   });
 
-  it('opens OrganizationProfileModal and submits membership request', () => {
-    render(<CommunityClubsPage />);
+  it('opens OrganizationProfileModal and submits membership registration form', async () => {
+    let submittedPayload: Record<string, unknown> | null = null;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (url.includes('/api/public/union-intake') && init?.method === 'POST') {
+          submittedPayload = JSON.parse(String(init.body)) as Record<string, unknown>;
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({ id: 'reg-1', clubName: submittedPayload.clubName, status: 'PENDING' }),
+              { status: 201, headers: { 'Content-Type': 'application/json' } }
+            )
+          );
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify({ hasLiveData: false }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        );
+      })
+    );
 
-    const viewButtons = screen.getAllByRole('button', { name: /View Organization/i });
-    fireEvent.click(viewButtons[0]);
+    try {
+      render(<CommunityClubsPage />);
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Bereket Solomon · Main Campus Lab B2')).toBeInTheDocument();
+      const viewButtons = screen.getAllByRole('button', { name: /View Organization/i });
+      fireEvent.click(viewButtons[0]);
 
-    fireEvent.click(screen.getByRole('button', { name: /Join Organization/i }));
-    expect(
-      screen.getByText('Membership request recorded for coordinator review.')
-    ).toBeInTheDocument();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText('Bereket Solomon · Main Campus Lab B2')).toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText(/Full Name/i), {
+        target: { value: 'Hanna Tesfaye' },
+      });
+      fireEvent.change(screen.getByLabelText(/AMU Student ID/i), {
+        target: { value: 'nsr/2045/16' },
+      });
+      fireEvent.change(screen.getByLabelText(/Department \/ Campus/i), {
+        target: { value: 'Software Engineering · Main Campus' },
+      });
+      fireEvent.change(screen.getByLabelText(/Year Level/i), {
+        target: { value: '3rd Year' },
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: /Join Organization/i }));
+
+      await waitFor(() => {
+        expect(
+          screen.getByText('Membership request recorded for coordinator review.')
+        ).toBeInTheDocument();
+      });
+
+      expect(submittedPayload).toMatchObject({
+        kind: 'club-registration',
+        clubIdOrSlug: 'eng-innovation',
+        studentName: 'Hanna Tesfaye',
+        studentIdCode: 'NSR/2045/16',
+        department: 'Software Engineering · Main Campus',
+        yearLevel: '3rd Year',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('opens RegisterClubModal and submits new organization proposal', () => {

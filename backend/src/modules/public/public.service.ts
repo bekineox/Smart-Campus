@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
@@ -324,6 +325,40 @@ export class PublicService {
         return { id: created.id, status: 'PENDING' };
       }
 
+      if (input.kind === 'club-registration') {
+        const club = await this.prisma.unionClub.findFirst({
+          where: {
+            OR: [{ id: input.clubIdOrSlug }, { slug: input.clubIdOrSlug }],
+          },
+          select: { id: true, slug: true, name: true, registrationOpen: true },
+        });
+        if (club && !club.registrationOpen) {
+          throw new BadRequestException(
+            'Membership registration is currently closed for this club.',
+          );
+        }
+
+        const created = await this.prisma.unionClubRegistration.create({
+          data: {
+            clubId: club?.id ?? null,
+            clubSlug: club?.slug ?? input.clubIdOrSlug,
+            clubName: club?.name ?? input.clubName,
+            studentName: input.studentName,
+            studentIdCode: input.studentIdCode.toUpperCase(),
+            department: input.department,
+            yearLevel: input.yearLevel || '1st Year',
+            phone: input.phone || null,
+            email: input.email ? input.email.toLowerCase() : null,
+            interestNote: input.interestNote || null,
+          },
+        });
+        return {
+          id: created.id,
+          clubName: created.clubName,
+          status: 'PENDING',
+        };
+      }
+
       if (input.kind === 'activity-registration') {
         const activity = await this.prisma.unionActivity.findFirst({
           where: {
@@ -380,7 +415,7 @@ export class PublicService {
         status: 'PENDING',
       };
     } catch (error) {
-      if (error instanceof NotFoundException) {
+      if (error instanceof NotFoundException || error instanceof BadRequestException) {
         throw error;
       }
       if (isDatabaseConnectionError(error)) {

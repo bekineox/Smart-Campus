@@ -84,6 +84,7 @@ export interface LiveClubRecord {
   imageUrl: string;
   imageAlt: string;
   featured: boolean;
+  registrationOpen?: boolean;
 }
 
 export interface LiveLeaderRecord {
@@ -344,6 +345,7 @@ export function mergeClubsWithCms(
 
     return {
       id: club.id,
+      slug: club.slug,
       name: club.name,
       logo: club.name
         .split(' ')
@@ -357,6 +359,7 @@ export function mergeClubsWithCms(
       deptLabel: club.department,
       status: isSelective ? 'selective' : 'open',
       statusLabel: club.statusLabel,
+      registrationOpen: club.registrationOpen ?? true,
       subLabel: `${resolvedCategory} · ${club.department}`,
       meetingSchedule: club.meetingSchedule,
       memberLabel: `${club.memberCount || 30}+ active members`,

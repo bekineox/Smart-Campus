@@ -106,6 +106,7 @@ export const ClubUpsertSchema = z.object({
   imageAlt: z.string().trim().min(3).max(240),
   featured: z.boolean().default(false),
   published: z.boolean().default(true),
+  registrationOpen: z.boolean().default(true),
 });
 
 export const LeaderUpsertSchema = z.object({
@@ -155,6 +156,19 @@ export const PublicClubProposalSchema = z.object({
   missionSummary: z.string().trim().min(10, 'Please summarize your mission').max(1500),
 });
 
+export const PublicClubRegistrationSchema = z.object({
+  kind: z.literal('club-registration'),
+  clubIdOrSlug: z.string().trim().min(1).max(140),
+  clubName: z.string().trim().min(2, 'Club name is required').max(140),
+  studentName: z.string().trim().min(2, 'Full name is required').max(120),
+  studentIdCode: z.string().trim().min(3, 'AMU Student ID is required').max(60),
+  department: z.string().trim().min(2, 'Department or campus is required').max(120),
+  yearLevel: z.string().trim().min(1).max(40).default('1st Year'),
+  phone: optionalTrimmed(40),
+  email: z.string().trim().email('Valid email required').max(160).optional().or(z.literal('')),
+  interestNote: optionalTrimmed(500),
+});
+
 export const PublicEndorsementRequestSchema = z.object({
   kind: z.literal('endorsement-request'),
   opportunitySlugOrId: z.string().trim().min(1).max(140),
@@ -167,13 +181,19 @@ export const PublicEndorsementRequestSchema = z.object({
 export const PublicUnionIntakeSchema = z.discriminatedUnion('kind', [
   PublicActivityRegistrationSchema,
   PublicClubProposalSchema,
+  PublicClubRegistrationSchema,
   PublicEndorsementRequestSchema,
 ]);
 
 export type PublicUnionIntakeDto = z.infer<typeof PublicUnionIntakeSchema>;
 
 export const InboxReviewUpdateSchema = z.object({
-  inboxType: z.enum(['club-proposal', 'endorsement-request', 'activity-registration']),
+  inboxType: z.enum([
+    'club-proposal',
+    'club-registration',
+    'endorsement-request',
+    'activity-registration',
+  ]),
   id: z.string().uuid(),
   status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'COMPLETED', 'REGISTERED', 'CANCELLED']),
   reviewNotes: optionalTrimmed(600),

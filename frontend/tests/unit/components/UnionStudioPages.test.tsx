@@ -248,6 +248,91 @@ describe('Union Studio Pages (/union-studio/*)', () => {
       name: 'AMU Astronomy Circle',
       presidentName: 'Yohannes Mekonnen',
       presidentPhotoUrl: '/images/union/representation-assembly.jpg',
+      registrationOpen: true,
+    });
+  });
+
+  it('filters Member Registrations per club, approves members, and exports Excel (.xlsx)', async () => {
+    const createObjectUrlSpy = vi.fn(() => 'blob:mock-xlsx');
+    const revokeObjectUrlSpy = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', {
+      value: createObjectUrlSpy,
+      configurable: true,
+      writable: true,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      value: revokeObjectUrlSpy,
+      configurable: true,
+      writable: true,
+    });
+
+    mockFetchWithAuth.mockImplementation((url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        return jsonResponse({ item: { id: 'reg-1', status: 'APPROVED' } });
+      }
+      if (url.includes('/inbox')) {
+        return jsonResponse({
+          clubProposals: [],
+          clubRegistrations: [
+            {
+              id: 'reg-1',
+              clubName: 'AMU Robotics & AI Guild',
+              clubSlug: 'amu-robotics-ai-guild',
+              studentName: 'Hanna Tesfaye',
+              studentIdCode: 'NSR/2045/16',
+              department: 'Software Engineering',
+              yearLevel: '3rd Year',
+              phone: '+251911223344',
+              email: 'hanna@amu.edu.et',
+              interestNote: 'ROS lab',
+              status: 'PENDING',
+              createdAt: '2026-12-16T10:00:00.000Z',
+            },
+            {
+              id: 'reg-2',
+              clubName: 'AMU Debate & Civic Forum',
+              clubSlug: 'amu-debate-civic-forum',
+              studentName: 'Samuel Girma',
+              studentIdCode: 'NSR/1180/16',
+              department: 'Law',
+              yearLevel: '2nd Year',
+              phone: null,
+              email: null,
+              interestNote: null,
+              status: 'APPROVED',
+              createdAt: '2026-12-16T11:00:00.000Z',
+            },
+          ],
+        });
+      }
+      return jsonResponse({ items: [] });
+    });
+
+    render(<UnionStudioClubsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Member Registrations \(2\)/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Member Registrations \(2\)/i }));
+    expect(screen.getByText('Hanna Tesfaye')).toBeInTheDocument();
+    expect(screen.getByText('Samuel Girma')).toBeInTheDocument();
+
+    // Filter to a specific club and export Excel
+    fireEvent.click(screen.getByRole('button', { name: /AMU Robotics & AI Guild \(1\)/i }));
+    expect(screen.getByText('Hanna Tesfaye')).toBeInTheDocument();
+    expect(screen.queryByText('Samuel Girma')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Export Excel \(\.xlsx\)/i }));
+    expect(createObjectUrlSpy).toHaveBeenCalledTimes(1);
+    expect(mockToastSuccess).toHaveBeenCalledWith(
+      'Exported 1 member(s) for AMU Robotics & AI Guild (.xlsx)'
+    );
+
+    // Approve registration
+    fireEvent.click(screen.getByRole('button', { name: /Approve/i }));
+    await waitFor(() => {
+      expect(mockToastSuccess).toHaveBeenCalledWith('Member registration approved');
     });
   });
 });

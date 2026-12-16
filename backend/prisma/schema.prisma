@@ -451,15 +451,39 @@ model UnionClub {
   imageUrl               String
   imagePublicId          String?
   imageAlt               String
-  featured        Boolean  @default(false)
-  published       Boolean  @default(true)
-  createdById     String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  featured               Boolean  @default(false)
+  published              Boolean  @default(true)
+  registrationOpen       Boolean  @default(true)
+  createdById            String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
-  createdBy User? @relation("UnionClubCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy     User?                   @relation("UnionClubCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  registrations UnionClubRegistration[]
 
   @@index([published, category])
+}
+
+model UnionClubRegistration {
+  id            String   @id @default(uuid())
+  clubId        String?
+  clubSlug      String
+  clubName      String
+  studentName   String
+  studentIdCode String
+  department    String
+  yearLevel     String   @default("1st Year")
+  phone         String?
+  email         String?
+  interestNote  String?
+  status        String   @default("PENDING")
+  createdAt     DateTime @default(now())
+
+  club UnionClub? @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@index([clubId, createdAt])
+  @@index([clubSlug, createdAt])
+  @@index([status, createdAt])
 }
 
 model UnionClubProposal {
