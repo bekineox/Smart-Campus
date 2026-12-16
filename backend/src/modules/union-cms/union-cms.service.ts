@@ -324,6 +324,26 @@ export class UnionCmsService {
     }
   }
 
+  async createVideoUploadSignature(user: AuthenticatedUser, req: Request) {
+    try {
+      const signed = this.cloudinaryService.createSignedVideoUploadParams('smart-campus/union');
+      await this.auditService.createAuditLog({
+        req,
+        actor: user,
+        action: 'union.cms.video.signature',
+        targetType: 'UnionMedia',
+        targetId: signed.folder,
+      });
+      return signed;
+    } catch (error) {
+      const resolved = this.cloudinaryService.resolveImageUploadError(
+        error,
+        'Failed to initialize direct video upload',
+      );
+      throw new HttpException({ message: resolved.message }, resolved.status);
+    }
+  }
+
   async uploadVideoMedia(
     user: AuthenticatedUser,
     file: UploadedFileLike | undefined,

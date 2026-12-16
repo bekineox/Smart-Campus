@@ -1,9 +1,34 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { EASE_OUT, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+function optimizeCloudinaryVideoUrl(rawUrl: string): string {
+  const clean = rawUrl.trim();
+  if (!clean) return '';
+  const marker = '/video/upload/';
+  if (!clean.includes('res.cloudinary.com') || !clean.includes(marker)) {
+    return clean;
+  }
+  const [prefix, rest] = clean.split(marker);
+  if (!rest || /^[^/]*(q_|f_|vc_)/i.test(rest)) {
+    return clean;
+  }
+  return `${prefix}${marker}f_auto,q_auto:good,vc_auto/${rest}`;
+}
+
+function isLowBandwidthMode(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const conn = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  if (!conn) return false;
+  return Boolean(conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g');
+}
 
 const DEFAULT_HERO = {
   eyebrow: 'Arba Minch University · Student Union',
@@ -27,8 +52,17 @@ export function UnionHeroSection() {
   const block = useUnionBlock('home', 'hero', DEFAULT_HERO);
   const [readyVideoUrl, setReadyVideoUrl] = useState<string | null>(null);
   const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
-  const heroVideoUrl = block.meta?.videoUrl?.trim() || '';
-  const showHeroVideo = Boolean(heroVideoUrl && !reduceMotion && failedVideoUrl !== heroVideoUrl);
+  const [lowBandwidth, setLowBandwidth] = useState(false);
+
+  useEffect(() => {
+    setLowBandwidth(isLowBandwidthMode());
+  }, []);
+
+  const rawVideoUrl = block.meta?.videoUrl?.trim() || '';
+  const heroVideoUrl = optimizeCloudinaryVideoUrl(rawVideoUrl);
+  const showHeroVideo = Boolean(
+    heroVideoUrl && !reduceMotion && !lowBandwidth && failedVideoUrl !== heroVideoUrl
+  );
   const isVideoReady = showHeroVideo && readyVideoUrl === heroVideoUrl;
 
   const { scrollYProgress } = useScroll({

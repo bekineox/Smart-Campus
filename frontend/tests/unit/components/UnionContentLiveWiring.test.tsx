@@ -137,7 +137,7 @@ describe('Public pages live CMS wiring', () => {
     expect(videoEl).toBeTruthy();
     expect(videoEl).toHaveAttribute(
       'src',
-      'https://res.cloudinary.com/demo/video/upload/smart-campus/union/campus-tour.mp4'
+      'https://res.cloudinary.com/demo/video/upload/f_auto,q_auto:good,vc_auto/smart-campus/union/campus-tour.mp4'
     );
     expect(videoEl).toHaveAttribute('poster', '/images/union/hero-campus.jpg');
     expect(videoEl).toHaveClass('opacity-0');

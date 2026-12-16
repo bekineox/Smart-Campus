@@ -30,6 +30,7 @@ export function StudioVideoField({
 }: StudioVideoFieldProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -59,8 +60,9 @@ export function StudioVideoField({
       return previewUrl;
     });
     setIsUploading(true);
+    setUploadProgress(0);
     try {
-      const uploaded = await uploadStudioVideo(file);
+      const uploaded = await uploadStudioVideo(file, (pct) => setUploadProgress(pct));
       onChange({
         videoUrl: uploaded.url,
         videoPublicId: uploaded.publicId,
@@ -71,6 +73,7 @@ export function StudioVideoField({
       setLocalPreview(null);
     } finally {
       setIsUploading(false);
+      setUploadProgress(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
@@ -116,7 +119,7 @@ export function StudioVideoField({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Plays silently in the background on the Home Hero while keeping your Section Photo above as the instant loading poster and mobile fallback.
+        Uploads directly to Cloudinary and streams with automatic browser optimization (<code>f_auto,q_auto</code>). Keeps your Section Photo above as the instant poster on slow connections.
       </p>
 
       <input
@@ -160,8 +163,17 @@ export function StudioVideoField({
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/85 backdrop-blur-xs">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
                 <span className="text-xs font-medium text-foreground">
-                  Uploading hero video to Cloudinary...
+                  Uploading hero video to Cloudinary
+                  {uploadProgress !== null ? ` (${uploadProgress}%)` : '...'}
                 </span>
+                {uploadProgress !== null && (
+                  <div className="h-1.5 w-44 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary transition-all duration-200"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                )}
               </div>
             )}
             {!isUploading && (

@@ -97,6 +97,15 @@ export class UnionCmsController {
     return this.unionCmsService.uploadMedia(user, file, req);
   }
 
+  @Post('video/signature')
+  @HttpCode(HttpStatus.OK)
+  createVideoUploadSignature(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    return this.unionCmsService.createVideoUploadSignature(user, req);
+  }
+
   @Post('video')
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(

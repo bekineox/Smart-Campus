@@ -9,7 +9,7 @@ const cspDirectives = [
   "img-src 'self' blob: data: https://res.cloudinary.com",
   "media-src 'self' blob: https://res.cloudinary.com",
   "font-src 'self'",
-  "connect-src 'self' https://accounts.google.com",
+  "connect-src 'self' https://accounts.google.com https://api.cloudinary.com",
   "frame-src 'self' https://accounts.google.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -21,6 +21,9 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   transpilePackages: ['@smart-campus/shared'],
   allowedDevOrigins: ['127.0.0.1'],
+  experimental: {
+    proxyClientMaxBodySize: '30mb',
+  },
   async rewrites() {
     const backendUrl = (process.env.BACKEND_URL || 'http://127.0.0.1:4000').replace(/\/+$/, '');
     return {

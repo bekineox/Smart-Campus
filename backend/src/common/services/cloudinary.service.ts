@@ -34,7 +34,12 @@ export class CloudinaryService {
     this.syncConfig();
   }
 
-  private syncConfig(): { configured: boolean } {
+  private syncConfig(): {
+    configured: boolean;
+    cloudName?: string;
+    apiKey?: string;
+    apiSecret?: string;
+  } {
     const cloudinaryUrl = getTrimmedEnv('CLOUDINARY_URL');
     const cloudName = getTrimmedEnv('CLOUDINARY_CLOUD_NAME');
     const apiKey = getTrimmedEnv('CLOUDINARY_API_KEY');
@@ -51,8 +56,36 @@ export class CloudinaryService {
       cloudinary.config(true);
     }
 
+    const active = cloudinary.config();
+    const resolvedCloudName = cloudName || (active.cloud_name as string | undefined);
+    const resolvedApiKey = apiKey || (active.api_key as string | undefined);
+    const resolvedApiSecret = apiSecret || (active.api_secret as string | undefined);
+
     return {
-      configured: Boolean(cloudinaryUrl || (cloudName && apiKey && apiSecret)),
+      configured: Boolean(resolvedCloudName && resolvedApiKey && resolvedApiSecret),
+      cloudName: resolvedCloudName,
+      apiKey: resolvedApiKey,
+      apiSecret: resolvedApiSecret,
+    };
+  }
+
+  createSignedVideoUploadParams(folder: string = 'smart-campus/union') {
+    const { configured, cloudName, apiKey, apiSecret } = this.syncConfig();
+    if (!configured || !cloudName || !apiKey || !apiSecret) {
+      throw Object.assign(
+        new Error('must supply cloud_name, api_key, and api_secret'),
+        { http_code: 401 },
+      );
+    }
+    const timestamp = Math.round(Date.now() / 1000);
+    const signature = cloudinary.utils.api_sign_request({ folder, timestamp }, apiSecret);
+    return {
+      cloudName,
+      apiKey,
+      timestamp,
+      folder,
+      signature,
+      resourceType: 'video' as const,
     };
   }
 

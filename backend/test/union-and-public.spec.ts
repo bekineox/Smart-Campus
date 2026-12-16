@@ -184,6 +184,14 @@ describe('UnionCms & Public Modules', () => {
           provide: CloudinaryService,
           useValue: {
             uploadVideoBuffer,
+            createSignedVideoUploadParams: jest.fn().mockReturnValue({
+              cloudName: 'demo',
+              apiKey: 'key-1',
+              timestamp: 1734360000,
+              folder: 'smart-campus/union',
+              signature: 'sig-abc123',
+              resourceType: 'video',
+            }),
             resolveImageUploadError: (err: unknown, fallback: string) => {
               const status = (err as { status?: number })?.status ?? 500;
               const message = err instanceof Error ? err.message : fallback;
@@ -226,6 +234,14 @@ describe('UnionCms & Public Modules', () => {
     expect(res).toEqual({
       url: 'https://res.cloudinary.com/demo/video/upload/smart-campus/union/hero.mp4',
       publicId: 'smart-campus/union/hero',
+    });
+
+    const sig = await controller.createVideoUploadSignature(adminUser, {} as never);
+    expect(sig).toMatchObject({
+      cloudName: 'demo',
+      folder: 'smart-campus/union',
+      signature: 'sig-abc123',
+      resourceType: 'video',
     });
   });
 });
