@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -11,8 +12,6 @@ import { randomBytes } from 'crypto';
 import type { Request, Response } from 'express';
 import { OAuth2Client } from 'google-auth-library';
 import {
-  ACCESS_TOKEN_COOKIE,
-  COOKIE_AUTH_TOKEN_MARKER,
   LogoutSchema,
   normalizeStaffSpecialty,
   NotificationPreferencesSchema,
@@ -23,15 +22,14 @@ import {
   StaffSpecialtySchema,
   type AuthenticatedUser,
   type ForgotPasswordDto,
-  type JwtPayload,
   type LoginDto,
   type RegisterDto,
   type ResetPasswordDto,
   type ShiftHandoffDto,
   type StaffAvailability,
 } from '@smart-campus/shared';
-import jwt from 'jsonwebtoken';
 import { z } from 'zod';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { getClientIp, getUserAgent } from '../../common/utils/request-meta';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BuildingWatchService } from '../issues/building-watch.service';
@@ -67,6 +65,7 @@ export class AuthService {
     private readonly buildingWatchService: BuildingWatchService,
     private readonly notificationPreferencesService: NotificationPreferencesService,
     private readonly notificationsService: NotificationsService,
+    @Optional() private readonly jwtAuthGuard?: JwtAuthGuard,
   ) {}
 
   private getGoogleClientId(): string | undefined {
@@ -78,76 +77,95 @@ export class AuthService {
     return trimmed;
   }
 
-  private resolveRequestOrigin(req: Request): string {
-    const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-    if (configured) return configured.replace(/\/$/, '');
+  private parseOrigin(raw: string | undefined): string | null {
+    if (!raw) return null;
+    try {
+      const parsed = new URL(raw.trim());
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return null;
+      }
+      return parsed.origin;
+    } catch {
+      return null;
+    }
+  }
 
-    const forwardedHostHeader = req.headers['x-forwarded-host'];
+  private getAllowedAppOrigins(): string[] {
+    const rawList = process.env.CORS_ORIGINS
+      ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+      : process.env.NODE_ENV === 'production'
+        ? []
+        : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+
+    const origins: string[] = [];
+    for (const item of rawList) {
+      const origin = this.parseOrigin(item);
+      if (origin && !origins.includes(origin)) {
+        origins.push(origin);
+      }
+    }
+    return origins;
+  }
+
+  private resolveRequestOrigin(req: Request): string {
+    const configured =
+      this.parseOrigin(process.env.APP_URL) ||
+      this.parseOrigin(process.env.FRONTEND_URL) ||
+      this.parseOrigin(process.env.NEXT_PUBLIC_APP_URL);
+    if (configured) return configured;
+
+    const allowedOrigins = this.getAllowedAppOrigins();
+    const headerOrigin = this.parseOrigin(
+      typeof req.headers?.origin === 'string' ? req.headers.origin : undefined,
+    );
+    if (headerOrigin && allowedOrigins.includes(headerOrigin)) {
+      return headerOrigin;
+    }
+
+    const forwardedHostHeader = req.headers?.['x-forwarded-host'];
     const forwardedHost = (Array.isArray(forwardedHostHeader)
       ? forwardedHostHeader[0]
       : forwardedHostHeader)
       ?.split(',')[0]
       ?.trim();
-    const forwardedProtoHeader = req.headers['x-forwarded-proto'];
+    const forwardedProtoHeader = req.headers?.['x-forwarded-proto'];
     const forwardedProto =
       (Array.isArray(forwardedProtoHeader) ? forwardedProtoHeader[0] : forwardedProtoHeader)
         ?.split(',')[0]
-        ?.trim() || 'https';
-    if (forwardedHost) {
-      return `${forwardedProto}://${forwardedHost}`;
+        ?.trim()
+        ?.toLowerCase() || 'https';
+
+    if (forwardedHost && (forwardedProto === 'http' || forwardedProto === 'https')) {
+      const candidate = this.parseOrigin(`${forwardedProto}://${forwardedHost}`);
+      if (candidate && allowedOrigins.includes(candidate)) {
+        return candidate;
+      }
     }
 
-    const host = req.get('host');
+    const host = typeof req.get === 'function' ? req.get('host') : undefined;
     if (host) {
-      return `${req.protocol || 'http'}://${host}`;
+      const candidate = this.parseOrigin(`${req.protocol || 'http'}://${host}`);
+      if (candidate && allowedOrigins.includes(candidate)) {
+        return candidate;
+      }
+    }
+
+    if (allowedOrigins.length > 0) {
+      return allowedOrigins[0];
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      throw new ServiceUnavailableException(
+        'Application origin is not configured for password reset links.',
+      );
     }
 
     return 'http://localhost:3000';
   }
 
   private async resolveOptionalUser(req: Request): Promise<AuthenticatedUser | null> {
-    const authHeader = req.headers.authorization;
-    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
-    const cookieToken =
-      typeof req.cookies?.[ACCESS_TOKEN_COOKIE] === 'string'
-        ? req.cookies[ACCESS_TOKEN_COOKIE]
-        : null;
-    const secret = process.env.JWT_SECRET;
-    if (!secret) return null;
-
-    for (const token of [bearer, cookieToken]) {
-      if (
-        !token ||
-        token === COOKIE_AUTH_TOKEN_MARKER ||
-        token === 'null' ||
-        token === 'undefined'
-      ) {
-        continue;
-      }
-      try {
-        const payload = jwt.verify(token, secret) as JwtPayload;
-        const user = await this.prisma.user.findUnique({
-          where: { id: payload.sub },
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            role: true,
-            departmentId: true,
-            isManager: true,
-            isActive: true,
-            tokenVersion: true,
-          },
-        });
-        if (user && user.isActive !== false && user.tokenVersion === (payload.tokenVersion ?? 0)) {
-          return user;
-        }
-      } catch {
-        // Ignore invalid optional token
-      }
-    }
-
-    return null;
+    if (!this.jwtAuthGuard) return null;
+    return this.jwtAuthGuard.resolveUserFromRequest(req).catch(() => null);
   }
 
   async login(dto: LoginDto, req: Request, res: Response) {
@@ -495,6 +513,16 @@ export class AuthService {
   }
 
   async forgotPassword(dto: ForgotPasswordDto, req: Request) {
+    if (
+      process.env.NODE_ENV === 'production' &&
+      !this.passwordResetService.isEmailDeliveryConfigured()
+    ) {
+      throw new ServiceUnavailableException(
+        'Password reset email delivery is not configured on the server.',
+      );
+    }
+
+    const origin = this.resolveRequestOrigin(req);
     const normalizedEmail = this.tokenService.normalizeEmail(dto.email);
     const user = await this.prisma.user.findFirst({
       where: {
@@ -519,7 +547,7 @@ export class AuthService {
 
     const token = this.passwordResetService.createPasswordResetToken(user);
     const resetPath = `/reset-password?token=${encodeURIComponent(token)}`;
-    const resetUrl = `${this.resolveRequestOrigin(req)}${resetPath}`;
+    const resetUrl = `${origin}${resetPath}`;
 
     const delivery = await this.passwordResetService.dispatchPasswordResetEmail({
       email: user.email,
@@ -535,7 +563,11 @@ export class AuthService {
     });
 
     const authenticatedCaller = await this.resolveOptionalUser(req);
-    if (delivery === 'local' && authenticatedCaller?.id === user.id) {
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      delivery === 'local' &&
+      authenticatedCaller?.id === user.id
+    ) {
       return {
         ...FORGOT_PASSWORD_GENERIC_RESPONSE,
         delivery,
@@ -543,10 +575,7 @@ export class AuthService {
       };
     }
 
-    return {
-      ...FORGOT_PASSWORD_GENERIC_RESPONSE,
-      delivery,
-    };
+    return FORGOT_PASSWORD_GENERIC_RESPONSE;
   }
 
   async resetPassword(dto: ResetPasswordDto, req: Request, res: Response) {

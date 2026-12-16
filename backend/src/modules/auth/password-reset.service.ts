@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import type { Request } from 'express';
 import jwt from 'jsonwebtoken';
 import { getClientIp, getUserAgent } from '../../common/utils/request-meta';
@@ -49,6 +49,7 @@ export class PasswordResetService {
     };
 
     return jwt.sign(payload, this.getPasswordResetSecret(user.password), {
+      algorithm: 'HS256',
       expiresIn: RESET_TOKEN_TTL_SECONDS,
     });
   }
@@ -86,6 +87,7 @@ export class PasswordResetService {
       const verified = jwt.verify(
         token,
         this.getPasswordResetSecret(user.password),
+        { algorithms: ['HS256'] },
       ) as PasswordResetJwtPayload;
 
       if (
@@ -169,6 +171,12 @@ export class PasswordResetService {
     }
   }
 
+  isEmailDeliveryConfigured(): boolean {
+    return Boolean(
+      process.env.RESEND_API_KEY?.trim() || process.env.PASSWORD_RESET_WEBHOOK_URL?.trim(),
+    );
+  }
+
   async dispatchPasswordResetEmail(params: {
     email: string;
     name: string;
@@ -213,9 +221,13 @@ export class PasswordResetService {
       return 'webhook';
     }
 
-    if (process.env.NODE_ENV !== 'production') {
-      console.info(`[PasswordReset] Reset link for ${params.email}: ${params.resetUrl}`);
+    if (process.env.NODE_ENV === 'production') {
+      throw new ServiceUnavailableException(
+        'Password reset email delivery is not configured on the server.',
+      );
     }
+
+    console.info(`[PasswordReset] Reset link for ${params.email}: ${params.resetUrl}`);
     return 'local';
   }
 }
