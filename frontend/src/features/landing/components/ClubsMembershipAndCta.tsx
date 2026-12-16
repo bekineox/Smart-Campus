@@ -1,7 +1,19 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
+import { Mail, ShieldCheck } from 'lucide-react';
 import { fadeUp } from '@/features/landing/union-data';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_CLUBS_PRESIDENT = {
+  eyebrow: 'Clubs & Societies President',
+  headline: 'Student Union Clubs & Societies Coordinator',
+  subheadline: 'Main Campus · Student Union Annex Room 104 · clubs@amu.edu.et',
+  body: 'Overseeing all chartered student clubs, societies, cultural ensembles, and campus volunteer networks across Arba Minch University—supporting charter approvals, activity grants, and student onboarding.',
+  ctaLabel: 'Register a New Club',
+  imageUrl: '/images/union/representation-assembly.jpg',
+  imageAlt: 'President of Arba Minch University Student Clubs and Societies',
+};
 
 const JOIN_STEPS = [
   {
@@ -29,11 +41,79 @@ interface ClubsMembershipAndCtaProps {
 
 export function ClubsMembershipAndCta({ onOpenRegister }: ClubsMembershipAndCtaProps) {
   const reduceMotion = useReducedMotion();
+  const clubsPresident = useUnionBlock(
+    'community-clubs',
+    'clubs-president',
+    DEFAULT_CLUBS_PRESIDENT,
+  );
 
   return (
     <>
-      {/* D. How to Join (Pure White) */}
-      <section aria-labelledby="how-to-join-heading" className="bg-white py-16 text-[#142438] md:py-24">
+      {/* C2. Clubs & Societies President Spotlight (Pure White) */}
+      <section
+        id="clubs-president"
+        aria-labelledby="clubs-president-heading"
+        className="border-t border-[#E6E2DA] bg-white py-16 text-[#142438] md:py-24"
+      >
+        <motion.div
+          initial={reduceMotion ? false : 'hidden'}
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          variants={fadeUp}
+          className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 md:px-12 lg:grid-cols-12"
+        >
+          <div className="lg:col-span-4">
+            <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438]">
+              <img
+                src={clubsPresident.imageUrl}
+                alt={clubsPresident.imageAlt || `${clubsPresident.headline} portrait`}
+                className="aspect-[4/5] w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4 lg:col-span-8">
+            <span className="inline-flex items-center gap-2 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+              <ShieldCheck className="h-4 w-4 text-[#B98256]" aria-hidden="true" />
+              <span>{clubsPresident.eyebrow}</span>
+            </span>
+
+            <h2
+              id="clubs-president-heading"
+              className="font-display text-balance text-[28px] leading-[34px] font-medium tracking-[-0.25px] text-[#142438] md:text-[40px] md:leading-[46px] md:tracking-[-0.5px]"
+            >
+              {clubsPresident.headline}
+            </h2>
+
+            {clubsPresident.subheadline && (
+              <p className="inline-flex flex-wrap items-center gap-2 text-[14px] leading-[22px] font-medium text-[#223146]">
+                <Mail className="h-4 w-4 text-[#83542C]" aria-hidden="true" />
+                <span>{clubsPresident.subheadline}</span>
+              </p>
+            )}
+
+            <p className="max-w-2xl text-[16px] leading-[26px] text-[#667085]">
+              {clubsPresident.body}
+            </p>
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={onOpenRegister}
+                className="pressable inline-flex items-center justify-center rounded-[2px] border border-[#142438] px-6 py-3 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#142438] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+              >
+                {clubsPresident.ctaLabel || 'Propose a New Club'}
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* D. How to Join (Warm Ivory) */}
+      <section
+        aria-labelledby="how-to-join-heading"
+        className="border-t border-[#E6E2DA] bg-[#F4F0E8] py-16 text-[#142438] md:py-24"
+      >
         <motion.div
           initial={reduceMotion ? false : 'hidden'}
           whileInView="visible"
@@ -53,7 +133,7 @@ export function ClubsMembershipAndCta({ onOpenRegister }: ClubsMembershipAndCtaP
             </h2>
           </div>
 
-          <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
+          <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] bg-white px-6 lg:col-span-8">
             {JOIN_STEPS.map((item) => (
               <div
                 key={item.step}

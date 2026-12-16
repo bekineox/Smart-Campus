@@ -175,8 +175,6 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
         memberCount: 190,
         description: 'Autonomous systems, ROS workshops, and campus robotics demos.',
         leadContact: 'Dawit Bekele',
-        presidentName: 'Dawit Bekele',
-        presidentPhotoUrl: '/images/union/representation-assembly.jpg',
         imageUrl: '/images/union/acad-engineering.jpg',
         imageAlt: 'Robotics lab',
         featured: false,
@@ -265,7 +263,21 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
           new Response(
             JSON.stringify({
               hasLiveData: true,
-              blocks: [],
+              blocks: [
+                {
+                  id: 'blk-pres',
+                  pageKey: 'community-clubs',
+                  sectionKey: 'clubs-president',
+                  eyebrow: 'Clubs & Societies President',
+                  headline: 'Yohannes Mekonnen',
+                  subheadline: 'Main Campus · Room 104 · clubs@amu.edu.et',
+                  body: 'Supporting all 12 university student clubs and societies.',
+                  ctaLabel: 'Register a New Club',
+                  ctaHref: '#register-org',
+                  imageUrl: '/images/union/representation-assembly.jpg',
+                  imageAlt: 'Yohannes Mekonnen — Clubs & Societies President',
+                },
+              ],
               news: [],
               activities: [],
               clubs: liveClubs,
@@ -302,17 +314,13 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
       expect(listBtn).toHaveAttribute('aria-pressed', 'true');
       expect(cardsBtn).toHaveAttribute('aria-pressed', 'false');
 
-      // Verify Club President photo renders on live CMS club card and profile modal
-      fireEvent.click(screen.getByRole('button', { name: 'Technology Clubs' }));
-      expect(screen.getByAltText('Dawit Bekele — Club President')).toHaveAttribute(
-        'src',
-        '/images/union/representation-assembly.jpg'
-      );
-      const viewButtons = screen.getAllByRole('button', { name: /View Organization/i });
-      fireEvent.click(viewButtons[1]);
-      expect(screen.getAllByAltText('Dawit Bekele — Club President').length).toBeGreaterThanOrEqual(
-        2
-      );
+      // Verify overall Clubs & Societies President section renders live block data
+      expect(
+        screen.getByRole('heading', { name: 'Yohannes Mekonnen' })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByAltText('Yohannes Mekonnen — Clubs & Societies President')
+      ).toHaveAttribute('src', '/images/union/representation-assembly.jpg');
     } finally {
       vi.unstubAllGlobals();
     }

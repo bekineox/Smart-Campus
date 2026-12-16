@@ -8,7 +8,9 @@ import {
   Loader2,
   Pencil,
   Plus,
+  RotateCcw,
   Save,
+  ShieldCheck,
   Star,
   Trash2,
   Users,
@@ -21,7 +23,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
-import { cmsJsonRequest } from '@/features/union-cms/client-api';
+import { UNION_PAGE_SECTIONS } from '@/features/union-cms/catalog-defaults';
+import { type CmsPageBlockRecord, cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
 import {
   StudioRichTextarea,
@@ -47,9 +50,6 @@ interface ClubRecord {
   memberCount: number;
   description: string;
   leadContact: string;
-  presidentName?: string | null;
-  presidentPhotoUrl?: string | null;
-  presidentPhotoPublicId?: string | null;
   imageUrl: string;
   imagePublicId?: string | null;
   imageAlt: string;
@@ -80,9 +80,6 @@ interface ClubFormState {
   meetingSchedule: string;
   memberCount: string;
   leadContact: string;
-  presidentName: string;
-  presidentPhotoUrl: string;
-  presidentPhotoPublicId: string | null;
   description: string;
   imageUrl: string;
   imagePublicId: string | null;
@@ -91,6 +88,31 @@ interface ClubFormState {
   published: boolean;
   registrationOpen: boolean;
 }
+
+interface ClubsPresidentFormState {
+  eyebrow: string;
+  headline: string;
+  subheadline: string;
+  body: string;
+  imageUrl: string;
+  imagePublicId: string | null;
+  imageAlt: string;
+}
+
+const DEFAULT_CLUBS_PRESIDENT_SECTION =
+  UNION_PAGE_SECTIONS.find(
+    (s) => s.pageKey === 'community-clubs' && s.sectionKey === 'clubs-president',
+  ) ?? UNION_PAGE_SECTIONS[0];
+
+const DEFAULT_PRESIDENT_FORM: ClubsPresidentFormState = {
+  eyebrow: DEFAULT_CLUBS_PRESIDENT_SECTION.eyebrow,
+  headline: DEFAULT_CLUBS_PRESIDENT_SECTION.headline,
+  subheadline: DEFAULT_CLUBS_PRESIDENT_SECTION.subheadline,
+  body: DEFAULT_CLUBS_PRESIDENT_SECTION.body,
+  imageUrl: DEFAULT_CLUBS_PRESIDENT_SECTION.imageUrl,
+  imagePublicId: null,
+  imageAlt: DEFAULT_CLUBS_PRESIDENT_SECTION.imageAlt,
+};
 
 const CLUB_CATEGORIES = [
   'Academic Clubs',
@@ -110,9 +132,6 @@ const EMPTY_FORM: ClubFormState = {
   meetingSchedule: 'Thursdays · 17:00',
   memberCount: '45',
   leadContact: 'clubs@amu.edu.et',
-  presidentName: '',
-  presidentPhotoUrl: '',
-  presidentPhotoPublicId: null,
   description: '',
   imageUrl: '/images/union/clubs-debate.jpg',
   imagePublicId: null,
@@ -122,12 +141,28 @@ const EMPTY_FORM: ClubFormState = {
   registrationOpen: true,
 };
 
+function toPresidentForm(block?: CmsPageBlockRecord | null): ClubsPresidentFormState {
+  if (!block) return DEFAULT_PRESIDENT_FORM;
+  return {
+    eyebrow: block.eyebrow ?? DEFAULT_PRESIDENT_FORM.eyebrow,
+    headline: block.headline ?? DEFAULT_PRESIDENT_FORM.headline,
+    subheadline: block.subheadline ?? DEFAULT_PRESIDENT_FORM.subheadline,
+    body: block.body ?? DEFAULT_PRESIDENT_FORM.body,
+    imageUrl: block.imageUrl ?? DEFAULT_PRESIDENT_FORM.imageUrl,
+    imagePublicId: block.imagePublicId ?? null,
+    imageAlt: block.imageAlt ?? DEFAULT_PRESIDENT_FORM.imageAlt,
+  };
+}
+
 export default function UnionStudioClubsPage() {
   const toast = useToast();
-  const [tab, setTab] = useState<'clubs' | 'registrations' | 'proposals'>('clubs');
+  const [tab, setTab] = useState<'clubs' | 'president' | 'registrations' | 'proposals'>('clubs');
   const [clubs, setClubs] = useState<ClubRecord[]>([]);
   const [proposals, setProposals] = useState<ProposalRecord[]>([]);
   const [registrations, setRegistrations] = useState<ExportableClubMember[]>([]);
+  const [presidentForm, setPresidentForm] =
+    useState<ClubsPresidentFormState>(DEFAULT_PRESIDENT_FORM);
+  const [hasCustomPresident, setHasCustomPresident] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedClubFilter, setSelectedClubFilter] = useState<string>('all');
   const [regSearch, setRegSearch] = useState('');
@@ -141,18 +176,27 @@ export default function UnionStudioClubsPage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [clubsRes, inboxRes] = await Promise.all([
+      const [clubsRes, inboxRes, blocksRes] = await Promise.all([
         cmsJsonRequest<{ items: ClubRecord[] }>('/api/union-cms/clubs'),
         cmsJsonRequest<{
           clubProposals?: ProposalRecord[];
           clubRegistrations?: ExportableClubMember[];
         }>('/api/union-cms/inbox'),
+        cmsJsonRequest<{ blocks?: CmsPageBlockRecord[] }>(
+          '/api/union-cms/blocks?pageKey=community-clubs',
+        ).catch(() => ({ blocks: [] })),
       ]);
       setClubs(clubsRes.items);
       setProposals(Array.isArray(inboxRes.clubProposals) ? inboxRes.clubProposals : []);
       setRegistrations(
         Array.isArray(inboxRes.clubRegistrations) ? inboxRes.clubRegistrations : [],
       );
+      const presidentBlock =
+        (Array.isArray(blocksRes.blocks) ? blocksRes.blocks : []).find(
+          (b) => b.pageKey === 'community-clubs' && b.sectionKey === 'clubs-president',
+        ) ?? null;
+      setHasCustomPresident(Boolean(presidentBlock));
+      setPresidentForm(toPresidentForm(presidentBlock));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to load clubs data');
     } finally {
@@ -189,7 +233,9 @@ export default function UnionStudioClubsPage() {
         map.set(club.name, { name: club.name, count: 0 });
       }
     }
-    return Array.from(map.values()).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    return Array.from(map.values()).sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+    );
   }, [registrations, clubs]);
 
   const filteredRegistrations = useMemo(() => {
@@ -247,9 +293,6 @@ export default function UnionStudioClubsPage() {
       meetingSchedule: item.meetingSchedule,
       memberCount: String(item.memberCount),
       leadContact: item.leadContact,
-      presidentName: item.presidentName ?? '',
-      presidentPhotoUrl: item.presidentPhotoUrl ?? '',
-      presidentPhotoPublicId: item.presidentPhotoPublicId ?? null,
       description: item.description,
       imageUrl: item.imageUrl,
       imagePublicId: item.imagePublicId ?? null,
@@ -275,9 +318,6 @@ export default function UnionStudioClubsPage() {
           meetingSchedule: form.meetingSchedule,
           memberCount: Math.max(0, Number(form.memberCount) || 0),
           leadContact: form.leadContact,
-          presidentName: form.presidentName.trim() || null,
-          presidentPhotoUrl: form.presidentPhotoUrl.trim() || null,
-          presidentPhotoPublicId: form.presidentPhotoPublicId,
           description: form.description,
           imageUrl: form.imageUrl,
           imagePublicId: form.imagePublicId,
@@ -292,6 +332,52 @@ export default function UnionStudioClubsPage() {
       await loadAll();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to save club');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSavePresident = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    try {
+      await cmsJsonRequest('/api/union-cms/blocks', {
+        method: 'PUT',
+        body: JSON.stringify({
+          pageKey: 'community-clubs',
+          sectionKey: 'clubs-president',
+          eyebrow: presidentForm.eyebrow || null,
+          headline: presidentForm.headline || null,
+          subheadline: presidentForm.subheadline || null,
+          body: presidentForm.body || null,
+          ctaLabel: DEFAULT_CLUBS_PRESIDENT_SECTION.ctaLabel,
+          ctaHref: DEFAULT_CLUBS_PRESIDENT_SECTION.ctaHref,
+          imageUrl: presidentForm.imageUrl || null,
+          imagePublicId: presidentForm.imagePublicId ?? null,
+          imageAlt: presidentForm.imageAlt || presidentForm.headline || null,
+        }),
+      });
+      setHasCustomPresident(true);
+      toast.success('Clubs President profile saved');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to save Clubs President profile');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleResetPresident = async () => {
+    setIsSaving(true);
+    try {
+      await cmsJsonRequest(
+        '/api/union-cms/blocks?pageKey=community-clubs&sectionKey=clubs-president',
+        { method: 'DELETE' },
+      );
+      setHasCustomPresident(false);
+      setPresidentForm(DEFAULT_PRESIDENT_FORM);
+      toast.success('Clubs President profile reset to default');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to reset Clubs President profile');
     } finally {
       setIsSaving(false);
     }
@@ -341,14 +427,13 @@ export default function UnionStudioClubsPage() {
     }
   };
 
-  const exportLabel =
-    selectedClubFilter === 'all' ? 'All Clubs' : selectedClubFilter;
+  const exportLabel = selectedClubFilter === 'all' ? 'All Clubs' : selectedClubFilter;
 
   return (
     <>
       <Topbar
         title="Clubs & Proposals"
-        subtitle="Manage chartered societies, student member registrations, Excel exports, and charter proposals"
+        subtitle="Manage chartered societies, overall Clubs President profile, member registrations, and Excel exports"
       />
       <PageContainer>
         <StudioWorkspaceNav publicHref="/community/clubs" publicLabel="View Clubs Directory" />
@@ -360,6 +445,14 @@ export default function UnionStudioClubsPage() {
             onClick={() => setTab('clubs')}
           >
             Chartered Clubs ({clubs.length})
+          </Button>
+          <Button
+            type="button"
+            variant={tab === 'president' ? 'default' : 'outline'}
+            onClick={() => setTab('president')}
+          >
+            <ShieldCheck className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            Clubs President
           </Button>
           <Button
             type="button"
@@ -465,20 +558,6 @@ export default function UnionStudioClubsPage() {
                             <p className="text-xs text-muted-foreground">
                               {club.department} · {club.meetingSchedule} · {regCount} registered
                             </p>
-                            {(club.presidentName || club.presidentPhotoUrl) && (
-                              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                                {club.presidentPhotoUrl && (
-                                  <img
-                                    src={club.presidentPhotoUrl}
-                                    alt={club.presidentName || `${club.name} president`}
-                                    className="h-4 w-4 rounded-full border border-border object-cover"
-                                  />
-                                )}
-                                <span className="truncate">
-                                  President: {club.presidentName || 'Assigned'}
-                                </span>
-                              </div>
-                            )}
                           </div>
                         </div>
                         <div className="flex shrink-0 gap-1">
@@ -490,7 +569,10 @@ export default function UnionStudioClubsPage() {
                             aria-label={`Export Excel for ${club.name}`}
                             onClick={() => handleExportClubExcel(club.name, clubMembers)}
                           >
-                            <FileSpreadsheet className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                            <FileSpreadsheet
+                              className="h-4 w-4 text-emerald-600"
+                              aria-hidden="true"
+                            />
                           </Button>
                           <Button
                             type="button"
@@ -542,7 +624,9 @@ export default function UnionStudioClubsPage() {
                       onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
                       className="mt-1.5 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
-                      {!CLUB_CATEGORIES.includes(form.category as (typeof CLUB_CATEGORIES)[number]) &&
+                      {!CLUB_CATEGORIES.includes(
+                        form.category as (typeof CLUB_CATEGORIES)[number],
+                      ) &&
                         form.category && <option value={form.category}>{form.category}</option>}
                       {CLUB_CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -629,42 +713,6 @@ export default function UnionStudioClubsPage() {
                   }
                 />
 
-                <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4">
-                  <div>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      Club President Profile
-                    </h3>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Optional portrait &amp; name featured on the public Clubs &amp; Organizations directory.
-                    </p>
-                  </div>
-                  <div>
-                    <Label htmlFor="club-president-name">Club President Name</Label>
-                    <Input
-                      id="club-president-name"
-                      value={form.presidentName}
-                      onChange={(e) => setForm((p) => ({ ...p, presidentName: e.target.value }))}
-                      placeholder="e.g., Bereket Solomon"
-                      className="mt-1.5 bg-background"
-                    />
-                  </div>
-                  <StudioPhotoField
-                    idPrefix="club-president-photo"
-                    label="Club President Photo"
-                    aspectHint="4:5 Portrait Frame"
-                    imageUrl={form.presidentPhotoUrl}
-                    imagePublicId={form.presidentPhotoPublicId}
-                    showAltInput={false}
-                    onChange={(next) =>
-                      setForm((p) => ({
-                        ...p,
-                        presidentPhotoUrl: next.imageUrl,
-                        presidentPhotoPublicId: next.imagePublicId,
-                      }))
-                    }
-                  />
-                </div>
-
                 <StudioRichTextarea
                   id="club-desc"
                   label="Description"
@@ -681,9 +729,9 @@ export default function UnionStudioClubsPage() {
                       Student Registration Form &amp; Excel Roster
                     </h3>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      When open, students can register directly on the public Clubs page with Full Name,
-                      AMU Student ID, Department, Year Level, Phone, and Email — exportable per club
-                      as Excel (.xlsx) in the Member Registrations tab.
+                      When open, students can register directly on the public Clubs page with Full
+                      Name, AMU Student ID, Department, Year Level, Phone, and Email — exportable
+                      per club as Excel (.xlsx) in the Member Registrations tab.
                     </p>
                   </div>
                   <StudioSwitch
@@ -735,6 +783,164 @@ export default function UnionStudioClubsPage() {
               </form>
             </section>
           </div>
+        ) : tab === 'president' ? (
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {/* Live Preview Card (5 cols) */}
+            <section className="rounded-xl border border-border bg-card p-5 lg:col-span-5">
+              <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
+                <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                  Public Page Preview (/community/clubs)
+                </span>
+                <span
+                  className={cn(
+                    'rounded px-2 py-0.5 text-[10px] font-semibold uppercase',
+                    hasCustomPresident
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  {hasCustomPresident ? 'Custom' : 'Default'}
+                </span>
+              </div>
+
+              <div className="overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8] text-[#142438]">
+                <div className="aspect-[4/5] w-full overflow-hidden bg-[#142438]">
+                  <img
+                    src={presidentForm.imageUrl || DEFAULT_PRESIDENT_FORM.imageUrl}
+                    alt={presidentForm.imageAlt || presidentForm.headline}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="space-y-2 p-5">
+                  <span className="block text-[11px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+                    {presidentForm.eyebrow || 'Clubs & Societies President'}
+                  </span>
+                  <h3 className="font-display text-xl font-medium text-[#142438]">
+                    {presidentForm.headline || 'President Name'}
+                  </h3>
+                  <p className="text-xs font-medium text-[#223146]">
+                    {presidentForm.subheadline}
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#667085]">{presidentForm.body}</p>
+                </div>
+              </div>
+            </section>
+
+            {/* Editor Form (7 cols) */}
+            <section className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+                <div>
+                  <h2 className="text-lg font-bold text-foreground">
+                    Overall Clubs &amp; Societies President
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Upload the portrait and profile of the student union officer overseeing all
+                    university clubs on the Clubs &amp; Organizations page.
+                  </p>
+                </div>
+                {hasCustomPresident && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isSaving}
+                    onClick={handleResetPresident}
+                  >
+                    <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                    Reset to Default
+                  </Button>
+                )}
+              </div>
+
+              <form onSubmit={handleSavePresident} className="mt-5 space-y-4">
+                <StudioPhotoField
+                  idPrefix="clubs-president-photo"
+                  label="Clubs President Portrait Photo"
+                  aspectHint="4:5 Portrait Frame"
+                  imageUrl={presidentForm.imageUrl}
+                  imagePublicId={presidentForm.imagePublicId}
+                  imageAlt={presidentForm.imageAlt}
+                  onChange={(next) =>
+                    setPresidentForm((p) => ({
+                      ...p,
+                      imageUrl: next.imageUrl,
+                      imagePublicId: next.imagePublicId,
+                      imageAlt: next.imageAlt ?? p.imageAlt,
+                    }))
+                  }
+                />
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label htmlFor="clubs-president-name">President Full Name</Label>
+                    <Input
+                      id="clubs-president-name"
+                      required
+                      value={presidentForm.headline}
+                      onChange={(e) =>
+                        setPresidentForm((p) => ({ ...p, headline: e.target.value }))
+                      }
+                      placeholder="e.g., Bereket Solomon"
+                      className="mt-1.5"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="clubs-president-role">Title / Position</Label>
+                    <Input
+                      id="clubs-president-role"
+                      required
+                      value={presidentForm.eyebrow}
+                      onChange={(e) =>
+                        setPresidentForm((p) => ({ ...p, eyebrow: e.target.value }))
+                      }
+                      placeholder="e.g., Clubs & Societies President"
+                      className="mt-1.5"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="clubs-president-contact">Campus Office &amp; Contact</Label>
+                  <Input
+                    id="clubs-president-contact"
+                    required
+                    value={presidentForm.subheadline}
+                    onChange={(e) =>
+                      setPresidentForm((p) => ({ ...p, subheadline: e.target.value }))
+                    }
+                    placeholder="Main Campus · Student Union Annex Room 104 · clubs@amu.edu.et"
+                    className="mt-1.5"
+                  />
+                </div>
+
+                <StudioRichTextarea
+                  id="clubs-president-bio"
+                  label="Mandate & Welcome Message"
+                  required
+                  rows={4}
+                  value={presidentForm.body}
+                  onChange={(body) => setPresidentForm((p) => ({ ...p, body }))}
+                  placeholder="Share how the Clubs & Societies office supports all student organizations across AMU..."
+                />
+
+                <div className="flex justify-end border-t border-border pt-4">
+                  <Button type="submit" disabled={isSaving}>
+                    {isSaving ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                        Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="mr-2 h-4 w-4" aria-hidden="true" />
+                        Save Clubs President
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </section>
+          </div>
         ) : tab === 'registrations' ? (
           <section className="space-y-5 rounded-xl border border-border bg-card p-6">
             <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 lg:flex-row lg:items-center">
@@ -743,8 +949,8 @@ export default function UnionStudioClubsPage() {
                   Club Member Registrations &amp; Excel Export
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Select any club below to view registered students and download its Excel (.xlsx) or
-                  CSV roster.
+                  Select any club below to view registered students and download its Excel (.xlsx)
+                  or CSV roster.
                 </p>
               </div>
 
@@ -769,9 +975,12 @@ export default function UnionStudioClubsPage() {
               </div>
             </div>
 
-            {/* Per-Club Quick Filter Chips */}
             {clubGroups.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter registrations by club">
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Filter registrations by club"
+              >
                 <button
                   type="button"
                   onClick={() => setSelectedClubFilter('all')}
@@ -802,7 +1011,6 @@ export default function UnionStudioClubsPage() {
               </div>
             )}
 
-            {/* Search + Status Filters */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
                 <StudioSearchInput
@@ -891,7 +1099,10 @@ export default function UnionStudioClubsPage() {
                               variant="outline"
                               onClick={() => reviewMemberRegistration(reg.id, 'APPROVED')}
                             >
-                              <Check className="mr-1 h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                              <Check
+                                className="mr-1 h-3.5 w-3.5 text-emerald-600"
+                                aria-hidden="true"
+                              />
                               Approve
                             </Button>
                             <Button
@@ -900,7 +1111,10 @@ export default function UnionStudioClubsPage() {
                               variant="outline"
                               onClick={() => reviewMemberRegistration(reg.id, 'REJECTED')}
                             >
-                              <XCircle className="mr-1 h-3.5 w-3.5 text-destructive" aria-hidden="true" />
+                              <XCircle
+                                className="mr-1 h-3.5 w-3.5 text-destructive"
+                                aria-hidden="true"
+                              />
                               Decline
                             </Button>
                           </div>
@@ -936,9 +1150,12 @@ export default function UnionStudioClubsPage() {
                         {prop.clubName}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Proposed by {prop.proposerName} ({prop.studentIdCode}) · {prop.proposerEmail}
+                        Proposed by {prop.proposerName} ({prop.studentIdCode}) ·{' '}
+                        {prop.proposerEmail}
                       </p>
-                      <p className="mt-1.5 text-sm text-muted-foreground">{prop.missionSummary}</p>
+                      <p className="mt-1.5 text-sm text-muted-foreground">
+                        {prop.missionSummary}
+                      </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button

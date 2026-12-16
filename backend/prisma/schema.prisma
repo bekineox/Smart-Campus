@@ -445,9 +445,6 @@ model UnionClub {
   memberCount     Int      @default(0)
   description            String
   leadContact            String
-  presidentName          String?
-  presidentPhotoUrl      String?
-  presidentPhotoPublicId String?
   imageUrl               String
   imagePublicId          String?
   imageAlt               String

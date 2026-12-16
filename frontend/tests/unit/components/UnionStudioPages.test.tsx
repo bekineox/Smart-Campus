@@ -204,15 +204,18 @@ describe('Union Studio Pages (/union-studio/*)', () => {
     expect(screen.getByText('Student prototypes open at 14:00')).toBeInTheDocument();
   });
 
-  it('saves a club with Club President name and photo in Clubs & Proposals', async () => {
-    let savedBody: Record<string, unknown> | null = null;
+  it('saves overall Clubs President photo and profile in Union Studio Clubs', async () => {
+    let savedBlock: Record<string, unknown> | null = null;
     mockFetchWithAuth.mockImplementation((url: string, init?: RequestInit) => {
-      if (url.includes('/api/union-cms/clubs') && init?.method === 'POST') {
-        savedBody = JSON.parse(String(init.body)) as Record<string, unknown>;
-        return jsonResponse({ item: { id: 'club-new', name: savedBody.name } }, 201);
+      if (url.includes('/api/union-cms/blocks') && init?.method === 'PUT') {
+        savedBlock = JSON.parse(String(init.body)) as Record<string, unknown>;
+        return jsonResponse({ block: { id: 'blk-pres', ...savedBlock } });
+      }
+      if (url.includes('/api/union-cms/blocks')) {
+        return jsonResponse({ blocks: [] });
       }
       if (url.includes('/inbox')) {
-        return jsonResponse({ clubProposals: [] });
+        return jsonResponse({ clubProposals: [], clubRegistrations: [] });
       }
       return jsonResponse({ items: [] });
     });
@@ -220,35 +223,28 @@ describe('Union Studio Pages (/union-studio/*)', () => {
     render(<UnionStudioClubsPage />);
 
     await waitFor(() => {
-      expect(screen.getByLabelText(/Organization Name/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Clubs President/i })).toBeInTheDocument();
     });
 
-    fireEvent.change(screen.getByLabelText(/Organization Name/i), {
-      target: { value: 'AMU Astronomy Circle' },
-    });
-    fireEvent.change(screen.getByLabelText(/Club President Name/i), {
+    fireEvent.click(screen.getByRole('button', { name: /Clubs President/i }));
+
+    fireEvent.change(screen.getByLabelText(/President Full Name/i), {
       target: { value: 'Yohannes Mekonnen' },
     });
 
-    // Pick a president portrait using the Campus Library inside the Club President Photo field
-    const libraryButtons = screen.getAllByRole('button', { name: /Campus Library/i });
-    fireEvent.click(libraryButtons[1]);
+    fireEvent.click(screen.getByRole('button', { name: /Campus Library/i }));
     fireEvent.click(screen.getByRole('button', { name: /Student Senate Portrait/i }));
 
-    fireEvent.change(screen.getByLabelText(/^Description$/i), {
-      target: { value: 'Telescope nights and astrophysics seminars for students.' },
-    });
-
-    fireEvent.click(screen.getByRole('button', { name: /Save Club/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Clubs President/i }));
 
     await waitFor(() => {
-      expect(mockToastSuccess).toHaveBeenCalledWith('Club published');
+      expect(mockToastSuccess).toHaveBeenCalledWith('Clubs President profile saved');
     });
-    expect(savedBody).toMatchObject({
-      name: 'AMU Astronomy Circle',
-      presidentName: 'Yohannes Mekonnen',
-      presidentPhotoUrl: '/images/union/representation-assembly.jpg',
-      registrationOpen: true,
+    expect(savedBlock).toMatchObject({
+      pageKey: 'community-clubs',
+      sectionKey: 'clubs-president',
+      headline: 'Yohannes Mekonnen',
+      imageUrl: '/images/union/representation-assembly.jpg',
     });
   });
 
