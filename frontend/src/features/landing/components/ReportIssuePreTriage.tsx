@@ -15,31 +15,45 @@ const DEFAULT_REPORT_TRIAGE = {
   eyebrow: 'Campus Care Triage · /services/report-issue',
   headline: 'Route your concern to the right team.',
   subheadline: 'From student intake to verified fix.',
+  meta: {
+    calloutTitle: 'After-Hours Urgent Dormitory & Campus Safety Escalation',
+    calloutDescription:
+      'For urgent electrical sparks, major pipe bursts, or security risks outside office hours, contact Main Gate Duty Desk directly or file an Urgent-priority report.',
+    items: [
+      {
+        id: 'step-01',
+        tag: '01',
+        title: 'Select category & location',
+        description:
+          'Pinpoint your campus, dormitory block, lecture hall, or outdoor zone—or scan a building QR sticker.',
+      },
+      {
+        id: 'step-02',
+        tag: '02',
+        title: 'Automatic department routing',
+        description:
+          'Campus Care routes your ticket directly to Water, Electrical, Estates, ICT, or Welfare units with SLA tracking.',
+      },
+      {
+        id: 'step-03',
+        tag: '03',
+        title: 'Student-verified closure',
+        description:
+          'Maintenance teams upload completion notes and after-photos before your concern closes transparently.',
+      },
+    ],
+  },
 };
-
-const DISPATCH_STEPS = [
-  {
-    step: '01',
-    title: 'Select category & location',
-    description:
-      'Pinpoint your campus, dormitory block, lecture hall, or outdoor zone—or scan a building QR sticker.',
-  },
-  {
-    step: '02',
-    title: 'Automatic department routing',
-    description:
-      'Campus Care routes your ticket directly to Water, Electrical, Estates, ICT, or Welfare units with SLA tracking.',
-  },
-  {
-    step: '03',
-    title: 'Student-verified closure',
-    description:
-      'Maintenance teams upload completion notes and after-photos before your concern closes transparently.',
-  },
-] as const;
 
 export function ReportIssuePreTriage() {
   const triageBlock = useUnionBlock('services-report', 'triage', DEFAULT_REPORT_TRIAGE);
+  const dispatchSteps = (triageBlock.meta?.items ?? DEFAULT_REPORT_TRIAGE.meta.items).map(
+    (item, idx) => ({
+      step: item.tag || `0${idx + 1}`,
+      title: item.title,
+      description: item.description || '',
+    })
+  );
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(INTAKE_CATEGORY_GUIDES[0].id);
   const [advisories, setAdvisories] = useState<readonly PublicAdvisoryItem[]>(
     FALLBACK_PUBLIC_ADVISORIES
@@ -222,7 +236,7 @@ export function ReportIssuePreTriage() {
           </div>
 
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {DISPATCH_STEPS.map((item) => (
+            {dispatchSteps.map((item) => (
               <div
                 key={item.step}
                 className="flex flex-col gap-3 border-t-2 border-[#B98256] pt-5"
@@ -241,10 +255,10 @@ export function ReportIssuePreTriage() {
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#364B41]" aria-hidden="true" />
               <div>
                 <p className="text-[15px] font-semibold text-[#142438]">
-                  After-Hours Urgent Dormitory &amp; Campus Safety Escalation
+                  {triageBlock.meta?.calloutTitle}
                 </p>
                 <p className="text-[14px] text-[#223146]">
-                  For urgent electrical sparks, major pipe bursts, or security risks outside office hours, contact Main Gate Duty Desk directly or file an Urgent-priority report.
+                  {triageBlock.meta?.calloutDescription}
                 </p>
               </div>
             </div>

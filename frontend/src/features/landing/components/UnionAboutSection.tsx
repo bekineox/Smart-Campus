@@ -23,12 +23,23 @@ const DEFAULT_ABOUT_BLOCK = {
   ctaHref: '/about',
   imageUrl: '/images/union/about-courtyard.jpg',
   imageAlt: 'Arba Minch University students collaborating in an outdoor sunlit campus courtyard',
+  meta: {
+    caption: 'Student delegates and organizers preparing semester initiatives at Main Campus.',
+    missionText: UNION_STATEMENTS.mission,
+    visionText: UNION_STATEMENTS.vision,
+  },
 };
 
 export function UnionAboutSection() {
   const reduceMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<'mission' | 'vision' | null>(null);
   const block = useUnionBlock('home', 'about', DEFAULT_ABOUT_BLOCK);
+  const statementText =
+    activeTab === 'mission'
+      ? block.meta?.missionText || UNION_STATEMENTS.mission
+      : activeTab === 'vision'
+        ? block.meta?.visionText || UNION_STATEMENTS.vision
+        : '';
 
   return (
     <section
@@ -100,7 +111,7 @@ export function UnionAboutSection() {
                 transition={{ duration: 0.2, ease: EASE_OUT }}
                 className="rounded-[2px] border-l-2 border-[#B98256] bg-[#FEFCF8] p-4 text-[14px] leading-6 text-[#223146]"
               >
-                {UNION_STATEMENTS[activeTab]}
+                {statementText}
               </motion.p>
             )}
           </AnimatePresence>
@@ -123,7 +134,7 @@ export function UnionAboutSection() {
               className="media-zoom aspect-[4/3] w-full object-cover"
             />
             <figcaption className="mt-4 text-[14px] leading-[22px] text-[#223146]">
-              Student delegates and organizers preparing semester initiatives at Main Campus.
+              {block.meta?.caption}
             </figcaption>
           </figure>
         </motion.div>

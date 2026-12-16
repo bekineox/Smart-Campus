@@ -6,6 +6,17 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { Menu, Search, X } from 'lucide-react';
 import { EASE_OUT } from '@/features/landing/union-data';
 import { NavDropdownMenu } from '@/features/landing/components/NavDropdownMenu';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_HEADER_BLOCK = {
+  eyebrow: 'Arba Minch University',
+  headline: 'AMU Student Union',
+  meta: {
+    bannerEnabled: false,
+    bannerText: 'Campus Care Portal & Student Club Membership are open across all six AMU campuses.',
+    bannerHref: '/community/clubs',
+  },
+};
 
 function AmuUnionMonogram({ className }: { className?: string }) {
   return (
@@ -84,6 +95,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const isTrackService = activePage === 'services-track';
   const isScholarshipsService = activePage === 'services-scholarships';
   const isNews = activePage === 'news';
+  const headerBlock = useUnionBlock('site', 'header', DEFAULT_HEADER_BLOCK);
   const isCommunityActive = isAcademic || isClubs || isCulture;
   const isServicesActive = isReportService || isTrackService || isScholarshipsService;
   const reduceMotion = useReducedMotion();
@@ -199,6 +211,16 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             : 'bg-transparent text-white'
         }`}
       >
+        {headerBlock.meta?.bannerEnabled && headerBlock.meta?.bannerText && (
+          <div className="bg-[#B98256] px-4 py-1.5 text-center text-[12px] font-semibold tracking-[0.3px] text-[#142438]">
+            <Link
+              href={headerBlock.meta.bannerHref || '/'}
+              className="underline decoration-[#142438]/50 underline-offset-4 hover:decoration-[#142438]"
+            >
+              {headerBlock.meta.bannerText}
+            </Link>
+          </div>
+        )}
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6 md:px-12">
           {/* Brand */}
           <Link
@@ -208,10 +230,10 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
             <AmuUnionMonogram className="h-9 w-9 shrink-0 text-[#B98256]" />
             <div className="flex flex-col">
               <span className="text-[16px] leading-6 font-semibold tracking-tight text-white">
-                AMU Student Union
+                {headerBlock.headline}
               </span>
               <span className="text-[11px] leading-4 font-semibold uppercase tracking-[0.12em] text-[#F4F0E8]/80">
-                Arba Minch University
+                {headerBlock.eyebrow}
               </span>
             </div>
           </Link>

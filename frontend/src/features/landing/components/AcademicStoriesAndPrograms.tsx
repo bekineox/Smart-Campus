@@ -5,28 +5,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
-const DEFAULT_ACAD_STORIES = {
-  eyebrow: 'FEATURED INNOVATION STORIES',
-  headline: 'Ideas taking shape on campus.',
-  subheadline:
-    'Student-engineered prototypes, campus research circles, and national competition milestones across Arba Minch University.',
-};
-
-const DEFAULT_ACAD_COMPETITIONS = {
-  eyebrow: 'COMPETITIONS & PROGRAMS',
-  headline: 'Put your curiosity to work.',
-  subheadline:
-    'Year-round hackathons, research symposia, and entrepreneurship workshops open to all AMU students.',
-  ctaLabel: 'Explore Opportunities',
-  ctaHref: '/#opportunities',
-};
-
-const DEFAULT_ACAD_CTA = {
-  headline: 'Your next big idea starts with a community.',
-  ctaLabel: 'Explore Existing Organizations',
-  ctaHref: '/#community',
-};
-
 const PROGRAMS = [
   {
     title: 'Hackathons',
@@ -54,6 +32,60 @@ const PROGRAMS = [
   },
 ];
 
+const DEFAULT_ACAD_STORIES = {
+  eyebrow: 'FEATURED INNOVATION STORIES',
+  headline: 'Ideas taking shape on campus.',
+  subheadline:
+    'Student-engineered prototypes, campus research circles, and national competition milestones across Arba Minch University.',
+  meta: {
+    items: [
+      {
+        id: 'acad-story-1',
+        tag: 'Student Project · Water & IoT',
+        title: 'Lake Chamo Smart Hydrology & River-Level Sensor Network',
+        description:
+          'Built by Civil & Electrical Engineering undergraduates at Main Campus, deploying low-cost solar telemetry nodes to help local agricultural cooperatives monitor seasonal water flow.',
+      },
+      {
+        id: 'acad-story-2',
+        tag: 'Student Startup · AgriTech',
+        title: 'Nech Sar Solar Cold-Chain Produce Telemetry',
+        description:
+          'Student-founded venture incubated at the AMU Innovation Hub, reducing post-harvest spoilage for regional fruit growers through mobile sensor alerts.',
+      },
+      {
+        id: 'acad-story-3',
+        tag: 'Academic Competition · National Recognition',
+        title: '1st Place — Inter-University Rift Valley Climate Hackathon',
+        description:
+          'Cross-faculty Software Engineering and Hydrology team recognized for an open-data campus water conservation dashboard.',
+      },
+    ],
+  },
+};
+
+const DEFAULT_ACAD_COMPETITIONS = {
+  eyebrow: 'COMPETITIONS & PROGRAMS',
+  headline: 'Put your curiosity to work.',
+  subheadline:
+    'Year-round hackathons, research symposia, and entrepreneurship workshops open to all AMU students.',
+  ctaLabel: 'Explore Opportunities',
+  ctaHref: '/#opportunities',
+  meta: {
+    items: PROGRAMS.map((p, idx) => ({
+      id: `prog-${idx + 1}`,
+      title: p.title,
+      description: p.description,
+    })),
+  },
+};
+
+const DEFAULT_ACAD_CTA = {
+  headline: 'Your next big idea starts with a community.',
+  ctaLabel: 'Explore Existing Organizations',
+  ctaHref: '/#community',
+};
+
 interface AcademicStoriesAndProgramsProps {
   onOpenInitiative: (prefillTitle?: string) => void;
 }
@@ -65,6 +97,10 @@ export function AcademicStoriesAndPrograms({
   const storiesBlock = useUnionBlock('community-academic', 'stories', DEFAULT_ACAD_STORIES);
   const competitionsBlock = useUnionBlock('community-academic', 'competitions', DEFAULT_ACAD_COMPETITIONS);
   const ctaBlock = useUnionBlock('community-academic', 'cta', DEFAULT_ACAD_CTA);
+  const storyItems = storiesBlock.meta?.items ?? DEFAULT_ACAD_STORIES.meta.items;
+  const leadStory = storyItems[0] ?? DEFAULT_ACAD_STORIES.meta.items[0];
+  const sideStories = storyItems.slice(1);
+  const programItems = competitionsBlock.meta?.items ?? DEFAULT_ACAD_COMPETITIONS.meta.items;
 
   return (
     <>
@@ -98,44 +134,30 @@ export function AcademicStoriesAndPrograms({
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <article className="flex flex-col gap-3 border-t border-[#B98256] pt-6 lg:col-span-6">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
-                Student Project · Water &amp; IoT
+                {leadStory.tag}
               </span>
               <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-white md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
-                Lake Chamo Smart Hydrology &amp; River-Level Sensor Network
+                {leadStory.title}
               </h3>
               <p className="text-[16px] leading-[26px] text-[#F4F0E8]/80">
-                Built by Civil &amp; Electrical Engineering undergraduates at Main Campus, deploying
-                low-cost solar telemetry nodes to help local agricultural cooperatives monitor
-                seasonal water flow.
+                {leadStory.description}
               </p>
             </article>
 
             <div className="divide-y divide-[#38485D] border-t border-[#38485D] lg:col-span-6">
-              <article className="flex flex-col gap-1.5 py-6">
-                <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
-                  Student Startup · AgriTech
-                </span>
-                <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-white">
-                  Nech Sar Solar Cold-Chain Produce Telemetry
-                </h3>
-                <p className="text-[14px] leading-[22px] text-[#F4F0E8]/80">
-                  Student-founded venture incubated at the AMU Innovation Hub, reducing post-harvest
-                  spoilage for regional fruit growers through mobile sensor alerts.
-                </p>
-              </article>
-
-              <article className="flex flex-col gap-1.5 py-6">
-                <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
-                  Academic Competition · National Recognition
-                </span>
-                <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-white">
-                  1st Place — Inter-University Rift Valley Climate Hackathon
-                </h3>
-                <p className="text-[14px] leading-[22px] text-[#F4F0E8]/80">
-                  Cross-faculty Software Engineering and Hydrology team recognized for an open-data
-                  campus water conservation dashboard.
-                </p>
-              </article>
+              {sideStories.map((story) => (
+                <article key={story.id} className="flex flex-col gap-1.5 py-6">
+                  <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+                    {story.tag}
+                  </span>
+                  <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-white">
+                    {story.title}
+                  </h3>
+                  <p className="text-[14px] leading-[22px] text-[#F4F0E8]/80">
+                    {story.description}
+                  </p>
+                </article>
+              ))}
             </div>
           </div>
         </motion.div>
@@ -177,8 +199,8 @@ export function AcademicStoriesAndPrograms({
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
-            {PROGRAMS.map((item) => (
-              <div key={item.title} className="border-t border-[#E6E2DA] pt-4">
+            {programItems.map((item) => (
+              <div key={item.id} className="border-t border-[#E6E2DA] pt-4">
                 <h3 className="text-[16px] leading-6 font-semibold text-[#142438]">{item.title}</h3>
                 <p className="mt-1 text-[14px] leading-[22px] text-[#667085]">{item.description}</p>
               </div>

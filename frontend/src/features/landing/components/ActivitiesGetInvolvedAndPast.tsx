@@ -17,34 +17,44 @@ const DEFAULT_ACTIVITIES_GET_INVOLVED = {
   ctaHref: '/#opportunities',
   secondaryCtaLabel: 'Explore Activities',
   secondaryCtaHref: '#discover-activities',
+  meta: {
+    items: [
+      {
+        id: 'part-1',
+        title: 'Volunteer for events',
+        description: 'Support hospitality, stage logistics, and campus orientation crews.',
+        tag: 'accent',
+      },
+      {
+        id: 'part-2',
+        title: 'Participate in competitions',
+        description: 'Enter debate rounds, hackathons, and inter-faculty tournaments.',
+        tag: 'accent',
+      },
+      {
+        id: 'part-3',
+        title: 'Attend workshops',
+        description: 'Build practical skills through peer-led seminars and studio clinics.',
+      },
+      {
+        id: 'part-4',
+        title: 'Help organize university activities',
+        description: 'Join planning committees with the Student Union Activities Office.',
+      },
+    ],
+  },
 };
-
-const PARTICIPATION_TRACKS = [
-  {
-    title: 'Volunteer for events',
-    description: 'Support hospitality, stage logistics, and campus orientation crews.',
-    highlighted: true,
-  },
-  {
-    title: 'Participate in competitions',
-    description: 'Enter debate rounds, hackathons, and inter-faculty tournaments.',
-    highlighted: true,
-  },
-  {
-    title: 'Attend workshops',
-    description: 'Build practical skills through peer-led seminars and studio clinics.',
-    highlighted: false,
-  },
-  {
-    title: 'Help organize university activities',
-    description: 'Join planning committees with the Student Union Activities Office.',
-    highlighted: false,
-  },
-] as const;
 
 export function ActivitiesGetInvolvedAndPast() {
   const reduceMotion = useReducedMotion();
   const block = useUnionBlock('activities', 'get-involved', DEFAULT_ACTIVITIES_GET_INVOLVED);
+  const participationTracks = (block.meta?.items ?? DEFAULT_ACTIVITIES_GET_INVOLVED.meta.items).map(
+    (item, idx) => ({
+      title: item.title,
+      description: item.description || '',
+      highlighted: item.tag === 'accent' || idx < 2,
+    })
+  );
   const previewPrimary = PAST_ARCHIVE_ITEMS[3]; // Annual Campus Welcome & Cultural Day
   const previewSecondary = PAST_ARCHIVE_ITEMS[4]; // Open Studio & Photography Exhibition
 
@@ -94,7 +104,7 @@ export function ActivitiesGetInvolvedAndPast() {
             viewport={{ once: true, amount: 0.2 }}
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7"
           >
-            {PARTICIPATION_TRACKS.map((track) => (
+            {participationTracks.map((track) => (
               <motion.div
                 key={track.title}
                 variants={fadeUp}

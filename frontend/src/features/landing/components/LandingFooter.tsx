@@ -1,6 +1,30 @@
+'use client';
+
 import Link from 'next/link';
+import { useUnionBlock } from '@/features/landing/useUnionContent';
+
+const DEFAULT_FOOTER_BLOCK = {
+  eyebrow: 'Arba Minch University',
+  headline: 'AMU Student Union',
+  subheadline:
+    'The official representative body of students at Arba Minch University, advocating for student welfare, community life, and shared governance.',
+  body: 'Student Union Office, Main Campus · Arba Minch University · Arba Minch, Ethiopia',
+  ctaLabel: 'union@amu.edu.et',
+  ctaHref: 'mailto:union@amu.edu.et',
+  secondaryCtaLabel: 'Serving Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar Campuses.',
+  meta: {
+    caption: '© 2026 Arba Minch University Student Union. All rights reserved.',
+    items: [
+      { id: 'soc-tg', title: 'Telegram', href: '/register' },
+      { id: 'soc-ig', title: 'Instagram', href: '/register' },
+      { id: 'soc-li', title: 'LinkedIn', href: '/register' },
+    ],
+  },
+};
 
 export function LandingFooter() {
+  const footerBlock = useUnionBlock('site', 'footer', DEFAULT_FOOTER_BLOCK);
+  const socialLinks = footerBlock.meta?.items ?? DEFAULT_FOOTER_BLOCK.meta.items;
   return (
     <footer className="border-t border-[#38485D] bg-[#0B1C30] text-[#F4F0E8]" aria-label="Footer">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 py-16 md:grid-cols-2 md:px-12 lg:grid-cols-12">
@@ -20,15 +44,14 @@ export function LandingFooter() {
               />
             </svg>
             <div>
-              <p className="text-[16px] leading-6 font-semibold text-white">AMU Student Union</p>
+              <p className="text-[16px] leading-6 font-semibold text-white">{footerBlock.headline}</p>
               <p className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#B98256]">
-                Arba Minch University
+                {footerBlock.eyebrow}
               </p>
             </div>
           </div>
           <p className="max-w-sm text-[14px] leading-[22px] text-[#F4F0E8]/80">
-            The official representative body of students at Arba Minch University, advocating for
-            student welfare, community life, and shared governance.
+            {footerBlock.subheadline}
           </p>
         </div>
 
@@ -115,32 +138,19 @@ export function LandingFooter() {
             Contact
           </h3>
           <p className="text-[14px] leading-[22px] text-[#F4F0E8]/80">
-            Student Union Office, Main Campus
-            <br />
-            Arba Minch University
-            <br />
-            Arba Minch, Ethiopia
+            {footerBlock.body}
           </p>
-          <p className="text-[14px] leading-[22px] text-[#F4F0E8]/80">union@amu.edu.et</p>
-          <div className="flex items-center gap-4 pt-1">
-            <Link
-              href="/register"
-              className="text-[14px] font-medium text-[#F4F0E8]/80 hover:text-[#B98256]"
-            >
-              Telegram
-            </Link>
-            <Link
-              href="/register"
-              className="text-[14px] font-medium text-[#F4F0E8]/80 hover:text-[#B98256]"
-            >
-              Instagram
-            </Link>
-            <Link
-              href="/register"
-              className="text-[14px] font-medium text-[#F4F0E8]/80 hover:text-[#B98256]"
-            >
-              LinkedIn
-            </Link>
+          <p className="text-[14px] leading-[22px] text-[#F4F0E8]/80">{footerBlock.ctaLabel}</p>
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            {socialLinks.map((soc) => (
+              <Link
+                key={soc.id}
+                href={soc.href || '/register'}
+                className="text-[14px] font-medium text-[#F4F0E8]/80 hover:text-[#B98256]"
+              >
+                {soc.title}
+              </Link>
+            ))}
           </div>
         </div>
       </div>
@@ -148,10 +158,10 @@ export function LandingFooter() {
       <div className="border-t border-[#38485D]">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 sm:flex-row md:px-12">
           <p className="text-[14px] leading-[22px] text-[#F4F0E8]/70">
-            © 2026 Arba Minch University Student Union. All rights reserved.
+            {footerBlock.meta?.caption}
           </p>
           <p className="text-[14px] leading-[22px] text-[#F4F0E8]/70">
-            Serving Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar Campuses.
+            {footerBlock.secondaryCtaLabel}
           </p>
         </div>
       </div>

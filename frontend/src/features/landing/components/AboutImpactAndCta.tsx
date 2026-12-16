@@ -12,6 +12,24 @@ const DEFAULT_ABOUT_IMPACT = {
     'From university-wide campus representation to real-time Campus Care resolution tracking, every milestone reflects collective student action.',
   imageUrl: '/images/union/about-impact.jpg',
   imageAlt: 'Students walking along a sunlit tree-lined pathway at Arba Minch University',
+  meta: {
+    items: [
+      {
+        id: 'imp-1',
+        title: '6 Campuses',
+        subtitle: 'Campuses Represented',
+        description:
+          'Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar unified under one Student Council.',
+      },
+      {
+        id: 'imp-2',
+        title: '28+ Societies',
+        subtitle: 'Active Student Clubs',
+        description:
+          'Registered academic, technical, cultural, athletic, and volunteer organizations.',
+      },
+    ],
+  },
 };
 
 const DEFAULT_ABOUT_JOIN = {
@@ -80,29 +98,17 @@ export function AboutImpactAndCta({
           </figure>
 
           <div className="grid grid-cols-1 gap-8 border-t border-[#E6E2DA] pt-6 md:grid-cols-3">
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]">
-                6 Campuses
-              </span>
-              <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
-                Campuses Represented
-              </span>
-              <p className="text-[14px] leading-[22px] text-[#667085]">
-                Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar unified under one Student Council.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]">
-                28+ Societies
-              </span>
-              <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
-                Active Student Clubs
-              </span>
-              <p className="text-[14px] leading-[22px] text-[#667085]">
-                Registered academic, technical, cultural, athletic, and volunteer organizations.
-              </p>
-            </div>
+            {(impactBlock.meta?.items ?? DEFAULT_ABOUT_IMPACT.meta.items).slice(0, 2).map((stat) => (
+              <div key={stat.id} className="flex flex-col gap-1">
+                <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px]">
+                  {stat.title}
+                </span>
+                <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
+                  {stat.subtitle}
+                </span>
+                <p className="text-[14px] leading-[22px] text-[#667085]">{stat.description}</p>
+              </div>
+            ))}
 
             <div className="flex flex-col gap-1">
               <span className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] tabular-nums text-[#142438] md:text-[32px] md:leading-[38px]">

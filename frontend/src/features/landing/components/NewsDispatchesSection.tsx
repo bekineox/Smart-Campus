@@ -13,6 +13,44 @@ const DEFAULT_HOME_NEWS = {
   ctaHref: '/news',
   imageUrl: '/images/union/news-library.jpg',
   imageAlt: 'Arba Minch University student center plaza in morning light',
+  meta: {
+    calloutTitle: 'Extended 24-Hour Library Access Approved for Final Examination Weeks',
+    calloutDescription:
+      'Following joint consultations between the Student Union Academic Committee and university leadership, main and engineering reading halls will remain open around the clock with shuttle support.',
+    tag: 'Featured Announcement',
+    subtitle: 'Dec 10, 2026',
+    items: [
+      {
+        id: 'story-1',
+        tag: 'Official Notice',
+        subtitle: 'Dec 06, 2026',
+        title: 'Call for Applications: Student Club Annual Grant Cycle',
+        description:
+          'Registered student societies may submit activity proposals for spring semester funding.',
+        imageUrl: '/images/union/about-story.jpg',
+        imageAlt: 'Student society treasurers and leaders reviewing semester grant proposals',
+      },
+      {
+        id: 'story-2',
+        tag: 'Union Update',
+        subtitle: 'Nov 29, 2026',
+        title: 'Campus Dining & Cafeteria Quality Review Summary Published',
+        description: "Read the Welfare Committee's inspection findings and scheduled menu improvements.",
+        imageUrl: '/images/union/about-courtyard.jpg',
+        imageAlt: 'Students discussing campus dining improvements in the central courtyard',
+      },
+      {
+        id: 'story-3',
+        tag: 'Student Story',
+        subtitle: 'Nov 18, 2026',
+        title: 'Inside the AMU Makerspace: How Hydrology Students Built Low-Cost River Sensors',
+        description:
+          'A student-led engineering collective partners with local communities around Lake Chamo.',
+        imageUrl: '/images/union/acad-engineering.jpg',
+        imageAlt: 'Hydrology and engineering students building sensor prototypes in the makerspace',
+      },
+    ],
+  },
 };
 
 interface NewsDispatchesSectionProps {
@@ -81,6 +119,22 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
   const newsBlock = useUnionBlock('home', 'news', DEFAULT_HOME_NEWS);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  const fallbackStories = (newsBlock.meta?.items ?? DEFAULT_HOME_NEWS.meta.items).map(
+    (item, idx) => {
+      const def = DEFAULT_STORIES[idx % DEFAULT_STORIES.length];
+      return {
+        id: item.id || def.id,
+        tag: item.tag || def.tag,
+        tagColor: idx % 2 === 1 ? 'text-[#83542C]' : 'text-[#364B41]',
+        date: item.subtitle || def.date,
+        title: item.title,
+        summary: item.description || def.summary,
+        image: item.imageUrl || def.image,
+        imageAlt: item.imageAlt || def.imageAlt,
+      };
+    }
+  );
+
   const stories =
     advisories.length > 0
       ? advisories.slice(0, 3).map((adv, index) => {
@@ -101,7 +155,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
             imageAlt: fallbackImg.alt,
           };
         })
-      : DEFAULT_STORIES;
+      : fallbackStories;
 
   return (
     <section
@@ -149,21 +203,19 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
 
             <div className="flex items-center gap-4">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
-                Featured Announcement
+                {newsBlock.meta?.tag}
               </span>
               <span className="text-[14px] leading-[22px] tabular-nums text-[#223146]">
-                Dec 10, 2026
+                {newsBlock.meta?.subtitle}
               </span>
             </div>
 
             <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
-              Extended 24-Hour Library Access Approved for Final Examination Weeks
+              {newsBlock.meta?.calloutTitle}
             </h3>
 
             <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
-              Following joint consultations between the Student Union Academic Committee and
-              university leadership, main and engineering reading halls will remain open around the
-              clock with shuttle support.
+              {newsBlock.meta?.calloutDescription}
             </p>
             <div>
               <Link

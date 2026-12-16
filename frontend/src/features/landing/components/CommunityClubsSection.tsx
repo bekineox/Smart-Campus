@@ -20,6 +20,50 @@ const DEFAULT_HOME_COMMUNITY = {
   subheadline:
     'Student-led societies, technical collectives, and cultural ensembles shaping life across Arba Minch University.',
   ctaLabel: 'Explore All Communities',
+  meta: {
+    items: [
+      {
+        id: 'academic',
+        title: 'Academic and Professional Clubs',
+        description: 'Debate societies, engineering chapters, and faculty research circles.',
+        imageUrl: '/images/union/club-academic.jpg',
+        imageAlt: 'Students discussing research in the university library',
+        tag: 'Academic',
+      },
+      {
+        id: 'tech',
+        title: 'Technology and Innovation',
+        description: 'Software guilds, robotics labs, and campus design collectives.',
+        imageUrl: '/images/union/club-tech.jpg',
+        imageAlt: 'Students building hardware and software prototypes in an innovation lab',
+        tag: 'Technology',
+      },
+      {
+        id: 'culture',
+        title: 'Culture and Arts',
+        description: 'Music ensembles, campus theater, literature, and heritage showcases.',
+        imageUrl: '/images/union/club-culture.jpg',
+        imageAlt: 'Students performing traditional and contemporary Ethiopian music and arts',
+        tag: 'Arts & Culture',
+      },
+      {
+        id: 'sports',
+        title: 'Sports and Recreation',
+        description: 'Inter-faculty athletics, football leagues, and outdoor trekking.',
+        imageUrl: '/images/union/club-sports.jpg',
+        imageAlt: 'Students running on a lush green campus athletic field',
+        tag: 'Sports',
+      },
+      {
+        id: 'volunteer',
+        title: 'Social and Volunteer Organizations',
+        description: 'Environmental stewardship, peer mentorship, and civic outreach.',
+        imageUrl: '/images/union/club-volunteer.jpg',
+        imageAlt: 'Student volunteers planting trees and organizing community outreach on campus',
+        tag: 'Community',
+      },
+    ],
+  },
 };
 
 const COMMUNITY_TILES = [
@@ -77,8 +121,27 @@ export function CommunityClubsSection() {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [joinedIds, setJoinedIds] = useState<string[]>([]);
 
-  const featuredTile = COMMUNITY_TILES[0];
-  const gridTiles = COMMUNITY_TILES.slice(1);
+  const featuredTile = (communityBlock.meta?.items ?? DEFAULT_HOME_COMMUNITY.meta.items).map((item, idx) => ({
+    id: item.id,
+    title: item.title,
+    description: item.description || COMMUNITY_TILES[idx % COMMUNITY_TILES.length].description,
+    image: item.imageUrl || COMMUNITY_TILES[idx % COMMUNITY_TILES.length].image,
+    alt: item.imageAlt || COMMUNITY_TILES[idx % COMMUNITY_TILES.length].alt,
+    categoryFilter: item.tag || COMMUNITY_TILES[idx % COMMUNITY_TILES.length].categoryFilter,
+  }))[0] ?? COMMUNITY_TILES[0];
+  const gridTiles = (communityBlock.meta?.items ?? DEFAULT_HOME_COMMUNITY.meta.items)
+    .slice(1)
+    .map((item, idx) => {
+      const def = COMMUNITY_TILES[(idx + 1) % COMMUNITY_TILES.length];
+      return {
+        id: item.id,
+        title: item.title,
+        description: item.description || def.description,
+        image: item.imageUrl || def.image,
+        alt: item.imageAlt || def.alt,
+        categoryFilter: item.tag || def.categoryFilter,
+      };
+    });
 
   const visibleClubs =
     selectedCategory === 'All'

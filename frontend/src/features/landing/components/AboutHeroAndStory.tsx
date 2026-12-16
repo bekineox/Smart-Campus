@@ -22,6 +22,11 @@ const DEFAULT_ABOUT_STORY = {
   body: 'Guided by an elected Student Council and standing executive committees, the Union turns everyday student feedback into senate proposals, welfare initiatives, and transparent Campus Care accountability.',
   imageUrl: '/images/union/about-story.jpg',
   imageAlt: 'Arba Minch University student representatives discussing union governance',
+  meta: {
+    secondaryBody:
+      'Through delegated campus councils, the Union coordinates unified representation and shared student services across Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar campuses.',
+    caption: 'Student representatives collaborating on policy and campus community initiatives.',
+  },
 };
 
 export function AboutHeroAndStory() {
@@ -121,9 +126,7 @@ export function AboutHeroAndStory() {
                 {story.body}
               </p>
               <p className="text-pretty text-[16px] leading-[26px] text-[#223146]">
-                Through delegated campus councils, the Union coordinates unified representation
-                and shared student services across Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar
-                campuses.
+                {story.meta?.secondaryBody}
               </p>
             </div>
           </div>
@@ -136,7 +139,7 @@ export function AboutHeroAndStory() {
                 className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
               />
               <figcaption className="mt-4 text-[14px] leading-[22px] text-[#223146]">
-                Student representatives collaborating on policy and campus community initiatives.
+                {story.meta?.caption}
               </figcaption>
             </figure>
           </div>

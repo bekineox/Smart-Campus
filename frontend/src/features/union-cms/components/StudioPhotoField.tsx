@@ -32,6 +32,45 @@ interface StudioPhotoFieldProps {
   showAltInput?: boolean;
 }
 
+const RECENT_UPLOADS_KEY = 'amu-union-recent-uploads';
+
+interface RecentUploadItem {
+  url: string;
+  publicId: string | null;
+  label: string;
+}
+
+function readRecentUploads(): RecentUploadItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(RECENT_UPLOADS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (item): item is RecentUploadItem =>
+            Boolean(item && typeof item.url === 'string' && item.url.startsWith('https://'))
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordRecentUpload(url: string, publicId: string | null, fileName: string) {
+  if (typeof window === 'undefined' || !url.startsWith('https://')) return;
+  try {
+    const existing = readRecentUploads().filter((item) => item.url !== url);
+    const next: RecentUploadItem[] = [
+      { url, publicId, label: fileName.replace(/\.[^.]+$/, '') || 'Uploaded Photo' },
+      ...existing,
+    ].slice(0, 16);
+    window.localStorage.setItem(RECENT_UPLOADS_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota / privacy mode errors cleanly
+  }
+}
+
 const CAMPUS_MEDIA_PRESETS = [
   {
     url: '/images/union/hero-campus.jpg',
@@ -112,6 +151,7 @@ export function StudioPhotoField({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [urlOpen, setUrlOpen] = useState(false);
+  const [recentUploads, setRecentUploads] = useState<RecentUploadItem[]>(() => readRecentUploads());
 
   useEffect(() => {
     return () => {
@@ -133,6 +173,8 @@ export function StudioPhotoField({
     setIsUploading(true);
     try {
       const uploaded = await uploadStudioPhoto(file);
+      recordRecentUpload(uploaded.url, uploaded.publicId, file.name);
+      setRecentUploads(readRecentUploads());
       onChange({
         imageUrl: uploaded.url,
         imagePublicId: uploaded.publicId,
@@ -325,6 +367,47 @@ export function StudioPhotoField({
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
+          {recentUploads.length > 0 && (
+            <div className="mb-3 border-b border-border pb-3">
+              <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-primary">
+                Recent Studio Uploads ({recentUploads.length})
+              </span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                {recentUploads.map((item) => {
+                  const isSelected = imageUrl === item.url;
+                  return (
+                    <button
+                      key={item.url}
+                      type="button"
+                      onClick={() => {
+                        onChange({
+                          imageUrl: item.url,
+                          imagePublicId: item.publicId,
+                          imageAlt: imageAlt || item.label,
+                        });
+                        setGalleryOpen(false);
+                      }}
+                      className={cn(
+                        'group relative overflow-hidden rounded-md border text-left transition-all cursor-pointer',
+                        isSelected
+                          ? 'border-primary ring-2 ring-primary/30'
+                          : 'border-border hover:border-primary/60'
+                      )}
+                    >
+                      <img
+                        src={item.url}
+                        alt={item.label}
+                        className="h-16 w-full object-cover transition-transform group-hover:scale-105"
+                      />
+                      <span className="block truncate bg-background px-1.5 py-1 text-[10px] font-medium text-foreground">
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
             {CAMPUS_MEDIA_PRESETS.map((preset) => {
               const isSelected = imageUrl === preset.url;

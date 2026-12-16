@@ -6,6 +6,36 @@ import { CLUB_DIRECTORY_CATEGORIES, type StudentOrgProfile } from './clubs-data'
 import { NewsArticleItem, NewsCategory } from './news-data';
 import { EligibilityLevel, OpportunityCategory, StudentOpportunityItem } from './services-data';
 
+export interface LiveBlockMetaItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  href?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  tag?: string;
+}
+
+export interface LiveBlockMeta {
+  caption?: string;
+  missionText?: string;
+  visionText?: string;
+  secondaryBody?: string;
+  secondaryImageUrl?: string;
+  secondaryImageAlt?: string;
+  secondaryImageCaption?: string;
+  primaryImageCaption?: string;
+  calloutTitle?: string;
+  calloutDescription?: string;
+  tag?: string;
+  subtitle?: string;
+  bannerEnabled?: boolean;
+  bannerText?: string;
+  bannerHref?: string;
+  items?: LiveBlockMetaItem[];
+}
+
 export interface LivePageBlock {
   id: string;
   pageKey: string;
@@ -20,6 +50,7 @@ export interface LivePageBlock {
   secondaryCtaHref: string | null;
   imageUrl: string | null;
   imageAlt: string | null;
+  metaJson?: Record<string, unknown> | null;
 }
 
 export interface LiveNewsRecord {
@@ -180,6 +211,56 @@ export interface BlockFallback {
   secondaryCtaHref?: string;
   imageUrl?: string;
   imageAlt?: string;
+  meta?: LiveBlockMeta;
+}
+
+function mergeBlockMeta(
+  fallbackMeta?: LiveBlockMeta,
+  liveMeta?: Record<string, unknown> | null
+): LiveBlockMeta | undefined {
+  if (!fallbackMeta && !liveMeta) return undefined;
+  const raw = (liveMeta ?? {}) as Partial<LiveBlockMeta>;
+  const resolvedItems =
+    Array.isArray(raw.items) && raw.items.length > 0
+      ? raw.items.filter(
+          (item): item is LiveBlockMetaItem =>
+            Boolean(item && typeof item === 'object' && typeof item.title === 'string')
+        )
+      : fallbackMeta?.items;
+
+  return {
+    ...(fallbackMeta ?? {}),
+    ...(typeof raw.caption === 'string' && raw.caption ? { caption: raw.caption } : {}),
+    ...(typeof raw.missionText === 'string' && raw.missionText ? { missionText: raw.missionText } : {}),
+    ...(typeof raw.visionText === 'string' && raw.visionText ? { visionText: raw.visionText } : {}),
+    ...(typeof raw.secondaryBody === 'string' && raw.secondaryBody
+      ? { secondaryBody: raw.secondaryBody }
+      : {}),
+    ...(typeof raw.secondaryImageUrl === 'string' && raw.secondaryImageUrl
+      ? { secondaryImageUrl: raw.secondaryImageUrl }
+      : {}),
+    ...(typeof raw.secondaryImageAlt === 'string' && raw.secondaryImageAlt
+      ? { secondaryImageAlt: raw.secondaryImageAlt }
+      : {}),
+    ...(typeof raw.secondaryImageCaption === 'string' && raw.secondaryImageCaption
+      ? { secondaryImageCaption: raw.secondaryImageCaption }
+      : {}),
+    ...(typeof raw.primaryImageCaption === 'string' && raw.primaryImageCaption
+      ? { primaryImageCaption: raw.primaryImageCaption }
+      : {}),
+    ...(typeof raw.calloutTitle === 'string' && raw.calloutTitle
+      ? { calloutTitle: raw.calloutTitle }
+      : {}),
+    ...(typeof raw.calloutDescription === 'string' && raw.calloutDescription
+      ? { calloutDescription: raw.calloutDescription }
+      : {}),
+    ...(typeof raw.tag === 'string' && raw.tag ? { tag: raw.tag } : {}),
+    ...(typeof raw.subtitle === 'string' && raw.subtitle ? { subtitle: raw.subtitle } : {}),
+    ...(typeof raw.bannerEnabled === 'boolean' ? { bannerEnabled: raw.bannerEnabled } : {}),
+    ...(typeof raw.bannerText === 'string' && raw.bannerText ? { bannerText: raw.bannerText } : {}),
+    ...(typeof raw.bannerHref === 'string' && raw.bannerHref ? { bannerHref: raw.bannerHref } : {}),
+    ...(resolvedItems ? { items: resolvedItems } : {}),
+  };
 }
 
 export function useUnionBlock<T extends BlockFallback>(
@@ -205,6 +286,7 @@ export function useUnionBlock<T extends BlockFallback>(
       secondaryCtaHref: match.secondaryCtaHref || fallback.secondaryCtaHref,
       imageUrl: match.imageUrl || fallback.imageUrl,
       imageAlt: match.imageAlt || fallback.imageAlt,
+      meta: mergeBlockMeta(fallback.meta, match.metaJson),
     };
   }, [blocks, pageKey, sectionKey, fallback]);
 }

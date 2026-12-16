@@ -7,31 +7,42 @@ import { useUnionBlock } from '@/features/landing/useUnionContent';
 const DEFAULT_CLUBS_MEMBERSHIP = {
   eyebrow: 'MEMBERSHIP',
   headline: 'Your next community starts here.',
+  meta: {
+    items: [
+      {
+        id: 'step-1',
+        tag: 'Step 1',
+        title: 'Discover an organization',
+        description: 'Browse registered clubs by discipline, campus, or shared creative interest.',
+      },
+      {
+        id: 'step-2',
+        tag: 'Step 2',
+        title: 'Explore its activities and requirements',
+        description:
+          'Open any organization profile to review meeting schedules, leadership contacts, and membership criteria.',
+      },
+      {
+        id: 'step-3',
+        tag: 'Step 3',
+        title: 'Submit a membership request',
+        description:
+          'Send your student ID and interest note directly to the club coordinator for onboarding.',
+      },
+    ],
+  },
 };
-
-const JOIN_STEPS = [
-  {
-    step: 'Step 1',
-    title: 'Discover an organization',
-    description: 'Browse registered clubs by discipline, campus, or shared creative interest.',
-  },
-  {
-    step: 'Step 2',
-    title: 'Explore its activities and requirements',
-    description:
-      'Open any organization profile to review meeting schedules, leadership contacts, and membership criteria.',
-  },
-  {
-    step: 'Step 3',
-    title: 'Submit a membership request',
-    description:
-      'Send your student ID and interest note directly to the club coordinator for onboarding.',
-  },
-];
 
 export function ClubsMembershipAndCta() {
   const reduceMotion = useReducedMotion();
   const membershipBlock = useUnionBlock('community-clubs', 'membership', DEFAULT_CLUBS_MEMBERSHIP);
+  const joinSteps = (membershipBlock.meta?.items ?? DEFAULT_CLUBS_MEMBERSHIP.meta.items).map(
+    (item, idx) => ({
+      step: item.tag || `Step ${idx + 1}`,
+      title: item.title,
+      description: item.description || '',
+    })
+  );
 
   return (
     <section aria-labelledby="how-to-join-heading" className="bg-white py-16 text-[#142438] md:py-24">
@@ -55,7 +66,7 @@ export function ClubsMembershipAndCta() {
         </div>
 
         <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
-          {JOIN_STEPS.map((item) => (
+          {joinSteps.map((item) => (
             <div
               key={item.step}
               className="grid grid-cols-1 items-baseline gap-4 py-6 sm:grid-cols-12"

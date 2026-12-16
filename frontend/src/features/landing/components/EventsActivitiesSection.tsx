@@ -16,6 +16,42 @@ const DEFAULT_HOME_EVENTS = {
   secondaryCtaHref: '/activities/past',
   imageUrl: '/images/union/event-festival.jpg',
   imageAlt: 'Evening student symposium and cultural gathering at the campus amphitheater',
+  meta: {
+    calloutTitle: 'Nech Sar Student Culture & Ideas Festival',
+    calloutDescription:
+      'An evening of student-led talks, acoustic performances, and cross-faculty exhibitions celebrating creativity across all AMU campuses.',
+    tag: 'Featured · Cultural & Innovation',
+    subtitle: 'Nov 14 · Main Campus Amphitheater',
+    items: [
+      {
+        id: 'evt-assembly',
+        tag: 'Leadership',
+        subtitle: 'Nov 20 · Senate Hall',
+        title: 'Annual Student Assembly & Town Hall',
+        description: 'Open floor with executive delegates on semester priorities and campus welfare.',
+        imageUrl: '/images/union/activities-symposium.jpg',
+        imageAlt: 'Student leaders speaking at the Annual Student Assembly in Senate Hall',
+      },
+      {
+        id: 'evt-hackathon',
+        tag: 'Technology',
+        subtitle: 'Nov 28 · Engineering Block',
+        title: 'Water & Climate Hackathon',
+        description: '48-hour interdisciplinary build sprint focused on Rift Valley sustainability.',
+        imageUrl: '/images/union/activities-workshop.jpg',
+        imageAlt: 'Engineering and computing teams collaborating during the campus hackathon',
+      },
+      {
+        id: 'evt-athletics',
+        tag: 'Sports',
+        subtitle: 'Dec 05 · Main Stadium',
+        title: 'Inter-College Athletics Cup',
+        description: 'Track, football, and volleyball finals uniting all six university campuses.',
+        imageUrl: '/images/union/activities-athletics.jpg',
+        imageAlt: 'AMU student athletes competing at the Main Stadium track',
+      },
+    ],
+  },
 };
 
 const UPCOMING_LIST = [
@@ -64,6 +100,24 @@ export function EventsActivitiesSection() {
   const reduceMotion = useReducedMotion();
   const eventsBlock = useUnionBlock('home', 'events', DEFAULT_HOME_EVENTS);
   const [registeredIds, setRegisteredIds] = useState<string[]>([]);
+
+  const upcomingEvents = (eventsBlock.meta?.items ?? DEFAULT_HOME_EVENTS.meta.items).map(
+    (item, idx) => {
+      const def = UPCOMING_LIST[idx % UPCOMING_LIST.length];
+      return {
+        id: item.id || def.id,
+        tag: item.tag || def.tag,
+        tagColor: idx % 2 === 1 ? 'text-[#364B41]' : 'text-[#83542C]',
+        meta: item.subtitle || def.meta,
+        title: item.title,
+        description: item.description || def.description,
+        image: item.imageUrl || def.image,
+        imageAlt: item.imageAlt || def.imageAlt,
+        cta: def.cta,
+        savedCta: def.savedCta,
+      };
+    }
+  );
 
   const toggleRegister = (id: string) => {
     setRegisteredIds((prev) =>
@@ -129,20 +183,19 @@ export function EventsActivitiesSection() {
 
             <div className="flex flex-wrap items-center gap-4">
               <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#364B41]">
-                Featured · Cultural &amp; Innovation
+                {eventsBlock.meta?.tag}
               </span>
               <span className="text-[14px] leading-[22px] tabular-nums text-[#667085]">
-                Nov 14 · Main Campus Amphitheater
+                {eventsBlock.meta?.subtitle}
               </span>
             </div>
 
             <h3 className="font-display text-[24px] leading-[30px] font-medium tracking-[-0.2px] text-[#142438] md:text-[32px] md:leading-[38px] md:tracking-[-0.25px]">
-              Nech Sar Student Culture &amp; Ideas Festival
+              {eventsBlock.meta?.calloutTitle}
             </h3>
 
             <p className="max-w-prose text-[16px] leading-[26px] text-[#667085]">
-              An evening of student-led talks, acoustic performances, and cross-faculty exhibitions
-              celebrating creativity across all AMU campuses.
+              {eventsBlock.meta?.calloutDescription}
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -177,7 +230,7 @@ export function EventsActivitiesSection() {
 
           {/* Upcoming Events List (5 cols) */}
           <motion.div variants={staggerContainer} className="flex flex-col divide-y divide-[#E6E2DA] border-t border-[#E6E2DA] lg:col-span-5">
-            {UPCOMING_LIST.map((evt) => {
+            {upcomingEvents.map((evt) => {
               const isSaved = registeredIds.includes(evt.id);
               return (
                 <motion.article

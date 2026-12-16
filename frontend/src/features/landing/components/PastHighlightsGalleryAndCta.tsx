@@ -18,6 +18,16 @@ const DEFAULT_PAST_GALLERY = {
   ctaHref: '/activities',
   imageUrl: '/images/union/activities-hero.jpg',
   imageAlt: 'Students gathering at the Semester Opening Assembly and Community Fair',
+  meta: {
+    calloutTitle: 'Through the lens of campus life.',
+    tag: 'Photo Highlights',
+    items: PAST_PHOTO_HIGHLIGHTS.map((p) => ({
+      id: p.id,
+      title: p.caption,
+      imageUrl: p.src,
+      imageAlt: p.alt,
+    })),
+  },
 };
 
 export function PastHighlightsGalleryAndCta() {
@@ -26,8 +36,22 @@ export function PastHighlightsGalleryAndCta() {
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
+  const galleryPhotos: HighlightPhotoItem[] = (
+    galleryBlock.meta?.items ?? DEFAULT_PAST_GALLERY.meta.items
+  ).map((item, idx) => {
+    const def = PAST_PHOTO_HIGHLIGHTS[idx % PAST_PHOTO_HIGHLIGHTS.length];
+    return {
+      id: item.id || def.id,
+      src: item.imageUrl || def.src,
+      alt: item.imageAlt || def.alt,
+      caption: item.title || def.caption,
+      spanClass: def.spanClass,
+      aspectClass: def.aspectClass,
+    };
+  });
+
   const activePhoto: HighlightPhotoItem | null =
-    activePhotoIndex !== null ? PAST_PHOTO_HIGHLIGHTS[activePhotoIndex] : null;
+    activePhotoIndex !== null ? galleryPhotos[activePhotoIndex] ?? null : null;
 
   useEffect(() => {
     if (activePhotoIndex === null) return;
@@ -38,20 +62,20 @@ export function PastHighlightsGalleryAndCta() {
         setActivePhotoIndex(null);
       } else if (e.key === 'ArrowRight') {
         setActivePhotoIndex((prev) =>
-          prev === null ? null : (prev + 1) % PAST_PHOTO_HIGHLIGHTS.length
+          prev === null ? null : (prev + 1) % galleryPhotos.length
         );
       } else if (e.key === 'ArrowLeft') {
         setActivePhotoIndex((prev) =>
           prev === null
             ? null
-            : (prev - 1 + PAST_PHOTO_HIGHLIGHTS.length) % PAST_PHOTO_HIGHLIGHTS.length
+            : (prev - 1 + galleryPhotos.length) % galleryPhotos.length
         );
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activePhotoIndex]);
+  }, [activePhotoIndex, galleryPhotos.length]);
 
   return (
     <>
@@ -63,18 +87,18 @@ export function PastHighlightsGalleryAndCta() {
         <div className="mx-auto max-w-7xl px-6 md:px-12">
           <div className="mb-12 flex max-w-2xl flex-col gap-1.5">
             <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#364B41]">
-              Photo Highlights
+              {galleryBlock.meta?.tag || 'Photo Highlights'}
             </span>
             <h2
               id="photo-highlights-heading"
               className="font-display text-[28px] leading-[34px] font-medium tracking-[-0.015em] text-[#142438] md:text-[40px] md:leading-[46px]"
             >
-              Through the lens of campus life.
+              {galleryBlock.meta?.calloutTitle || 'Through the lens of campus life.'}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-            {PAST_PHOTO_HIGHLIGHTS.map((photo, index) => (
+            {galleryPhotos.map((photo, index) => (
               <button
                 key={photo.id}
                 type="button"
@@ -163,7 +187,7 @@ export function PastHighlightsGalleryAndCta() {
           >
             <div className="mb-3 flex items-center justify-between">
               <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#B98256]">
-                Photo {(activePhotoIndex ?? 0) + 1} of {PAST_PHOTO_HIGHLIGHTS.length}
+                Photo {(activePhotoIndex ?? 0) + 1} of {galleryPhotos.length}
               </span>
               <button
                 ref={closeButtonRef}
@@ -192,8 +216,8 @@ export function PastHighlightsGalleryAndCta() {
                     setActivePhotoIndex((prev) =>
                       prev === null
                         ? 0
-                        : (prev - 1 + PAST_PHOTO_HIGHLIGHTS.length) %
-                          PAST_PHOTO_HIGHLIGHTS.length
+                        : (prev - 1 + galleryPhotos.length) %
+                          galleryPhotos.length
                     )
                   }
                   className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] hover:text-[#B98256] cursor-pointer"
@@ -205,7 +229,7 @@ export function PastHighlightsGalleryAndCta() {
                   aria-label="Next photo"
                   onClick={() =>
                     setActivePhotoIndex((prev) =>
-                      prev === null ? 0 : (prev + 1) % PAST_PHOTO_HIGHLIGHTS.length
+                      prev === null ? 0 : (prev + 1) % galleryPhotos.length
                     )
                   }
                   className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#38485D] text-[#F4F0E8] hover:border-[#B98256] hover:text-[#B98256] cursor-pointer"

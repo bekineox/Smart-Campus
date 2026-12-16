@@ -7,35 +7,6 @@ import { ArrowRight, Trophy } from 'lucide-react';
 import { EASE_OUT, fadeUp, staggerContainer } from '../union-data';
 import { useUnionBlock } from '../useUnionContent';
 
-const DEFAULT_CULTURE_SPORTS = {
-  eyebrow: 'Sports & Recreation',
-  headline: 'More than a game.',
-  subheadline:
-    'Stay active, build team spirit, and represent your faculty or campus in friendly and competitive athletics.',
-  ctaLabel: 'Explore campus sports societies',
-  ctaHref: '/community/clubs',
-  imageUrl: '/images/union/clubs-athletics-cover.jpg',
-  imageAlt: 'Students competing in campus track and football athletics',
-};
-
-const DEFAULT_CULTURE_HIGHLIGHTS = {
-  eyebrow: 'Community Highlights',
-  headline: 'Moments that bring the campus together.',
-  subheadline:
-    'From annual cultural festivals to creative showcases and sports finals, these events create lasting campus memories.',
-  imageUrl: '/images/union/culture-highlights-main.jpg',
-  imageAlt: 'Large student gathering enjoying an outdoor campus music and arts festival',
-};
-
-const DEFAULT_CULTURE_CTA = {
-  headline: 'Bring your passion. Find your people.',
-  subheadline: 'Discover clubs, activities, and communities ready to welcome your energy and ideas.',
-  ctaLabel: 'Explore All Communities',
-  ctaHref: '/community/clubs',
-  secondaryCtaLabel: 'Start a New Organization',
-  secondaryCtaHref: '/community/clubs#register-org',
-};
-
 const SPORTS_TRACKS = [
   {
     label: 'Team Activities',
@@ -51,11 +22,63 @@ const SPORTS_TRACKS = [
   },
 ] as const;
 
+const DEFAULT_CULTURE_SPORTS = {
+  eyebrow: 'Sports & Recreation',
+  headline: 'More than a game.',
+  subheadline:
+    'Stay active, build team spirit, and represent your faculty or campus in friendly and competitive athletics.',
+  ctaLabel: 'Explore campus sports societies',
+  ctaHref: '/community/clubs',
+  imageUrl: '/images/union/clubs-athletics-cover.jpg',
+  imageAlt: 'Students competing in campus track and football athletics',
+  meta: {
+    secondaryImageUrl: '/images/union/culture-basketball.jpg',
+    secondaryImageAlt: 'Students playing basketball on the outdoor university court',
+    items: SPORTS_TRACKS.map((t, idx) => ({
+      id: `sp-${idx + 1}`,
+      subtitle: t.label,
+      title: t.value,
+    })),
+  },
+};
+
+const DEFAULT_CULTURE_HIGHLIGHTS = {
+  eyebrow: 'Community Highlights',
+  headline: 'Moments that bring the campus together.',
+  subheadline:
+    'From annual cultural festivals to creative showcases and sports finals, these events create lasting campus memories.',
+  imageUrl: '/images/union/culture-highlights-main.jpg',
+  imageAlt: 'Large student gathering enjoying an outdoor campus music and arts festival',
+  meta: {
+    calloutTitle: 'Main Quadrangle Festival',
+    primaryImageCaption: 'Live music, student-run booths, and cross-faculty cultural celebration.',
+    secondaryImageUrl: '/images/union/culture-highlights-side.jpg',
+    secondaryImageAlt: 'Students cheering together during an inter-faculty championship final',
+    tag: 'Inter-Faculty Finals',
+    secondaryImageCaption: 'Standing-room energy across courts and stadium bleachers.',
+  },
+};
+
+const DEFAULT_CULTURE_CTA = {
+  headline: 'Bring your passion. Find your people.',
+  subheadline: 'Discover clubs, activities, and communities ready to welcome your energy and ideas.',
+  ctaLabel: 'Explore All Communities',
+  ctaHref: '/community/clubs',
+  secondaryCtaLabel: 'Start a New Organization',
+  secondaryCtaHref: '/community/clubs#register-org',
+};
+
 export function SportsHighlightsAndCta() {
   const reduceMotion = useReducedMotion();
   const sportsBlock = useUnionBlock('community-culture', 'sports', DEFAULT_CULTURE_SPORTS);
   const highlightsBlock = useUnionBlock('community-culture', 'highlights', DEFAULT_CULTURE_HIGHLIGHTS);
   const ctaBlock = useUnionBlock('community-culture', 'cta', DEFAULT_CULTURE_CTA);
+  const sportsTracks = (sportsBlock.meta?.items ?? DEFAULT_CULTURE_SPORTS.meta.items).map(
+    (item, idx) => ({
+      label: item.subtitle || SPORTS_TRACKS[idx % SPORTS_TRACKS.length].label,
+      value: item.title,
+    })
+  );
 
   return (
     <>
@@ -107,8 +130,8 @@ export function SportsHighlightsAndCta() {
               </div>
               <div className="group aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#F4F0E8]">
                 <img
-                  src="/images/union/culture-basketball.jpg"
-                  alt="Students playing basketball on the outdoor university court"
+                  src={sportsBlock.meta?.secondaryImageUrl || '/images/union/culture-basketball.jpg'}
+                  alt={sportsBlock.meta?.secondaryImageAlt || 'Students playing basketball on the outdoor university court'}
                   className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
                 />
               </div>
@@ -121,11 +144,11 @@ export function SportsHighlightsAndCta() {
               viewport={{ once: true, amount: 0.2 }}
               className="space-y-7 lg:col-span-5"
             >
-              {SPORTS_TRACKS.map((track, index) => (
+              {sportsTracks.map((track, index) => (
                 <motion.div
                   key={track.label}
                   variants={fadeUp}
-                  className={index < SPORTS_TRACKS.length - 1 ? 'border-b border-[#E6E2DA] pb-6' : 'pb-2'}
+                  className={index < sportsTracks.length - 1 ? 'border-b border-[#E6E2DA] pb-6' : 'pb-2'}
                 >
                   <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                     {track.label}
@@ -193,26 +216,26 @@ export function SportsHighlightsAndCta() {
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-6 py-4 text-white">
                 <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
-                  Main Quadrangle Festival
+                  {highlightsBlock.meta?.calloutTitle}
                 </span>
                 <span className="text-[14px] text-[#F4F0E8]/90">
-                  Live music, student-run booths, and cross-faculty cultural celebration.
+                  {highlightsBlock.meta?.primaryImageCaption}
                 </span>
               </figcaption>
             </figure>
 
             <figure className="group relative aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-[#E6E2DA] bg-[#142438] lg:col-span-4 lg:aspect-auto lg:h-full">
               <img
-                src="/images/union/culture-highlights-side.jpg"
-                alt="Students cheering together during an inter-faculty championship final"
+                src={highlightsBlock.meta?.secondaryImageUrl || '/images/union/culture-highlights-side.jpg'}
+                alt={highlightsBlock.meta?.secondaryImageAlt || 'Students cheering together during an inter-faculty championship final'}
                 className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-5 py-4 text-white">
                 <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
-                  Inter-Faculty Finals
+                  {highlightsBlock.meta?.tag}
                 </span>
                 <span className="text-[14px] text-[#F4F0E8]/90">
-                  Standing-room energy across courts and stadium bleachers.
+                  {highlightsBlock.meta?.secondaryImageCaption}
                 </span>
               </figcaption>
             </figure>

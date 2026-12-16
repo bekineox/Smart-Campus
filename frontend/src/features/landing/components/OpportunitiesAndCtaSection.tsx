@@ -46,6 +46,16 @@ const DEFAULT_OPPORTUNITIES_BLOCK = {
     'Curated pathways connecting AMU students to funding, practical experience, and leadership growth.',
   ctaLabel: 'Explore Opportunities',
   ctaHref: '/services/scholarships-internships',
+  meta: {
+    items: OPPORTUNITY_ROWS.map((row, idx) => ({
+      id: `opp-${idx + 1}`,
+      title: row.title,
+      description: row.description,
+      href: '/services/scholarships-internships',
+      imageUrl: row.image,
+      imageAlt: row.imageAlt,
+    })),
+  },
 };
 
 const DEFAULT_CTA_BLOCK = {
@@ -63,6 +73,15 @@ export function OpportunitiesAndCtaSection() {
   const reduceMotion = useReducedMotion();
   const oppBlock = useUnionBlock('home', 'opportunities', DEFAULT_OPPORTUNITIES_BLOCK);
   const ctaBlock = useUnionBlock('home', 'cta', DEFAULT_CTA_BLOCK);
+  const opportunityRows = (oppBlock.meta?.items ?? DEFAULT_OPPORTUNITIES_BLOCK.meta.items).map(
+    (item, idx) => ({
+      title: item.title,
+      description: item.description || OPPORTUNITY_ROWS[idx % OPPORTUNITY_ROWS.length].description,
+      href: item.href || '/services/scholarships-internships',
+      image: item.imageUrl || OPPORTUNITY_ROWS[idx % OPPORTUNITY_ROWS.length].image,
+      imageAlt: item.imageAlt || OPPORTUNITY_ROWS[idx % OPPORTUNITY_ROWS.length].imageAlt,
+    })
+  );
 
   return (
     <>
@@ -103,10 +122,10 @@ export function OpportunitiesAndCtaSection() {
           </motion.div>
 
           <motion.div variants={staggerContainer} className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
-            {OPPORTUNITY_ROWS.map((item) => (
+            {opportunityRows.map((item) => (
               <motion.div key={item.title} variants={cardReveal}>
                 <Link
-                  href="/services/scholarships-internships"
+                  href={item.href}
                   className="icon-nudge-group group flex items-center justify-between gap-4 py-5 transition-colors duration-200 hover:bg-[#FEFCF8]"
                 >
                   <div className="flex items-center gap-4">

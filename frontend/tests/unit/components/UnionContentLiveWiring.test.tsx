@@ -170,6 +170,43 @@ describe('Public pages live CMS wiring', () => {
                     imageUrl: '/images/union/activities-past-orientation.jpg',
                     imageAlt: 'Custom past archive hero',
                   },
+                  {
+                    id: 'blk-past-gal',
+                    pageKey: 'activities-past',
+                    sectionKey: 'gallery',
+                    metaJson: {
+                      calloutTitle: 'Custom Past Lens Highlights.',
+                      items: [
+                        {
+                          id: 'custom-photo-1',
+                          title: 'Live Cloudinary Campus Celebration',
+                          imageUrl: '/images/union/about-impact.jpg',
+                          imageAlt: 'Custom campus gallery photo',
+                        },
+                      ],
+                    },
+                  },
+                  {
+                    id: 'blk-header',
+                    pageKey: 'site',
+                    sectionKey: 'header',
+                    headline: 'AMU Union Custom',
+                    metaJson: {
+                      bannerEnabled: true,
+                      bannerText: 'Spring Elections Registration Open Now',
+                      bannerHref: '/activities',
+                    },
+                  },
+                  {
+                    id: 'blk-footer',
+                    pageKey: 'site',
+                    sectionKey: 'footer',
+                    ctaLabel: 'press@amu.edu.et',
+                    metaJson: {
+                      caption: '© 2027 AMU Student Union Custom Footer.',
+                      items: [{ id: 'soc-1', title: 'Campus Radio', href: '/news' }],
+                    },
+                  },
                 ],
                 news: [],
                 activities: [],
@@ -212,5 +249,9 @@ describe('Public pages live CMS wiring', () => {
       'src',
       '/images/union/activities-past-orientation.jpg'
     );
+    expect(screen.getByText('Spring Elections Registration Open Now')).toBeInTheDocument();
+    expect(screen.getByText('press@amu.edu.et')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Campus Radio' })).toHaveAttribute('href', '/news');
+    expect(screen.getByText('Live Cloudinary Campus Celebration')).toBeInTheDocument();
   });
 });

@@ -37,6 +37,13 @@ interface StudioEndorsementPreview {
   opportunity?: { title?: string };
 }
 
+interface StudioClubRegistrationPreview {
+  id?: string;
+  studentName?: string;
+  status: string;
+  club?: { name?: string };
+}
+
 interface StudioMetrics {
   blocksCount: number;
   newsCount: number;
@@ -46,8 +53,10 @@ interface StudioMetrics {
   opportunitiesCount: number;
   pendingProposalsCount: number;
   pendingEndorsementsCount: number;
+  pendingClubRegistrationsCount: number;
   pendingProposals: StudioProposalPreview[];
   pendingEndorsements: StudioEndorsementPreview[];
+  pendingClubRegistrations: StudioClubRegistrationPreview[];
 }
 
 export default function UnionStudioOverviewPage() {
@@ -69,6 +78,7 @@ export default function UnionStudioOverviewPage() {
             cmsJsonRequest<{
               clubProposals?: StudioProposalPreview[];
               endorsementRequests?: StudioEndorsementPreview[];
+              clubRegistrations?: StudioClubRegistrationPreview[];
             }>('/api/union-cms/inbox'),
           ]);
         if (!active) return;
@@ -77,8 +87,12 @@ export default function UnionStudioOverviewPage() {
         const endorsements = Array.isArray(inboxRes.endorsementRequests)
           ? inboxRes.endorsementRequests
           : [];
+        const clubRegistrations = Array.isArray(inboxRes.clubRegistrations)
+          ? inboxRes.clubRegistrations
+          : [];
         const pendingProposals = proposals.filter((p) => p.reviewStatus === 'PENDING');
         const pendingEndorsements = endorsements.filter((e) => e.status === 'PENDING');
+        const pendingClubRegistrations = clubRegistrations.filter((r) => r.status === 'PENDING');
 
         setMetrics({
           blocksCount: blocksRes.blocks.length,
@@ -89,8 +103,10 @@ export default function UnionStudioOverviewPage() {
           opportunitiesCount: oppRes.items.length,
           pendingProposalsCount: pendingProposals.length,
           pendingEndorsementsCount: pendingEndorsements.length,
+          pendingClubRegistrationsCount: pendingClubRegistrations.length,
           pendingProposals: pendingProposals.slice(0, 3),
           pendingEndorsements: pendingEndorsements.slice(0, 3),
+          pendingClubRegistrations: pendingClubRegistrations.slice(0, 3),
         });
       } catch (err) {
         if (active) {
@@ -105,7 +121,9 @@ export default function UnionStudioOverviewPage() {
   }, []);
 
   const totalPendingInbox =
-    (metrics?.pendingProposalsCount ?? 0) + (metrics?.pendingEndorsementsCount ?? 0);
+    (metrics?.pendingProposalsCount ?? 0) +
+    (metrics?.pendingEndorsementsCount ?? 0) +
+    (metrics?.pendingClubRegistrationsCount ?? 0);
 
   const customizationPct = metrics
     ? Math.min(100, Math.round((metrics.blocksCount / UNION_PAGE_SECTIONS.length) * 100))
@@ -314,7 +332,7 @@ export default function UnionStudioOverviewPage() {
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
                 {metrics
-                  ? `${metrics.pendingProposalsCount} club charters · ${metrics.pendingEndorsementsCount} endorsements`
+                  ? `${metrics.pendingClubRegistrationsCount} club sign-ups · ${metrics.pendingProposalsCount} charters · ${metrics.pendingEndorsementsCount} endorsements`
                   : 'Checking inbox...'}
               </p>
             </CardHeader>
@@ -376,6 +394,30 @@ export default function UnionStudioOverviewPage() {
                     className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                   >
                     <span>Review</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
+
+              {metrics.pendingClubRegistrationsCount > 0 && (
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3.5">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-semibold uppercase text-primary">
+                      Club Member Sign-ups ({metrics.pendingClubRegistrationsCount})
+                    </span>
+                    <p className="mt-0.5 truncate text-sm font-medium text-foreground">
+                      {metrics.pendingClubRegistrations
+                        .map((r) =>
+                          r.club?.name ? `${r.studentName || 'Student'} (${r.club.name})` : r.studentName || 'Student'
+                        )
+                        .join(', ')}
+                    </p>
+                  </div>
+                  <Link
+                    href="/union-studio/clubs"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                  >
+                    <span>Review &amp; Export</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>

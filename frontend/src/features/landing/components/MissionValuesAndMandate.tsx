@@ -4,21 +4,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { fadeUp } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
-const DEFAULT_ABOUT_MISSION = {
-  eyebrow: 'MISSION',
-  headline:
-    'Represent student interests and advocate for an inclusive, supportive university environment.',
-  subheadline: 'Build a connected, empowered and engaged student community.',
-  body: 'Six principles guiding every council decision, student service, and campus partnership.',
-};
-
-const DEFAULT_ABOUT_STAND_FOR = {
-  eyebrow: 'WHAT WE STAND FOR',
-  headline: 'Our mandate across campus life.',
-  imageUrl: '/images/union/about-stand-for.jpg',
-  imageAlt: 'Students collaborating on campus initiatives',
-};
-
 const CORE_VALUES = [
   { title: 'Representation', accent: true },
   { title: 'Transparency', accent: true },
@@ -61,10 +46,51 @@ const MANDATE_ITEMS = [
   },
 ];
 
+const DEFAULT_ABOUT_MISSION = {
+  eyebrow: 'MISSION',
+  headline:
+    'Represent student interests and advocate for an inclusive, supportive university environment.',
+  subheadline: 'Build a connected, empowered and engaged student community.',
+  body: 'Six principles guiding every council decision, student service, and campus partnership.',
+  meta: {
+    items: CORE_VALUES.map((v, idx) => ({
+      id: `val-${idx + 1}`,
+      title: v.title,
+      tag: v.accent ? 'accent' : '',
+    })),
+  },
+};
+
+const DEFAULT_ABOUT_STAND_FOR = {
+  eyebrow: 'WHAT WE STAND FOR',
+  headline: 'Our mandate across campus life.',
+  imageUrl: '/images/union/about-stand-for.jpg',
+  imageAlt: 'Students collaborating on campus initiatives',
+  meta: {
+    items: MANDATE_ITEMS.map((m, idx) => ({
+      id: `mand-${idx + 1}`,
+      title: m.title,
+      description: m.description,
+    })),
+  },
+};
+
 export function MissionValuesAndMandate() {
   const reduceMotion = useReducedMotion();
   const missionBlock = useUnionBlock('about', 'mission', DEFAULT_ABOUT_MISSION);
   const standForBlock = useUnionBlock('about', 'stand-for', DEFAULT_ABOUT_STAND_FOR);
+  const coreValues = (missionBlock.meta?.items ?? DEFAULT_ABOUT_MISSION.meta.items).map(
+    (item, idx) => ({
+      title: item.title,
+      accent: item.tag === 'accent' || idx < 3,
+    })
+  );
+  const mandateItems = (standForBlock.meta?.items ?? DEFAULT_ABOUT_STAND_FOR.meta.items).map(
+    (item, idx) => ({
+      title: item.title,
+      description: item.description || MANDATE_ITEMS[idx % MANDATE_ITEMS.length].description,
+    })
+  );
 
   return (
     <>
@@ -118,7 +144,7 @@ export function MissionValuesAndMandate() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:col-span-8">
-              {CORE_VALUES.map((val) => (
+              {coreValues.map((val) => (
                 <div
                   key={val.title}
                   className={`border-t pt-4 transition-colors duration-150 hover:border-[#B98256] ${
@@ -168,7 +194,7 @@ export function MissionValuesAndMandate() {
           </div>
 
           <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-7">
-            {MANDATE_ITEMS.map((item) => (
+            {mandateItems.map((item) => (
               <div key={item.title} className="flex flex-col gap-1.5 py-6">
                 <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.1px] text-[#142438]">
                   {item.title}

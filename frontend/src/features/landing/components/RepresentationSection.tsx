@@ -15,6 +15,42 @@ const DEFAULT_HOME_REPRESENTATION = {
   ctaHref: '/student/report-issue',
   imageUrl: '/images/union/representation-assembly.jpg',
   imageAlt: 'AMU Student Union council representatives speaking during an assembly',
+  meta: {
+    items: [
+      {
+        id: 'rep-1',
+        title: 'Submit an issue',
+        description: 'Raise academic, housing, dining, or facility concerns directly to the council.',
+        href: '/student/report-issue',
+        imageUrl: '/images/union/about-stand-for.jpg',
+        imageAlt: 'Student representatives reviewing campus issue priorities',
+      },
+      {
+        id: 'rep-2',
+        title: 'Share feedback and suggestions',
+        description: 'Propose policy improvements and campus initiatives for upcoming senate reviews.',
+        href: '/register',
+        imageUrl: '/images/union/activities-symposium.jpg',
+        imageAlt: 'Students sharing policy ideas at an open town hall',
+      },
+      {
+        id: 'rep-3',
+        title: 'Track reported concerns',
+        description: 'Follow transparent status updates from intake through university resolution.',
+        href: '/services/track-concerns',
+        imageUrl: '/images/union/news-library.jpg',
+        imageAlt: 'University study facilities monitored by Campus Care',
+      },
+      {
+        id: 'rep-4',
+        title: 'Connect with student representatives',
+        description: 'Reach your college delegates and union executive office hours.',
+        href: '/login',
+        imageUrl: '/images/union/about-impact.jpg',
+        imageAlt: 'Elected student union delegates collaborating across campuses',
+      },
+    ],
+  },
 };
 
 interface RepresentationSectionProps {
@@ -59,6 +95,15 @@ export function RepresentationSection({
 }: RepresentationSectionProps) {
   const reduceMotion = useReducedMotion();
   const repBlock = useUnionBlock('home', 'representation', DEFAULT_HOME_REPRESENTATION);
+  const advocacyRows = (repBlock.meta?.items ?? DEFAULT_HOME_REPRESENTATION.meta.items).map(
+    (item, idx) => ({
+      title: item.title,
+      description: item.description || ADVOCACY_ROWS[idx % ADVOCACY_ROWS.length].description,
+      href: item.href || ADVOCACY_ROWS[idx % ADVOCACY_ROWS.length].href,
+      image: item.imageUrl || ADVOCACY_ROWS[idx % ADVOCACY_ROWS.length].image,
+      imageAlt: item.imageAlt || ADVOCACY_ROWS[idx % ADVOCACY_ROWS.length].imageAlt,
+    })
+  );
 
   return (
     <section
@@ -105,7 +150,7 @@ export function RepresentationSection({
           </p>
 
           <motion.div variants={staggerContainer} className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA]">
-            {ADVOCACY_ROWS.map((row) => (
+            {advocacyRows.map((row) => (
               <motion.div key={row.title} variants={cardReveal}>
                 <Link
                   href={row.href}

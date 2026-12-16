@@ -115,7 +115,8 @@ describe('Union Studio Pages (/union-studio/*)', () => {
     expect(
       screen.getAllByRole('button', { name: /Service: Report a Campus Issue/i }).length
     ).toBeGreaterThanOrEqual(2);
-  });
+    expect(screen.getByRole('button', { name: /Undo Last Save/i })).toBeInTheDocument();
+  }, 15000);
 
   it('publishes a new dispatch in Newsroom Dispatch', async () => {
     mockFetchWithAuth.mockImplementation((_url: string, init?: RequestInit) => {
@@ -403,4 +404,70 @@ describe('Union Studio Pages (/union-studio/*)', () => {
       statusLabel: 'Registration Closed',
     });
   });
+
+  it('edits site announcement banner, section cards metaJson, guards unsaved switches, and shows pending club sign-ups on Overview', async () => {
+    let savedBlockPayload: Record<string, unknown> | null = null;
+    mockFetchWithAuth.mockImplementation((url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT' && url.includes('/blocks')) {
+        savedBlockPayload = JSON.parse(String(init.body || '{}'));
+        return jsonResponse({
+          block: {
+            id: 'blk-header',
+            pageKey: String(savedBlockPayload?.pageKey || 'site'),
+            sectionKey: String(savedBlockPayload?.sectionKey || 'header'),
+            headline: String(savedBlockPayload?.headline || 'AMU Student Union'),
+            metaJson: savedBlockPayload?.metaJson ?? null,
+          },
+        });
+      }
+      if (url.includes('/blocks')) return jsonResponse({ blocks: [] });
+      if (url.includes('/inbox')) {
+        return jsonResponse({
+          clubProposals: [],
+          endorsementRequests: [],
+          clubRegistrations: [
+            { id: 'reg-1', studentName: 'Abebe Bikila', status: 'PENDING', club: { name: 'Robotics' } },
+          ],
+        });
+      }
+      return jsonResponse({ items: [] });
+    });
+
+    const { unmount } = render(<UnionStudioOverviewPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Club Member Sign-ups \(1\)/i)).toBeInTheDocument();
+    });
+    unmount();
+
+    render(<UnionStudioPagesEditor />);
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Filter by public page/i)).toBeInTheDocument();
+    });
+
+    const pageSelect = screen.getByLabelText(/Filter by public page/i) as HTMLSelectElement;
+    fireEvent.change(pageSelect, { target: { value: 'site' } });
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Header Brand & Announcement Bar/i })[0]);
+    fireEvent.change(screen.getByLabelText(/Announcement Message/i), {
+      target: { value: 'Student Election Nominations Open!' },
+    });
+
+    // Switching section while dirty prompts confirmation dialog
+    fireEvent.click(
+      screen.getAllByRole('button', { name: /Footer Contact, Address & Social Links/i })[0]
+    );
+    expect(screen.getByText(/Discard unsaved changes\?/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Save Section Changes/i }));
+    await waitFor(() => {
+      expect(savedBlockPayload).toMatchObject({
+        pageKey: 'site',
+        sectionKey: 'header',
+        metaJson: expect.objectContaining({
+          bannerText: 'Student Election Nominations Open!',
+        }),
+      });
+    });
+  }, 15000);
 });

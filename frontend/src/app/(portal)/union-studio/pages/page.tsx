@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Eye, EyeOff, Loader2, RotateCcw, Save } from 'lucide-react';
+import { ArrowUpRight, Eye, EyeOff, History, Loader2, RotateCcw, Save } from 'lucide-react';
 import Topbar from '@/components/layout/topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
@@ -20,11 +20,13 @@ import {
   UNION_PAGE_SECTIONS,
 } from '@/features/union-cms/catalog-defaults';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import { SectionMetaEditor } from '@/features/union-cms/components/SectionMetaEditor';
 import {
   StudioRichTextarea,
   StudioSearchInput,
   StudioWorkspaceNav,
 } from '@/features/union-cms/components/StudioUiPrimitives';
+import type { LiveBlockMeta } from '@/features/landing/useUnionContent';
 import { cn } from '@/lib/utils';
 
 interface BlockFormState {
@@ -39,6 +41,23 @@ interface BlockFormState {
   imageUrl: string;
   imagePublicId: string | null;
   imageAlt: string;
+  meta: LiveBlockMeta;
+}
+
+function mergeDefaultAndSavedMeta(
+  defMeta?: LiveBlockMeta,
+  savedMeta?: Record<string, unknown> | null
+): LiveBlockMeta {
+  const base = defMeta ? structuredClone(defMeta) : {};
+  if (!savedMeta) return base;
+  return {
+    ...base,
+    ...(savedMeta as Partial<LiveBlockMeta>),
+    items:
+      Array.isArray(savedMeta.items) && savedMeta.items.length > 0
+        ? (savedMeta.items as LiveBlockMeta['items'])
+        : base.items,
+  };
 }
 
 function toFormState(
@@ -57,6 +76,7 @@ function toFormState(
     imageUrl: saved?.imageUrl ?? def.imageUrl,
     imagePublicId: saved?.imagePublicId ?? null,
     imageAlt: saved?.imageAlt ?? def.imageAlt,
+    meta: mergeDefaultAndSavedMeta(def.meta, saved?.metaJson),
   };
 }
 
@@ -69,6 +89,12 @@ export default function UnionStudioPagesEditor() {
   const [form, setForm] = useState<BlockFormState>(() =>
     toFormState(UNION_PAGE_SECTIONS[0], null)
   );
+  const [savedSnapshot, setSavedSnapshot] = useState<string>(() =>
+    JSON.stringify(toFormState(UNION_PAGE_SECTIONS[0], null))
+  );
+  const [undoHistory, setUndoHistory] = useState<Record<string, BlockFormState>>({});
+  const [pendingSwitchDef, setPendingSwitchDef] = useState<PageSectionDefault | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [pageFilter, setPageFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'custom' | 'default'>('all');
@@ -76,6 +102,8 @@ export default function UnionStudioPagesEditor() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+
+  const isDirty = useMemo(() => JSON.stringify(form) !== savedSnapshot, [form, savedSnapshot]);
 
   const selectedDefault =
     UNION_PAGE_SECTIONS.find((s) => `${s.pageKey}:${s.sectionKey}` === selectedKey) ??
@@ -100,7 +128,9 @@ export default function UnionStudioPagesEditor() {
               b.pageKey === UNION_PAGE_SECTIONS[0].pageKey &&
               b.sectionKey === UNION_PAGE_SECTIONS[0].sectionKey
           ) ?? null;
-        setForm(toFormState(UNION_PAGE_SECTIONS[0], firstMatch));
+        const initialForm = toFormState(UNION_PAGE_SECTIONS[0], firstMatch);
+        setForm(initialForm);
+        setSavedSnapshot(JSON.stringify(initialForm));
       })
       .catch((err) => {
         toast.error(err instanceof Error ? err.message : 'Unable to load saved page blocks');
@@ -142,52 +172,106 @@ export default function UnionStudioPagesEditor() {
     });
   }, [savedBlocks, pageFilter, searchQuery, statusFilter]);
 
+  const applySelectSection = useCallback(
+    (def: PageSectionDefault) => {
+      setSelectedKey(`${def.pageKey}:${def.sectionKey}`);
+      const match =
+        savedBlocks.find(
+          (b) => b.pageKey === def.pageKey && b.sectionKey === def.sectionKey
+        ) ?? null;
+      const nextForm = toFormState(def, match);
+      setForm(nextForm);
+      setSavedSnapshot(JSON.stringify(nextForm));
+    },
+    [savedBlocks]
+  );
+
   const handleSelectSection = (def: PageSectionDefault) => {
-    setSelectedKey(`${def.pageKey}:${def.sectionKey}`);
-    const match =
-      savedBlocks.find(
-        (b) => b.pageKey === def.pageKey && b.sectionKey === def.sectionKey
-      ) ?? null;
-    setForm(toFormState(def, match));
+    if (`${def.pageKey}:${def.sectionKey}` === selectedKey) return;
+    if (isDirty) {
+      setPendingSwitchDef(def);
+      return;
+    }
+    applySelectSection(def);
   };
+
+  const saveFormState = useCallback(
+    async (targetForm: BlockFormState, recordUndo = true) => {
+      setIsSaving(true);
+      const currentKey = `${selectedDefault.pageKey}:${selectedDefault.sectionKey}`;
+      try {
+        if (recordUndo) {
+          const previousForm = toFormState(selectedDefault, matchedSaved);
+          setUndoHistory((prev) => ({ ...prev, [currentKey]: previousForm }));
+        }
+        const metaKeys = Object.keys(targetForm.meta ?? {});
+        const payload = {
+          pageKey: selectedDefault.pageKey,
+          sectionKey: selectedDefault.sectionKey,
+          eyebrow: targetForm.eyebrow || null,
+          headline: targetForm.headline || null,
+          subheadline: targetForm.subheadline || null,
+          body: targetForm.body || null,
+          ctaLabel: targetForm.ctaLabel || null,
+          ctaHref: targetForm.ctaHref || null,
+          secondaryCtaLabel: targetForm.secondaryCtaLabel || null,
+          secondaryCtaHref: targetForm.secondaryCtaHref || null,
+          imageUrl: targetForm.imageUrl || null,
+          imagePublicId: targetForm.imagePublicId ?? null,
+          imageAlt: targetForm.imageAlt || null,
+          metaJson: metaKeys.length > 0 ? (targetForm.meta as Record<string, unknown>) : null,
+        };
+        const res = await cmsJsonRequest<{ block: CmsPageBlockRecord }>(
+          '/api/union-cms/blocks',
+          {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          }
+        );
+        setSavedBlocks((prev) => {
+          const filtered = prev.filter((b) => b.id !== res.block.id);
+          return [...filtered, res.block];
+        });
+        setSavedSnapshot(JSON.stringify(targetForm));
+        toast.success(`Saved ${selectedDefault.pageLabel} — ${selectedDefault.sectionLabel}`);
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Unable to save page changes');
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    [matchedSaved, selectedDefault, toast]
+  );
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaving(true);
-    try {
-      const payload = {
-        pageKey: selectedDefault.pageKey,
-        sectionKey: selectedDefault.sectionKey,
-        eyebrow: form.eyebrow || null,
-        headline: form.headline || null,
-        subheadline: form.subheadline || null,
-        body: form.body || null,
-        ctaLabel: form.ctaLabel || null,
-        ctaHref: form.ctaHref || null,
-        secondaryCtaLabel: form.secondaryCtaLabel || null,
-        secondaryCtaHref: form.secondaryCtaHref || null,
-        imageUrl: form.imageUrl || null,
-        imagePublicId: form.imagePublicId ?? null,
-        imageAlt: form.imageAlt || null,
-      };
-      const res = await cmsJsonRequest<{ block: CmsPageBlockRecord }>(
-        '/api/union-cms/blocks',
-        {
-          method: 'PUT',
-          body: JSON.stringify(payload),
-        }
-      );
-      setSavedBlocks((prev) => {
-        const filtered = prev.filter((b) => b.id !== res.block.id);
-        return [...filtered, res.block];
-      });
-      toast.success(`Saved ${selectedDefault.pageLabel} — ${selectedDefault.sectionLabel}`);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Unable to save page changes');
-    } finally {
-      setIsSaving(false);
-    }
+    await saveFormState(form, true);
   };
+
+  const handleUndoLastSave = async () => {
+    const previous = undoHistory[selectedKey];
+    if (!previous) return;
+    setForm(previous);
+    await saveFormState(previous, false);
+    setUndoHistory((prev) => {
+      const next = { ...prev };
+      delete next[selectedKey];
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (!isSaving) {
+          formRef.current?.requestSubmit();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isSaving]);
 
   const handleReset = async () => {
     setIsSaving(true);
@@ -205,7 +289,9 @@ export default function UnionStudioPagesEditor() {
             )
         )
       );
-      setForm(toFormState(selectedDefault, null));
+      const resetForm = toFormState(selectedDefault, null);
+      setForm(resetForm);
+      setSavedSnapshot(JSON.stringify(resetForm));
       setResetOpen(false);
       toast.success('Section reset to built-in editorial defaults');
     } catch (err) {
@@ -395,6 +481,18 @@ export default function UnionStudioPagesEditor() {
                     <span>Open Live Page</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
+                  {undoHistory[selectedKey] && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isSaving}
+                      onClick={handleUndoLastSave}
+                    >
+                      <History className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                      Undo Last Save
+                    </Button>
+                  )}
                   {matchedSaved && (
                     <Button
                       type="button"
@@ -453,7 +551,7 @@ export default function UnionStudioPagesEditor() {
                 </div>
               )}
 
-              <form onSubmit={handleSave} className="mt-6 space-y-5">
+              <form ref={formRef} onSubmit={handleSave} className="mt-6 space-y-5">
                 <StudioPhotoField
                   idPrefix="block-photo"
                   label="Section / Banner Photo"
@@ -567,12 +665,26 @@ export default function UnionStudioPagesEditor() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-border pt-4">
-                  <span className="text-xs text-muted-foreground">
-                    {matchedSaved
-                      ? 'Saving updates your live custom override.'
-                      : 'Currently using built-in default copy until saved.'}
-                  </span>
+                <SectionMetaEditor
+                  key={selectedKey}
+                  defaultMeta={selectedDefault.meta}
+                  value={form.meta}
+                  onChange={(meta) => setForm((p) => ({ ...p, meta }))}
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    {isDirty && (
+                      <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                        Unsaved changes
+                      </span>
+                    )}
+                    <span>
+                      {matchedSaved
+                        ? 'Saving updates your live custom override (Ctrl+S).'
+                        : 'Currently using built-in default copy until saved (Ctrl+S).'}
+                    </span>
+                  </div>
                   <Button type="submit" disabled={isSaving}>
                     {isSaving ? (
                       <>
@@ -601,6 +713,23 @@ export default function UnionStudioPagesEditor() {
         confirmLabel="Reset Section"
         isPending={isSaving}
         onConfirm={handleReset}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingSwitchDef)}
+        onOpenChange={(open) => {
+          if (!open) setPendingSwitchDef(null);
+        }}
+        title="Discard unsaved changes?"
+        description="You have unsaved edits on this section. Switching sections now will discard them."
+        confirmLabel="Discard & Switch"
+        variant="default"
+        onConfirm={() => {
+          if (pendingSwitchDef) {
+            applySelectSection(pendingSwitchDef);
+            setPendingSwitchDef(null);
+          }
+        }}
       />
     </>
   );

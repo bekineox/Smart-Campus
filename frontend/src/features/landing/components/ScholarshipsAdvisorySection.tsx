@@ -17,11 +17,29 @@ const DEFAULT_SCHOLARSHIPS_ADVISORY = {
   ctaHref: '/community/academic-innovation',
   secondaryCtaLabel: 'Upcoming Career Workshops',
   secondaryCtaHref: '/activities',
+  meta: {
+    items: CAREER_ADVISORY_PILLARS.map((p, idx) => ({
+      id: `adv-${idx + 1}`,
+      subtitle: p.schedule,
+      title: p.title,
+      description: p.description,
+    })),
+  },
 };
 
 export function ScholarshipsAdvisorySection() {
   const reduceMotion = useReducedMotion();
   const advBlock = useUnionBlock('services-scholarships', 'advisory', DEFAULT_SCHOLARSHIPS_ADVISORY);
+  const advisoryPillars = (advBlock.meta?.items ?? DEFAULT_SCHOLARSHIPS_ADVISORY.meta.items).map(
+    (item, idx) => {
+      const def = CAREER_ADVISORY_PILLARS[idx % CAREER_ADVISORY_PILLARS.length];
+      return {
+        schedule: item.subtitle || def.schedule,
+        title: item.title,
+        description: item.description || def.description,
+      };
+    }
+  );
 
   return (
     <>
@@ -64,7 +82,7 @@ export function ScholarshipsAdvisorySection() {
             viewport={{ once: true, amount: 0.2 }}
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7"
           >
-            {CAREER_ADVISORY_PILLARS.map((pillar, idx) => (
+            {advisoryPillars.map((pillar, idx) => (
               <motion.div
                 key={pillar.title}
                 variants={fadeUp}

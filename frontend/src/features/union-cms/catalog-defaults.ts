@@ -1,3 +1,5 @@
+import type { LiveBlockMeta } from '@/features/landing/useUnionContent';
+
 export interface PageSectionDefault {
   pageKey: string;
   pageLabel: string;
@@ -15,9 +17,64 @@ export interface PageSectionDefault {
   secondaryCtaHref?: string;
   imageUrl: string;
   imageAlt: string;
+  meta?: LiveBlockMeta;
 }
 
 export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
+  // =========================================================================
+  // GLOBAL SITE CHROME (HEADER, ANNOUNCEMENT BAR & FOOTER)
+  // =========================================================================
+  {
+    pageKey: 'site',
+    pageLabel: 'Site Settings (Header & Footer)',
+    publicHref: '/',
+    sectionKey: 'header',
+    sectionLabel: 'Header Brand & Announcement Bar',
+    aspectHint: 'No Photo Required',
+    eyebrow: 'Arba Minch University',
+    headline: 'AMU Student Union',
+    subheadline: 'Global navigation brand label and optional urgent announcement bar.',
+    body: 'Enable the top announcement bar to broadcast urgent campus notices, exam schedules, or club deadlines across every public page.',
+    ctaLabel: 'Report Issue',
+    ctaHref: '/student/report-issue',
+    secondaryCtaLabel: 'Sign In',
+    secondaryCtaHref: '/login',
+    imageUrl: '/images/union/hero-campus.jpg',
+    imageAlt: 'AMU Student Union campus header brand',
+    meta: {
+      bannerEnabled: false,
+      bannerText: 'Campus Care Portal & Student Club Membership are open across all six AMU campuses.',
+      bannerHref: '/community/clubs',
+    },
+  },
+  {
+    pageKey: 'site',
+    pageLabel: 'Site Settings (Header & Footer)',
+    publicHref: '/',
+    sectionKey: 'footer',
+    sectionLabel: 'Footer Contact, Address & Social Links',
+    aspectHint: 'No Photo Required',
+    eyebrow: 'Arba Minch University',
+    headline: 'AMU Student Union',
+    subheadline:
+      'The official representative body of students at Arba Minch University, advocating for student welfare, community life, and shared governance.',
+    body: 'Student Union Office, Main Campus · Arba Minch University · Arba Minch, Ethiopia',
+    ctaLabel: 'union@amu.edu.et',
+    ctaHref: 'mailto:union@amu.edu.et',
+    secondaryCtaLabel: 'Serving Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar Campuses.',
+    secondaryCtaHref: '/about',
+    imageUrl: '/images/union/about-courtyard.jpg',
+    imageAlt: 'AMU Student Union footer showcase',
+    meta: {
+      caption: '© 2026 Arba Minch University Student Union. All rights reserved.',
+      items: [
+        { id: 'soc-tg', title: 'Telegram', href: '/register' },
+        { id: 'soc-ig', title: 'Instagram', href: '/register' },
+        { id: 'soc-li', title: 'LinkedIn', href: '/register' },
+      ],
+    },
+  },
+
   // =========================================================================
   // HOME PAGE (/)
   // =========================================================================
@@ -45,23 +102,31 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'Home Page',
     publicHref: '/',
     sectionKey: 'about',
-    sectionLabel: 'About Section',
+    sectionLabel: 'About Section, Mission/Vision & Caption',
     aspectHint: '4:3 Editorial Photo',
-    eyebrow: 'About the Union',
+    eyebrow: 'THE UNION',
     headline: 'A union built around students.',
-    subheadline: 'Elected student leadership advancing welfare, dialogue, and campus opportunity.',
-    body: 'From first-year orientation to university senate committees, the AMU Student Union ensures student priorities shape every decision.',
-    ctaLabel: 'Explore Our Story',
+    subheadline:
+      'The Student Union exists to represent student interests, strengthen campus communities and create meaningful opportunities for every student.',
+    body: 'Across every college and campus at Arba Minch University, elected student leaders and council committees work alongside faculty and administration to turn student priorities into lasting institutional action.',
+    ctaLabel: 'About the Union',
     ctaHref: '/about',
     imageUrl: '/images/union/about-courtyard.jpg',
-    imageAlt: 'Students collaborating outdoors on the Arba Minch University campus',
+    imageAlt: 'Arba Minch University students collaborating in an outdoor sunlit campus courtyard',
+    meta: {
+      caption: 'Student delegates and organizers preparing semester initiatives at Main Campus.',
+      missionText:
+        'To champion student academic freedom, campus welfare, and equitable services through transparent, accountable student leadership across every AMU campus.',
+      visionText:
+        'A unified, vibrant university community where every Arba Minch University student has direct agency in governance, innovation, and campus life.',
+    },
   },
   {
     pageKey: 'home',
     pageLabel: 'Home Page',
     publicHref: '/',
     sectionKey: 'community',
-    sectionLabel: 'Clubs & Communities Showcase',
+    sectionLabel: 'Clubs & 5 Category Tiles',
     aspectHint: '4:3 Editorial Showcase',
     eyebrow: 'STUDENT ORGANIZATIONS',
     headline: 'Find your people.',
@@ -70,39 +135,119 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     body: 'Browse chartered student societies or open the interactive directory across academic, cultural, and sports tracks.',
     ctaLabel: 'Explore All Communities',
     ctaHref: '/community/clubs',
-    imageUrl: '/images/union/clubs-academic.jpg',
-    imageAlt: 'University academic club students collaborating around architectural plans',
+    imageUrl: '/images/union/club-academic.jpg',
+    imageAlt: 'Students discussing research in the university library',
+    meta: {
+      items: [
+        {
+          id: 'academic',
+          title: 'Academic and Professional Clubs',
+          description: 'Debate societies, engineering chapters, and faculty research circles.',
+          imageUrl: '/images/union/club-academic.jpg',
+          imageAlt: 'Students discussing research in the university library',
+          tag: 'Academic',
+        },
+        {
+          id: 'tech',
+          title: 'Technology and Innovation',
+          description: 'Software guilds, robotics labs, and campus design collectives.',
+          imageUrl: '/images/union/club-tech.jpg',
+          imageAlt: 'Students building hardware and software prototypes in an innovation lab',
+          tag: 'Technology',
+        },
+        {
+          id: 'culture',
+          title: 'Culture and Arts',
+          description: 'Music ensembles, campus theater, literature, and heritage showcases.',
+          imageUrl: '/images/union/club-culture.jpg',
+          imageAlt: 'Students performing traditional and contemporary Ethiopian music and arts',
+          tag: 'Arts & Culture',
+        },
+        {
+          id: 'sports',
+          title: 'Sports and Recreation',
+          description: 'Inter-faculty athletics, football leagues, and outdoor trekking.',
+          imageUrl: '/images/union/club-sports.jpg',
+          imageAlt: 'Students running on a lush green campus athletic field',
+          tag: 'Sports',
+        },
+        {
+          id: 'volunteer',
+          title: 'Social and Volunteer Organizations',
+          description: 'Environmental stewardship, peer mentorship, and civic outreach.',
+          imageUrl: '/images/union/club-volunteer.jpg',
+          imageAlt: 'Student volunteers planting trees and organizing community outreach on campus',
+          tag: 'Community',
+        },
+      ],
+    },
   },
   {
     pageKey: 'home',
     pageLabel: 'Home Page',
     publicHref: '/',
     sectionKey: 'representation',
-    sectionLabel: 'Student Representation Banner',
-    aspectHint: '4:5 Portrait Feature',
-    eyebrow: 'STUDENT REPRESENTATION',
+    sectionLabel: 'Student Representation & 4 Advocacy Cards',
+    aspectHint: '4:3 Editorial Photo',
+    eyebrow: 'REPRESENTATION & ADVOCACY',
     headline: 'Your voice deserves to be heard.',
     subheadline:
-      'Submit concerns, track resolution progress, and connect directly with elected hall and faculty representatives.',
+      'From everyday campus challenges to ideas that shape the future, every student deserves a platform to be heard.',
     body: 'Campus Care routes infrastructure, dining, dormitory, and academic facility issues directly to accountable university departments.',
     ctaLabel: 'Report an Issue',
     ctaHref: '/student/report-issue',
     secondaryCtaLabel: 'View Governance',
     secondaryCtaHref: '/about#leadership',
     imageUrl: '/images/union/representation-assembly.jpg',
-    imageAlt: 'Elected Arba Minch University student representatives meeting in the council hall',
+    imageAlt: 'AMU Student Union council representatives speaking during an assembly',
+    meta: {
+      items: [
+        {
+          id: 'rep-1',
+          title: 'Submit an issue',
+          description: 'Raise academic, housing, dining, or facility concerns directly to the council.',
+          href: '/student/report-issue',
+          imageUrl: '/images/union/about-stand-for.jpg',
+          imageAlt: 'Student representatives reviewing campus issue priorities',
+        },
+        {
+          id: 'rep-2',
+          title: 'Share feedback and suggestions',
+          description: 'Propose policy improvements and campus initiatives for upcoming senate reviews.',
+          href: '/register',
+          imageUrl: '/images/union/activities-symposium.jpg',
+          imageAlt: 'Students sharing policy ideas at an open town hall',
+        },
+        {
+          id: 'rep-3',
+          title: 'Track reported concerns',
+          description: 'Follow transparent status updates from intake through university resolution.',
+          href: '/services/track-concerns',
+          imageUrl: '/images/union/news-library.jpg',
+          imageAlt: 'University study facilities monitored by Campus Care',
+        },
+        {
+          id: 'rep-4',
+          title: 'Connect with student representatives',
+          description: 'Reach your college delegates and union executive office hours.',
+          href: '/login',
+          imageUrl: '/images/union/about-impact.jpg',
+          imageAlt: 'Elected student union delegates collaborating across campuses',
+        },
+      ],
+    },
   },
   {
     pageKey: 'home',
     pageLabel: 'Home Page',
     publicHref: '/',
     sectionKey: 'events',
-    sectionLabel: 'Events & Activities Preview',
+    sectionLabel: 'Events & Upcoming Cards Preview',
     aspectHint: '16:9 Feature Photo',
     eyebrow: 'EVENTS & ACTIVITIES',
     headline: 'Life beyond the classroom.',
     subheadline:
-      'Join annual assemblies, innovation sprints, cultural showcases, and inter-college athletics.',
+      'An evening of student-led talks, acoustic performances, and cross-faculty exhibitions celebrating creativity across all AMU campuses.',
     body: 'Stay connected with upcoming campus highlights or explore photos from past student gatherings.',
     ctaLabel: 'All Activities & Calendar',
     ctaHref: '/activities',
@@ -110,30 +255,105 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     secondaryCtaHref: '/activities/past',
     imageUrl: '/images/union/event-festival.jpg',
     imageAlt: 'Evening student symposium and cultural gathering at the campus amphitheater',
+    meta: {
+      calloutTitle: 'Nech Sar Student Culture & Ideas Festival',
+      calloutDescription:
+        'An evening of student-led talks, acoustic performances, and cross-faculty exhibitions celebrating creativity across all AMU campuses.',
+      tag: 'Featured · Cultural & Innovation',
+      subtitle: 'Nov 14 · Main Campus Amphitheater',
+      items: [
+        {
+          id: 'evt-assembly',
+          tag: 'Leadership',
+          subtitle: 'Nov 20 · Senate Hall',
+          title: 'Annual Student Assembly & Town Hall',
+          description: 'Open floor with executive delegates on semester priorities and campus welfare.',
+          imageUrl: '/images/union/activities-symposium.jpg',
+          imageAlt: 'Student leaders speaking at the Annual Student Assembly in Senate Hall',
+        },
+        {
+          id: 'evt-hackathon',
+          tag: 'Technology',
+          subtitle: 'Nov 28 · Engineering Block',
+          title: 'Water & Climate Hackathon',
+          description: '48-hour interdisciplinary build sprint focused on Rift Valley sustainability.',
+          imageUrl: '/images/union/activities-workshop.jpg',
+          imageAlt: 'Engineering and computing teams collaborating during the campus hackathon',
+        },
+        {
+          id: 'evt-athletics',
+          tag: 'Sports',
+          subtitle: 'Dec 05 · Main Stadium',
+          title: 'Inter-College Athletics Cup',
+          description: 'Track, football, and volleyball finals uniting all six university campuses.',
+          imageUrl: '/images/union/activities-athletics.jpg',
+          imageAlt: 'AMU student athletes competing at the Main Stadium track',
+        },
+      ],
+    },
   },
   {
     pageKey: 'home',
     pageLabel: 'Home Page',
     publicHref: '/',
     sectionKey: 'news',
-    sectionLabel: 'News & Dispatches Preview',
+    sectionLabel: 'News & Default Dispatches Preview',
     aspectHint: '16:9 Editorial Feature',
     eyebrow: 'THE DISPATCH',
     headline: "What's happening around us.",
     subheadline:
-      'Official union notices, council updates, and stories from student-led campus initiatives.',
+      'Following joint consultations between the Student Union Academic Committee and university leadership, main and engineering reading halls will remain open around the clock with shuttle support.',
     body: 'Follow verified resolutions from Student Union committees, reading room extensions, and annual grant windows.',
     ctaLabel: 'Read All Dispatches',
     ctaHref: '/news',
     imageUrl: '/images/union/news-library.jpg',
     imageAlt: 'Arba Minch University student center plaza in morning light',
+    meta: {
+      calloutTitle: 'Extended 24-Hour Library Access Approved for Final Examination Weeks',
+      calloutDescription:
+        'Following joint consultations between the Student Union Academic Committee and university leadership, main and engineering reading halls will remain open around the clock with shuttle support.',
+      tag: 'Featured Announcement',
+      subtitle: 'Dec 10, 2026',
+      items: [
+        {
+          id: 'story-1',
+          tag: 'Official Notice',
+          subtitle: 'Dec 06, 2026',
+          title: 'Call for Applications: Student Club Annual Grant Cycle',
+          description:
+            'Registered student societies may submit activity proposals for spring semester funding.',
+          imageUrl: '/images/union/about-story.jpg',
+          imageAlt: 'Student society treasurers and leaders reviewing semester grant proposals',
+        },
+        {
+          id: 'story-2',
+          tag: 'Union Update',
+          subtitle: 'Nov 29, 2026',
+          title: 'Campus Dining & Cafeteria Quality Review Summary Published',
+          description: "Read the Welfare Committee's inspection findings and scheduled menu improvements.",
+          imageUrl: '/images/union/about-courtyard.jpg',
+          imageAlt: 'Students discussing campus dining improvements in the central courtyard',
+        },
+        {
+          id: 'story-3',
+          tag: 'Student Story',
+          subtitle: 'Nov 18, 2026',
+          title:
+            'Inside the AMU Makerspace: How Hydrology Students Built Low-Cost River Sensors',
+          description:
+            'A student-led engineering collective partners with local communities around Lake Chamo.',
+          imageUrl: '/images/union/acad-engineering.jpg',
+          imageAlt: 'Hydrology and engineering students building sensor prototypes in the makerspace',
+        },
+      ],
+    },
   },
   {
     pageKey: 'home',
     pageLabel: 'Home Page',
     publicHref: '/',
     sectionKey: 'opportunities',
-    sectionLabel: 'Opportunities Introduction',
+    sectionLabel: 'Opportunities & 5 Pathways Rows',
     aspectHint: 'No Photo Required',
     eyebrow: 'OPPORTUNITIES',
     headline: 'Make your next move.',
@@ -144,6 +364,50 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '/services/scholarships-internships',
     imageUrl: '/images/union/about-impact.jpg',
     imageAlt: 'AMU students preparing scholarship and leadership applications',
+    meta: {
+      items: [
+        {
+          id: 'opp-scholarships',
+          title: 'Scholarships',
+          description: 'Merit fellowships, research stipends, and international exchange grants.',
+          href: '/services/scholarships-internships',
+          imageUrl: '/images/union/club-academic.jpg',
+          imageAlt: 'University students studying for merit scholarships in the library',
+        },
+        {
+          id: 'opp-internships',
+          title: 'Internships',
+          description: 'Summer placements with engineering firms, NGOs, and regional institutions.',
+          href: '/services/scholarships-internships',
+          imageUrl: '/images/union/acad-engineering.jpg',
+          imageAlt: 'Engineering students working on practical field placements',
+        },
+        {
+          id: 'opp-competitions',
+          title: 'Competitions',
+          description: 'National debate tournaments, design challenges, and innovation prizes.',
+          href: '/services/scholarships-internships',
+          imageUrl: '/images/union/activities-past-robotics.jpg',
+          imageAlt: 'Student teams presenting technical prototypes at innovation competitions',
+        },
+        {
+          id: 'opp-volunteering',
+          title: 'Volunteering',
+          description: 'Campus orientation leadership, literacy tutoring, and community initiatives.',
+          href: '/services/scholarships-internships',
+          imageUrl: '/images/union/activities-greening.jpg',
+          imageAlt: 'Student volunteers leading environmental outreach across campus',
+        },
+        {
+          id: 'opp-training',
+          title: 'Training and development',
+          description: 'Workshops on civic leadership, public speaking, and career readiness.',
+          href: '/services/scholarships-internships',
+          imageUrl: '/images/union/activities-workshop.jpg',
+          imageAlt: 'Students participating in leadership and career readiness workshops',
+        },
+      ],
+    },
   },
   {
     pageKey: 'home',
@@ -189,7 +453,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'About Us',
     publicHref: '/about',
     sectionKey: 'story',
-    sectionLabel: 'Our Story Feature',
+    sectionLabel: 'Our Story Feature & Caption',
     aspectHint: '4:3 Editorial Photo',
     eyebrow: 'Our Heritage',
     headline: 'Built on the power of student representation.',
@@ -199,29 +463,45 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '#what-we-stand-for',
     imageUrl: '/images/union/about-story.jpg',
     imageAlt: 'Arba Minch University academic grounds and student walkways',
+    meta: {
+      secondaryBody:
+        'Through delegated campus councils, the Union coordinates unified representation and shared student services across Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar campuses.',
+      caption: 'Student representatives collaborating on policy and campus community initiatives.',
+    },
   },
   {
     pageKey: 'about',
     pageLabel: 'About Us',
     publicHref: '/about',
     sectionKey: 'mission',
-    sectionLabel: 'Mission, Vision & Values',
+    sectionLabel: 'Mission, Vision & 6 Core Values',
     aspectHint: 'No Photo Required',
     eyebrow: 'MISSION',
-    headline: 'Represent student interests and advocate for an inclusive, supportive university environment.',
+    headline:
+      'Represent student interests and advocate for an inclusive, supportive university environment.',
     subheadline: 'Build a connected, empowered and engaged student community.',
     body: 'Six principles guiding every council decision, student service, and campus partnership.',
     ctaLabel: 'See Our Mandate',
     ctaHref: '#what-we-stand-for',
     imageUrl: '/images/union/about-courtyard.jpg',
     imageAlt: 'Arba Minch University students collaborating in the central courtyard',
+    meta: {
+      items: [
+        { id: 'val-1', title: 'Representation', tag: 'accent' },
+        { id: 'val-2', title: 'Transparency', tag: 'accent' },
+        { id: 'val-3', title: 'Inclusion', tag: 'accent' },
+        { id: 'val-4', title: 'Accountability' },
+        { id: 'val-5', title: 'Leadership' },
+        { id: 'val-6', title: 'Collaboration' },
+      ],
+    },
   },
   {
     pageKey: 'about',
     pageLabel: 'About Us',
     publicHref: '/about',
     sectionKey: 'stand-for',
-    sectionLabel: 'What We Stand For',
+    sectionLabel: 'What We Stand For & 6 Mandate Pillars',
     aspectHint: '4:3 Editorial Photo',
     eyebrow: 'WHAT WE STAND FOR',
     headline: 'Our mandate across campus life.',
@@ -232,6 +512,46 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '#leadership',
     imageUrl: '/images/union/about-stand-for.jpg',
     imageAlt: 'Students collaborating on campus initiatives',
+    meta: {
+      items: [
+        {
+          id: 'mand-1',
+          title: 'Student representation',
+          description:
+            'Advocating for student perspectives within university senate, faculty boards, and campus committees.',
+        },
+        {
+          id: 'mand-2',
+          title: 'Student welfare and support',
+          description:
+            'Monitoring residential life, dining services, health access, and everyday campus wellbeing.',
+        },
+        {
+          id: 'mand-3',
+          title: 'Community development',
+          description:
+            'Supporting student-led clubs, cultural associations, and peer networks across every campus.',
+        },
+        {
+          id: 'mand-4',
+          title: 'Leadership and participation',
+          description:
+            'Encouraging democratic participation, transparent elections, and civic responsibility.',
+        },
+        {
+          id: 'mand-5',
+          title: 'Student opportunities',
+          description:
+            'Connecting students with scholarships, internships, competitions, and skill-building programs.',
+        },
+        {
+          id: 'mand-6',
+          title: 'Communication and advocacy',
+          description:
+            'Maintaining open channels for official notices, issue reporting, and transparent council updates.',
+        },
+      ],
+    },
   },
   {
     pageKey: 'about',
@@ -254,7 +574,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'About Us',
     publicHref: '/about',
     sectionKey: 'departments',
-    sectionLabel: 'Departments & Governance',
+    sectionLabel: 'Departments & 4 Governance Units',
     aspectHint: 'No Photo Required',
     eyebrow: 'GOVERNANCE & STRUCTURE',
     headline: 'Departments and structure.',
@@ -265,13 +585,41 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '#leadership',
     imageUrl: '/images/union/representation-assembly.jpg',
     imageAlt: 'Student council standing committee assembly',
+    meta: {
+      items: [
+        {
+          id: 'dept-1',
+          title: 'Academic & Senate Affairs',
+          description:
+            'Coordinates faculty delegates, library and curriculum feedback, and academic policy representation.',
+        },
+        {
+          id: 'dept-2',
+          title: 'Student Welfare & Services',
+          description:
+            'Oversees dormitory, dining, health, and campus facility issue intake and resolution tracking.',
+        },
+        {
+          id: 'dept-3',
+          title: 'Clubs, Culture & Sports',
+          description:
+            'Supports registered student societies, annual grants, cultural showcases, and inter-college athletics.',
+        },
+        {
+          id: 'dept-4',
+          title: 'Communications & Outreach',
+          description:
+            'Publishes official notices, council dispatches, and student opportunity announcements.',
+        },
+      ],
+    },
   },
   {
     pageKey: 'about',
     pageLabel: 'About Us',
     publicHref: '/about',
     sectionKey: 'impact',
-    sectionLabel: 'Our Impact Feature',
+    sectionLabel: 'Our Impact Feature & Highlights',
     aspectHint: '16:9 Editorial Photo',
     eyebrow: 'OUR IMPACT',
     headline: 'Work grounded in everyday student life.',
@@ -282,6 +630,24 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '/services/track-concerns',
     imageUrl: '/images/union/about-impact.jpg',
     imageAlt: 'Students walking along a sunlit tree-lined pathway at Arba Minch University',
+    meta: {
+      items: [
+        {
+          id: 'imp-1',
+          title: '6 Campuses',
+          subtitle: 'Campuses Represented',
+          description:
+            'Main, Chamo, Abaya, Kulfo, Sawla, and Nech Sar unified under one Student Council.',
+        },
+        {
+          id: 'imp-2',
+          title: '28+ Societies',
+          subtitle: 'Active Student Clubs',
+          description:
+            'Registered academic, technical, cultural, athletic, and volunteer organizations.',
+        },
+      ],
+    },
   },
   {
     pageKey: 'about',
@@ -360,16 +726,41 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'Community: Clubs & Organizations',
     publicHref: '/community/clubs',
     sectionKey: 'membership',
-    sectionLabel: 'How Membership Works',
+    sectionLabel: 'How Membership Works & 3 Steps',
     aspectHint: 'No Photo Required',
     eyebrow: 'MEMBERSHIP',
     headline: 'Your next community starts here.',
-    subheadline: 'Three simple steps to explore societies and submit your student membership registration.',
+    subheadline:
+      'Three simple steps to explore societies and submit your student membership registration.',
     body: 'Discover an organization, review meeting schedules, and submit your student ID and interest note.',
     ctaLabel: 'Browse Clubs',
     ctaHref: '#club-discovery',
     imageUrl: '/images/union/clubs-academic.jpg',
     imageAlt: 'Student society onboarding session',
+    meta: {
+      items: [
+        {
+          id: 'step-1',
+          tag: 'Step 1',
+          title: 'Discover an organization',
+          description: 'Browse registered clubs by discipline, campus, or shared creative interest.',
+        },
+        {
+          id: 'step-2',
+          tag: 'Step 2',
+          title: 'Explore its activities and requirements',
+          description:
+            'Open any organization profile to review meeting schedules, leadership contacts, and membership criteria.',
+        },
+        {
+          id: 'step-3',
+          tag: 'Step 3',
+          title: 'Submit a membership request',
+          description:
+            'Send your student ID and interest note directly to the club coordinator for onboarding.',
+        },
+      ],
+    },
   },
 
   // =========================================================================
@@ -424,13 +815,38 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '/news',
     imageUrl: '/images/union/acad-engineering.jpg',
     imageAlt: 'Student engineers testing hydrology telemetry hardware',
+    meta: {
+      items: [
+        {
+          id: 'acad-story-1',
+          tag: 'Student Project · Water & IoT',
+          title: 'Lake Chamo Smart Hydrology & River-Level Sensor Network',
+          description:
+            'Built by Civil & Electrical Engineering undergraduates at Main Campus, deploying low-cost solar telemetry nodes to help local agricultural cooperatives monitor seasonal water flow.',
+        },
+        {
+          id: 'acad-story-2',
+          tag: 'Student Startup · AgriTech',
+          title: 'Nech Sar Solar Cold-Chain Produce Telemetry',
+          description:
+            'Student-founded venture incubated at the AMU Innovation Hub, reducing post-harvest spoilage for regional fruit growers through mobile sensor alerts.',
+        },
+        {
+          id: 'acad-story-3',
+          tag: 'Academic Competition · National Recognition',
+          title: '1st Place — Inter-University Rift Valley Climate Hackathon',
+          description:
+            'Cross-faculty Software Engineering and Hydrology team recognized for an open-data campus water conservation dashboard.',
+        },
+      ],
+    },
   },
   {
     pageKey: 'community-academic',
     pageLabel: 'Community: Academic & Innovation',
     publicHref: '/community/academic-innovation',
     sectionKey: 'competitions',
-    sectionLabel: 'Competitions & Programs',
+    sectionLabel: 'Competitions & 6 Program Cards',
     aspectHint: 'No Photo Required',
     eyebrow: 'COMPETITIONS & PROGRAMS',
     headline: 'Put your curiosity to work.',
@@ -441,6 +857,40 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '/#opportunities',
     imageUrl: '/images/union/acad-hero.jpg',
     imageAlt: 'Student teams presenting at campus research symposium',
+    meta: {
+      items: [
+        {
+          id: 'prog-1',
+          title: 'Hackathons',
+          description: '48-hour software and civic technology build sprints.',
+        },
+        {
+          id: 'prog-2',
+          title: 'Research competitions',
+          description: 'Annual undergraduate paper and poster presentations.',
+        },
+        {
+          id: 'prog-3',
+          title: 'Academic challenges',
+          description: 'Inter-college quizzes, moot courts, and case debates.',
+        },
+        {
+          id: 'prog-4',
+          title: 'Innovation workshops',
+          description: 'Hands-on CAD, data science, and prototyping clinics.',
+        },
+        {
+          id: 'prog-5',
+          title: 'Entrepreneurship programs',
+          description: 'Venture validation, pitch coaching, and seed mentorship.',
+        },
+        {
+          id: 'prog-6',
+          title: 'Technology events',
+          description: 'Guest lectures, demo days, and engineering showcases.',
+        },
+      ],
+    },
   },
   {
     pageKey: 'community-academic',
@@ -486,7 +936,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'Community: Culture, Arts & Sports',
     publicHref: '/community/culture-arts-sports',
     sectionKey: 'cultural',
-    sectionLabel: 'Cultural Communities Section',
+    sectionLabel: 'Cultural Communities & Focus Items',
     aspectHint: '16:10 Editorial Photo',
     eyebrow: 'Cultural Communities · /community/culture-arts-sports',
     headline: 'Culture connects us.',
@@ -496,14 +946,45 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaLabel: 'Explore Heritage Circles',
     ctaHref: '#cultural-communities',
     imageUrl: '/images/union/clubs-cultural-cover.jpg',
-    imageAlt: 'Students celebrating traditional Ethiopian heritage and music at the AMU cultural festival',
+    imageAlt:
+      'Students celebrating traditional Ethiopian heritage and music at the AMU cultural festival',
+    meta: {
+      calloutTitle: 'Campus Heritage Showcase',
+      primaryImageCaption: 'Annual Cultural Week uniting student associations across all faculties.',
+      items: [
+        {
+          id: 'heritage',
+          title: 'Cultural associations & heritage groups',
+          subtitle: 'Thursdays · 17:00',
+          tag: 'Student Union Cultural Hall',
+          description:
+            'Student-led regional heritage associations hosting storytelling evenings, culinary tastings, and annual campus heritage showcases.',
+        },
+        {
+          id: 'dance-music',
+          title: 'Traditional dance & music communities',
+          subtitle: 'Tue & Fri · 16:30',
+          tag: 'Amphitheatre Rehearsal Room',
+          description:
+            'Collaborative ensembles practicing traditional instrumentation, choreography, and ceremonial performances for university-wide festivals.',
+        },
+        {
+          id: 'language-circles',
+          title: 'Performing arts & language circles',
+          subtitle: 'Wednesdays · 18:00',
+          tag: 'Humanities Courtyard Pavilion',
+          description:
+            'Open-mic poetry, multilingual conversation cafés, and dramatic readings welcoming beginners and seasoned performers alike.',
+        },
+      ],
+    },
   },
   {
     pageKey: 'community-culture',
     pageLabel: 'Community: Culture, Arts & Sports',
     publicHref: '/community/culture-arts-sports',
     sectionKey: 'arts',
-    sectionLabel: 'Arts & Creative Section',
+    sectionLabel: 'Arts & Creative Communities',
     aspectHint: '4:3 Feature Photo',
     eyebrow: 'Arts & Creative Communities',
     headline: 'Creativity has a place here.',
@@ -514,14 +995,66 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '#arts-creative',
     imageUrl: '/images/union/clubs-arts-cover.jpg',
     imageAlt: 'Students collaborating on creative photography, music, and stage arts projects',
+    meta: {
+      items: [
+        {
+          id: 'photography',
+          title: 'Photography & film',
+          tag: 'AMU Visual Storytelling & Film Club',
+          subtitle: 'Weekly campus photo walks & critiques',
+          description:
+            'Documentary photography, short student cinema, color grading clinics, and semester campus exhibitions.',
+        },
+        {
+          id: 'music',
+          title: 'Music',
+          tag: 'Campus Acoustic & Choir Guild',
+          subtitle: 'Open jam sessions every Wednesday',
+          description:
+            'Vocal ensembles, acoustic bands, and sound-engineering mentorship inside the Student Center studio.',
+        },
+        {
+          id: 'theatre',
+          title: 'Theatre & drama',
+          tag: 'Arba Minch Stage Society',
+          subtitle: 'Twice-weekly script & stage rehearsals',
+          description:
+            'Original student plays, classic adaptations, stagecraft, and annual Main Hall drama nights.',
+        },
+        {
+          id: 'visual-arts',
+          title: 'Visual arts',
+          tag: 'Canvas & Mural Atelier',
+          subtitle: 'Open studio hours every Friday',
+          description:
+            'Painting, illustration, printmaking, and collaborative campus mural projects.',
+        },
+        {
+          id: 'design',
+          title: 'Design',
+          tag: 'Union Editorial & Media Lab',
+          subtitle: 'Design sprints every Thursday',
+          description:
+            'Poster typography, motion graphics, and visual identity support for student-led initiatives.',
+        },
+        {
+          id: 'literature',
+          title: 'Writing & literature',
+          tag: 'Ink & Voice Literary Circle',
+          subtitle: 'Bi-weekly reading salons',
+          description:
+            'Short fiction, essays, spoken-word nights, and contributions to the annual Student Union anthology.',
+        },
+      ],
+    },
   },
   {
     pageKey: 'community-culture',
     pageLabel: 'Community: Culture, Arts & Sports',
     publicHref: '/community/culture-arts-sports',
     sectionKey: 'sports',
-    sectionLabel: 'Sports & Recreation Section',
-    aspectHint: '4:5 Athletic Photo',
+    sectionLabel: 'Sports & Recreation (Both Photos & Tracks)',
+    aspectHint: '4:5 Dual Athletic Photos',
     eyebrow: 'Sports & Recreation',
     headline: 'More than a game.',
     subheadline:
@@ -531,14 +1064,35 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '/community/clubs',
     imageUrl: '/images/union/clubs-athletics-cover.jpg',
     imageAlt: 'Students competing in campus track and football athletics',
+    meta: {
+      secondaryImageUrl: '/images/union/culture-basketball.jpg',
+      secondaryImageAlt: 'Students playing basketball on the outdoor university court',
+      items: [
+        {
+          id: 'sp-1',
+          subtitle: 'Team Activities',
+          title: 'Football, Basketball, Volleyball & Athletics',
+        },
+        {
+          id: 'sp-2',
+          subtitle: 'Upcoming Competitions',
+          title: 'Inter-Faculty Cup & Indoor Tournaments',
+        },
+        {
+          id: 'sp-3',
+          subtitle: 'Participation',
+          title: 'Student Sports Clubs & Outdoor Recreation',
+        },
+      ],
+    },
   },
   {
     pageKey: 'community-culture',
     pageLabel: 'Community: Culture, Arts & Sports',
     publicHref: '/community/culture-arts-sports',
     sectionKey: 'highlights',
-    sectionLabel: 'Community Highlights Gallery',
-    aspectHint: '16:10 Highlight Photo',
+    sectionLabel: 'Community Highlights (Both Photos)',
+    aspectHint: '16:10 + 4:5 Dual Photos',
     eyebrow: 'Community Highlights',
     headline: 'Moments that bring the campus together.',
     subheadline:
@@ -548,6 +1102,15 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '/activities/past',
     imageUrl: '/images/union/culture-highlights-main.jpg',
     imageAlt: 'Large student gathering enjoying an outdoor campus music and arts festival',
+    meta: {
+      calloutTitle: 'Main Quadrangle Festival',
+      primaryImageCaption:
+        'Live music, student-run booths, and cross-faculty cultural celebration.',
+      secondaryImageUrl: '/images/union/culture-highlights-side.jpg',
+      secondaryImageAlt: 'Students cheering together during an inter-faculty championship final',
+      tag: 'Inter-Faculty Finals',
+      secondaryImageCaption: 'Standing-room energy across courts and stadium bleachers.',
+    },
   },
   {
     pageKey: 'community-culture',
@@ -558,7 +1121,8 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     aspectHint: 'No Photo Required',
     eyebrow: 'Campus Community',
     headline: 'Bring your passion. Find your people.',
-    subheadline: 'Discover clubs, activities, and communities ready to welcome your energy and ideas.',
+    subheadline:
+      'Discover clubs, activities, and communities ready to welcome your energy and ideas.',
     body: 'Connect with Student Union societies across Main Campus and sister campuses.',
     ctaLabel: 'Explore All Communities',
     ctaHref: '/community/clubs',
@@ -597,9 +1161,10 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     sectionKey: 'directory',
     sectionLabel: 'Events Directory Header',
     aspectHint: 'No Photo Required',
-    eyebrow: 'Discover Campus Life · /activities',
+    eyebrow: 'Discover Activities · /activities',
     headline: 'Find something happening.',
-    subheadline: 'Search by event name, filter by timeframe, or jump directly to the monthly calendar.',
+    subheadline:
+      'Search by event name, filter by timeframe, or jump directly to the monthly calendar.',
     body: 'Live Student Union event feed and scheduled academic, cultural, and athletic programs.',
     ctaLabel: 'Calendar View',
     ctaHref: '#event-calendar',
@@ -611,7 +1176,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'Activities & Events',
     publicHref: '/activities',
     sectionKey: 'get-involved',
-    sectionLabel: 'Participate & Closing CTA',
+    sectionLabel: 'Participate Tracks & Closing CTA',
     aspectHint: 'No Photo Required',
     eyebrow: 'Participate',
     headline: "Don't just watch. Be part of it.",
@@ -623,6 +1188,32 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     secondaryCtaHref: '#discover-activities',
     imageUrl: '/images/union/activities-hero.jpg',
     imageAlt: 'Student volunteers and participants at campus festival',
+    meta: {
+      items: [
+        {
+          id: 'part-1',
+          title: 'Volunteer for events',
+          description: 'Support hospitality, stage logistics, and campus orientation crews.',
+          tag: 'accent',
+        },
+        {
+          id: 'part-2',
+          title: 'Participate in competitions',
+          description: 'Enter debate rounds, hackathons, and inter-faculty tournaments.',
+          tag: 'accent',
+        },
+        {
+          id: 'part-3',
+          title: 'Attend workshops',
+          description: 'Build practical skills through peer-led seminars and studio clinics.',
+        },
+        {
+          id: 'part-4',
+          title: 'Help organize university activities',
+          description: 'Join planning committees with the Student Union Activities Office.',
+        },
+      ],
+    },
   },
 
   // =========================================================================
@@ -666,8 +1257,8 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'Past Activities & Highlights',
     publicHref: '/activities/past',
     sectionKey: 'gallery',
-    sectionLabel: 'Photo Gallery & Featured Memory',
-    aspectHint: '16:9 Memory Photo',
+    sectionLabel: 'Photo Gallery Cards & Featured Memory',
+    aspectHint: '16:9 Memory + 4 Gallery Photos',
     eyebrow: 'Featured Memory',
     headline: 'Semester Opening Assembly & Community Fair',
     subheadline:
@@ -677,6 +1268,36 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '/activities',
     imageUrl: '/images/union/activities-hero.jpg',
     imageAlt: 'Students gathering at the Semester Opening Assembly and Community Fair',
+    meta: {
+      calloutTitle: 'Through the lens of campus life.',
+      tag: 'Photo Highlights',
+      items: [
+        {
+          id: 'photo-symposium',
+          title: 'Evening symposium at the Main Campus Amphitheater.',
+          imageUrl: '/images/union/activities-featured-festival.jpg',
+          imageAlt: 'Evening symposium at the Main Campus Amphitheater',
+        },
+        {
+          id: 'photo-studio',
+          title: 'Fine arts open studio exhibition.',
+          imageUrl: '/images/union/activities-studio-art.jpg',
+          imageAlt: 'Fine arts open studio exhibition',
+        },
+        {
+          id: 'photo-volunteers',
+          title: 'Student volunteers during campus greening initiative.',
+          imageUrl: '/images/union/activities-greening.jpg',
+          imageAlt: 'Student volunteers during campus greening initiative',
+        },
+        {
+          id: 'photo-orientation',
+          title: 'Students walking together after orientation week.',
+          imageUrl: '/images/union/activities-past-orientation.jpg',
+          imageAlt: 'Students walking together after orientation week',
+        },
+      ],
+    },
   },
 
   // =========================================================================
@@ -745,7 +1366,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'Service: Report a Campus Issue',
     publicHref: '/services/report-issue',
     sectionKey: 'triage',
-    sectionLabel: 'Triage & Routing Guide',
+    sectionLabel: 'Triage Protocol & After-Hours Callout',
     aspectHint: 'No Photo Required',
     eyebrow: 'Campus Care Triage · /services/report-issue',
     headline: 'Route your concern to the right team.',
@@ -757,6 +1378,34 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     secondaryCtaHref: '/student/report-issue',
     imageUrl: '/images/union/about-impact.jpg',
     imageAlt: 'AMU facility inspection overview',
+    meta: {
+      calloutTitle: 'After-Hours Urgent Dormitory & Campus Safety Escalation',
+      calloutDescription:
+        'For urgent electrical sparks, major pipe bursts, or security risks outside office hours, contact Main Gate Duty Desk directly or file an Urgent-priority report.',
+      items: [
+        {
+          id: 'step-01',
+          tag: '01',
+          title: 'Select category & location',
+          description:
+            'Pinpoint your campus, dormitory block, lecture hall, or outdoor zone—or scan a building QR sticker.',
+        },
+        {
+          id: 'step-02',
+          tag: '02',
+          title: 'Automatic department routing',
+          description:
+            'Campus Care routes your ticket directly to Water, Electrical, Estates, ICT, or Welfare units with SLA tracking.',
+        },
+        {
+          id: 'step-03',
+          tag: '03',
+          title: 'Student-verified closure',
+          description:
+            'Maintenance teams upload completion notes and after-photos before your concern closes transparently.',
+        },
+      ],
+    },
   },
 
   // =========================================================================
@@ -831,7 +1480,8 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     aspectHint: 'No Photo Required',
     eyebrow: 'Pathways Directory · /services/scholarships-internships',
     headline: 'Funded pathways for AMU students.',
-    subheadline: 'Filter scholarships, internships, and research stipends by field or student eligibility.',
+    subheadline:
+      'Filter scholarships, internships, and research stipends by field or student eligibility.',
     body: 'Save interesting calls or request an official Student Union endorsement note.',
     ctaLabel: 'Request Endorsement',
     ctaHref: '#opportunities-directory',
@@ -843,7 +1493,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     pageLabel: 'Service: Scholarships & Internships',
     publicHref: '/services/scholarships-internships',
     sectionKey: 'advisory',
-    sectionLabel: 'Career Advisory & Closing CTA',
+    sectionLabel: 'Career Advisory & 4 Clinics',
     aspectHint: 'No Photo Required',
     eyebrow: 'Union Career Advisory',
     headline: 'Application support at every step.',
@@ -852,9 +1502,41 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     body: 'Prepare your next milestone with union support.',
     ctaLabel: 'Academic & Innovation Hub',
     ctaHref: '/community/academic-innovation',
-    secondaryCtaLabel: 'Upcoming Activities',
+    secondaryCtaLabel: 'Upcoming Career Workshops',
     secondaryCtaHref: '/activities',
     imageUrl: '/images/union/about-impact.jpg',
     imageAlt: 'AMU Student Union academic advisory desk',
+    meta: {
+      items: [
+        {
+          id: 'adv-1',
+          subtitle: 'Mon–Fri · 09:00–12:00',
+          title: 'Union Endorsement & Verification Letters',
+          description:
+            'Official student standing, volunteer service, and leadership verification letters processed within 48 hours for external scholarship boards.',
+        },
+        {
+          id: 'adv-2',
+          subtitle: 'Tue & Thu · 14:00–16:30',
+          title: 'CV, Portfolio & Statement Clinics',
+          description:
+            'Structured peer and alumni feedback on engineering CVs, fellowship essays, and research motivation letters.',
+        },
+        {
+          id: 'adv-3',
+          subtitle: 'Wednesdays · 10:00–16:00',
+          title: 'Verified Internship Placement Desk',
+          description:
+            'Direct university coordination letters for required academic summer placements across regional institutions and partner firms.',
+        },
+        {
+          id: 'adv-4',
+          subtitle: 'First Friday monthly · 15:00',
+          title: 'Grant & Travel Award Briefings',
+          description:
+            'Monthly walkthroughs demystifying national and international exchange deadlines, rubric criteria, and interview preparation.',
+        },
+      ],
+    },
   },
 ] as const;

@@ -15,6 +15,7 @@ export interface CmsPageBlockRecord {
   imageUrl: string | null;
   imagePublicId: string | null;
   imageAlt: string | null;
+  metaJson?: Record<string, unknown> | null;
   updatedAt: string;
 }
 

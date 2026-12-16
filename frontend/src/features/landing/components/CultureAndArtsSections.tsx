@@ -119,6 +119,17 @@ const DEFAULT_CULTURAL_SECTION = {
     'Celebrate diverse heritages, share traditions, and experience music, dance, and language on campus.',
   imageUrl: '/images/union/clubs-cultural-cover.jpg',
   imageAlt: 'Students celebrating traditional Ethiopian heritage and music at the AMU cultural festival',
+  meta: {
+    calloutTitle: 'Campus Heritage Showcase',
+    primaryImageCaption: 'Annual Cultural Week uniting student associations across all faculties.',
+    items: CULTURAL_FOCUS_ITEMS.map((item) => ({
+      id: item.id,
+      title: item.title,
+      subtitle: item.schedule,
+      tag: item.venue,
+      description: item.summary,
+    })),
+  },
 };
 
 const DEFAULT_ARTS_SECTION = {
@@ -128,6 +139,15 @@ const DEFAULT_ARTS_SECTION = {
     'Whether behind a lens, on stage, or with a sketchbook, there is a space for your creative expression.',
   imageUrl: '/images/union/clubs-arts-cover.jpg',
   imageAlt: 'Students collaborating on creative photography, music, and stage arts projects',
+  meta: {
+    items: CREATIVE_DISCIPLINES.map((d) => ({
+      id: d.id,
+      title: d.name,
+      tag: d.leadGroup,
+      subtitle: d.cadence,
+      description: d.description,
+    })),
+  },
 };
 
 export function CultureAndArtsSections() {
@@ -138,8 +158,35 @@ export function CultureAndArtsSections() {
   const [selectedCulturalId, setSelectedCulturalId] = useState<string>('heritage');
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>('photography');
 
+  const culturalFocusItems = (culturalBlock.meta?.items ?? DEFAULT_CULTURAL_SECTION.meta.items).map(
+    (item, idx) => {
+      const def = CULTURAL_FOCUS_ITEMS[idx % CULTURAL_FOCUS_ITEMS.length];
+      return {
+        id: item.id || def.id,
+        title: item.title,
+        schedule: item.subtitle || def.schedule,
+        venue: item.tag || def.venue,
+        summary: item.description || def.summary,
+      };
+    }
+  );
+
+  const creativeDisciplines = (artsBlock.meta?.items ?? DEFAULT_ARTS_SECTION.meta.items).map(
+    (item, idx) => {
+      const def = CREATIVE_DISCIPLINES[idx % CREATIVE_DISCIPLINES.length];
+      return {
+        id: item.id || def.id,
+        name: item.title,
+        highlighted: def.highlighted,
+        leadGroup: item.tag || def.leadGroup,
+        cadence: item.subtitle || def.cadence,
+        description: item.description || def.description,
+      };
+    }
+  );
+
   const activeDiscipline =
-    CREATIVE_DISCIPLINES.find((item) => item.id === selectedDisciplineId) ?? CREATIVE_DISCIPLINES[0];
+    creativeDisciplines.find((item) => item.id === selectedDisciplineId) ?? creativeDisciplines[0];
 
   return (
     <>
@@ -233,7 +280,7 @@ export function CultureAndArtsSections() {
               </motion.p>
 
               <motion.div variants={fadeUp} className="space-y-2 border-t border-[#E6E2DA] pt-4">
-                {CULTURAL_FOCUS_ITEMS.map((item) => {
+                {culturalFocusItems.map((item) => {
                   const isOpen = selectedCulturalId === item.id;
                   return (
                     <div key={item.id} className="border-b border-[#E6E2DA]">
@@ -290,10 +337,10 @@ export function CultureAndArtsSections() {
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/40 to-transparent px-6 py-5 text-white">
                   <p className="text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
-                    Campus Heritage Showcase
+                    {culturalBlock.meta?.calloutTitle}
                   </p>
                   <p className="text-[14px] text-[#F4F0E8]/90">
-                    Annual Cultural Week uniting student associations across all faculties.
+                    {culturalBlock.meta?.primaryImageCaption}
                   </p>
                 </div>
               </div>
@@ -352,7 +399,7 @@ export function CultureAndArtsSections() {
                 aria-label="Creative disciplines"
                 className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3"
               >
-                {CREATIVE_DISCIPLINES.map((discipline) => {
+                {creativeDisciplines.map((discipline) => {
                   const isSelected = discipline.id === activeDiscipline.id;
                   return (
                     <button

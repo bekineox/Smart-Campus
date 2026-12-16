@@ -6,19 +6,6 @@ import { CalendarClock, MapPin, User } from 'lucide-react';
 import { fadeUp } from '@/features/landing/union-data';
 import { useUnionBlock, useUnionContent } from '@/features/landing/useUnionContent';
 
-const DEFAULT_ABOUT_LEADERSHIP = {
-  eyebrow: 'LEADERSHIP',
-  headline: 'The people behind your voice.',
-  ctaLabel: 'Meet Our Leadership',
-};
-
-const DEFAULT_ABOUT_DEPARTMENTS = {
-  eyebrow: 'GOVERNANCE & STRUCTURE',
-  headline: 'Departments and structure.',
-  subheadline:
-    'The Student Union operates through dedicated executive offices and standing committees chartered to serve every Arba Minch University campus.',
-};
-
 const EXECUTIVE_LEADERS = [
   {
     id: 'vp',
@@ -81,12 +68,38 @@ const UNION_DEPARTMENTS = [
   },
 ];
 
+const DEFAULT_ABOUT_LEADERSHIP = {
+  eyebrow: 'LEADERSHIP',
+  headline: 'The people behind your voice.',
+  ctaLabel: 'Meet Our Leadership',
+};
+
+const DEFAULT_ABOUT_DEPARTMENTS = {
+  eyebrow: 'GOVERNANCE & STRUCTURE',
+  headline: 'Departments and structure.',
+  subheadline:
+    'The Student Union operates through dedicated executive offices and standing committees chartered to serve every Arba Minch University campus.',
+  meta: {
+    items: UNION_DEPARTMENTS.map((d, idx) => ({
+      id: `dept-${idx + 1}`,
+      title: d.title,
+      description: d.description,
+    })),
+  },
+};
+
 export function LeadershipAndGovernance() {
   const reduceMotion = useReducedMotion();
   const [showOfficeHours, setShowOfficeHours] = useState(false);
   const { leaders } = useUnionContent();
   const leadershipBlock = useUnionBlock('about', 'leadership', DEFAULT_ABOUT_LEADERSHIP);
   const departmentsBlock = useUnionBlock('about', 'departments', DEFAULT_ABOUT_DEPARTMENTS);
+  const departments = (departmentsBlock.meta?.items ?? DEFAULT_ABOUT_DEPARTMENTS.meta.items).map(
+    (item, idx) => ({
+      title: item.title,
+      description: item.description || UNION_DEPARTMENTS[idx % UNION_DEPARTMENTS.length].description,
+    })
+  );
 
   const liveFeatured = leaders.length > 0 ? leaders[0] : null;
   const liveOfficers = leaders.length > 1 ? leaders.slice(1) : [];
@@ -269,7 +282,7 @@ export function LeadershipAndGovernance() {
           </div>
 
           <div className="divide-y divide-[#E6E2DA] border-y border-[#E6E2DA] lg:col-span-8">
-            {UNION_DEPARTMENTS.map((dept) => (
+            {departments.map((dept) => (
               <div
                 key={dept.title}
                 className="grid grid-cols-1 items-baseline gap-4 py-6 sm:grid-cols-12"
