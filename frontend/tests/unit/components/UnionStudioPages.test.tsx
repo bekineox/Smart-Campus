@@ -331,4 +331,69 @@ describe('Union Studio Pages (/union-studio/*)', () => {
       expect(mockToastSuccess).toHaveBeenCalledWith('Member registration approved');
     });
   });
+
+  it('shows all published clubs including built-in societies and toggles registration status in 1 click', async () => {
+    let savedClubBody: Record<string, unknown> | null = null;
+    mockFetchWithAuth.mockImplementation((url: string, init?: RequestInit) => {
+      if (url.includes('/api/union-cms/clubs') && init?.method === 'POST') {
+        savedClubBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+        return jsonResponse({ item: { id: 'club-saved', ...savedClubBody } }, 201);
+      }
+      if (url.includes('/api/union-cms/blocks')) {
+        return jsonResponse({ blocks: [] });
+      }
+      if (url.includes('/inbox')) {
+        return jsonResponse({ clubProposals: [], clubRegistrations: [] });
+      }
+      return jsonResponse({
+        items: [
+          {
+            id: 'cms-club-1',
+            slug: 'amu-robotics-guild',
+            name: 'AMU Robotics & AI Guild',
+            category: 'Technology Clubs',
+            department: 'Institute of Technology',
+            statusLabel: 'Open for Membership',
+            meetingSchedule: 'Tuesdays · 17:00',
+            memberCount: 190,
+            description: 'Autonomous systems and robotics workshops.',
+            leadContact: 'Dawit Bekele',
+            imageUrl: '/images/union/acad-engineering.jpg',
+            imageAlt: 'Robotics lab',
+            featured: false,
+            published: true,
+            registrationOpen: true,
+          },
+        ],
+      });
+    });
+
+    render(<UnionStudioClubsPage />);
+
+    // 1 CMS club + 6 built-in published clubs = 7 clubs total
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Published Clubs \(7\)/i })).toBeInTheDocument();
+    });
+
+    expect(screen.getByText('AMU Robotics & AI Guild')).toBeInTheDocument();
+    expect(screen.getByText('AMU Engineering & Innovation Society')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /Close registration for AMU Engineering & Innovation Society/i,
+      })
+    );
+
+    await waitFor(() => {
+      expect(mockToastSuccess).toHaveBeenCalledWith(
+        'Registration closed for AMU Engineering & Innovation Society'
+      );
+    });
+
+    expect(savedClubBody).toMatchObject({
+      name: 'AMU Engineering & Innovation Society',
+      registrationOpen: false,
+      statusLabel: 'Registration Closed',
+    });
+  });
 });

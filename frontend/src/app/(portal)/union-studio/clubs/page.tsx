@@ -6,6 +6,8 @@ import {
   Download,
   FileSpreadsheet,
   Loader2,
+  Lock,
+  LockOpen,
   Pencil,
   Plus,
   RotateCcw,
@@ -23,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
+import { STUDENT_ORGANIZATIONS } from '@/features/landing/clubs-data';
 import { UNION_PAGE_SECTIONS } from '@/features/union-cms/catalog-defaults';
 import { type CmsPageBlockRecord, cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
@@ -57,6 +60,7 @@ interface ClubRecord {
   published: boolean;
   registrationOpen?: boolean;
   _count?: { registrations: number };
+  isBuiltInDefault?: boolean;
 }
 
 interface ProposalRecord {
@@ -141,6 +145,12 @@ const EMPTY_FORM: ClubFormState = {
   registrationOpen: true,
 };
 
+function parseDefaultMemberCount(label: string): number {
+  const match = label.match(/\d[\d,]*/);
+  if (!match) return 40;
+  return Number.parseInt(match[0].replace(/,/g, ''), 10) || 40;
+}
+
 function toPresidentForm(block?: CmsPageBlockRecord | null): ClubsPresidentFormState {
   if (!block) return DEFAULT_PRESIDENT_FORM;
   return {
@@ -164,6 +174,8 @@ export default function UnionStudioClubsPage() {
     useState<ClubsPresidentFormState>(DEFAULT_PRESIDENT_FORM);
   const [hasCustomPresident, setHasCustomPresident] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [clubRegFilter, setClubRegFilter] = useState<'all' | 'open' | 'closed'>('all');
+  const [togglingClubKey, setTogglingClubKey] = useState<string | null>(null);
   const [selectedClubFilter, setSelectedClubFilter] = useState<string>('all');
   const [regSearch, setRegSearch] = useState('');
   const [regStatusFilter, setRegStatusFilter] = useState<'all' | 'PENDING' | 'APPROVED' | 'REJECTED'>(
@@ -208,16 +220,47 @@ export default function UnionStudioClubsPage() {
     void loadAll();
   }, [loadAll]);
 
+  // Combine saved DB clubs with built-in published clubs so all public clubs appear in Studio
+  const allDirectoryClubs = useMemo<ClubRecord[]>(() => {
+    const savedNames = new Set(clubs.map((c) => c.name.trim().toLowerCase()));
+    const builtInFallbacks: ClubRecord[] = STUDENT_ORGANIZATIONS.filter(
+      (org) => !savedNames.has(org.name.trim().toLowerCase()),
+    ).map((org) => ({
+      id: org.id,
+      slug: org.slug ?? org.id,
+      name: org.name,
+      category: org.category,
+      department: org.deptLabel,
+      statusLabel: org.statusLabel,
+      meetingSchedule: org.meetingSchedule ?? 'Weekly Sessions',
+      memberCount: parseDefaultMemberCount(org.memberLabel),
+      description: org.description,
+      leadContact: org.contact,
+      imageUrl: org.cover,
+      imagePublicId: null,
+      imageAlt: org.name,
+      featured: Boolean(org.featured),
+      published: true,
+      registrationOpen: org.registrationOpen ?? true,
+      isBuiltInDefault: true,
+    }));
+    return [...clubs, ...builtInFallbacks];
+  }, [clubs]);
+
   const filteredClubs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return clubs;
-    return clubs.filter(
-      (club) =>
+    return allDirectoryClubs.filter((club) => {
+      const isOpen = club.registrationOpen !== false;
+      if (clubRegFilter === 'open' && !isOpen) return false;
+      if (clubRegFilter === 'closed' && isOpen) return false;
+      if (!q) return true;
+      return (
         club.name.toLowerCase().includes(q) ||
         club.category.toLowerCase().includes(q) ||
-        club.department.toLowerCase().includes(q),
-    );
-  }, [clubs, searchQuery]);
+        club.department.toLowerCase().includes(q)
+      );
+    });
+  }, [allDirectoryClubs, searchQuery, clubRegFilter]);
 
   const clubGroups = useMemo(() => {
     const map = new Map<string, { name: string; count: number }>();
@@ -228,7 +271,7 @@ export default function UnionStudioClubsPage() {
         count: (existing?.count ?? 0) + 1,
       });
     }
-    for (const club of clubs) {
+    for (const club of allDirectoryClubs) {
       if (!map.has(club.name)) {
         map.set(club.name, { name: club.name, count: 0 });
       }
@@ -236,7 +279,7 @@ export default function UnionStudioClubsPage() {
     return Array.from(map.values()).sort(
       (a, b) => b.count - a.count || a.name.localeCompare(b.name),
     );
-  }, [registrations, clubs]);
+  }, [registrations, allDirectoryClubs]);
 
   const filteredRegistrations = useMemo(() => {
     const q = regSearch.trim().toLowerCase();
@@ -282,10 +325,53 @@ export default function UnionStudioClubsPage() {
     }
   };
 
+  const toggleClubRegistration = async (club: ClubRecord) => {
+    const nextOpen = club.registrationOpen === false;
+    const nextStatusLabel = nextOpen
+      ? club.statusLabel.toLowerCase().includes('closed')
+        ? 'Open for Membership'
+        : club.statusLabel
+      : 'Registration Closed';
+
+    setTogglingClubKey(club.id);
+    try {
+      await cmsJsonRequest('/api/union-cms/clubs', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...(club.isBuiltInDefault ? { slug: club.slug || club.id } : { id: club.id }),
+          name: club.name,
+          category: club.category,
+          department: club.department,
+          statusLabel: nextStatusLabel,
+          meetingSchedule: club.meetingSchedule,
+          memberCount: club.memberCount,
+          leadContact: club.leadContact,
+          description: club.description,
+          imageUrl: club.imageUrl,
+          imagePublicId: club.imagePublicId ?? null,
+          imageAlt: club.imageAlt || club.name,
+          featured: club.featured,
+          published: club.published,
+          registrationOpen: nextOpen,
+        }),
+      });
+      toast.success(
+        nextOpen
+          ? `Registration opened for ${club.name}`
+          : `Registration closed for ${club.name}`,
+      );
+      await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to update registration status');
+    } finally {
+      setTogglingClubKey(null);
+    }
+  };
+
   const startEdit = (item: ClubRecord) => {
     setTab('clubs');
     setForm({
-      id: item.id,
+      id: item.isBuiltInDefault ? undefined : item.id,
       name: item.name,
       category: item.category,
       department: item.department,
@@ -433,7 +519,7 @@ export default function UnionStudioClubsPage() {
     <>
       <Topbar
         title="Clubs & Proposals"
-        subtitle="Manage chartered societies, overall Clubs President profile, member registrations, and Excel exports"
+        subtitle="Manage all published clubs, registration status, Clubs President profile, and Excel exports"
       />
       <PageContainer>
         <StudioWorkspaceNav publicHref="/community/clubs" publicLabel="View Clubs Directory" />
@@ -444,7 +530,7 @@ export default function UnionStudioClubsPage() {
             variant={tab === 'clubs' ? 'default' : 'outline'}
             onClick={() => setTab('clubs')}
           >
-            Chartered Clubs ({clubs.length})
+            Published Clubs ({allDirectoryClubs.length})
           </Button>
           <Button
             type="button"
@@ -476,7 +562,9 @@ export default function UnionStudioClubsPage() {
             <section className="rounded-xl border border-border bg-card p-4 lg:col-span-5 lg:sticky lg:top-20">
               <div className="space-y-3 border-b border-border pb-3">
                 <div className="flex items-center justify-between">
-                  <h1 className="text-base font-semibold text-foreground">Directory Entries</h1>
+                  <h1 className="text-base font-semibold text-foreground">
+                    All Published Clubs ({allDirectoryClubs.length})
+                  </h1>
                   <Button
                     type="button"
                     size="sm"
@@ -494,6 +582,30 @@ export default function UnionStudioClubsPage() {
                   placeholder="Search clubs by name or campus..."
                   ariaLabel="Filter clubs directory"
                 />
+
+                <div className="flex gap-1">
+                  {(
+                    [
+                      { key: 'all', label: 'All' },
+                      { key: 'open', label: 'Reg Open' },
+                      { key: 'closed', label: 'Reg Closed' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setClubRegFilter(opt.key)}
+                      className={cn(
+                        'flex-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                        clubRegFilter === opt.key
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted/60 text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {isLoading ? (
@@ -503,15 +615,17 @@ export default function UnionStudioClubsPage() {
                 </div>
               ) : filteredClubs.length === 0 ? (
                 <p className="py-8 text-center text-sm text-muted-foreground">
-                  {clubs.length === 0
-                    ? 'No custom club records saved yet.'
-                    : 'No clubs match your filter.'}
+                  No clubs match your filter.
                 </p>
               ) : (
                 <div className="mt-3 max-h-[540px] divide-y divide-border overflow-y-auto pr-1">
                   {filteredClubs.map((club) => {
-                    const isEditing = form.id === club.id;
+                    const isEditing =
+                      (!club.isBuiltInDefault && form.id === club.id) ||
+                      (club.isBuiltInDefault && !form.id && form.name === club.name);
                     const regCount = countRegistrationsForClub(club);
+                    const isRegOpen = club.registrationOpen !== false;
+                    const isToggling = togglingClubKey === club.id;
                     const clubMembers = registrations.filter(
                       (r) =>
                         r.clubName.toLowerCase() === club.name.toLowerCase() ||
@@ -541,16 +655,11 @@ export default function UnionStudioClubsPage() {
                                   Featured
                                 </span>
                               )}
-                              <span
-                                className={cn(
-                                  'rounded px-1.5 py-0.5',
-                                  club.registrationOpen === false
-                                    ? 'bg-muted text-muted-foreground'
-                                    : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-                                )}
-                              >
-                                {club.registrationOpen === false ? 'Reg Closed' : 'Reg Open'}
-                              </span>
+                              {!club.published && (
+                                <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground">
+                                  Hidden
+                                </span>
+                              )}
                             </div>
                             <p className="mt-0.5 truncate text-sm font-semibold text-foreground">
                               {club.name}
@@ -558,6 +667,35 @@ export default function UnionStudioClubsPage() {
                             <p className="text-xs text-muted-foreground">
                               {club.department} · {club.meetingSchedule} · {regCount} registered
                             </p>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={isToggling}
+                                onClick={() => toggleClubRegistration(club)}
+                                aria-pressed={isRegOpen}
+                                aria-label={
+                                  isRegOpen
+                                    ? `Close registration for ${club.name}`
+                                    : `Open registration for ${club.name}`
+                                }
+                                title="Click to open or close student registration for this club"
+                                className={cn(
+                                  'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50',
+                                  isRegOpen
+                                    ? 'bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
+                                    : 'bg-muted text-muted-foreground hover:bg-muted/80',
+                                )}
+                              >
+                                {isToggling ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                                ) : isRegOpen ? (
+                                  <LockOpen className="h-3 w-3" aria-hidden="true" />
+                                ) : (
+                                  <Lock className="h-3 w-3" aria-hidden="true" />
+                                )}
+                                <span>{isRegOpen ? 'Reg Open · Close' : 'Reg Closed · Open'}</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                         <div className="flex shrink-0 gap-1">
@@ -583,15 +721,17 @@ export default function UnionStudioClubsPage() {
                           >
                             <Pencil className="h-4 w-4" aria-hidden="true" />
                           </Button>
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            aria-label={`Delete ${club.name}`}
-                            onClick={() => setDeleteTarget(club)}
-                          >
-                            <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                          </Button>
+                          {!club.isBuiltInDefault && (
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              aria-label={`Delete ${club.name}`}
+                              onClick={() => setDeleteTarget(club)}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                            </Button>
+                          )}
                         </div>
                       </div>
                     );
@@ -675,7 +815,7 @@ export default function UnionStudioClubsPage() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <Label htmlFor="club-status">Membership Status</Label>
+                    <Label htmlFor="club-status">Membership Status Label</Label>
                     <Input
                       id="club-status"
                       required
@@ -761,7 +901,7 @@ export default function UnionStudioClubsPage() {
                 </div>
 
                 <div className="flex justify-end gap-2 border-t border-border pt-4">
-                  {form.id && (
+                  {(form.id || form.name) && (
                     <Button type="button" variant="ghost" onClick={() => setForm(EMPTY_FORM)}>
                       Cancel Edit
                     </Button>
@@ -808,7 +948,7 @@ export default function UnionStudioClubsPage() {
                   <img
                     src={presidentForm.imageUrl || DEFAULT_PRESIDENT_FORM.imageUrl}
                     alt={presidentForm.imageAlt || presidentForm.headline}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
                 <div className="space-y-2 p-5">
