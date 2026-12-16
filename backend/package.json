@@ -15,6 +15,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "prisma:generate": "prisma generate",
+    "prisma:migrate:deploy": "node scripts/migrate-deploy.mjs",
     "db:seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {

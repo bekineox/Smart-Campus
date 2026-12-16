@@ -8,13 +8,15 @@ services:
       pnpm --filter @smart-campus/shared build &&
       pnpm --filter @smart-campus/backend prisma:generate &&
       pnpm --filter @smart-campus/backend build
-    preDeployCommand: pnpm --filter @smart-campus/backend exec prisma migrate deploy
+    preDeployCommand: pnpm --filter @smart-campus/backend prisma:migrate:deploy
     startCommand: node backend/dist/main.js
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
         sync: false
       - key: JWT_SECRET
         sync: false
