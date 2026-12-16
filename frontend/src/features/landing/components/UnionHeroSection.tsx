@@ -117,10 +117,10 @@ export function UnionHeroSection() {
         )}
       </motion.div>
 
-      {/* Midnight Ink Scrim for Readability */}
+      {/* Light bottom/left edge fade & text-shadow keep white copy readable while keeping video/image crystal clear */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20"
       />
 
       <motion.div
@@ -131,7 +131,7 @@ export function UnionHeroSection() {
           initial={reduceMotion ? false : 'hidden'}
           animate="visible"
           variants={staggerContainer}
-          className="flex max-w-3xl flex-col gap-6"
+          className="flex max-w-3xl flex-col gap-6 drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)]"
         >
           <motion.span
             variants={fadeUp}

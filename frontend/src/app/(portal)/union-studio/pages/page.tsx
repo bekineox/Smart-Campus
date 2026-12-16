@@ -590,22 +590,22 @@ export default function UnionStudioPagesEditor() {
                         muted
                         playsInline
                         aria-hidden="true"
-                        className="absolute inset-0 h-full w-full object-cover opacity-65"
+                        className="absolute inset-0 h-full w-full object-cover"
                       />
                     ) : (
                       form.imageUrl && (
                         <img
                           src={form.imageUrl}
                           alt={form.imageAlt || form.headline}
-                          className="absolute inset-0 h-full w-full object-cover opacity-65"
+                          className="absolute inset-0 h-full w-full object-cover"
                         />
                       )
                     )}
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/45"
+                      className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"
                     />
-                    <div className="relative z-10 max-w-2xl space-y-2">
+                    <div className="relative z-10 max-w-2xl space-y-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
                       <span className="inline-block text-[10px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                         LIVE PREVIEW · {form.eyebrow || selectedDefault.eyebrow}
                       </span>

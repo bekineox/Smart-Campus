@@ -208,7 +208,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
         className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow] duration-300 ease-[var(--ease-out)] ${
           scrolled || searchOpen || openDropdown
             ? 'border-b border-[#38485D] bg-[#142438]/95 shadow-md backdrop-blur-md text-white'
-            : 'bg-transparent text-white'
+            : 'bg-transparent text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]'
         }`}
       >
         {headerBlock.meta?.bannerEnabled && headerBlock.meta?.bannerText && (
