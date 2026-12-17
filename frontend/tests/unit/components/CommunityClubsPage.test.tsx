@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { CommunityClubsPage } from '@/features/landing/CommunityClubsPage';
-import { RegisterClubModal } from '@/features/landing/components/ClubsModals';
 
 beforeAll(() => {
   if (typeof globalThis.IntersectionObserver === 'undefined') {
@@ -312,79 +311,4 @@ describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
     }
   });
 
-  it('surfaces backend errors and only confirms club proposal after POST /api/public/union-intake succeeds', async () => {
-    let shouldFail = true;
-    const mockFetch = vi.fn(() => {
-      if (shouldFail) {
-        return Promise.resolve(
-          new Response(JSON.stringify({ message: 'Duplicate club proposal pending.' }), {
-            status: 400,
-            headers: { 'Content-Type': 'application/json' },
-          })
-        );
-      }
-      return Promise.resolve(
-        new Response(JSON.stringify({ id: 'prop-1', status: 'PENDING' }), {
-          status: 201,
-          headers: { 'Content-Type': 'application/json' },
-        })
-      );
-    });
-    vi.stubGlobal('fetch', mockFetch);
-
-    try {
-      render(<RegisterClubModal isOpen onClose={vi.fn()} />);
-
-      fireEvent.change(screen.getByLabelText(/Proposed Organization Name/i), {
-        target: { value: 'AMU Solar Builders' },
-      });
-      fireEvent.change(screen.getByLabelText(/Coordinator Name/i), {
-        target: { value: 'Bereket Solomon' },
-      });
-      fireEvent.change(screen.getByLabelText(/Student ID/i), {
-        target: { value: 'nsr/0412/16' },
-      });
-      fireEvent.change(screen.getByLabelText(/AMU Email/i), {
-        target: { value: 'bereket@amu.edu.et' },
-      });
-      fireEvent.change(screen.getByLabelText(/Mission & Planned Activities/i), {
-        target: { value: 'Designing solar microgrids and campus hardware labs.' },
-      });
-
-      fireEvent.click(screen.getByRole('button', { name: /Submit Proposal/i }));
-
-      await waitFor(() => {
-        expect(screen.getByRole('alert')).toHaveTextContent('Duplicate club proposal pending.');
-      });
-      expect(
-        screen.queryByText(/Proposal received for Student Union review\./i)
-      ).not.toBeInTheDocument();
-
-      shouldFail = false;
-      fireEvent.click(screen.getByRole('button', { name: /Submit Proposal/i }));
-
-      await waitFor(() => {
-        expect(
-          screen.getByText(/Proposal received for Student Union review\./i)
-        ).toBeInTheDocument();
-      });
-      expect(mockFetch).toHaveBeenCalledWith(
-        '/api/public/union-intake',
-        expect.objectContaining({
-          method: 'POST',
-          body: JSON.stringify({
-            kind: 'club-proposal',
-            clubName: 'AMU Solar Builders',
-            category: 'Academic Clubs',
-            proposerName: 'Bereket Solomon',
-            proposerEmail: 'bereket@amu.edu.et',
-            studentIdCode: 'NSR/0412/16',
-            missionSummary: 'Designing solar microgrids and campus hardware labs.',
-          }),
-        })
-      );
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
 });

@@ -153,12 +153,3 @@ export function AboutStorySection() {
     </section>
   );
 }
-
-export function AboutHeroAndStory() {
-  return (
-    <>
-      <AboutHeroSection />
-      <AboutStorySection />
-    </>
-  );
-}

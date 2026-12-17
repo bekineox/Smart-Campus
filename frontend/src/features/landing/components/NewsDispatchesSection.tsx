@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { EASE_OUT, VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer, type PublicAdvisoryItem } from '@/features/landing/union-data';
+import { EASE_OUT, VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
+import type { PublicAdvisoryItem } from '@/features/landing/services-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 const DEFAULT_HOME_NEWS = {

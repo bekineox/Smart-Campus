@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatIssueAuditLogsToWorkLogs } from '@/features/issues/utils/issue-timeline';
+import { formatIssueAuditLogsToWorkLogs } from '@smart-campus/shared';
 
 describe('formatIssueAuditLogsToWorkLogs', () => {
   const sampleLogs = [

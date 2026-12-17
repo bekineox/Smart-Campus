@@ -22,12 +22,6 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/gif',
 ]);
 
-// Backwards-compatible aliases (previous iteration of this module).
-export const MAX_FILE_SIZE = MAX_IMAGE_SIZE_BYTES;
-export const MAX_IMAGE_COUNT = MAX_ISSUE_IMAGES;
-export const MAX_DIMENSION = MAX_IMAGE_DIMENSION_PX;
-export const ALLOWED_MIME_TYPES: string[] = [...ALLOWED_IMAGE_MIME_TYPES];
-
 export class UploadValidationError extends Error {
   status = 400;
 

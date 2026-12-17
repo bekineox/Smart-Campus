@@ -3,7 +3,7 @@ import {
   detectRecurringFaults,
   isPreventiveMaintenanceIssue,
   type DetectorIssueInput,
-} from '@/features/preventive/utils/recurring-detector';
+} from '@smart-campus/shared';
 
 const NOW = new Date('2026-11-27T12:00:00.000Z');
 

@@ -1,5 +1,4 @@
-import type { IssueCategory, PreventiveStatus, Priority, StaffAvailability } from '@smart-campus/shared';
-import type { ChronicFaultAlert } from '@/features/preventive/utils/recurring-detector';
+import type { ChronicFaultAlert, IssueCategory, PreventiveStatus, Priority, StaffAvailability } from '@smart-campus/shared';
 
 export interface PreventiveScheduleRecord {
   id: string;

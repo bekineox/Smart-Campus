@@ -2,24 +2,6 @@ import type { ImpactLevel, IssueBlockerInfo } from '@/shared';
 import { IMPACT_LEVEL_RANK } from '@/shared';
 import { getCategoryTicketPrefix } from '@/features/issues/utils/categories';
 
-/** Smart Campus design tokens (mirrors globals.css) */
-export const brand = {
-  primary: '#09090B',
-  primaryHover: '#18181B',
-  accentSignal: '#3B82F6',
-  accentSignalDark: '#60A5FA',
-  amber: '#D97706',
-  success: '#059669',
-  critical: '#E11D48',
-  background: '#F4F5F7',
-  surface: '#FFFFFF',
-  surfaceDark: '#111116',
-  border: '#E4E4E7',
-  textPrimary: '#09090B',
-  textSecondary: '#3F3F46',
-  textMuted: '#52525B',
-} as const;
-
 export type IssueStatus =
   | 'REPORTED'
   | 'ASSIGNED'
@@ -77,16 +59,6 @@ export const STATUS_CONFIG: Record<
     border: 'border-[var(--color-status-critical-border)]',
     dot: 'bg-[var(--color-status-critical-fg)]',
   },
-};
-
-export const ISSUE_CATEGORY_EMOJI: Record<string, string> = {
-  DORMITORY: '🏠',
-  WATER: '🚰',
-  ELECTRICITY: '⚡',
-  CLASSROOM: '📚',
-  CAFETERIA: '🍽️',
-  ENVIRONMENT: '🌿',
-  SECURITY: '🔒',
 };
 
 export const IMPACT_LEVEL_STYLES: Record<

@@ -12,7 +12,7 @@ import { NewsDispatchesSection } from '@/features/landing/components/NewsDispatc
 import { OpportunitiesAndCtaSection } from '@/features/landing/components/OpportunitiesAndCtaSection';
 import { LandingFooter } from '@/features/landing/components/LandingFooter';
 import { UnionContentProvider } from '@/features/landing/useUnionContent';
-import type { PublicAdvisoryItem } from '@/features/landing/union-data';
+import type { PublicAdvisoryItem } from '@/features/landing/services-data';
 
 interface PublicOverviewApiResponse {
   hasLiveData?: boolean;
