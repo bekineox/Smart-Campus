@@ -13,7 +13,7 @@ import {
   PlusCircle,
   ShieldCheck,
 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -180,7 +180,7 @@ function MyReportsPageContent() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="My Reports" subtitle="Track the status of issues you have reported." />
+      <PageTopbar title="My Reports" subtitle="Track the status of issues you have reported." />
 
       <PageContainer>
         <PageHeader>
@@ -444,7 +444,7 @@ export default function MyReportsPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background">
-          <Topbar title="My Reports" subtitle="Track the status of issues you have reported." />
+          <PageTopbar title="My Reports" subtitle="Track the status of issues you have reported." />
           <PageContainer>
             <TableSkeleton rows={5} columns={6} />
           </PageContainer>

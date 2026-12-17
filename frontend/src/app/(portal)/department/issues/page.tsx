@@ -15,7 +15,7 @@ import { fetchWithAuth } from '@/lib/api';
 import { fetchAllIssues, paginateItems } from '@/features/issues/utils/fetch-issues';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { cn } from '@/lib/utils';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -528,7 +528,7 @@ function DepartmentWorkQueueContent() {
   return (
     <div className="min-h-screen bg-background print:bg-white">
       <div className="print:hidden">
-        <Topbar title="Work Queue" subtitle="Unified department triage & task execution" />
+        <PageTopbar title="Work Queue" subtitle="Unified department triage & task execution" />
       </div>
       <PageContainer>
         <div className="space-y-6 print:hidden">
@@ -899,7 +899,7 @@ export default function DepartmentIssuesPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background">
-          <Topbar title="Work Queue" />
+          <PageTopbar title="Work Queue" />
           <PageContainer>
             <TableSkeleton rows={6} columns={6} />
           </PageContainer>

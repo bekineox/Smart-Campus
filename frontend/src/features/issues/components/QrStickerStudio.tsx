@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -317,7 +317,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
   return (
     <div className="min-h-screen bg-background print:bg-white">
       <div className="print:hidden">
-        <Topbar
+        <PageTopbar
           title="QR Room Stickers"
           subtitle="Generate printable scan-to-report stickers for campus locations"
         />

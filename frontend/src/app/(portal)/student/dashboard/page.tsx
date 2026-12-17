@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Topbar from "@/components/layout/topbar";
+import PageTopbar from "@/components/layout/page-topbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -77,7 +77,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen">
-      <Topbar />
+      <PageTopbar />
 
       <PageContainer>
         <PageHeader>

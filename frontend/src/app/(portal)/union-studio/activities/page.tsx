@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarClock, Loader2, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -254,7 +254,7 @@ export default function UnionStudioActivitiesPage() {
 
   return (
     <>
-      <Topbar
+      <PageTopbar
         title="Activities & Gallery"
         subtitle="Manage upcoming campus events, registration status, past archives, and student RSVPs"
       />

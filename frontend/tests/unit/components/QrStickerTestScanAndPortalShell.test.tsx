@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortalShell } from '@/components/layout/portal-shell';
+import PageTopbar from '@/components/layout/page-topbar';
 import { STAFF_MANAGER_ROUTES } from '@/lib/navigation.config';
 import ReportIssueQrRedirectPage from '@/app/report-issue/page';
 import { QrStickerPreviewClient } from '@/features/issues/components/QrStickerPreviewClient';
@@ -252,6 +253,28 @@ describe('QR Test Scan role routing & PortalShell session preservation', () => {
       expect(screen.getByText('Field Scan Preview')).toBeInTheDocument();
     });
     expect(replaceMock).not.toHaveBeenCalled();
+  });
+
+  it('PortalShell renders a single persistent topbar driven by PageTopbar title registration', async () => {
+    currentPathname = '/student/dashboard';
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ id: 'stu-1', role: 'STUDENT', name: 'Sam' }), { status: 200 })
+    );
+
+    render(
+      <PortalShell requiredRole="STUDENT">
+        <PageTopbar title="Campus Issue Tracker" subtitle="Track reports" />
+        <div>Dashboard Body</div>
+      </PortalShell>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Dashboard Body')).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('topbar')).toHaveTextContent('Campus Issue Tracker');
+    });
+    expect(screen.getAllByTestId('topbar')).toHaveLength(1);
   });
 
   it('QrStickerStudio hides creation form and shows manager guard when technician is not a manager', async () => {

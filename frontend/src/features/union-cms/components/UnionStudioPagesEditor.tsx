@@ -14,7 +14,7 @@ import {
   Save,
   Smartphone,
 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -390,7 +390,7 @@ export function UnionStudioPagesEditor({
 
   return (
     <>
-      <Topbar title={pageTitle} subtitle={pageSubtitle} />
+      <PageTopbar title={pageTitle} subtitle={pageSubtitle} />
       <PageContainer>
         <StudioWorkspaceNav
           publicHref={selectedDefault.publicHref}

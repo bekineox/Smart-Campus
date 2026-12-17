@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ArrowLeft, Download } from 'lucide-react';
 import { downloadCsv, getCsvDateStamp, type CsvCell } from '@/lib/csv';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -67,7 +67,7 @@ export default function DepartmentAnalyticsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar
+      <PageTopbar
         title={isDepartmentScope ? 'Department Analytics' : 'My Analytics'}
         subtitle={
           isDepartmentScope

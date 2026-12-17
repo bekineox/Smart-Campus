@@ -18,7 +18,7 @@ import {
 import { fetchWithAuth } from '@/lib/api';
 import { formatRelativeTime } from '@/lib/utils';
 import type { IssueStatus } from '@/lib/design-system';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -74,7 +74,7 @@ function QrStickerPreviewInner({ portal }: { portal: 'admin' | 'department' }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar
+      <PageTopbar
         title="QR Sticker Test Scan"
         subtitle="Verify pre-filled location data, routing target, and room repair memory"
       />

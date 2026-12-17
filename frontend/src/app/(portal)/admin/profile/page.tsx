@@ -1,6 +1,6 @@
 'use client';
 
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { Button } from '@/components/ui/button';
 import {
   Loader2,
@@ -57,7 +57,7 @@ export default function AdminProfilePage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <Topbar
+        <PageTopbar
           title="Settings"
           subtitle="Manage your account settings and preferences"
         />
@@ -78,7 +78,7 @@ export default function AdminProfilePage() {
   if (isError || !profile) {
     return (
       <div className="min-h-screen bg-background">
-        <Topbar
+        <PageTopbar
           title="Settings"
           subtitle="Manage your account settings and preferences"
         />
@@ -109,7 +109,7 @@ export default function AdminProfilePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar
+      <PageTopbar
         title="Settings"
         subtitle="Manage your account settings and preferences"
       />

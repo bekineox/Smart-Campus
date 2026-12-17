@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -276,7 +276,7 @@ export default function DepartmentDashboardPage() {
   return (
     <div className="min-h-screen print:bg-white">
       <div className="print:hidden">
-        <Topbar />
+        <PageTopbar />
       </div>
       <PageContainer>
         <div className="space-y-5 print:hidden">

@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { fetchWithAuth } from '@/lib/api';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -336,7 +336,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar
+      <PageTopbar
         title="Preventive Maintenance"
         subtitle="Detect recurring failures and schedule proactive inspections"
       />

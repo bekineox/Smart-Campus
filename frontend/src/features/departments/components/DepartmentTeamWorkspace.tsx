@@ -24,7 +24,7 @@ import {
   type LoadLevel,
   type StaffWorkloadMember,
 } from '@/features/departments/utils/staff-workload';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -226,7 +226,7 @@ export function DepartmentTeamWorkspace() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Team & Workload" subtitle="Monitor technician capacity and dispatch work" />
+      <PageTopbar title="Team & Workload" subtitle="Monitor technician capacity and dispatch work" />
       <PageContainer>
         <PageHeader>
           <div>

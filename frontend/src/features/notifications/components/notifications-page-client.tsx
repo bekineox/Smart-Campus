@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight, Bell, Check, CheckCheck, Clock, Trash2 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -280,7 +280,7 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Notifications" />
+      <PageTopbar title="Notifications" />
 
       <PageContainer size="narrow">
         <PageHeader>

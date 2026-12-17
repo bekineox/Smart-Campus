@@ -16,7 +16,7 @@ import {
 import { fetchWithAuth } from '@/lib/api';
 import { downloadCsv, getCsvDateStamp, type CsvCell } from '@/lib/csv';
 import { formatRelativeTime } from '@/lib/utils';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -356,7 +356,7 @@ export function AuditLogsExplorer() {
 
   return (
     <div className="min-h-screen">
-      <Topbar
+      <PageTopbar
         title="Audit Log Explorer"
         subtitle="System governance, security events, and change history"
       />

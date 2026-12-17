@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import Sidebar from '@/components/layout/sidebar';
+import Topbar from '@/components/layout/topbar';
+import {
+  PortalTopbarProvider,
+  usePortalTopbarHeader,
+} from '@/components/layout/portal-topbar-context';
 import {
   useSidebar,
   SIDEBAR_WIDTH,
@@ -37,6 +42,12 @@ interface PortalShellProps {
 
 function isRoleAllowed(role: string, required: PortalRole | ReadonlyArray<PortalRole>): boolean {
   return Array.isArray(required) ? required.includes(role as PortalRole) : role === required;
+}
+
+/** Single persistent portal topbar; reads title/subtitle registered by the active page. */
+function PortalShellTopbar() {
+  const { title, subtitle } = usePortalTopbarHeader();
+  return <Topbar title={title} subtitle={subtitle} />;
 }
 
 /**
@@ -166,20 +177,23 @@ export function PortalShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <Sidebar />
-      <main
-        className="min-w-0 flex-1 transition-[margin-left] duration-200 ease-[var(--ease-fluent)] md:pt-1.5 md:pr-1.5 print:!m-0 print:!p-0"
-        style={{ marginLeft }}
-      >
-        <div className="min-h-screen bg-[#FAFAFB] dark:bg-[#0D0D12] md:min-h-[calc(100vh-0.375rem)] md:rounded-tl-xl md:rounded-tr-lg md:border-t md:border-r md:border-l md:border-border md:shadow-[inset_0_1px_0_var(--specular-edge)] print:border-0 print:bg-white">
-          {maxWidth ? (
-            <div className="mx-auto w-full max-w-[1440px]">{content}</div>
-          ) : (
-            content
-          )}
-        </div>
-      </main>
-    </div>
+    <PortalTopbarProvider>
+      <div className="flex min-h-screen bg-background">
+        <Sidebar />
+        <main
+          className="min-w-0 flex-1 transition-[margin-left] duration-200 ease-[var(--ease-fluent)] md:pt-1.5 md:pr-1.5 print:!m-0 print:!p-0"
+          style={{ marginLeft }}
+        >
+          <div className="min-h-screen bg-[#FAFAFB] dark:bg-[#0D0D12] md:min-h-[calc(100vh-0.375rem)] md:rounded-tl-xl md:rounded-tr-lg md:border-t md:border-r md:border-l md:border-border md:shadow-[inset_0_1px_0_var(--specular-edge)] print:border-0 print:bg-white">
+            <PortalShellTopbar />
+            {maxWidth ? (
+              <div className="mx-auto w-full max-w-[1440px]">{content}</div>
+            ) : (
+              content
+            )}
+          </div>
+        </main>
+      </div>
+    </PortalTopbarProvider>
   );
 }

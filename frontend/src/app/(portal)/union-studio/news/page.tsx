@@ -14,7 +14,7 @@ import {
   Star,
   Trash2,
 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -346,7 +346,7 @@ export default function UnionStudioNewsPage() {
 
   return (
     <>
-      <Topbar
+      <PageTopbar
         title="Newsroom Dispatch"
         subtitle="Write official notices, union updates, and student feature stories"
       />

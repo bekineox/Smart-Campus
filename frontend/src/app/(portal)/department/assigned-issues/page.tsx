@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
 
@@ -16,7 +16,7 @@ export default function DepartmentAssignedIssuesRedirectPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Work Queue" />
+      <PageTopbar title="Work Queue" />
       <PageContainer>
         <p className="text-[13px] text-muted-foreground">
           Redirecting to your unified{' '}

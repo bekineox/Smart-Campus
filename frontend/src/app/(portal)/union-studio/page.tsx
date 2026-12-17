@@ -17,7 +17,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
@@ -212,7 +212,7 @@ export default function UnionStudioOverviewPage() {
 
   return (
     <>
-      <Topbar
+      <PageTopbar
         title="Union Studio"
         subtitle="Editorial control center for Arba Minch University Student Union"
       />

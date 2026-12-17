@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { ArrowRight, CalendarRange, Download } from 'lucide-react';
 import { downloadCsv, getCsvDateStamp, type CsvCell } from '@/lib/csv';
 import { cn } from '@/lib/utils';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -122,7 +122,7 @@ export default function AnalyticsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar />
+      <PageTopbar />
       <PageContainer className="space-y-6">
         <PageHeader variant="banner">
           <div>

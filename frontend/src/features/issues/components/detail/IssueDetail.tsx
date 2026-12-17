@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Hand, Loader2 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PageContainer } from '@/components/layout/page-container';
@@ -159,7 +159,7 @@ export function IssueDetail({
   if (!issue) {
     return (
       <div className="min-h-screen bg-background">
-        <Topbar />
+        <PageTopbar />
         <PageContainer>
           <div className="flex min-h-[60vh] items-center justify-center p-6">
             <p className="text-lg font-semibold text-foreground">Issue not found</p>
@@ -193,7 +193,7 @@ export function IssueDetail({
   return (
     <div className="min-h-screen bg-background print:bg-white">
       <div className="print:hidden">
-        <Topbar />
+        <PageTopbar />
       </div>
       <PageContainer>
         <div className="space-y-6 print:hidden">

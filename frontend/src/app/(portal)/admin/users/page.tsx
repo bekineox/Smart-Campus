@@ -28,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -440,7 +440,7 @@ export default function UsersAdminPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Platform Users" subtitle="User lifecycle, onboarding, and security controls" />
+      <PageTopbar title="Platform Users" subtitle="User lifecycle, onboarding, and security controls" />
       <PageContainer className="space-y-6">
         <PageHeader variant="banner">
           <div>

@@ -22,7 +22,7 @@ import { fetchWithAuth } from '@/lib/api';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { formatIssueTicketId } from '@/lib/design-system';
 import type { IssueBlockerInfo, StaffAvailability } from '@/shared';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -251,7 +251,7 @@ export default function AdminDepartmentWorkloadPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar
+      <PageTopbar
         title={dept ? `${dept.name} Workload` : 'Department Workload'}
         subtitle="Operational queue, SLA health, and technician capacity"
       />

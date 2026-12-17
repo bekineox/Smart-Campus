@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Pencil, Plus, Save, ShieldCheck, Trash2 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -168,7 +168,7 @@ export default function UnionStudioLeadershipPage() {
 
   return (
     <>
-      <Topbar
+      <PageTopbar
         title="Leadership Roster"
         subtitle="Manage All-Campus Student Union President (#1 at top of About Us) & Executive Cabinet portraits"
       />

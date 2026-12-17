@@ -6,7 +6,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { SecurityInfo } from '@/lib/types/security';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { Button } from '@/components/ui/button';
 import { Loader2, User, Check, X, Key, Monitor, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -238,7 +238,7 @@ export default function StudentProfilePage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <Topbar
+        <PageTopbar
           title="Settings"
           subtitle="Manage your account profile, change password, and security preferences."
         />
@@ -256,7 +256,7 @@ export default function StudentProfilePage() {
   if (isError || !profile) {
     return (
       <div className="min-h-screen bg-background">
-        <Topbar
+        <PageTopbar
           title="Settings"
           subtitle="Manage your account profile, change password, and security preferences."
         />
@@ -288,7 +288,7 @@ export default function StudentProfilePage() {
 
   return (
     <div className="min-h-screen bg-background pb-12">
-      <Topbar title="Settings" subtitle="Manage your account profile, change password, and security preferences." />
+      <PageTopbar title="Settings" subtitle="Manage your account profile, change password, and security preferences." />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Feedback Alerts */}

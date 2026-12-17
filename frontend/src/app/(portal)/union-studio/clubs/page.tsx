@@ -18,7 +18,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -539,7 +539,7 @@ export default function UnionStudioClubsPage() {
 
   return (
     <>
-      <Topbar
+      <PageTopbar
         title="Clubs & Proposals"
         subtitle="Manage all published clubs, registration status, Clubs President profile, and Excel exports"
       />

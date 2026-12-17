@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -89,7 +89,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen">
-      <Topbar />
+      <PageTopbar />
       <PageContainer>
         <PageHeader>
           <div>

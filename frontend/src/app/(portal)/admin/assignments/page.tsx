@@ -46,7 +46,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -346,7 +346,7 @@ function AssignmentsContent() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Routing & SLA" subtitle="Auto-routing rules, triage queue, and SLA escalation" />
+      <PageTopbar title="Routing & SLA" subtitle="Auto-routing rules, triage queue, and SLA escalation" />
       <PageContainer className="space-y-6">
         <PageHeader variant="banner">
           <div>
@@ -715,7 +715,7 @@ export default function AssignmentsPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background">
-          <Topbar title="Routing & SLA" />
+          <PageTopbar title="Routing & SLA" />
           <PageContainer>
             <TableSkeleton rows={6} columns={5} />
           </PageContainer>

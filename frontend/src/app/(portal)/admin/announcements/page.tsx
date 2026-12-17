@@ -27,7 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -275,7 +275,7 @@ export default function AnnouncementsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar />
+      <PageTopbar />
       <PageContainer className="space-y-6">
         <PageHeader variant="banner">
           <div>

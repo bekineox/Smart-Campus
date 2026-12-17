@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Loader2, Settings, User, X } from 'lucide-react';
 import { fetchWithAuth, clearAuth } from '@/lib/api';
 import type { SecurityInfo } from '@/lib/types/security';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -173,7 +173,7 @@ export default function StaffProfilePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar
+      <PageTopbar
         title="Profile & Settings"
         subtitle="Manage your staff account details, password, and session security."
       />

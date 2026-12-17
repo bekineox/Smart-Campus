@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Loader2, QrCode, Zap } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -29,7 +29,7 @@ function CreateIssueContent() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title="Report Issue" subtitle="Submit a new campus facility issue" />
+      <PageTopbar title="Report Issue" subtitle="Submit a new campus facility issue" />
 
       <PageContainer size="narrow">
         <PageHeader>
@@ -269,7 +269,7 @@ export default function CreateIssuePage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background">
-          <Topbar title="Report Issue" subtitle="Submit a new campus facility issue" />
+          <PageTopbar title="Report Issue" subtitle="Submit a new campus facility issue" />
           <PageContainer size="narrow">
             <div className="flex min-h-[40vh] items-center justify-center">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

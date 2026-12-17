@@ -12,7 +12,7 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -235,7 +235,7 @@ export default function UnionStudioOpportunitiesPage() {
 
   return (
     <>
-      <Topbar
+      <PageTopbar
         title="Scholarships & Inbox"
         subtitle="Publish grants & internships and process student union endorsement requests"
       />

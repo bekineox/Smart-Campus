@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PageHeader, PageHeaderHeading, PageHeaderDescription } from '@/components/layout/page-header';
 import { PageContainer } from '@/components/layout/page-container';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
 import { useToast } from '@/components/providers/toast-provider';
@@ -169,7 +169,7 @@ export default function DepartmentsAdminPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar />
+      <PageTopbar />
       <PageContainer className="space-y-6">
         <PageHeader variant="banner">
           <div>

@@ -28,7 +28,7 @@ import { CAMPUS_ZONE_PRESETS } from '@/features/issues/utils/building-watch';
 import { PaginationBar } from '@/components/ui/pagination-bar';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { formatIssueTicketId, type IssueLike } from '@/lib/design-system';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -447,7 +447,7 @@ function IssuesPageContent() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar />
+      <PageTopbar />
       <PageContainer>
         <PageHeader className="mb-6">
           <div className="space-y-1">
@@ -863,7 +863,7 @@ export default function AdminAllIssuesPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background">
-          <Topbar />
+          <PageTopbar />
           <PageContainer>
             <CardSkeletonList count={6} />
           </PageContainer>

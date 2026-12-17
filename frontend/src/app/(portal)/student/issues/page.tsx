@@ -8,7 +8,7 @@ import { PaginationBar } from '@/components/ui/pagination-bar';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
-import Topbar from '@/components/layout/topbar';
+import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
   PageHeader,
@@ -200,7 +200,7 @@ function AllIssuesPageContent() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Topbar title={pageTitle} subtitle={pageSubtitle} />
+      <PageTopbar title={pageTitle} subtitle={pageSubtitle} />
 
       <PageContainer size="narrow">
         <PageHeader>
@@ -347,7 +347,7 @@ export default function AllIssuesPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background">
-          <Topbar />
+          <PageTopbar />
           <PageContainer size="narrow">
             <CardSkeletonList count={4} columns="grid-cols-1" />
           </PageContainer>
