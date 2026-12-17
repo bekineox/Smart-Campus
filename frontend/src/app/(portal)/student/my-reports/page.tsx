@@ -39,7 +39,7 @@ import { useIssueFilters } from '@/features/issues/hooks/use-issue-filters';
 import { IssueFilterBar } from '@/features/issues/components/issue-filter-bar';
 import { dedupeSavedZones } from '@/features/issues/utils/building-watch';
 import { parseLocationHierarchy } from '@/features/issues/utils/field-route';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 
 type ReportTab = 'all' | 'active' | 'verification' | 'resolved';
 
@@ -191,12 +191,10 @@ function MyReportsPageContent() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
-            <Link href="/student/report-issue">
-              <Button>
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Report Issue
-              </Button>
-            </Link>
+            <ButtonLink href="/student/report-issue">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Report Issue
+            </ButtonLink>
           </PageHeaderActions>
         </PageHeader>
 
@@ -284,9 +282,7 @@ function MyReportsPageContent() {
             title="No reports yet"
             description="You haven't reported any issues yet. When you do, they will appear here."
             action={
-              <Link href="/student/report-issue">
-                <Button className="rounded-lg">Report an Issue</Button>
-              </Link>
+              <ButtonLink href="/student/report-issue" className="rounded-lg">Report an Issue</ButtonLink>
             }
           />
         ) : filteredReports.length === 0 ? (
@@ -398,15 +394,14 @@ function MyReportsPageContent() {
 
                         <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
                           {needsVerify ? (
-                            <Link href={href}>
-                              <Button
-                                size="sm"
-                                className="h-8 gap-1.5 text-[12px] font-semibold"
-                              >
-                                <ShieldCheck className="h-3.5 w-3.5" />
-                                Verify Fix
-                              </Button>
-                            </Link>
+                            <ButtonLink
+                              href={href}
+                              size="sm"
+                              className="h-8 gap-1.5 text-[12px] font-semibold"
+                            >
+                              <ShieldCheck className="h-3.5 w-3.5" />
+                              Verify Fix
+                            </ButtonLink>
                           ) : (
                             <Link
                               href={href}

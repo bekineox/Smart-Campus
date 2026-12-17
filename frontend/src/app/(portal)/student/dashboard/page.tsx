@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageTopbar from "@/components/layout/page-topbar";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { IssueCard } from "@/features/issues/components/issue-card";
@@ -102,17 +102,11 @@ export default function DashboardPage() {
               <QrCode className="h-3.5 w-3.5" />
               Scan Asset QR
             </Button>
-            <Link href="/student/issues">
-              <Button variant="outline" size="sm">
-                Browse Campus Issues
-              </Button>
-            </Link>
-            <Link href="/student/report-issue">
-              <Button size="sm">
-                <PlusCircle className="h-3.5 w-3.5" />
-                Report Issue
-              </Button>
-            </Link>
+            <ButtonLink href="/student/issues" variant="outline" size="sm">Browse Campus Issues</ButtonLink>
+            <ButtonLink href="/student/report-issue" size="sm">
+              <PlusCircle className="h-3.5 w-3.5" />
+              Report Issue
+            </ButtonLink>
           </PageHeaderActions>
         </PageHeader>
 
@@ -211,9 +205,7 @@ export default function DashboardPage() {
                 title="No recent issues reported"
                 description="Everything looks clear across campus. Submit a report if you spot a maintenance issue."
                 action={
-                  <Link href="/student/report-issue">
-                    <Button size="sm">Report an Issue</Button>
-                  </Link>
+                  <ButtonLink href="/student/report-issue" size="sm">Report an Issue</ButtonLink>
                 }
               />
             ) : (

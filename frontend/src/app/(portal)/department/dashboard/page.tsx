@@ -25,7 +25,7 @@ import {
   PageHeaderDescription,
   PageHeaderActions,
 } from '@/components/layout/page-header';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { KpiStrip, type KpiStripItem } from '@/features/dashboard/components/KpiStrip';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
@@ -318,24 +318,14 @@ export default function DepartmentDashboardPage() {
                 My Shift Run Sheet
               </Button>
               {isManager ? (
-                <Link href="/department/team">
-                  <Button variant="outline" size="sm">
-                    Team &amp; Workload
-                  </Button>
-                </Link>
+                <ButtonLink href="/department/team" variant="outline" size="sm">Team &amp; Workload</ButtonLink>
               ) : (
-                <Link href="/department/analytics">
-                  <Button variant="outline" size="sm">
-                    My Analytics
-                  </Button>
-                </Link>
+                <ButtonLink href="/department/analytics" variant="outline" size="sm">My Analytics</ButtonLink>
               )}
-              <Link href="/department/issues">
-                <Button size="sm">
-                  Open Work Queue
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Button>
-              </Link>
+              <ButtonLink href="/department/issues" size="sm">
+                Open Work Queue
+                <ArrowRight className="h-3.5 w-3.5" />
+              </ButtonLink>
             </PageHeaderActions>
           </PageHeader>
 
@@ -548,12 +538,15 @@ export default function DepartmentDashboardPage() {
                         </div>
                       </div>
 
-                      <Link href="/department/analytics" className="block pt-1">
-                        <Button variant="outline" size="sm" className="w-full">
-                          <ClipboardCheck className="h-3.5 w-3.5" />
-                          {isManager ? 'View Department Analytics' : 'View My Analytics'}
-                        </Button>
-                      </Link>
+                      <ButtonLink
+                        href="/department/analytics"
+                        variant="outline"
+                        size="sm"
+                        className="mt-1 w-full"
+                      >
+                        <ClipboardCheck className="h-3.5 w-3.5" />
+                        {isManager ? 'View Department Analytics' : 'View My Analytics'}
+                      </ButtonLink>
                     </>
                   )}
                 </CardContent>

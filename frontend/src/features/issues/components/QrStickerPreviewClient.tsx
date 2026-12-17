@@ -26,7 +26,7 @@ import {
   PageHeaderDescription,
   PageHeaderHeading,
 } from '@/components/layout/page-header';
-import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { parseQrScanParams } from '@/features/issues/utils/qr-location';
@@ -92,12 +92,15 @@ function QrStickerPreviewInner({ portal }: { portal: 'admin' | 'department' }) {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
-            <Link href={`${basePortalPath}/qr-stickers`}>
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to QR Stickers
-              </Button>
-            </Link>
+            <ButtonLink
+              href={`${basePortalPath}/qr-stickers`}
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to QR Stickers
+            </ButtonLink>
           </PageHeaderActions>
         </PageHeader>
 

@@ -4,7 +4,6 @@ import { Suspense, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ClipboardList, Download, Loader2, Play, Sparkles, UserCheck, Users, X } from 'lucide-react';
-import Link from 'next/link';
 import type { StaffAvailability } from '@/shared';
 import {
   buildBalancedAssignments,
@@ -24,7 +23,7 @@ import {
   PageHeaderHeading,
 } from '@/components/layout/page-header';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import {
   DepartmentQueueView,
   QueueViewToggle,
@@ -580,12 +579,15 @@ function DepartmentWorkQueueContent() {
               Export CSV
             </Button>
             {isManager && (
-              <Link href="/department/team">
-                <Button variant="outline" size="sm" className="h-9 gap-1.5">
-                  <Users className="h-3.5 w-3.5" />
-                  Team &amp; Workload
-                </Button>
-              </Link>
+              <ButtonLink
+                href="/department/team"
+                variant="outline"
+                size="sm"
+                className="h-9 gap-1.5"
+              >
+                <Users className="h-3.5 w-3.5" />
+                Team &amp; Workload
+              </ButtonLink>
             )}
             <QueueViewToggle value={viewMode} onChange={setViewMode} />
           </PageHeaderActions>

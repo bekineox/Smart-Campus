@@ -23,6 +23,23 @@ const eslintConfig = defineConfig([
       "@next/next/no-img-element": "off",
       "jsx-a11y/alt-text": "off",
       "react-hooks/exhaustive-deps": "off",
+
+      // Prevent invalid <a><button> nesting: navigation CTAs must use <ButtonLink>.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXElement[openingElement.name.name='Link'] > JSXElement[openingElement.name.name='Button']",
+          message:
+            "Do not nest <Button> inside <Link> (renders invalid <a><button>). Use <ButtonLink href=\"...\"> from '@/components/ui/button' instead.",
+        },
+        {
+          selector:
+            "JSXElement[openingElement.name.name='Link'] > JSXElement[openingElement.name.name='ButtonLink']",
+          message:
+            "<ButtonLink> already renders a <Link>. Do not nest it inside another <Link>.",
+        },
+      ],
     },
   },
   // Override default ignores of eslint-config-next.

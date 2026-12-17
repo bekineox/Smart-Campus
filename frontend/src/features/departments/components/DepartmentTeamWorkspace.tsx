@@ -32,7 +32,7 @@ import {
   PageHeaderDescription,
   PageHeaderHeading,
 } from '@/components/layout/page-header';
-import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
@@ -236,12 +236,15 @@ export function DepartmentTeamWorkspace() {
             </PageHeaderDescription>
           </div>
           <PageHeaderActions>
-            <Link href="/department/issues?tab=unassigned">
-              <Button variant="outline" size="sm" className="h-9 gap-1.5">
-                Dispatch Unassigned ({unassignedCount})
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+            <ButtonLink
+              href="/department/issues?tab=unassigned"
+              variant="outline"
+              size="sm"
+              className="h-9 gap-1.5"
+            >
+              Dispatch Unassigned ({unassignedCount})
+              <ArrowRight className="h-3.5 w-3.5" />
+            </ButtonLink>
           </PageHeaderActions>
         </PageHeader>
 
@@ -251,9 +254,7 @@ export function DepartmentTeamWorkspace() {
             title="Manager access required"
             description="Team workload management is available to department managers. View your personal tasks in the Work Queue."
             action={
-              <Link href="/department/issues">
-                <Button size="sm">Go to Work Queue</Button>
-              </Link>
+              <ButtonLink href="/department/issues" size="sm">Go to Work Queue</ButtonLink>
             }
           />
         ) : (

@@ -30,7 +30,7 @@ import {
   PageHeaderDescription,
   PageHeaderHeading,
 } from '@/components/layout/page-header';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
@@ -303,18 +303,19 @@ export default function AdminDepartmentWorkloadPage() {
                 </PageHeaderDescription>
               </div>
               <PageHeaderActions className="flex-wrap">
-                <Link href="/admin/assignments">
-                  <Button variant="outline" size="sm" className="h-9 gap-1.5">
-                    <Route className="h-3.5 w-3.5" />
-                    Routing Rules
-                  </Button>
-                </Link>
-                <Link href="/admin/users">
-                  <Button size="sm" className="h-9 gap-1.5">
-                    <Users className="h-3.5 w-3.5" />
-                    Manage Staff ({summary.staffCount})
-                  </Button>
-                </Link>
+                <ButtonLink
+                  href="/admin/assignments"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 gap-1.5"
+                >
+                  <Route className="h-3.5 w-3.5" />
+                  Routing Rules
+                </ButtonLink>
+                <ButtonLink href="/admin/users" size="sm" className="h-9 gap-1.5">
+                  <Users className="h-3.5 w-3.5" />
+                  Manage Staff ({summary.staffCount})
+                </ButtonLink>
               </PageHeaderActions>
             </PageHeader>
 

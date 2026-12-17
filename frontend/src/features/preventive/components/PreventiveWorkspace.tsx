@@ -30,7 +30,7 @@ import {
   PageHeaderDescription,
   PageHeaderHeading,
 } from '@/components/layout/page-header';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { TableSkeleton } from '@/components/ui/feedback/loading-state';
@@ -395,9 +395,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
             title="Manager access required"
             description="Preventive maintenance planning is restricted to department managers and campus administrators."
             action={
-              <Link href="/department/issues">
-                <Button size="sm">Back to Work Queue</Button>
-              </Link>
+              <ButtonLink href="/department/issues" size="sm">Back to Work Queue</ButtonLink>
             }
           />
         ) : (

@@ -26,7 +26,7 @@ import { SlaUrgencyBadge } from '@/features/issues/components/sla-urgency-badge'
 import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 
@@ -96,12 +96,15 @@ export function DashboardFieldRouteCard({
               My Shift Run Sheet
             </Button>
           )}
-          <Link href="/department/issues?view=route">
-            <Button variant="ghost" size="sm" className="h-8 gap-1 text-[12px] font-medium text-primary">
-              Route View
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+          <ButtonLink
+            href="/department/issues?view=route"
+            variant="ghost"
+            size="sm"
+            className="h-8 gap-1 text-[12px] font-medium text-primary"
+          >
+            Route View
+            <ArrowRight className="h-3.5 w-3.5" />
+          </ButtonLink>
         </div>
       </div>
 

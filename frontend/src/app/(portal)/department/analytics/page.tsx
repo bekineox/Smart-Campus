@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { ArrowLeft, Download } from 'lucide-react';
 import { downloadCsv, getCsvDateStamp, type CsvCell } from '@/lib/csv';
 import PageTopbar from '@/components/layout/page-topbar';
@@ -11,7 +10,7 @@ import {
   PageHeaderDescription,
   PageHeaderActions,
 } from '@/components/layout/page-header';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
 import { ErrorState } from '@/components/ui/feedback/error-state';
 
@@ -101,12 +100,10 @@ export default function DepartmentAnalyticsPage() {
               <Download className="h-3.5 w-3.5" />
               Export CSV
             </Button>
-            <Link href="/department/dashboard">
-              <Button variant="outline" className="h-9">
-                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                Back to Dashboard
-              </Button>
-            </Link>
+            <ButtonLink href="/department/dashboard" variant="outline" className="h-9">
+              <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+              Back to Dashboard
+            </ButtonLink>
           </PageHeaderActions>
         </PageHeader>
 

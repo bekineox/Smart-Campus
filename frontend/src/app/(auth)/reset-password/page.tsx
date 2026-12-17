@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { AuthShell } from '@/features/users/components/auth-shell';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/features/users/components/password-input';
@@ -74,9 +74,7 @@ function ResetPasswordContent() {
           <span>{successMsg}</span>
         </div>
 
-        <Link href="/login" className="block">
-          <Button className="h-9 w-full font-semibold">Back to Sign In</Button>
-        </Link>
+        <ButtonLink href="/login" className="h-9 w-full font-semibold">Back to Sign In</ButtonLink>
       </div>
     );
   }

@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Hash, User, Mail, Award, TrendingUp, FileText, CheckCircle2, ThumbsUp, ChevronRight, MapPin, Building2 } from 'lucide-react';
 import { SettingsCard } from '@/features/users/components/profile/SettingsCard';
 import { SavedCampusZonesPicker } from '@/features/issues/components/SavedCampusZonesPicker';
 import { ProfileIssue, statusConfig, categoryEmoji, getIssueUpvoteCount } from './constants';
 import { CAMPUS_IMPACT_SCORE_RULES } from '@/features/dashboard/utils/campus-impact';
-import Link from 'next/link';
 import type { AuthenticatedUser } from '@smart-campus/shared';
 
 interface GeneralTabProps {
@@ -249,11 +248,14 @@ export const GeneralTab = ({
       <div className="space-y-4 mb-8">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-bold text-foreground">My Recent Reports</h2>
-          <Link href="/student/my-reports">
-            <Button variant="ghost" size="sm" className="text-[13px] text-primary hover:underline hover:bg-transparent">
-              View All Reports <ChevronRight className="w-4 h-4 ml-0.5" />
-            </Button>
-          </Link>
+          <ButtonLink
+            href="/student/my-reports"
+            variant="ghost"
+            size="sm"
+            className="text-[13px] text-primary hover:underline hover:bg-transparent"
+          >
+            View All Reports <ChevronRight className="w-4 h-4 ml-0.5" />
+          </ButtonLink>
         </div>
 
         {reportsSubmitted === 0 ? (

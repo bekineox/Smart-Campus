@@ -8,7 +8,7 @@ import {
   Layers,
   ShieldAlert,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
@@ -105,17 +105,17 @@ export default function AdminDashboardPage() {
           </div>
 
           <PageHeaderActions>
-            <Link href="/admin/assignments">
-              <Button variant="outline" size="sm">
-                Assign Queue ({dashboard.unassigned ?? 0})
-              </Button>
-            </Link>
-            <Link href="/admin/analytics">
-              <Button size="sm">
-                View Analytics
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+            <ButtonLink
+              href="/admin/assignments"
+              variant="outline"
+              size="sm"
+            >
+              Assign Queue ({dashboard.unassigned ?? 0})
+            </ButtonLink>
+            <ButtonLink href="/admin/analytics" size="sm">
+              View Analytics
+              <ArrowRight className="h-3.5 w-3.5" />
+            </ButtonLink>
           </PageHeaderActions>
         </PageHeader>
 

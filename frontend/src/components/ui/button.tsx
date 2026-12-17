@@ -1,5 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
+import Link from "next/link"
+import type { ComponentProps } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -56,4 +58,31 @@ function Button({
   )
 }
 
-export { Button, buttonVariants }
+type ButtonLinkProps = Omit<ComponentProps<typeof Link>, "className"> &
+  VariantProps<typeof buttonVariants> & {
+    className?: string
+  }
+
+/**
+ * Anchor element styled as a button for navigation CTAs.
+ *
+ * Keeps native link semantics (screen readers announce "link", middle-click /
+ * open-in-new-tab work) while sharing the exact visual contract of `Button`.
+ * Never nest `<Button>` inside `<Link>` — that renders invalid `<a><button>`.
+ */
+function ButtonLink({
+  className,
+  variant = "default",
+  size = "default",
+  ...props
+}: ButtonLinkProps) {
+  return (
+    <Link
+      data-slot="button-link"
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
+}
+
+export { Button, ButtonLink, buttonVariants }

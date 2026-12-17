@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import type {
@@ -143,12 +143,15 @@ export function ChronicFaultAlertsCard({ portal, enabled }: ChronicFaultAlertsCa
             </div>
           </div>
 
-          <Link href={preventiveHref}>
-            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-card text-[12px]">
-              Manage Preventive Care
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+          <ButtonLink
+            href={preventiveHref}
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 bg-card text-[12px]"
+          >
+            Manage Preventive Care
+            <ArrowRight className="h-3.5 w-3.5" />
+          </ButtonLink>
         </div>
 
         <CardContent className="divide-y divide-border/60 p-0">

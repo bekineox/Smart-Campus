@@ -1,7 +1,6 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, Loader2, QrCode, Zap } from 'lucide-react';
 import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
@@ -11,7 +10,7 @@ import {
   PageHeaderDescription,
   PageHeaderHeading,
 } from '@/components/layout/page-header';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CreateIssueDetailsStep } from '@/features/issues/components/create/CreateIssueDetailsStep';
 import { CreateIssueLocationStep } from '@/features/issues/components/create/CreateIssueLocationStep';
@@ -62,12 +61,10 @@ function CreateIssueContent() {
                 15-Sec Quick Mode
               </Button>
             )}
-            <Link href="/student/dashboard">
-              <Button variant="outline" size="sm" className="gap-1.5">
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Dashboard
-              </Button>
-            </Link>
+            <ButtonLink href="/student/dashboard" variant="outline" size="sm" className="gap-1.5">
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Dashboard
+            </ButtonLink>
           </PageHeaderActions>
         </PageHeader>
 
@@ -206,11 +203,13 @@ function CreateIssueContent() {
                     Back
                   </Button>
                 ) : (
-                  <Link href="/student/dashboard">
-                    <Button type="button" variant="ghost" className="h-9 text-[13px]">
-                      Cancel
-                    </Button>
-                  </Link>
+                  <ButtonLink
+                    href="/student/dashboard"
+                    variant="ghost"
+                    className="h-9 text-[13px]"
+                  >
+                    Cancel
+                  </ButtonLink>
                 )}
 
                 {state.step < 3 ? (

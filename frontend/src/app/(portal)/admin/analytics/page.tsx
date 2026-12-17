@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { fetchWithAuth } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { ArrowRight, CalendarRange, Download } from 'lucide-react';
 import { downloadCsv, getCsvDateStamp, type CsvCell } from '@/lib/csv';
 import { cn } from '@/lib/utils';
@@ -16,7 +15,7 @@ import {
   PageHeaderDescription,
   PageHeaderActions,
 } from '@/components/layout/page-header';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
 import { ErrorState } from '@/components/ui/feedback/error-state';
 import { TopMetrics } from '@/features/dashboard/components/admin-analytics/TopMetrics';
@@ -145,17 +144,17 @@ export default function AnalyticsPage() {
               <Download className="h-3.5 w-3.5" />
               Export CSV
             </Button>
-            <Link href="/admin/dashboard">
-              <Button variant="outline" className="h-9">
-                Executive Dashboard
-              </Button>
-            </Link>
-            <Link href="/admin/issues">
-              <Button className="h-9">
-                Browse Issues
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-              </Button>
-            </Link>
+            <ButtonLink
+              href="/admin/dashboard"
+              variant="outline"
+              className="h-9"
+            >
+              Executive Dashboard
+            </ButtonLink>
+            <ButtonLink href="/admin/issues" className="h-9">
+              Browse Issues
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </ButtonLink>
           </PageHeaderActions>
         </PageHeader>
 
