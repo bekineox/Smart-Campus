@@ -153,7 +153,7 @@ export function TrackConcernsBoard() {
         {/* Summary Metrics */}
         <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
           <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
               Active Cases
             </span>
             <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
@@ -161,7 +161,7 @@ export function TrackConcernsBoard() {
             </p>
           </div>
           <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
               Verified Resolved
             </span>
             <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
@@ -169,7 +169,7 @@ export function TrackConcernsBoard() {
             </p>
           </div>
           <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
               Median Response
             </span>
             <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
@@ -177,7 +177,7 @@ export function TrackConcernsBoard() {
             </p>
           </div>
           <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
               Dispatch Units
             </span>
             <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
@@ -193,7 +193,7 @@ export function TrackConcernsBoard() {
               <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                 {boardBlock.eyebrow}
               </span>
-              <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
+              <span className="rounded-md bg-white px-2 py-0.5 text-[12px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
                 {hasLiveData ? 'Live campus sync' : 'Representative log'}
               </span>
             </div>
@@ -320,11 +320,11 @@ export function TrackConcernsBoard() {
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
+                      <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
                         {issue.categoryLabel} · {issue.location}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] ${badge.classes}`}
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-semibold uppercase tracking-[0.6px] ${badge.classes}`}
                       >
                         <StatusIcon className="h-3 w-3" aria-hidden="true" />
                         <span>{badge.label}</span>
@@ -351,7 +351,7 @@ export function TrackConcernsBoard() {
             {/* Selected Case Timeline Inspector (5 cols) */}
             {inspectedIssue && (
               <aside className="rounded-md border border-[#E6E2DA] bg-white p-6 md:p-7 lg:col-span-5">
-                <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                   Case Inspector · {inspectedIssue.id}
                 </span>
                 <h3 className="mt-1.5 text-[24px] leading-[30px] font-medium text-[#142438]">
@@ -362,7 +362,7 @@ export function TrackConcernsBoard() {
                 </p>
 
                 <div className="mt-6 border-t border-[#E6E2DA] pt-5">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.9px] text-[#364B41]">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.9px] text-[#364B41]">
                     Resolution Stage
                   </span>
                   <ol className="mt-3 space-y-3">
@@ -373,7 +373,7 @@ export function TrackConcernsBoard() {
                         <li key={stageLabel} className="flex items-center gap-3 text-[14px]">
                           <span
                             aria-hidden="true"
-                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
                               reached
                                 ? 'bg-[#142438] text-[#B98256]'
                                 : 'border border-[#E6E2DA] text-[#667085]'

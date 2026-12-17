@@ -153,7 +153,7 @@ export function RepresentationSection({
                 <span className="h-1.5 w-1.5 rounded-full bg-[#B98256]" aria-hidden="true" />
                 Student Council · Campus Care
               </span>
-              <span className="truncate font-mono text-[10.5px] uppercase tracking-wider text-[#83542C]">
+              <span className="truncate font-mono text-[12px] uppercase tracking-wider text-[#83542C]">
                 Direct Advocacy
               </span>
             </figcaption>
@@ -162,10 +162,10 @@ export function RepresentationSection({
 
         <motion.div variants={fadeUp} className="order-1 flex flex-col gap-5 lg:order-2 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#364B41]">
+            <span className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[#364B41]">
               {repBlock.eyebrow}
             </span>
-            <span className="rounded-md border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-[#364B41]">
+            <span className="rounded-md border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 font-mono text-[12px] font-medium tabular-nums text-[#364B41]">
               {resolvedIssuesCount} resolved · {openIssuesCount} active Campus Care cases
             </span>
           </div>

@@ -43,7 +43,7 @@ export function AffectedAreasBreakdown({
           >
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{item.label}</span>
-            <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[11px] font-bold text-primary">
+            <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[12px] font-bold text-primary">
               {item.count}
             </span>
           </div>

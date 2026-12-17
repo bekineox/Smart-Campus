@@ -140,7 +140,7 @@ export function ShiftHandoffDialog({
                 <DialogPrimitive.Title className="text-[16px] font-bold text-foreground">
                   Clocking Off Duty — Shift Handoff
                 </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="mt-0.5 text-[12.5px] text-muted-foreground">
+                <DialogPrimitive.Description className="mt-0.5 text-[13px] text-muted-foreground">
                   You still have{' '}
                   <strong className="font-semibold text-foreground tabular-nums">
                     {openTickets.length}
@@ -185,7 +185,7 @@ export function ShiftHandoffDialog({
                       <p className="text-[13px] font-semibold text-foreground">
                         Transfer to Teammate
                       </p>
-                      <p className="text-[11.5px] text-muted-foreground">
+                      <p className="text-[12px] text-muted-foreground">
                         {teammates.length === 0
                           ? 'No other active teammates available in your department.'
                           : 'Reassign selected tickets or assisting crew roles to an available teammate or manager.'}
@@ -204,7 +204,7 @@ export function ShiftHandoffDialog({
                         value={targetStaffId}
                         disabled={isSubmitting}
                         onChange={(e) => setTargetStaffId(e.target.value)}
-                        className="h-9 w-full rounded-lg border border-input bg-card px-3 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                        className="h-9 w-full rounded-lg border border-input bg-card px-3 text-[13px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
                       >
                         <option value="">Choose a teammate...</option>
                         {teammates.map((member) => (
@@ -234,7 +234,7 @@ export function ShiftHandoffDialog({
                       <p className="text-[13px] font-semibold text-foreground">
                         Release to Department Queue
                       </p>
-                      <p className="text-[11.5px] text-muted-foreground">
+                      <p className="text-[12px] text-muted-foreground">
                         Unassign yourself so managers or on-shift technicians can pick these up immediately.
                       </p>
                     </div>
@@ -256,7 +256,7 @@ export function ShiftHandoffDialog({
                       <p className="text-[13px] font-semibold text-foreground">
                         Keep Assigned &amp; Clock Off Duty
                       </p>
-                      <p className="text-[11.5px] text-muted-foreground">
+                      <p className="text-[12px] text-muted-foreground">
                         Remain lead technician (notifies department managers with your shift note).
                       </p>
                     </div>
@@ -301,23 +301,23 @@ export function ShiftHandoffDialog({
                         )}
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                            <span className="font-mono text-[12px] font-semibold text-muted-foreground">
                               {ticketId}
                             </span>
-                            <PriorityBadge priority={ticket.priority} className="px-1.5 py-0 text-[10px]" />
-                            <StatusBadge status={ticket.status} className="px-1.5 py-0 text-[10px]" />
+                            <PriorityBadge priority={ticket.priority} className="px-1.5 py-0 text-[12px]" />
+                            <StatusBadge status={ticket.status} className="px-1.5 py-0 text-[12px]" />
                             {ticket.assignmentRole === 'HELPER' ? (
-                              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[12px] font-semibold text-amber-700 dark:text-amber-300">
                                 Assisting
                               </span>
                             ) : ticket.assignmentRole === 'LEAD' ? (
-                              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                              <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[12px] font-semibold text-primary">
                                 Lead
                               </span>
                             ) : null}
                           </div>
                           <p className="truncate font-semibold text-foreground">{ticket.title}</p>
-                          <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                          <p className="flex items-center gap-1 truncate text-[12px] text-muted-foreground">
                             <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                             <span className="truncate">{ticket.location}</span>
                           </p>
@@ -330,7 +330,7 @@ export function ShiftHandoffDialog({
 
               {/* Brief Handoff Note */}
               <div className="space-y-1.5">
-                <Label htmlFor="shift-handoff-note" className="text-[12.5px] font-medium text-foreground">
+                <Label htmlFor="shift-handoff-note" className="text-[13px] font-medium text-foreground">
                   Brief Shift Handoff Note (Optional)
                 </Label>
                 <Textarea
@@ -341,15 +341,15 @@ export function ShiftHandoffDialog({
                   value={handoffNote}
                   onChange={(e) => setHandoffNote(e.target.value)}
                   placeholder="e.g. Isolated breaker in Lab 204; spare fuse requested from main store."
-                  className="resize-none text-[12.5px]"
+                  className="resize-none text-[13px]"
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[12px] text-muted-foreground">
                   Posted as an internal handoff note on the ticket timeline for your incoming team.
                 </p>
               </div>
 
               {errorMessage && (
-                <p role="alert" className="text-[12.5px] font-medium text-destructive">
+                <p role="alert" className="text-[13px] font-medium text-destructive">
                   {errorMessage}
                 </p>
               )}

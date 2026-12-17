@@ -30,10 +30,10 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
           <table className="w-full text-left border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-secondary-foreground font-semibold">
-                <th className="py-2.5 pl-3 pr-4 font-bold uppercase text-[11px] tracking-wider">Technician</th>
-                <th className="py-2.5 px-4 font-bold uppercase text-[11px] tracking-wider text-center">Resolved Issues</th>
-                <th className="py-2.5 px-4 font-bold uppercase text-[11px] tracking-wider text-center">First-Time Fix</th>
-                <th className="py-2.5 pl-4 pr-3 font-bold uppercase text-[11px] tracking-wider text-right">Satisfaction Score</th>
+                <th className="py-2.5 pl-3 pr-4 font-bold uppercase text-[12px] tracking-wider">Technician</th>
+                <th className="py-2.5 px-4 font-bold uppercase text-[12px] tracking-wider text-center">Resolved Issues</th>
+                <th className="py-2.5 px-4 font-bold uppercase text-[12px] tracking-wider text-center">First-Time Fix</th>
+                <th className="py-2.5 pl-4 pr-3 font-bold uppercase text-[12px] tracking-wider text-right">Satisfaction Score</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
@@ -50,7 +50,7 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
                       <div className="inline-flex items-center gap-1.5">
                         <span className="font-semibold text-foreground">{tech.firstTimeFixRate}%</span>
                         {(tech.disputedCount ?? 0) > 0 && (
-                          <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300">
+                          <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[12px] font-semibold text-rose-700 dark:text-rose-300">
                             {tech.disputedCount} disputed
                           </span>
                         )}
@@ -72,7 +72,7 @@ export function TechnicianScoreboard({ data, isManager }: TechnicianScoreboardPr
                             />
                           ))}
                         </div>
-                        <span className="text-muted-foreground text-[11px] ml-1">
+                        <span className="text-muted-foreground text-[12px] ml-1">
                           ({tech.ratingsCount} reviews)
                         </span>
                       </div>

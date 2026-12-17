@@ -182,7 +182,7 @@ export function StudentProgressTracker({
               Live Resolution Progress
             </span>
             {isStaffOnSite && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300">
                 <UserCheck className="h-3 w-3" aria-hidden="true" />
                 Technician On Site
               </span>
@@ -191,7 +191,7 @@ export function StudentProgressTracker({
               <WorkBlockerBadge blocker={issue.blocker} compact />
             )}
           </div>
-          <p className="text-[12.5px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {isRejected
               ? 'This report was closed and is no longer active in the repair queue.'
               : hasBlocker
@@ -207,7 +207,7 @@ export function StudentProgressTracker({
         <div className="flex flex-col items-start gap-1 sm:items-end">
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold',
+              'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold',
               statusPillTone
             )}
           >
@@ -221,7 +221,7 @@ export function StudentProgressTracker({
             <span>{hasBlocker ? 'Progress Paused' : sla.statusText}</span>
           </span>
           {!isRejected && (
-            <span className="text-[11.5px] font-medium text-muted-foreground">
+            <span className="text-[12px] font-medium text-muted-foreground">
               Target resolution within {sla.targetLabel}
               {!isResolved && status !== 'VERIFICATION' ? ` · Due ${sla.dueLabel}` : ''}
             </span>
@@ -264,7 +264,7 @@ export function StudentProgressTracker({
                 <div className="flex items-center gap-2 lg:w-full lg:justify-between">
                   <span
                     className={cn(
-                      'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                      'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold',
                       isCompleted && 'bg-emerald-700 text-white',
                       isCurrent && 'bg-primary text-primary-foreground',
                       isPaused && 'bg-amber-700 text-white',
@@ -280,7 +280,7 @@ export function StudentProgressTracker({
                       index + 1
                     )}
                   </span>
-                  <span className="hidden text-[10px] font-medium uppercase tracking-wider text-muted-foreground lg:inline">
+                  <span className="hidden text-[12px] font-medium uppercase tracking-wider text-muted-foreground lg:inline">
                     Step {index + 1}
                   </span>
                 </div>
@@ -288,7 +288,7 @@ export function StudentProgressTracker({
                   <p className="text-[12px] font-semibold leading-tight text-foreground">
                     {step.label}
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
                     {step.caption}
                   </p>
                 </div>
@@ -301,7 +301,7 @@ export function StudentProgressTracker({
       {/* Target Resolution ETA Progress Bar */}
       {!isRejected && (
         <div className="space-y-1.5 rounded-lg border border-border/80 bg-secondary/25 px-3.5 py-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
             <span className="font-medium text-foreground">
               {sla.detailText}
             </span>
@@ -340,10 +340,10 @@ export function StudentProgressTracker({
             <p className="font-semibold">
               Paused: {blockerMeta.label}
             </p>
-            <p className="text-[11.5px] opacity-90">{blockerMeta.description}</p>
+            <p className="text-[12px] opacity-90">{blockerMeta.description}</p>
           </div>
           {issue.blocker.etaNote && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-amber-500/30 bg-background/80 px-2.5 py-1 text-[11.5px] font-medium text-foreground">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-amber-500/30 bg-background/80 px-2.5 py-1 text-[12px] font-medium text-foreground">
               <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               ETA: {issue.blocker.etaNote}
             </span>

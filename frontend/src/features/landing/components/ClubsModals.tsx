@@ -163,7 +163,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                   </h3>
                   <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[13px] tabular-nums text-[#223146]">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.8px] ${
                         org.status === 'selective'
                           ? 'bg-[#FFEDE3] text-[#83542C]'
                           : 'bg-[#DEF7E8] text-[#364B41]'
@@ -250,14 +250,14 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <h4 className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                       Student Registration Form
                     </h4>
-                    <span className="text-[11px] font-medium text-[#364B41]">Open Intake</span>
+                    <span className="text-[12px] font-medium text-[#364B41]">Open Intake</span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="join-student-name"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
                       >
                         Full Name *
                       </label>
@@ -275,7 +275,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <div>
                       <label
                         htmlFor="join-student-id"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
                       >
                         AMU Student ID *
                       </label>
@@ -295,7 +295,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <div>
                       <label
                         htmlFor="join-department"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
                       >
                         Department / Campus *
                       </label>
@@ -313,7 +313,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <div>
                       <label
                         htmlFor="join-year-level"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
                       >
                         Year Level
                       </label>
@@ -336,7 +336,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <div>
                       <label
                         htmlFor="join-phone"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
                       >
                         Phone Number (Optional)
                       </label>
@@ -352,7 +352,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                     <div>
                       <label
                         htmlFor="join-email"
-                        className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                        className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
                       >
                         AMU Email (Optional)
                       </label>
@@ -370,7 +370,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                   <div>
                     <label
                       htmlFor="join-interest-note"
-                      className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
+                      className="mb-1 block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#223146]"
                     >
                       Interest Note (Optional)
                     </label>

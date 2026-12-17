@@ -359,7 +359,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                 aria-label="Detection lookback window"
                 value={windowDays}
                 onChange={(e) => setWindowDays(Number(e.target.value))}
-                className="h-9 rounded-lg border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary"
+                className="h-9 rounded-lg border border-input bg-card px-2.5 text-[13px] font-medium text-foreground outline-none focus:border-primary"
               >
                 <option value={14}>Last 14 days</option>
                 <option value={30}>Last 30 days</option>
@@ -495,7 +495,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                     <p className="mt-2 text-[14px] font-semibold text-foreground">
                       No unhandled chronic faults in this window
                     </p>
-                    <p className="mt-1 text-[12.5px] text-muted-foreground">
+                    <p className="mt-1 text-[13px] text-muted-foreground">
                       Repeated failure patterns automatically appear here when the same campus asset breaks multiple times.
                     </p>
                   </CardContent>
@@ -511,16 +511,16 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span
-                                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${badge.className}`}
+                                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-semibold ${badge.className}`}
                                 >
                                   <AlertTriangle className="h-3 w-3" />
                                   {badge.label}
                                 </span>
-                                <span className="rounded bg-secondary px-1.5 py-0.5 text-[10.5px] font-semibold uppercase text-muted-foreground">
+                                <span className="rounded bg-secondary px-1.5 py-0.5 text-[12px] font-semibold uppercase text-muted-foreground">
                                   {alert.category}
                                 </span>
                                 {alert.departmentName && (
-                                  <span className="text-[11.5px] text-muted-foreground">
+                                  <span className="text-[12px] text-muted-foreground">
                                     · {alert.departmentName}
                                   </span>
                                 )}
@@ -534,7 +534,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                               <p className="text-base font-bold tabular-nums text-foreground">
                                 {alert.occurrences}×
                               </p>
-                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                              <p className="text-[12px] uppercase tracking-wider text-muted-foreground">
                                 in {alert.windowDays}d
                               </p>
                             </div>
@@ -556,7 +556,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                           </div>
 
                           <div className="space-y-1 rounded-lg border border-border/70 bg-secondary/20 p-2.5">
-                            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                               Triggering Incident History
                             </p>
                             <ul className="space-y-1 text-[12px]">
@@ -568,7 +568,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                   >
                                     {sample.title}
                                   </Link>
-                                  <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                                  <span className="shrink-0 text-[12px] tabular-nums text-muted-foreground">
                                     {formatDateLabel(sample.createdAt)}
                                   </span>
                                 </li>
@@ -649,7 +649,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                     <div className="overflow-x-auto">
                       <table className="w-full border-collapse text-left">
                         <thead>
-                          <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                          <tr className="border-b border-border bg-muted/40 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                             <th className="py-2.5 pl-5 pr-3">Inspection Plan</th>
                             <th className="px-3 py-2.5 whitespace-nowrap">Cadence</th>
                             <th className="px-3 py-2.5 whitespace-nowrap">Lead Technician</th>
@@ -669,7 +669,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                 <td className="py-3.5 pl-5 pr-3">
                                   <div className="min-w-[220px] space-y-0.5">
                                     <p className="font-medium text-foreground">{schedule.title}</p>
-                                    <p className="text-[11.5px] text-muted-foreground">
+                                    <p className="text-[12px] text-muted-foreground">
                                       {schedule.location} · {schedule.category}
                                       {schedule.department?.name ? ` · ${schedule.department.name}` : ''}
                                       {schedule.sourceIssueCount > 0
@@ -678,15 +678,15 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                     </p>
                                   </div>
                                 </td>
-                                <td className="px-3 py-3.5 whitespace-nowrap text-[12.5px] text-foreground">
+                                <td className="px-3 py-3.5 whitespace-nowrap text-[13px] text-foreground">
                                   Every {schedule.intervalDays}d
                                 </td>
-                                <td className="px-3 py-3.5 whitespace-nowrap text-[12.5px] text-foreground">
+                                <td className="px-3 py-3.5 whitespace-nowrap text-[13px] text-foreground">
                                   {schedule.assignedStaff?.name ?? (
                                     <span className="text-muted-foreground">Department queue</span>
                                   )}
                                 </td>
-                                <td className="px-3 py-3.5 whitespace-nowrap tabular-nums text-[12.5px]">
+                                <td className="px-3 py-3.5 whitespace-nowrap tabular-nums text-[13px]">
                                   <span
                                     className={
                                       dueSoon
@@ -697,14 +697,14 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                     {formatDateLabel(schedule.nextDueAt)}
                                   </span>
                                   {schedule.lastGeneratedAt && (
-                                    <span className="block text-[11px] text-muted-foreground">
+                                    <span className="block text-[12px] text-muted-foreground">
                                       Last run {formatDateLabel(schedule.lastGeneratedAt)}
                                     </span>
                                   )}
                                 </td>
                                 <td className="px-3 py-3.5 whitespace-nowrap">
                                   <span
-                                    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                                    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[12px] font-semibold ${
                                       schedule.status === 'ACTIVE'
                                         ? 'border-[var(--color-status-resolved-fg)]/20 bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]'
                                         : 'border-border bg-secondary text-muted-foreground'
@@ -721,7 +721,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                                       variant="outline"
                                       disabled={isRunning}
                                       onClick={() => runNowMutation.mutate(schedule.id)}
-                                      className="h-7 gap-1 px-2 text-[11.5px]"
+                                      className="h-7 gap-1 px-2 text-[12px]"
                                     >
                                       {isRunning ? (
                                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -814,7 +814,7 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                       >
                         <div className="min-w-0 space-y-0.5">
                           <p className="text-[13px] font-semibold text-foreground">{item.title}</p>
-                          <p className="text-[11.5px] text-muted-foreground">
+                          <p className="text-[12px] text-muted-foreground">
                             {item.location} · {item.category}
                             {item.department?.name ? ` · ${item.department.name}` : ''}
                             {item.sourceIssueCount > 0 ? ` · ${item.sourceIssueCount} incident(s)` : ''}

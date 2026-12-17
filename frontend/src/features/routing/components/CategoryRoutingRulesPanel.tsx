@@ -221,7 +221,7 @@ export function CategoryRoutingRulesPanel() {
           <div className="min-w-[180px] flex-1 space-y-1">
             <label
               htmlFor="new-routing-category"
-              className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+              className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Add Custom Category
             </label>
@@ -231,13 +231,13 @@ export function CategoryRoutingRulesPanel() {
               value={newCategoryName}
               maxLength={64}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              className="h-8 bg-card text-[12.5px]"
+              className="h-8 bg-card text-[13px]"
             />
           </div>
           <div className="min-w-[200px] space-y-1">
             <label
               htmlFor="new-routing-dept"
-              className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+              className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Target Department
             </label>
@@ -248,7 +248,7 @@ export function CategoryRoutingRulesPanel() {
                 setNewCategoryDeptId(e.target.value);
                 if (!e.target.value) setNewCategoryAutoAssign(false);
               }}
-              className="h-8 w-full rounded-lg border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary"
+              className="h-8 w-full rounded-lg border border-input bg-card px-2.5 text-[13px] font-medium text-foreground outline-none focus:border-primary"
             >
               <option value="">Manual Triage (Unassigned)</option>
               {departments.map((dept) => (
@@ -282,7 +282,7 @@ export function CategoryRoutingRulesPanel() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+              <tr className="border-b border-border bg-muted/40 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                 <th className="py-2.5 pl-5 pr-3">Issue Category</th>
                 <th className="px-3 py-2.5">Target Department</th>
                 <th className="px-3 py-2.5">Auto-Assign Mode</th>
@@ -303,7 +303,7 @@ export function CategoryRoutingRulesPanel() {
                   <tr key={rule.category} className="transition-colors hover:bg-[var(--surface-hover)]">
                     <td className="py-3.5 pl-5 pr-3 font-medium text-foreground">
                       <span>{getRoutingCategoryDisplay(rule.category)}</span>
-                      <span className="ml-2 font-mono text-[11px] text-muted-foreground">
+                      <span className="ml-2 font-mono text-[12px] text-muted-foreground">
                         {rule.category}
                       </span>
                     </td>
@@ -318,7 +318,7 @@ export function CategoryRoutingRulesPanel() {
                             setDraftAutoAssign((prev) => ({ ...prev, [rule.category]: false }));
                           }
                         }}
-                        className="h-8 w-56 rounded-lg border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary"
+                        className="h-8 w-56 rounded-lg border border-input bg-card px-2.5 text-[13px] font-medium text-foreground outline-none focus:border-primary"
                       >
                         <option value="">Manual Triage (Unassigned)</option>
                         {departments.map((dept) => (
@@ -329,7 +329,7 @@ export function CategoryRoutingRulesPanel() {
                       </select>
                     </td>
                     <td className="px-3 py-3.5">
-                      <label className="inline-flex cursor-pointer items-center gap-2 text-[12.5px]">
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-[13px]">
                         <input
                           type="checkbox"
                           checked={draftAuto}
@@ -349,7 +349,7 @@ export function CategoryRoutingRulesPanel() {
                     </td>
                     <td className="px-3 py-3.5">
                       <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${
+                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[12px] font-semibold ${
                           rule.isConfigured
                             ? 'border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]'
                             : 'border-border bg-secondary text-muted-foreground'

@@ -86,7 +86,7 @@ export function DepartmentWorkloadWidget({
                       </p>
                       <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                     </div>
-                    <div className="flex shrink-0 items-center gap-3 font-mono text-[11.5px] tabular-nums">
+                    <div className="flex shrink-0 items-center gap-3 font-mono text-[12px] tabular-nums">
                       <span className="text-muted-foreground">{dept.active} open</span>
                       <span className="font-semibold text-foreground">
                         {dept.resolved}/{dept.total} ({dept.resolutionRate}%)

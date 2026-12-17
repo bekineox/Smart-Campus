@@ -48,20 +48,20 @@ export function ProfileTab({
             <div>
               <CardTitle className="flex items-center gap-2 text-[17px] font-semibold text-foreground">
                 {profile?.name}
-                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-foreground">
+                <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-foreground">
                   <Shield className="h-3 w-3 text-primary" />
                   {isManager ? 'Department Manager' : 'Staff Technician'}
                 </span>
               </CardTitle>
-              <CardDescription className="mt-0.5 flex flex-wrap items-center gap-2 text-[12.5px]">
+              <CardDescription className="mt-0.5 flex flex-wrap items-center gap-2 text-[13px]">
                 <span>{profile?.department?.name || 'Unassigned'} Department</span>
                 {profile?.availability && (
-                  <span className="rounded-md border border-border bg-secondary/60 px-1.5 py-0.5 text-[11px] font-medium text-foreground">
+                  <span className="rounded-md border border-border bg-secondary/60 px-1.5 py-0.5 text-[12px] font-medium text-foreground">
                     {getAvailabilityLabel(profile.availability)}
                   </span>
                 )}
                 {profile?.specialty && (
-                  <span className="rounded-md border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-sky-300">
+                  <span className="rounded-md border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2 py-0.5 text-[12px] font-medium text-[var(--color-status-open-fg)] dark:border-primary/30 dark:bg-primary/15 dark:text-sky-300">
                     {profile.specialty}
                   </span>
                 )}
@@ -116,7 +116,7 @@ export function ProfileTab({
                 maxLength={80}
                 className="h-10"
               />
-              <p className="text-[11.5px] text-muted-foreground">
+              <p className="text-[12px] text-muted-foreground">
                 Shown in team rosters and dispatch pickers. Leave blank to clear.
               </p>
             </div>
@@ -154,7 +154,7 @@ export function ProfileTab({
         ) : (
           <dl className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-1">
-              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <dt className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <User className="h-3.5 w-3.5" />
                 Full Name
               </dt>
@@ -162,7 +162,7 @@ export function ProfileTab({
             </div>
 
             <div className="space-y-1">
-              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <dt className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <Mail className="h-3.5 w-3.5" />
                 Email Address
               </dt>
@@ -172,7 +172,7 @@ export function ProfileTab({
             </div>
 
             <div className="space-y-1">
-              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <dt className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <Building2 className="h-3.5 w-3.5" />
                 Department
               </dt>
@@ -182,7 +182,7 @@ export function ProfileTab({
             </div>
 
             <div className="space-y-1">
-              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <dt className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <Wrench className="h-3.5 w-3.5" />
                 Trade Specialty
               </dt>

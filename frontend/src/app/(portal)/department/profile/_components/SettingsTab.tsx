@@ -144,10 +144,10 @@ export function SettingsTab({
                           <Monitor className="w-4 h-4 text-muted-foreground" />
                           <div>
                             <span className="font-medium text-foreground block">{history.ipAddress || 'Unknown IP'}</span>
-                            <span className="text-[11px] text-muted-foreground block truncate max-w-xs">{history.userAgent || 'Web Browser'}</span>
+                            <span className="text-[12px] text-muted-foreground block truncate max-w-xs">{history.userAgent || 'Web Browser'}</span>
                           </div>
                         </div>
-                        <span className="text-[11px] font-medium text-muted-foreground">
+                        <span className="text-[12px] font-medium text-muted-foreground">
                           {new Date(history.timestamp).toLocaleString()}
                         </span>
                       </div>

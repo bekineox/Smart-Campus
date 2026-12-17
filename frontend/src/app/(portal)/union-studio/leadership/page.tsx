@@ -231,7 +231,7 @@ export default function UnionStudioLeadershipPage() {
                           className="h-12 w-10 shrink-0 rounded-md border border-border object-cover"
                         />
                         <div className="min-w-0">
-                          <span className="text-[11px] font-semibold uppercase text-primary">
+                          <span className="text-[12px] font-semibold uppercase text-primary">
                             #{leader.displayOrder} · {leader.campus}
                           </span>
                           <p className="truncate text-sm font-semibold text-foreground">

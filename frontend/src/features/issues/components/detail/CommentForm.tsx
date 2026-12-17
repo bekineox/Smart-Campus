@@ -283,7 +283,7 @@ export function CommentForm({
                 onClick={() => setIsInternal(false)}
                 disabled={isUploading || isSending}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-all',
+                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition-all',
                   !isInternal
                     ? 'bg-card text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -297,7 +297,7 @@ export function CommentForm({
                 onClick={() => setIsInternal(true)}
                 disabled={isUploading || isSending}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-all',
+                  'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition-all',
                   isInternal
                     ? 'bg-card text-amber-700 shadow-xs dark:text-amber-300'
                     : 'text-muted-foreground hover:text-foreground'
@@ -313,7 +313,7 @@ export function CommentForm({
               onClick={() => setShowTemplates((prev) => !prev)}
               aria-expanded={showTemplates}
               className={cn(
-                'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors',
+                'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors',
                 showTemplates
                   ? 'border-primary/40 bg-primary/10 text-primary'
                   : 'border-border bg-secondary/40 text-muted-foreground hover:text-foreground'
@@ -331,7 +331,7 @@ export function CommentForm({
 
           <span
             className={cn(
-              'text-[11px] font-medium',
+              'text-[12px] font-medium',
               isInternal ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'
             )}
           >
@@ -346,7 +346,7 @@ export function CommentForm({
           aria-label={isInternal ? 'Internal quick reply templates' : 'Public quick reply templates'}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
               {isInternal ? 'Internal Crew Presets' : 'Public Quick Updates'}
             </span>
@@ -355,7 +355,7 @@ export function CommentForm({
               role="switch"
               aria-checked={editBeforeSend}
               onClick={() => setEditBeforeSend((prev) => !prev)}
-              className="text-[10.5px] font-medium text-primary hover:underline"
+              className="text-[12px] font-medium text-primary hover:underline"
             >
               {editBeforeSend ? 'Mode: Insert to edit' : 'Mode: 1-tap send'}
             </button>
@@ -369,7 +369,7 @@ export function CommentForm({
                 onClick={() => handleQuickReply(tpl)}
                 title={tpl.message}
                 className={cn(
-                  'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:opacity-50',
+                  'rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors disabled:opacity-50',
                   isInternal
                     ? 'border-amber-500/30 bg-amber-500/5 text-amber-800 hover:bg-amber-500/15 dark:text-amber-300'
                     : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary'
@@ -420,19 +420,19 @@ export function CommentForm({
                   }}
                   onMouseEnter={() => setMentionIndex(idx)}
                   className={cn(
-                    'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
+                    'flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors',
                     selected
                       ? 'bg-primary/10 text-primary font-medium'
                       : 'text-foreground hover:bg-secondary/70'
                   )}
                 >
                   <span className="flex items-center gap-2 truncate">
-                    <span className="font-mono text-[11.5px] font-semibold text-primary">
+                    <span className="font-mono text-[12px] font-semibold text-primary">
                       @{candidate.handle}
                     </span>
                     <span className="truncate text-muted-foreground">{candidate.name}</span>
                   </span>
-                  <span className="shrink-0 rounded-full border border-border bg-secondary px-2 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground">
+                  <span className="shrink-0 rounded-full border border-border bg-secondary px-2 py-0.5 text-[12px] font-semibold uppercase text-muted-foreground">
                     {candidate.role}
                   </span>
                 </button>
@@ -448,7 +448,7 @@ export function CommentForm({
               className="h-12 w-12 rounded-md object-cover"
             />
             <div className="pr-1">
-              <p className="text-[11px] font-medium text-foreground">Photo ready</p>
+              <p className="text-[12px] font-medium text-foreground">Photo ready</p>
               <button
                 type="button"
                 onClick={() => {
@@ -458,7 +458,7 @@ export function CommentForm({
                     void (onRemoveUploadedImage ?? deleteCommentImage)(urlToRemove);
                   }
                 }}
-                className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-destructive hover:underline"
+                className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-destructive hover:underline"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
                 Remove
@@ -501,7 +501,7 @@ export function CommentForm({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 gap-1.5 px-2 text-[11.5px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+              className="h-7 gap-1.5 px-2 text-[12px] text-muted-foreground hover:bg-secondary hover:text-foreground"
               disabled={isUploading || isSending}
               onClick={() => fileInputRef.current?.click()}
               title="Attach photo (or paste / drag-and-drop)"
@@ -514,7 +514,7 @@ export function CommentForm({
               )}
               <span>{isUploading ? 'Uploading...' : 'Attach Photo'}</span>
             </Button>
-            <span className="hidden text-[10.5px] text-muted-foreground sm:inline">
+            <span className="hidden text-[12px] text-muted-foreground sm:inline">
               Enter to send · Shift+Enter new line
             </span>
           </div>

@@ -512,7 +512,7 @@ function IssuesPageContent() {
                   <span>{tab.label}</span>
                   <span
                     className={cn(
-                      'rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
+                      'rounded-full px-1.5 py-0.5 text-[12px] font-semibold tabular-nums',
                       isActive
                         ? 'bg-primary-foreground/20 text-primary-foreground'
                         : isAlert
@@ -637,7 +637,7 @@ function IssuesPageContent() {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                    <tr className="border-b border-border bg-muted/40 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       <th className="w-10 py-2.5 pl-4 pr-1">
                         <input
                           type="checkbox"
@@ -699,13 +699,13 @@ function IssuesPageContent() {
                               <CategoryIconBadge category={issue.category} size="sm" />
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                                  <span className="font-mono text-[12px] font-semibold text-muted-foreground">
                                     {ticketId}
                                   </span>
                                   {Boolean(issue.escalationCount && issue.escalationCount > 0) && (
                                     <Badge
                                       variant="outline"
-                                      className="h-4 border-rose-500/30 bg-rose-500/10 px-1.5 text-[10px] text-rose-700 dark:text-rose-300"
+                                      className="h-5 border-rose-500/30 bg-rose-500/10 px-1.5 text-[12px] leading-none text-rose-700 dark:text-rose-300"
                                     >
                                       Escalated ×{issue.escalationCount}
                                     </Badge>
@@ -717,7 +717,7 @@ function IssuesPageContent() {
                                 >
                                   {issue.title}
                                 </Link>
-                                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
                                   <span className="inline-flex items-center gap-1 truncate max-w-[200px]">
                                     <MapPin className="h-3 w-3 shrink-0" />
                                     {issue.location}
@@ -761,7 +761,7 @@ function IssuesPageContent() {
                           <td className="px-3 py-3 align-middle whitespace-nowrap">
                             <span
                               className={cn(
-                                'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+                                'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium',
                                 SLA_PILL_STYLES[sla.state]
                               )}
                               title={sla.detailText}

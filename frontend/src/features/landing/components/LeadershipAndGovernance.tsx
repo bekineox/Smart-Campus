@@ -144,7 +144,7 @@ export function AllCampusPresidentSection() {
                 </span>
               </span>
 
-              <span className="rounded-md border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.8px] text-[#364B41]">
+              <span className="rounded-md border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 text-[12px] font-medium uppercase tracking-[0.8px] text-[#364B41]">
                 Main · Chamo · Abaya · Kulfo · Sawla · Nech Sar
               </span>
             </div>
@@ -342,7 +342,7 @@ export function LeadershipAndGovernance({
                     {leader.initials}
                   </div>
                   <User className="mt-1 h-4 w-4 text-[#83542C]" aria-hidden="true" />
-                  <span className="text-[11px] font-medium uppercase tracking-[1px] text-[#223146]">
+                  <span className="text-[12px] font-medium uppercase tracking-[1px] text-[#223146]">
                     {leader.faculty}
                   </span>
                 </div>

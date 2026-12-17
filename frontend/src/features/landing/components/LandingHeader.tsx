@@ -212,7 +212,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
         }`}
       >
         {headerBlock.meta?.bannerEnabled && headerBlock.meta?.bannerText && (
-          <div className="bg-[#B98256] px-4 py-1.5 text-center font-mono text-[11.5px] font-semibold tracking-[0.3px] text-[#142438]">
+          <div className="bg-[#B98256] px-4 py-1.5 text-center font-mono text-[12px] font-semibold tracking-[0.3px] text-[#142438]">
             <Link
               href={headerBlock.meta.bannerHref || '/'}
               className="underline decoration-[#142438]/50 underline-offset-4 hover:decoration-[#142438]"
@@ -231,7 +231,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
               <span className="text-[15px] leading-5 font-semibold tracking-tight text-white">
                 {headerBlock.headline}
               </span>
-              <span className="font-mono text-[10px] leading-3.5 font-semibold uppercase tracking-[0.1em] text-[#F4F0E8]/80">
+              <span className="font-mono text-[12px] leading-3.5 font-semibold uppercase tracking-[0.1em] text-[#F4F0E8]/80">
                 {headerBlock.eyebrow}
               </span>
             </div>
@@ -445,7 +445,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                         key={item.label}
                         href={item.href}
                         onClick={() => setSearchOpen(false)}
-                        className="rounded-md border border-[#38485D] bg-[#223146] px-2.5 py-1 text-[12.5px] text-[#F4F0E8] transition-colors hover:border-[#B98256] hover:text-[#B98256]"
+                        className="rounded-md border border-[#38485D] bg-[#223146] px-2.5 py-1 text-[13px] text-[#F4F0E8] transition-colors hover:border-[#B98256] hover:text-[#B98256]"
                       >
                         {item.label}
                       </Link>
@@ -505,7 +505,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 >
                   Home
                 </Link>
-                <span className="px-2 pt-3 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#B98256]">
+                <span className="px-2 pt-3 font-mono text-[12px] font-semibold uppercase tracking-wider text-[#B98256]">
                   Community
                 </span>
                 <Link
@@ -551,7 +551,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                 >
                   Past Highlights
                 </Link>
-                <span className="px-2 pt-3 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#B98256]">
+                <span className="px-2 pt-3 font-mono text-[12px] font-semibold uppercase tracking-wider text-[#B98256]">
                   Student Services
                 </span>
                 <Link

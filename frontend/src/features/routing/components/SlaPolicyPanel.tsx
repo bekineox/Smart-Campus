@@ -204,7 +204,7 @@ export function SlaPolicyPanel() {
                 value={criticalHours}
                 onChange={(e) => setCriticalHours(Number(e.target.value) || 1)}
               />
-              <p className="text-[11px] text-muted-foreground">Default: 4h</p>
+              <p className="text-[12px] text-muted-foreground">Default: 4h</p>
             </div>
 
             <div className="space-y-1.5 rounded-lg border border-amber-500/20 bg-amber-500/[0.03] p-3.5">
@@ -219,7 +219,7 @@ export function SlaPolicyPanel() {
                 value={highHours}
                 onChange={(e) => setHighHours(Number(e.target.value) || 1)}
               />
-              <p className="text-[11px] text-muted-foreground">Default: 24h (1 day)</p>
+              <p className="text-[12px] text-muted-foreground">Default: 24h (1 day)</p>
             </div>
 
             <div className="space-y-1.5 rounded-lg border border-border bg-secondary/20 p-3.5">
@@ -234,7 +234,7 @@ export function SlaPolicyPanel() {
                 value={mediumHours}
                 onChange={(e) => setMediumHours(Number(e.target.value) || 1)}
               />
-              <p className="text-[11px] text-muted-foreground">Default: 72h (3 days)</p>
+              <p className="text-[12px] text-muted-foreground">Default: 72h (3 days)</p>
             </div>
 
             <div className="space-y-1.5 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] p-3.5">
@@ -249,7 +249,7 @@ export function SlaPolicyPanel() {
                 value={lowHours}
                 onChange={(e) => setLowHours(Number(e.target.value) || 1)}
               />
-              <p className="text-[11px] text-muted-foreground">Default: 168h (7 days)</p>
+              <p className="text-[12px] text-muted-foreground">Default: 168h (7 days)</p>
             </div>
           </div>
 
@@ -269,7 +269,7 @@ export function SlaPolicyPanel() {
                 value={verificationReminderHours}
                 onChange={(e) => setVerificationReminderHours(Math.max(0, Number(e.target.value) || 0))}
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[12px] text-muted-foreground">
                 Ping students when fixed issues sit in VERIFICATION longer than this (0 disables reminders).
               </p>
             </div>
@@ -289,7 +289,7 @@ export function SlaPolicyPanel() {
                 value={autoCloseVerificationHours}
                 onChange={(e) => setAutoCloseVerificationHours(Math.max(0, Number(e.target.value) || 0))}
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[12px] text-muted-foreground">
                 Auto-resolve VERIFICATION tickets after this window if the reporter does not dispute (0 disables auto-close).
               </p>
             </div>

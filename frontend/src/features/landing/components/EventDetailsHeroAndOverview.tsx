@@ -59,7 +59,7 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
                 <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#FFEDE3]">
                   {event.category}
                 </span>
-                <span className="rounded-md bg-[#DEF7E8] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+                <span className="rounded-md bg-[#DEF7E8] px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
                   {event.status}
                 </span>
               </div>

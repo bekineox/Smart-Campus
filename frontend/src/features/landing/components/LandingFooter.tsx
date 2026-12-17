@@ -44,7 +44,7 @@ export function LandingFooter() {
             </svg>
             <div>
               <p className="text-[15px] leading-5 font-semibold tracking-tight text-white">{footerBlock.headline}</p>
-              <p className="font-mono text-[10.5px] leading-4 font-semibold uppercase tracking-[0.08em] text-[#B98256]">
+              <p className="font-mono text-[12px] leading-4 font-semibold uppercase tracking-[0.08em] text-[#B98256]">
                 {footerBlock.eyebrow}
               </p>
             </div>
@@ -55,7 +55,7 @@ export function LandingFooter() {
         </div>
 
         <div className="flex flex-col gap-2 lg:col-span-2">
-          <h3 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
+          <h3 className="mb-1 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
             Navigation
           </h3>
           <Link href="/" className="text-[13.5px] text-[#F4F0E8]/80 transition-colors hover:text-white">
@@ -85,7 +85,7 @@ export function LandingFooter() {
         </div>
 
         <div className="flex flex-col gap-2 lg:col-span-3">
-          <h3 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
+          <h3 className="mb-1 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
             Student Services
           </h3>
           <Link href="/student/report-issue" className="text-[13.5px] text-[#F4F0E8]/80 transition-colors hover:text-white">
@@ -103,7 +103,7 @@ export function LandingFooter() {
         </div>
 
         <div className="flex flex-col gap-2 lg:col-span-3">
-          <h3 className="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
+          <h3 className="mb-1 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
             Contact
           </h3>
           <p className="text-[13.5px] leading-relaxed text-[#F4F0E8]/80">

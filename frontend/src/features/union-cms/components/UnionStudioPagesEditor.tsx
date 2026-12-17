@@ -423,7 +423,7 @@ export function UnionStudioPagesEditor({
                     ? `Page Sections (${scopedSections.length})`
                     : `Public Site Sections (${scopedSections.length})`}
                 </h2>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/40 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-secondary-foreground">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/40 px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-secondary-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
                   {scopedSavedCount} custom
                 </span>
@@ -518,7 +518,7 @@ export function UnionStudioPagesEditor({
                       </div>
                       <span
                         className={cn(
-                          'shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold uppercase',
+                          'shrink-0 rounded px-2 py-0.5 text-[12px] font-semibold uppercase',
                           isCustomized
                             ? isSelected
                               ? 'bg-white/20 text-white'
@@ -542,7 +542,7 @@ export function UnionStudioPagesEditor({
             <div className="rounded-lg border border-border bg-card p-6 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  <div className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-primary">
                     <span>{selectedDefault.pageKey}</span>
                     <span aria-hidden="true">·</span>
                     <span>{selectedDefault.sectionKey}</span>
@@ -565,7 +565,7 @@ export function UnionStudioPagesEditor({
                         aria-pressed={previewViewport === 'desktop'}
                         title="Desktop preview"
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                          'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium transition-colors cursor-pointer',
                           previewViewport === 'desktop'
                             ? 'bg-background text-foreground shadow-xs'
                             : 'text-muted-foreground hover:text-foreground',
@@ -580,7 +580,7 @@ export function UnionStudioPagesEditor({
                         aria-pressed={previewViewport === 'mobile'}
                         title="Mobile preview"
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                          'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium transition-colors cursor-pointer',
                           previewViewport === 'mobile'
                             ? 'bg-background text-foreground shadow-xs'
                             : 'text-muted-foreground hover:text-foreground',
@@ -653,7 +653,7 @@ export function UnionStudioPagesEditor({
                       previewViewport === 'mobile' ? 'max-w-[360px]' : 'w-full',
                     )}
                   >
-                    <div className="flex items-center justify-between border-b border-white/10 bg-[#0B1C30] px-3 py-1.5 text-[10px] text-[#F4F0E8]/70">
+                    <div className="flex items-center justify-between border-b border-white/10 bg-[#0B1C30] px-3 py-1.5 text-[12px] text-[#F4F0E8]/70">
                       <div className="flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-[#B98256]" />
                         <span className="font-mono truncate">
@@ -691,7 +691,7 @@ export function UnionStudioPagesEditor({
                         className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"
                       />
                       <div className="relative z-10 max-w-2xl space-y-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
-                        <span className="inline-block text-[10px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+                        <span className="inline-block text-[12px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                           LIVE PREVIEW · {form.eyebrow || selectedDefault.eyebrow}
                         </span>
                         <p className="text-xl leading-tight font-medium text-white sm:text-2xl">
@@ -704,12 +704,12 @@ export function UnionStudioPagesEditor({
                         )}
                         <div className="flex flex-wrap gap-2 pt-1">
                           {form.ctaLabel && (
-                            <span className="inline-flex items-center rounded-[2px] bg-[#B98256] px-3 py-1 text-[11px] font-medium text-foreground">
+                            <span className="inline-flex items-center rounded-[2px] bg-[#B98256] px-3 py-1 text-[12px] font-medium text-foreground">
                               {form.ctaLabel}
                             </span>
                           )}
                           {form.secondaryCtaLabel && (
-                            <span className="inline-flex items-center rounded-[2px] border border-[#F4F0E8]/60 px-3 py-1 text-[11px] font-medium text-white">
+                            <span className="inline-flex items-center rounded-[2px] border border-[#F4F0E8]/60 px-3 py-1 text-[12px] font-medium text-white">
                               {form.secondaryCtaLabel}
                             </span>
                           )}

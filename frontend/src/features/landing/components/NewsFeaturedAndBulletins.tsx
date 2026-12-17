@@ -115,7 +115,7 @@ export function NewsFeaturedAndBulletins() {
               <BellRing className="h-4 w-4 text-[#83542C]" aria-hidden="true" />
               <h3 className="text-[16px] font-semibold text-[#142438]">Official Campus Bulletins</h3>
             </div>
-            <span className="rounded-md bg-[#F4F0E8] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
+            <span className="rounded-md bg-[#F4F0E8] px-2 py-0.5 text-[12px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
               {hasLiveFeed ? 'Live feed' : 'Union desk'}
             </span>
           </div>
@@ -123,7 +123,7 @@ export function NewsFeaturedAndBulletins() {
           <div className="divide-y divide-[#E6E2DA]">
             {advisories.slice(0, 4).map((adv) => (
               <div key={adv.id} className="py-4 first:pt-1 last:pb-1">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.8px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-semibold uppercase tracking-[0.8px]">
                   <span className="text-[#83542C]">
                     {adv.departmentName || 'Student Welfare Office'}
                   </span>

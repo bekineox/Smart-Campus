@@ -224,7 +224,7 @@ function MyReportsPageContent() {
                     aria-selected={isSelected}
                     onClick={() => handleTabChange(tab.key)}
                     className={cn(
-                      'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                      'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
                       isSelected
                         ? 'bg-primary text-primary-foreground shadow-xs'
                         : 'border border-border bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
@@ -233,7 +233,7 @@ function MyReportsPageContent() {
                     <span>{tab.label}</span>
                     <span
                       className={cn(
-                        'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
+                        'rounded-full px-1.5 py-0.2 text-[12px] font-semibold tabular-nums',
                         isSelected
                           ? 'bg-primary-foreground/20 text-primary-foreground'
                           : tab.highlight
@@ -312,7 +312,7 @@ function MyReportsPageContent() {
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-border bg-secondary/35 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                       <th className="py-3 pl-5 pr-3">Issue</th>
                       <th className="px-3 py-3 whitespace-nowrap">Priority</th>
                       <th className="px-3 py-3 whitespace-nowrap">Status</th>
@@ -342,11 +342,11 @@ function MyReportsPageContent() {
                             <CategoryIconBadge category={issue.category} size="sm" />
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                                <span className="font-mono text-[12px] font-semibold text-muted-foreground">
                                   {formatIssueTicketId(issue.id, issue.category)}
                                 </span>
                                 {needsVerify && (
-                                  <span className="rounded-md bg-[var(--color-status-verification)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-sky-300">
+                                  <span className="rounded-md bg-[var(--color-status-verification)] px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-[var(--color-status-verification-fg)] dark:bg-teal-500/20 dark:text-sky-300">
                                     Verify Fix
                                   </span>
                                 )}
@@ -369,7 +369,7 @@ function MyReportsPageContent() {
                           <StatusBadge status={issue.status} />
                         </td>
 
-                        <td className="px-3 py-3.5 text-[12.5px] text-muted-foreground whitespace-nowrap">
+                        <td className="px-3 py-3.5 text-[13px] text-muted-foreground whitespace-nowrap">
                           {issue.assignedDepartment?.name ?? 'Pending Routing'}
                         </td>
 
@@ -384,7 +384,7 @@ function MyReportsPageContent() {
                           )}
                         </td>
 
-                        <td className="px-3 py-3.5 font-mono text-[11.5px] text-muted-foreground whitespace-nowrap tabular-nums">
+                        <td className="px-3 py-3.5 font-mono text-[12px] text-muted-foreground whitespace-nowrap tabular-nums">
                           {new Date(issue.createdAt).toLocaleDateString(undefined, {
                             year: 'numeric',
                             month: 'short',

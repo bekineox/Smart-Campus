@@ -72,7 +72,7 @@ export function DuplicateCandidatesList({
                     )}
                   </div>
                   <p className="text-[12px] text-muted-foreground">{candidate.location}</p>
-                  <p className="text-[11px] font-medium text-muted-foreground">
+                  <p className="text-[12px] font-medium text-muted-foreground">
                     {(candidate.duplicateReasons ?? []).join(' • ')}
                     {candidate.distanceMeters != null ? ` • ${candidate.distanceMeters}m away` : ''}
                     {typeof candidate.supportVotesCount === 'number'
@@ -84,7 +84,7 @@ export function DuplicateCandidatesList({
                   </p>
                 </div>
 
-                <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
+                <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[12px] font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                   {candidate.duplicateScore}% match
                 </span>
               </div>
@@ -124,7 +124,7 @@ export function DuplicateCandidatesList({
         })}
       </div>
 
-      <p className="text-[11.5px] text-muted-foreground">
+      <p className="text-[12px] text-muted-foreground">
         Different problem or separate location? Continue attaching optional photos and submit below.
       </p>
     </div>

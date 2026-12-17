@@ -478,7 +478,7 @@ export default function UsersAdminPage() {
                   type="button"
                   onClick={() => setRoleFilter(tab.key)}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
                     roleFilter === tab.key
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
@@ -487,7 +487,7 @@ export default function UsersAdminPage() {
                   <span>{tab.label}</span>
                   <span
                     className={cn(
-                      'rounded px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none',
+                      'rounded px-1.5 py-0.5 text-[12px] font-semibold tabular-nums leading-none',
                       roleFilter === tab.key
                         ? 'bg-primary-foreground/20 text-primary-foreground'
                         : tab.alert
@@ -583,16 +583,16 @@ export default function UsersAdminPage() {
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-semibold text-foreground">{user.name}</span>
                               {isSuspended ? (
-                                <span className="rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300">
+                                <span className="rounded border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[12px] font-semibold text-rose-700 dark:text-rose-300">
                                   Suspended
                                 </span>
                               ) : (
-                                <span className="rounded border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-1.5 py-0.5 text-[10.5px] font-semibold text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                <span className="rounded border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-1.5 py-0.5 text-[12px] font-semibold text-[var(--color-status-open-fg)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                                   Active
                                 </span>
                               )}
                               {isSelf && (
-                                <span className="rounded-full bg-muted/40 px-2 py-0.5 text-[10px] font-semibold text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-sky-300">
+                                <span className="rounded-full bg-muted/40 px-2 py-0.5 text-[12px] font-semibold text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-sky-300">
                                   You
                                 </span>
                               )}
@@ -621,7 +621,7 @@ export default function UsersAdminPage() {
                                 className="h-8 w-48 text-[12px]"
                               />
                               {editNewPassword.length > 0 && editNewPassword.length < 8 && (
-                                <p className="text-[10.5px] font-medium text-destructive">
+                                <p className="text-[12px] font-medium text-destructive">
                                   Min 8 characters for password reset.
                                 </p>
                               )}
@@ -629,7 +629,7 @@ export default function UsersAdminPage() {
                           ) : (
                             <>
                               <p className="text-muted-foreground">{user.email}</p>
-                              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              <p className="mt-0.5 text-[12px] text-muted-foreground">
                                 {sessionCount} active session{sessionCount === 1 ? '' : 's'}
                               </p>
                             </>
@@ -654,7 +654,7 @@ export default function UsersAdminPage() {
                             </Select>
                           ) : (
                             <span
-                              className={`rounded border px-2 py-0.5 text-[11px] font-bold tracking-wide ${
+                              className={`rounded border px-2 py-0.5 text-[12px] font-bold tracking-wide ${
                                 user.role === 'ADMIN'
                                   ? 'border-rose-500/20 bg-rose-500/10 text-rose-600 dark:text-rose-400'
                                   : user.role === 'STAFF'
@@ -689,7 +689,7 @@ export default function UsersAdminPage() {
                                 </SelectContent>
                               </Select>
                               {editRole === 'STAFF' && !editDeptId && (
-                                <p className="text-[10.5px] font-medium text-amber-700 dark:text-amber-300">
+                                <p className="text-[12px] font-medium text-amber-700 dark:text-amber-300">
                                   Select an operational department to save Staff role.
                                 </p>
                               )}
@@ -717,7 +717,7 @@ export default function UsersAdminPage() {
                                     onChange={(e) => setEditSpecialty(e.target.value)}
                                     className="h-8 w-44 text-[12px]"
                                   />
-                                  <label className="mt-0.5 flex cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-foreground">
+                                  <label className="mt-0.5 flex cursor-pointer items-center gap-1.5 text-[12px] font-semibold text-foreground">
                                     <input
                                       type="checkbox"
                                       checked={editIsManager}
@@ -734,13 +734,13 @@ export default function UsersAdminPage() {
                               <span className="font-medium text-muted-foreground">
                                 {user.department?.name || '—'}
                                 {user.role === 'STAFF' && user.isManager && (
-                                  <span className="ml-1.5 rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                                  <span className="ml-1.5 rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[12px] font-bold text-amber-700 dark:text-amber-300">
                                     Manager
                                   </span>
                                 )}
                               </span>
                               {user.role === 'STAFF' && (
-                                <p className="text-[11px] text-muted-foreground">
+                                <p className="text-[12px] text-muted-foreground">
                                   Shift: {getAvailabilityLabel(user.availability)}
                                   {user.specialty ? ` · ${user.specialty}` : ''}
                                 </p>
@@ -761,7 +761,7 @@ export default function UsersAdminPage() {
                                   (editNewPassword.length > 0 && editNewPassword.length < 8)
                                 }
                                 onClick={() => handleSave(user)}
-                                className="h-8 px-3 text-[11px] font-semibold"
+                                className="h-8 px-3 text-[12px] font-semibold"
                               >
                                 {isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Save'}
                               </Button>
@@ -772,7 +772,7 @@ export default function UsersAdminPage() {
                                   setEditingUserId(null);
                                   setEditNewPassword('');
                                 }}
-                                className="h-8 px-3 text-[11px]"
+                                className="h-8 px-3 text-[12px]"
                               >
                                 Cancel
                               </Button>
@@ -783,7 +783,7 @@ export default function UsersAdminPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => startEditing(user)}
-                                className="h-8 gap-1 px-2.5 text-[11px] font-semibold"
+                                className="h-8 gap-1 px-2.5 text-[12px] font-semibold"
                               >
                                 <Edit2 className="h-3 w-3" />
                                 Edit
@@ -794,7 +794,7 @@ export default function UsersAdminPage() {
                                 disabled={revokeSessionsMutation.isPending}
                                 onClick={() => setPendingRevokeUser(user)}
                                 title="Force sign out across all devices"
-                                className="h-8 gap-1 px-2.5 text-[11px] font-semibold"
+                                className="h-8 gap-1 px-2.5 text-[12px] font-semibold"
                               >
                                 <LogOut className="h-3 w-3" />
                                 Force Logout
@@ -807,7 +807,7 @@ export default function UsersAdminPage() {
                                   onClick={() =>
                                     updateUserMutation.mutate({ userId: user.id, isActive: true })
                                   }
-                                  className="h-8 gap-1 border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 text-[11px] font-semibold text-[var(--color-status-open-fg)] hover:bg-[var(--surface-hover)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                                  className="h-8 gap-1 border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 text-[12px] font-semibold text-[var(--color-status-open-fg)] hover:bg-[var(--surface-hover)] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
                                 >
                                   <CheckCircle2 className="h-3 w-3" />
                                   Reactivate
@@ -823,7 +823,7 @@ export default function UsersAdminPage() {
                                       ? 'You cannot suspend your own account'
                                       : 'Suspend account access'
                                   }
-                                  className="h-8 gap-1 border-rose-500/30 bg-rose-500/5 px-2.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-500/15 dark:text-rose-300"
+                                  className="h-8 gap-1 border-rose-500/30 bg-rose-500/5 px-2.5 text-[12px] font-semibold text-rose-700 hover:bg-rose-500/15 dark:text-rose-300"
                                 >
                                   <Ban className="h-3 w-3" />
                                   Suspend

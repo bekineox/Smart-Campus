@@ -52,20 +52,20 @@ export function RecentIssueRow({
       <div className="pointer-events-none relative z-10 min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex min-w-0 items-baseline gap-2">
-            <span className="shrink-0 font-mono text-[11px] font-medium text-muted-foreground">
+            <span className="shrink-0 font-mono text-[12px] font-medium text-muted-foreground">
               {ticketId}
             </span>
             <p className="truncate text-[13px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
               {issue.title}
             </p>
           </div>
-          <span className="shrink-0 pt-0.5 font-mono text-[11px] font-medium whitespace-nowrap tabular-nums text-muted-foreground">
+          <span className="shrink-0 pt-0.5 font-mono text-[12px] font-medium whitespace-nowrap tabular-nums text-muted-foreground">
             {formatRelativeTime(issue.createdAt)}
           </span>
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-          <StatusBadge status={issue.status} className="px-1.5 py-0.5 text-[10px]" />
-          <PriorityBadge priority={issue.priority} className="px-1.5 py-0.5 text-[10px]" />
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] text-muted-foreground">
+          <StatusBadge status={issue.status} className="px-1.5 py-0.5 text-[12px]" />
+          <PriorityBadge priority={issue.priority} className="px-1.5 py-0.5 text-[12px]" />
           <span className="inline-flex items-center gap-1 text-muted-foreground">
             <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="truncate">{issue.location}</span>

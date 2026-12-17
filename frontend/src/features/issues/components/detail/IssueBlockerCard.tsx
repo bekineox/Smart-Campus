@@ -97,7 +97,7 @@ export function IssueBlockerCard({
                       : 'border-border bg-background text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
                   )}
                 >
-                  <p className={cn('text-[12.5px] font-semibold', isSelected && 'text-primary')}>
+                  <p className={cn('text-[13px] font-semibold', isSelected && 'text-primary')}>
                     {option.label}
                   </p>
                 </button>
@@ -116,7 +116,7 @@ export function IssueBlockerCard({
               maxLength={240}
               disabled={isSaving}
               placeholder={activeOption.etaPlaceholder}
-              className="h-9 text-[12.5px]"
+              className="h-9 text-[13px]"
             />
           </div>
 
@@ -132,7 +132,7 @@ export function IssueBlockerCard({
               size="sm"
               variant={blocker ? 'outline' : 'default'}
               disabled={isSaving}
-              className="w-full text-[12.5px] font-semibold"
+              className="w-full text-[13px] font-semibold"
             >
               {isSaving && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
               {blocker ? 'Update Work Blocker' : 'Tag Work Blocker'}

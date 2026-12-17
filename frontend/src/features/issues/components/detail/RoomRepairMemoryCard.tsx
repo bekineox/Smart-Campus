@@ -61,7 +61,7 @@ export function RoomRepairMemoryCard({
           <History className="h-4 w-4 text-primary" aria-hidden="true" />
           Past Room Repair Memory
         </h2>
-        <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-muted-foreground tabular-nums">
+        <span className="rounded-full bg-secondary px-2 py-0.5 text-[12px] font-semibold text-muted-foreground tabular-nums">
           {data?.totalResolvedAtLocation ?? resolved.length} past fix
           {(data?.totalResolvedAtLocation ?? resolved.length) === 1 ? '' : 'es'}
         </span>
@@ -77,7 +77,7 @@ export function RoomRepairMemoryCard({
               >
                 {fix.title}
               </Link>
-              <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+              <span className="shrink-0 text-[12px] text-muted-foreground tabular-nums">
                 Fixed {formatRelativeTime(fix.updatedAt)}
               </span>
             </div>
@@ -96,7 +96,7 @@ export function RoomRepairMemoryCard({
                     {fix.diagnosticSummary.actionTaken}
                   </p>
                 )}
-                <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[12px] text-muted-foreground">
                   {fix.diagnosticSummary.partsUsed && (
                     <span className="inline-flex items-center gap-1">
                       <Wrench className="h-3 w-3" aria-hidden="true" />
@@ -112,7 +112,7 @@ export function RoomRepairMemoryCard({
                 </div>
               </div>
             ) : (
-              <p className="text-[11.5px] text-muted-foreground">
+              <p className="text-[12px] text-muted-foreground">
                 Resolved at {fix.location}
               </p>
             )}

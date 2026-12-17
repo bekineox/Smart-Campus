@@ -55,11 +55,11 @@ export function ScannedLocationBanner({
                 QR Location Pre-Filled
               </span>
               {qrContext.assetId && (
-                <span className="rounded border border-primary/25 bg-background px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-primary">
+                <span className="rounded border border-primary/25 bg-background px-1.5 py-0.5 font-mono text-[12px] font-semibold text-primary">
                   {qrContext.assetId}
                 </span>
               )}
-              <span className="rounded bg-secondary px-1.5 py-0.5 text-[10.5px] font-semibold text-foreground">
+              <span className="rounded bg-secondary px-1.5 py-0.5 text-[12px] font-semibold text-foreground">
                 {qrContext.category.replaceAll('_', ' ')}
               </span>
             </div>
@@ -86,7 +86,7 @@ export function ScannedLocationBanner({
 
       <CardContent className="space-y-3 p-4">
         {isLoading ? (
-          <div className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+          <div className="flex items-center gap-2 text-[13px] text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
             Checking open tickets and repair history for this location...
           </div>
@@ -97,10 +97,10 @@ export function ScannedLocationBanner({
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                   <div>
-                    <p className="text-[12.5px] font-semibold text-foreground">
+                    <p className="text-[13px] font-semibold text-foreground">
                       {openIssues.length} open ticket{openIssues.length > 1 ? 's' : ''} already active here
                     </p>
-                    <p className="text-[11.5px] text-muted-foreground">
+                    <p className="text-[12px] text-muted-foreground">
                       If your issue matches one below, click Support Existing instead of filing a duplicate.
                     </p>
                   </div>
@@ -124,7 +124,7 @@ export function ScannedLocationBanner({
                             </Link>
                             <StatusBadge status={issue.status as IssueStatus} />
                           </div>
-                          <p className="text-[11.5px] text-muted-foreground">
+                          <p className="text-[12px] text-muted-foreground">
                             {issue.supportVotesCount} vote{issue.supportVotesCount === 1 ? '' : 's'} ·{' '}
                             {issue.affectedStudentsCount} affected ·{' '}
                             {formatRelativeTime(issue.createdAt)}
@@ -137,7 +137,7 @@ export function ScannedLocationBanner({
                             size="sm"
                             disabled={Boolean(supportingId) || Boolean(issue.hasUpvoted)}
                             onClick={() => onSupportIssue(issue.id)}
-                            className="h-7 gap-1 px-2.5 text-[11.5px]"
+                            className="h-7 gap-1 px-2.5 text-[12px]"
                           >
                             {isSupporting ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -148,7 +148,7 @@ export function ScannedLocationBanner({
                           </Button>
                           <Link
                             href={`/student/issues/${issue.id}`}
-                            className="inline-flex items-center gap-0.5 text-[11.5px] font-medium text-muted-foreground hover:text-primary"
+                            className="inline-flex items-center gap-0.5 text-[12px] font-medium text-muted-foreground hover:text-primary"
                           >
                             View
                             <ArrowRight className="h-3 w-3" />
@@ -168,7 +168,7 @@ export function ScannedLocationBanner({
 
             {recentResolved.length > 0 && (
               <div className="space-y-1.5 border-t border-border/60 pt-2.5">
-                <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                   <History className="h-3 w-3" />
                   Asset Repair History ({totalResolved} past fix{totalResolved === 1 ? '' : 'es'})
                 </p>
@@ -185,12 +185,12 @@ export function ScannedLocationBanner({
                         >
                           {fix.title}
                         </Link>
-                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                        <span className="shrink-0 text-[12px] text-muted-foreground">
                           Fixed {formatRelativeTime(fix.updatedAt)}
                         </span>
                       </div>
                       {fix.diagnosticSummary && (fix.diagnosticSummary.actionTaken || fix.diagnosticSummary.rootCause) && (
-                        <p className="truncate text-[11px] text-muted-foreground">
+                        <p className="truncate text-[12px] text-muted-foreground">
                           Last fix: {fix.diagnosticSummary.actionTaken || fix.diagnosticSummary.rootCause}
                           {fix.diagnosticSummary.partsUsed ? ` (${fix.diagnosticSummary.partsUsed})` : ''}
                         </p>

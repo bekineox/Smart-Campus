@@ -117,7 +117,7 @@ export function LoginForm({ onSuccess, redirectTo }: LoginFormProps) {
 
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-border" />
-        <span className="mx-3 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="mx-3 shrink-0 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
           Or continue with
         </span>
         <div className="flex-grow border-t border-border" />

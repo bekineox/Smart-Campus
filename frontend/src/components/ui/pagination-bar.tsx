@@ -58,7 +58,7 @@ export function PaginationBar({
           <ChevronLeft className="h-3.5 w-3.5" />
           Previous
         </Button>
-        <span className="px-1.5 font-mono text-[11.5px] font-medium text-foreground tabular-nums">
+        <span className="px-1.5 font-mono text-[12px] font-medium text-foreground tabular-nums">
           {page} / {totalPages}
         </span>
         <Button

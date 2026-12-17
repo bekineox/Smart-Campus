@@ -363,7 +363,7 @@ export function AuditLogsExplorer() {
       <PageContainer>
         <PageHeader>
           <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
+            <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
               Compliance &amp; Governance
             </p>
             <PageHeaderHeading className="mt-1">Audit Log Explorer</PageHeaderHeading>
@@ -413,7 +413,7 @@ export function AuditLogsExplorer() {
               aria-label="Filter by action"
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
-              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
+              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary"
             >
               <option value="">All Actions</option>
               {actions.map((act) => (
@@ -427,7 +427,7 @@ export function AuditLogsExplorer() {
               aria-label="Filter by target type"
               value={targetTypeFilter}
               onChange={(e) => setTargetTypeFilter(e.target.value)}
-              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
+              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary"
             >
               <option value="">All Targets</option>
               {targetTypes.map((type) => (
@@ -441,7 +441,7 @@ export function AuditLogsExplorer() {
               aria-label="Filter by actor"
               value={actorIdFilter}
               onChange={(e) => setActorIdFilter(e.target.value)}
-              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
+              className="h-9 rounded-lg border border-input bg-card px-2.5 text-[13px] text-foreground outline-none focus:border-primary"
             >
               <option value="">All Actors</option>
               {actors.map((actor) => (
@@ -456,7 +456,7 @@ export function AuditLogsExplorer() {
               aria-label="From date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="h-9 text-[12.5px]"
+              className="h-9 text-[13px]"
             />
 
             <div className="flex items-center gap-2">
@@ -465,7 +465,7 @@ export function AuditLogsExplorer() {
                 aria-label="To date"
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
-                className="h-9 flex-1 text-[12.5px]"
+                className="h-9 flex-1 text-[13px]"
               />
               {hasFilters && (
                 <Button
@@ -529,22 +529,22 @@ export function AuditLogsExplorer() {
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getActionBadgeStyle(entry.action)}`}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-semibold ${getActionBadgeStyle(entry.action)}`}
                           >
                             <Activity className="h-3 w-3" />
                             {formatActionLabel(entry.action)}
                           </span>
-                          <span className="rounded bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-foreground">
+                          <span className="rounded bg-secondary px-1.5 py-0.5 text-[12px] font-medium text-foreground">
                             {entry.targetType}
                           </span>
                           {subjectLabel && (
-                            <span className="max-w-[280px] truncate text-[12.5px] font-semibold text-foreground">
+                            <span className="max-w-[280px] truncate text-[13px] font-semibold text-foreground">
                               {String(subjectLabel)}
                             </span>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-muted-foreground">
                           <span>
                             Actor:{' '}
                             <strong className="text-foreground/90">
@@ -553,12 +553,12 @@ export function AuditLogsExplorer() {
                             ({entry.actor?.role ?? 'SYSTEM'})
                           </span>
                           {entry.targetId && (
-                            <span className="font-mono text-[11px]">
+                            <span className="font-mono text-[12px]">
                               ID: {entry.targetId.slice(0, 8)}...
                             </span>
                           )}
                           {entry.ipAddress && entry.ipAddress !== 'unknown' && (
-                            <span className="font-mono text-[11px]">IP: {entry.ipAddress}</span>
+                            <span className="font-mono text-[12px]">IP: {entry.ipAddress}</span>
                           )}
                         </div>
                       </div>
@@ -566,7 +566,7 @@ export function AuditLogsExplorer() {
                       <div className="flex shrink-0 items-center gap-2">
                         <span
                           title={new Date(entry.createdAt).toLocaleString()}
-                          className="text-[11.5px] tabular-nums text-muted-foreground"
+                          className="text-[12px] tabular-nums text-muted-foreground"
                         >
                           {formatRelativeTime(entry.createdAt)}
                         </span>
@@ -574,7 +574,7 @@ export function AuditLogsExplorer() {
                         {targetHref && (
                           <Link
                             href={targetHref}
-                            className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[11.5px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
+                            className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 text-[12px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
                           >
                             Open
                             <ExternalLink className="h-3 w-3" />
@@ -588,7 +588,7 @@ export function AuditLogsExplorer() {
                             variant="outline"
                             onClick={() => toggleExpand(entry.id)}
                             aria-expanded={isExpanded}
-                            className="h-7 gap-1 px-2 text-[11.5px]"
+                            className="h-7 gap-1 px-2 text-[12px]"
                           >
                             {isExpanded ? (
                               <ChevronDown className="h-3 w-3" />
@@ -607,7 +607,7 @@ export function AuditLogsExplorer() {
                           <div className="overflow-x-auto rounded-md border border-border bg-card">
                             <table className="w-full border-collapse text-left text-[12px]">
                               <thead>
-                                <tr className="border-b border-border bg-muted/40 font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
+                                <tr className="border-b border-border bg-muted/40 font-mono text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
                                   <th className="px-3 py-2">Field</th>
                                   <th className="px-3 py-2">Before</th>
                                   <th className="px-3 py-2">After</th>
@@ -622,11 +622,11 @@ export function AuditLogsExplorer() {
                                     <td className="px-3 py-2 font-medium text-foreground">
                                       {row.label}
                                     </td>
-                                    <td className="px-3 py-2 font-mono text-[11.5px] text-muted-foreground">
+                                    <td className="px-3 py-2 font-mono text-[12px] text-muted-foreground">
                                       {row.before}
                                     </td>
                                     <td
-                                      className={`px-3 py-2 font-mono text-[11.5px] ${
+                                      className={`px-3 py-2 font-mono text-[12px] ${
                                         row.changed
                                           ? 'font-semibold text-[var(--accent-signal-foreground)]'
                                           : 'text-foreground'
@@ -640,12 +640,12 @@ export function AuditLogsExplorer() {
                             </table>
                           </div>
                         ) : (
-                          <pre className="overflow-x-auto rounded-md border border-border bg-card p-3 font-mono text-[11px] text-foreground">
+                          <pre className="overflow-x-auto rounded-md border border-border bg-card p-3 font-mono text-[12px] text-foreground">
                             {JSON.stringify(entry.metadata, null, 2)}
                           </pre>
                         )}
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted-foreground">
                           <span>Exact timestamp: {new Date(entry.createdAt).toLocaleString()}</span>
                           {entry.userAgent && (
                             <span className="max-w-md truncate">Agent: {entry.userAgent}</span>

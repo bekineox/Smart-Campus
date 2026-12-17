@@ -153,7 +153,7 @@ export function PortalShell({
 
   const content = isCheckingAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="flex items-center gap-2 font-mono text-[12.5px] font-medium text-muted-foreground">
+      <div className="flex items-center gap-2 font-mono text-[13px] font-medium text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-signal)]" />
         {isManagerOnlyPath ? 'Verifying manager access...' : 'Verifying session...'}
       </div>
@@ -165,7 +165,7 @@ export function PortalShell({
         <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
           {isManagerOnlyPath ? 'Manager access required' : 'Access restricted'}
         </h2>
-        <p className="text-[12.5px] text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           {isDeniedRoleAccess
             ? 'Redirecting you to your portal workspace...'
             : 'Redirecting you back to your department workspace...'}

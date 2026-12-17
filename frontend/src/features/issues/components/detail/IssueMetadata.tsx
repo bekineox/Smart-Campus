@@ -41,7 +41,7 @@ export function IssueDescriptionCard({
       {issue.status === 'RESOLVED' && (issue.rating || issue.resolutionFeedback) && (
         <div className="rounded-md border border-border bg-secondary/25 p-3.5 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               Student Resolution Feedback
             </span>
             {issue.rating ? (
@@ -159,7 +159,7 @@ export function IssueMetadata({
               <Clock className="h-3.5 w-3.5 shrink-0" />
               {sla.statusText}
             </p>
-            <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+            <p className="mt-0.5 text-[12px] tabular-nums text-muted-foreground">
               Due {sla.dueLabel}
             </p>
           </dd>
@@ -183,7 +183,7 @@ export function IssueMetadata({
                 value={selectedDeptId}
                 onChange={(e) => setSelectedDeptId(e.target.value)}
                 disabled={isAssigningDepartment}
-                className="h-8 flex-1 rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                className="h-8 flex-1 rounded-md border border-input bg-background px-2.5 text-[13px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 <option value="">Unassigned</option>
                 {departments.map((dept) => (
@@ -205,7 +205,7 @@ export function IssueMetadata({
             </dd>
           )}
           {routeDepartmentError && (
-            <p role="alert" className="text-[11.5px] font-medium text-destructive">
+            <p role="alert" className="text-[12px] font-medium text-destructive">
               {routeDepartmentError}
             </p>
           )}
@@ -221,7 +221,7 @@ export function IssueMetadata({
                   <span className="truncate">{issue.assignedStaff?.name ?? 'Unassigned'}</span>
                 </div>
                 {issue.helpers && issue.helpers.length > 0 && (
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-[12px] text-muted-foreground">
                     +{issue.helpers.length} assisting: {issue.helpers.map((h) => h.user.name).join(', ')}
                   </p>
                 )}
@@ -243,7 +243,7 @@ export function IssueMetadata({
                 <div className="relative">
                   <select
                     aria-label="Assign staff member"
-                    className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring"
+                    className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-[13px] font-medium text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-ring"
                     value={issue.assignedStaff?.id || ''}
                     onChange={(e) => onAssignStaff?.(e.target.value)}
                     disabled={isAssigningStaff}
@@ -301,7 +301,7 @@ export function IssueMetadata({
                   href={buildGoogleMapsUrl(issue.latitude!, issue.longitude!)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
                 >
                   Open map <ExternalLink className="h-3 w-3" />
                 </a>
@@ -312,7 +312,7 @@ export function IssueMetadata({
 
         <div className="flex items-start justify-between gap-3 pt-2.5">
           <dt className="text-[12px] font-medium text-muted-foreground">Timestamps</dt>
-          <dd className="text-right text-[11.5px] tabular-nums text-muted-foreground">
+          <dd className="text-right text-[12px] tabular-nums text-muted-foreground">
             <p>Created {formatDateTime(issue.createdAt)}</p>
             <p className="mt-0.5">Updated {formatRelativeTime(issue.updatedAt)}</p>
           </dd>

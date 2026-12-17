@@ -433,7 +433,7 @@ function AssignmentsContent() {
                   setCurrentPage(1);
                 }}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
                   activeTab === tab.key
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
@@ -443,7 +443,7 @@ function AssignmentsContent() {
                 {tab.count !== undefined && (
                   <span
                     className={cn(
-                      'rounded px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none',
+                      'rounded px-1.5 py-0.5 text-[12px] font-semibold tabular-nums leading-none',
                       activeTab === tab.key
                         ? 'bg-primary-foreground/20 text-primary-foreground'
                         : tab.alert
@@ -527,19 +527,19 @@ function AssignmentsContent() {
                           className="h-4 w-4 cursor-pointer rounded border-input accent-primary"
                         />
                       </th>
-                      <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                      <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                         Issue
                       </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                    <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       Priority &amp; Status
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                    <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       Age / SLA
                     </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                    <th className="px-4 py-3 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       Department Assignment
                     </th>
-                    <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                    <th className="px-4 py-3 text-right text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                       SLA Escalation
                     </th>
                   </tr>
@@ -589,7 +589,7 @@ function AssignmentsContent() {
                             <CategoryIconBadge category={issue.category} size="sm" className="mt-0.5" />
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="font-mono text-[11px] text-muted-foreground">
+                                <span className="font-mono text-[12px] text-muted-foreground">
                                   {ticketId}
                                 </span>
                                 <Link
@@ -610,7 +610,7 @@ function AssignmentsContent() {
                         <td className="px-4 py-3.5 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
                             <PriorityBadge priority={issue.priority} />
-                            <StatusBadge status={issue.status} className="text-[10px]" />
+                            <StatusBadge status={issue.status} className="text-[12px]" />
                           </div>
                         </td>
 
@@ -620,17 +620,17 @@ function AssignmentsContent() {
                               {formatRelativeTime(issue.createdAt)}
                             </p>
                             {sla.state === 'overdue' ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-destructive">
+                              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-destructive">
                                 <Clock className="h-3 w-3" />
                                 Overdue ({sla.dueLabel})
                               </span>
                             ) : (
-                              <span className="text-[11px] text-muted-foreground">
+                              <span className="text-[12px] text-muted-foreground">
                                 {sla.targetLabel} SLA
                               </span>
                             )}
                             {escalationCount > 0 && (
-                              <p className="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300">
+                              <p className="text-[12px] font-semibold text-amber-700 dark:text-amber-300">
                                 Escalated {escalationCount}×{' '}
                                 {issue.escalatedAt ? `(${formatRelativeTime(issue.escalatedAt)})` : ''}
                               </p>
@@ -647,7 +647,7 @@ function AssignmentsContent() {
                               }
                             >
                               <SelectTrigger
-                                className="h-8 w-44 bg-card text-[12.5px]"
+                                className="h-8 w-44 bg-card text-[13px]"
                                 aria-label={`Select department for ${issue.title}`}
                               >
                                 <SelectValue placeholder="Select team..." />

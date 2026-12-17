@@ -659,7 +659,7 @@ export default function UnionStudioClubsPage() {
                             className="h-11 w-14 shrink-0 rounded border border-border object-cover"
                           />
                           <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold uppercase">
                               <span className="text-primary">{club.category}</span>
                               {club.featured && (
                                 <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
@@ -692,7 +692,7 @@ export default function UnionStudioClubsPage() {
                                 }
                                 title="Click to open or close student registration for this club"
                                 className={cn(
-                                  'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50',
+                                  'inline-flex items-center gap-1 rounded px-2 py-0.5 text-[12px] font-semibold transition-colors cursor-pointer disabled:opacity-50',
                                   isRegOpen
                                     ? 'bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300'
                                     : 'bg-muted text-muted-foreground hover:bg-muted/80',
@@ -945,7 +945,7 @@ export default function UnionStudioClubsPage() {
                 </span>
                 <span
                   className={cn(
-                    'rounded px-2 py-0.5 text-[10px] font-semibold uppercase',
+                    'rounded px-2 py-0.5 text-[12px] font-semibold uppercase',
                     hasCustomPresident
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       : 'bg-muted text-muted-foreground',
@@ -964,7 +964,7 @@ export default function UnionStudioClubsPage() {
                   />
                 </div>
                 <div className="space-y-2 p-5">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+                  <span className="block text-[12px] font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                     {presidentForm.eyebrow || 'Clubs & Societies President'}
                   </span>
                   <h3 className="text-xl font-medium text-foreground">
@@ -1232,7 +1232,7 @@ export default function UnionStudioClubsPage() {
                         <td className="px-4 py-3">
                           <span
                             className={cn(
-                              'inline-flex rounded px-2 py-0.5 text-[11px] font-semibold uppercase',
+                              'inline-flex rounded px-2 py-0.5 text-[12px] font-semibold uppercase',
                               reg.status === 'APPROVED'
                                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                 : reg.status === 'REJECTED'
@@ -1295,7 +1295,7 @@ export default function UnionStudioClubsPage() {
                     className="flex flex-wrap items-start justify-between gap-4 py-4"
                   >
                     <div className="max-w-2xl">
-                      <span className="text-[11px] font-semibold uppercase text-primary">
+                      <span className="text-[12px] font-semibold uppercase text-primary">
                         {prop.category} · {prop.reviewStatus}
                       </span>
                       <p className="mt-0.5 text-base font-semibold text-foreground">

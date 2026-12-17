@@ -663,7 +663,7 @@ function DepartmentWorkQueueContent() {
                 aria-selected={isSelected}
                 onClick={() => handleSelectTab(tab.key)}
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                  'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
                   isSelected
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'border border-border bg-card text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground'
@@ -672,7 +672,7 @@ function DepartmentWorkQueueContent() {
                 <span>{tab.label}</span>
                 <span
                   className={cn(
-                    'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
+                    'rounded-full px-1.5 py-0.2 text-[12px] font-semibold tabular-nums',
                     isSelected
                       ? 'bg-primary-foreground/20 text-primary-foreground'
                       : tab.alert
@@ -717,7 +717,7 @@ function DepartmentWorkQueueContent() {
                 value={bulkStaffId}
                 onChange={(e) => setBulkStaffId(e.target.value)}
                 disabled={isBulkBusy}
-                className="h-8 rounded-lg border border-input bg-card px-2.5 text-[12.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+                className="h-8 rounded-lg border border-input bg-card px-2.5 text-[13px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
               >
                 <option value="">Set Unassigned</option>
                 {staffMembers.map((staff) => (

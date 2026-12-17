@@ -428,7 +428,7 @@ export default function UnionStudioNewsPage() {
                           className="h-11 w-14 shrink-0 rounded border border-border object-cover"
                         />
                         <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold uppercase">
                             <span className="text-primary">{item.category}</span>
                             {item.featured && (
                               <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
@@ -539,7 +539,7 @@ export default function UnionStudioNewsPage() {
                     />
                   </div>
                   <div className="space-y-1.5 p-4 sm:col-span-7">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#83542C]">
+                    <span className="text-[12px] font-semibold uppercase tracking-wider text-[#83542C]">
                       {form.category} · {form.dateLabel}
                     </span>
                     <h3 className="text-lg leading-snug font-medium text-foreground">
@@ -548,7 +548,7 @@ export default function UnionStudioNewsPage() {
                     <p className="line-clamp-2 text-xs leading-relaxed text-[#667085]">
                       {form.summary || 'Lead summary will appear here on the public Newsroom page.'}
                     </p>
-                    <p className="pt-1 text-[11px] text-[#223146]">By {form.authorUnit}</p>
+                    <p className="pt-1 text-[12px] text-[#223146]">By {form.authorUnit}</p>
                   </div>
                 </div>
               </div>
@@ -777,7 +777,7 @@ export default function UnionStudioNewsPage() {
                         <span className="font-medium text-foreground">{sub.email}</span>
                         <span
                           className={cn(
-                            'rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase',
+                            'rounded px-1.5 py-0.5 text-[12px] font-semibold uppercase',
                             isActive
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                               : 'bg-muted text-muted-foreground',

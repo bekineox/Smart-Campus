@@ -90,7 +90,7 @@ function ClubStatusBadge({ org }: { org: StudentOrgProfile }) {
   const isSelective = org.status === 'selective';
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] leading-4 font-semibold uppercase tracking-[0.8px] ${
+      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] leading-4 font-semibold uppercase tracking-[0.8px] ${
         isSelective
           ? 'bg-[#FFEDE3] text-[#83542C]'
           : 'bg-[#DEF7E8] text-[#364B41]'
@@ -224,7 +224,7 @@ function DirectoryClubCard({
 
       <div className="flex flex-1 flex-col justify-between gap-4 p-5 md:p-6">
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] leading-4 font-semibold uppercase tracking-[1.1px] text-[#83542C]">
+          <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.1px] text-[#83542C]">
             {org.category} · {org.deptLabel}
           </span>
           <h4 className="text-[20px] leading-[26px] font-medium tracking-[-0.1px] text-[#142438]">
@@ -236,7 +236,7 @@ function DirectoryClubCard({
         </div>
 
         <div className="space-y-3 border-t border-[#E6E2DA] pt-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] leading-[18px] tabular-nums text-[#667085]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] leading-[18px] tabular-nums text-[#667085]">
             <span className="inline-flex items-center gap-1.5 text-[#223146]">
               <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
               {org.memberLabel}
@@ -277,15 +277,15 @@ function DirectoryClubRow({
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] leading-4 font-semibold uppercase tracking-[1.1px] text-[#83542C]">
+            <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.1px] text-[#83542C]">
               {org.category}
             </span>
-            <span className="text-[11px] text-[#667085]">· {org.deptLabel}</span>
+            <span className="text-[12px] text-[#667085]">· {org.deptLabel}</span>
           </div>
           <h4 className="mt-1 text-[18px] leading-[24px] font-semibold tracking-[-0.1px] text-[#142438]">
             {org.name}
           </h4>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[12.5px] tabular-nums text-[#667085]">
+          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[13px] tabular-nums text-[#667085]">
             <span className="inline-flex items-center gap-1 text-[#223146]">
               <Users className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
               {org.memberLabel}
@@ -463,7 +463,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
           {/* Compact Editorial Snapshot Strip */}
           <dl className="mt-10 grid grid-cols-2 gap-4 border-t border-[#38485D] pt-6 sm:grid-cols-4 md:gap-8">
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
+              <dt className="text-[12px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Chartered Societies
               </dt>
               <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
@@ -471,7 +471,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
+              <dt className="text-[12px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Open Membership
               </dt>
               <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
@@ -479,7 +479,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
+              <dt className="text-[12px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Interest Tracks
               </dt>
               <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
@@ -487,7 +487,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
+              <dt className="text-[12px] font-semibold uppercase tracking-[1.1px] text-[#B98256]">
                 Active Student Members
               </dt>
               <dd className="mt-1 text-[26px] leading-8 font-medium tabular-nums text-white">
@@ -619,7 +619,7 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
                   <span>{pill.label}</span>
                   <span
                     aria-hidden="true"
-                    className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${
+                    className={`rounded-md px-1.5 py-0.5 text-[12px] tabular-nums ${
                       isActive
                         ? 'bg-[#223146] text-[#B98256]'
                         : 'bg-[#F4F0E8] text-[#667085]'

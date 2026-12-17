@@ -90,7 +90,7 @@ export function ScholarshipsAdvisorySection() {
                   idx < 2 ? 'border-[#B98256]' : 'border-[#E6E2DA]'
                 }`}
               >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
                   {pillar.schedule}
                 </span>
                 <h3 className="mt-1 text-[18px] leading-6 font-semibold text-[#142438]">

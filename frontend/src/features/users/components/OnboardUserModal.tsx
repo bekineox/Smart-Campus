@@ -127,7 +127,7 @@ export function OnboardUserModal({
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2 text-[12.5px] font-medium text-destructive"
+              className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2 text-[13px] font-medium text-destructive"
             >
               {errorMessage}
             </div>
@@ -135,7 +135,7 @@ export function OnboardUserModal({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="onboard-name" className="text-[12.5px]">
+              <Label htmlFor="onboard-name" className="text-[13px]">
                 Full Name
               </Label>
               <Input
@@ -148,7 +148,7 @@ export function OnboardUserModal({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="onboard-email" className="text-[12.5px]">
+              <Label htmlFor="onboard-email" className="text-[13px]">
                 University Email
               </Label>
               <Input
@@ -164,14 +164,14 @@ export function OnboardUserModal({
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="onboard-password" className="text-[12.5px]">
+              <Label htmlFor="onboard-password" className="text-[13px]">
                 Initial Password
               </Label>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setPassword(generateStrongPassword())}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline"
                 >
                   <KeyRound className="h-3 w-3" />
                   Generate
@@ -179,7 +179,7 @@ export function OnboardUserModal({
                 <button
                   type="button"
                   onClick={handleCopyCredentials}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground"
                 >
                   <Copy className="h-3 w-3" />
                   {copied ? 'Copied' : 'Copy'}
@@ -192,13 +192,13 @@ export function OnboardUserModal({
               minLength={8}
               required
               onChange={(e) => setPassword(e.target.value)}
-              className="font-mono text-[12.5px]"
+              className="font-mono text-[13px]"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="onboard-role" className="text-[12.5px]">
+              <Label htmlFor="onboard-role" className="text-[13px]">
                 Account Role
               </Label>
               <select
@@ -219,7 +219,7 @@ export function OnboardUserModal({
 
             {role === 'STAFF' && (
               <div className="space-y-1.5">
-                <Label htmlFor="onboard-dept" className="text-[12.5px]">
+                <Label htmlFor="onboard-dept" className="text-[13px]">
                   Assigned Department
                 </Label>
                 <select
@@ -243,7 +243,7 @@ export function OnboardUserModal({
           {role === 'STAFF' && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="onboard-specialty" className="text-[12.5px]">
+                <Label htmlFor="onboard-specialty" className="text-[13px]">
                   Trade Specialty (Optional)
                 </Label>
                 <Input
@@ -256,7 +256,7 @@ export function OnboardUserModal({
               </div>
 
               <div className="flex items-end pb-2">
-                <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-foreground">
+                <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-foreground">
                   <input
                     type="checkbox"
                     checked={isManager}

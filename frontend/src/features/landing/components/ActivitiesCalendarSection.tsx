@@ -170,7 +170,7 @@ export function ActivitiesCalendarSection() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-7 gap-1 border-b border-[#E6E2DA] pb-2 text-center text-[11px] font-semibold uppercase tracking-[0.8px] text-[#667085]">
+              <div className="grid grid-cols-7 gap-1 border-b border-[#E6E2DA] pb-2 text-center text-[12px] font-semibold uppercase tracking-[0.8px] text-[#667085]">
                 <span>Sun</span>
                 <span>Mon</span>
                 <span>Tue</span>
@@ -231,7 +231,7 @@ export function ActivitiesCalendarSection() {
                 ) : (
                   selectedDayEvents.map((ev) => (
                     <div key={ev.slug} className="py-4">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+                      <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
                         {ev.category} · {ev.status}
                       </span>
                       <p className="mt-1 text-[16px] font-semibold text-[#142438]">{ev.title}</p>

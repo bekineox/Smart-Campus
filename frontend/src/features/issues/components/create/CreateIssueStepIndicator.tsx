@@ -53,7 +53,7 @@ export function CreateIssueStepIndicator({ step }: CreateIssueStepIndicatorProps
                 >
                   {item.label}
                 </p>
-                <p className="truncate text-[11px] text-muted-foreground">{item.hint}</p>
+                <p className="truncate text-[12px] text-muted-foreground">{item.hint}</p>
               </div>
             </li>
           );

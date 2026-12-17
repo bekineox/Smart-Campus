@@ -154,7 +154,7 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
                   Reserve your seat
                 </h2>
               </div>
-              <span className="rounded-md bg-[#DEF7E8] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+              <span className="rounded-md bg-[#DEF7E8] px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
                 Free Registration
               </span>
             </div>
@@ -302,7 +302,7 @@ export function EventDetailsVenueAndRegistration({ event }: { event: CampusActiv
       {/* Mobile Sticky Registration Bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-[#38485D] bg-[#142438] px-4 py-3 md:hidden">
         <div className="flex flex-col">
-          <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#FFEDE3]">
+          <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#FFEDE3]">
             Free Registration
           </span>
           <span className="text-[14px] font-medium text-white">{event.shortTitle}</span>

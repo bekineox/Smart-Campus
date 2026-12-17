@@ -59,7 +59,7 @@ export function TopMetrics({ stats }: { stats: AnalyticsStats }) {
             <p className="mt-2 font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">
               {item.value}
             </p>
-            <p className="mt-1.5 text-[11.5px] text-muted-foreground">{item.detail}</p>
+            <p className="mt-1.5 text-[12px] text-muted-foreground">{item.detail}</p>
           </Link>
         );
       })}

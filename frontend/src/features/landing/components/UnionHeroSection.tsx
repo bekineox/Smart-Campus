@@ -177,7 +177,7 @@ export function UnionHeroSection({
         >
           <motion.span
             variants={fadeUp}
-            className="inline-flex w-fit items-center gap-2 rounded-md border border-white/15 bg-[#142438]/75 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFEDE3] backdrop-blur-xl"
+            className="inline-flex w-fit items-center gap-2 rounded-md border border-white/15 bg-[#142438]/75 px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[#FFEDE3] backdrop-blur-xl"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#B98256] motion-safe:animate-pulse" aria-hidden="true" />
             {block.eyebrow}
@@ -222,28 +222,28 @@ export function UnionHeroSection({
           className="mt-10 grid grid-cols-2 divide-x divide-y divide-[#38485D] overflow-hidden rounded-lg border border-[#38485D] bg-[#0B1C30]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:grid-cols-4 sm:divide-y-0"
         >
           <div className="px-4 py-3">
-            <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#F4F0E8]/65">Campus Network</p>
+            <p className="font-mono text-[12px] uppercase tracking-wider text-[#F4F0E8]/65">Campus Network</p>
             <p className="mt-1 font-mono text-[15px] font-semibold tabular-nums text-white">6 Campuses Live</p>
           </div>
           <div className="px-4 py-3">
-            <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#F4F0E8]/65">Active Cases</p>
+            <p className="font-mono text-[12px] uppercase tracking-wider text-[#F4F0E8]/65">Active Cases</p>
             <p className="mt-1 flex items-center gap-2 font-mono text-[15px] font-semibold tabular-nums text-white">
               <span className="h-1.5 w-1.5 rounded-full bg-[#B98256] motion-safe:animate-pulse" aria-hidden="true" />
               {openIssuesCount} Open
             </p>
           </div>
           <div className="px-4 py-3">
-            <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#F4F0E8]/65">Resolved Fixes</p>
+            <p className="font-mono text-[12px] uppercase tracking-wider text-[#F4F0E8]/65">Resolved Fixes</p>
             <p className="mt-1 font-mono text-[15px] font-semibold tabular-nums text-[#F4F0E8]">{resolvedIssuesCount} Verified</p>
           </div>
           <div className="flex items-center justify-between px-4 py-3">
             <div>
-              <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#F4F0E8]/65">Campus Care SLA</p>
+              <p className="font-mono text-[12px] uppercase tracking-wider text-[#F4F0E8]/65">Campus Care SLA</p>
               <p className="mt-1 font-mono text-[15px] font-semibold text-white">Real-time SSE</p>
             </div>
             <a
               href="#about"
-              className="rounded-md border border-[#38485D] bg-[#223146] px-2.5 py-1 font-mono text-[10.5px] text-[#F4F0E8] transition-colors hover:border-[#B98256] hover:text-[#B98256]"
+              className="rounded-md border border-[#38485D] bg-[#223146] px-2.5 py-1 font-mono text-[12px] text-[#F4F0E8] transition-colors hover:border-[#B98256] hover:text-[#B98256]"
             >
               Explore ↓
             </a>

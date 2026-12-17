@@ -150,7 +150,7 @@ export function SportsHighlightsAndCta() {
                   variants={fadeUp}
                   className={index < sportsTracks.length - 1 ? 'border-b border-[#E6E2DA] pb-6' : 'pb-2'}
                 >
-                  <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                  <span className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                     {track.label}
                   </span>
                   <p className="text-[17px] leading-snug font-semibold text-[#142438]">{track.value}</p>
@@ -215,7 +215,7 @@ export function SportsHighlightsAndCta() {
                 className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-6 py-4 text-white">
-                <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
+                <span className="block text-[12px] font-semibold uppercase tracking-[1px] text-[#B98256]">
                   {highlightsBlock.meta?.calloutTitle}
                 </span>
                 <span className="text-[14px] text-[#F4F0E8]/90">
@@ -231,7 +231,7 @@ export function SportsHighlightsAndCta() {
                 className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/35 to-transparent px-5 py-4 text-white">
-                <span className="block text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
+                <span className="block text-[12px] font-semibold uppercase tracking-[1px] text-[#B98256]">
                   {highlightsBlock.meta?.tag}
                 </span>
                 <span className="text-[14px] text-[#F4F0E8]/90">

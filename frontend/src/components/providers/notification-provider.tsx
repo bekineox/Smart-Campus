@@ -106,7 +106,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
               <div className="min-w-0 flex-1 pr-3">
                 <div className="mb-0.5 flex items-center gap-1.5">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-signal-foreground)]">
+                  <span className="font-mono text-[12px] font-semibold uppercase tracking-wider text-[var(--accent-signal-foreground)]">
                     Live Update
                   </span>
                 </div>
@@ -114,7 +114,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                   {toast.message}
                 </p>
                 {toast.issueId && (
-                  <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground group-hover:text-foreground">
+                  <span className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
                     View details <ExternalLink className="h-3 w-3" />
                   </span>
                 )}

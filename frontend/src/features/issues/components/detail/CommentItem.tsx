@@ -22,7 +22,7 @@ function renderMentions(text: string) {
       return (
         <span
           key={i}
-          className="inline-flex items-center rounded bg-primary/15 px-1.5 py-0.5 text-[12.5px] font-semibold text-primary"
+          className="inline-flex items-center rounded bg-primary/15 px-1.5 py-0.5 text-[13px] font-semibold text-primary"
         >
           {part}
         </span>
@@ -113,7 +113,7 @@ export function CommentItem({
       <div
         aria-hidden="true"
         className={cn(
-          'mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold shadow-xs',
+          'mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold shadow-xs',
           roleMeta.avatarClass
         )}
       >
@@ -141,20 +141,20 @@ export function CommentItem({
             isOwn && 'flex-row-reverse'
           )}
         >
-          <div className="flex min-w-0 items-center gap-1.5 text-[11.5px]">
+          <div className="flex min-w-0 items-center gap-1.5 text-[12px]">
             <span className="truncate font-semibold text-foreground">
               {isOwn ? 'You' : comment.author.name}
             </span>
             <span
               className={cn(
-                'rounded-full border px-1.5 py-0.2 text-[10px] font-semibold',
+                'rounded-full border px-1.5 py-0.2 text-[12px] font-semibold',
                 roleMeta.badgeClass
               )}
             >
               {roleMeta.label}
             </span>
             {comment.isInternal && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-1.5 py-0.2 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-1.5 py-0.2 text-[12px] font-semibold text-amber-800 dark:text-amber-300">
                 <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                 Internal
               </span>
@@ -165,7 +165,7 @@ export function CommentItem({
             <time
               dateTime={comment.createdAt}
               title={exactTime}
-              className="inline-flex items-center gap-1 text-[10.5px] tabular-nums text-muted-foreground"
+              className="inline-flex items-center gap-1 text-[12px] tabular-nums text-muted-foreground"
             >
               {comment.isOptimistic ? (
                 <>
@@ -176,14 +176,14 @@ export function CommentItem({
                 formatRelativeTime(comment.createdAt)
               )}
               {wasEdited && !comment.isOptimistic && (
-                <span className="text-[10px] italic text-muted-foreground/80">(edited)</span>
+                <span className="text-[12px] italic text-muted-foreground">(edited)</span>
               )}
             </time>
 
             {((isOwn && permissions.canComment) || permissions.canDeleteAnyComment) &&
               !comment.isOptimistic && (
               confirmingDelete ? (
-                <div className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-card px-1.5 py-0.5 text-[10.5px]">
+                <div className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-card px-1.5 py-0.5 text-[12px]">
                   <button
                     type="button"
                     disabled={isDeleting}
@@ -256,7 +256,7 @@ export function CommentItem({
             className="space-y-2 pt-1"
           >
             {draftImageUrl && (
-              <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/80 px-2.5 py-1.5 text-[11px]">
+              <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/80 px-2.5 py-1.5 text-[12px]">
                 <span className="truncate text-muted-foreground">Attached photo</span>
                 <button
                   type="button"
@@ -286,14 +286,14 @@ export function CommentItem({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="rounded-md px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="rounded-md px-2.5 py-1 text-[12px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isEditing || (!draftContent.trim() && !draftImageUrl)}
-                className="rounded-md bg-primary px-2.5 py-1 text-[11.5px] font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                className="rounded-md bg-primary px-2.5 py-1 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 {isEditing ? 'Saving...' : 'Save'}
               </button>
@@ -313,7 +313,7 @@ export function CommentItem({
               alt="Comment attachment"
               className="max-h-56 w-full object-cover transition-transform duration-200 group-hover/img:scale-[1.02]"
             />
-            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover/img:opacity-100">
+            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[12px] font-medium text-white opacity-0 transition-opacity group-hover/img:opacity-100">
               <ZoomIn className="h-3 w-3" aria-hidden="true" />
               Expand
             </span>
@@ -324,14 +324,14 @@ export function CommentItem({
           const diagnostic = parseDiagnosticWorkLog(comment.content);
           if (diagnostic) {
             return (
-              <div className="mt-1 space-y-1.5 rounded-lg border border-emerald-600/25 bg-card/85 p-3 text-[12.5px] shadow-xs">
+              <div className="mt-1 space-y-1.5 rounded-lg border border-emerald-600/25 bg-card/85 p-3 text-[13px] shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary dark:text-sky-300">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-primary dark:text-sky-300">
                     <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     Completion Diagnostic Log
                   </span>
                   {diagnostic.safetyTested && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-muted/40 px-2 py-0.5 text-[10.5px] font-semibold text-foreground dark:bg-emerald-500/15 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted/40 px-2 py-0.5 text-[12px] font-semibold text-foreground dark:bg-emerald-500/15 dark:text-emerald-300">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       Safety Tested
                     </span>

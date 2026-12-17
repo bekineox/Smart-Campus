@@ -311,7 +311,7 @@ export function DepartmentTeamWorkspace() {
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                       <thead>
-                        <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+                        <tr className="border-b border-border bg-muted/40 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                           <th className="py-2.5 pl-5 pr-3">Technician &amp; Specialty</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">Availability</th>
                           <th className="px-3 py-2.5 whitespace-nowrap">Active Load</th>
@@ -337,7 +337,7 @@ export function DepartmentTeamWorkspace() {
                                       <p className="font-medium text-foreground truncate">
                                         {member.name || member.email}
                                       </p>
-                                      <p className="text-[11.5px] text-muted-foreground truncate">
+                                      <p className="text-[12px] text-muted-foreground truncate">
                                         {member.email}
                                       </p>
                                     </div>
@@ -349,7 +349,7 @@ export function DepartmentTeamWorkspace() {
                                           maxLength={60}
                                           placeholder="e.g. High Voltage"
                                           onChange={(e) => setSpecialtyDraft(e.target.value)}
-                                          className="h-7 w-40 rounded border border-input bg-background px-2 text-[11.5px] text-foreground outline-none focus:border-primary"
+                                          className="h-7 w-40 rounded border border-input bg-background px-2 text-[12px] text-foreground outline-none focus:border-primary"
                                         />
                                         <button
                                           type="button"
@@ -385,7 +385,7 @@ export function DepartmentTeamWorkspace() {
                                           setEditingSpecialtyId(member.id);
                                           setSpecialtyDraft(member.specialty ?? '');
                                         }}
-                                        className="inline-flex items-center gap-1 rounded border border-border/80 bg-secondary/40 px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent/50 hover:text-foreground"
+                                        className="inline-flex items-center gap-1 rounded border border-border/80 bg-secondary/40 px-1.5 py-0.5 text-[12px] text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent/50 hover:text-foreground"
                                       >
                                         <Pencil className="h-2.5 w-2.5" />
                                         <span>{member.specialty || 'Add specialty'}</span>
@@ -418,7 +418,7 @@ export function DepartmentTeamWorkspace() {
                                     {member.activeCount}
                                   </span>
                                   <span
-                                    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${LOAD_PILL_STYLE[member.loadLevel]}`}
+                                    className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[12px] font-semibold ${LOAD_PILL_STYLE[member.loadLevel]}`}
                                   >
                                     {LOAD_PILL_LABEL[member.loadLevel]}
                                   </span>
@@ -429,7 +429,7 @@ export function DepartmentTeamWorkspace() {
                               </td>
                               <td className="px-3 py-3.5 tabular-nums">
                                 {member.overdueCount > 0 ? (
-                                  <span className="inline-flex items-center rounded-md border border-[var(--color-status-critical-fg)]/20 bg-[var(--color-status-critical)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-status-critical-fg)]">
+                                  <span className="inline-flex items-center rounded-md border border-[var(--color-status-critical-fg)]/20 bg-[var(--color-status-critical)] px-2 py-0.5 text-[12px] font-semibold text-[var(--color-status-critical-fg)]">
                                     {member.overdueCount} overdue
                                   </span>
                                 ) : (
@@ -442,7 +442,7 @@ export function DepartmentTeamWorkspace() {
                                   {member.resolvedCount}
                                 </span>
                               </td>
-                              <td className="px-3 py-3.5 tabular-nums text-[12.5px] text-muted-foreground">
+                              <td className="px-3 py-3.5 tabular-nums text-[13px] text-muted-foreground">
                                 {member.averageRating != null ? `${member.averageRating}/5` : '—'}
                               </td>
                               <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">

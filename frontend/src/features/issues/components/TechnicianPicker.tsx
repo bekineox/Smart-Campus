@@ -96,7 +96,7 @@ export function TechnicianPicker({
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="lead-technician-select"
-            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+            className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground"
           >
             <UserCheck className="h-3.5 w-3.5" />
             Lead Technician
@@ -106,7 +106,7 @@ export function TechnicianPicker({
               type="button"
               onClick={handleSuggest}
               disabled={isAssigning || draftLeadId === suggested.id}
-              className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 transition-colors hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
+              className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[12px] font-medium text-emerald-700 transition-colors hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
               title={`Suggest least busy: ${suggested.name || suggested.email} (${suggested.activeCount} active)`}
             >
               <Sparkles className="h-3 w-3" />
@@ -130,7 +130,7 @@ export function TechnicianPicker({
             </option>
           ))}
         </select>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[12px] text-muted-foreground">
           Lead owns status updates &amp; final completion photo.
         </p>
       </div>
@@ -138,7 +138,7 @@ export function TechnicianPicker({
       {availableHelpers.length > 0 && (
         <div className="space-y-1.5 border-t border-border/60 pt-2.5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               <Users className="h-3.5 w-3.5" />
               Assisting Crew ({draftHelperIds.length})
             </span>
@@ -162,7 +162,7 @@ export function TechnicianPicker({
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${AVAILABILITY_DOT[staff.availability]}`} />
                   <span>{name}</span>
-                  <span className="text-[10px] opacity-75">({staff.activeCount})</span>
+                  <span className="text-[12px] opacity-75">({staff.activeCount})</span>
                   {selected && <Check className="h-3 w-3" />}
                 </button>
               );

@@ -288,7 +288,7 @@ export default function AdminDepartmentWorkloadPage() {
                   </p>
                   <span
                     className={cn(
-                      'rounded-full border px-2 py-0.5 text-[10.5px] font-semibold',
+                      'rounded-full border px-2 py-0.5 text-[12px] font-semibold',
                       dept.isOperational
                         ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                         : 'border-border bg-secondary text-muted-foreground'
@@ -330,7 +330,7 @@ export default function AdminDepartmentWorkloadPage() {
                   <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
                     {summary.openIssues}
                   </p>
-                  <p className="mt-1 text-[11.5px] text-muted-foreground">
+                  <p className="mt-1 text-[12px] text-muted-foreground">
                     {summary.unassignedIssues} awaiting technician assignment
                   </p>
                 </CardContent>
@@ -351,7 +351,7 @@ export default function AdminDepartmentWorkloadPage() {
                   <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
                     {summary.slaComplianceRate}%
                   </p>
-                  <p className="mt-1 text-[11.5px] text-muted-foreground">
+                  <p className="mt-1 text-[12px] text-muted-foreground">
                     {summary.overdueCount} overdue · {summary.dueSoonCount} due soon
                   </p>
                 </CardContent>
@@ -366,7 +366,7 @@ export default function AdminDepartmentWorkloadPage() {
                   <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
                     {summary.activeStaffCount}/{summary.staffCount}
                   </p>
-                  <p className="mt-1 text-[11.5px] text-muted-foreground">
+                  <p className="mt-1 text-[12px] text-muted-foreground">
                     Active operational staff assigned here
                   </p>
                 </CardContent>
@@ -381,7 +381,7 @@ export default function AdminDepartmentWorkloadPage() {
                   <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">
                     {summary.resolvedIssues}
                   </p>
-                  <p className="mt-1 text-[11.5px] text-muted-foreground">
+                  <p className="mt-1 text-[12px] text-muted-foreground">
                     Avg turnaround: {summary.avgResolutionHours}h ({summary.totalIssues} total)
                   </p>
                 </CardContent>
@@ -428,7 +428,7 @@ export default function AdminDepartmentWorkloadPage() {
                           <span>{tab.label}</span>
                           <span
                             className={cn(
-                              'rounded-full px-1.5 text-[10.5px] font-semibold tabular-nums',
+                              'rounded-full px-1.5 text-[12px] font-semibold tabular-nums',
                               active
                                 ? 'bg-primary-foreground/20 text-primary-foreground'
                                 : 'bg-secondary text-foreground'
@@ -467,7 +467,7 @@ export default function AdminDepartmentWorkloadPage() {
                                 <CategoryIconBadge category={issue.category} size="sm" />
                                 <div className="min-w-0 space-y-1">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                                    <span className="font-mono text-[12px] font-semibold text-muted-foreground">
                                       {formatIssueTicketId(issue.id, issue.category)}
                                     </span>
                                     <StatusBadge status={issue.status} />
@@ -485,7 +485,7 @@ export default function AdminDepartmentWorkloadPage() {
                                     <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                                   </Link>
 
-                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-muted-foreground">
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-muted-foreground">
                                     <span className="inline-flex items-center gap-1">
                                       <MapPin className="h-3 w-3" aria-hidden="true" />
                                       {issue.location}
@@ -567,7 +567,7 @@ export default function AdminDepartmentWorkloadPage() {
                   </div>
                   <CardContent className="p-0">
                     {staffWorkload.length === 0 ? (
-                      <div className="p-5 text-center text-[12.5px] text-muted-foreground">
+                      <div className="p-5 text-center text-[13px] text-muted-foreground">
                         No operational staff are assigned to {dept.name} yet.{' '}
                         <Link href="/admin/users" className="font-semibold text-primary hover:underline">
                           Assign technicians →
@@ -584,24 +584,24 @@ export default function AdminDepartmentWorkloadPage() {
                                     {member.name}
                                   </p>
                                   {member.isManager && (
-                                    <span className="rounded bg-primary/10 px-1.5 py-0.2 text-[10px] font-semibold text-primary">
+                                    <span className="rounded bg-primary/10 px-1.5 py-0.2 text-[12px] font-semibold text-primary">
                                       Manager
                                     </span>
                                   )}
                                   {!member.isActive && (
-                                    <span className="rounded bg-rose-500/10 px-1.5 py-0.2 text-[10px] font-semibold text-rose-700">
+                                    <span className="rounded bg-rose-500/10 px-1.5 py-0.2 text-[12px] font-semibold text-rose-700">
                                       Suspended
                                     </span>
                                   )}
                                 </div>
-                                <p className="truncate text-[11px] text-muted-foreground">
+                                <p className="truncate text-[12px] text-muted-foreground">
                                   {getAvailabilityLabel(member.availability)}
                                   {member.specialty ? ` · ${member.specialty}` : ''}
                                 </p>
                               </div>
                               <span
                                 className={cn(
-                                  'shrink-0 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold tabular-nums',
+                                  'shrink-0 rounded-full border px-2 py-0.5 text-[12px] font-semibold tabular-nums',
                                   LOAD_PILL_STYLE[member.loadLevel]
                                 )}
                               >
@@ -609,7 +609,7 @@ export default function AdminDepartmentWorkloadPage() {
                               </span>
                             </div>
 
-                            <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                            <div className="flex items-center justify-between gap-2 text-[12px] text-muted-foreground">
                               <span>{member.resolvedCount} resolved</span>
                               <div className="flex items-center gap-2">
                                 {member.overdueCount > 0 && (
@@ -632,7 +632,7 @@ export default function AdminDepartmentWorkloadPage() {
                                         availability: e.target.value as StaffAvailability,
                                       })
                                     }
-                                    className="h-6 rounded border border-input bg-card px-1.5 text-[10.5px] font-medium text-foreground outline-none focus:border-primary"
+                                    className="h-6 rounded border border-input bg-card px-1.5 text-[12px] font-medium text-foreground outline-none focus:border-primary"
                                   >
                                     <option value="AVAILABLE">Available</option>
                                     <option value="ON_SITE">On Site</option>
@@ -662,7 +662,7 @@ export default function AdminDepartmentWorkloadPage() {
                   </div>
                   <CardContent className="p-4">
                     {routingRules.length === 0 ? (
-                      <p className="text-[12.5px] text-muted-foreground">
+                      <p className="text-[13px] text-muted-foreground">
                         Smart name matching routes matching tickets automatically. Configure explicit rules in{' '}
                         <Link href="/admin/assignments" className="font-semibold text-primary hover:underline">
                           Routing &amp; SLA
@@ -674,10 +674,10 @@ export default function AdminDepartmentWorkloadPage() {
                         {routingRules.map((rule) => (
                           <span
                             key={rule.category}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-1 text-[11.5px] font-semibold text-foreground dark:border-primary/30 dark:bg-primary/15"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-1 text-[12px] font-semibold text-foreground dark:border-primary/30 dark:bg-primary/15"
                           >
                             <span>{getCategoryLabel(rule.category)}</span>
-                            <span className="font-mono text-[10px] text-muted-foreground">
+                            <span className="font-mono text-[12px] text-muted-foreground">
                               ({rule.autoAssign ? 'Auto' : 'Manual'})
                             </span>
                           </span>

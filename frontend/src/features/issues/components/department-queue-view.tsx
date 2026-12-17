@@ -219,7 +219,7 @@ export function DepartmentQueueView({
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-border bg-secondary/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <tr className="border-b border-border bg-secondary/35 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               {selectable && (
                 <th className="w-10 py-2.5 pl-4 pr-1">
                   <input
@@ -313,12 +313,12 @@ export function DepartmentQueueView({
                         >
                           {issue.title}
                         </Link>
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-muted-foreground">
                           <span className="font-mono font-semibold text-foreground/75">
                             {ticketId}
                           </span>
                           {escalationCount > 0 && (
-                            <span className="rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.2 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                            <span className="rounded border border-amber-500/35 bg-amber-500/10 px-1.5 py-0.2 text-[12px] font-semibold text-amber-800 dark:text-amber-300">
                               Escalated ×{escalationCount}
                             </span>
                           )}
@@ -339,7 +339,7 @@ export function DepartmentQueueView({
                     <div className="flex flex-col items-start gap-0.5">
                       <SlaUrgencyBadge sla={sla} />
                       {sla.state !== 'resolved' && sla.state !== 'rejected' && (
-                        <span className="text-[11px] text-muted-foreground tabular-nums">
+                        <span className="text-[12px] text-muted-foreground tabular-nums">
                           Due {sla.dueLabel}
                         </span>
                       )}
@@ -377,7 +377,7 @@ export function DepartmentQueueView({
                         </div>
                         {helperCount > 0 && (
                           <p
-                            className="text-[11px] text-muted-foreground"
+                            className="text-[12px] text-muted-foreground"
                             title={issue.helpers
                               ?.map((h) => h.user?.name || 'Technician')
                               .join(', ')}
@@ -392,18 +392,18 @@ export function DepartmentQueueView({
                           <UserCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
                           <span className="max-w-[140px] truncate">{assigneeName}</span>
                           {isLeadForUser && (
-                            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                            <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[12px] font-semibold text-primary">
                               Lead
                             </span>
                           )}
                           {!isLeadForUser && isHelperForUser && (
-                            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                            <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[12px] font-semibold text-amber-700">
                               Assisting
                             </span>
                           )}
                         </div>
                         {helperCount > 0 && (
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-[12px] text-muted-foreground">
                             +{helperCount} assisting
                           </p>
                         )}
@@ -429,7 +429,7 @@ export function DepartmentQueueView({
                           variant="outline"
                           disabled={isClaiming}
                           onClick={() => onClaimIssue?.(issue.id)}
-                          className="h-7 gap-1 border-emerald-500/30 bg-emerald-500/10 px-2 text-[11.5px] font-semibold text-emerald-700 hover:bg-emerald-500/20"
+                          className="h-7 gap-1 border-emerald-500/30 bg-emerald-500/10 px-2 text-[12px] font-semibold text-emerald-700 hover:bg-emerald-500/20"
                         >
                           {isClaiming ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -446,7 +446,7 @@ export function DepartmentQueueView({
                           variant="outline"
                           disabled={isStarting}
                           onClick={() => onStartWork?.(issue.id)}
-                          className="h-7 gap-1 border-primary/30 bg-primary/5 px-2 text-[11.5px] font-semibold text-primary hover:bg-primary/10"
+                          className="h-7 gap-1 border-primary/30 bg-primary/5 px-2 text-[12px] font-semibold text-primary hover:bg-primary/10"
                         >
                           {isStarting ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -463,7 +463,7 @@ export function DepartmentQueueView({
                           variant="outline"
                           disabled={isEscalating}
                           onClick={() => onEscalateIssue?.(issue.id)}
-                          className="h-7 gap-1 border-amber-500/35 bg-amber-500/10 px-2 text-[11.5px] font-semibold text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
+                          className="h-7 gap-1 border-amber-500/35 bg-amber-500/10 px-2 text-[12px] font-semibold text-amber-800 hover:bg-amber-500/20 dark:text-amber-300"
                         >
                           {isEscalating ? (
                             <Loader2 className="h-3 w-3 animate-spin" />

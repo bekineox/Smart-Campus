@@ -93,7 +93,7 @@ export default function AdminDashboardPage() {
       <PageContainer>
         <PageHeader>
           <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
+            <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
               University Operations Center
             </p>
             <PageHeaderHeading className="mt-1">
@@ -133,7 +133,7 @@ export default function AdminDashboardPage() {
               href={stage.href}
               className="group block px-4 py-3 transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
-              <div className="flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground group-hover:text-foreground">
+              <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${stage.dot} ${stage.pulse ? 'motion-safe:animate-pulse' : ''}`}
                   aria-hidden="true"
@@ -158,11 +158,11 @@ export default function AdminDashboardPage() {
                   <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
                     Resolution &amp; Volume Telemetry
                   </h2>
-                  <p className="mt-0.5 font-mono text-[11.5px] text-muted-foreground tabular-nums">
+                  <p className="mt-0.5 font-mono text-[12px] text-muted-foreground tabular-nums">
                     {dashboard.resolutionRate}% resolved · {dashboard.assignmentRate}% assigned · avg {avgResolutionLabel}
                   </p>
                 </div>
-                <div className="inline-flex h-7 items-center gap-1.5 self-start rounded-md border border-border bg-secondary/70 px-2.5 font-mono text-[11px] font-medium text-muted-foreground">
+                <div className="inline-flex h-7 items-center gap-1.5 self-start rounded-md border border-border bg-secondary/70 px-2.5 font-mono text-[12px] font-medium text-muted-foreground">
                   <Clock3 className="h-3 w-3" aria-hidden="true" />
                   Last 8 months
                 </div>
@@ -214,11 +214,11 @@ export default function AdminDashboardPage() {
                           href={`/admin/issues?category=${category}`}
                           className="group -mx-2 block rounded-md px-2 py-1.5 transition-colors hover:bg-[var(--surface-hover)]"
                         >
-                          <div className="flex items-center justify-between text-[12.5px]">
+                          <div className="flex items-center justify-between text-[13px]">
                             <span className="font-medium text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
                               {getCategoryLabel(category)}
                             </span>
-                            <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
+                            <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
                               <span className="font-semibold text-foreground">{count}</span> ({pct}%)
                             </span>
                           </div>
@@ -264,7 +264,7 @@ export default function AdminDashboardPage() {
               showDepartment={true}
               isLoading={isLoading}
               headerAction={
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[var(--color-status-critical-fg)]">
+                <span className="inline-flex items-center gap-1 font-mono text-[12px] font-medium text-[var(--color-status-critical-fg)]">
                   <ShieldAlert className="h-3.5 w-3.5" />
                   {dashboard.critical} critical
                 </span>
@@ -308,7 +308,7 @@ export default function AdminDashboardPage() {
                     ))}
                   </div>
                 ) : recentActivity.length === 0 ? (
-                  <p className="px-4 py-8 text-center text-[12.5px] text-muted-foreground">
+                  <p className="px-4 py-8 text-center text-[13px] text-muted-foreground">
                     No administrative actions logged yet.
                   </p>
                 ) : (
@@ -316,14 +316,14 @@ export default function AdminDashboardPage() {
                     {recentActivity.map((log) => (
                       <li key={log.id} className="px-4 py-2.5 transition-colors hover:bg-[var(--surface-hover)]">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-[12.5px] font-medium text-foreground">
+                          <p className="text-[13px] font-medium text-foreground">
                             {formatAuditAction(log.action)}
                           </p>
-                          <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                          <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">
                             {formatRelativeTime(log.createdAt)}
                           </span>
                         </div>
-                        <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
+                        <p className="mt-0.5 font-mono text-[12px] text-muted-foreground">
                           {log.actor?.name ?? 'System'} ({log.actor?.role ?? 'SYSTEM'}) · {log.targetType}
                         </p>
                       </li>

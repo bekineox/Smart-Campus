@@ -73,7 +73,7 @@ export function ForgotPasswordForm({
             Reset your password
           </p>
           {compact && (
-            <Link href="/forgot-password" className="text-[11.5px] font-medium text-[var(--accent-signal-foreground)] hover:underline">
+            <Link href="/forgot-password" className="text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline">
               Open reset page
             </Link>
           )}
@@ -88,7 +88,7 @@ export function ForgotPasswordForm({
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-destructive/25 bg-destructive/10 p-2.5 text-[12.5px] font-medium text-destructive"
+          className="rounded-lg border border-destructive/25 bg-destructive/10 p-2.5 text-[13px] font-medium text-destructive"
         >
           {error}
         </div>
@@ -97,7 +97,7 @@ export function ForgotPasswordForm({
       {statusMessage && (
         <div
           role="status"
-          className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-[12.5px] text-foreground space-y-1.5"
+          className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-[13px] text-foreground space-y-1.5"
         >
           <p className="flex items-start gap-2 font-medium">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -115,7 +115,7 @@ export function ForgotPasswordForm({
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="space-y-1.5">
-          <Label htmlFor={compact ? 'forgot-inline-email' : 'forgot-page-email'} className="text-[12.5px] font-medium">
+          <Label htmlFor={compact ? 'forgot-inline-email' : 'forgot-page-email'} className="text-[13px] font-medium">
             Account Email
           </Label>
           <Input

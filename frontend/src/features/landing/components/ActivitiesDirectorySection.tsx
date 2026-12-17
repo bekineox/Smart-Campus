@@ -264,7 +264,7 @@ function FeaturedActivityRow({ event }: { event: CampusActivityItem }) {
             {event.category}
           </span>
           <span
-            className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${getStatusBadgeClasses(event.status)}`}
+            className={`rounded-md px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.8px] ${getStatusBadgeClasses(event.status)}`}
           >
             {event.status}
           </span>
@@ -306,11 +306,11 @@ function CompactActivityRow({ event }: { event: CampusActivityItem }) {
 
       <div className="md:col-span-5">
         <div className="mb-1 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#364B41]">
+          <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#364B41]">
             {event.category}
           </span>
           <span
-            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.8px] ${getStatusBadgeClasses(event.status)}`}
+            className={`rounded-md px-2 py-0.5 text-[12px] font-semibold uppercase tracking-[0.8px] ${getStatusBadgeClasses(event.status)}`}
           >
             {event.status}
           </span>

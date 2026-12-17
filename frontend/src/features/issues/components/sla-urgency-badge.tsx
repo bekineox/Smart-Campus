@@ -47,7 +47,7 @@ export function SlaUrgencyBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums',
+        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[12px] font-medium tabular-nums',
         SLA_PILL_STYLES[sla.state],
         className
       )}

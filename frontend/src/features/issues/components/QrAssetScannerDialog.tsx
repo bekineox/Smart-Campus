@@ -239,7 +239,7 @@ export function QrAssetScannerDialog({
               <h2 id="qr-scanner-dialog-title" className="text-[15px] font-semibold text-foreground">
                 Scan Room / Asset QR Sticker
               </h2>
-              <p className="text-[11.5px] text-muted-foreground">
+              <p className="text-[12px] text-muted-foreground">
                 Point your camera at a Smart Campus sticker or type the code printed below it.
               </p>
             </div>
@@ -281,7 +281,7 @@ export function QrAssetScannerDialog({
                 >
                   <div className="h-36 w-36 rounded-lg border-2 border-primary/80 shadow-[0_0_0_9999px_rgba(5,31,32,0.45)]" />
                 </div>
-                <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[11px] font-medium text-white">
+                <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 text-[12px] font-medium text-white">
                   <Camera className="h-3 w-3 text-emerald-400" aria-hidden="true" />
                   Align QR sticker inside the frame
                 </span>
@@ -291,21 +291,21 @@ export function QrAssetScannerDialog({
             {cameraState === 'starting' && (
               <div className="flex flex-col items-center gap-2 text-zinc-300">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
-                <p className="text-[12.5px]">Starting camera scanner...</p>
+                <p className="text-[13px]">Starting camera scanner...</p>
               </div>
             )}
 
             {cameraState === 'unavailable' && (
               <div className="flex flex-col items-center gap-2 px-6 text-center text-zinc-300">
                 <CameraOff className="h-7 w-7 text-amber-400" aria-hidden="true" />
-                <p className="text-[12.5px] font-medium text-white">Camera preview unavailable</p>
-                <p className="text-[11.5px] text-zinc-300">{cameraError}</p>
+                <p className="text-[13px] font-medium text-white">Camera preview unavailable</p>
+                <p className="text-[12px] text-zinc-300">{cameraError}</p>
                 <Button
                   type="button"
                   size="sm"
                   variant="secondary"
                   onClick={() => void startCamera()}
-                  className="mt-1 h-7 text-[11.5px]"
+                  className="mt-1 h-7 text-[12px]"
                 >
                   Retry Camera
                 </Button>
@@ -347,7 +347,7 @@ export function QrAssetScannerDialog({
                   className="h-9 pl-8 text-[13px]"
                 />
               </div>
-              <Button type="submit" size="sm" className="h-9 px-4 text-[12.5px] font-semibold">
+              <Button type="submit" size="sm" className="h-9 px-4 text-[13px] font-semibold">
                 Look Up
               </Button>
             </div>
@@ -360,7 +360,7 @@ export function QrAssetScannerDialog({
 
           {/* Quick Campus Sticker Presets */}
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               Campus Asset Stickers
             </p>
             <div className="grid max-h-40 grid-cols-1 gap-1.5 overflow-y-auto sm:grid-cols-2">
@@ -372,17 +372,17 @@ export function QrAssetScannerDialog({
                   className="flex flex-col items-start gap-0.5 rounded-lg border border-border bg-secondary/25 px-3 py-2 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 cursor-pointer"
                 >
                   <div className="flex w-full items-center justify-between gap-1.5">
-                    <span className="font-mono text-[11px] font-semibold text-primary">
+                    <span className="font-mono text-[12px] font-semibold text-primary">
                       {preset.assetId}
                     </span>
-                    <span className="rounded bg-background px-1.5 py-0.2 text-[10px] font-medium text-muted-foreground">
+                    <span className="rounded bg-background px-1.5 py-0.2 text-[12px] font-medium text-muted-foreground">
                       {preset.category}
                     </span>
                   </div>
                   <p className="truncate w-full text-[12px] font-medium text-foreground">
                     {preset.building}
                   </p>
-                  <p className="flex items-center gap-1 truncate w-full text-[11px] text-muted-foreground">
+                  <p className="flex items-center gap-1 truncate w-full text-[12px] text-muted-foreground">
                     <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span className="truncate">{preset.room}</span>
                   </p>

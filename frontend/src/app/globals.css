@@ -75,7 +75,8 @@
   --secondary-foreground: #3F3F46;
 
   --muted: #F1F2F4;
-  --muted-foreground: #52525B;
+  /* 10.0:1 on #FAFAFB workspace canvas, 10.4:1 on #FFFFFF cards (WCAG AAA) */
+  --muted-foreground: #3F3F46;
 
   /* Hairlines & Specular Edge */
   --border: #E4E4E7;
@@ -97,7 +98,7 @@
   /* Sidebar (Mica base canvas) */
   --sidebar-bg: #F4F5F7;
   --sidebar-border: #E4E4E7;
-  --sidebar-text: #52525B;
+  --sidebar-text: #3F3F46;
   --sidebar-text-active: #09090B;
   --sidebar-item-hover: rgba(9, 9, 11, 0.045);
   --sidebar-item-active: rgba(9, 9, 11, 0.06);
@@ -164,7 +165,8 @@
   --secondary-foreground: #A1A1AA;
 
   --muted: #15151B;
-  --muted-foreground: #8E8E99;
+  /* 7.3:1 on #111116 cards, 6.9:1 on #18181F hover (WCAG AAA) */
+  --muted-foreground: #A1A1AA;
 
   /* Hairlines & Specular Edge */
   --border: rgba(255, 255, 255, 0.08);
@@ -178,7 +180,7 @@
   /* Sidebar (Mica base canvas) */
   --sidebar-bg: #09090D;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-text: #8E8E99;
+  --sidebar-text: #A1A1AA;
   --sidebar-text-active: #F4F4F6;
   --sidebar-item-hover: rgba(255, 255, 255, 0.045);
   --sidebar-item-active: rgba(255, 255, 255, 0.065);

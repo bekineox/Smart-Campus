@@ -306,7 +306,7 @@ export default function DepartmentsAdminPage() {
                                 </span>
                                 <span
                                   className={cn(
-                                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                                    'rounded-full border px-2 py-0.5 text-[12px] font-semibold',
                                     dept.isOperational
                                       ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                                       : 'border-border bg-secondary text-muted-foreground'
@@ -316,7 +316,7 @@ export default function DepartmentsAdminPage() {
                                 </span>
                                 <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                               </div>
-                              <div className="mt-0.5 flex items-center gap-3 text-[11.5px] tabular-nums text-muted-foreground">
+                              <div className="mt-0.5 flex items-center gap-3 text-[12px] tabular-nums text-muted-foreground">
                                 <span className="inline-flex items-center gap-1">
                                   <Users className="h-3 w-3" aria-hidden="true" />
                                   {staffCount} staff
@@ -333,7 +333,7 @@ export default function DepartmentsAdminPage() {
                           <div className="flex items-center gap-2">
                             <Link
                               href={`/admin/departments/${dept.id}`}
-                              className="rounded-lg border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
+                              className="rounded-lg border border-border bg-card px-2.5 py-1 text-[12px] font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
                             >
                               View workload
                             </Link>
@@ -370,7 +370,7 @@ export default function DepartmentsAdminPage() {
                                 }
                                 disabled={updateDeptMutation.isPending}
                                 aria-label={`Reactivate ${dept.name}`}
-                                className="h-8 gap-1 px-2.5 text-[11.5px] font-medium text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
+                                className="h-8 gap-1 px-2.5 text-[12px] font-medium text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
                               >
                                 <RotateCcw className="h-3.5 w-3.5" />
                                 Reactivate

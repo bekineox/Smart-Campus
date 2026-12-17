@@ -103,7 +103,7 @@ export function CreateIssueDetailsStep({
           <Label htmlFor="issue-title-input" className="text-[13px] font-medium">
             Issue Title
           </Label>
-          <span className="text-[11px] tabular-nums text-muted-foreground">
+          <span className="text-[12px] tabular-nums text-muted-foreground">
             {title.length}/100
           </span>
         </div>

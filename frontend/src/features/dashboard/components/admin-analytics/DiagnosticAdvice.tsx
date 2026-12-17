@@ -17,7 +17,7 @@ export function DiagnosticAdvice({ stats }: { stats: AnalyticsStats }) {
           Live queue bottlenecks and verification actions derived from campus metrics.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-2.5 text-[12.5px] leading-relaxed text-muted-foreground">
+      <CardContent className="space-y-2.5 text-[13px] leading-relaxed text-muted-foreground">
         <Link
           href="/admin/assignments"
           className="group block rounded-lg border border-border bg-muted/30 p-3.5 transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"

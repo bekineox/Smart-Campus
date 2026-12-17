@@ -35,11 +35,11 @@ export function CategoryDistribution({ stats }: { stats: AnalyticsStats }) {
               href={`/admin/issues?category=${category}`}
               className="group -mx-2 block space-y-1.5 rounded-md px-2 py-1.5 transition-colors hover:bg-[var(--surface-hover)]"
             >
-              <div className="flex items-center justify-between text-[12.5px]">
+              <div className="flex items-center justify-between text-[13px]">
                 <span className="font-medium text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
                   {getCategoryLabel(category)}
                 </span>
-                <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
+                <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
                   <span className="font-semibold text-foreground">{count}</span> ({percent}%)
                 </span>
               </div>

@@ -133,7 +133,7 @@ export function IssueActions({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="diag-root-cause" className="text-[11.5px] text-muted-foreground">
+                    <Label htmlFor="diag-root-cause" className="text-[12px] text-muted-foreground">
                       Root Cause
                     </Label>
                     <div className="flex flex-wrap gap-1">
@@ -142,7 +142,7 @@ export function IssueActions({
                           key={preset}
                           type="button"
                           onClick={() => setRootCause(preset)}
-                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground hover:border-primary/40 hover:text-primary"
+                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground hover:border-primary/40 hover:text-primary"
                         >
                           {preset}
                         </button>
@@ -159,7 +159,7 @@ export function IssueActions({
                   </div>
 
                   <div className="space-y-1">
-                    <Label htmlFor="diag-action-taken" className="text-[11.5px] text-muted-foreground">
+                    <Label htmlFor="diag-action-taken" className="text-[12px] text-muted-foreground">
                       Action Taken
                     </Label>
                     <Input
@@ -173,7 +173,7 @@ export function IssueActions({
                   </div>
 
                   <div className="space-y-1">
-                    <Label htmlFor="diag-parts-used" className="text-[11.5px] text-muted-foreground">
+                    <Label htmlFor="diag-parts-used" className="text-[12px] text-muted-foreground">
                       Parts Used (Optional)
                     </Label>
                     <Input
@@ -219,7 +219,7 @@ export function IssueActions({
                           setShowChecklist(false);
                           onStatusChange?.('VERIFICATION');
                         }}
-                        className="flex-1 text-[11.5px]"
+                        className="flex-1 text-[12px]"
                       >
                         Skip Summary
                       </Button>
@@ -229,7 +229,7 @@ export function IssueActions({
                         variant="ghost"
                         disabled={isUpdating}
                         onClick={() => setShowChecklist(false)}
-                        className="text-[11.5px]"
+                        className="text-[12px]"
                       >
                         Cancel
                       </Button>
@@ -250,12 +250,12 @@ export function IssueActions({
                     <Ban className="h-4 w-4" aria-hidden="true" />
                     <span>Reject &amp; Close Ticket</span>
                   </div>
-                  <p className="text-[11.5px] leading-snug text-muted-foreground">
+                  <p className="text-[12px] leading-snug text-muted-foreground">
                     Use this for duplicate, invalid, or non-actionable reports. The student will be notified.
                   </p>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="reject-reason" className="text-[11.5px] text-muted-foreground">
+                    <Label htmlFor="reject-reason" className="text-[12px] text-muted-foreground">
                       Rejection Reason (Optional)
                     </Label>
                     <div className="flex flex-wrap gap-1">
@@ -264,7 +264,7 @@ export function IssueActions({
                           key={preset}
                           type="button"
                           onClick={() => setRejectionReason(preset)}
-                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive"
+                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground hover:border-destructive/40 hover:text-destructive"
                         >
                           {preset}
                         </button>
@@ -297,7 +297,7 @@ export function IssueActions({
                       variant="ghost"
                       disabled={isUpdating}
                       onClick={() => setShowRejectForm(false)}
-                      className="text-[11.5px]"
+                      className="text-[12px]"
                     >
                       Cancel
                     </Button>
@@ -325,8 +325,8 @@ export function IssueActions({
                   disabled={isUpdating || needsPhoto}
                   className={
                     nextStatus === 'REJECTED'
-                      ? 'w-full justify-start border-destructive/30 text-[12.5px] font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive'
-                      : 'w-full justify-start text-[12.5px] font-semibold capitalize'
+                      ? 'w-full justify-start border-destructive/30 text-[13px] font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive'
+                      : 'w-full justify-start text-[13px] font-semibold capitalize'
                   }
                 >
                   {isUpdating ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
@@ -335,7 +335,7 @@ export function IssueActions({
                     : `Mark as ${nextStatus.replaceAll('_', ' ').toLowerCase()}`}
                 </Button>
                 {needsPhoto && (
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
+                  <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-amber-700">
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                     Upload completion photo before verification
                   </p>
@@ -357,16 +357,16 @@ export function IssueActions({
                       Escalate SLA &amp; Bump Priority
                     </span>
                     {escalationCount > 0 && (
-                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold">
+                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[12px] font-semibold">
                         ×{escalationCount}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11.5px] leading-snug text-muted-foreground">
+                  <p className="text-[12px] leading-snug text-muted-foreground">
                     Raises urgency one priority tier (up to Critical) and alerts the assigned technician and campus administrators.
                   </p>
                   <div className="space-y-1">
-                    <Label htmlFor="escalate-note" className="text-[11.5px] text-muted-foreground">
+                    <Label htmlFor="escalate-note" className="text-[12px] text-muted-foreground">
                       Escalation Note (Optional)
                     </Label>
                     <Input
@@ -394,7 +394,7 @@ export function IssueActions({
                       variant="ghost"
                       disabled={isEscalating}
                       onClick={() => setShowEscalateForm(false)}
-                      className="text-[11.5px]"
+                      className="text-[12px]"
                     >
                       Cancel
                     </Button>
@@ -412,7 +412,7 @@ export function IssueActions({
                       setShowRejectForm(false);
                       setShowEscalateForm(true);
                     }}
-                    className="w-full justify-between border-amber-500/35 bg-amber-500/[0.05] text-[12.5px] font-semibold text-amber-800 hover:bg-amber-500/15 dark:text-amber-300"
+                    className="w-full justify-between border-amber-500/35 bg-amber-500/[0.05] text-[13px] font-semibold text-amber-800 hover:bg-amber-500/15 dark:text-amber-300"
                   >
                     <span className="inline-flex items-center gap-1.5">
                       {isEscalating ? (
@@ -423,13 +423,13 @@ export function IssueActions({
                       Escalate SLA &amp; Priority
                     </span>
                     {escalationCount > 0 && (
-                      <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums">
+                      <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[12px] font-bold tabular-nums">
                         ×{escalationCount}
                       </span>
                     )}
                   </Button>
                   {escalationError && (
-                    <p className="text-[11px] font-medium text-destructive">{escalationError}</p>
+                    <p className="text-[12px] font-medium text-destructive">{escalationError}</p>
                   )}
                 </div>
               )}

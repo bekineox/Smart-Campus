@@ -75,7 +75,7 @@ export function NotificationPreferencesCard({
         }}
         footer={
           <div className="flex w-full items-center justify-between gap-4">
-            <p className="text-[12.5px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Changes take effect immediately for future campus updates.
             </p>
             <Button type="submit" size="sm" disabled={isSaving}>
@@ -100,7 +100,7 @@ export function NotificationPreferencesCard({
                       {option.label}
                     </span>
                   </div>
-                  <p className="text-[12.5px] text-muted-foreground">{option.description}</p>
+                  <p className="text-[13px] text-muted-foreground">{option.description}</p>
                 </div>
 
                 <button

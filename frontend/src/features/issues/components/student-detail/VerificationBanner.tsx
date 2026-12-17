@@ -125,7 +125,7 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
       ) : (
         <div className="pl-13 space-y-3 max-w-md">
           <div className="space-y-1.5">
-            <label className="text-[11px] font-semibold text-muted-foreground">Reason / Feedback</label>
+            <label className="text-[12px] font-semibold text-muted-foreground">Reason / Feedback</label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}

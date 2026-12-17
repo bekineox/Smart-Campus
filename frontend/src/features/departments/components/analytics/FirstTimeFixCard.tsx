@@ -45,7 +45,7 @@ export function FirstTimeFixCard({
             <span className="text-2xl font-black tabular-nums text-foreground">
               {ftfRate !== null ? `${ftfRate}%` : '—'}
             </span>
-            <p className="text-[11px] text-muted-foreground tabular-nums">
+            <p className="text-[12px] text-muted-foreground tabular-nums">
               {evaluated > 0
                 ? `${verifiedFirstTry}/${evaluated} verified 1st try`
                 : 'No evaluated verifications yet'}
@@ -66,7 +66,7 @@ export function FirstTimeFixCard({
             </div>
             <div className="grid grid-cols-3 gap-2 pt-1 text-[12px]">
               <div className="rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-2">
-                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <span className="flex items-center gap-1 text-[12px] text-muted-foreground">
                   <CheckCircle2 className="h-3 w-3 text-primary dark:text-sky-300" aria-hidden="true" />
                   1st-Try Verified
                 </span>
@@ -75,21 +75,21 @@ export function FirstTimeFixCard({
                 </span>
               </div>
               <div className="rounded-lg border border-border bg-secondary/25 px-3 py-2">
-                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <span className="flex items-center gap-1 text-[12px] text-muted-foreground">
                   <RotateCcw className="h-3 w-3 text-rose-600" aria-hidden="true" />
                   Disputed Fixes
                 </span>
                 <span className="mt-0.5 block text-lg font-bold tabular-nums text-foreground">
                   {disputedCount}
                   {totalDisputes > disputedCount && (
-                    <span className="ml-1 text-[11px] font-normal text-muted-foreground">
+                    <span className="ml-1 text-[12px] font-normal text-muted-foreground">
                       ({totalDisputes} events)
                     </span>
                   )}
                 </span>
               </div>
               <div className="rounded-lg border border-border bg-secondary/25 px-3 py-2">
-                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <span className="flex items-center gap-1 text-[12px] text-muted-foreground">
                   <AlertCircle className="h-3 w-3 text-amber-600" aria-hidden="true" />
                   Open Reopened
                 </span>
@@ -104,7 +104,7 @@ export function FirstTimeFixCard({
         {/* Recently Disputed / Reopened Tickets */}
         {recentDisputed.length > 0 ? (
           <div className="space-y-2 border-t border-border/60 pt-3">
-            <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               Disputed / Reopened Fixes
             </h3>
             <div className="divide-y divide-border/60 rounded-lg border border-border bg-background">
@@ -121,14 +121,14 @@ export function FirstTimeFixCard({
                       >
                         {item.title}
                       </Link>
-                      <StatusBadge status={item.status} className="px-1.5 py-0 text-[10px]" />
+                      <StatusBadge status={item.status} className="px-1.5 py-0 text-[12px]" />
                       {item.disputeCount > 1 && (
-                        <span className="rounded bg-rose-500/15 px-1.5 py-0.2 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
+                        <span className="rounded bg-rose-500/15 px-1.5 py-0.2 text-[12px] font-semibold text-rose-700 dark:text-rose-300">
                           Reopened ×{item.disputeCount}
                         </span>
                       )}
                     </div>
-                    <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
+                    <p className="flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3 w-3" aria-hidden="true" />
                         {item.location}
@@ -137,7 +137,7 @@ export function FirstTimeFixCard({
                       <span>· {formatRelativeTime(item.updatedAt)}</span>
                     </p>
                     {item.lastDisputeReason && (
-                      <p className="text-[11.5px] text-rose-700 dark:text-rose-300">
+                      <p className="text-[12px] text-rose-700 dark:text-rose-300">
                         Student note: &ldquo;{item.lastDisputeReason}&rdquo;
                       </p>
                     )}
@@ -155,7 +155,7 @@ export function FirstTimeFixCard({
             </div>
           </div>
         ) : (
-          <p className="text-[12.5px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {evaluated > 0
               ? 'Zero fixes have been rejected or reopened after verification.'
               : 'First-time-fix metrics will populate as tickets complete student verification.'}

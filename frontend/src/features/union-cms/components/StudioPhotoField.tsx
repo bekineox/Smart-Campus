@@ -222,7 +222,7 @@ export function StudioPhotoField({
           <Label htmlFor={`${idPrefix}-url`} className="text-sm font-semibold text-foreground">
             {label}
           </Label>
-          <span className="rounded-md bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground border border-border">
+          <span className="rounded-md bg-card px-2 py-0.5 text-[12px] font-medium text-muted-foreground border border-border">
             {aspectHint}
           </span>
         </div>
@@ -301,7 +301,7 @@ export function StudioPhotoField({
             {/* Hover / Focus Action Bar */}
             {!isUploading && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card/95 px-3 py-2">
-                <span className="truncate text-[11px] text-muted-foreground max-w-[220px] sm:max-w-xs">
+                <span className="truncate text-[12px] text-muted-foreground max-w-[220px] sm:max-w-xs">
                   {imageUrl.startsWith('https://') ? 'Cloudinary CDN' : 'Campus Asset'} ·{' '}
                   <span className="font-mono">{imageUrl.split('/').pop()}</span>
                 </span>
@@ -381,7 +381,7 @@ export function StudioPhotoField({
           </div>
           {recentUploads.length > 0 && (
             <div className="mb-3 border-b border-border pb-3">
-              <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-primary">
+              <span className="mb-2 block text-[12px] font-semibold uppercase tracking-wider text-primary">
                 Recent Studio Uploads ({recentUploads.length})
               </span>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
@@ -411,7 +411,7 @@ export function StudioPhotoField({
                         alt={item.label}
                         className="h-16 w-full object-cover transition-transform group-hover:scale-105"
                       />
-                      <span className="block truncate bg-background px-1.5 py-1 text-[10px] font-medium text-foreground">
+                      <span className="block truncate bg-background px-1.5 py-1 text-[12px] font-medium text-foreground">
                         {item.label}
                       </span>
                     </button>
@@ -453,10 +453,10 @@ export function StudioPhotoField({
                     </span>
                   )}
                   <div className="bg-card px-2 py-1">
-                    <p className="truncate text-[11px] font-medium text-foreground">
+                    <p className="truncate text-[12px] font-medium text-foreground">
                       {preset.label}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">{preset.tag}</p>
+                    <p className="text-[12px] text-muted-foreground">{preset.tag}</p>
                   </div>
                 </button>
               );

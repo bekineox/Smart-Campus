@@ -221,7 +221,7 @@ export default function UnionStudioOverviewPage() {
         <section className="mica-surface rounded-lg p-6 sm:p-7">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-secondary-foreground">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
                 <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
                 <span>AMU Student Union CMS</span>
               </div>
@@ -436,7 +436,7 @@ export default function UnionStudioOverviewPage() {
               {metrics.pendingProposalsCount > 0 && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3.5 shadow-xs">
                   <div className="min-w-0">
-                    <span className="text-[11px] font-semibold uppercase text-primary">
+                    <span className="text-[12px] font-semibold uppercase text-primary">
                       Club Charter Proposals ({metrics.pendingProposalsCount})
                     </span>
                     <p className="mt-0.5 truncate text-sm font-medium text-foreground">
@@ -458,7 +458,7 @@ export default function UnionStudioOverviewPage() {
               {metrics.pendingEndorsementsCount > 0 && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3.5 shadow-xs">
                   <div className="min-w-0">
-                    <span className="text-[11px] font-semibold uppercase text-primary">
+                    <span className="text-[12px] font-semibold uppercase text-primary">
                       Endorsement Requests ({metrics.pendingEndorsementsCount})
                     </span>
                     <p className="mt-0.5 truncate text-sm font-medium text-foreground">
@@ -480,7 +480,7 @@ export default function UnionStudioOverviewPage() {
               {metrics.pendingClubRegistrationsCount > 0 && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3.5 shadow-xs">
                   <div className="min-w-0">
-                    <span className="text-[11px] font-semibold uppercase text-primary">
+                    <span className="text-[12px] font-semibold uppercase text-primary">
                       Club Member Sign-ups ({metrics.pendingClubRegistrationsCount})
                     </span>
                     <p className="mt-0.5 truncate text-sm font-medium text-foreground">
@@ -527,7 +527,7 @@ export default function UnionStudioOverviewPage() {
                       <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/40 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
-                      <span className="rounded-full border border-border/80 bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      <span className="rounded-full border border-border/80 bg-muted/50 px-2.5 py-0.5 text-[12px] font-medium text-muted-foreground">
                         {card.badge}
                       </span>
                     </div>

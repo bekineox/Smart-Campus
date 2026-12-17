@@ -139,7 +139,7 @@ export function ReportIssuePreTriage() {
                       }`}
                     >
                       <span
-                        className={`block text-[11px] font-semibold uppercase tracking-[0.9px] ${
+                        className={`block text-[12px] font-semibold uppercase tracking-[0.9px] ${
                           selected ? 'text-[#B98256]' : 'text-[#83542C]'
                         }`}
                       >
@@ -155,14 +155,14 @@ export function ReportIssuePreTriage() {
               <div className="rounded-md border border-[#E6E2DA] bg-white p-6 md:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6E2DA] pb-4">
                   <div>
-                    <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#364B41]">
+                    <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#364B41]">
                       Assigned Operational Unit
                     </span>
                     <h3 className="mt-0.5 text-[24px] leading-[30px] font-medium text-[#142438]">
                       {selectedGuide.department}
                     </h3>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#DEF7E8] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#DEF7E8] px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     {selectedGuide.slaTarget}
                   </span>
@@ -197,7 +197,7 @@ export function ReportIssuePreTriage() {
                     Active Maintenance Advisories
                   </h3>
                 </div>
-                <span className="rounded-md bg-[#F4F0E8] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
+                <span className="rounded-md bg-[#F4F0E8] px-2 py-0.5 text-[12px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
                   {hasLiveFeed ? 'Live feed' : 'Campus notice'}
                 </span>
               </div>
@@ -205,7 +205,7 @@ export function ReportIssuePreTriage() {
               <div className="divide-y divide-[#E6E2DA]">
                 {advisories.slice(0, 3).map((adv) => (
                   <div key={adv.id} className="py-4 first:pt-1 last:pb-1">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
+                    <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
                       <span>{adv.departmentName || 'Campus Operations'}</span>
                       {adv.pinBanner && (
                         <span className="rounded-md bg-[#FFEDE3] px-1.5 py-0.5 text-[#83542C]">

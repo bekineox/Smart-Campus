@@ -56,7 +56,7 @@ export function CampusFixItLeaderboard({
           <h2 className="text-[14px] font-semibold text-foreground">
             Campus Fix-It Leaderboard
           </h2>
-          <p className="text-[11.5px] text-muted-foreground">
+          <p className="text-[12px] text-muted-foreground">
             Civic badges &amp; top student spotters
           </p>
         </div>
@@ -73,28 +73,28 @@ export function CampusFixItLeaderboard({
           <>
             <div className="flex items-center justify-between rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3.5 py-2.5">
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-[12px] font-medium text-muted-foreground">
                   Your Campus Impact
                 </p>
                 <p className="font-mono text-[14px] font-semibold tabular-nums text-foreground">
                   {impactScore} pts
-                  <span className="ml-1.5 font-sans text-[11px] font-normal text-muted-foreground">
+                  <span className="ml-1.5 font-sans text-[12px] font-normal text-muted-foreground">
                     · {studentsHelped} helped
                   </span>
                 </p>
               </div>
               <div className="text-right">
-                <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-signal)]/30 bg-card px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-signal-foreground)]">
+                <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-signal)]/30 bg-card px-2 py-0.5 font-mono text-[12px] font-semibold text-[var(--accent-signal-foreground)]">
                   {rank ? `Rank #${rank}` : 'Unranked'}
                 </span>
-                <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
+                <p className="mt-0.5 font-mono text-[12px] text-muted-foreground">
                   {earnedCount}/{badges.length} badges
                 </p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <p className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
                 Your Badges
               </p>
               <div className="grid grid-cols-1 gap-1.5">
@@ -119,7 +119,7 @@ export function CampusFixItLeaderboard({
                         <span className="truncate font-medium">{badge.title}</span>
                       </div>
                       <span
-                        className={`shrink-0 font-mono text-[10.5px] font-semibold ${
+                        className={`shrink-0 font-mono text-[12px] font-semibold ${
                           badge.earned ? 'text-[var(--accent-signal-foreground)]' : 'text-muted-foreground'
                         }`}
                       >
@@ -132,7 +132,7 @@ export function CampusFixItLeaderboard({
             </div>
 
             <div className="space-y-2 border-t border-border pt-3">
-              <p className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
                 Top Campus Contributors
               </p>
               {leaderboard.length === 0 ? (
@@ -152,7 +152,7 @@ export function CampusFixItLeaderboard({
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span
-                          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-[10.5px] font-bold tabular-nums ${
+                          className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border font-mono text-[12px] font-bold tabular-nums ${
                             RANK_STYLE[entry.rank] ?? 'border-border bg-secondary text-muted-foreground'
                           }`}
                         >
@@ -164,12 +164,12 @@ export function CampusFixItLeaderboard({
                               {entry.displayName}
                             </span>
                             {entry.isCurrentUser && (
-                              <span className="rounded bg-[var(--accent-signal-soft)] px-1.5 py-0.2 font-mono text-[10px] font-semibold text-[var(--accent-signal-foreground)]">
+                              <span className="rounded bg-[var(--accent-signal-soft)] px-1.5 py-0.2 font-mono text-[12px] font-semibold text-[var(--accent-signal-foreground)]">
                                 You
                               </span>
                             )}
                           </div>
-                          <p className="truncate text-[10.5px] text-muted-foreground">
+                          <p className="truncate text-[12px] text-muted-foreground">
                             {entry.topBadgeTitle ? `${entry.topBadgeTitle} · ` : ''}
                             {entry.resolvedCount} fixed · {entry.studentsHelped} helped
                           </p>

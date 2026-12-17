@@ -113,7 +113,7 @@ export function ActivitiesHeroAndFeatured() {
             className="flex flex-col gap-4 lg:col-span-5"
           >
             <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-[#142438] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[1px] text-white">
+              <span className="rounded-md bg-[#142438] px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[1px] text-white">
                 Featured
               </span>
               <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">

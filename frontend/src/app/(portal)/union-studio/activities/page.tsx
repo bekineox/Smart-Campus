@@ -339,7 +339,7 @@ export default function UnionStudioActivitiesPage() {
                             className="h-11 w-14 shrink-0 rounded border border-border object-cover"
                           />
                           <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase">
+                            <div className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold uppercase">
                               <span className="text-primary">{item.category}</span>
                               {item.featured && (
                                 <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">

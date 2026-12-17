@@ -65,13 +65,13 @@ export function DashboardFieldRouteCard({
               Daily Field Route
             </h2>
             {!isLoading && totalStops > 0 && (
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
+              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[12px] font-semibold text-primary tabular-nums">
                 {clusters.length} building{clusters.length === 1 ? '' : 's'} · {totalStops} stop
                 {totalStops === 1 ? '' : 's'}
               </span>
             )}
             {!isLoading && overdueStops > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
+              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2 py-0.5 text-[12px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
                 <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                 {overdueStops} overdue
               </span>
@@ -141,7 +141,7 @@ export function DashboardFieldRouteCard({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-secondary/30 px-3.5 py-2.5">
                       <div className="flex min-w-0 items-center gap-2">
-                        <span className="inline-flex h-5 items-center rounded bg-primary px-1.5 text-[10px] font-bold uppercase text-primary-foreground tabular-nums">
+                        <span className="inline-flex h-5 items-center rounded bg-primary px-1.5 text-[12px] font-bold uppercase text-primary-foreground tabular-nums">
                           Stop {stopNum}
                         </span>
                         <Building2 className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
@@ -162,15 +162,15 @@ export function DashboardFieldRouteCard({
                           ))}
                         </div>
                         {cluster.overdueCount > 0 ? (
-                          <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
+                          <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[12px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
                             {cluster.overdueCount} overdue
                           </span>
                         ) : cluster.dueSoonCount > 0 ? (
-                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[12px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                             {cluster.dueSoonCount} due soon
                           </span>
                         ) : (
-                          <span className="rounded bg-secondary px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground tabular-nums">
+                          <span className="rounded bg-secondary px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground tabular-nums">
                             {cluster.totalCount} stop{cluster.totalCount === 1 ? '' : 's'}
                           </span>
                         )}
@@ -195,7 +195,7 @@ export function DashboardFieldRouteCard({
                             className="flex items-center justify-between gap-2.5 px-3.5 py-2.5"
                           >
                             <div className="min-w-0 flex-1 space-y-1">
-                              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                              <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
                                 <span className="font-mono font-semibold text-muted-foreground">
                                   {ticketId}
                                 </span>
@@ -212,17 +212,17 @@ export function DashboardFieldRouteCard({
                                 {issue.title}
                               </Link>
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <PriorityBadge priority={issue.priority} className="px-1.5 py-0 text-[10px]" />
-                                <StatusBadge status={issue.status} className="px-1.5 py-0 text-[10px]" />
-                                <SlaUrgencyBadge sla={sla} className="px-1.5 py-0 text-[10px]" />
+                                <PriorityBadge priority={issue.priority} className="px-1.5 py-0 text-[12px]" />
+                                <StatusBadge status={issue.status} className="px-1.5 py-0 text-[12px]" />
+                                <SlaUrgencyBadge sla={sla} className="px-1.5 py-0 text-[12px]" />
                                 {issue.blocker && (
                                   <WorkBlockerBadge
                                     blocker={issue.blocker}
                                     compact
-                                    className="px-1.5 py-0 text-[10px]"
+                                    className="px-1.5 py-0 text-[12px]"
                                   />
                                 )}
-                                <span className="inline-flex items-center gap-0.5 text-[10.5px] text-muted-foreground tabular-nums">
+                                <span className="inline-flex items-center gap-0.5 text-[12px] text-muted-foreground tabular-nums">
                                   <Clock className="h-2.5 w-2.5" aria-hidden="true" />
                                   {sla.dueLabel} · {toolMeta.label}
                                 </span>
@@ -236,7 +236,7 @@ export function DashboardFieldRouteCard({
                                   size="sm"
                                   disabled={isStarting}
                                   onClick={() => onStartWork?.(issue.id)}
-                                  className="h-7 gap-1 px-2 text-[11px] font-semibold"
+                                  className="h-7 gap-1 px-2 text-[12px] font-semibold"
                                 >
                                   {isStarting ? (
                                     <Loader2 className="h-3 w-3 animate-spin" />
@@ -248,7 +248,7 @@ export function DashboardFieldRouteCard({
                               )}
                               <Link
                                 href={`/department/issues/${issue.id}`}
-                                className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-card px-2 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-card px-2 text-[12px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                               >
                                 <Eye className="h-3 w-3" />
                                 Inspect
@@ -260,7 +260,7 @@ export function DashboardFieldRouteCard({
                     </div>
 
                     {cluster.stops.length > 3 && (
-                      <div className="border-t border-border/50 bg-secondary/15 px-3.5 py-1.5 text-[11px]">
+                      <div className="border-t border-border/50 bg-secondary/15 px-3.5 py-1.5 text-[12px]">
                         <Link
                           href="/department/issues?view=route"
                           className="font-medium text-primary hover:underline"

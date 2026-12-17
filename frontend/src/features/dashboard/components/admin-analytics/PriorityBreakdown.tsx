@@ -38,7 +38,7 @@ export function PriorityBreakdown({ stats }: { stats: AnalyticsStats }) {
             >
               <div className="flex items-center justify-between gap-2">
                 <PriorityBadge priority={priority} />
-                <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
+                <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
                   <span className="font-semibold text-foreground">{count}</span> ({percent}%)
                 </span>
               </div>

@@ -190,16 +190,16 @@ export default function Sidebar() {
                 aria-label="User menu"
                 aria-expanded={userMenuOpen}
               >
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border bg-card font-mono text-[11px] font-semibold text-foreground">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border bg-card font-mono text-[12px] font-semibold text-foreground">
                   {user?.name?.charAt(0).toUpperCase() ?? 'U'}
                 </div>
                 {(!collapsed || isMobile) && (
                   <>
                     <div className="min-w-0 flex-1 text-left">
-                      <p className="truncate text-[12.5px] leading-tight font-medium text-foreground">
+                      <p className="truncate text-[13px] leading-tight font-medium text-foreground">
                         {user?.name ?? 'Loading...'}
                       </p>
-                      <p className="truncate font-mono text-[10.5px] leading-tight text-muted-foreground">
+                      <p className="truncate font-mono text-[12px] leading-tight text-muted-foreground">
                         {role === 'ADMIN'
                           ? 'Administrator'
                           : role === 'UNION_PRESIDENT'
@@ -235,15 +235,15 @@ export default function Sidebar() {
                   )}
                 >
                   <div className="border-b border-border px-3 py-2">
-                    <p className="truncate text-[12.5px] font-medium text-foreground">{user?.name}</p>
-                    <p className="truncate font-mono text-[11px] text-muted-foreground">{user?.email}</p>
+                    <p className="truncate text-[13px] font-medium text-foreground">{user?.name}</p>
+                    <p className="truncate font-mono text-[12px] text-muted-foreground">{user?.email}</p>
                   </div>
                   <div className="py-1">
                     {!isUnionContext ? (
                       <Link
                         href={config.profileHref}
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-1.5 text-[12.5px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                        className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
                       >
                         <User className="h-3.5 w-3.5 text-muted-foreground" /> Profile &amp; Settings
                       </Link>
@@ -253,7 +253,7 @@ export default function Sidebar() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-1.5 text-[12.5px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                        className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
                       >
                         <Globe className="h-3.5 w-3.5 text-muted-foreground" /> View Public Site
                       </Link>
@@ -262,7 +262,7 @@ export default function Sidebar() {
                   <div className="border-t border-border py-1">
                     <button
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-2 px-3 py-1.5 text-[12.5px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <LogOut className="h-3.5 w-3.5" /> Sign Out
                     </button>
@@ -346,7 +346,7 @@ function NavGroupSection({
       {!collapsed && (
         <h2
           id={headingId}
-          className="mb-1 px-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-muted-foreground/75"
+          className="mb-1 px-2.5 font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-muted-foreground"
         >
           {group.label}
         </h2>
@@ -548,7 +548,7 @@ function NavLink({
         <span
           className={cn(
             'flex-1 truncate leading-none',
-            nested ? 'text-[12.5px]' : 'text-[13px]',
+            nested ? 'text-[13px]' : 'text-[13px]',
           )}
         >
           {item.label}
@@ -556,7 +556,7 @@ function NavLink({
       )}
 
       {!collapsed && shortKeys && (
-        <span className="hidden items-center gap-0.5 font-mono text-[10px] text-muted-foreground/70 opacity-0 transition-opacity group-hover:opacity-100 lg:inline-flex">
+        <span className="hidden items-center gap-0.5 font-mono text-[12px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 lg:inline-flex">
           {shortKeys.map((k) => (
             <kbd
               key={k}

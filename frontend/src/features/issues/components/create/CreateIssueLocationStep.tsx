@@ -70,7 +70,7 @@ export function CreateIssueLocationStep({
           <Label htmlFor="issue-location-input" className="text-[13px] font-medium">
             Building &amp; Exact Location
           </Label>
-          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground">
             <Building2 className="h-3 w-3" />
             Pick a campus zone or type below
           </span>
@@ -85,7 +85,7 @@ export function CreateIssueLocationStep({
                 type="button"
                 onClick={() => handleSelectBuilding(building)}
                 className={cn(
-                  'rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors',
+                  'rounded-md border px-2.5 py-1 text-[12px] font-medium transition-colors',
                   isSelected
                     ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-border bg-secondary/35 text-muted-foreground hover:border-border hover:bg-secondary/70 hover:text-foreground'
@@ -126,10 +126,10 @@ export function CreateIssueLocationStep({
                     : 'border-border bg-card text-muted-foreground hover:bg-secondary/40 hover:text-foreground'
                 )}
               >
-                <p className={cn('text-[12.5px] font-semibold', selected && 'text-primary')}>
+                <p className={cn('text-[13px] font-semibold', selected && 'text-primary')}>
                   {p.label}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">{p.hint}</p>
+                <p className="mt-0.5 text-[12px] text-muted-foreground">{p.hint}</p>
               </button>
             );
           })}
@@ -165,7 +165,7 @@ export function CreateIssueLocationStep({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label htmlFor="issue-latitude" className="text-[11.5px] text-muted-foreground">
+            <Label htmlFor="issue-latitude" className="text-[12px] text-muted-foreground">
               Latitude
             </Label>
             <Input
@@ -178,7 +178,7 @@ export function CreateIssueLocationStep({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="issue-longitude" className="text-[11.5px] text-muted-foreground">
+            <Label htmlFor="issue-longitude" className="text-[12px] text-muted-foreground">
               Longitude
             </Label>
             <Input

@@ -107,7 +107,7 @@ function NotificationRow({
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 text-[11.5px] tabular-nums text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-3 text-[12px] tabular-nums text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3 w-3" aria-hidden="true" />
             {formatRelativeTime(notification.createdAt)}
@@ -333,7 +333,7 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
               setCurrentPage(1);
             }}
             className={cn(
-              'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer',
+              'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
               filter === 'all'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'border border-border bg-card text-muted-foreground hover:bg-accent/50 hover:text-foreground'
@@ -350,7 +350,7 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
               setCurrentPage(1);
             }}
             className={cn(
-              'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer',
+              'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer',
               filter === 'unread'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'border border-border bg-card text-muted-foreground hover:bg-accent/50 hover:text-foreground'
@@ -360,7 +360,7 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
             {unreadCount > 0 && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
+                  'rounded-full px-1.5 py-0.2 text-[12px] font-semibold tabular-nums',
                   filter === 'unread'
                     ? 'bg-primary-foreground/20 text-primary-foreground'
                     : 'bg-secondary text-muted-foreground'

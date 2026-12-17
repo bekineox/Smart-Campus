@@ -270,7 +270,7 @@ export function NewsArchiveAndAlerts() {
                         className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-fine:group-hover:scale-105"
                       />
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.8px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-semibold uppercase tracking-[0.8px]">
                       <span className="text-[#83542C]">{article.category}</span>
                       <span className="tabular-nums text-[#667085]">{article.dateLabel}</span>
                     </div>

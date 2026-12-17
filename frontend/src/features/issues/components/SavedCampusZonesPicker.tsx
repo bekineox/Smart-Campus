@@ -83,7 +83,7 @@ export function SavedCampusZonesPicker({
             {effectiveZones.map((zone) => (
               <span
                 key={zone}
-                className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11.5px] font-semibold text-primary"
+                className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[12px] font-semibold text-primary"
               >
                 <Building2 className="h-3 w-3" aria-hidden="true" />
                 {zone}
@@ -153,7 +153,7 @@ export function SavedCampusZonesPicker({
               ? 'Unpin a building to add another'
               : 'Or type custom building (e.g. Engineering Annex)'
           }
-          className="h-8 text-[12.5px]"
+          className="h-8 text-[13px]"
           aria-label="Custom campus building name"
         />
         <Button

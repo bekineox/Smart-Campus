@@ -71,13 +71,13 @@ function SystemLogEntry({ event }: { event: SystemEvent }) {
   return (
     <div className="flex justify-center py-1">
       <div
-        className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-3 py-1 text-[11px] text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+        className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-border/80 bg-card/90 px-3 py-1 text-[12px] text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
         title={new Date(event.createdAt).toLocaleString()}
       >
         <Icon className="h-3 w-3 shrink-0 text-primary/80" aria-hidden="true" />
         <span className="font-medium text-foreground/85">{event.message}</span>
         {event.subtext && <span className="text-muted-foreground">· {event.subtext}</span>}
-        <span className="text-[10.5px] opacity-75 tabular-nums">
+        <span className="text-[12px] opacity-75 tabular-nums">
           · {formatRelativeTime(event.createdAt)}
         </span>
       </div>
@@ -95,7 +95,7 @@ function TypingIndicator({ names }: { names: string[] }) {
       : `${names[0]} and ${names.length - 1} others are typing`;
   return (
     <div className="flex items-center gap-2 pt-1">
-      <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-border bg-card px-3 py-1.5 text-[11.5px] text-muted-foreground shadow-xs">
+      <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-border bg-card px-3 py-1.5 text-[12px] text-muted-foreground shadow-xs">
         <span className="flex items-center gap-0.5" aria-hidden="true">
           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary/70 [animation-delay:-0.2s]" />
           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary/70 [animation-delay:-0.1s]" />
@@ -251,11 +251,11 @@ export function IssueComments({
                 <h2 className="text-[14px] font-semibold text-foreground">
                   Activity &amp; Discussion
                 </h2>
-                <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                <span className="rounded-full bg-secondary px-2 py-0.5 text-[12px] font-semibold tabular-nums text-muted-foreground">
                   {mergedTimeline.length}
                 </span>
               </div>
-              <p className="text-[11.5px] text-muted-foreground">
+              <p className="text-[12px] text-muted-foreground">
                 {permissions.canViewInternalNotes
                   ? 'Coordinate updates with reporters and internal maintenance crew'
                   : 'Real-time updates and direct thread with campus operations'}
@@ -275,7 +275,7 @@ export function IssueComments({
                 aria-selected={effectiveTab === 'all'}
                 onClick={() => setActiveTab('all')}
                 className={cn(
-                  'rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-all',
+                  'rounded-md px-2.5 py-1 text-[12px] font-medium transition-all',
                   effectiveTab === 'all'
                     ? 'bg-card text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -289,7 +289,7 @@ export function IssueComments({
                 aria-selected={effectiveTab === 'public'}
                 onClick={() => setActiveTab('public')}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-all',
+                  'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium transition-all',
                   effectiveTab === 'public'
                     ? 'bg-card text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
@@ -304,7 +304,7 @@ export function IssueComments({
                 aria-selected={effectiveTab === 'internal'}
                 onClick={() => setActiveTab('internal')}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-all',
+                  'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[12px] font-medium transition-all',
                   effectiveTab === 'internal'
                     ? 'bg-card text-amber-700 shadow-xs dark:text-amber-300'
                     : 'text-muted-foreground hover:text-foreground'
@@ -361,7 +361,7 @@ export function IssueComments({
                     {showDateDivider && (
                       <div className="flex items-center gap-3 py-1" role="separator">
                         <div className="h-px flex-1 bg-border/70" />
-                        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                           {formatDayLabel(item.data.createdAt)}
                         </span>
                         <div className="h-px flex-1 bg-border/70" />
@@ -394,7 +394,7 @@ export function IssueComments({
             <button
               type="button"
               onClick={() => scrollToBottom('smooth')}
-              className="absolute bottom-3 right-4 inline-flex items-center gap-1 rounded-full border border-border bg-card/95 px-3 py-1.5 text-[11.5px] font-semibold text-foreground shadow-md backdrop-blur-xs transition-transform hover:scale-105 hover:border-primary/40 hover:text-primary"
+              className="absolute bottom-3 right-4 inline-flex items-center gap-1 rounded-full border border-border bg-card/95 px-3 py-1.5 text-[12px] font-semibold text-foreground shadow-md backdrop-blur-xs transition-transform hover:scale-105 hover:border-primary/40 hover:text-primary"
             >
               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
               Latest

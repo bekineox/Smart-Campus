@@ -119,13 +119,13 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
                 {item.title}
               </Link>
               {item.afterImageUrl && (
-                <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10.5px] font-medium text-emerald-700 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[12px] font-medium text-emerald-700 dark:text-emerald-300">
                   <Camera className="h-3 w-3" aria-hidden="true" />
                   Proof attached
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-muted-foreground">
               {item.location && (
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="h-3 w-3" aria-hidden="true" />
@@ -232,7 +232,7 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
       {reopening && !completedAction && (
         <div className="mt-3 space-y-2.5 border-t border-border/70 pt-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11.5px] font-semibold text-muted-foreground mr-1">
+            <span className="text-[12px] font-semibold text-muted-foreground mr-1">
               Quick reason:
             </span>
             {QUICK_REOPEN_REASONS.map((preset) => (
@@ -241,7 +241,7 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
                 type="button"
                 onClick={() => setReason(preset)}
                 className={cn(
-                  'rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium transition-colors cursor-pointer',
+                  'rounded-full border px-2.5 py-0.5 text-[12px] font-medium transition-colors cursor-pointer',
                   reason === preset
                     ? 'border-amber-500/50 bg-amber-500/15 text-amber-800 dark:text-amber-300'
                     : 'border-border bg-secondary/40 text-muted-foreground hover:text-foreground'
@@ -335,7 +335,7 @@ export function NeedsVerificationBanner({
             <h2 className="text-[14.5px] font-bold text-foreground">
               Needs Your Verification ({items.length})
             </h2>
-            <p className="text-[12.5px] text-muted-foreground">
+            <p className="text-[13px] text-muted-foreground">
               Maintenance marked {items.length === 1 ? 'this report' : 'these reports'} complete. Verify fixed with a quick rating or reopen if the issue persists.
             </p>
           </div>

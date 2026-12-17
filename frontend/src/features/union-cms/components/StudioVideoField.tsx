@@ -101,7 +101,7 @@ export function StudioVideoField({
           <Label htmlFor={`${idPrefix}-url`} className="text-sm font-semibold text-foreground">
             {label}
           </Label>
-          <span className="rounded-md border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <span className="rounded-md border border-border bg-card px-2 py-0.5 text-[12px] font-medium text-muted-foreground">
             MP4 / WebM · Max {MAX_VIDEO_MB}MB
           </span>
         </div>
@@ -178,7 +178,7 @@ export function StudioVideoField({
             )}
             {!isUploading && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card/95 px-3 py-2">
-                <span className="truncate text-[11px] text-muted-foreground max-w-[220px] sm:max-w-xs">
+                <span className="truncate text-[12px] text-muted-foreground max-w-[220px] sm:max-w-xs">
                   {videoUrl.startsWith('https://') ? 'Cloudinary Video' : 'Video Asset'} ·{' '}
                   <span className="font-mono">{videoUrl.split('/').pop() || 'preview'}</span>
                 </span>

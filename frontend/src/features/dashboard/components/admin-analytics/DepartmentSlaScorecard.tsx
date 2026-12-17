@@ -191,7 +191,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
               <CardTitle>
                 Department SLA &amp; Accountability Scorecard
               </CardTitle>
-              <Badge variant="outline" className="font-mono text-[10.5px]">
+              <Badge variant="outline" className="font-mono text-[12px]">
                 {rangeLabel}
               </Badge>
             </div>
@@ -216,11 +216,11 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
         {/* Unified Border-Grid Scorecard Mini-KPI Strip */}
         <div className="mt-4 grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-lg border border-border bg-card sm:grid-cols-4 sm:divide-y-0">
           <div className="px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-muted-foreground">Operational Teams</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Operational Teams</p>
             <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{summary.departmentCount}</p>
           </div>
           <div className="px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-muted-foreground">Campus SLA Compliance</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Campus SLA Compliance</p>
             <p
               className={cn(
                 'mt-0.5 font-mono text-lg font-semibold tabular-nums',
@@ -231,13 +231,13 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
             </p>
           </div>
           <div className="px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-muted-foreground">Avg Resolution Time</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Avg Resolution Time</p>
             <p className="mt-0.5 font-mono text-lg font-semibold tabular-nums">
               {formatResolutionDurationHours(summary.overallAvgHours)}
             </p>
           </div>
           <div className="px-3.5 py-2.5">
-            <p className="text-[11px] font-medium text-muted-foreground">Avg Verification Rating</p>
+            <p className="text-[12px] font-medium text-muted-foreground">Avg Verification Rating</p>
             <p className="mt-0.5 flex items-center gap-1 font-mono text-lg font-semibold tabular-nums">
               {summary.overallRating !== null ? (
                 <>
@@ -265,7 +265,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-muted/40 font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b border-border bg-muted/40 font-mono text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
                   <th className="py-2.5 pr-3 pl-4">
                     <button
                       type="button"
@@ -363,7 +363,7 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                             {row.departmentName}
                           </Link>
                           {!row.isOperational && (
-                            <Badge variant="outline" className="border-amber-500/30 text-[10px] text-amber-700 dark:text-amber-300">
+                            <Badge variant="outline" className="border-amber-500/30 text-[12px] text-amber-700 dark:text-amber-300">
                               Needs Routing
                             </Badge>
                           )}
@@ -380,11 +380,11 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                       <td className="px-3 py-2.5 align-middle">
                         {row.slaComplianceRate !== null ? (
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between gap-2 font-mono text-[11.5px]">
+                            <div className="flex items-center justify-between gap-2 font-mono text-[12px]">
                               <span className={cn('font-semibold tabular-nums', tone.text)}>
                                 {row.slaComplianceRate}%
                               </span>
-                              <span className="text-[11px] text-muted-foreground tabular-nums">
+                              <span className="text-[12px] text-muted-foreground tabular-nums">
                                 {row.slaMetCount}/{row.slaMetCount + row.slaBreachedCount} on time
                               </span>
                             </div>
@@ -411,13 +411,13 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
                         {row.currentlyOverdueCount > 0 ? (
                           <Link
                             href="/admin/issues?tab=breached"
-                            className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--color-status-critical-fg)] hover:opacity-90"
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical)] px-2 py-0.5 font-mono text-[12px] font-semibold text-[var(--color-status-critical-fg)] hover:opacity-90"
                           >
                             <AlertTriangle className="h-3 w-3" />
                             {row.currentlyOverdueCount} overdue
                           </Link>
                         ) : (
-                          <span className="font-mono text-[11.5px] font-medium text-[var(--color-status-resolved-fg)]">
+                          <span className="font-mono text-[12px] font-medium text-[var(--color-status-resolved-fg)]">
                             0 overdue
                           </span>
                         )}

@@ -113,24 +113,24 @@ export function ActiveAdvisoryBanner() {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
                       className={cn(
-                        'inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide',
+                        'inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[12px] font-semibold uppercase tracking-wide',
                         style.badge
                       )}
                     >
                       {style.label}
                     </span>
-                    <span className="text-[12.5px] font-semibold">{advisory.title}</span>
-                    <span className="rounded-md border border-current/20 px-1.5 py-0.5 font-mono text-[10px] font-medium opacity-80">
+                    <span className="text-[13px] font-semibold">{advisory.title}</span>
+                    <span className="rounded-md border border-current/20 px-1.5 py-0.5 font-mono text-[12px] font-medium opacity-80">
                       {formatAudienceLabel(advisory.audience, advisory.department?.name)}
                     </span>
                     {expiryLabel && (
-                      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] opacity-80">
+                      <span className="inline-flex items-center gap-1 font-mono text-[12px] opacity-80">
                         <Clock className="h-3 w-3" />
                         Until {expiryLabel}
                       </span>
                     )}
                   </div>
-                  <p className="text-[12.5px] leading-snug opacity-90">{advisory.message}</p>
+                  <p className="text-[13px] leading-snug opacity-90">{advisory.message}</p>
                 </div>
               </div>
 

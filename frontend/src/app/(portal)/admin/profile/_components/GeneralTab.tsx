@@ -208,8 +208,8 @@ export const GeneralTab = ({
                 <span
                   className={
                     savedConfig?.maintenanceMode
-                      ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
-                      : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-muted/40 text-[var(--color-status-open-fg)] border border-border dark:bg-emerald-500/15 dark:text-sky-300 dark:border-emerald-500/30'
+                      ? 'px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                      : 'px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider bg-muted/40 text-[var(--color-status-open-fg)] border border-border dark:bg-emerald-500/15 dark:text-sky-300 dark:border-emerald-500/30'
                   }
                 >
                   {savedConfig?.maintenanceMode ? 'Maintenance' : 'Online'}
@@ -259,7 +259,7 @@ export const GeneralTab = ({
                       <div className="space-y-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
                         <label
                           htmlFor="maintenance-message"
-                          className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200"
+                          className="flex items-center gap-1.5 text-[12px] font-semibold text-amber-800 dark:text-amber-200"
                         >
                           <AlertTriangle className="w-3.5 h-3.5" />
                           Maintenance Notice Shown to Reporters
@@ -299,7 +299,7 @@ export const GeneralTab = ({
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3">
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-[12px] text-muted-foreground">
                       {savedConfig?.updatedAt
                         ? `Last updated ${new Date(savedConfig.updatedAt).toLocaleString()}${
                             savedConfig.updatedBy ? ` by ${savedConfig.updatedBy}` : ''
@@ -396,7 +396,7 @@ export const GeneralTab = ({
                   ].map((item) => (
                     <span
                       key={item.label}
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                      className={`px-2 py-0.5 rounded-full text-[12px] font-semibold border ${
                         item.ok
                           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                           : 'bg-secondary text-muted-foreground border-border'
@@ -407,7 +407,7 @@ export const GeneralTab = ({
                   ))}
                 </div>
                 {diagnostics?.checkedAt && (
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[12px] text-muted-foreground">
                     Checked at {new Date(diagnostics.checkedAt).toLocaleTimeString()}
                   </p>
                 )}
@@ -444,14 +444,14 @@ export const GeneralTab = ({
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="truncate text-[12px] font-bold text-foreground">{log.action}</p>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            <p className="mt-0.5 text-[12px] text-muted-foreground">
                               {log.targetType}{log.targetId ? ` · ${log.targetId.slice(0, 8)}` : ''}
                             </p>
-                            <p className="mt-1 text-[11px] text-muted-foreground">
+                            <p className="mt-1 text-[12px] text-muted-foreground">
                               by {log.actor?.name || log.actor?.email || 'Unknown admin'}
                             </p>
                           </div>
-                          <span className="shrink-0 text-[10px] font-semibold text-muted-foreground">
+                          <span className="shrink-0 text-[12px] font-semibold text-muted-foreground">
                             {new Date(log.createdAt).toLocaleDateString()}
                           </span>
                         </div>

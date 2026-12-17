@@ -63,7 +63,7 @@ export function IssueCard({
         <div className="flex items-center justify-between gap-2">
           <div className="flex shrink-0 items-center gap-2">
             <CategoryIconBadge category={issue.category} size="sm" />
-            <span className="font-mono text-[11px] font-medium whitespace-nowrap text-muted-foreground">
+            <span className="font-mono text-[12px] font-medium whitespace-nowrap text-muted-foreground">
               {ticketId}
             </span>
           </div>
@@ -107,7 +107,7 @@ export function IssueCard({
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-2.5">
-        <div className="flex min-w-0 items-center gap-2 font-mono text-[11.5px] tabular-nums text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-2 font-mono text-[12px] tabular-nums text-muted-foreground">
           {isOverdue ? (
             <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-destructive">
               <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function IssueCard({
               aria-label={hasUpvoted ? 'Remove support vote' : 'Add support vote'}
               aria-pressed={hasUpvoted}
               className={cn(
-                'relative z-10 inline-flex h-7 items-center gap-1.5 rounded-md border px-2 font-mono text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                'relative z-10 inline-flex h-7 items-center gap-1.5 rounded-md border px-2 font-mono text-[12px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 hasUpvoted
                   ? 'border-[var(--accent-signal)]/35 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]'
                   : 'border-border bg-background text-muted-foreground hover:border-[var(--border-hover)] hover:bg-secondary hover:text-foreground'
@@ -153,7 +153,7 @@ export function IssueCard({
             <>
               {votes > 0 && (
                 <span
-                  className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-muted-foreground"
+                  className="inline-flex items-center gap-1 font-mono text-[12px] tabular-nums text-muted-foreground"
                   aria-label={`${votes} support votes`}
                 >
                   <ThumbsUp className="h-3 w-3" aria-hidden="true" />

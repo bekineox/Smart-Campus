@@ -336,7 +336,7 @@ export function CultureAndArtsSections() {
                   className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-fine:group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#0B1C30]/40 to-transparent px-6 py-5 text-white">
-                  <p className="text-[11px] font-semibold uppercase tracking-[1px] text-[#B98256]">
+                  <p className="text-[12px] font-semibold uppercase tracking-[1px] text-[#B98256]">
                     {culturalBlock.meta?.calloutTitle}
                   </p>
                   <p className="text-[14px] text-[#F4F0E8]/90">

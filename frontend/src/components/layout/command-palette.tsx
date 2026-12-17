@@ -350,7 +350,7 @@ export function CommandPalette() {
       >
         <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span className="hidden sm:inline">Command...</span>
-        <kbd className="hidden items-center gap-0.5 rounded border border-border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground md:inline-flex">
+        <kbd className="hidden items-center gap-0.5 rounded border border-border bg-background/80 px-1.5 py-0.5 font-mono text-[12px] font-medium text-muted-foreground md:inline-flex">
           ⌘K
         </kbd>
       </button>
@@ -382,7 +382,7 @@ export function CommandPalette() {
               {isSearchingIssues && (
                 <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin text-[var(--accent-signal)]" aria-hidden="true" />
               )}
-              <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[12px] text-muted-foreground">
                 Esc
               </kbd>
             </div>
@@ -395,7 +395,7 @@ export function CommandPalette() {
               ) : (
                 groupedActions.map(([groupName, groupItems]) => (
                   <div key={groupName} className="mb-2 last:mb-0">
-                    <p className="px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                    <p className="px-2.5 py-1 font-mono text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
                       {groupName}
                     </p>
                     <div className="space-y-0.5">
@@ -442,7 +442,7 @@ export function CommandPalette() {
                                   {keys.map((k) => (
                                     <kbd
                                       key={k}
-                                      className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                                      className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[12px] text-muted-foreground"
                                     >
                                       {k}
                                     </kbd>

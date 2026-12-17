@@ -48,13 +48,13 @@ export function ClubsPresidentSection() {
 
           <div className="flex flex-col gap-3 md:col-span-8 lg:col-span-9">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
+              <span className="inline-flex items-center gap-1.5 text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
                 <span>{clubsPresident.eyebrow}</span>
               </span>
 
               {clubsPresident.subheadline && (
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] leading-[18px] font-medium text-[#223146]">
+                <span className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] font-medium text-[#223146]">
                   <Mail className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
                   <span>{clubsPresident.subheadline}</span>
                 </span>

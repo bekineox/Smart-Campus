@@ -115,7 +115,7 @@ export function KpiStrip({
                     {item.delta && (
                       <span
                         className={cn(
-                          'font-mono text-[11px] font-medium tabular-nums',
+                          'font-mono text-[12px] font-medium tabular-nums',
                           item.deltaTone === 'positive' && 'text-[var(--color-status-resolved-fg)]',
                           item.deltaTone === 'negative' && 'text-[var(--color-status-critical-fg)]',
                           (!item.deltaTone || item.deltaTone === 'neutral') && 'text-muted-foreground'
@@ -127,7 +127,7 @@ export function KpiStrip({
                   </div>
                 )}
                 {item.subtitle && (
-                  <p className="mt-1.5 truncate text-[11.5px] text-muted-foreground">
+                  <p className="mt-1.5 truncate text-[12px] text-muted-foreground">
                     {isLoading ? 'Loading…' : item.subtitle}
                   </p>
                 )}

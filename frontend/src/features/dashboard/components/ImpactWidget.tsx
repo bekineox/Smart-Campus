@@ -72,8 +72,8 @@ export function ImpactWidget({
           <div className="p-4">
             <div className="architectural-grid flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-7 text-center">
               <Users className="h-4 w-4 text-muted-foreground" />
-              <p className="mt-2 text-[12.5px] font-semibold text-foreground">No high impact issues</p>
-              <p className="mt-1 text-[11.5px] text-muted-foreground">
+              <p className="mt-2 text-[13px] font-semibold text-foreground">No high impact issues</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">
                 No active reports currently impact multiple students
               </p>
             </div>
@@ -95,15 +95,15 @@ export function ImpactWidget({
                     <p className="text-[13px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
                       {issue.title}
                     </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
                       <span className={`font-mono font-semibold tabular-nums ${style?.text ?? 'text-muted-foreground'}`}>
                         {issue.affectedStudentsCount} affected
                       </span>
-                      <span className="text-muted-foreground/40">•</span>
+                      <span className="text-muted-foreground" aria-hidden="true">•</span>
                       <span className="text-muted-foreground">{issue.location}</span>
                     </div>
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
+                  <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">
                     {formatRelativeTime(issue.createdAt)}
                   </span>
                 </Link>

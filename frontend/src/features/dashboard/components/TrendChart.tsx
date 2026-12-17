@@ -68,7 +68,7 @@ export function TrendChart({
   return (
     <div className="rounded-lg border border-border bg-muted/20 px-4 pt-4 pb-3">
       <div className="relative flex gap-3">
-        <div className="flex h-[156px] flex-col justify-between pb-4 text-right font-mono text-[10px] font-medium tabular-nums text-muted-foreground">
+        <div className="flex h-[156px] flex-col justify-between pb-4 text-right font-mono text-[12px] font-medium tabular-nums text-muted-foreground">
           <span>{maxSeriesValue}</span>
           <span>{midTick}</span>
           <span>0</span>
@@ -85,7 +85,7 @@ export function TrendChart({
           {/* Acrylic Hover Tooltip */}
           {activePoint && hoveredIdx !== null && (
             <div
-              className="acrylic-surface pointer-events-none absolute top-0 z-20 -translate-x-1/2 rounded-md px-2.5 py-1.5 font-mono text-[11px]"
+              className="acrylic-surface pointer-events-none absolute top-0 z-20 -translate-x-1/2 rounded-md px-2.5 py-1.5 font-mono text-[12px]"
               style={{
                 left: `${count <= 1 ? 50 : (hoveredIdx / (count - 1)) * 90 + 5}%`,
               }}
@@ -198,7 +198,7 @@ export function TrendChart({
           </svg>
 
           {/* X-axis month labels */}
-          <div className="mt-1.5 flex items-center justify-between px-1 font-mono text-[10.5px] text-muted-foreground">
+          <div className="mt-1.5 flex items-center justify-between px-1 font-mono text-[12px] text-muted-foreground">
             {data.map((item) => (
               <span key={item.label} className="truncate">
                 {item.label}
@@ -208,7 +208,7 @@ export function TrendChart({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[11.5px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[12px] text-muted-foreground">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-0.5">
             <span className="h-2 w-2 rounded-full bg-[var(--accent-signal)]" />
@@ -221,7 +221,7 @@ export function TrendChart({
             <span className="font-mono font-semibold tabular-nums text-foreground">{totalResolved}</span>
           </span>
         </div>
-        <span className="font-mono text-[10.5px] text-muted-foreground">Monthly campus telemetry</span>
+        <span className="font-mono text-[12px] text-muted-foreground">Monthly campus telemetry</span>
       </div>
     </div>
   );

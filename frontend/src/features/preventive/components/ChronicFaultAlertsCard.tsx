@@ -132,7 +132,7 @@ export function ChronicFaultAlertsCard({ portal, enabled }: ChronicFaultAlertsCa
                   Chronic Fault Alerts
                 </h2>
                 {alerts.length > 0 && (
-                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-amber-800 dark:text-amber-300">
+                  <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[12px] font-semibold tabular-nums text-amber-800 dark:text-amber-300">
                     {alerts.length} detected
                   </span>
                 )}
@@ -156,7 +156,7 @@ export function ChronicFaultAlertsCard({ portal, enabled }: ChronicFaultAlertsCa
 
         <CardContent className="divide-y divide-border/60 p-0">
           {feedback && (
-            <div className="flex items-center justify-between gap-2 bg-muted/40 px-5 py-2.5 text-[12.5px] font-medium text-[var(--color-status-open-fg)] dark:bg-emerald-500/15 dark:text-sky-300">
+            <div className="flex items-center justify-between gap-2 bg-muted/40 px-5 py-2.5 text-[13px] font-medium text-[var(--color-status-open-fg)] dark:bg-emerald-500/15 dark:text-sky-300">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {feedback}
@@ -182,7 +182,7 @@ export function ChronicFaultAlertsCard({ portal, enabled }: ChronicFaultAlertsCa
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10.5px] font-semibold ${badge.className}`}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-semibold ${badge.className}`}
                     >
                       <AlertTriangle className="h-3 w-3" />
                       {badge.label}
@@ -190,17 +190,17 @@ export function ChronicFaultAlertsCard({ portal, enabled }: ChronicFaultAlertsCa
                     <span className="text-[13.5px] font-semibold text-foreground">
                       {alert.title}
                     </span>
-                    <span className="rounded-md bg-muted/40 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-sky-300">
+                    <span className="rounded-md bg-muted/40 px-2 py-0.5 text-[12px] font-semibold tabular-nums text-[var(--color-status-open-fg)] dark:bg-primary/15 dark:text-sky-300">
                       {alert.occurrences} reports / {alert.windowDays}d
                     </span>
                     {alert.resolvedCount > 0 && (
-                      <span className="text-[11.5px] text-muted-foreground">
+                      <span className="text-[12px] text-muted-foreground">
                         · Recurred after {alert.resolvedCount} fix{alert.resolvedCount > 1 ? 'es' : ''}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
                     {alert.departmentName && <span>{alert.departmentName}</span>}
                     <span>· Recent:</span>
                     {alert.sampleIssues.slice(0, 2).map((item) => (

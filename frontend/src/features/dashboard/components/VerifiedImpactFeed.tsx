@@ -50,7 +50,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
       <div className="architectural-grid relative flex h-34 items-center justify-center border-b border-border bg-muted/25 px-4">
         <div className="flex flex-col items-center gap-1.5 text-center">
           <CategoryIconBadge category={item.category} size="md" />
-          <span className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--color-status-resolved-fg)]">
+          <span className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--color-status-resolved-fg)]">
             <CheckCircle2 className="h-3 w-3" />
             Verified Resolved{item.departmentName ? ` · ${item.departmentName}` : ''}
           </span>
@@ -69,7 +69,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
               alt={`Before repair: ${item.title}`}
               className="h-full w-full object-cover"
             />
-            <span className="absolute bottom-2 left-2 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+            <span className="absolute bottom-2 left-2 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-white">
               Before
             </span>
           </div>
@@ -79,7 +79,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
               alt={`After repair: ${item.title}`}
               className="h-full w-full object-cover"
             />
-            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded bg-emerald-700 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+            <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded bg-emerald-700 px-1.5 py-0.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-white">
               <CheckCircle2 className="h-2.5 w-2.5" />
               After
             </span>
@@ -93,7 +93,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
             className="h-full w-full object-cover"
           />
           <span
-            className={`absolute bottom-2 left-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white ${
+            className={`absolute bottom-2 left-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[12px] font-semibold uppercase tracking-wider text-white ${
               mode === 'before' ? 'bg-black/75' : 'bg-emerald-700'
             }`}
           >
@@ -104,7 +104,7 @@ function BeforeAfterVisual({ item }: { item: VerifiedFixItem }) {
 
       {hasBefore && hasAfter && (
         <div
-          className="acrylic-surface absolute top-2 right-2 inline-flex rounded-md p-0.5 font-mono text-[10px] font-semibold"
+          className="acrylic-surface absolute top-2 right-2 inline-flex rounded-md p-0.5 font-mono text-[12px] font-semibold"
           role="group"
           aria-label="Compare before and after photos"
         >
@@ -149,7 +149,7 @@ export function VerifiedImpactFeed({
             >
               You Spoke, We Fixed
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--color-status-resolved-fg)]">
+            <span className="inline-flex items-center gap-1 rounded-md border border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] px-2 py-0.5 font-mono text-[12px] font-medium text-[var(--color-status-resolved-fg)]">
               <Sparkles className="h-3 w-3" />
               Verified Impact
             </span>
@@ -163,7 +163,7 @@ export function VerifiedImpactFeed({
           {awaitingVerification.length > 0 && (
             <Link
               href={`/student/issues/${awaitingVerification[0].id}`}
-              className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-signal)]/30 bg-[var(--accent-signal-soft)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--accent-signal-foreground)] transition-colors hover:bg-[var(--accent-signal)]/20"
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-signal)]/30 bg-[var(--accent-signal-soft)] px-2.5 py-1 font-mono text-[12px] font-medium text-[var(--accent-signal-foreground)] transition-colors hover:bg-[var(--accent-signal)]/20"
             >
               {awaitingVerification.length} fix awaiting your verification
               <ArrowRight className="h-3 w-3" />
@@ -204,7 +204,7 @@ export function VerifiedImpactFeed({
 
                 <CardContent className="flex flex-1 flex-col justify-between gap-3 p-4">
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[12px] text-muted-foreground">
                       <span className="font-medium text-foreground/80">
                         {item.departmentName ?? item.category.replaceAll('_', ' ')}
                       </span>
@@ -224,10 +224,10 @@ export function VerifiedImpactFeed({
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[11.5px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[12px]">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums ${
+                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[12px] font-medium tabular-nums ${
                           isHeroImpact
                             ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                             : 'border-border bg-secondary text-foreground'

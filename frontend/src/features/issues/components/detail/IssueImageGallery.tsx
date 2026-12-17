@@ -21,7 +21,7 @@ function EvidenceCard({
           />
         )}
       </div>
-      <figcaption className="flex items-center justify-between px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+      <figcaption className="flex items-center justify-between px-3 py-1.5 text-[12px] font-medium text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           {media.type === 'video' ? (
             <Video className="h-3.5 w-3.5" />
@@ -71,7 +71,7 @@ export function IssueImageGallery({
           Photos &amp; Evidence
         </h2>
         {issue.afterImageUrl && (
-          <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1 text-[12px] font-medium text-emerald-700">
             <CheckCircle2 className="h-3.5 w-3.5" />
             Completion proof attached
           </span>
@@ -102,7 +102,7 @@ export function IssueImageGallery({
                   className="h-full w-full object-cover"
                 />
               </div>
-              <figcaption className="flex items-center justify-between px-3 py-1.5 text-[11px] font-medium text-emerald-700">
+              <figcaption className="flex items-center justify-between px-3 py-1.5 text-[12px] font-medium text-emerald-700">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   After · Completion Proof
@@ -116,10 +116,10 @@ export function IssueImageGallery({
       {canUpload && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-border bg-secondary/20 px-4 py-3">
           <div>
-            <p className="text-[12.5px] font-medium text-foreground">
+            <p className="text-[13px] font-medium text-foreground">
               Completion Proof Photo
             </p>
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="text-[12px] text-muted-foreground">
               Required before moving this ticket to Verification.
             </p>
           </div>

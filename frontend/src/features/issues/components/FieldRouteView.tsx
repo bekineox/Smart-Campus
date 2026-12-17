@@ -106,7 +106,7 @@ export function FieldRouteView({
     <div className="space-y-4">
       {/* Route Summary Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-xs">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
           <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
             <RouteIcon className="h-4 w-4 text-primary" aria-hidden="true" />
             <span>
@@ -118,13 +118,13 @@ export function FieldRouteView({
             {totalStops === 1 ? '' : 's'} clustered
           </span>
           {totalOverdue > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[12px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
               <AlertTriangle className="h-3 w-3" aria-hidden="true" />
               {totalOverdue} Overdue
             </span>
           )}
           {totalDueSoon > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[12px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
               <Clock className="h-3 w-3" aria-hidden="true" />
               {totalDueSoon} Due Soon
             </span>
@@ -207,7 +207,7 @@ export function FieldRouteView({
                     )}
                   </button>
 
-                  <span className="inline-flex h-7 shrink-0 items-center rounded-md bg-primary px-2.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground tabular-nums">
+                  <span className="inline-flex h-7 shrink-0 items-center rounded-md bg-primary px-2.5 text-[12px] font-bold uppercase tracking-wider text-primary-foreground tabular-nums">
                     Stop {stopNumber}
                   </span>
 
@@ -217,12 +217,12 @@ export function FieldRouteView({
                       <h3 className="truncate text-[15px] font-semibold text-foreground">
                         {cluster.buildingName}
                       </h3>
-                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground tabular-nums">
+                      <span className="rounded-full bg-secondary px-2 py-0.5 text-[12px] font-semibold text-secondary-foreground tabular-nums">
                         {cluster.totalCount} ticket{cluster.totalCount === 1 ? '' : 's'}
                       </span>
                     </div>
 
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-muted-foreground">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <Wrench className="h-3 w-3 shrink-0" aria-hidden="true" />
                         <span>
@@ -255,17 +255,17 @@ export function FieldRouteView({
                   </div>
 
                   {cluster.overdueCount > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[12px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
                       <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                       {cluster.overdueCount} Overdue
                     </span>
                   ) : cluster.dueSoonCount > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[12px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                       <Clock className="h-3 w-3" aria-hidden="true" />
                       {cluster.dueSoonCount} Due Soon
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[12px] font-medium text-emerald-700 dark:text-emerald-300">
                       SLA On Track
                     </span>
                   )}
@@ -275,7 +275,7 @@ export function FieldRouteView({
                       href={gpsUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2 text-[11.5px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                      className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2 text-[12px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
                     >
                       <MapPin className="h-3 w-3" />
                       Map
@@ -291,7 +291,7 @@ export function FieldRouteView({
                   {cluster.floors.map((floorGroup) => (
                     <div key={floorGroup.floorKey}>
                       {showFloorHeaders && (
-                        <div className="flex items-center justify-between border-b border-border/50 bg-muted/40 px-4 py-1.5 text-[11.5px] font-semibold text-muted-foreground">
+                        <div className="flex items-center justify-between border-b border-border/50 bg-muted/40 px-4 py-1.5 text-[12px] font-semibold text-muted-foreground">
                           <span className="inline-flex items-center gap-1.5">
                             <Layers className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
                             <span className="text-foreground/85">{floorGroup.floorLabel}</span>
@@ -339,7 +339,7 @@ export function FieldRouteView({
                             >
                               <div className="flex min-w-0 flex-1 items-start gap-3">
                                 <div className="flex flex-col items-center gap-1 pt-0.5">
-                                  <span className="inline-flex h-6 min-w-[2.1rem] items-center justify-center rounded border border-border bg-secondary/50 px-1.5 font-mono text-[11px] font-semibold text-foreground tabular-nums">
+                                  <span className="inline-flex h-6 min-w-[2.1rem] items-center justify-center rounded border border-border bg-secondary/50 px-1.5 font-mono text-[12px] font-semibold text-foreground tabular-nums">
                                     {subStep}
                                   </span>
                                 </div>
@@ -352,19 +352,19 @@ export function FieldRouteView({
 
                                 <div className="min-w-0 flex-1 space-y-1.5">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-mono text-[11.5px] font-semibold text-foreground/80">
+                                    <span className="font-mono text-[12px] font-semibold text-foreground/80">
                                       {ticketId}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 rounded bg-secondary/60 px-2 py-0.5 text-[11px] font-medium text-foreground">
+                                    <span className="inline-flex items-center gap-1 rounded bg-secondary/60 px-2 py-0.5 text-[12px] font-medium text-foreground">
                                       <MapPin className="h-3 w-3 shrink-0 text-primary" aria-hidden="true" />
                                       <span>{parsedLocation.room || parsedLocation.floorRoomLabel}</span>
                                       {parsedLocation.assetTag && (
-                                        <span className="font-mono text-[10px] text-muted-foreground">
+                                        <span className="font-mono text-[12px] text-muted-foreground">
                                           [{parsedLocation.assetTag}]
                                         </span>
                                       )}
                                     </span>
-                                    <span className="text-[11px] text-muted-foreground">
+                                    <span className="text-[12px] text-muted-foreground">
                                       · {toolMeta.toolHint}
                                     </span>
                                   </div>
@@ -391,7 +391,7 @@ export function FieldRouteView({
                                           value={leadId || ''}
                                           onChange={(e) => onAssignStaff(issue.id, e.target.value)}
                                           disabled={isAssigning}
-                                          className="h-7 max-w-[190px] rounded-md border border-input bg-background px-2 text-[11.5px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring disabled:opacity-60"
+                                          className="h-7 max-w-[190px] rounded-md border border-input bg-background px-2 text-[12px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring disabled:opacity-60"
                                         >
                                           <option value="">Unassigned</option>
                                           {staffMembers.map((staff) => (
@@ -405,16 +405,16 @@ export function FieldRouteView({
                                         )}
                                       </div>
                                     ) : assigneeName ? (
-                                      <span className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground">
+                                      <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground">
                                         <UserCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                                         <span className="font-medium text-foreground">{assigneeName}</span>
                                         {isLeadForUser && (
-                                          <span className="rounded bg-primary/10 px-1.5 py-0.2 text-[10px] font-semibold text-primary">
+                                          <span className="rounded bg-primary/10 px-1.5 py-0.2 text-[12px] font-semibold text-primary">
                                             Lead
                                           </span>
                                         )}
                                         {!isLeadForUser && isHelperForUser && (
-                                          <span className="rounded bg-amber-500/15 px-1.5 py-0.2 text-[10px] font-semibold text-amber-700">
+                                          <span className="rounded bg-amber-500/15 px-1.5 py-0.2 text-[12px] font-semibold text-amber-700">
                                             Assisting
                                           </span>
                                         )}
@@ -423,13 +423,13 @@ export function FieldRouteView({
                                         )}
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground">
+                                      <span className="inline-flex items-center gap-1 text-[12px] text-muted-foreground">
                                         <UserMinus className="h-3.5 w-3.5" aria-hidden="true" />
                                         Unassigned
                                       </span>
                                     )}
 
-                                    <span className="text-[11px] text-muted-foreground tabular-nums">
+                                    <span className="text-[12px] text-muted-foreground tabular-nums">
                                       Updated {formatRelativeTime(issue.updatedAt)}
                                     </span>
                                   </div>

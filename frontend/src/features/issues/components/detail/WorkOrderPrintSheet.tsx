@@ -38,14 +38,14 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
       {/* Header */}
       <div className="flex items-start justify-between border-b-2 border-slate-900 pb-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+          <p className="text-[12px] font-bold uppercase tracking-widest text-slate-500">
             Smart Campus Facilities · Field Work Order
           </p>
           <h1 className="mt-1 text-xl font-bold text-slate-950">{issue.title}</h1>
         </div>
         <div className="text-right">
           <p className="font-mono text-base font-bold text-slate-950">{ticketId}</p>
-          <p className="text-[11px] text-slate-600">
+          <p className="text-[12px] text-slate-600">
             Printed {new Date().toLocaleDateString()}
           </p>
         </div>
@@ -54,17 +54,17 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
       {/* Key Operational Grid */}
       <div className="grid grid-cols-2 gap-3 rounded border border-slate-300 p-3 text-[12px]">
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-500">
             Location
           </span>
           <span className="font-semibold text-slate-900">{issue.location}</span>
         </div>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-500">
             GPS Pin
           </span>
           {hasCoordinates ? (
-            <span className="font-mono text-[11px] text-slate-900">
+            <span className="font-mono text-[12px] text-slate-900">
               {issue.latitude!.toFixed(5)}, {issue.longitude!.toFixed(5)}{' '}
               {gpsUrl ? `(${gpsUrl})` : ''}
             </span>
@@ -74,7 +74,7 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
         </div>
 
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-500">
             Priority &amp; Status
           </span>
           <span className="font-semibold text-slate-900">
@@ -82,7 +82,7 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
           </span>
         </div>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-500">
             SLA Target
           </span>
           <span className="font-semibold text-slate-900">
@@ -91,7 +91,7 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
         </div>
 
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-500">
             Department &amp; Lead Technician
           </span>
           <span className="font-semibold text-slate-900">
@@ -99,13 +99,13 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
             {issue.assignedStaff?.name ?? 'Unassigned'}
           </span>
           {issue.helpers && issue.helpers.length > 0 && (
-            <span className="mt-0.5 block text-[11px] text-slate-700">
+            <span className="mt-0.5 block text-[12px] text-slate-700">
               Assisting Crew: {issue.helpers.map((h) => h.user.name).join(', ')}
             </span>
           )}
         </div>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-500">
             Category &amp; Affected Students
           </span>
           <span className="font-semibold text-slate-900 capitalize">
@@ -115,7 +115,7 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
         </div>
 
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-500">
             Reported By
           </span>
           <span className="text-slate-900">
@@ -124,7 +124,7 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
           </span>
         </div>
         <div>
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-500">
             Reported At
           </span>
           <span className="text-slate-900">{formatDateTime(issue.createdAt)}</span>
@@ -133,10 +133,10 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
 
       {/* Description */}
       <div className="rounded border border-slate-300 p-3">
-        <h2 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+        <h2 className="mb-1.5 text-[12px] font-bold uppercase tracking-wider text-slate-600">
           Reported Problem Description
         </h2>
-        <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-slate-900">
+        <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-slate-900">
           {issue.description}
         </p>
       </div>
@@ -144,7 +144,7 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
       {/* Reference Evidence Photos */}
       {(photos.length > 0 || issue.afterImageUrl) && (
         <div className="space-y-2">
-          <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+          <h2 className="text-[12px] font-bold uppercase tracking-wider text-slate-600">
             Attached Reference Photos
           </h2>
           <div className="grid grid-cols-2 gap-3">
@@ -158,7 +158,7 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
                   alt={`Before evidence ${idx + 1}`}
                   className="h-44 w-full object-cover"
                 />
-                <figcaption className="border-t border-slate-200 px-2 py-1 text-[10px] font-semibold uppercase text-slate-600">
+                <figcaption className="border-t border-slate-200 px-2 py-1 text-[12px] font-semibold uppercase text-slate-600">
                   Before Evidence #{idx + 1}
                 </figcaption>
               </figure>
@@ -170,7 +170,7 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
                   alt="Completion proof"
                   className="h-44 w-full object-cover"
                 />
-                <figcaption className="border-t border-slate-200 px-2 py-1 text-[10px] font-semibold uppercase text-slate-600">
+                <figcaption className="border-t border-slate-200 px-2 py-1 text-[12px] font-semibold uppercase text-slate-600">
                   Completion Proof
                 </figcaption>
               </figure>
@@ -181,10 +181,10 @@ export function WorkOrderPrintSheet({ issue }: { issue: IssueDetailData }) {
 
       {/* Field Sign-off */}
       <div className="rounded border border-slate-300 p-3 space-y-4">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+        <h2 className="text-[12px] font-bold uppercase tracking-wider text-slate-600">
           Field Technician Notes &amp; Sign-Off
         </h2>
-        <div className="space-y-4 pt-1 text-[11px] text-slate-700">
+        <div className="space-y-4 pt-1 text-[12px] text-slate-700">
           <div className="border-b border-dashed border-slate-400 pb-4">Work Performed / Materials Used:</div>
           <div className="border-b border-dashed border-slate-400 pb-4" />
           <div className="grid grid-cols-3 gap-4 pt-2">

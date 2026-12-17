@@ -313,7 +313,7 @@ export default function UnionStudioOpportunitiesPage() {
                         )}
                       >
                         <div className="min-w-0">
-                          <span className="text-[11px] font-semibold uppercase text-primary">
+                          <span className="text-[12px] font-semibold uppercase text-primary">
                             {item.category} · {item.statusLabel}
                           </span>
                           <p className="mt-0.5 truncate text-sm font-semibold text-foreground">

@@ -390,7 +390,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                     size="sm"
                     variant="ghost"
                     onClick={resetBuilderForm}
-                    className="h-7 gap-1 px-2 text-[11.5px]"
+                    className="h-7 gap-1 px-2 text-[12px]"
                   >
                     <X className="h-3.5 w-3.5" />
                     Cancel
@@ -447,7 +447,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                         id="qr-category"
                         value={category}
                         onChange={(e) => setCategory(e.target.value as IssueCategoryValue)}
-                        className="h-9 w-full rounded-md border border-input bg-background px-2 text-[12.5px] text-foreground outline-none focus:border-primary"
+                        className="h-9 w-full rounded-md border border-input bg-background px-2 text-[13px] text-foreground outline-none focus:border-primary"
                       >
                         {reportableCategories.map((c) => (
                           <option key={c.value} value={c.value}>
@@ -477,7 +477,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                         type="button"
                         onClick={handleCaptureGps}
                         disabled={isLocating}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline disabled:opacity-50"
+                        className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline disabled:opacity-50"
                       >
                         {isLocating ? (
                           <Loader2 className="h-3 w-3 animate-spin" />
@@ -558,7 +558,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                           return next;
                         })
                       }
-                      className="h-7 text-[11.5px]"
+                      className="h-7 text-[12px]"
                     >
                       Select Visible
                     </Button>
@@ -567,7 +567,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                       size="sm"
                       variant="ghost"
                       onClick={() => setSelectedIds(new Set())}
-                      className="h-7 text-[11.5px]"
+                      className="h-7 text-[12px]"
                     >
                       Clear
                     </Button>
@@ -582,14 +582,14 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                       onChange={(e) => setStickerSearch(e.target.value)}
                       placeholder="Search building, room, asset ID, or label..."
                       aria-label="Search QR stickers"
-                      className="h-8 pl-8 text-[12.5px]"
+                      className="h-8 pl-8 text-[13px]"
                     />
                   </div>
                   <select
                     aria-label="Filter stickers by category"
                     value={stickerCategoryFilter}
                     onChange={(e) => setStickerCategoryFilter(e.target.value)}
-                    className="h-8 rounded-md border border-input bg-background px-2.5 text-[12.5px] text-foreground outline-none focus:border-primary"
+                    className="h-8 rounded-md border border-input bg-background px-2.5 text-[13px] text-foreground outline-none focus:border-primary"
                   >
                     <option value="ALL">All Categories</option>
                     {reportableCategories.map((c) => (
@@ -631,11 +631,11 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                               <span className="text-[13px] font-semibold text-foreground">
                                 {item.building} · {item.room}
                               </span>
-                              <span className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-foreground">
+                              <span className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[12px] font-semibold text-foreground">
                                 {item.assetId}
                               </span>
                             </div>
-                            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+                            <p className="mt-0.5 text-[12px] text-muted-foreground">
                               {item.assetLabel} · {item.category}
                               {item.latitude !== undefined && item.longitude !== undefined
                                 ? ` · GPS (${item.latitude.toFixed(4)}, ${item.longitude.toFixed(4)})`
@@ -648,7 +648,7 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                           <Link
                             href={previewHref}
                             target="_blank"
-                            className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[11.5px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
+                            className="inline-flex h-7 items-center gap-1 rounded border border-border bg-background px-2 text-[12px] font-medium text-foreground hover:border-primary/40 hover:text-primary"
                           >
                             Test Scan
                             <ExternalLink className="h-3 w-3" />
@@ -712,10 +712,10 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
 
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#3E5C50]">
+                        <span className="text-[12px] font-bold uppercase tracking-widest text-[#3E5C50]">
                           Smart Campus Fix-It
                         </span>
-                        <span className="rounded bg-[#09090B] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white">
+                        <span className="rounded bg-[#09090B] px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-white">
                           {sticker.category}
                         </span>
                       </div>
@@ -727,10 +727,10 @@ export function QrStickerStudio({ portal }: { portal: 'admin' | 'department' }) 
                         <MapPin className="h-3 w-3 shrink-0 text-[#3E5C50]" />
                         <span className="truncate">{sticker.room}</span>
                       </p>
-                      <p className="font-mono text-[10.5px] font-semibold text-[#3E5C50]">
+                      <p className="font-mono text-[12px] font-semibold text-[#3E5C50]">
                         {sticker.assetId} · {sticker.assetLabel}
                       </p>
-                      <p className="border-t border-[#D7E7DE] pt-1.5 text-[10.5px] leading-tight text-[#3E5C50]">
+                      <p className="border-t border-[#D7E7DE] pt-1.5 text-[12px] leading-tight text-[#3E5C50]">
                         Scan QR to report an issue or support open repairs in 1 tap.
                       </p>
                     </div>

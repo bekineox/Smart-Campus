@@ -192,14 +192,14 @@ export function ScheduleCheckupDialog({
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2 text-[12.5px] font-medium text-destructive"
+              className="rounded-md border border-destructive/25 bg-destructive/10 px-3 py-2 text-[13px] font-medium text-destructive"
             >
               {errorMessage}
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="pm-title" className="text-[12.5px]">
+            <Label htmlFor="pm-title" className="text-[13px]">
               Schedule Title
             </Label>
             <Input
@@ -213,7 +213,7 @@ export function ScheduleCheckupDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="pm-location" className="text-[12.5px]">
+              <Label htmlFor="pm-location" className="text-[13px]">
                 Location / Asset Zone
               </Label>
               <Input
@@ -227,7 +227,7 @@ export function ScheduleCheckupDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="pm-cadence" className="text-[12.5px]">
+              <Label htmlFor="pm-cadence" className="text-[13px]">
                 Inspection Cadence
               </Label>
               <select
@@ -247,7 +247,7 @@ export function ScheduleCheckupDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="pm-category" className="text-[12.5px]">
+              <Label htmlFor="pm-category" className="text-[13px]">
                 Category
               </Label>
               <select
@@ -266,7 +266,7 @@ export function ScheduleCheckupDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="pm-priority" className="text-[12.5px]">
+              <Label htmlFor="pm-priority" className="text-[13px]">
                 Work Order Priority
               </Label>
               <select
@@ -286,7 +286,7 @@ export function ScheduleCheckupDialog({
 
           {isAdmin && departments.length > 0 && (
             <div className="space-y-1.5">
-              <Label htmlFor="pm-dept" className="text-[12.5px]">
+              <Label htmlFor="pm-dept" className="text-[13px]">
                 Responsible Department
               </Label>
               <select
@@ -310,7 +310,7 @@ export function ScheduleCheckupDialog({
 
           {(!isAdmin ? staffMembers.length > 0 : Boolean(departmentId)) && (
             <div className="space-y-1.5">
-              <Label htmlFor="pm-staff" className="text-[12.5px]">
+              <Label htmlFor="pm-staff" className="text-[13px]">
                 Lead Technician (Optional)
               </Label>
               <select
@@ -330,7 +330,7 @@ export function ScheduleCheckupDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="pm-checklist" className="text-[12.5px]">
+            <Label htmlFor="pm-checklist" className="text-[13px]">
               Preventive Inspection Checklist
             </Label>
             <textarea
@@ -339,12 +339,12 @@ export function ScheduleCheckupDialog({
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-[12.5px] leading-relaxed text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-[13px] leading-relaxed text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
             />
           </div>
 
           {!isEditing && (
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-secondary/25 px-3 py-2.5 text-[12.5px]">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-secondary/25 px-3 py-2.5 text-[13px]">
               <input
                 type="checkbox"
                 checked={createWorkOrderNow}
@@ -353,7 +353,7 @@ export function ScheduleCheckupDialog({
               />
               <span>
                 <span className="font-medium text-foreground">Create first [PM] inspection work order now</span>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-[12px] text-muted-foreground">
                   Places an actionable inspection ticket in the Work Queue immediately.
                 </span>
               </span>

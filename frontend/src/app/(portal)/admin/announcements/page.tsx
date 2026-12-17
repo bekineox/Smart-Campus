@@ -323,7 +323,7 @@ export default function AnnouncementsPage() {
                         ))}
                       </select>
                       {selectedAudienceMeta && (
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-[12px] text-muted-foreground">
                           {selectedAudienceMeta.description}
                         </p>
                       )}
@@ -349,7 +349,7 @@ export default function AnnouncementsPage() {
                               aria-pressed={active}
                               onClick={() => setSeverity(opt.value)}
                               className={cn(
-                                'flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-[11px] font-semibold transition-colors',
+                                'flex flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-[12px] font-semibold transition-colors',
                                 active
                                   ? opt.value === 'EMERGENCY'
                                     ? 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300'
@@ -402,7 +402,7 @@ export default function AnnouncementsPage() {
                       maxLength={120}
                     />
                     {titleError && (
-                      <p role="alert" className="text-[11.5px] font-medium text-destructive">
+                      <p role="alert" className="text-[12px] font-medium text-destructive">
                         {titleError}
                       </p>
                     )}
@@ -422,7 +422,7 @@ export default function AnnouncementsPage() {
                       maxLength={500}
                       required
                     />
-                    <p className="text-right text-[11px] tabular-nums text-muted-foreground">
+                    <p className="text-right text-[12px] tabular-nums text-muted-foreground">
                       {message.length}/500 characters
                     </p>
                   </div>
@@ -467,7 +467,7 @@ export default function AnnouncementsPage() {
                                   setNowMs(nextNow);
                                   setExpiresAtLocal(toLocalDateTimeInputValue(preset.hours, nextNow));
                                 }}
-                                className="rounded border border-border bg-card px-2 py-0.5 text-[11px] font-medium hover:bg-accent/60"
+                                className="rounded border border-border bg-card px-2 py-0.5 text-[12px] font-medium hover:bg-accent/60"
                               >
                                 {preset.label}
                               </button>
@@ -476,7 +476,7 @@ export default function AnnouncementsPage() {
                               <button
                                 type="button"
                                 onClick={() => setExpiresAtLocal('')}
-                                className="rounded border border-border bg-card px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                                className="rounded border border-border bg-card px-2 py-0.5 text-[12px] text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                               >
                                 Clear
                               </button>
@@ -495,7 +495,7 @@ export default function AnnouncementsPage() {
                           className={cn('h-9 text-xs', expiryError && 'border-destructive focus-visible:ring-destructive')}
                         />
                         {expiryError && (
-                          <p role="alert" className="text-[11.5px] font-medium text-destructive">
+                          <p role="alert" className="text-[12px] font-medium text-destructive">
                             {expiryError}
                           </p>
                         )}
@@ -542,7 +542,7 @@ export default function AnnouncementsPage() {
                     ))}
                   </div>
                 ) : advisories.length === 0 ? (
-                  <p className="px-5 py-12 text-center text-[12.5px] text-muted-foreground">
+                  <p className="px-5 py-12 text-center text-[13px] text-muted-foreground">
                     No targeted advisories dispatched yet.
                   </p>
                 ) : (
@@ -556,15 +556,15 @@ export default function AnnouncementsPage() {
                             <div className="flex flex-wrap items-center gap-1.5">
                               <Badge
                                 variant="outline"
-                                className={cn('text-[10px]', SEVERITY_BADGE_MAP[item.severity])}
+                                className={cn('text-[12px]', SEVERITY_BADGE_MAP[item.severity])}
                               >
                                 {item.severity}
                               </Badge>
-                              <Badge variant="outline" className="text-[10px]">
+                              <Badge variant="outline" className="text-[12px]">
                                 {formatAudienceLabel(item.audience, item.department?.name)}
                               </Badge>
                               {liveBanner && (
-                                <Badge className="bg-primary text-[10px] text-primary-foreground">
+                                <Badge className="bg-primary text-[12px] text-primary-foreground">
                                   Live Banner
                                 </Badge>
                               )}
@@ -584,7 +584,7 @@ export default function AnnouncementsPage() {
                                       updates: { isActive: !item.isActive },
                                     })
                                   }
-                                  className="h-7 gap-1 px-2 text-[11px]"
+                                  className="h-7 gap-1 px-2 text-[12px]"
                                 >
                                   {item.isActive ? (
                                     <>
@@ -637,7 +637,7 @@ export default function AnnouncementsPage() {
                             <p className="text-[13px] font-semibold text-foreground">
                               {item.title}
                             </p>
-                            <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted-foreground">
+                            <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
                               {item.message}
                             </p>
                           </div>
@@ -656,7 +656,7 @@ export default function AnnouncementsPage() {
                               {editPinBanner && (
                                 <div className="space-y-1.5">
                                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                    <span className="text-[11px] font-medium text-muted-foreground">
+                                    <span className="text-[12px] font-medium text-muted-foreground">
                                       Expiry (optional)
                                     </span>
                                     <div className="flex gap-1">
@@ -673,7 +673,7 @@ export default function AnnouncementsPage() {
                                               toLocalDateTimeInputValue(preset.hours)
                                             )
                                           }
-                                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-medium hover:bg-accent/60"
+                                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[12px] font-medium hover:bg-accent/60"
                                         >
                                           {preset.label}
                                         </button>
@@ -682,7 +682,7 @@ export default function AnnouncementsPage() {
                                         <button
                                           type="button"
                                           onClick={() => setEditExpiresAtLocal('')}
-                                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] text-muted-foreground hover:text-foreground"
+                                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[12px] text-muted-foreground hover:text-foreground"
                                         >
                                           Clear
                                         </button>
@@ -694,7 +694,7 @@ export default function AnnouncementsPage() {
                                     aria-label={`Expiry for ${item.title}`}
                                     value={editExpiresAtLocal}
                                     onChange={(e) => setEditExpiresAtLocal(e.target.value)}
-                                    className="h-8 text-[11.5px]"
+                                    className="h-8 text-[12px]"
                                   />
                                 </div>
                               )}
@@ -704,7 +704,7 @@ export default function AnnouncementsPage() {
                                   size="xs"
                                   variant="ghost"
                                   onClick={() => setEditingAdvisoryId(null)}
-                                  className="h-7 px-2 text-[11px]"
+                                  className="h-7 px-2 text-[12px]"
                                 >
                                   Cancel
                                 </Button>
@@ -724,7 +724,7 @@ export default function AnnouncementsPage() {
                                       },
                                     })
                                   }
-                                  className="h-7 px-2.5 text-[11px]"
+                                  className="h-7 px-2.5 text-[12px]"
                                 >
                                   Save Banner
                                 </Button>
@@ -732,7 +732,7 @@ export default function AnnouncementsPage() {
                             </div>
                           )}
 
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
                             <span className="inline-flex items-center gap-1 tabular-nums">
                               <Clock className="h-3 w-3" aria-hidden="true" />
                               {formatRelativeTime(item.createdAt)}

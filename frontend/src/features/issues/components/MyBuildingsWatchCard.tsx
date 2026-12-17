@@ -150,7 +150,7 @@ export function MyBuildingsWatchCard({
               My Buildings Today
             </h2>
             {!isLoading && savedZones.length > 0 && (
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-muted-foreground tabular-nums">
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-[12px] font-semibold text-muted-foreground tabular-nums">
                 {savedZones.length}/3 pinned
               </span>
             )}
@@ -271,7 +271,7 @@ export function MyBuildingsWatchCard({
                       {adv.matchedZones.map((mz) => (
                         <span
                           key={mz}
-                          className="rounded bg-background/70 px-1.5 py-0.2 text-[10px] font-semibold text-foreground"
+                          className="rounded bg-background/70 px-1.5 py-0.2 text-[12px] font-semibold text-foreground"
                         >
                           {mz}
                         </span>
@@ -310,7 +310,7 @@ export function MyBuildingsWatchCard({
                         }
                       }}
                       className={cn(
-                        'inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold transition-colors',
+                        'inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-colors',
                         isSelected || isFilteredHere
                           ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                           : 'border-border bg-background text-foreground hover:bg-secondary/60'
@@ -320,7 +320,7 @@ export function MyBuildingsWatchCard({
                       <span>{entry.zone}</span>
                       <span
                         className={cn(
-                          'rounded-full px-1.5 py-0.2 text-[10.5px] font-bold tabular-nums',
+                          'rounded-full px-1.5 py-0.2 text-[12px] font-bold tabular-nums',
                           isSelected || isFilteredHere
                             ? 'bg-primary-foreground/20 text-primary-foreground'
                             : entry.summary.openCount > 0
@@ -348,19 +348,19 @@ export function MyBuildingsWatchCard({
                       {activeEntry.zone}
                     </span>
                     {activeEntry.summary.openCount === 0 ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                         No open faults reported
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 text-[12px] font-semibold text-amber-800 dark:text-amber-300 tabular-nums">
                         <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                         {activeEntry.summary.openCount} active fault
                         {activeEntry.summary.openCount === 1 ? '' : 's'}
                       </span>
                     )}
                     {activeEntry.summary.blockedCount > 0 && (
-                      <span className="rounded-md bg-violet-500/10 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
+                      <span className="rounded-md bg-violet-500/10 px-2 py-0.5 text-[12px] font-semibold text-violet-700 dark:text-violet-300 tabular-nums">
                         {activeEntry.summary.blockedCount} on hold (blocker)
                       </span>
                     )}
@@ -378,7 +378,7 @@ export function MyBuildingsWatchCard({
                 {/* Open Faults with Blocker Tags + 1-Tap Me Too */}
                 {activeEntry.openFaults.length > 0 && (
                   <div className="space-y-2">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <h3 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Live Open Faults
                     </h3>
                     <InlineErrorAlert
@@ -412,7 +412,7 @@ export function MyBuildingsWatchCard({
                                 >
                                   {fault.title}
                                 </Link>
-                                <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
+                                <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-muted-foreground">
                                   <span className="inline-flex items-center gap-1 font-medium text-foreground/85">
                                     <MapPin className="h-3 w-3 text-primary" aria-hidden="true" />
                                     {fault.floorRoomLabel}
@@ -421,13 +421,13 @@ export function MyBuildingsWatchCard({
                                   <span>{formatRelativeTime(fault.updatedAt)}</span>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                  <StatusBadge status={fault.status} className="px-1.5 py-0 text-[10px]" />
-                                  <PriorityBadge priority={fault.priority} className="px-1.5 py-0 text-[10px]" />
+                                  <StatusBadge status={fault.status} className="px-1.5 py-0 text-[12px]" />
+                                  <PriorityBadge priority={fault.priority} className="px-1.5 py-0 text-[12px]" />
                                   {fault.blocker && (
                                     <WorkBlockerBadge
                                       blocker={fault.blocker}
                                       showEta
-                                      className="px-1.5 py-0 text-[10px]"
+                                      className="px-1.5 py-0 text-[12px]"
                                     />
                                   )}
                                 </div>
@@ -449,7 +449,7 @@ export function MyBuildingsWatchCard({
                                     floor: fault.floorLabel,
                                   })
                                 }
-                                className="h-8 gap-1.5 px-2.5 text-[11.5px] font-semibold"
+                                className="h-8 gap-1.5 px-2.5 text-[12px] font-semibold"
                               >
                                 {isToggling ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -474,7 +474,7 @@ export function MyBuildingsWatchCard({
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {activeEntry.preventiveCheckups.length > 0 && (
                       <div className="space-y-1.5 rounded-lg border border-border bg-card p-3">
-                        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <h3 className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                           <CalendarClock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                           Scheduled Preventive Checkups
                         </h3>
@@ -487,7 +487,7 @@ export function MyBuildingsWatchCard({
                               <span className="truncate font-medium text-foreground">
                                 {pm.title}
                               </span>
-                              <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                              <span className="shrink-0 text-[12px] text-muted-foreground tabular-nums">
                                 Due {formatDueDate(pm.nextDueAt)}
                               </span>
                             </li>
@@ -498,7 +498,7 @@ export function MyBuildingsWatchCard({
 
                     {activeEntry.verifiedFixes.length > 0 && (
                       <div className="space-y-1.5 rounded-lg border border-border bg-card p-3">
-                        <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <h3 className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                           Recent Verified Fixes
                         </h3>
@@ -514,7 +514,7 @@ export function MyBuildingsWatchCard({
                               >
                                 {fix.title}
                               </Link>
-                              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
+                              <span className="inline-flex shrink-0 items-center gap-1 text-[12px] text-muted-foreground tabular-nums">
                                 {fix.rating ? (
                                   <span className="inline-flex items-center gap-0.5 text-amber-700 dark:text-amber-400 font-semibold">
                                     <Star className="h-3 w-3 fill-current" />

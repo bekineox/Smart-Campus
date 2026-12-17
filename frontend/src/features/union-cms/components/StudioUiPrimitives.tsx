@@ -86,7 +86,7 @@ export function StudioAutoRefreshControl({
         aria-label={autoRefresh.enabled ? 'Disable auto-refresh' : 'Enable auto-refresh'}
         onClick={autoRefresh.toggleEnabled}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           active
             ? 'bg-muted/40 text-primary'
             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -115,7 +115,7 @@ export function StudioAutoRefreshControl({
           onChange={(e) =>
             autoRefresh.setIntervalMs(Number(e.target.value) as StudioRefreshIntervalMs)
           }
-          className="h-6 rounded-md border border-border/70 bg-background px-1.5 text-[11px] font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+          className="h-6 rounded-md border border-border/70 bg-background px-1.5 text-[12px] font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
         >
           {STUDIO_REFRESH_INTERVALS.map((opt) => (
             <option key={opt.value} value={String(opt.value)}>
@@ -131,7 +131,7 @@ export function StudioAutoRefreshControl({
         disabled={autoRefresh.isRefreshing}
         aria-label="Refresh studio data"
         title="Refresh now"
-        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-background disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-foreground transition-colors hover:bg-background disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <RefreshCw
           className={cn('h-3 w-3 text-primary', autoRefresh.isRefreshing && 'animate-spin')}
@@ -145,7 +145,7 @@ export function StudioAutoRefreshControl({
       {syncedLabel && (
         <span
           suppressHydrationWarning
-          className="hidden border-l border-border/80 pl-2 text-[11px] tabular-nums text-muted-foreground md:inline"
+          className="hidden border-l border-border/80 pl-2 text-[12px] tabular-nums text-muted-foreground md:inline"
         >
           {syncedLabel}
         </span>
@@ -168,7 +168,7 @@ export function StudioWorkspaceNav({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-card px-3 py-2 shadow-xs">
       <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-secondary-foreground sm:inline-flex">
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 py-1 text-[12px] font-semibold tracking-wide text-secondary-foreground sm:inline-flex">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
           Union Studio
         </span>
@@ -311,7 +311,7 @@ export function StudioSegmentedFilter<T extends string>({
             aria-pressed={selected}
             onClick={() => onChange(opt.key)}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               selected
                 ? 'bg-card text-foreground shadow-xs font-semibold'
                 : 'text-muted-foreground hover:text-foreground',
@@ -321,7 +321,7 @@ export function StudioSegmentedFilter<T extends string>({
             {opt.count !== undefined && (
               <span
                 className={cn(
-                  'rounded px-1.5 py-0.2 text-[10px] tabular-nums',
+                  'rounded px-1.5 py-0.2 text-[12px] tabular-nums',
                   selected
                     ? 'bg-primary/10 text-primary'
                     : 'bg-background/60 text-muted-foreground',
@@ -439,7 +439,7 @@ export function StudioRichTextarea({
             <button
               type="button"
               onClick={cleanSpacing}
-              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+              className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[12px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
               title="Normalize extra spaces and paragraph breaks"
             >
               <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
@@ -450,7 +450,7 @@ export function StudioRichTextarea({
             type="button"
             onClick={() => setExpanded((p) => !p)}
             aria-label={expanded ? `Compact ${label}` : `Expand ${label}`}
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
           >
             {expanded ? (
               <Minimize2 className="h-3 w-3" aria-hidden="true" />
@@ -471,7 +471,7 @@ export function StudioRichTextarea({
         className="resize-y leading-relaxed"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted-foreground">
         <span>{hint ?? 'Use a blank line between paragraphs for clean editorial spacing.'}</span>
         <span className="tabular-nums">
           {stats.words} words · {stats.chars} chars
@@ -541,7 +541,7 @@ export function StudioListBuilder({
           <Label htmlFor={bulkMode ? id : `${id}-new`} className="text-sm font-medium text-foreground">
             {label}
           </Label>
-          <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+          <span className="rounded bg-muted px-1.5 py-0.5 text-[12px] font-medium tabular-nums text-muted-foreground">
             {items.length}
           </span>
         </div>

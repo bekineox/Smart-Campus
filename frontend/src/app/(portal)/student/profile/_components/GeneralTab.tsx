@@ -305,7 +305,7 @@ export const GeneralTab = ({
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${status.class}`}>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold uppercase tracking-wider border ${status.class}`}>
                       <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${status.dot}`} />
                       {status.label}
                     </span>

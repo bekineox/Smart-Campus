@@ -32,7 +32,7 @@ export function StudentSatisfactionCard({ data, scope }: StudentSatisfactionCard
         ) : (
           <div className="space-y-4">
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[12.5px]">
+              <div className="flex items-center justify-between text-[13px]">
                 <span className="font-medium text-foreground">Satisfaction Score</span>
                 <span className="font-mono font-semibold tabular-nums text-[var(--accent-signal-foreground)]">
                   {data.studentSatisfaction}%
@@ -51,7 +51,7 @@ export function StudentSatisfactionCard({ data, scope }: StudentSatisfactionCard
                 <div className="font-mono text-2xl font-semibold tabular-nums text-foreground">
                   {data.averageRating.toFixed(1)} <span className="text-sm font-normal text-muted-foreground">/ 5.0</span>
                 </div>
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="font-mono text-[12px] text-muted-foreground">
                   Based on {data.ratingsCount} verified reviews
                 </p>
               </div>

@@ -123,12 +123,12 @@ export function QuickReportExpressCard({
       <CardHeader className="flex flex-col gap-2 border-b border-border/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[12px] font-semibold text-amber-800 dark:text-amber-300">
               <Zap className="h-3 w-3" aria-hidden="true" />
               15-Second Quick Report
             </span>
             {qrContext?.assetId && (
-              <span className="rounded border border-primary/25 bg-primary/5 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+              <span className="rounded border border-primary/25 bg-primary/5 px-2 py-0.5 font-mono text-[12px] font-semibold text-primary">
                 {qrContext.assetId}
               </span>
             )}
@@ -136,7 +136,7 @@ export function QuickReportExpressCard({
           <CardTitle className="mt-1.5 text-[17px] font-semibold">
             Scan sticker, tap symptom, snap photo, submit
           </CardTitle>
-          <CardDescription className="text-[12.5px]">
+          <CardDescription className="text-[13px]">
             Location and category pre-fill automatically from your asset QR sticker.
           </CardDescription>
         </div>
@@ -165,7 +165,7 @@ export function QuickReportExpressCard({
         {/* 1. Scanned Location / Category */}
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="quick-location-input" className="text-[12.5px] font-semibold">
+            <Label htmlFor="quick-location-input" className="text-[13px] font-semibold">
               1. Asset & Location
             </Label>
             <Button
@@ -173,7 +173,7 @@ export function QuickReportExpressCard({
               variant="outline"
               size="sm"
               onClick={onOpenScanner}
-              className="h-7 gap-1.5 text-[11.5px]"
+              className="h-7 gap-1.5 text-[12px]"
             >
               <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
               {qrContext ? 'Rescan QR' : 'Scan Asset QR'}
@@ -204,7 +204,7 @@ export function QuickReportExpressCard({
                   onClick={() => setCategory(cat.value)}
                   aria-pressed={active}
                   className={cn(
-                    'rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer',
+                    'rounded-md border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer',
                     active
                       ? 'border-primary bg-primary/10 text-primary'
                       : 'border-border bg-secondary/25 text-muted-foreground hover:text-foreground'
@@ -220,13 +220,13 @@ export function QuickReportExpressCard({
         {/* 2. Quick-fill Symptom Chips */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[12.5px] font-semibold text-foreground">
+            <span className="text-[13px] font-semibold text-foreground">
               2. Tap what is wrong
             </span>
             <button
               type="button"
               onClick={() => setShowCustomDetails((v) => !v)}
-              className="inline-flex items-center gap-1 text-[11.5px] font-medium text-primary hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline cursor-pointer"
             >
               {showCustomDetails ? (
                 <>
@@ -260,7 +260,7 @@ export function QuickReportExpressCard({
                     <p className="text-[13px] font-semibold text-foreground">
                       {symptom.label}
                     </p>
-                    <p className="truncate text-[11px] text-muted-foreground">
+                    <p className="truncate text-[12px] text-muted-foreground">
                       Default urgency: {symptom.defaultPriority}
                     </p>
                   </div>
@@ -290,7 +290,7 @@ export function QuickReportExpressCard({
                   <Label htmlFor="quick-title-input" className="text-[12px] font-medium">
                     Issue Title
                   </Label>
-                  <span className="text-[11px] tabular-nums text-muted-foreground">
+                  <span className="text-[12px] tabular-nums text-muted-foreground">
                     {title.length}/100
                   </span>
                 </div>
@@ -316,7 +316,7 @@ export function QuickReportExpressCard({
                 />
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11.5px] font-medium text-muted-foreground mr-1">
+                <span className="text-[12px] font-medium text-muted-foreground mr-1">
                   Urgency:
                 </span>
                 {PRIORITIES.map((item) => (
@@ -325,7 +325,7 @@ export function QuickReportExpressCard({
                     type="button"
                     onClick={() => setPriority(item.value)}
                     className={cn(
-                      'rounded border px-2 py-0.5 text-[11px] font-medium cursor-pointer',
+                      'rounded border px-2 py-0.5 text-[12px] font-medium cursor-pointer',
                       priority === item.value
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-card text-muted-foreground'
@@ -342,7 +342,7 @@ export function QuickReportExpressCard({
         {/* 3. Photo + Instant Submit */}
         <div className="space-y-3 border-t border-border pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold text-foreground">
+            <span className="text-[13px] font-semibold text-foreground">
               3. Snap photo (optional) & submit
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -397,7 +397,7 @@ export function QuickReportExpressCard({
           )}
 
           {isCheckingDuplicates && (
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary/20 p-3 text-[12.5px] text-muted-foreground">
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-secondary/20 p-3 text-[13px] text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               Checking for similar active reports...
             </div>

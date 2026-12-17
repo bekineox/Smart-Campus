@@ -224,7 +224,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
         <div className="flex items-center gap-1.5">
           {sseLabel && (
             <span
-              className="hidden items-center gap-1.5 rounded-md border border-border bg-card/60 px-2 py-1 font-mono text-[10.5px] font-medium text-muted-foreground lg:inline-flex"
+              className="hidden items-center gap-1.5 rounded-md border border-border bg-card/60 px-2 py-1 font-mono text-[12px] font-medium text-muted-foreground lg:inline-flex"
               title={`Real-time notification stream: ${sseLabel}`}
             >
               <span
@@ -249,7 +249,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
               <Search className="absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Filter..."
-                className="h-8 w-48 rounded-md bg-card/70 pl-8 text-[12.5px]"
+                className="h-8 w-48 rounded-md bg-card/70 pl-8 text-[13px]"
                 value={searchQuery || ''}
                 onChange={(e) => onSearchQueryChange(e.target.value)}
               />
@@ -282,7 +282,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-signal)] px-1 font-mono text-[9.5px] font-semibold text-white ring-2 ring-background">
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 font-mono text-[12px] leading-none font-semibold text-white ring-2 ring-background">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -294,7 +294,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                   <div className="flex items-center gap-2">
                     <h3 className="text-[13px] font-semibold text-foreground">Notifications</h3>
                     {unreadCount > 0 && (
-                      <span className="rounded-md border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-signal-foreground)]">
+                      <span className="rounded-md border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[var(--accent-signal-foreground)]">
                         {unreadCount} new
                       </span>
                     )}
@@ -304,7 +304,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                       type="button"
                       onClick={() => markAllReadMutation.mutate()}
                       disabled={markAllReadMutation.isPending}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-signal-foreground)] hover:underline disabled:opacity-50"
+                      className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline disabled:opacity-50"
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
                       Mark read
@@ -315,7 +315,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                   {!notifications || notifications.length === 0 ? (
                     <div className="px-4 py-8 text-center">
                       <Bell className="mx-auto mb-2 h-6 w-6 text-muted-foreground/40" />
-                      <p className="text-[12.5px] text-muted-foreground">No notifications yet</p>
+                      <p className="text-[13px] text-muted-foreground">No notifications yet</p>
                     </div>
                   ) : (
                     notifications.slice(0, 5).map((notif) => (
@@ -344,13 +344,13 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                         <div className="min-w-0 flex-1">
                           <p
                             className={cn(
-                              'truncate text-[12.5px] leading-snug',
+                              'truncate text-[13px] leading-snug',
                               notif.read ? 'text-muted-foreground' : 'font-medium text-foreground',
                             )}
                           >
                             {notif.message}
                           </p>
-                          <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
+                          <p className="mt-0.5 font-mono text-[12px] text-muted-foreground">
                             {formatRelativeTime(notif.createdAt)}
                           </p>
                         </div>
@@ -375,7 +375,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card font-mono text-[11px] font-semibold text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card font-mono text-[12px] font-semibold text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="User Menu"
               aria-label="User menu"
               aria-expanded={isUserMenuOpen}
@@ -386,14 +386,14 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
             {isUserMenuOpen && (
               <div className="acrylic-surface absolute right-0 z-50 mt-2 w-52 rounded-lg py-1">
                 <div className="border-b border-border px-3 py-2">
-                  <p className="truncate text-[12.5px] font-medium text-foreground">{user?.name || 'Loading...'}</p>
-                  <p className="truncate font-mono text-[11px] text-muted-foreground">{user?.email || 'Loading...'}</p>
+                  <p className="truncate text-[13px] font-medium text-foreground">{user?.name || 'Loading...'}</p>
+                  <p className="truncate font-mono text-[12px] text-muted-foreground">{user?.email || 'Loading...'}</p>
                 </div>
                 <div className="py-1">
                   <Link
                     href={settingsPath}
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-[12.5px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                    className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
                   >
                     <User className="h-3.5 w-3.5 text-muted-foreground" /> Profile &amp; Settings
                   </Link>
@@ -404,7 +404,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                       setIsUserMenuOpen(false);
                       await logout();
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-1.5 text-[12.5px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <LogOut className="h-3.5 w-3.5" /> Sign Out
                   </button>

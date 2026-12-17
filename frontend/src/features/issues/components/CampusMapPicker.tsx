@@ -69,7 +69,7 @@ export function CampusMapPicker({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <div className="flex items-center justify-between gap-2 text-[11.5px] text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 text-[12px] text-muted-foreground">
         <span>
           {interactive
             ? 'Click anywhere on the campus map or tap a building marker to place the pin.'
@@ -79,7 +79,7 @@ export function CampusMapPicker({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
+            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground cursor-pointer"
           >
             <X className="h-3 w-3" />
             Clear pin
@@ -159,7 +159,7 @@ export function CampusMapPicker({
                 style={baseStyle}
                 className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2"
               >
-                <span className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-background/90 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground shadow-xs backdrop-blur-xs whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-background/90 px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground shadow-xs backdrop-blur-xs whitespace-nowrap">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-600/70" />
                   {lm.label}
                 </span>
@@ -181,7 +181,7 @@ export function CampusMapPicker({
                 })
               }
               className={cn(
-                'absolute z-10 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium shadow-xs transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'absolute z-10 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium shadow-xs transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 isPinnedHere
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-border bg-background/95 text-foreground hover:border-primary/50 hover:bg-primary/10'
@@ -218,7 +218,7 @@ export function CampusMapPicker({
         )}
 
         {/* Compass / Coordinate corner badge */}
-        <div className="pointer-events-none absolute bottom-2 right-2 z-10 rounded bg-background/85 px-2 py-0.5 text-[10px] font-medium tabular-nums text-muted-foreground shadow-xs backdrop-blur-xs">
+        <div className="pointer-events-none absolute bottom-2 right-2 z-10 rounded bg-background/85 px-2 py-0.5 text-[12px] font-medium tabular-nums text-muted-foreground shadow-xs backdrop-blur-xs">
           {parsedPin
             ? `${parsedPin.latitude.toFixed(5)}, ${parsedPin.longitude.toFixed(5)}`
             : 'No pin selected'}

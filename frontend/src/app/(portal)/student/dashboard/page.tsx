@@ -82,7 +82,7 @@ export default function DashboardPage() {
       <PageContainer>
         <PageHeader>
           <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
+            <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
               Student Portal
             </p>
             <PageHeaderHeading className="mt-1">
@@ -138,7 +138,7 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between">
             <h2
               id="student-activity-heading"
-              className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
+              className="font-mono text-[12px] font-medium uppercase tracking-wider text-muted-foreground"
             >
               Your Activity
             </h2>
@@ -234,7 +234,7 @@ export default function DashboardPage() {
                   <h2 className="text-[14px] font-semibold text-foreground">
                     Campus Status
                   </h2>
-                  <p className="text-[11.5px] text-muted-foreground">
+                  <p className="text-[12px] text-muted-foreground">
                     Institution-wide active vs. resolved reports
                   </p>
                 </div>
@@ -253,7 +253,7 @@ export default function DashboardPage() {
                         href="/student/issues?status=ACTIVE"
                         className="p-3 transition-colors hover:bg-[var(--surface-hover)]"
                       >
-                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                        <div className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
                           <Clock3 className="h-3.5 w-3.5 text-[var(--color-status-progress-fg)]" />
                           Campus Open
                         </div>
@@ -265,7 +265,7 @@ export default function DashboardPage() {
                         href="/student/issues?status=RESOLVED"
                         className="p-3 transition-colors hover:bg-[var(--surface-hover)]"
                       >
-                        <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                        <div className="flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
                           <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-status-resolved-fg)]" />
                           Campus Resolved
                         </div>
@@ -275,7 +275,7 @@ export default function DashboardPage() {
                       </Link>
                     </div>
                     <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-[11.5px]">
+                      <div className="flex items-center justify-between text-[12px]">
                         <span className="text-muted-foreground">Campus resolution rate</span>
                         <span className="font-mono font-semibold tabular-nums text-foreground">
                           {campusResolutionPct}%
@@ -366,13 +366,13 @@ export default function DashboardPage() {
                               <p className="text-[13px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[var(--accent-signal-foreground)]">
                                 {update.title}
                               </p>
-                              <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-muted-foreground">
+                              <span className="shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground">
                                 {formatRelativeTime(update.updatedAt)}
                               </span>
                             </div>
                             <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                              <StatusBadge status={update.status} className="px-1.5 py-0.5 text-[10px]" />
-                              <span className="text-[11px] text-muted-foreground">
+                              <StatusBadge status={update.status} className="px-1.5 py-0.5 text-[12px]" />
+                              <span className="text-[12px] text-muted-foreground">
                                 {update.text}
                               </span>
                             </div>

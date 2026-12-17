@@ -108,7 +108,7 @@ export function SmartCampusLogo({
           {subtitle && (
             <span
               className={cn(
-                'font-mono text-[10.5px] font-medium tracking-tight whitespace-nowrap',
+                'font-mono text-[12px] font-medium tracking-tight whitespace-nowrap',
                 isPrimary ? 'text-muted-foreground' : 'text-zinc-400'
               )}
             >

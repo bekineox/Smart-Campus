@@ -314,11 +314,11 @@ export function ScholarshipsDirectorySection() {
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.9px] text-[#83542C]">
+                      <span className="text-[12px] font-semibold uppercase tracking-[0.9px] text-[#83542C]">
                         {item.category} · {item.eligibility}
                       </span>
                       <span
-                        className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.7px] ${getOpportunityBadgeClasses(item.statusLabel)}`}
+                        className={`rounded-md px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.7px] ${getOpportunityBadgeClasses(item.statusLabel)}`}
                       >
                         {item.statusLabel}
                       </span>
@@ -388,7 +388,7 @@ export function ScholarshipsDirectorySection() {
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                   {activeOpportunity.category} · Deadline {activeOpportunity.deadlineLabel}
                 </span>
                 <h3

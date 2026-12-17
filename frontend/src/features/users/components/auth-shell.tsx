@@ -38,7 +38,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
                 subtitle="Campus Issue Reporting Platform"
               />
             </Link>
-            <span className="rounded-md border border-border bg-card/70 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <span className="rounded-md border border-border bg-card/70 px-2 py-0.5 font-mono text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
               Auth
             </span>
           </div>
@@ -59,7 +59,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         </div>
       </main>
 
-      <footer className="relative z-10 mt-6 flex items-center gap-2 font-mono text-[11.5px] text-muted-foreground">
+      <footer className="relative z-10 mt-6 flex items-center gap-2 font-mono text-[12px] text-muted-foreground">
         <span>© 2026 Smart Campus</span>
         <span aria-hidden="true">·</span>
         <button

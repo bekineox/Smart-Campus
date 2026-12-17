@@ -473,7 +473,7 @@ export function EventsActivitiesSection() {
             >
               <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                  <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                     {activeEvent.tag} · {activeEvent.meta}
                   </span>
                   <h3

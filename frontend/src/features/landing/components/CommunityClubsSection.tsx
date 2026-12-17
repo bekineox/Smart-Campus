@@ -288,7 +288,7 @@ export function CommunityClubsSection() {
             >
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#38485D] pb-4">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
+                  <span className="text-[12px] font-semibold uppercase tracking-[1.2px] text-[#B98256]">
                     REGISTERED STUDENT SOCIETIES
                   </span>
                   <h3 className="mt-1 text-[24px] text-white">
@@ -362,10 +362,10 @@ export function CommunityClubsSection() {
                       <div className="flex flex-1 flex-col justify-between p-5">
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B98256]">
+                            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#B98256]">
                               {club.category}
                             </span>
-                            <span className="rounded-md bg-[#364B41] px-2 py-0.5 text-[10.5px] font-medium text-[#DEF7E8]">
+                            <span className="rounded-md bg-[#364B41] px-2 py-0.5 text-[12px] font-medium text-[#DEF7E8]">
                               {club.status}
                             </span>
                           </div>
@@ -388,7 +388,7 @@ export function CommunityClubsSection() {
                               type="button"
                               onClick={() => toggleJoin(club.id)}
                               aria-pressed={isJoined}
-                              className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-md py-2 text-[12.5px] font-medium cursor-pointer ${
+                              className={`pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-md py-2 text-[13px] font-medium cursor-pointer ${
                                 isJoined
                                   ? 'bg-[#364B41] text-[#DEF7E8]'
                                   : 'bg-[#B98256] text-[#142438] hover:bg-[#83542C] hover:text-white'

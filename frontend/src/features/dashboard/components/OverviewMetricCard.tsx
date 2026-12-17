@@ -61,7 +61,7 @@ export function OverviewMetricCard({
                 {metric.value}
               </p>
               {metric.subtitle && (
-                <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
                   {metric.subtitle}
                 </p>
               )}

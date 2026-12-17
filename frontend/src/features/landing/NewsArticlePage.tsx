@@ -68,7 +68,7 @@ function NewsArticleBody({ slug }: { slug: string }) {
       <article className="bg-[#F4F0E8] py-14 md:py-20">
         <div className="mx-auto max-w-4xl px-6 md:px-12">
           <div className="mb-8 rounded-md border border-[#E6E2DA] bg-white p-6">
-            <span className="text-[11px] font-semibold uppercase tracking-[1px] text-[#364B41]">
+            <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#364B41]">
               Key Highlights
             </span>
             <ul className="mt-3 space-y-2 text-[15px] text-[#142438]">
@@ -114,7 +114,7 @@ function NewsArticleBody({ slug }: { slug: string }) {
                 href={`/news/${item.slug}`}
                 className="group flex flex-col gap-2.5 rounded-md border border-[#E6E2DA] bg-[#FEFCF8] p-5"
               >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.9px] text-[#83542C]">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.9px] text-[#83542C]">
                   {item.category} · {item.dateLabel}
                 </span>
                 <h3 className="text-[22px] leading-[28px] font-medium text-[#142438] group-hover:text-[#83542C]">

@@ -244,7 +244,7 @@ function AllIssuesPageContent() {
                 aria-selected={isSelected}
                 onClick={() => handleQuickTab(tab.key)}
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                  'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
                   isSelected
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'border border-border bg-card text-muted-foreground hover:bg-accent/50 hover:text-foreground'
@@ -254,7 +254,7 @@ function AllIssuesPageContent() {
                 {tab.count !== undefined && (
                   <span
                     className={cn(
-                      'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
+                      'rounded-full px-1.5 py-0.2 text-[12px] font-semibold tabular-nums',
                       isSelected
                         ? 'bg-primary-foreground/20 text-primary-foreground'
                         : 'bg-secondary text-muted-foreground'

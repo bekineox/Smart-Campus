@@ -192,19 +192,19 @@ export function ShiftRunSheetModal({
                 across {clusters.length} building{clusters.length === 1 ? '' : 's'}
               </span>
               {overdueCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded bg-rose-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
+                <span className="inline-flex items-center gap-1 rounded bg-rose-500/15 px-1.5 py-0.5 text-[12px] font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
                   <AlertTriangle className="h-3 w-3" />
                   {overdueCount} overdue
                 </span>
               )}
               {dueSoonCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[12px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                   <Clock className="h-3 w-3" />
                   {dueSoonCount} due soon
                 </span>
               )}
               {totalJobs > 0 && (
-                <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
+                <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[12px] font-semibold text-primary tabular-nums">
                   {checkedCount}/{totalJobs} checked
                 </span>
               )}
@@ -212,7 +212,7 @@ export function ShiftRunSheetModal({
 
             {isManager && (
               <div
-                className="inline-flex rounded-md border border-border bg-background p-0.5 text-[11.5px]"
+                className="inline-flex rounded-md border border-border bg-background p-0.5 text-[12px]"
                 role="group"
                 aria-label="Run sheet scope"
               >
@@ -254,7 +254,7 @@ export function ShiftRunSheetModal({
                 <p className="mt-3 text-[14px] font-semibold text-foreground">
                   No active jobs on this shift sheet
                 </p>
-                <p className="mt-1 max-w-sm text-[12.5px] text-muted-foreground">
+                <p className="mt-1 max-w-sm text-[13px] text-muted-foreground">
                   {activeScope === 'mine'
                     ? 'You currently have no active assigned tickets. Claim tickets from the Open Pool or switch scope.'
                     : 'All department tickets are currently resolved or closed.'}
@@ -271,14 +271,14 @@ export function ShiftRunSheetModal({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/35 px-3.5 py-2.5">
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex h-6 items-center rounded bg-primary px-2 text-[10.5px] font-bold uppercase tracking-wider text-primary-foreground tabular-nums">
+                          <span className="inline-flex h-6 items-center rounded bg-primary px-2 text-[12px] font-bold uppercase tracking-wider text-primary-foreground tabular-nums">
                             Building {stopNum}
                           </span>
                           <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />
                           <h3 className="text-[13.5px] font-semibold text-foreground">
                             {cluster.buildingName}
                           </h3>
-                          <span className="text-[11.5px] text-muted-foreground tabular-nums">
+                          <span className="text-[12px] text-muted-foreground tabular-nums">
                             ({cluster.totalCount} stop{cluster.totalCount === 1 ? '' : 's'})
                           </span>
                         </div>
@@ -287,7 +287,7 @@ export function ShiftRunSheetModal({
                           {cluster.categories.map((cat) => (
                             <span
                               key={cat}
-                              className="inline-flex items-center gap-1 rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-medium text-foreground"
+                              className="inline-flex items-center gap-1 rounded border border-border bg-card px-1.5 py-0.5 text-[12px] font-medium text-foreground"
                             >
                               <Wrench className="h-2.5 w-2.5 text-muted-foreground" aria-hidden="true" />
                               {getCategoryToolMeta(cat).label}
@@ -341,7 +341,7 @@ export function ShiftRunSheetModal({
                                 />
 
                                 <div className="min-w-0 flex-1 space-y-1">
-                                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                  <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
                                     <span className="font-mono font-semibold text-muted-foreground tabular-nums">
                                       #{stopNum}.{stopIdx + 1} · {ticketId}
                                     </span>
@@ -364,7 +364,7 @@ export function ShiftRunSheetModal({
                                     <PriorityBadge priority={issue.priority} />
                                     <StatusBadge status={issue.status} />
                                     <SlaUrgencyBadge sla={sla} showDueLabel />
-                                    <span className="text-[11px] text-muted-foreground">
+                                    <span className="text-[12px] text-muted-foreground">
                                       · {toolMeta.toolHint}
                                     </span>
                                   </div>
@@ -378,7 +378,7 @@ export function ShiftRunSheetModal({
                                     size="sm"
                                     disabled={isStarting}
                                     onClick={() => onStartWork?.(issue.id)}
-                                    className="h-7 gap-1 px-2.5 text-[11.5px] font-semibold"
+                                    className="h-7 gap-1 px-2.5 text-[12px] font-semibold"
                                   >
                                     {isStarting ? (
                                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -391,7 +391,7 @@ export function ShiftRunSheetModal({
                                 <Link
                                   href={getHref(issue.id)}
                                   onClick={() => onOpenChange(false)}
-                                  className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-[11.5px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                                  className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-card px-2.5 text-[12px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                                 >
                                   <Eye className="h-3 w-3" />
                                   Inspect
@@ -444,20 +444,20 @@ export function ShiftRunSheetPrintView({
       {/* Print Header */}
       <div className="flex items-start justify-between border-b-2 border-slate-900 pb-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+          <p className="text-[12px] font-bold uppercase tracking-widest text-slate-500">
             Smart Campus Facilities · Technician Shift Run Sheet
           </p>
           <h1 className="mt-1 text-xl font-bold text-slate-950">
             Daily Field Route — {technicianName || 'Field Technician'}
           </h1>
-          <p className="mt-0.5 text-[11.5px] text-slate-700">
+          <p className="mt-0.5 text-[12px] text-slate-700">
             {departmentName ? `${departmentName} Department · ` : ''}
             {scopedIssues.length} active job{scopedIssues.length === 1 ? '' : 's'} across{' '}
             {clusters.length} building{clusters.length === 1 ? '' : 's'}
             {overdueCount > 0 ? ` · ${overdueCount} SLA Overdue` : ''}
           </p>
         </div>
-        <div className="text-right text-[11px] text-slate-700">
+        <div className="text-right text-[12px] text-slate-700">
           <p className="font-semibold text-slate-950">{formatShiftDate()}</p>
           <p>Printed {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
         </div>
@@ -485,24 +485,24 @@ export function ShiftRunSheetPrintView({
               >
                 <div className="flex items-center justify-between border-b border-slate-400 bg-slate-100 px-3 py-2">
                   <div>
-                    <span className="mr-2 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                    <span className="mr-2 rounded bg-slate-900 px-1.5 py-0.5 text-[12px] font-bold uppercase text-white">
                       Stop {stopNum}
                     </span>
                     <span className="text-[13px] font-bold text-slate-950">
                       {cluster.buildingName}
                     </span>
-                    <span className="ml-2 text-[11px] text-slate-700">
+                    <span className="ml-2 text-[12px] text-slate-700">
                       ({cluster.totalCount} job{cluster.totalCount === 1 ? '' : 's'})
                     </span>
                   </div>
-                  <div className="text-[10.5px] font-medium text-slate-700">
+                  <div className="text-[12px] font-medium text-slate-700">
                     Tools / Categories: {toolsSummary}
                   </div>
                 </div>
 
-                <table className="w-full border-collapse text-left text-[11px]">
+                <table className="w-full border-collapse text-left text-[12px]">
                   <thead>
-                    <tr className="border-b border-slate-300 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                    <tr className="border-b border-slate-300 text-[12px] font-bold uppercase tracking-wider text-slate-600">
                       <th className="w-7 px-2 py-1.5">Done</th>
                       <th className="w-16 px-2 py-1.5">Stop / ID</th>
                       <th className="px-2 py-1.5">Floor / Room &amp; Issue</th>
@@ -519,7 +519,7 @@ export function ShiftRunSheetPrintView({
                       return (
                         <tr key={issue.id} className="align-top">
                           <td className="px-2 py-2 text-center font-mono text-[12px]">[ ]</td>
-                          <td className="px-2 py-2 font-mono text-[10.5px] font-semibold text-slate-900">
+                          <td className="px-2 py-2 font-mono text-[12px] font-semibold text-slate-900">
                             <div>#{stopNum}.{stopIdx + 1}</div>
                             <div className="text-slate-600">{ticketId}</div>
                           </td>
@@ -531,11 +531,11 @@ export function ShiftRunSheetPrintView({
                           </td>
                           <td className="px-2 py-2 text-slate-800">
                             <div className="font-semibold">{toolMeta.label}</div>
-                            <div className="text-[10px] text-slate-600">{toolMeta.toolHint}</div>
+                            <div className="text-[12px] text-slate-600">{toolMeta.toolHint}</div>
                           </td>
                           <td className="px-2 py-2 font-semibold text-slate-900">
                             <div>{issue.priority ?? 'MEDIUM'}</div>
-                            <div className="text-[10px] font-normal text-slate-600">
+                            <div className="text-[12px] font-normal text-slate-600">
                               {issue.status.replaceAll('_', ' ')}
                             </div>
                           </td>
@@ -543,7 +543,7 @@ export function ShiftRunSheetPrintView({
                             <div className="font-semibold text-slate-950">
                               {getCompactSlaLabel(sla.state)}
                             </div>
-                            <div className="text-[10px] text-slate-700">Due {sla.dueLabel}</div>
+                            <div className="text-[12px] text-slate-700">Due {sla.dueLabel}</div>
                           </td>
                         </tr>
                       );
@@ -557,7 +557,7 @@ export function ShiftRunSheetPrintView({
       )}
 
       {/* Shift Sign-off */}
-      <div className="break-inside-avoid rounded border border-slate-300 p-3 text-[11px] text-slate-700">
+      <div className="break-inside-avoid rounded border border-slate-300 p-3 text-[12px] text-slate-700">
         <div className="grid grid-cols-3 gap-4 pt-3">
           <div className="border-t border-slate-400 pt-1">Technician Signature</div>
           <div className="border-t border-slate-400 pt-1">Shift Start / End Time</div>

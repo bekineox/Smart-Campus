@@ -282,7 +282,7 @@ export default function DepartmentDashboardPage() {
         <div className="space-y-5 print:hidden">
           <PageHeader>
             <div>
-              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
+              <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
                 Department Operations
               </p>
               <PageHeaderHeading className="mt-1">
@@ -344,7 +344,7 @@ export default function DepartmentDashboardPage() {
                 className="group flex items-center justify-between px-4 py-3 transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 font-mono text-[11px] font-medium text-muted-foreground group-hover:text-foreground">
+                  <div className="flex items-center gap-2 font-mono text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
                     <span
                       className={`h-1.5 w-1.5 rounded-full ${stage.dot} ${stage.pulse ? 'motion-safe:animate-pulse' : ''}`}
                       aria-hidden="true"
@@ -355,7 +355,7 @@ export default function DepartmentDashboardPage() {
                   <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
                     {isLoading ? '—' : stage.count}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-[12px] text-muted-foreground">
                     {stage.hint}
                   </p>
                 </div>
@@ -487,7 +487,7 @@ export default function DepartmentDashboardPage() {
                     <>
                       <div className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg border border-border bg-muted/25">
                         <div className="p-3">
-                          <p className="text-[11px] font-medium text-muted-foreground">
+                          <p className="text-[12px] font-medium text-muted-foreground">
                             Avg Resolution
                           </p>
                           <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
@@ -495,7 +495,7 @@ export default function DepartmentDashboardPage() {
                           </p>
                         </div>
                         <div className="p-3">
-                          <p className="text-[11px] font-medium text-muted-foreground">
+                          <p className="text-[12px] font-medium text-muted-foreground">
                             Satisfaction
                           </p>
                           <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[var(--accent-signal-foreground)]">
@@ -504,7 +504,7 @@ export default function DepartmentDashboardPage() {
                         </div>
                       </div>
 
-                      <div className="space-y-2 border-t border-border pt-3 text-[12.5px]">
+                      <div className="space-y-2 border-t border-border pt-3 text-[13px]">
                         <div className="flex items-center justify-between">
                           <span className="text-muted-foreground">
                             {isManager ? 'Open Backlog' : 'My Open Tasks'}
@@ -571,12 +571,12 @@ export default function DepartmentDashboardPage() {
                     {scoreboard.slice(0, 5).map((member) => (
                       <div
                         key={member.id}
-                        className="flex items-center justify-between px-4 py-2.5 text-[12.5px] transition-colors hover:bg-[var(--surface-hover)]"
+                        className="flex items-center justify-between px-4 py-2.5 text-[13px] transition-colors hover:bg-[var(--surface-hover)]"
                       >
                         <span className="font-medium text-foreground">
                           {member.name ?? 'Staff Member'}
                         </span>
-                        <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
+                        <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
                           <span className="font-semibold text-foreground">{member.resolvedCount}</span>{' '}
                           resolved
                           {member.averageRating !== null ? ` · ${member.averageRating}/5` : ''}

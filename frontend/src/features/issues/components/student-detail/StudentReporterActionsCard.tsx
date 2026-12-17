@@ -223,7 +223,7 @@ export function StudentReporterActionsCard({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="text-[14px] font-bold text-foreground">Manage your report</h3>
-          <p className="text-[12.5px] text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             You can fix details or withdraw this report while it is still waiting for triage.
           </p>
         </div>
@@ -255,7 +255,7 @@ export function StudentReporterActionsCard({
       </div>
 
       {activeError && (
-        <p role="alert" className="text-[12.5px] font-medium text-destructive">
+        <p role="alert" className="text-[13px] font-medium text-destructive">
           {activeError}
         </p>
       )}
@@ -263,7 +263,7 @@ export function StudentReporterActionsCard({
       {mode === 'edit' && (
         <form onSubmit={handleSaveEdit} className="space-y-4 border-t border-border pt-4">
           <div className="space-y-1.5">
-            <Label htmlFor="student-edit-title" className="text-[12.5px] font-medium">
+            <Label htmlFor="student-edit-title" className="text-[13px] font-medium">
               Title
             </Label>
             <Input
@@ -277,7 +277,7 @@ export function StudentReporterActionsCard({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="student-edit-category" className="text-[12.5px] font-medium">
+              <Label htmlFor="student-edit-category" className="text-[13px] font-medium">
                 Category
               </Label>
               <select
@@ -295,7 +295,7 @@ export function StudentReporterActionsCard({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="student-edit-priority" className="text-[12.5px] font-medium">
+              <Label htmlFor="student-edit-priority" className="text-[13px] font-medium">
                 Priority
               </Label>
               <select
@@ -314,7 +314,7 @@ export function StudentReporterActionsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="student-edit-location" className="text-[12.5px] font-medium">
+            <Label htmlFor="student-edit-location" className="text-[13px] font-medium">
               Location
             </Label>
             <Input
@@ -326,7 +326,7 @@ export function StudentReporterActionsCard({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="student-edit-description" className="text-[12.5px] font-medium">
+            <Label htmlFor="student-edit-description" className="text-[13px] font-medium">
               Description
             </Label>
             <Textarea

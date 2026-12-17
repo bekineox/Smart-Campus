@@ -42,7 +42,7 @@ export function WorkBlockerBadge({
           : meta.label
       }
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold tracking-tight',
+        'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[12px] font-semibold tracking-tight',
         meta.chipClassName,
         className
       )}
@@ -85,7 +85,7 @@ export function WorkBlockerBanner({
             <p className="text-[13px] font-semibold">
               Work On Hold: {meta.label}
             </p>
-            <span className="text-[11px] opacity-80">
+            <span className="text-[12px] opacity-80">
               Flagged {formatRelativeTime(blocker.setAt)}
               {blocker.setByName ? ` by ${blocker.setByName}` : ''}
             </span>
