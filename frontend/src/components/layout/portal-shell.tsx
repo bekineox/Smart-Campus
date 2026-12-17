@@ -1,10 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import Sidebar from '@/components/layout/sidebar';
 import Topbar from '@/components/layout/topbar';
+import {
+  SessionProvider,
+  type SessionUser,
+} from '@/components/providers/session-provider';
 import {
   PortalTopbarProvider,
   usePortalTopbarHeader,
@@ -37,8 +41,18 @@ interface PortalShellProps {
   maxWidth?: boolean;
   managerOnlyRoutes?: ReadonlyArray<ManagerRouteRule>;
   nonManagerFallbackRoute?: string;
+  /**
+   * Server-verified user resolved in the portal layout via the HttpOnly access
+   * cookie. When present, the shell paints immediately with no client spinner
+   * or `/api/auth/profile` round-trip; when null (expired access cookie), the
+   * existing client verification + refresh-token recovery flow runs instead.
+   */
+  initialUser?: SessionUser | null;
   children: React.ReactNode;
 }
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function isRoleAllowed(role: string, required: PortalRole | ReadonlyArray<PortalRole>): boolean {
   return Array.isArray(required) ? required.includes(role as PortalRole) : role === required;
@@ -58,6 +72,7 @@ export function PortalShell({
   maxWidth = false,
   managerOnlyRoutes,
   nonManagerFallbackRoute,
+  initialUser = null,
   children,
 }: PortalShellProps) {
   const router = useRouter();
@@ -68,10 +83,25 @@ export function PortalShell({
   const pathname = usePathname() || '';
   const { collapsed, isMobile } = useSidebar();
 
-  const [verifiedAccess, setVerifiedAccess] = useState<{
+  const [clientAccess, setClientAccess] = useState<{
     role: string;
     isManager: boolean;
   } | null>(null);
+
+  const serverAccess = useMemo<{ role: string; isManager: boolean } | null>(() => {
+    if (!initialUser) return null;
+    return { role: initialUser.role, isManager: Boolean(initialUser.isManager) };
+  }, [initialUser]);
+
+  const verifiedAccess = clientAccess ?? serverAccess;
+
+  // Keep localStorage/session consumers aligned with the server-hydrated user
+  // before first paint (fresh browser sessions may have cookies but no localStorage).
+  useIsomorphicLayoutEffect(() => {
+    if (initialUser) {
+      markAuthenticated(initialUser);
+    }
+  }, [initialUser]);
 
   const isManagerOnlyPath = Boolean(
     managerOnlyRoutes?.some((route) => isRouteActive(pathname, route.href, route.exact)),
@@ -79,6 +109,11 @@ export function PortalShell({
   const requiredPermission = getRequiredPermissionForRoute(pathname);
 
   useEffect(() => {
+    // Server-verified hydration: render immediately; client verification is fallback only.
+    if (initialUser) {
+      return;
+    }
+
     let cancelled = false;
 
     const getLoginUrl = () => {
@@ -99,14 +134,14 @@ export function PortalShell({
       if (cancelled) return;
       const isManager = Boolean(profile.isManager);
       markAuthenticated(profile);
-      setVerifiedAccess({ role: profile.role, isManager });
+      setClientAccess({ role: profile.role, isManager });
     }
 
     verifySession().catch(() => routerRef.current.push(getLoginUrl()));
     return () => {
       cancelled = true;
     };
-  }, [requiredRole]);
+  }, [requiredRole, initialUser]);
 
   useEffect(() => {
     if (!verifiedAccess) return;
@@ -177,23 +212,25 @@ export function PortalShell({
   );
 
   return (
-    <PortalTopbarProvider>
-      <div className="flex min-h-screen bg-background">
-        <Sidebar />
-        <main
-          className="min-w-0 flex-1 transition-[margin-left] duration-200 ease-[var(--ease-fluent)] md:pt-1.5 md:pr-1.5 print:!m-0 print:!p-0"
-          style={{ marginLeft }}
-        >
-          <div className="min-h-screen bg-[#FAFAFB] dark:bg-[#0D0D12] md:min-h-[calc(100vh-0.375rem)] md:rounded-tl-xl md:rounded-tr-lg md:border-t md:border-r md:border-l md:border-border md:shadow-[inset_0_1px_0_var(--specular-edge)] print:border-0 print:bg-white">
-            <PortalShellTopbar />
-            {maxWidth ? (
-              <div className="mx-auto w-full max-w-[1440px]">{content}</div>
-            ) : (
-              content
-            )}
-          </div>
-        </main>
-      </div>
-    </PortalTopbarProvider>
+    <SessionProvider initialUser={initialUser}>
+      <PortalTopbarProvider>
+        <div className="flex min-h-screen bg-background">
+          <Sidebar />
+          <main
+            className="min-w-0 flex-1 transition-[margin-left] duration-200 ease-[var(--ease-fluent)] md:pt-1.5 md:pr-1.5 print:!m-0 print:!p-0"
+            style={{ marginLeft }}
+          >
+            <div className="min-h-screen bg-[#FAFAFB] dark:bg-[#0D0D12] md:min-h-[calc(100vh-0.375rem)] md:rounded-tl-xl md:rounded-tr-lg md:border-t md:border-r md:border-l md:border-border md:shadow-[inset_0_1px_0_var(--specular-edge)] print:border-0 print:bg-white">
+              <PortalShellTopbar />
+              {maxWidth ? (
+                <div className="mx-auto w-full max-w-[1440px]">{content}</div>
+              ) : (
+                content
+              )}
+            </div>
+          </main>
+        </div>
+      </PortalTopbarProvider>
+    </SessionProvider>
   );
 }

@@ -18,7 +18,11 @@ vi.mock('next/navigation', () => ({
   redirect: mocks.redirect,
 }));
 
-import { enforceServerDepartmentManager } from '@/lib/server-auth';
+import {
+  enforceServerDepartmentManager,
+  enforceServerPortalRole,
+  getServerAuthenticatedUser,
+} from '@/lib/server-auth';
 
 describe('enforceServerDepartmentManager', () => {
   const originalFetch = global.fetch;
@@ -114,5 +118,68 @@ describe('enforceServerDepartmentManager', () => {
     });
     await expect(enforceServerDepartmentManager()).resolves.toBeUndefined();
     expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+});
+
+describe('getServerAuthenticatedUser & enforceServerPortalRole', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    global.fetch = mocks.fetchMock as unknown as typeof fetch;
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('returns null without hitting the backend when the access cookie is missing', async () => {
+    mocks.cookiesGet.mockReturnValue(undefined);
+    await expect(getServerAuthenticatedUser()).resolves.toBeNull();
+    expect(mocks.fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('hydrates a sanitized, serializable session user from the backend profile', async () => {
+    mocks.cookiesGet.mockReturnValue({ value: 'valid-jwt' });
+    mocks.fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: 'mgr-1',
+        email: 'mgr@amu.edu.et',
+        name: 'Manager Staff',
+        role: 'STAFF',
+        departmentId: 'dept-1',
+        isManager: true,
+        tokenVersion: 3,
+      }),
+    });
+
+    await expect(getServerAuthenticatedUser()).resolves.toEqual({
+      id: 'mgr-1',
+      email: 'mgr@amu.edu.et',
+      name: 'Manager Staff',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+      isManager: true,
+    });
+  });
+
+  it('redirects mismatched roles server-side and allows permitted roles', () => {
+    const staff = {
+      id: 'tech-1',
+      email: 'tech@amu.edu.et',
+      name: 'Tech',
+      role: 'STAFF',
+      departmentId: 'dept-1',
+      isManager: false,
+    };
+
+    expect(() => enforceServerPortalRole(staff, 'STUDENT')).toThrow(
+      'NEXT_REDIRECT:/department/dashboard'
+    );
+    expect(() => enforceServerPortalRole(null, 'STUDENT')).not.toThrow();
+    expect(() =>
+      enforceServerPortalRole({ ...staff, role: 'ADMIN' }, ['UNION_PRESIDENT', 'ADMIN'])
+    ).not.toThrow();
   });
 });

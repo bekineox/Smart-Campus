@@ -1,3 +1,5 @@
+import { SESSION_CLEARED_STORAGE_KEY } from './session-storage';
+
 const API_BASE_URL = '';
 const COOKIE_AUTH_TOKEN_MARKER = '__smart_campus_cookie_auth__';
 
@@ -22,6 +24,7 @@ export function markAuthenticated(user?: ClientSessionUser): void {
   try {
     localStorage.setItem('token', COOKIE_AUTH_TOKEN_MARKER);
     localStorage.removeItem('refreshToken');
+    localStorage.removeItem(SESSION_CLEARED_STORAGE_KEY);
     if (user) {
       localStorage.setItem('smartCampusUser', JSON.stringify(user));
     }
@@ -49,9 +52,7 @@ async function doRefresh(): Promise<boolean> {
     if (data.user) {
       markAuthenticated(data.user);
     } else {
-      localStorage.setItem('token', COOKIE_AUTH_TOKEN_MARKER);
-      localStorage.removeItem('refreshToken');
-      window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
+      markAuthenticated();
     }
     return true;
   } catch {
@@ -132,6 +133,7 @@ export function clearAuth(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('smartCampusUser');
+    localStorage.setItem(SESSION_CLEARED_STORAGE_KEY, '1');
     window.dispatchEvent(new StorageEvent('storage', { key: 'token' }));
   } catch {
     // Ignore storage access errors in restricted contexts.

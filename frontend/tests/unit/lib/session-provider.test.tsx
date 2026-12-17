@@ -33,6 +33,16 @@ function setStoredSession(user: Record<string, unknown>) {
   window.dispatchEvent(new StorageEvent('storage', { key: 'smartCampusUser' }));
 }
 
+function SessionUserProbe() {
+  const { user, role } = useSession();
+  return (
+    <div>
+      <span data-testid="user-name">{user?.name ?? 'none'}</span>
+      <span data-testid="user-role">{role ?? 'none'}</span>
+    </div>
+  );
+}
+
 describe('SessionProvider & DepartmentTeamPage', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -79,6 +89,46 @@ describe('SessionProvider & DepartmentTeamPage', () => {
     expect(screen.getByTestId('is-manager').textContent).toBe('false');
     expect(screen.getByTestId('team-manage').textContent).toBe('false');
     expect(screen.getByTestId('preventive-manage').textContent).toBe('false');
+  });
+
+  it('hydrates from initialUser when localStorage is empty (fresh browser)', () => {
+    render(
+      <SessionProvider
+        initialUser={{
+          id: 'stu-1',
+          email: 'sam@amu.edu.et',
+          name: 'Sam Student',
+          role: 'STUDENT',
+          isManager: false,
+        }}
+      >
+        <SessionUserProbe />
+      </SessionProvider>
+    );
+
+    expect(screen.getByTestId('user-name').textContent).toBe('Sam Student');
+    expect(screen.getByTestId('user-role').textContent).toBe('STUDENT');
+  });
+
+  it('does not resurrect initialUser after an explicit client logout marker', () => {
+    localStorage.setItem('smartCampusSessionCleared', '1');
+
+    render(
+      <SessionProvider
+        initialUser={{
+          id: 'stu-1',
+          email: 'sam@amu.edu.et',
+          name: 'Sam Student',
+          role: 'STUDENT',
+          isManager: false,
+        }}
+      >
+        <SessionUserProbe />
+      </SessionProvider>
+    );
+
+    expect(screen.getByTestId('user-name').textContent).toBe('none');
+    expect(screen.getByTestId('user-role').textContent).toBe('none');
   });
 
   it('maps UNION_PRESIDENT roleBasePath to /union-studio', () => {

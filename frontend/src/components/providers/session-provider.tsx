@@ -8,19 +8,29 @@
  * fetching `/api/auth/profile`.
  *
  * IMPORTANT: This provider is a PASSIVE consumer. It reads from localStorage
- * (populated by `markAuthenticated()` in each role layout's `verifySession`).
+ * (populated by `markAuthenticated()` in each role layout's `verifySession`) and
+ * accepts an optional `initialUser` hydrated by server layouts from the HttpOnly
+ * access cookie so portal chrome paints without a client loading flash.
  * It does NOT call `fetchWithAuth` — doing so would trigger `clearAuth()` on 401,
  * which force-redirects to `/login` and causes logout loops on unauthenticated pages.
  *
  * Data flow:
- *   Auth Layout (verifySession) → markAuthenticated() → localStorage
- *   SessionProvider → reads localStorage + listens for storage events
+ *   Portal Layout (server) → getServerAuthenticatedUser() → PortalShell initialUser
+ *   Auth Layout (client fallback, verifySession) → markAuthenticated() → localStorage
+ *   SessionProvider → reads server fallback or localStorage + listens for storage events
  *   Sidebar/Topbar → useSession() → reads from context
  */
 
-import React, { createContext, useContext, useMemo, useSyncExternalStore, useCallback } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 import type { Permission } from '@/lib/permissions';
 import { hasPermission } from '@/lib/permissions';
+import { SESSION_CLEARED_STORAGE_KEY } from '@/lib/session-storage';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -64,27 +74,30 @@ const SessionContext = createContext<SessionContextValue>({
 let cachedRaw: string | null = null;
 let cachedParsed: SessionUser | null = null;
 
-function getSessionSnapshot(): SessionUser | null {
-  if (typeof window === 'undefined') return null;
+function getSessionSnapshot(fallback: SessionUser | null): SessionUser | null {
+  if (typeof window === 'undefined') return fallback;
   try {
     const raw = localStorage.getItem('smartCampusUser');
-    if (!raw) return null;
-    
+    if (!raw) {
+      // Fresh browser with valid HttpOnly cookies (no localStorage yet) should use
+      // the server-hydrated user. An explicit client logout suppresses the fallback.
+      if (localStorage.getItem(SESSION_CLEARED_STORAGE_KEY) === '1') {
+        return null;
+      }
+      return fallback;
+    }
+
     // Only parse if the raw string changed, to avoid returning a new object reference every time
     // which causes useSyncExternalStore to trigger an infinite re-render loop (React Error #185)
     if (raw !== cachedRaw) {
       cachedRaw = raw;
       cachedParsed = JSON.parse(raw) as SessionUser;
     }
-    
+
     return cachedParsed;
   } catch {
-    return null;
+    return fallback;
   }
-}
-
-function getServerSnapshot(): SessionUser | null {
-  return null; // SSR — no localStorage
 }
 
 function subscribeToSession(onStoreChange: () => void): () => void {
@@ -100,8 +113,23 @@ function subscribeToSession(onStoreChange: () => void): () => void {
 
 // ─── Provider ────────────────────────────────────────────────────────────────
 
-export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const user = useSyncExternalStore(subscribeToSession, getSessionSnapshot, getServerSnapshot);
+export function SessionProvider({
+  children,
+  initialUser = null,
+}: {
+  children: React.ReactNode;
+  /**
+   * Server-verified user for SSR hydration (avoids the "loading" flash on first
+   * paint and matches server HTML). Client localStorage still takes over once present.
+   */
+  initialUser?: SessionUser | null;
+}) {
+  const getClientSnapshot = useCallback(
+    () => getSessionSnapshot(initialUser),
+    [initialUser],
+  );
+  const getServerSnapshot = useCallback(() => initialUser, [initialUser]);
+  const user = useSyncExternalStore(subscribeToSession, getClientSnapshot, getServerSnapshot);
 
   const value = useMemo<SessionContextValue>(() => {
     const role = user?.role ?? null;

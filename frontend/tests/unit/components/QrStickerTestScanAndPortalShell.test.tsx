@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortalShell } from '@/components/layout/portal-shell';
 import PageTopbar from '@/components/layout/page-topbar';
+import { markAuthenticated } from '@/lib/api';
 import { STAFF_MANAGER_ROUTES } from '@/lib/navigation.config';
 import ReportIssueQrRedirectPage from '@/app/report-issue/page';
 import { QrStickerPreviewClient } from '@/features/issues/components/QrStickerPreviewClient';
@@ -275,6 +276,36 @@ describe('QR Test Scan role routing & PortalShell session preservation', () => {
       expect(screen.getByTestId('topbar')).toHaveTextContent('Campus Issue Tracker');
     });
     expect(screen.getAllByTestId('topbar')).toHaveLength(1);
+  });
+
+  it('PortalShell paints immediately from server-hydrated initialUser without a client profile fetch', async () => {
+    currentPathname = '/student/dashboard';
+    localStorage.clear();
+
+    render(
+      <PortalShell
+        requiredRole="STUDENT"
+        initialUser={{
+          id: 'stu-1',
+          email: 'sam@campus.edu',
+          name: 'Sam Student',
+          role: 'STUDENT',
+          departmentId: null,
+          isManager: false,
+        }}
+      >
+        <div>Dashboard Body</div>
+      </PortalShell>
+    );
+
+    // Immediate paint: no verifying spinner, no /api/auth/profile round-trip.
+    expect(screen.getByText('Dashboard Body')).toBeInTheDocument();
+    expect(screen.queryByText(/Verifying session/i)).not.toBeInTheDocument();
+    expect(screen.getByTestId('topbar')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(markAuthenticated).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'stu-1', role: 'STUDENT' })
+    );
   });
 
   it('QrStickerStudio hides creation form and shows manager guard when technician is not a manager', async () => {
