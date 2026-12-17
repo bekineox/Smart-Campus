@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { HighlightPhotoItem, PAST_PHOTO_HIGHLIGHTS } from '../activities-data';
 import { fadeUp, staggerContainer } from '../union-data';
 import { useUnionBlock } from '../useUnionContent';
+import { Modal, ModalClose, ModalContent } from '@/components/ui/modal';
 
 const DEFAULT_PAST_GALLERY = {
   eyebrow: 'Featured Memory',
@@ -34,7 +35,6 @@ export function PastHighlightsGalleryAndCta() {
   const reduceMotion = useReducedMotion();
   const galleryBlock = useUnionBlock('activities-past', 'gallery', DEFAULT_PAST_GALLERY);
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const galleryPhotos: HighlightPhotoItem[] = (
     galleryBlock.meta?.items ?? DEFAULT_PAST_GALLERY.meta.items
@@ -55,12 +55,9 @@ export function PastHighlightsGalleryAndCta() {
 
   useEffect(() => {
     if (activePhotoIndex === null) return;
-    closeButtonRef.current?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setActivePhotoIndex(null);
-      } else if (e.key === 'ArrowRight') {
+      if (e.key === 'ArrowRight') {
         setActivePhotoIndex((prev) =>
           prev === null ? null : (prev + 1) % galleryPhotos.length
         );
@@ -173,32 +170,30 @@ export function PastHighlightsGalleryAndCta() {
       </section>
 
       {/* LIGHTBOX MODAL */}
-      {activePhoto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Photo highlight viewer"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1C30]/85 p-4 backdrop-blur-xs"
-          onClick={() => setActivePhotoIndex(null)}
-        >
-          <div
-            className="relative w-full max-w-3xl rounded-md border border-[#38485D] bg-[#142438] p-4 text-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+      <Modal
+        open={activePhotoIndex !== null}
+        onOpenChange={(open) => {
+          if (!open) setActivePhotoIndex(null);
+        }}
+      >
+        {activePhoto && (
+          <ModalContent
+            variant="lightbox"
+            aria-label="Photo highlight viewer"
+            backdropClassName="bg-[#0B1C30]/85 backdrop-blur-xs"
           >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#B98256]">
-                Photo {(activePhotoIndex ?? 0) + 1} of {galleryPhotos.length}
-              </span>
-              <button
-                ref={closeButtonRef}
-                type="button"
-                aria-label="Close image viewer"
-                onClick={() => setActivePhotoIndex(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#F4F0E8] hover:bg-white/10 hover:text-[#B98256] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
+            <div className="relative w-full max-w-3xl rounded-md border border-[#38485D] bg-[#142438] p-4 text-white shadow-2xl">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#B98256]">
+                  Photo {(activePhotoIndex ?? 0) + 1} of {galleryPhotos.length}
+                </span>
+                <ModalClose
+                  aria-label="Close image viewer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#F4F0E8] hover:bg-white/10 hover:text-[#B98256]"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </ModalClose>
+              </div>
 
             <img
               src={activePhoto.src}
@@ -238,9 +233,10 @@ export function PastHighlightsGalleryAndCta() {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </div>
+          </ModalContent>
+        )}
+      </Modal>
     </>
   );
 }

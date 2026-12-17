@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { AlertCircle, ArrowRight, Check, CheckCircle2, Loader2, X } from 'lucide-react';
 import {
-  EASE_OUT,
   VIEWPORT_ONCE,
   cardReveal,
   editorialMedia,
@@ -13,6 +12,12 @@ import {
   staggerContainer,
 } from '@/features/landing/union-data';
 import { useUnionBlock, useUnionContent } from '@/features/landing/useUnionContent';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalTitle,
+} from '@/components/ui/modal';
 
 const AMU_CAMPUSES = [
   'Main Campus',
@@ -170,22 +175,6 @@ export function EventsActivitiesSection() {
       };
     }
   );
-
-  useEffect(() => {
-    if (!activeEvent) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const focusTimer = window.setTimeout(() => nameInputRef.current?.focus(), 20);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveEvent(null);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [activeEvent]);
 
   const openRegistrationModal = (target: ActiveEventTarget) => {
     setSubmitError(null);
@@ -446,52 +435,38 @@ export function EventsActivitiesSection() {
         </div>
       </motion.div>
 
-      <AnimatePresence>
+      <Modal
+        open={Boolean(activeEvent)}
+        onOpenChange={(open) => {
+          if (!open) setActiveEvent(null);
+        }}
+      >
         {activeEvent && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="quick-event-reg-title"
+          <ModalContent
+            variant="bare"
+            initialFocus={nameInputRef}
+            backdropClassName="bg-[#0B1C30]/80 backdrop-blur-xs"
+            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-md border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-xl sm:p-8"
           >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              onClick={() => setActiveEvent(null)}
-              className="fixed inset-0 bg-[#0B1C30]/80 backdrop-blur-xs"
-            />
-
-            <motion.div
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.96)' }}
-              animate={{ opacity: 1, transform: 'scale(1)' }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.96)' }}
-              transition={{ duration: 0.22, ease: EASE_OUT }}
-              style={{ transformOrigin: 'center' }}
-              className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-md border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-xl sm:p-8"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
-                <div>
-                  <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
-                    {activeEvent.tag} · {activeEvent.meta}
-                  </span>
-                  <h3
-                    id="quick-event-reg-title"
-                    className="mt-1 text-[22px] leading-[28px] font-medium text-[#142438]"
-                  >
-                    {activeEvent.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close event registration"
-                  onClick={() => setActiveEvent(null)}
-                  className="rounded-md p-1.5 text-[#667085] transition-colors hover:bg-[#F4F0E8] hover:text-[#142438] cursor-pointer"
+            <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
+              <div>
+                <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                  {activeEvent.tag} · {activeEvent.meta}
+                </span>
+                <ModalTitle
+                  id="quick-event-reg-title"
+                  className="mt-1 text-[22px] leading-[28px] font-medium text-[#142438]"
                 >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
+                  {activeEvent.title}
+                </ModalTitle>
               </div>
+              <ModalClose
+                aria-label="Close event registration"
+                className="h-auto w-auto rounded-md p-1.5 text-[#667085] transition-colors hover:bg-[#F4F0E8] hover:text-[#142438]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </ModalClose>
+            </div>
 
               {activeConfirmation ? (
                 <div className="mt-6 space-y-5">
@@ -642,10 +617,9 @@ export function EventsActivitiesSection() {
                   </div>
                 </form>
               )}
-            </motion.div>
-          </div>
+          </ModalContent>
         )}
-      </AnimatePresence>
+      </Modal>
     </section>
   );
 }

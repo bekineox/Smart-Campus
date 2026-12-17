@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarClock, Loader2, ShieldCheck, X } from 'lucide-react';
+import { CalendarClock, Loader2, ShieldCheck } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal';
 import {
   formatTechnicianOptionLabel,
   type StaffWorkloadMember,
@@ -127,8 +134,6 @@ export function ScheduleCheckupDialog({
     }
   }, [open, alert, editingSchedule, defaultDepartmentId]);
 
-  if (!open) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     void onSubmit({
@@ -149,43 +154,31 @@ export function ScheduleCheckupDialog({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="schedule-pm-title"
-    >
-      <div className="w-full max-w-lg rounded-lg border border-border bg-card shadow-xl">
+    <Modal open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <ModalContent size="lg" className="p-0">
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/40 text-primary dark:bg-primary/15 dark:text-sky-300">
               <CalendarClock className="h-4 w-4" />
             </div>
             <div>
-              <h2 id="schedule-pm-title" className="text-[15px] font-semibold text-foreground">
+              <ModalTitle id="schedule-pm-title">
                 {isEditing
                   ? 'Edit Preventive Maintenance Schedule'
                   : alert
                     ? 'Convert Chronic Fault to Preventive Checkup'
                     : 'New Preventive Maintenance Schedule'}
-              </h2>
-              <p className="mt-0.5 text-[12px] text-muted-foreground">
+              </ModalTitle>
+              <ModalDescription>
                 {isEditing
                   ? 'Adjust schedule cadence, checklist, assigned department, or lead technician.'
                   : alert
                     ? `Detected ${alert.occurrences} reports in ${alert.windowDays} days at ${alert.locationSummary}.`
                     : 'Create a recurring facility inspection schedule and optional immediate work order.'}
-              </p>
+              </ModalDescription>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <ModalClose aria-label="Close modal" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
@@ -374,7 +367,7 @@ export function ScheduleCheckupDialog({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+      </ModalContent>
+    </Modal>
   );
 }

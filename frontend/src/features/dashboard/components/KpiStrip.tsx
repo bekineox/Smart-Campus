@@ -45,7 +45,7 @@ function MiniSparkline({
       width={w}
       height={h}
       viewBox={`0 0 ${w} ${h}`}
-      className="shrink-0 overflow-visible"
+      className="hidden shrink-0 overflow-visible sm:block"
       aria-hidden="true"
     >
       <polyline
@@ -64,25 +64,36 @@ export function KpiStrip({
   items,
   isLoading = false,
   columnsClassName = 'sm:grid-cols-2 xl:grid-cols-4',
+  mobileLimit = 4,
   className,
 }: {
   items: KpiStripItem[];
   isLoading?: boolean;
   columnsClassName?: string;
+  /**
+   * Maximum number of KPI cards shown on mobile (<768px). Extra cards render
+   * from `md` upward so the mobile dashboard stays scannable.
+   */
+  mobileLimit?: number;
   className?: string;
 }) {
+  const mobileVisibleCount = Math.min(items.length, mobileLimit);
+  const hasOddMobileCount = mobileVisibleCount % 2 === 1;
+
   return (
     <div
       className={cn(
-        'mica-surface grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg sm:divide-y-0 sm:divide-x',
+        'grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-[inset_0_1px_0_var(--specular-edge)]',
         columnsClassName,
         className
       )}
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
         const Icon = item.icon;
+        const hideOnMobile = index >= mobileLimit;
+        const spanFullMobile = hasOddMobileCount && index === mobileVisibleCount - 1;
         const inner = (
-          <div className="flex h-full flex-col justify-between gap-2.5 p-4">
+          <div className="flex h-full flex-col justify-between gap-1.5 p-3 sm:gap-2.5 sm:p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
                 {Icon && (
@@ -97,7 +108,7 @@ export function KpiStrip({
               </div>
               {item.href && (
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50 opacity-0 transition-opacity group-hover:opacity-100"
+                  className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground/50 opacity-0 transition-opacity group-hover:opacity-100 sm:block"
                   aria-hidden="true"
                 />
               )}
@@ -106,10 +117,10 @@ export function KpiStrip({
             <div className="flex items-end justify-between gap-3">
               <div className="min-w-0">
                 {isLoading ? (
-                  <div className="h-7 w-16 animate-pulse rounded bg-muted" />
+                  <div className="h-7 w-12 animate-pulse rounded bg-muted sm:w-16" />
                 ) : (
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">
+                  <div className="flex items-baseline gap-1.5 sm:gap-2">
+                    <span className="font-mono text-xl font-semibold leading-none tracking-tight tabular-nums text-foreground sm:text-2xl">
                       {item.value}
                     </span>
                     {item.delta && (
@@ -127,7 +138,7 @@ export function KpiStrip({
                   </div>
                 )}
                 {item.subtitle && (
-                  <p className="mt-1.5 truncate text-[12px] text-muted-foreground">
+                  <p className="mt-1 truncate text-[12px] text-muted-foreground sm:mt-1.5">
                     {isLoading ? 'Loading…' : item.subtitle}
                   </p>
                 )}
@@ -140,21 +151,26 @@ export function KpiStrip({
           </div>
         );
 
-        if (item.href) {
-          return (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="group block transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-            >
-              {inner}
-            </Link>
-          );
-        }
-
         return (
-          <div key={item.label} className="group">
-            {inner}
+          <div
+            key={item.label}
+            data-mobile-hidden={hideOnMobile ? 'true' : undefined}
+            className={cn(
+              'min-w-0 bg-card',
+              hideOnMobile && 'max-md:hidden',
+              spanFullMobile && 'max-md:col-span-2'
+            )}
+          >
+            {item.href ? (
+              <Link
+                href={item.href}
+                className="group block h-full transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                {inner}
+              </Link>
+            ) : (
+              <div className="group h-full">{inner}</div>
+            )}
           </div>
         );
       })}

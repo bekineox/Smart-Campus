@@ -353,7 +353,7 @@ export function detectRecurringFaults(
 
     alerts.push({
       fingerprintKey,
-      title: `${locationSummary} â€” ${assetLabel}`,
+      title: `${locationSummary} — ${assetLabel}`,
       assetLabel,
       category: cluster.category,
       locationSummary,
@@ -369,7 +369,7 @@ export function detectRecurringFaults(
       lastReportedAt,
       severity,
       suggestedIntervalDays,
-      suggestedTitle: `[PM] ${assetLabel} inspection â€” ${locationSummary}`,
+      suggestedTitle: `[PM] ${assetLabel} inspection — ${locationSummary}`,
       suggestedChecklist,
       sampleIssues: cluster.items.slice(0, 5).map((item) => ({
         id: item.id,

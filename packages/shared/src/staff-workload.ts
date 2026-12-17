@@ -40,8 +40,8 @@ export function formatTechnicianOptionLabel(member: StaffWorkloadMember): string
     member.availability === 'AVAILABLE' && member.loadLevel === 'heavy'
       ? 'Heavy load'
       : getAvailabilityLabel(member.availability);
-  const specialty = member.specialty?.trim() ? ` Â· ${member.specialty.trim()}` : '';
-  return `${member.name} Â· ${loadText} Â· ${availText}${specialty}`;
+  const specialty = member.specialty?.trim() ? ` · ${member.specialty.trim()}` : '';
+  return `${member.name} · ${loadText} · ${availText}${specialty}`;
 }
 
 export function pickLeastBusyTechnician<T extends StaffWorkloadMember>(

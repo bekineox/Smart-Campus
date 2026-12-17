@@ -9,7 +9,7 @@ import { fetchWithAuth, logout } from '@/lib/api';
 import { Bell, Search, User, LogOut, ChevronRight, Sun, Moon, CheckCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -20,6 +20,7 @@ import { MobileMenuTrigger } from '@/components/layout/sidebar';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { ActiveAdvisoryBanner } from '@/features/notifications/components/ActiveAdvisoryBanner';
 import { getNavigationForRole } from '@/lib/navigation.config';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/modal';
 
 interface TopbarProps {
   title?: string;
@@ -44,8 +45,6 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
   const streamStatus = useNotificationStreamStatus();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const notifRef = useRef<HTMLDivElement>(null);
 
   const { data: notifications } = useQuery<Notification[]>({
     queryKey: ['notifications'],
@@ -156,19 +155,6 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
     return crumbs;
   }, [pathname, roleBasePath, navConfig]);
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsUserMenuOpen(false);
-      }
-      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
-        setIsNotifOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const avatarInitial = user?.name ? user.name.charAt(0).toUpperCase() : 'U';
   const settingsPath = `${roleBasePath}/profile`;
 
@@ -272,13 +258,11 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           </button>
 
           {/* Notification Bell with Acrylic Dropdown */}
-          <div className="relative" ref={notifRef}>
-            <button
-              onClick={() => setIsNotifOpen(!isNotifOpen)}
+          <Popover open={isNotifOpen} onOpenChange={setIsNotifOpen}>
+            <PopoverTrigger
               className="touch-icon relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="Notifications"
               aria-label={`Notifications${unreadCount > 0 ? ` — ${unreadCount} unread` : ''}`}
-              aria-expanded={isNotifOpen}
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
@@ -286,10 +270,9 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
-            </button>
+            </PopoverTrigger>
 
-            {isNotifOpen && (
-              <div className="acrylic-surface absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-lg">
+            <PopoverContent align="end" className="w-80 overflow-hidden">
                 <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
                   <div className="flex items-center gap-2">
                     <h3 className="text-[13px] font-semibold text-foreground">Notifications</h3>
@@ -367,24 +350,20 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                     View all notifications →
                   </Link>
                 </div>
-              </div>
-            )}
-          </div>
+            </PopoverContent>
+          </Popover>
 
           {/* User Avatar with Acrylic Dropdown */}
-          <div className="relative" ref={menuRef}>
-            <button
-              onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+          <Popover open={isUserMenuOpen} onOpenChange={setIsUserMenuOpen}>
+            <PopoverTrigger
               className="touch-icon flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card font-mono text-[12px] font-semibold text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="User Menu"
               aria-label="User menu"
-              aria-expanded={isUserMenuOpen}
             >
               {avatarInitial}
-            </button>
+            </PopoverTrigger>
 
-            {isUserMenuOpen && (
-              <div className="acrylic-surface absolute right-0 z-50 mt-2 w-52 rounded-lg py-1">
+            <PopoverContent align="end" className="w-52 py-1">
                 <div className="border-b border-border px-3 py-2">
                   <p className="truncate text-[13px] font-medium text-foreground">{user?.name || 'Loading...'}</p>
                   <p className="truncate font-mono text-[12px] text-muted-foreground">{user?.email || 'Loading...'}</p>
@@ -409,9 +388,8 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                     <LogOut className="h-3.5 w-3.5" /> Sign Out
                   </button>
                 </div>
-              </div>
-            )}
-          </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </header>
       <ActiveAdvisoryBanner />

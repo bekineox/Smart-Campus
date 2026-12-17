@@ -10,6 +10,7 @@ import { fetchWithAuth } from '@/lib/api';
 import { readApiErrorMessage } from '@/lib/api-error';
 import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-invalidation';
+import { useToast } from '@/components/providers/toast-provider';
 
 interface AffectedStatusProps {
   issueId: string;
@@ -19,6 +20,7 @@ interface AffectedStatusProps {
 
 export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusProps) {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [showAffectedForm, setShowAffectedForm] = useState(false);
   const [building, setBuilding] = useState('');
   const [floor, setFloor] = useState('');
@@ -56,6 +58,7 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
       setBuilding('');
       setFloor('');
       invalidateImpactQueries();
+      toast.success('Marked as affected — thanks for reporting your impact');
     },
   });
 
@@ -73,6 +76,7 @@ export function AffectedStatus({ issueId, token, isAffected }: AffectedStatusPro
     },
     onSuccess: () => {
       invalidateImpactQueries();
+      toast.success('Removed from affected students');
     },
   });
 

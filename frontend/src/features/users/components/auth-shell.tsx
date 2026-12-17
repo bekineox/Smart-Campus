@@ -2,9 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
 import { Button } from '@/components/ui/button';
+import {
+  Modal,
+  ModalContent,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal';
 
 type AuthShellProps = {
   title: string;
@@ -79,31 +84,28 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         </button>
       </footer>
 
-      <DialogPrimitive.Root
+      <Modal
         open={policyOpen !== null}
         onOpenChange={(open) => {
           if (!open) setPolicyOpen(null);
         }}
       >
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
-          <DialogPrimitive.Popup className="acrylic-surface fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg p-6 outline-none">
-            <DialogPrimitive.Title className="text-[15px] font-semibold tracking-tight text-foreground">
-              {policyOpen === 'terms' ? 'Terms of Use' : 'Privacy Notice'}
-            </DialogPrimitive.Title>
-            <DialogPrimitive.Description className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-              {policyOpen === 'terms'
-                ? 'Smart Campus is provided for university students, facility staff, and administrators to report and resolve campus infrastructure issues responsibly.'
-                : 'Your account details and submitted issue reports are stored securely in the university system solely for authentication, assignment routing, and resolution tracking.'}
-            </DialogPrimitive.Description>
-            <div className="mt-5 flex justify-end border-t border-border pt-4">
-              <Button type="button" size="sm" onClick={() => setPolicyOpen(null)}>
-                Close
-              </Button>
-            </div>
-          </DialogPrimitive.Popup>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+        <ModalContent size="md" className="p-6">
+          <ModalTitle>
+            {policyOpen === 'terms' ? 'Terms of Use' : 'Privacy Notice'}
+          </ModalTitle>
+          <ModalDescription className="mt-2 text-[13px] leading-relaxed">
+            {policyOpen === 'terms'
+              ? 'Smart Campus is provided for university students, facility staff, and administrators to report and resolve campus infrastructure issues responsibly.'
+              : 'Your account details and submitted issue reports are stored securely in the university system solely for authentication, assignment routing, and resolution tracking.'}
+          </ModalDescription>
+          <div className="mt-5 flex justify-end border-t border-border pt-4">
+            <Button type="button" size="sm" onClick={() => setPolicyOpen(null)}>
+              Close
+            </Button>
+          </div>
+        </ModalContent>
+      </Modal>
     </div>
   );
 }

@@ -129,7 +129,7 @@ describe('NotificationsPageClient, Topbar mark-read, NotificationProvider & Pref
     });
 
     // Pagination bar appears when totalPages > 1
-    expect(screen.getByText(/Page 1 of 2/i)).toBeInTheDocument();
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
 
     // Switch to Unread tab
     fireEvent.click(screen.getByRole('tab', { name: /Unread/i }));

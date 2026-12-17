@@ -1,10 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { CalendarClock, Check, Loader2, Users, X } from 'lucide-react';
 import type { StudentOrgProfile } from '@/features/landing/clubs-data';
-import { EASE_OUT } from '@/features/landing/union-data';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalTitle,
+} from '@/components/ui/modal';
 
 interface OrganizationProfileModalProps {
   org: StudentOrgProfile | null;
@@ -21,7 +25,6 @@ const YEAR_LEVELS = [
 ] as const;
 
 export function OrganizationProfileModal({ org, onClose }: OrganizationProfileModalProps) {
-  const reduceMotion = useReducedMotion();
   const [requestedIds, setRequestedIds] = useState<string[]>([]);
   const [studentName, setStudentName] = useState('');
   const [studentIdCode, setStudentIdCode] = useState('');
@@ -32,7 +35,6 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
   const [interestNote, setInterestNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!org) return;
@@ -44,19 +46,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
     setEmail('');
     setInterestNote('');
     setSubmitError(null);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 20);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [org, onClose]);
+  }, [org]);
 
   const isRequested = org ? requestedIds.includes(org.id) : false;
   const isRegistrationOpen = org ? org.registrationOpen !== false : false;
@@ -107,47 +97,31 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
   };
 
   return (
-    <AnimatePresence>
+    <Modal
+      open={Boolean(org)}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       {org && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="org-modal-title"
+        <ModalContent
+          variant="bare"
+          backdropClassName="bg-[#0B1C30]/80 backdrop-blur-xs"
+          className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-[#E6E2DA] bg-white text-[#142438] shadow-xl"
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
-            onClick={onClose}
-            className="fixed inset-0 bg-[#0B1C30]/80 backdrop-blur-xs"
-          />
-
-          <motion.div
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.96)' }}
-            animate={{ opacity: 1, transform: 'scale(1)' }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.96)' }}
-            transition={{ duration: 0.22, ease: EASE_OUT }}
-            style={{ transformOrigin: 'center' }}
-            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-[#E6E2DA] bg-white text-[#142438] shadow-xl"
-          >
-            <div className="relative">
-              <img
-                src={org.cover}
-                alt={`${org.name} cover`}
-                className="h-52 w-full object-cover sm:h-56"
-              />
-              <button
-                ref={closeBtnRef}
-                type="button"
-                aria-label="Close organization profile"
-                onClick={onClose}
-                className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-md bg-[#142438] text-white transition-colors hover:bg-[#B98256] hover:text-[#142438] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
+          <div className="relative">
+            <img
+              src={org.cover}
+              alt={`${org.name} cover`}
+              className="h-52 w-full object-cover sm:h-56"
+            />
+            <ModalClose
+              aria-label="Close organization profile"
+              className="absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-md bg-[#142438] text-white transition-colors hover:bg-[#B98256] hover:text-[#142438]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </ModalClose>
+          </div>
 
             <div className="flex flex-col gap-5 p-6 sm:p-8">
               <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
@@ -155,12 +129,12 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                   <span className="text-[12px] leading-4 font-semibold uppercase tracking-[1.2px] text-[#83542C]">
                     {org.category} · {org.deptLabel}
                   </span>
-                  <h3
+                  <ModalTitle
                     id="org-modal-title"
                     className="mt-1 text-[24px] leading-[30px] font-medium text-[#142438] md:text-[32px] md:leading-[38px]"
                   >
                     {org.name}
-                  </h3>
+                  </ModalTitle>
                   <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[13px] tabular-nums text-[#223146]">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-[0.8px] ${
@@ -409,9 +383,8 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
                 </form>
               )}
             </div>
-          </motion.div>
-        </div>
+        </ModalContent>
       )}
-    </AnimatePresence>
+    </Modal>
   );
 }

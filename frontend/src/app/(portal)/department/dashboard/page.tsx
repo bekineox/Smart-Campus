@@ -13,10 +13,12 @@ import {
   ClipboardList,
   Clock,
   Inbox,
+  Play,
   Timer,
   X,
 } from 'lucide-react';
 import { fetchWithAuth } from '@/lib/api';
+import { formatIssueTicketId } from '@/lib/design-system';
 import PageTopbar from '@/components/layout/page-topbar';
 import { PageContainer } from '@/components/layout/page-container';
 import {
@@ -27,16 +29,29 @@ import {
 } from '@/components/layout/page-header';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { PriorityBadge } from '@/components/ui/priority-badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { KpiStrip, type KpiStripItem } from '@/features/dashboard/components/KpiStrip';
+import {
+  NextActionHero,
+  type NextActionHeroTone,
+} from '@/features/dashboard/components/NextActionHero';
+import { DashboardSectionTabs } from '@/features/dashboard/components/DashboardSectionTabs';
 import { RecentIssues } from '@/features/dashboard/components/RecentIssues';
 import { ChronicFaultAlertsCard } from '@/features/preventive/components/ChronicFaultAlertsCard';
 import { DashboardFieldRouteCard } from '@/features/issues/components/DashboardFieldRouteCard';
+import { SlaUrgencyBadge } from '@/features/issues/components/sla-urgency-badge';
+import { WorkBlockerBadge } from '@/features/issues/components/WorkBlockerBadge';
 import {
   ShiftRunSheetModal,
   ShiftRunSheetPrintView,
 } from '@/features/issues/components/ShiftRunSheet';
 import { ShiftAvailabilityMenu } from '@/features/departments/components/ShiftAvailabilityMenu';
 import { DueSoonRescueWidget } from '@/features/departments/components/DueSoonRescueWidget';
+import {
+  countDepartmentSlaRisks,
+  pickNextDepartmentAction,
+} from '@/features/departments/utils/next-sla-action';
 import type { StaffWorkloadMember } from '@/features/departments/utils/staff-workload';
 import type { RouteIssueInput } from '@/features/issues/utils/field-route';
 import type { SlaTargetHoursMap } from '@/features/issues/utils/sla';
@@ -273,6 +288,61 @@ export default function DepartmentDashboardPage() {
     ratingsCount: number;
   }> = analytics.scoreboard ?? [];
 
+  const nextAction = useMemo(
+    () => pickNextDepartmentAction(routeIssues, slaTargets),
+    [routeIssues, slaTargets]
+  );
+  const slaRiskCount = useMemo(
+    () => countDepartmentSlaRisks(routeIssues, slaTargets),
+    [routeIssues, slaTargets]
+  );
+  const nextActionLeadId = nextAction
+    ? nextAction.issue.assignedStaffId || nextAction.issue.assignedStaff?.id
+    : null;
+  const canStartNextAction = Boolean(
+    nextAction &&
+      nextAction.issue.status === 'ASSIGNED' &&
+      (isManager || !userProfile?.id || nextActionLeadId === userProfile.id)
+  );
+  const nextActionTicketId = nextAction
+    ? formatIssueTicketId(nextAction.issue.id, nextAction.issue.category)
+    : '';
+  const nextActionTone: NextActionHeroTone = !nextAction
+    ? 'clear'
+    : nextAction.reason === 'overdue'
+      ? 'critical'
+      : nextAction.reason === 'due-soon'
+        ? 'warning'
+        : 'accent';
+  const nextActionEyebrow = !nextAction
+    ? 'All clear'
+    : nextAction.reason === 'overdue'
+      ? 'Next action · SLA breached'
+      : nextAction.reason === 'due-soon'
+        ? 'Next action · SLA due soon'
+        : nextAction.reason === 'assigned'
+          ? 'Next action · Ready to start'
+          : 'Next action · Work in progress';
+  const nextActionIcon = !nextAction
+    ? CheckCircle2
+    : nextAction.reason === 'overdue'
+      ? AlertCircle
+      : nextAction.reason === 'due-soon'
+        ? Timer
+        : nextAction.reason === 'assigned'
+          ? Play
+          : Clock;
+  const nextActionTitle = nextAction
+    ? nextAction.issue.title
+    : 'No SLA-risk tickets need action right now';
+  const nextActionDescription = nextAction
+    ? nextAction.reason === 'overdue' || nextAction.reason === 'due-soon'
+      ? `${nextActionTicketId} · ${nextAction.issue.location}. ${nextAction.sla.detailText}`
+      : nextAction.reason === 'assigned'
+        ? `${nextActionTicketId} · ${nextAction.issue.location}. Assigned and ready for a technician to start work.`
+        : `${nextActionTicketId} · ${nextAction.issue.location}. Continue the active repair and upload completion proof when ready.`
+    : 'Your active queue is clear. Check the work queue for new reports or review team performance.';
+
   return (
     <div className="min-h-screen print:bg-white">
       <div className="print:hidden">
@@ -329,45 +399,59 @@ export default function DepartmentDashboardPage() {
             </PageHeaderActions>
           </PageHeader>
 
+          <NextActionHero
+            eyebrow={nextActionEyebrow}
+            title={nextActionTitle}
+            description={nextActionDescription}
+            icon={nextActionIcon}
+            tone={isLoading && !nextAction ? 'accent' : nextActionTone}
+            isLoading={isLoading}
+            primaryAction={
+              nextAction
+                ? {
+                    label: 'Open ticket',
+                    href: `/department/issues/${nextAction.issue.id}`,
+                    icon: ClipboardList,
+                  }
+                : {
+                    label: 'Open work queue',
+                    href: '/department/issues',
+                    icon: ArrowRight,
+                  }
+            }
+            secondaryAction={
+              nextAction
+                ? canStartNextAction
+                  ? {
+                      label: startWorkMutation.isPending ? 'Starting…' : 'Start work',
+                      icon: Play,
+                      onClick: () => startWorkMutation.mutate(nextAction.issue.id),
+                      loading: startWorkMutation.isPending,
+                      disabled: startWorkMutation.isPending,
+                    }
+                  : isManager
+                    ? { label: 'SLA rescue queue', href: '/department/issues?tab=overdue' }
+                    : { label: 'Full queue', href: '/department/issues?status=ACTIVE' }
+                : isManager
+                  ? { label: 'Team & workload', href: '/department/team' }
+                  : { label: 'My analytics', href: '/department/analytics' }
+            }
+            meta={
+              nextAction ? (
+                <>
+                  <PriorityBadge priority={nextAction.issue.priority} />
+                  <StatusBadge status={nextAction.issue.status} />
+                  <SlaUrgencyBadge sla={nextAction.sla} />
+                  {nextAction.issue.blocker && (
+                    <WorkBlockerBadge blocker={nextAction.issue.blocker} compact />
+                  )}
+                </>
+              ) : undefined
+            }
+          />
+
           {/* Operational KPIs Border-Grid */}
           <KpiStrip items={kpiItems} isLoading={isLoading} />
-
-          {/* Issue Resolution Lifecycle Border-Grid */}
-          <section
-            aria-label="Issue Resolution Lifecycle"
-            className="mica-surface grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0"
-          >
-            {lifecycleStages.map((stage) => (
-              <Link
-                key={stage.label}
-                href={stage.href}
-                className="group flex items-center justify-between px-4 py-3 transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 font-mono text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${stage.dot} ${stage.pulse ? 'motion-safe:animate-pulse' : ''}`}
-                      aria-hidden="true"
-                    />
-                    <span className="tabular-nums">{stage.step}</span>
-                    <span>{stage.label}</span>
-                  </div>
-                  <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
-                    {isLoading ? '—' : stage.count}
-                  </p>
-                  <p className="mt-0.5 text-[12px] text-muted-foreground">
-                    {stage.hint}
-                  </p>
-                </div>
-                <ArrowRight
-                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
-                  aria-hidden="true"
-                />
-              </Link>
-            ))}
-          </section>
-
-          <ChronicFaultAlertsCard portal="department" enabled={isManager} />
 
           {routeActionSuccess && (
             <div
@@ -406,188 +490,264 @@ export default function DepartmentDashboardPage() {
             </div>
           )}
 
-          {isManager && (
-            <DueSoonRescueWidget
-              issues={dueSoonIssues}
-              slaTargets={slaTargets}
-              staffMembers={staffMembers}
-              isLoading={isLoading}
-              updatingIssueId={
-                rescueDispatchMutation.isPending
-                  ? rescueDispatchMutation.variables?.issueId ?? null
-                  : null
-              }
-              onReassignLead={(issueId, staffId) =>
-                rescueDispatchMutation.mutate({
-                  issueId,
-                  assignedStaffId: staffId || null,
-                })
-              }
-              onAddHelper={(issueId, helperStaffIds) =>
-                rescueDispatchMutation.mutate({ issueId, helperStaffIds })
-              }
-            />
-          )}
+          <ChronicFaultAlertsCard portal="department" enabled={isManager} />
 
-          <DashboardFieldRouteCard
-            issues={routeIssues}
-            isLoading={isLoading}
-            currentUserId={userProfile?.id}
-            isManager={isManager}
-            updatingStatusIssueId={
-              startWorkMutation.isPending ? startWorkMutation.variables ?? null : null
-            }
-            onStartWork={(issueId) => startWorkMutation.mutate(issueId)}
-            onOpenRunSheet={() => setIsRunSheetOpen(true)}
-          />
+          <DashboardSectionTabs
+            ariaLabel="Department dashboard sections"
+            defaultTabId="queue"
+            tabs={[
+              {
+                id: 'queue',
+                label: 'Work queue',
+                badge: activeIssues.length > 0 ? activeIssues.length : undefined,
+                content: (
+                  <div className="space-y-5">
+                    <DashboardFieldRouteCard
+                      issues={routeIssues}
+                      isLoading={isLoading}
+                      currentUserId={userProfile?.id}
+                      isManager={isManager}
+                      updatingStatusIssueId={
+                        startWorkMutation.isPending ? startWorkMutation.variables ?? null : null
+                      }
+                      onStartWork={(issueId) => startWorkMutation.mutate(issueId)}
+                      onOpenRunSheet={() => setIsRunSheetOpen(true)}
+                    />
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <RecentIssues
-                title="Priority Action Queue"
-                subtitle="Assigned, in-progress, and verification issues ordered by urgency"
-                emptyMessage="No active issues currently assigned. Your queue is clear."
-                issues={activeIssues}
-                getRouteUrl={(id) => `/department/issues/${id}`}
-                showDepartment={false}
-                isLoading={isLoading}
-                headerAction={
-                  <Link
-                    href="/department/issues?status=ACTIVE"
-                    className="text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
-                  >
-                    Full queue
-                  </Link>
-                }
-              />
-            </div>
-
-            <div className="space-y-5">
-              <Card className="py-0">
-                <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
-                  <div>
-                    <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
-                      {isManager ? 'Department Response Performance' : 'My Response Performance'}
-                    </h2>
-                    <p className="mt-0.5 text-[12px] text-muted-foreground">
-                      {isManager
-                        ? 'Live service-level metrics across department issues'
-                        : 'Live service-level metrics across your assigned & assisted issues'}
-                    </p>
+                    <RecentIssues
+                      title="Priority Action Queue"
+                      subtitle="Assigned, in-progress, and verification issues ordered by urgency"
+                      emptyMessage="No active issues currently assigned. Your queue is clear."
+                      issues={activeIssues}
+                      getRouteUrl={(id) => `/department/issues/${id}`}
+                      showDepartment={false}
+                      isLoading={isLoading}
+                      headerAction={
+                        <Link
+                          href="/department/issues?status=ACTIVE"
+                          className="text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
+                        >
+                          Full queue
+                        </Link>
+                      }
+                    />
                   </div>
-                  <Timer className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                </div>
-                <CardContent className="space-y-4 p-4">
-                  {isLoading ? (
-                    <div className="space-y-3">
-                      <div className="h-14 animate-pulse rounded bg-muted" />
-                      <div className="h-14 animate-pulse rounded bg-muted" />
-                    </div>
-                  ) : (
-                    <>
-                      <div className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg border border-border bg-muted/25">
-                        <div className="p-3">
-                          <p className="text-[12px] font-medium text-muted-foreground">
-                            Avg Resolution
-                          </p>
-                          <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
-                            {avgResolutionLabel}
-                          </p>
-                        </div>
-                        <div className="p-3">
-                          <p className="text-[12px] font-medium text-muted-foreground">
-                            Satisfaction
-                          </p>
-                          <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[var(--accent-signal-foreground)]">
-                            {satisfactionLabel}
-                          </p>
-                        </div>
-                      </div>
+                ),
+              },
+              {
+                id: 'sla',
+                label: 'SLA & lifecycle',
+                badge: slaRiskCount > 0 ? slaRiskCount : undefined,
+                content: (
+                  <div className="space-y-5">
+                    {/* Issue Resolution Lifecycle Border-Grid */}
+                    <section
+                      aria-label="Issue Resolution Lifecycle"
+                      className="mica-surface grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-lg sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4"
+                    >
+                      {lifecycleStages.map((stage) => (
+                        <Link
+                          key={stage.label}
+                          href={stage.href}
+                          className="group flex items-center justify-between px-4 py-3 transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 font-mono text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${stage.dot} ${stage.pulse ? 'motion-safe:animate-pulse' : ''}`}
+                                aria-hidden="true"
+                              />
+                              <span className="tabular-nums">{stage.step}</span>
+                              <span>{stage.label}</span>
+                            </div>
+                            <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
+                              {isLoading ? '—' : stage.count}
+                            </p>
+                            <p className="mt-0.5 text-[12px] text-muted-foreground">
+                              {stage.hint}
+                            </p>
+                          </div>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      ))}
+                    </section>
 
-                      <div className="space-y-2 border-t border-border pt-3 text-[13px]">
-                        <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground">
-                            {isManager ? 'Open Backlog' : 'My Open Tasks'}
-                          </span>
-                          <span className="font-mono font-semibold tabular-nums text-foreground">
-                            {analytics.openIssues ?? 0}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground">Verification Pending</span>
-                          <span className="font-mono font-semibold tabular-nums text-foreground">
-                            {verification}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground">First-Time-Fix Rate</span>
-                          <span className="font-mono font-semibold tabular-nums text-foreground">
-                            {analytics.firstTimeFix?.firstTimeFixRate !== null &&
-                            analytics.firstTimeFix?.firstTimeFixRate !== undefined
-                              ? `${analytics.firstTimeFix.firstTimeFixRate}% (${analytics.firstTimeFix.disputedIssuesCount} disputed)`
-                              : '—'}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground">Verified Ratings</span>
-                          <span className="font-mono font-semibold tabular-nums text-foreground">
-                            {ratingsCount > 0
-                              ? `${Number(analytics.averageRating ?? 0).toFixed(1)}/5 (${ratingsCount})`
-                              : 'No ratings yet'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <ButtonLink
-                        href="/department/analytics"
-                        variant="outline"
-                        size="sm"
-                        className="mt-1 w-full"
-                      >
-                        <ClipboardCheck className="h-3.5 w-3.5" />
-                        {isManager ? 'View Department Analytics' : 'View My Analytics'}
-                      </ButtonLink>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-
-              {scoreboard.length > 0 && (
-                <Card className="py-0">
-                  <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                    <h2 className="text-[14px] font-semibold text-foreground">
-                      Team Resolution Breakdown
-                    </h2>
-                    {isManager && (
-                      <Link
-                        href="/department/team"
-                        className="text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
-                      >
-                        Manage team
-                      </Link>
+                    {isManager ? (
+                      <DueSoonRescueWidget
+                        issues={dueSoonIssues}
+                        slaTargets={slaTargets}
+                        staffMembers={staffMembers}
+                        isLoading={isLoading}
+                        updatingIssueId={
+                          rescueDispatchMutation.isPending
+                            ? rescueDispatchMutation.variables?.issueId ?? null
+                            : null
+                        }
+                        onReassignLead={(issueId, staffId) =>
+                          rescueDispatchMutation.mutate({
+                            issueId,
+                            assignedStaffId: staffId || null,
+                          })
+                        }
+                        onAddHelper={(issueId, helperStaffIds) =>
+                          rescueDispatchMutation.mutate({ issueId, helperStaffIds })
+                        }
+                      />
+                    ) : (
+                      <Card className="py-0">
+                        <CardContent className="p-4 text-[13px] text-muted-foreground">
+                          SLA-risk tickets assigned to you appear in the work queue. Ask your
+                          department manager to reassign a lead or add helper crew.
+                        </CardContent>
+                      </Card>
                     )}
                   </div>
-                  <CardContent className="divide-y divide-border p-0">
-                    {scoreboard.slice(0, 5).map((member) => (
-                      <div
-                        key={member.id}
-                        className="flex items-center justify-between px-4 py-2.5 text-[13px] transition-colors hover:bg-[var(--surface-hover)]"
-                      >
-                        <span className="font-medium text-foreground">
-                          {member.name ?? 'Staff Member'}
-                        </span>
-                        <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
-                          <span className="font-semibold text-foreground">{member.resolvedCount}</span>{' '}
-                          resolved
-                          {member.averageRating !== null ? ` · ${member.averageRating}/5` : ''}
-                        </span>
+                ),
+              },
+              {
+                id: 'performance',
+                label: 'Performance',
+                content: (
+                  <div
+                    className={
+                      scoreboard.length > 0
+                        ? 'grid grid-cols-1 gap-5 lg:grid-cols-2'
+                        : 'space-y-5'
+                    }
+                  >
+                    <Card className="py-0">
+                      <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+                        <div>
+                          <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
+                            {isManager
+                              ? 'Department Response Performance'
+                              : 'My Response Performance'}
+                          </h2>
+                          <p className="mt-0.5 text-[12px] text-muted-foreground">
+                            {isManager
+                              ? 'Live service-level metrics across department issues'
+                              : 'Live service-level metrics across your assigned & assisted issues'}
+                          </p>
+                        </div>
+                        <Timer className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                       </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </div>
+                      <CardContent className="space-y-4 p-4">
+                        {isLoading ? (
+                          <div className="space-y-3">
+                            <div className="h-14 animate-pulse rounded bg-muted" />
+                            <div className="h-14 animate-pulse rounded bg-muted" />
+                          </div>
+                        ) : (
+                          <>
+                            <div className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg border border-border bg-muted/25">
+                              <div className="p-3">
+                                <p className="text-[12px] font-medium text-muted-foreground">
+                                  Avg Resolution
+                                </p>
+                                <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-foreground">
+                                  {avgResolutionLabel}
+                                </p>
+                              </div>
+                              <div className="p-3">
+                                <p className="text-[12px] font-medium text-muted-foreground">
+                                  Satisfaction
+                                </p>
+                                <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[var(--accent-signal-foreground)]">
+                                  {satisfactionLabel}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="space-y-2 border-t border-border pt-3 text-[13px]">
+                              <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">
+                                  {isManager ? 'Open Backlog' : 'My Open Tasks'}
+                                </span>
+                                <span className="font-mono font-semibold tabular-nums text-foreground">
+                                  {analytics.openIssues ?? 0}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">Verification Pending</span>
+                                <span className="font-mono font-semibold tabular-nums text-foreground">
+                                  {verification}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">First-Time-Fix Rate</span>
+                                <span className="font-mono font-semibold tabular-nums text-foreground">
+                                  {analytics.firstTimeFix?.firstTimeFixRate !== null &&
+                                  analytics.firstTimeFix?.firstTimeFixRate !== undefined
+                                    ? `${analytics.firstTimeFix.firstTimeFixRate}% (${analytics.firstTimeFix.disputedIssuesCount} disputed)`
+                                    : '—'}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">Verified Ratings</span>
+                                <span className="font-mono font-semibold tabular-nums text-foreground">
+                                  {ratingsCount > 0
+                                    ? `${Number(analytics.averageRating ?? 0).toFixed(1)}/5 (${ratingsCount})`
+                                    : 'No ratings yet'}
+                                </span>
+                              </div>
+                            </div>
+
+                            <ButtonLink
+                              href="/department/analytics"
+                              variant="outline"
+                              size="sm"
+                              className="mt-1 w-full"
+                            >
+                              <ClipboardCheck className="h-3.5 w-3.5" />
+                              {isManager ? 'View Department Analytics' : 'View My Analytics'}
+                            </ButtonLink>
+                          </>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    {scoreboard.length > 0 && (
+                      <Card className="py-0">
+                        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                          <h2 className="text-[14px] font-semibold text-foreground">
+                            Team Resolution Breakdown
+                          </h2>
+                          {isManager && (
+                            <Link
+                              href="/department/team"
+                              className="text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline"
+                            >
+                              Manage team
+                            </Link>
+                          )}
+                        </div>
+                        <CardContent className="divide-y divide-border p-0">
+                          {scoreboard.slice(0, 5).map((member) => (
+                            <div
+                              key={member.id}
+                              className="flex items-center justify-between px-4 py-2.5 text-[13px] transition-colors hover:bg-[var(--surface-hover)]"
+                            >
+                              <span className="font-medium text-foreground">
+                                {member.name ?? 'Staff Member'}
+                              </span>
+                              <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
+                                <span className="font-semibold text-foreground">{member.resolvedCount}</span>{' '}
+                                resolved
+                                {member.averageRating !== null ? ` · ${member.averageRating}/5` : ''}
+                              </span>
+                            </div>
+                          ))}
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
 
         <ShiftRunSheetModal

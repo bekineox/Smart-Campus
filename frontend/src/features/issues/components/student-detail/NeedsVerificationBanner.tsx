@@ -18,6 +18,7 @@ import { readApiErrorMessage } from '@/lib/api-error';
 import { cn, formatRelativeTime } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
+import { useToast } from '@/components/providers/toast-provider';
 import { CategoryIconBadge } from '@/features/issues/components/category-icon';
 
 export interface PendingVerificationIssue {
@@ -44,6 +45,7 @@ const QUICK_REOPEN_REASONS = [
 
 function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [rating, setRating] = useState(5);
   const [resolutionFeedback, setResolutionFeedback] = useState('');
   const [reopening, setReopening] = useState(false);
@@ -80,6 +82,11 @@ function PendingVerificationRow({ item }: { item: PendingVerificationIssue }) {
       queryClient.invalidateQueries({ queryKey: ['issue', item.id] });
       queryClient.invalidateQueries({ queryKey: ['student-building-watch'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
+      toast.success(
+        variables.resolved
+          ? `Verified fixed: ${item.title}`
+          : `Reopened: ${item.title}`,
+      );
     },
     onError: (err: Error) => {
       setErrorMessage(err.message || 'Could not update verification status.');

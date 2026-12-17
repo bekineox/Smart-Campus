@@ -1,9 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CheckCircle2, X } from 'lucide-react';
-import { EASE_OUT } from '@/features/landing/union-data';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalTitle,
+} from '@/components/ui/modal';
 
 interface InitiativeModalProps {
   isOpen: boolean;
@@ -12,7 +16,6 @@ interface InitiativeModalProps {
 }
 
 export function InitiativeModal({ isOpen, initialTitle = '', onClose }: InitiativeModalProps) {
-  const reduceMotion = useReducedMotion();
   const [title, setTitle] = useState(initialTitle);
   const [description, setDescription] = useState('');
   const [submittedTitle, setSubmittedTitle] = useState<string | null>(null);
@@ -23,18 +26,8 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
       setTitle(initialTitle);
       setDescription('');
       setSubmittedTitle(null);
-      setTimeout(() => inputRef.current?.focus(), 20);
     }
   }, [isOpen, initialTitle]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,55 +37,32 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="initiative-dialog-title"
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
-            onClick={onClose}
-            className="fixed inset-0 bg-[#0B1C30]/80 backdrop-blur-xs"
-          />
-
-          <motion.div
-            initial={
-              reduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, transform: 'scale(0.96)' }
-            }
-            animate={{ opacity: 1, transform: 'scale(1)' }}
-            exit={
-              reduceMotion
-                ? { opacity: 0 }
-                : { opacity: 0, transform: 'scale(0.96)' }
-            }
-            transition={{ duration: 0.22, ease: EASE_OUT }}
-            style={{ transformOrigin: 'center' }}
-            className="relative z-10 w-full max-w-lg rounded-md border border-[#E6E2DA] bg-white p-8 text-[#142438] shadow-xl"
+    <Modal
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <ModalContent
+        variant="bare"
+        initialFocus={inputRef}
+        backdropClassName="bg-[#0B1C30]/80 backdrop-blur-xs"
+        className="relative z-10 w-full max-w-lg rounded-md border border-[#E6E2DA] bg-white p-8 text-[#142438] shadow-xl"
+      >
+        <div className="mb-6 flex items-center justify-between border-b border-[#E6E2DA] pb-4">
+          <ModalTitle
+            id="initiative-dialog-title"
+            className="text-[24px] leading-[30px] font-medium text-[#142438]"
           >
-            <div className="mb-6 flex items-center justify-between border-b border-[#E6E2DA] pb-4">
-              <h3
-                id="initiative-dialog-title"
-                className="text-[24px] leading-[30px] font-medium text-[#142438]"
-              >
-                Start an Academic or Innovation Initiative
-              </h3>
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={onClose}
-                className="p-1 text-[#142438] transition-colors hover:text-[#83542C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
+            Start an Academic or Innovation Initiative
+          </ModalTitle>
+          <ModalClose
+            aria-label="Close"
+            className="p-1 text-[#142438] transition-colors hover:bg-transparent hover:text-[#83542C]"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </ModalClose>
+        </div>
 
             {submittedTitle ? (
               <div role="status" className="space-y-4 py-2">
@@ -175,9 +145,7 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
                 </div>
               </form>
             )}
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+      </ModalContent>
+    </Modal>
   );
 }

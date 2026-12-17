@@ -7,6 +7,12 @@ import { Menu, Search, X } from 'lucide-react';
 import { EASE_OUT } from '@/features/landing/union-data';
 import { NavDropdownMenu } from '@/features/landing/components/NavDropdownMenu';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
+import {
+  ModalClose,
+  Sheet,
+  SheetContent,
+  SheetTitle,
+} from '@/components/ui/modal';
 
 const DEFAULT_HEADER_BLOCK = {
   eyebrow: 'Arba Minch University',
@@ -466,37 +472,25 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
         )}
       </header>
 
-      <AnimatePresence>
-        {mobileDrawerOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-drawer-title">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              onClick={() => setMobileDrawerOpen(false)}
-              className="fixed inset-0 bg-[#0B1C30]/75 backdrop-blur-xs"
-            />
-            <motion.aside
-              initial={reduceMotion ? { opacity: 0 } : { transform: 'translateX(-100%)' }}
-              animate={{ opacity: 1, transform: 'translateX(0%)' }}
-              exit={reduceMotion ? { opacity: 0 } : { transform: 'translateX(-100%)' }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 flex h-full w-80 max-w-full flex-col border-r border-[#38485D] bg-[#142438] p-6 text-white"
+      <Sheet open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
+        <SheetContent
+          side="left"
+          aria-labelledby="mobile-drawer-title"
+          backdropClassName="bg-[#0B1C30]/75 backdrop-blur-xs"
+          className="w-80 max-w-full border-r border-[#38485D] bg-[#142438] p-6 text-white lg:hidden"
+        >
+          <div className="mb-6 flex items-center justify-between border-b border-[#38485D] pb-4">
+            <SheetTitle
+              id="mobile-drawer-title"
+              className="text-[15px] font-semibold tracking-tight text-white"
             >
-              <div className="mb-6 flex items-center justify-between border-b border-[#38485D] pb-4">
-                <h2 id="mobile-drawer-title" className="text-[15px] font-semibold tracking-tight text-white">
-                  AMU Student Union
-                </h2>
-                <button
-                  type="button"
-                  aria-label="Close navigation"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#F4F0E8] hover:bg-white/10 hover:text-[#B98256]"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
+              AMU Student Union
+            </SheetTitle>
+            <ModalClose
+              aria-label="Close navigation"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#F4F0E8] hover:bg-white/10 hover:text-[#B98256]"
+            />
+          </div>
               <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5 overflow-y-auto">
                 <Link
                   href={isHome ? '#home' : '/'}
@@ -616,10 +610,8 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   </Link>
                 </div>
               </nav>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

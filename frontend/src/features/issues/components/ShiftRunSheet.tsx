@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import {
   AlertTriangle,
   Building2,
@@ -15,7 +14,6 @@ import {
   Play,
   Printer,
   Wrench,
-  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatIssueTicketId } from '@/lib/design-system';
@@ -33,6 +31,13 @@ import {
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { Button } from '@/components/ui/button';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal';
 
 export interface ShiftRunSheetProps {
   issues: RouteIssueInput[];
@@ -133,54 +138,50 @@ export function ShiftRunSheetModal({
   };
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] print:hidden data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup
-          className="fixed inset-x-0 bottom-0 top-8 z-50 flex flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl outline-none print:hidden sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:max-w-3xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg"
-          aria-label="My Shift Run Sheet"
-        >
-          {/* Sticky Header */}
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-card px-4 py-3.5 sm:px-6">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <ClipboardList className="h-4 w-4" />
-                </span>
-                <div>
-                  <DialogPrimitive.Title className="text-[16px] font-bold tracking-tight text-foreground">
-                    My Shift Run Sheet
-                  </DialogPrimitive.Title>
-                  <DialogPrimitive.Description className="text-[12px] text-muted-foreground">
-                    {technicianName || 'Field Technician'}
-                    {departmentName ? ` · ${departmentName}` : ''} · {formatShiftDate()}
-                  </DialogPrimitive.Description>
-                </div>
+    <Modal open={open} onOpenChange={onOpenChange}>
+      <ModalContent
+        variant="responsive-sheet"
+        size="3xl"
+        className="print:hidden"
+        backdropClassName="print:hidden"
+      >
+        {/* Sticky Header */}
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border bg-card px-4 py-3.5 sm:px-6">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <ClipboardList className="h-4 w-4" />
+              </span>
+              <div>
+                <ModalTitle className="text-[16px] font-bold tracking-tight">
+                  My Shift Run Sheet
+                </ModalTitle>
+                <ModalDescription className="text-[12px]">
+                  {technicianName || 'Field Technician'}
+                  {departmentName ? ` · ${departmentName}` : ''} · {formatShiftDate()}
+                </ModalDescription>
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handlePrint}
-                disabled={totalJobs === 0}
-                className="h-8 gap-1.5 text-[12px] font-semibold"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                Print Sheet
-              </Button>
-              <button
-                type="button"
-                onClick={() => onOpenChange(false)}
-                aria-label="Close run sheet"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
           </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handlePrint}
+              disabled={totalJobs === 0}
+              className="h-8 gap-1.5 text-[12px] font-semibold"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print Sheet
+            </Button>
+            <ModalClose
+              aria-label="Close run sheet"
+              className="h-8 w-8 rounded-md border border-border"
+            />
+          </div>
+        </div>
 
           {/* Summary Strip + Scope Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-secondary/25 px-4 py-2.5 sm:px-6">
@@ -407,9 +408,8 @@ export function ShiftRunSheetModal({
               </div>
             )}
           </div>
-        </DialogPrimitive.Popup>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+      </ModalContent>
+    </Modal>
   );
 }
 

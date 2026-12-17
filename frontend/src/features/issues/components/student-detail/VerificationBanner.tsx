@@ -7,14 +7,18 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWithAuth } from '@/lib/api';
 import { readApiErrorMessage } from '@/lib/api-error';
 import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
+import { useToast } from '@/components/providers/toast-provider';
 
 interface VerificationBannerProps {
   issueId: string;
   token?: string | null;
 }
 
+type CachedIssue = { status?: string; [key: string]: unknown };
+
 export function VerificationBanner({ issueId, token }: VerificationBannerProps) {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [showReasonForm, setShowReasonForm] = useState(false);
   const [reason, setReason] = useState('');
   const [rating, setRating] = useState(5);
@@ -39,7 +43,22 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
       }
       return response.json();
     },
-    onSuccess: () => {
+    onMutate: async (variables) => {
+      await queryClient.cancelQueries({ queryKey: ['issue', issueId] });
+      const previous = queryClient.getQueryData<CachedIssue>(['issue', issueId]);
+      queryClient.setQueryData<CachedIssue>(['issue', issueId], (current) =>
+        current
+          ? { ...current, status: variables.resolved ? 'RESOLVED' : 'IN_PROGRESS' }
+          : current,
+      );
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous !== undefined) {
+        queryClient.setQueryData(['issue', issueId], context.previous);
+      }
+    },
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['issue', issueId] });
       queryClient.invalidateQueries({ queryKey: ['issues'] });
       queryClient.invalidateQueries({ queryKey: ['student-dashboard'] });
@@ -47,6 +66,11 @@ export function VerificationBanner({ issueId, token }: VerificationBannerProps) 
       queryClient.invalidateQueries({ queryKey: ['profile'] });
       setShowReasonForm(false);
       setReason('');
+      toast.success(
+        variables.resolved
+          ? 'Thanks — this issue is now marked resolved'
+          : 'Feedback submitted — the issue was reopened',
+      );
     },
   });
 

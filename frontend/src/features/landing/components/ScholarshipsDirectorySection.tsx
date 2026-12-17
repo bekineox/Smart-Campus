@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   Bookmark,
@@ -18,6 +18,12 @@ import {
   StudentOpportunityItem,
 } from '../services-data';
 import { mergeOpportunitiesWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalTitle,
+} from '@/components/ui/modal';
 
 const DEFAULT_SCHOLARSHIPS_DIR = {
   eyebrow: 'Pathways Directory · /services/scholarships-internships',
@@ -54,17 +60,6 @@ export function ScholarshipsDirectorySection() {
   const [isSubmittingEndorse, setIsSubmittingEndorse] = useState(false);
   const [endorseError, setEndorseError] = useState<string | null>(null);
   const [endorseConfirmation, setEndorseConfirmation] = useState<string | null>(null);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!activeOpportunity) return;
-    closeBtnRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveOpportunity(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeOpportunity]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -374,39 +369,36 @@ export function ScholarshipsDirectorySection() {
       </div>
 
       {/* Opportunity Details & Endorsement Request Modal */}
-      {activeOpportunity && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="opp-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1C30]/80 p-4 backdrop-blur-xs"
-          onClick={() => setActiveOpportunity(null)}
-        >
-          <div
+      <Modal
+        open={Boolean(activeOpportunity)}
+        onOpenChange={(open) => {
+          if (!open) setActiveOpportunity(null);
+        }}
+      >
+        {activeOpportunity && (
+          <ModalContent
+            variant="bare"
+            backdropClassName="bg-[#0B1C30]/80 backdrop-blur-xs"
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-2xl md:p-8"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
               <div>
                 <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
                   {activeOpportunity.category} · Deadline {activeOpportunity.deadlineLabel}
                 </span>
-                <h3
+                <ModalTitle
                   id="opp-modal-title"
                   className="mt-1 text-[24px] leading-[30px] font-medium text-[#142438]"
                 >
                   {activeOpportunity.title}
-                </h3>
+                </ModalTitle>
               </div>
-              <button
-                ref={closeBtnRef}
-                type="button"
+              <ModalClose
                 aria-label="Close opportunity requirements"
-                onClick={() => setActiveOpportunity(null)}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#667085] hover:bg-[#F4F0E8] hover:text-[#142438] cursor-pointer"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#667085] hover:bg-[#F4F0E8] hover:text-[#142438]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
-              </button>
+              </ModalClose>
             </div>
 
             <div className="mt-5 space-y-4">
@@ -506,9 +498,9 @@ export function ScholarshipsDirectorySection() {
                 </div>
               </form>
             </div>
-          </div>
-        </div>
-      )}
+          </ModalContent>
+        )}
+      </Modal>
     </section>
   );
 }

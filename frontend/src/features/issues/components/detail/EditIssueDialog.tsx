@@ -1,10 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
-import { Loader2, Pencil, X } from 'lucide-react';
+import { Loader2, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal';
 import { useIssueCategories } from '@/features/issues/hooks/use-issue-categories';
 import type { IssueDetailData } from './types';
 
@@ -119,33 +125,22 @@ export function EditIssueDialog({
   const activeError = validationError || errorMessage;
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] transition-opacity data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-card p-6 shadow-xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Pencil className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <DialogPrimitive.Title className="text-base font-bold text-foreground">
-                  Edit Ticket Details
-                </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="text-xs text-muted-foreground">
-                  Update the summary, category, priority, or location of this issue.
-                </DialogPrimitive.Description>
-              </div>
+    <Modal open={open} onOpenChange={onOpenChange}>
+      <ModalContent size="lg" className="p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Pencil className="h-4 w-4" aria-hidden="true" />
             </div>
-            <button
-              type="button"
-              aria-label="Close edit dialog"
-              onClick={() => onOpenChange(false)}
-              className="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div>
+              <ModalTitle className="text-base font-bold">Edit Ticket Details</ModalTitle>
+              <ModalDescription className="text-xs">
+                Update the summary, category, priority, or location of this issue.
+              </ModalDescription>
+            </div>
           </div>
+          <ModalClose aria-label="Close edit dialog" />
+        </div>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             {activeError && (
@@ -259,8 +254,7 @@ export function EditIssueDialog({
               </Button>
             </div>
           </form>
-        </DialogPrimitive.Popup>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+      </ModalContent>
+    </Modal>
   );
 }

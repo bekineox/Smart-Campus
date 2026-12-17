@@ -150,7 +150,7 @@ export function getSlaInfo(
     targetLabel,
     state,
     statusText: state === 'due-soon' ? 'Due soon' : 'On track',
-    detailText: `${formatDuration(remainingHours)} remaining Â· due ${dueLabel}`,
+    detailText: `${formatDuration(remainingHours)} remaining · due ${dueLabel}`,
     progressPercent,
   };
 }

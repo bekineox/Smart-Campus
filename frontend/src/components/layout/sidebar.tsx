@@ -20,11 +20,12 @@ import {
   Menu,
   X,
 } from 'lucide-react';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { logout } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/components/providers/session-provider';
 import { SmartCampusLogo } from '@/components/brand/smart-campus-logo';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/modal';
 import {
   useSidebar,
   SIDEBAR_WIDTH,
@@ -43,7 +44,6 @@ export default function Sidebar() {
   const { user, role, isManager } = useSession();
   const { collapsed, toggleCollapsed, isMobile, mobileOpen, setMobileOpen } = useSidebar();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
 
   const isUnionStudioRoute = Boolean(
     pathname === '/union-studio' || pathname?.startsWith('/union-studio/'),
@@ -52,16 +52,6 @@ export default function Sidebar() {
   const effectiveNavRole =
     role === 'ADMIN' && isUnionStudioRoute ? 'UNION_PRESIDENT' : role;
   const config = getNavigationForRole(effectiveNavRole, { isManager });
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
-        setUserMenuOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -175,20 +165,15 @@ export default function Sidebar() {
           </div>
 
           {/* User Menu */}
-          <div
-            className={cn('px-2.5 pt-1.5 pb-2.5', collapsed && !isMobile && 'px-1.5')}
-            ref={userMenuRef}
-          >
-            <div className="relative">
-              <button
-                onClick={() => setUserMenuOpen(!userMenuOpen)}
+          <div className={cn('px-2.5 pt-1.5 pb-2.5', collapsed && !isMobile && 'px-1.5')}>
+            <Popover open={userMenuOpen} onOpenChange={setUserMenuOpen}>
+              <PopoverTrigger
                 className={cn(
-                  'group touch-target flex w-full items-center gap-2.5 rounded-md py-1.5 text-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'group touch-target relative flex w-full items-center gap-2.5 rounded-md py-1.5 text-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   collapsed && !isMobile ? 'justify-center px-0' : 'px-2.5',
                 )}
                 title={collapsed && !isMobile ? user?.name ?? 'User' : undefined}
                 aria-label="User menu"
-                aria-expanded={userMenuOpen}
               >
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border bg-card font-mono text-[12px] font-semibold text-foreground">
                   {user?.name?.charAt(0).toUpperCase() ?? 'U'}
@@ -223,53 +208,49 @@ export default function Sidebar() {
                     {user?.name ?? 'User'}
                   </div>
                 )}
-              </button>
+              </PopoverTrigger>
 
-              {userMenuOpen && (
-                <div
-                  className={cn(
-                    'acrylic-surface absolute z-50 w-52 rounded-lg py-1',
-                    collapsed && !isMobile
-                      ? 'bottom-0 left-full ml-2'
-                      : 'bottom-full left-0 mb-1.5',
-                  )}
-                >
-                  <div className="border-b border-border px-3 py-2">
-                    <p className="truncate text-[13px] font-medium text-foreground">{user?.name}</p>
-                    <p className="truncate font-mono text-[12px] text-muted-foreground">{user?.email}</p>
-                  </div>
-                  <div className="py-1">
-                    {!isUnionContext ? (
-                      <Link
-                        href={config.profileHref}
-                        onClick={() => setUserMenuOpen(false)}
-                        className="touch-target flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
-                      >
-                        <User className="h-3.5 w-3.5 text-muted-foreground" /> Profile &amp; Settings
-                      </Link>
-                    ) : (
-                      <Link
-                        href="/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="touch-target flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
-                      >
-                        <Globe className="h-3.5 w-3.5 text-muted-foreground" /> View Public Site
-                      </Link>
-                    )}
-                  </div>
-                  <div className="border-t border-border py-1">
-                    <button
-                      onClick={handleLogout}
-                      className="touch-target flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <LogOut className="h-3.5 w-3.5" /> Sign Out
-                    </button>
-                  </div>
+              <PopoverContent
+                side={collapsed && !isMobile ? 'right' : 'top'}
+                align={collapsed && !isMobile ? 'end' : 'start'}
+                sideOffset={collapsed && !isMobile ? 8 : 6}
+                className="w-52 py-1"
+              >
+                <div className="border-b border-border px-3 py-2">
+                  <p className="truncate text-[13px] font-medium text-foreground">{user?.name}</p>
+                  <p className="truncate font-mono text-[12px] text-muted-foreground">{user?.email}</p>
                 </div>
-              )}
-            </div>
+                <div className="py-1">
+                  {!isUnionContext ? (
+                    <Link
+                      href={config.profileHref}
+                      onClick={() => setUserMenuOpen(false)}
+                      className="touch-target flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                    >
+                      <User className="h-3.5 w-3.5 text-muted-foreground" /> Profile &amp; Settings
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="touch-target flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                    >
+                      <Globe className="h-3.5 w-3.5 text-muted-foreground" /> View Public Site
+                    </Link>
+                  )}
+                </div>
+                <div className="border-t border-border py-1">
+                  <button
+                    onClick={handleLogout}
+                    className="touch-target flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <LogOut className="h-3.5 w-3.5" /> Sign Out
+                  </button>
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
 
           {collapsed && !isMobile && (

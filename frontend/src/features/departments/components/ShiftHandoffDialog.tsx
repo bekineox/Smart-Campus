@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import {
   ArrowRightLeft,
   Check,
@@ -10,7 +9,6 @@ import {
   MapPin,
   Moon,
   UserMinus,
-  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatIssueTicketId } from '@/lib/design-system';
@@ -19,6 +17,13 @@ import { getAvailabilityLabel } from '@/features/departments/utils/staff-workloa
 import { PriorityBadge } from '@/components/ui/priority-badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 
@@ -123,43 +128,34 @@ export function ShiftHandoffDialog({
   };
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup
-          aria-label="1-Click Shift Handoff"
-          className="fixed inset-x-0 bottom-0 top-10 z-50 flex flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg"
-        >
-          {/* Header */}
-          <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
-            <div className="flex items-start gap-3">
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <DialogPrimitive.Title className="text-[16px] font-bold text-foreground">
-                  Clocking Off Duty — Shift Handoff
-                </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="mt-0.5 text-[13px] text-muted-foreground">
-                  You still have{' '}
-                  <strong className="font-semibold text-foreground tabular-nums">
-                    {openTickets.length}
-                  </strong>{' '}
-                  open ticket{openTickets.length === 1 ? '' : 's'} assigned. Hand them off so SLA targets don&apos;t stall.
-                </DialogPrimitive.Description>
-              </div>
+    <Modal open={open} onOpenChange={onOpenChange}>
+      <ModalContent variant="responsive-sheet" size="xl">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div>
+              <ModalTitle className="text-[16px] font-bold">
+                Clocking Off Duty — Shift Handoff
+              </ModalTitle>
+              <ModalDescription className="text-[13px]">
+                You still have{' '}
+                <strong className="font-semibold text-foreground tabular-nums">
+                  {openTickets.length}
+                </strong>{' '}
+                open ticket{openTickets.length === 1 ? '' : 's'} assigned. Hand them off so SLA targets don&apos;t stall.
+              </ModalDescription>
             </div>
-
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              disabled={isSubmitting}
-              aria-label="Cancel shift handoff"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-secondary hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
           </div>
+
+          <ModalClose
+            disabled={isSubmitting}
+            aria-label="Cancel shift handoff"
+            className="h-8 w-8 rounded-md border border-border"
+          />
+        </div>
 
           <form onSubmit={handleConfirm} className="flex flex-1 flex-col overflow-hidden">
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
@@ -381,8 +377,7 @@ export function ShiftHandoffDialog({
               </Button>
             </div>
           </form>
-        </DialogPrimitive.Popup>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+      </ModalContent>
+    </Modal>
   );
 }

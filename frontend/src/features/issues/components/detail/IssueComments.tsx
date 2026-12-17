@@ -22,6 +22,7 @@ import type { MentionCandidate } from '@/features/issues/utils/comment-mentions'
 import { CommentItem } from './CommentItem';
 import { CommentForm } from './CommentForm';
 import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
+import { Modal, ModalClose, ModalContent } from '@/components/ui/modal';
 
 export type TimelineItem =
   | { kind: 'comment'; data: CommentItemType }
@@ -423,45 +424,49 @@ export function IssueComments({
       </section>
 
       {/* Polished Attachment Lightbox */}
-      {lightboxUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
+      <Modal
+        open={Boolean(lightboxUrl)}
+        onOpenChange={(open) => {
+          if (!open) setLightboxUrl(null);
+        }}
+      >
+        <ModalContent
+          variant="lightbox"
           aria-label="Image attachment preview"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+          backdropClassName="bg-black/80 backdrop-blur-xs"
           onClick={() => setLightboxUrl(null)}
         >
-          <div
-            className="relative max-h-[90vh] max-w-[92vw]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="absolute -top-11 right-0 flex items-center gap-2">
-              <a
-                href={lightboxUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1 rounded-lg bg-white/15 px-3 text-[12px] font-medium text-white backdrop-blur-xs hover:bg-white/25"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Open original
-              </a>
-              <button
-                type="button"
-                onClick={() => setLightboxUrl(null)}
-                aria-label="Close attachment preview"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-xs hover:bg-white/25"
-              >
-                <X className="h-4 w-4" />
-              </button>
+          {lightboxUrl && (
+            <div
+              className="relative max-h-[90vh] max-w-[92vw]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="absolute -top-11 right-0 flex items-center gap-2">
+                <a
+                  href={lightboxUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-white/15 px-3 text-[12px] font-medium text-white backdrop-blur-xs hover:bg-white/25"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open original
+                </a>
+                <ModalClose
+                  aria-label="Close attachment preview"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-xs hover:bg-white/25 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </ModalClose>
+              </div>
+              <img
+                src={lightboxUrl}
+                alt="Fullscreen attachment"
+                className="max-h-[85vh] max-w-[90vw] rounded-lg border border-white/15 bg-black/40 object-contain shadow-2xl"
+              />
             </div>
-            <img
-              src={lightboxUrl}
-              alt="Fullscreen attachment"
-              className="max-h-[85vh] max-w-[90vw] rounded-lg border border-white/15 bg-black/40 object-contain shadow-2xl"
-            />
-          </div>
-        </div>
-      )}
+          )}
+        </ModalContent>
+      </Modal>
     </>
   );
 }

@@ -278,18 +278,18 @@ export function parseLocationHierarchy(
   const matchedKnown = buildingCandidates.find((b) => {
     if (!cleaned.toLowerCase().startsWith(b.toLowerCase())) return false;
     const tail = cleaned.slice(b.length);
-    return tail === '' || /^[\s,\-â€”â€“;]/.test(tail);
+    return tail === '' || /^[\s,\-—–;]/.test(tail);
   });
 
   if (matchedKnown) {
     const afterPrefix = cleaned.slice(matchedKnown.length);
     building = matchedKnown;
-    remainderText = afterPrefix.replace(/^[,\-â€”â€“;\s]+/, '').trim();
+    remainderText = afterPrefix.replace(/^[,\-—–;\s]+/, '').trim();
   }
 
   if (!building) {
     const segments = cleaned
-      .split(/\s*(?:,|;|â€”|â€“|\s-\s)\s*/)
+      .split(/\s*(?:,|;|—|–|\s-\s)\s*/)
       .map((s) => s.trim())
       .filter(Boolean);
 
@@ -299,7 +299,7 @@ export function parseLocationHierarchy(
 
   const subSegments = remainderText
     ? remainderText
-        .split(/\s*(?:,|;|â€”|â€“|\s-\s)\s*/)
+        .split(/\s*(?:,|;|—|–|\s-\s)\s*/)
         .map((s) => s.trim())
         .filter(Boolean)
     : [];
@@ -330,7 +330,7 @@ export function parseLocationHierarchy(
   const floorRoomParts: string[] = [];
   if (floor) floorRoomParts.push(floor);
   if (room) floorRoomParts.push(room);
-  const floorRoomLabel = floorRoomParts.length > 0 ? floorRoomParts.join(' Â· ') : 'General Area';
+  const floorRoomLabel = floorRoomParts.length > 0 ? floorRoomParts.join(' · ') : 'General Area';
 
   return {
     raw,

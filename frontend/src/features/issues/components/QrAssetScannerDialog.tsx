@@ -9,12 +9,18 @@ import {
   MapPin,
   QrCode,
   Search,
-  X,
 } from 'lucide-react';
 import jsQR from 'jsqr';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal';
 import {
   resolveQrInputToReportParams,
   searchAssetPresets,
@@ -210,8 +216,6 @@ export function QrAssetScannerDialog({
     };
   }, [open, startCamera, stopCamera]);
 
-  if (!open) return null;
-
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     handleDecodedValue(manualInput);
@@ -222,13 +226,8 @@ export function QrAssetScannerDialog({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="qr-scanner-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-    >
-      <div className="w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card shadow-xl">
+    <Modal open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <ModalContent size="lg" className="overflow-hidden p-0" backdropClassName="bg-black/60 backdrop-blur-xs">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -236,27 +235,19 @@ export function QrAssetScannerDialog({
               <QrCode className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="qr-scanner-dialog-title" className="text-[15px] font-semibold text-foreground">
+              <ModalTitle id="qr-scanner-dialog-title">
                 Scan Room / Asset QR Sticker
-              </h2>
-              <p className="text-[12px] text-muted-foreground">
+              </ModalTitle>
+              <ModalDescription>
                 Point your camera at a Smart Campus sticker or type the code printed below it.
-              </p>
+              </ModalDescription>
             </div>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              stopCamera();
-              onClose();
-            }}
+          <ModalClose
+            onClick={stopCamera}
             aria-label="Close QR scanner"
             className="touch-icon h-8 w-8 p-0"
-          >
-            <X className="h-4 w-4" />
-          </Button>
+          />
         </div>
 
         <div className="space-y-4 p-5">
@@ -391,7 +382,7 @@ export function QrAssetScannerDialog({
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </ModalContent>
+    </Modal>
   );
 }

@@ -1,10 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Copy, KeyRound, Loader2, UserPlus, X } from 'lucide-react';
+import { Copy, KeyRound, Loader2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Modal,
+  ModalClose,
+  ModalContent,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal';
 
 export interface OnboardUserPayload {
   name: string;
@@ -65,8 +72,6 @@ export function OnboardUserModal({
     setCopied(false);
   }, [open]);
 
-  if (!open) return null;
-
   const handleCopyCredentials = async () => {
     const text = `Smart Campus Account\nName: ${name || '(Pending)'}\nEmail: ${email || '(Pending)'}\nTemporary Password: ${password}`;
     try {
@@ -92,35 +97,23 @@ export function OnboardUserModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="onboard-user-title"
-    >
-      <div className="w-full max-w-lg rounded-lg border border-border bg-card shadow-xl">
+    <Modal open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <ModalContent size="lg" className="p-0">
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex items-start gap-2.5">
             <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/40 text-primary dark:bg-primary/15 dark:text-sky-300">
               <UserPlus className="h-4 w-4" />
             </div>
             <div>
-              <h2 id="onboard-user-title" className="text-[15px] font-semibold text-foreground">
+              <ModalTitle id="onboard-user-title">
                 Onboard Staff or Platform User
-              </h2>
-              <p className="mt-0.5 text-[12px] text-muted-foreground">
+              </ModalTitle>
+              <ModalDescription>
                 Provision credentials, department assignment, manager authority, and specialty immediately.
-              </p>
+              </ModalDescription>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="rounded-md p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <ModalClose aria-label="Close modal" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
@@ -283,7 +276,7 @@ export function OnboardUserModal({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+      </ModalContent>
+    </Modal>
   );
 }

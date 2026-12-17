@@ -6,12 +6,12 @@ import { Loader2, ThumbsUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/components/providers/session-provider';
 import { fetchWithAuth } from '@/lib/api';
-import { readApiErrorMessage } from '@/lib/api-error';
 import { InlineErrorAlert } from '@/components/ui/feedback/error-state';
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { IssueDetail } from '@/features/issues/components/detail/IssueDetail';
 import { useIssueComments } from '@/features/issues/hooks/use-issue-comments';
+import { useUpvoteIssue } from '@/features/issues/hooks/use-upvote-issue';
 import { uploadCommentImage, deleteCommentImage } from '@/features/issues/utils/upload-client';
 
 // Student specific components
@@ -22,13 +22,11 @@ import { MapPinInfo } from '@/features/issues/components/student-detail/MapPinIn
 import { AffectedStatus } from '@/features/issues/components/student-detail/AffectedStatus';
 import { AffectedAreasBreakdown } from '@/features/issues/components/affected-areas-breakdown';
 import { canStudentEditIssue } from '@/features/issues/utils/issue-permissions';
-import { invalidateStudentIssueCaches } from '@/features/issues/utils/cache-invalidation';
 
 export default function IssueDetailPage() {
   const router = useRouter();
   const params = useParams();
   const { user: sessionUser } = useSession();
-  const queryClient = useQueryClient();
 
   const issueId = typeof params.id === 'string' ? params.id : '';
 
@@ -81,21 +79,7 @@ export default function IssueDetailPage() {
     enabled: Boolean(issueId),
   });
 
-  const upvoteMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetchWithAuth(`/api/issues/${issueId}/upvote`, {
-        method: 'POST',
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        throw new Error(await readApiErrorMessage(response, 'Failed to update vote'));
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      void invalidateStudentIssueCaches(queryClient, issueId);
-    },
-  });
+  const upvoteMutation = useUpvoteIssue();
 
   const {
     comments,
@@ -195,7 +179,7 @@ export default function IssueDetailPage() {
         </div>
         <Button
           variant={hasUpvoted ? 'default' : 'outline'}
-          onClick={() => upvoteMutation.mutate()}
+          onClick={() => upvoteMutation.mutate(issueId)}
           disabled={upvoteMutation.isPending}
           className="w-full h-10 font-semibold"
         >

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import {
   Bell,
   CornerDownLeft,
@@ -24,6 +23,7 @@ import { getNavigationForRole } from '@/lib/navigation.config';
 import { fetchIssuesPage } from '@/features/issues/utils/fetch-issues';
 import { formatIssueTicketId } from '@/lib/design-system';
 import { useCampusAssets } from '@/features/issues/hooks/use-campus-assets';
+import { Modal, ModalContent, ModalTitle } from '@/components/ui/modal';
 import {
   buildStudentQuickReportPath,
   parseQrScanParams,
@@ -355,16 +355,15 @@ export function CommandPalette() {
         </kbd>
       </button>
 
-      <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
-          <DialogPrimitive.Popup
-            onKeyDown={handleListKeyDown}
-            className="acrylic-surface fixed top-[16%] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg outline-none"
-          >
-            <DialogPrimitive.Title className="sr-only">
-              Quick navigation command palette
-            </DialogPrimitive.Title>
+      <Modal open={open} onOpenChange={setOpen}>
+        <ModalContent
+          variant="bare"
+          onKeyDown={handleListKeyDown}
+          className="acrylic-surface fixed top-[16%] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg outline-none"
+        >
+          <ModalTitle className="sr-only">
+            Quick navigation command palette
+          </ModalTitle>
             <div className="flex items-center border-b border-border px-3.5">
               <Search className="mr-2.5 h-4 w-4 shrink-0 text-[var(--accent-signal)]" aria-hidden="true" />
               <input
@@ -461,9 +460,8 @@ export function CommandPalette() {
                 ))
               )}
             </div>
-          </DialogPrimitive.Popup>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+        </ModalContent>
+      </Modal>
     </>
   );
 }
