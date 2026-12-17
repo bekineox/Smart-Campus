@@ -345,7 +345,7 @@ export function CommandPalette() {
           setActiveIndex(0);
           setOpen(true);
         }}
-        className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-card/70 px-2.5 text-[12px] text-muted-foreground shadow-[inset_0_1px_0_var(--specular-edge)] transition-colors duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="touch-target inline-flex h-8 items-center gap-2 rounded-md border border-border bg-card/70 px-2.5 text-[12px] text-muted-foreground shadow-[inset_0_1px_0_var(--specular-edge)] transition-colors duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Open quick navigation (Ctrl+K)"
       >
         <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

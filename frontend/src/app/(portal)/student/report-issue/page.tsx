@@ -196,7 +196,7 @@ function CreateIssueContent() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-9 text-[13px]"
+                    className="h-11 flex-1 text-[13px] sm:h-9 sm:flex-none"
                     onClick={actions.prevStep}
                     disabled={state.isSubmitting || Boolean(state.supportingDuplicateId)}
                   >
@@ -206,7 +206,7 @@ function CreateIssueContent() {
                   <ButtonLink
                     href="/student/dashboard"
                     variant="ghost"
-                    className="h-9 text-[13px]"
+                    className="h-11 flex-1 text-[13px] sm:h-9 sm:flex-none"
                   >
                     Cancel
                   </ButtonLink>
@@ -215,7 +215,7 @@ function CreateIssueContent() {
                 {state.step < 3 ? (
                   <Button
                     type="button"
-                    className="ml-auto h-9 px-5 text-[13px] font-semibold"
+                    className="ml-auto h-11 flex-1 px-5 text-[13px] font-semibold sm:h-9 sm:flex-none"
                     onClick={actions.nextStep}
                     disabled={state.isCheckingDuplicates}
                   >
@@ -230,7 +230,7 @@ function CreateIssueContent() {
                 ) : (
                   <Button
                     type="button"
-                    className="ml-auto h-9 px-5 text-[13px] font-semibold"
+                    className="ml-auto h-11 flex-1 px-5 text-[13px] font-semibold sm:h-9 sm:flex-none"
                     onClick={actions.handleSubmit}
                     disabled={state.isSubmitting || Boolean(state.supportingDuplicateId)}
                   >

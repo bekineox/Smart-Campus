@@ -203,7 +203,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                   ) : (
                     <Link
                       href={crumb.href}
-                      className="truncate text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+                      className="touch-target inline-flex items-center truncate text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {crumb.label}
                     </Link>
@@ -260,7 +260,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="touch-icon flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
@@ -275,7 +275,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           <div className="relative" ref={notifRef}>
             <button
               onClick={() => setIsNotifOpen(!isNotifOpen)}
-              className="relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="touch-icon relative flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="Notifications"
               aria-label={`Notifications${unreadCount > 0 ? ` — ${unreadCount} unread` : ''}`}
               aria-expanded={isNotifOpen}
@@ -304,7 +304,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                       type="button"
                       onClick={() => markAllReadMutation.mutate()}
                       disabled={markAllReadMutation.isPending}
-                      className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline disabled:opacity-50"
+                      className="touch-target inline-flex items-center gap-1 text-[12px] font-medium text-[var(--accent-signal-foreground)] hover:underline disabled:opacity-50"
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
                       Mark read
@@ -329,7 +329,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                           setIsNotifOpen(false);
                         }}
                         className={cn(
-                          'flex items-start gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-[var(--sidebar-item-hover)]',
+                          'touch-target flex items-start gap-2.5 px-3.5 py-2.5 transition-colors hover:bg-[var(--sidebar-item-hover)]',
                           !notif.read && 'bg-[var(--accent-signal-soft)]/50',
                         )}
                       >
@@ -362,7 +362,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                   <Link
                     href={`${roleBasePath}/notifications`}
                     onClick={() => setIsNotifOpen(false)}
-                    className="text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="touch-target inline-flex items-center text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     View all notifications →
                   </Link>
@@ -375,7 +375,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card font-mono text-[12px] font-semibold text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="touch-icon flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card font-mono text-[12px] font-semibold text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               title="User Menu"
               aria-label="User menu"
               aria-expanded={isUserMenuOpen}
@@ -393,7 +393,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                   <Link
                     href={settingsPath}
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                    className="touch-target flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
                   >
                     <User className="h-3.5 w-3.5 text-muted-foreground" /> Profile &amp; Settings
                   </Link>
@@ -404,7 +404,7 @@ export default function Topbar({ title, subtitle, searchQuery, onSearchQueryChan
                       setIsUserMenuOpen(false);
                       await logout();
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="touch-target flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <LogOut className="h-3.5 w-3.5" /> Sign Out
                   </button>

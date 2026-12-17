@@ -663,7 +663,7 @@ function DepartmentWorkQueueContent() {
                 aria-selected={isSelected}
                 onClick={() => handleSelectTab(tab.key)}
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
+                  'touch-target inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
                   isSelected
                     ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'border border-border bg-card text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground'

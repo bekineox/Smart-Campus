@@ -173,9 +173,9 @@ export function QuickReportExpressCard({
               variant="outline"
               size="sm"
               onClick={onOpenScanner}
-              className="h-7 gap-1.5 text-[12px]"
+              className="h-9 gap-1.5 px-3 text-[12px] sm:h-8"
             >
-              <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+              <QrCode className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
               {qrContext ? 'Rescan QR' : 'Scan Asset QR'}
             </Button>
           </div>
@@ -204,7 +204,7 @@ export function QuickReportExpressCard({
                   onClick={() => setCategory(cat.value)}
                   aria-pressed={active}
                   className={cn(
-                    'rounded-md border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer',
+                    'touch-target rounded-md border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer',
                     active
                       ? 'border-primary bg-primary/10 text-primary'
                       : 'border-border bg-secondary/25 text-muted-foreground hover:text-foreground'
@@ -226,7 +226,7 @@ export function QuickReportExpressCard({
             <button
               type="button"
               onClick={() => setShowCustomDetails((v) => !v)}
-              className="inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline cursor-pointer"
+              className="touch-target inline-flex items-center gap-1 text-[12px] font-medium text-primary hover:underline cursor-pointer"
             >
               {showCustomDetails ? (
                 <>
@@ -250,7 +250,7 @@ export function QuickReportExpressCard({
                   onClick={() => onApplySymptom(symptom)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'flex items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left transition-colors cursor-pointer',
+                    'touch-target flex items-center justify-between gap-2 rounded-lg border px-3.5 py-3 text-left transition-colors cursor-pointer',
                     isSelected
                       ? 'border-primary bg-primary/10 text-foreground ring-1 ring-primary/30'
                       : 'border-border bg-card hover:border-primary/40 hover:bg-secondary/30'
@@ -325,7 +325,7 @@ export function QuickReportExpressCard({
                     type="button"
                     onClick={() => setPriority(item.value)}
                     className={cn(
-                      'rounded border px-2 py-0.5 text-[12px] font-medium cursor-pointer',
+                      'touch-target rounded border px-3 py-1.5 text-[12px] font-medium cursor-pointer',
                       priority === item.value
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-card text-muted-foreground'
@@ -345,9 +345,9 @@ export function QuickReportExpressCard({
             <span className="text-[13px] font-semibold text-foreground">
               3. Snap photo (optional) & submit
             </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 text-[12px] font-medium text-foreground hover:bg-secondary/50">
-                <Camera className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <label className="touch-target inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 text-[13px] font-semibold text-foreground transition-colors hover:bg-primary/10 sm:flex-none sm:border-border sm:bg-card sm:px-3 sm:text-[12px] sm:font-medium sm:hover:bg-secondary/50">
+                <Camera className="h-4 w-4 text-primary" aria-hidden="true" />
                 Take Photo
                 <input
                   type="file"
@@ -357,8 +357,8 @@ export function QuickReportExpressCard({
                   className="hidden"
                 />
               </label>
-              <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 text-[12px] font-medium text-foreground hover:bg-secondary/50">
-                <Upload className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              <label className="touch-target inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-[13px] font-semibold text-foreground transition-colors hover:bg-secondary/50 sm:flex-none sm:px-3 sm:text-[12px] sm:font-medium">
+                <Upload className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 Upload File
                 <input
                   type="file"
@@ -376,7 +376,7 @@ export function QuickReportExpressCard({
               {selectedFiles.map((fileObj, idx) => (
                 <div
                   key={idx}
-                  className="relative h-16 w-16 overflow-hidden rounded-lg border border-border bg-muted"
+                  className="relative h-20 w-20 overflow-hidden rounded-lg border border-border bg-muted sm:h-16 sm:w-16"
                 >
                   <img
                     src={fileObj.previewUrl}
@@ -387,9 +387,9 @@ export function QuickReportExpressCard({
                     type="button"
                     onClick={() => removeFile(idx)}
                     aria-label={`Remove attached photo ${idx + 1}`}
-                    className="absolute right-1 top-1 rounded-full bg-destructive p-1 text-destructive-foreground shadow-xs"
+                    className="touch-icon absolute right-0.5 top-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-xs"
                   >
-                    <Trash2 className="h-3 w-3" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
@@ -423,7 +423,7 @@ export function QuickReportExpressCard({
             type="button"
             onClick={onSubmit}
             disabled={isSubmitting || isCheckingDuplicates || Boolean(supportingDuplicateId)}
-            className="h-10 w-full gap-2 text-[13.5px] font-semibold"
+            className="h-11 w-full gap-2 text-[14px] font-semibold"
           >
             {isSubmitting ? (
               <>

@@ -134,7 +134,7 @@ export function IssueFilterBar({
       <div className="flex flex-wrap items-center gap-2">
         {showAssignmentFilter && (
           <div
-            className="inline-flex h-9 items-center rounded-md border border-border bg-muted/60 p-0.5"
+            className="inline-flex min-h-9 flex-wrap items-center rounded-md border border-border bg-muted/60 p-0.5"
             role="group"
             aria-label="Filter by assignment"
           >

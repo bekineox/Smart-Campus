@@ -84,7 +84,7 @@ export function CreateIssueDetailsStep({
                   onClick={() => onApplySymptom(symptom)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer',
+                    'touch-target rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer',
                     isSelected
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5'

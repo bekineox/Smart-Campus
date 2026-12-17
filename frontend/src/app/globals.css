@@ -251,6 +251,31 @@
     );
     background-attachment: fixed;
   }
+
+  /* Mobile touch-target floor (44x44 CSS px, WCAG 2.5.5 / iOS HIG). */
+  @media (max-width: 767px) {
+    button,
+    [role="tab"],
+    [role="button"] {
+      min-width: 44px;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    select,
+    textarea {
+      min-height: 44px;
+    }
+    .touch-target {
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    .touch-icon {
+      min-width: 44px;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+  }
   .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;

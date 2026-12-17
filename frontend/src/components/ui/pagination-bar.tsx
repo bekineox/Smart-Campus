@@ -37,7 +37,7 @@ export function PaginationBar({
   return (
     <div
       className={cn(
-        'mica-surface flex flex-col gap-2 rounded-lg px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between',
+        'mica-surface flex flex-col gap-2.5 rounded-lg px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:py-2.5',
         className
       )}
     >
@@ -46,19 +46,19 @@ export function PaginationBar({
         <span className="font-semibold text-foreground">{end}</span> of{' '}
         <span className="font-semibold text-foreground">{totalItems}</span> {itemLabel}
       </p>
-      <div className="flex items-center gap-2 self-end sm:self-auto">
+      <div className="flex w-full items-center gap-2 sm:w-auto">
         <Button
           type="button"
           variant="outline"
           size="sm"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="h-8 gap-1 px-2.5 text-xs"
+          className="h-8 flex-1 gap-1.5 px-3 text-[13px] max-md:h-11 sm:flex-none sm:text-xs"
         >
-          <ChevronLeft className="h-3.5 w-3.5" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Previous
         </Button>
-        <span className="px-1.5 font-mono text-[12px] font-medium text-foreground tabular-nums">
+        <span className="shrink-0 px-1.5 font-mono text-[12px] font-medium text-foreground tabular-nums">
           {page} / {totalPages}
         </span>
         <Button
@@ -67,10 +67,10 @@ export function PaginationBar({
           size="sm"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="h-8 gap-1 px-2.5 text-xs"
+          className="h-8 flex-1 gap-1.5 px-3 text-[13px] max-md:h-11 sm:flex-none sm:text-xs"
         >
           Next
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
     </div>

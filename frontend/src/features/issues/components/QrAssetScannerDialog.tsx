@@ -253,7 +253,7 @@ export function QrAssetScannerDialog({
               onClose();
             }}
             aria-label="Close QR scanner"
-            className="h-8 w-8 p-0"
+            className="touch-icon h-8 w-8 p-0"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -305,7 +305,7 @@ export function QrAssetScannerDialog({
                   size="sm"
                   variant="secondary"
                   onClick={() => void startCamera()}
-                  className="mt-1 h-7 text-[12px]"
+                  className="mt-1 h-9 text-[12px] sm:h-8"
                 >
                   Retry Camera
                 </Button>
@@ -369,7 +369,7 @@ export function QrAssetScannerDialog({
                   key={preset.assetId}
                   type="button"
                   onClick={() => handlePresetPick(preset)}
-                  className="flex flex-col items-start gap-0.5 rounded-lg border border-border bg-secondary/25 px-3 py-2 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 cursor-pointer"
+                  className="touch-target flex flex-col items-start gap-0.5 rounded-lg border border-border bg-secondary/25 px-3 py-2 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 cursor-pointer"
                 >
                   <div className="flex w-full items-center justify-between gap-1.5">
                     <span className="font-mono text-[12px] font-semibold text-primary">

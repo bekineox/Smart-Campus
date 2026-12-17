@@ -35,7 +35,7 @@ export function IssueHeader({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={backUrl}
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="touch-target inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to issues

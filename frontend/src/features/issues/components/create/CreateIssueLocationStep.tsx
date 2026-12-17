@@ -85,7 +85,7 @@ export function CreateIssueLocationStep({
                 type="button"
                 onClick={() => handleSelectBuilding(building)}
                 className={cn(
-                  'rounded-md border px-2.5 py-1 text-[12px] font-medium transition-colors',
+                  'touch-target rounded-md border px-3 py-1.5 text-[12px] font-medium transition-colors',
                   isSelected
                     ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-border bg-secondary/35 text-muted-foreground hover:border-border hover:bg-secondary/70 hover:text-foreground'

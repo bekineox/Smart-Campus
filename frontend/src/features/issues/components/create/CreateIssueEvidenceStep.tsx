@@ -1,5 +1,5 @@
 import { Label } from '@/components/ui/label';
-import { Upload, Play, FileImage, FileVideo, Trash2 } from 'lucide-react';
+import { Camera, Upload, Play, FileImage, FileVideo, Trash2 } from 'lucide-react';
 import type { UploadedFile } from '../../hooks/useCreateIssue';
 
 interface CreateIssueEvidenceStepProps {
@@ -13,29 +13,51 @@ export function CreateIssueEvidenceStep({
 }: CreateIssueEvidenceStepProps) {
   return (
     <div className="space-y-5">
-      <div className="space-y-2">
-        <Label className="text-[13px] font-medium">Select Media Files</Label>
+      <div className="space-y-2.5">
+        <div>
+          <Label className="text-[13px] font-medium">Add Photos as Evidence</Label>
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            Snap a photo on your phone or choose from your gallery · JPEG, PNG, WebP, or GIF · up to 5 images · 5MB each
+          </p>
+        </div>
 
-        <div className="border-2 border-dashed border-border rounded-lg p-8 flex flex-col items-center justify-center bg-secondary/10 hover:bg-secondary/20 transition-colors cursor-pointer relative group">
-          <input
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            onChange={handleFileChange}
-            className="absolute inset-0 opacity-0 cursor-pointer"
-          />
-          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-            <Upload className="w-6 h-6 text-primary" />
-          </div>
-          <p className="text-[14px] font-semibold text-foreground">Click to upload photos</p>
-          <p className="text-[12px] text-muted-foreground mt-1">JPEG, PNG, WebP, or GIF · max 5 images · 5MB each</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="touch-target flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-primary/35 bg-primary/5 p-5 text-center transition-colors hover:bg-primary/10 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+            <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+              <Camera className="h-6 w-6 text-primary" aria-hidden="true" />
+            </span>
+            <span className="text-[14px] font-semibold text-foreground">Take Photo</span>
+            <span className="text-[12px] text-muted-foreground">Opens your camera</span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              capture="environment"
+              onChange={handleFileChange}
+              className="sr-only"
+            />
+          </label>
+
+          <label className="touch-target flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-border bg-secondary/10 p-5 text-center transition-colors hover:bg-secondary/20 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+            <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
+              <Upload className="h-6 w-6 text-foreground" aria-hidden="true" />
+            </span>
+            <span className="text-[14px] font-semibold text-foreground">Upload Photos</span>
+            <span className="text-[12px] text-muted-foreground">Choose from gallery</span>
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleFileChange}
+              className="sr-only"
+            />
+          </label>
         </div>
       </div>
 
       {selectedFiles.length > 0 && (
         <div className="space-y-3">
           <Label className="text-[13px] font-medium">Selected Files Preview</Label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             {selectedFiles.map((fileObj, idx) => (
               <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border border-border group bg-secondary/30 flex items-center justify-center">
                 {fileObj.type === 'image' ? (
@@ -66,9 +88,11 @@ export function CreateIssueEvidenceStep({
                 <button
                   type="button"
                   onClick={() => removeFile(idx)}
-                  className="absolute top-2 right-2 bg-destructive text-destructive-foreground p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:scale-105 shadow-sm focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2" aria-label={`Remove file ${idx + 1}`} title="Remove file"
+                  className="touch-icon absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm transition-opacity hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+                  aria-label={`Remove file ${idx + 1}`}
+                  title="Remove file"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             ))}

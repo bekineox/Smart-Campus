@@ -5,6 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import Sidebar from '@/components/layout/sidebar';
 import Topbar from '@/components/layout/topbar';
+import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
+import { cn } from '@/lib/utils';
 import {
   SessionProvider,
   type SessionUser,
@@ -170,6 +172,9 @@ export function PortalShell({
       ? SIDEBAR_COLLAPSED_WIDTH
       : SIDEBAR_WIDTH;
 
+  const hasMobileTabBar =
+    verifiedAccess?.role === 'STUDENT' || verifiedAccess?.role === 'STAFF';
+
   const isCheckingAccess = verifiedAccess === null;
   const isDeniedRoleAccess =
     verifiedAccess !== null && !isRoleAllowed(verifiedAccess.role, requiredRole);
@@ -220,7 +225,20 @@ export function PortalShell({
             className="min-w-0 flex-1 transition-[margin-left] duration-200 ease-[var(--ease-fluent)] md:pt-1.5 md:pr-1.5 print:!m-0 print:!p-0"
             style={{ marginLeft }}
           >
-            <div className="min-h-screen bg-[#FAFAFB] dark:bg-[#0D0D12] md:min-h-[calc(100vh-0.375rem)] md:rounded-tl-xl md:rounded-tr-lg md:border-t md:border-r md:border-l md:border-border md:shadow-[inset_0_1px_0_var(--specular-edge)] print:border-0 print:bg-white">
+            <div
+              className={cn(
+                'min-h-screen bg-[#FAFAFB] dark:bg-[#0D0D12] md:min-h-[calc(100vh-0.375rem)] md:rounded-tl-xl md:rounded-tr-lg md:border-t md:border-r md:border-l md:border-border md:shadow-[inset_0_1px_0_var(--specular-edge)] print:border-0 print:bg-white',
+                hasMobileTabBar && 'max-md:pb-[calc(4rem+env(safe-area-inset-bottom))] print:pb-0',
+              )}
+              style={
+                hasMobileTabBar
+                  ? ({
+                      '--mobile-action-dock-bottom':
+                        'calc(3.5rem + env(safe-area-inset-bottom))',
+                    } as React.CSSProperties)
+                  : undefined
+              }
+            >
               <PortalShellTopbar />
               {maxWidth ? (
                 <div className="mx-auto w-full max-w-[1440px]">{content}</div>
@@ -229,6 +247,7 @@ export function PortalShell({
               )}
             </div>
           </main>
+          <MobileTabBar />
         </div>
       </PortalTopbarProvider>
     </SessionProvider>

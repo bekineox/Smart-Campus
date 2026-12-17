@@ -90,7 +90,7 @@ export default function Sidebar() {
         {!isMobile && !collapsed && (
           <button
             onClick={toggleCollapsed}
-            className="ml-auto flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="touch-icon ml-auto flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             title="Collapse sidebar"
             aria-label="Collapse sidebar"
           >
@@ -100,7 +100,7 @@ export default function Sidebar() {
         {isMobile && (
           <button
             onClick={() => setMobileOpen(false)}
-            className="ml-auto flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="touch-icon ml-auto flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />
@@ -115,7 +115,7 @@ export default function Sidebar() {
             <div className="px-2.5">
               <Link
                 href="/admin/dashboard"
-                className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="touch-target flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="truncate">Back to Admin Portal</span>
                 <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-[var(--accent-signal)]" aria-hidden="true" />
@@ -142,7 +142,7 @@ export default function Sidebar() {
                 rel="noopener noreferrer"
                 title={collapsed && !isMobile ? 'View Public Website' : undefined}
                 className={cn(
-                  'group relative flex items-center gap-2.5 rounded-md py-1.5 text-[var(--sidebar-text)] transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'group touch-target relative flex items-center gap-2.5 rounded-md py-1.5 text-[var(--sidebar-text)] transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   collapsed && !isMobile ? 'justify-center px-0' : 'px-2.5',
                 )}
               >
@@ -183,7 +183,7 @@ export default function Sidebar() {
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className={cn(
-                  'group flex w-full items-center gap-2.5 rounded-md py-1.5 text-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'group touch-target flex w-full items-center gap-2.5 rounded-md py-1.5 text-foreground transition-colors duration-150 hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   collapsed && !isMobile ? 'justify-center px-0' : 'px-2.5',
                 )}
                 title={collapsed && !isMobile ? user?.name ?? 'User' : undefined}
@@ -243,7 +243,7 @@ export default function Sidebar() {
                       <Link
                         href={config.profileHref}
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                        className="touch-target flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
                       >
                         <User className="h-3.5 w-3.5 text-muted-foreground" /> Profile &amp; Settings
                       </Link>
@@ -253,7 +253,7 @@ export default function Sidebar() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setUserMenuOpen(false)}
-                        className="flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
+                        className="touch-target flex items-center gap-2 px-3 py-1.5 text-[13px] text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)]"
                       >
                         <Globe className="h-3.5 w-3.5 text-muted-foreground" /> View Public Site
                       </Link>
@@ -262,7 +262,7 @@ export default function Sidebar() {
                   <div className="border-t border-border py-1">
                     <button
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="touch-target flex w-full items-center gap-2 px-3 py-1.5 text-[13px] text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <LogOut className="h-3.5 w-3.5" /> Sign Out
                     </button>
@@ -407,7 +407,7 @@ function CollapsibleNavItem({
         href={firstChildHref}
         title={item.label}
         className={cn(
-          'group relative flex items-center justify-center rounded-md px-0 py-[7px] transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'group touch-icon relative flex items-center justify-center rounded-md px-0 py-[7px] transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           hasActiveChild
             ? 'bg-foreground/[0.06] font-semibold text-foreground'
             : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
@@ -443,7 +443,7 @@ function CollapsibleNavItem({
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
         className={cn(
-          'group relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-[7px] text-left transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'group touch-target relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-[7px] text-left transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           hasActiveChild
             ? 'bg-foreground/[0.04] font-semibold text-foreground'
             : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
@@ -517,7 +517,7 @@ function NavLink({
         href={item.href}
         title={collapsed ? item.label : undefined}
         className={cn(
-          'group relative flex items-center gap-2.5 rounded-md transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'group touch-target relative flex items-center gap-2.5 rounded-md transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           nested ? 'py-[5.5px]' : 'py-[7px]',
           collapsed ? 'justify-center px-0' : 'px-2.5',
           active
@@ -585,7 +585,7 @@ export function MobileMenuTrigger() {
   return (
     <button
       onClick={() => setMobileOpen(true)}
-      className="flex h-8 w-8 items-center justify-center rounded-md text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+      className="touch-icon flex h-8 w-8 items-center justify-center rounded-md text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
       aria-label="Open navigation menu"
     >
       <Menu className="h-4 w-4" />

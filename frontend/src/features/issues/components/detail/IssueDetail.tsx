@@ -195,7 +195,7 @@ export function IssueDetail({
       <div className="print:hidden">
         <PageTopbar />
       </div>
-      <PageContainer>
+      <PageContainer className={permissions.canChangeStatus ? 'max-md:pb-32 print:pb-0' : undefined}>
         <div className="space-y-6 print:hidden">
           <IssueHeader
             issue={issue}
