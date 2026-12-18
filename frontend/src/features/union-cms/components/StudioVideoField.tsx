@@ -119,7 +119,7 @@ export function StudioVideoField({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Uploads directly to Cloudinary and streams with automatic browser optimization (<code>f_auto,q_auto</code>). Keeps your Section Photo above as the instant poster on slow connections.
+        Uploads directly to Cloudinary and streams your original video file cleanly without quality recompression. Keeps your Section Photo above as the instant poster on slow connections.
       </p>
 
       <input

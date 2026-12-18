@@ -6,18 +6,8 @@ import { HeroBackdropScrim } from '@/features/landing/components/HeroBackdropScr
 import { EASE_OUT, MOTION_DURATION, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
-function optimizeCloudinaryVideoUrl(rawUrl: string): string {
-  const clean = rawUrl.trim();
-  if (!clean) return '';
-  const marker = '/video/upload/';
-  if (!clean.includes('res.cloudinary.com') || !clean.includes(marker)) {
-    return clean;
-  }
-  const [prefix, rest] = clean.split(marker);
-  if (!rest || /^[^/]*(q_|f_|vc_)/i.test(rest)) {
-    return clean;
-  }
-  return `${prefix}${marker}f_auto,q_auto:good,vc_auto/${rest}`;
+function resolveHeroVideoUrl(rawUrl: string): string {
+  return rawUrl.trim();
 }
 
 function isLowBandwidthMode(): boolean {
@@ -69,7 +59,7 @@ export function UnionHeroSection({
   }, []);
 
   const rawVideoUrl = block.meta?.videoUrl?.trim() || '';
-  const heroVideoUrl = optimizeCloudinaryVideoUrl(rawVideoUrl);
+  const heroVideoUrl = resolveHeroVideoUrl(rawVideoUrl);
   const showHeroVideo = Boolean(
     heroVideoUrl && !reduceMotion && !lowBandwidth && failedVideoUrl !== heroVideoUrl
   );
