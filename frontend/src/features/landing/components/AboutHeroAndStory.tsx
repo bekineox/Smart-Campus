@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
+import { HeroBackdropScrim } from '@/features/landing/components/HeroBackdropScrim';
 import { fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
@@ -45,12 +46,9 @@ export function AboutHeroSection() {
         loading="eager"
         decoding="async"
         fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover opacity-100 saturate-[1.05] contrast-[1.03]"
       />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
-      />
+      <HeroBackdropScrim bottomStrength="deep" />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24">
         <motion.div

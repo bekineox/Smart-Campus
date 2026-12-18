@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { HeroBackdropScrim } from '@/features/landing/components/HeroBackdropScrim';
 import { EASE_OUT, MOTION_DURATION, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
@@ -104,7 +105,7 @@ export function UnionHeroSection({
   });
 
   const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.1]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
   const copyY = useTransform(scrollYProgress, [0, 1], ['0px', '-24px']);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
 
@@ -117,8 +118,8 @@ export function UnionHeroSection({
     >
       <motion.div
         style={reduceMotion ? undefined : { y: bgY, scale: bgScale }}
-        initial={reduceMotion ? false : { opacity: 1, scale: 1.04 }}
-        animate={{ opacity: 1, scale: 1.01 }}
+        initial={reduceMotion ? false : { opacity: 1, scale: 1 }}
+        animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.9, ease: EASE_OUT }}
         className="absolute inset-0 will-change-transform"
       >
@@ -131,7 +132,7 @@ export function UnionHeroSection({
           fetchPriority="high"
           onLoad={() => setPosterSettledUrl(block.imageUrl)}
           onError={() => setPosterSettledUrl(block.imageUrl)}
-          className="h-full w-full object-cover opacity-75"
+          className="h-full w-full object-cover opacity-100 saturate-[1.06] contrast-[1.04]"
         />
         {showHeroVideo && (
           <video
@@ -160,10 +161,7 @@ export function UnionHeroSection({
         )}
       </motion.div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1C30]/85 via-[#142438]/35 to-[#0B1C30]/35"
-      />
+      <HeroBackdropScrim />
 
       <motion.div
         style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
@@ -177,7 +175,7 @@ export function UnionHeroSection({
         >
           <motion.span
             variants={fadeUp}
-            className="inline-flex w-fit items-center gap-2 rounded-md border border-white/15 bg-[#142438]/75 px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[#FFEDE3] backdrop-blur-xl"
+            className="inline-flex w-fit items-center gap-2 rounded-md border border-white/20 bg-[#0B1C30]/65 px-3 py-1 font-mono text-[12px] font-semibold uppercase tracking-[0.12em] text-[#FFEDE3] backdrop-blur-md"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#B98256] motion-safe:animate-pulse" aria-hidden="true" />
             {block.eyebrow}
@@ -186,14 +184,14 @@ export function UnionHeroSection({
           <motion.h1
             id="hero-heading"
             variants={fadeUp}
-            className="text-balance text-[40px] leading-[1.06] font-semibold tracking-tight text-white sm:text-[54px] md:text-[64px]"
+            className="text-balance text-[40px] leading-[1.06] font-semibold tracking-tight text-white drop-shadow-[0_2px_20px_rgba(7,19,34,0.55)] sm:text-[54px] md:text-[64px]"
           >
             {block.headline}
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
-            className="max-w-xl text-pretty text-[17px] leading-relaxed text-[#F4F0E8]"
+            className="max-w-xl text-pretty text-[17px] leading-relaxed text-[#F4F0E8]/95 drop-shadow-[0_1px_12px_rgba(7,19,34,0.6)]"
           >
             {block.subheadline}
           </motion.p>
@@ -207,7 +205,7 @@ export function UnionHeroSection({
             </a>
             <a
               href={block.secondaryCtaHref}
-              className="pressable inline-flex h-10 items-center justify-center rounded-md border border-[#F4F0E8]/40 bg-[#142438]/65 px-6 text-[13.5px] font-medium text-white backdrop-blur-xl transition-colors duration-150 hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
+              className="pressable inline-flex h-10 items-center justify-center rounded-md border border-white/35 bg-[#0B1C30]/55 px-6 text-[13.5px] font-medium text-white backdrop-blur-md transition-colors duration-150 hover:border-white hover:bg-white hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F0E8]"
             >
               {block.secondaryCtaLabel}
             </a>
@@ -219,7 +217,7 @@ export function UnionHeroSection({
           initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
           animate={{ opacity: 1, transform: 'translateY(0px)' }}
           transition={{ duration: MOTION_DURATION.reveal, delay: MOTION_DURATION.base, ease: EASE_OUT }}
-          className="mt-10 grid grid-cols-2 divide-x divide-y divide-[#38485D] overflow-hidden rounded-lg border border-[#38485D] bg-[#0B1C30]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:grid-cols-4 sm:divide-y-0"
+          className="mt-10 grid grid-cols-2 divide-x divide-y divide-white/10 overflow-hidden rounded-lg border border-white/15 bg-[#071322]/75 shadow-[0_20px_50px_rgba(4,12,24,0.45),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md sm:grid-cols-4 sm:divide-y-0"
         >
           <div className="px-4 py-3">
             <p className="font-mono text-[12px] uppercase tracking-wider text-[#F4F0E8]/65">Campus Network</p>

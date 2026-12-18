@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CampusActivityItem } from '../activities-data';
 import { EASE_OUT, MOTION_DURATION } from '../union-data';
+import { HeroBackdropScrim } from './HeroBackdropScrim';
 
 export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityItem }) {
   const reduceMotion = useReducedMotion();
@@ -17,12 +18,9 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
           <img
             src={event.image}
             alt={event.imageAlt}
-            className="h-full w-full object-cover opacity-60"
+            className="h-full w-full object-cover opacity-100 saturate-[1.05] contrast-[1.03]"
           />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/85 to-[#142438]/55"
-          />
+          <HeroBackdropScrim />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12">
