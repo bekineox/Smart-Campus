@@ -521,12 +521,38 @@ export default function UsersAdminPage() {
             icon={ShieldAlert}
             title="No users found"
             description="No users are currently registered on the platform."
+            action={
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setOnboardError(null);
+                  setOnboardOpen(true);
+                }}
+              >
+                <UserPlus className="mr-1.5 h-3.5 w-3.5" />
+                Onboard User
+              </Button>
+            }
           />
         ) : filteredUsers.length === 0 ? (
           <EmptyState
             icon={ShieldAlert}
             title="No matching users"
             description="Try adjusting your role filter or search query."
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery('');
+                  setRoleFilter('ALL');
+                }}
+              >
+                Clear Filters
+              </Button>
+            }
           />
         ) : (
           <div className="space-y-4">

@@ -1,6 +1,7 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'framer-motion';
 import { createContext, useContext, useState } from 'react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { SessionProvider } from '@/components/providers/session-provider';
@@ -42,9 +43,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             <ToastProvider>
               <SessionProvider>
                 <SidebarProvider>
-                  <NotificationProvider>
-                    {children}
-                  </NotificationProvider>
+                  <MotionConfig reducedMotion="user">
+                    <NotificationProvider>
+                      {children}
+                    </NotificationProvider>
+                  </MotionConfig>
                 </SidebarProvider>
               </SessionProvider>
             </ToastProvider>

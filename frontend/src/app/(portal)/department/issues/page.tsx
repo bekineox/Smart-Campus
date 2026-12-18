@@ -126,7 +126,7 @@ function DepartmentWorkQueueContent() {
 
   const isManager = Boolean(userProfile?.isManager);
 
-  const { data: allIssues = [], isLoading } = useQuery<QueueIssueItem[]>({
+  const { data: allIssues = [], isLoading, isFetching } = useQuery<QueueIssueItem[]>({
     queryKey: ['department-all-issues'],
     queryFn: () =>
       fetchAllIssues<QueueIssueItem>(
@@ -694,6 +694,7 @@ function DepartmentWorkQueueContent() {
           updateFilters={updateFilters}
           clearFilters={clearFilters}
           showAssignmentFilter={isManager}
+          isBusy={isFetching}
         />
 
         {isManager && selectedVisibleIssues.length > 0 && (
@@ -811,10 +812,11 @@ function DepartmentWorkQueueContent() {
           </span>
         </div>
 
-        <DepartmentQueueView
-          issues={displayedIssues}
-          viewMode={viewMode}
-          isLoading={isLoading}
+        <div aria-busy={isFetching || undefined}>
+          <DepartmentQueueView
+            issues={displayedIssues}
+            viewMode={viewMode}
+            isLoading={isLoading}
           getHref={(id) => `/department/issues/${id}`}
           currentUserId={userProfile?.id}
           canAssignStaff={isManager}
@@ -853,7 +855,11 @@ function DepartmentWorkQueueContent() {
               <Button variant="outline" size="sm" onClick={clearFilters}>
                 Reset all filters
               </Button>
-            ) : undefined
+            ) : (
+              <ButtonLink href="/department/dashboard" variant="outline" size="sm">
+                Back to Dashboard
+              </ButtonLink>
+            )
           }
         />
         {viewMode !== 'route' && (
@@ -863,8 +869,10 @@ function DepartmentWorkQueueContent() {
             totalItems={paginatedIssues.total}
             pageSize={25}
             onPageChange={setCurrentPage}
+            isBusy={isFetching}
           />
         )}
+        </div>
         </div>
 
         <ShiftRunSheetModal

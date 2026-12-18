@@ -2,11 +2,16 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { LucideIcon } from 'lucide-react';
 
-interface EmptyStateProps extends React.ComponentProps<'div'> {
+interface EmptyStateProps extends Omit<React.ComponentProps<'div'>, 'action'> {
   icon?: LucideIcon;
   title: string;
   description?: string;
-  action?: React.ReactNode;
+  /**
+   * Primary next step — required so every empty state offers a clear action
+   * ("Report an issue", "Clear filters", "View all tickets") instead of only
+   * an icon, title, and description.
+   */
+  action: React.ReactNode;
 }
 
 export function EmptyState({
@@ -20,7 +25,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'mica-surface architectural-grid relative flex flex-col items-center justify-center rounded-lg px-6 py-14 text-center',
+        'mica-surface elevation-primary architectural-grid relative flex flex-col items-center justify-center rounded-lg px-6 py-14 text-center',
         className
       )}
       {...props}
@@ -34,7 +39,7 @@ export function EmptyState({
       {description && (
         <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted-foreground">{description}</p>
       )}
-      {action && <div className="mt-5">{action}</div>}
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{action}</div>
     </div>
   );
 }

@@ -247,7 +247,7 @@ export default function AdminDashboardPage() {
                   </section>
 
                   {/* Monthly Volume & Resolution Telemetry */}
-                  <Card className="py-0">
+                  <Card className="py-0" elevation="primary">
                     <div className="flex flex-col gap-2.5 border-b border-border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
@@ -268,7 +268,7 @@ export default function AdminDashboardPage() {
                   </Card>
 
                   {/* Issue Distribution by Category */}
-                  <Card className="py-0">
+                  <Card className="py-0" elevation="primary">
                     <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5">
                       <div>
                         <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
@@ -345,6 +345,11 @@ export default function AdminDashboardPage() {
                     getRouteUrl={(id) => `/admin/issues/${id}`}
                     showDepartment={true}
                     isLoading={isLoading}
+                    emptyAction={
+                      <ButtonLink href="/admin/issues" variant="outline" size="sm">
+                        View All Issues
+                      </ButtonLink>
+                    }
                     headerAction={
                       <Link
                         href="/admin/issues"
@@ -371,6 +376,11 @@ export default function AdminDashboardPage() {
                     getRouteUrl={(id) => `/admin/issues/${id}`}
                     showDepartment={true}
                     isLoading={isLoading}
+                    emptyAction={
+                      <ButtonLink href="/admin/issues?priority=CRITICAL" variant="outline" size="sm">
+                        Review Critical Issues
+                      </ButtonLink>
+                    }
                     headerAction={
                       <span className="inline-flex items-center gap-1 font-mono text-[12px] font-medium text-[var(--color-status-critical-fg)]">
                         <ShieldAlert className="h-3.5 w-3.5" />
@@ -394,7 +404,7 @@ export default function AdminDashboardPage() {
               label: 'Admin activity',
               content: (
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-                  <Card className="py-0 lg:col-span-2">
+                  <Card className="py-0 lg:col-span-2" elevation="primary">
                     <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5">
                       <div>
                         <h2 className="text-[14px] font-semibold tracking-tight text-foreground">

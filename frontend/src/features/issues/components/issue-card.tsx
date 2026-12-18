@@ -46,7 +46,7 @@ export function IssueCard({
     <article
       onClick={!href ? onClick : undefined}
       className={cn(
-        'mica-surface group relative flex h-full w-full flex-col justify-between rounded-lg p-4 text-left transition-[border-color,background-color] duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]',
+        'elevation-primary group relative flex h-full w-full flex-col justify-between rounded-lg p-4 text-left transition-[border-color,background-color] duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]',
         (onClick || href) && 'cursor-pointer',
         className
       )}

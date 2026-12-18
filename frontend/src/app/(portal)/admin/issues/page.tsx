@@ -234,6 +234,7 @@ function IssuesPageContent() {
   const {
     data: issuesPage,
     isLoading,
+    isFetching,
     isError,
     error,
   } = useQuery<{ data: AdminIssueRow[]; meta: IssuesPageMeta; counts?: IssueTabCounts }, Error>({
@@ -559,6 +560,7 @@ function IssuesPageContent() {
           }}
           showSortFilter
           buildings={buildings}
+          isBusy={isFetching}
         />
 
         {bulkError && (
@@ -594,7 +596,7 @@ function IssuesPageContent() {
           </div>
         )}
 
-        <div className="mt-5">
+        <div className="mt-5" aria-busy={isFetching || undefined}>
           {isLoading ? (
             viewMode === 'table' ? (
               <TableSkeleton rows={6} />
@@ -613,7 +615,11 @@ function IssuesPageContent() {
                   <Button type="button" variant="outline" size="sm" onClick={() => handleTabChange('all')}>
                     Show All Tickets
                   </Button>
-                ) : undefined
+                ) : (
+                  <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+                    Clear Filters
+                  </Button>
+                )
               }
             />
           ) : viewMode === 'cards' ? (
@@ -629,6 +635,7 @@ function IssuesPageContent() {
                 totalItems={paginatedIssues.total}
                 pageSize={25}
                 onPageChange={setCurrentPage}
+                isBusy={isFetching}
               />
             </div>
           ) : (
@@ -828,6 +835,7 @@ function IssuesPageContent() {
               totalItems={paginatedIssues.total}
               pageSize={25}
               onPageChange={setCurrentPage}
+              isBusy={isFetching}
             />
           </div>
           )}

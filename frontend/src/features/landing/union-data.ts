@@ -92,34 +92,49 @@ export const CLUB_DIRECTORY: ClubDirectoryItem[] = [
   },
 ];
 
-export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+import {
+  EASE_FLUENT,
+  MOTION_DISTANCE,
+  MOTION_DURATION,
+} from '@/lib/motion';
+
+export { EASE_FLUENT, MOTION_DISTANCE, MOTION_DURATION };
+
+/** Fluent 2 easing used by marketing reveals (matches `--ease-fluent`). */
+export const EASE_OUT = EASE_FLUENT;
 
 export const VIEWPORT_ONCE = { once: true, amount: 0.14 } as const;
 
 export const fadeUp = {
-  hidden: { opacity: 0, transform: 'translateY(18px)' },
+  hidden: { opacity: 0, transform: `translateY(${MOTION_DISTANCE.md}px)` },
   visible: {
     opacity: 1,
     transform: 'translateY(0px)',
-    transition: { duration: 0.62, ease: EASE_OUT },
+    transition: { duration: MOTION_DURATION.reveal, ease: EASE_OUT },
   },
 };
 
 export const editorialMedia = {
-  hidden: { opacity: 0, transform: 'translateY(18px) scale(0.975)' },
+  hidden: {
+    opacity: 0,
+    transform: `translateY(${MOTION_DISTANCE.md}px) scale(0.975)`,
+  },
   visible: {
     opacity: 1,
     transform: 'translateY(0px) scale(1)',
-    transition: { duration: 0.72, ease: EASE_OUT },
+    transition: { duration: MOTION_DURATION.reveal, ease: EASE_OUT },
   },
 };
 
 export const cardReveal = {
-  hidden: { opacity: 0, transform: 'translateY(16px) scale(0.97)' },
+  hidden: {
+    opacity: 0,
+    transform: `translateY(${MOTION_DISTANCE.md}px) scale(0.97)`,
+  },
   visible: {
     opacity: 1,
     transform: 'translateY(0px) scale(1)',
-    transition: { duration: 0.54, ease: EASE_OUT },
+    transition: { duration: MOTION_DURATION.reveal, ease: EASE_OUT },
   },
 };
 

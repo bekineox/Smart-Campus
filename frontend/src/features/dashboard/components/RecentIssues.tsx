@@ -95,6 +95,7 @@ export function RecentIssues({
   showDepartment = false,
   isLoading = false,
   headerAction,
+  emptyAction,
 }: {
   title: string;
   subtitle?: string;
@@ -105,9 +106,11 @@ export function RecentIssues({
   showDepartment?: boolean;
   isLoading?: boolean;
   headerAction?: ReactNode;
+  /** Primary action rendered inside the empty state. */
+  emptyAction: ReactNode;
 }) {
   return (
-    <Card className="py-0">
+    <Card className="py-0" elevation="primary">
       <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3.5">
         <div>
           <h2 className="text-[14px] font-semibold tracking-tight text-foreground">{title}</h2>
@@ -135,6 +138,7 @@ export function RecentIssues({
               icon={FileSearch}
               title="No issues to display"
               description={emptyMessage}
+              action={emptyAction}
             />
           </div>
         ) : (

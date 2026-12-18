@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Calendar, MapPin } from 'lucide-react';
 import { CAMPUS_ACTIVITIES } from '../activities-data';
-import { EASE_OUT, fadeUp, staggerContainer } from '../union-data';
+import { EASE_OUT, MOTION_DURATION, fadeUp, staggerContainer } from '../union-data';
 import { mergeActivitiesWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
 
 const DEFAULT_ACTIVITIES_HERO = {
@@ -47,7 +47,7 @@ export function ActivitiesHeroAndFeatured() {
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
-            transition={{ duration: 0.65, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.reveal, ease: EASE_OUT }}
             className="flex max-w-3xl flex-col gap-4"
           >
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[1.2px]">
@@ -93,7 +93,7 @@ export function ActivitiesHeroAndFeatured() {
             initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
             whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.55, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.reveal, ease: EASE_OUT }}
             className="lg:col-span-7"
           >
             <figure className="group overflow-hidden rounded-md border border-[#E6E2DA] bg-[#142438]">

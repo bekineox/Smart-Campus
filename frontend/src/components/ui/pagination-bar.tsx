@@ -12,6 +12,8 @@ interface PaginationBarProps {
   onPageChange: (nextPage: number) => void;
   itemLabel?: string;
   className?: string;
+  /** Marks the bar as updating while the next page/query is in flight. */
+  isBusy?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export function PaginationBar({
   onPageChange,
   itemLabel = 'issues',
   className,
+  isBusy = false,
 }: PaginationBarProps) {
   if (totalItems === 0 || totalPages <= 1) {
     return null;
@@ -36,6 +39,7 @@ export function PaginationBar({
 
   return (
     <div
+      aria-busy={isBusy || undefined}
       className={cn(
         'mica-surface flex flex-col gap-2.5 rounded-lg px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:py-2.5',
         className

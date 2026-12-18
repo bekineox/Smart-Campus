@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { Menu, Search, X } from 'lucide-react';
-import { EASE_OUT } from '@/features/landing/union-data';
+import { EASE_OUT, MOTION_DURATION } from '@/features/landing/union-data';
 import { NavDropdownMenu } from '@/features/landing/components/NavDropdownMenu';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 import {
@@ -415,7 +415,7 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   ? { opacity: 0 }
                   : { opacity: 0, transform: 'translateY(-4px)' }
               }
-              transition={{ duration: 0.16, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.fast, ease: EASE_OUT }}
               className="border-t border-[#38485D] bg-[#142438]/95 backdrop-blur-xl"
             >
               <div className="mx-auto max-w-7xl px-6 py-3.5 md:px-10">

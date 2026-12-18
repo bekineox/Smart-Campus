@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { EASE_OUT, VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { EASE_OUT, MOTION_DURATION, VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import type { PublicAdvisoryItem } from '@/features/landing/services-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
@@ -274,7 +274,7 @@ export function NewsDispatchesSection({ advisories }: NewsDispatchesSectionProps
                           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(4px)' }}
                           animate={{ opacity: 1, transform: 'translateY(0px)' }}
                           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(-3px)' }}
-                          transition={{ duration: 0.18, ease: EASE_OUT }}
+                          transition={{ duration: MOTION_DURATION.base, ease: EASE_OUT }}
                           className="mt-2 border-l-2 border-[#B98256] pl-3 text-[13px] leading-5 text-[#364B41]"
                         >
                           Published by AMU Student Union Council · Full guidelines and application links

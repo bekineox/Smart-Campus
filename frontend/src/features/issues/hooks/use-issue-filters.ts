@@ -89,7 +89,7 @@ export function useIssueFilters<T extends {
     clearFilters,
     filteredIssues: sortedAndFilteredIssues,
     hasActiveFilters: Array.from(searchParams.keys()).some(
-      (k) => k !== 'sortBy' && k !== 'view' && k !== 'runSheet'
+      (k) => !['sortBy', 'view', 'runSheet', 'voted'].includes(k)
     ),
   };
 }

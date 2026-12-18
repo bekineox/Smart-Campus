@@ -7,7 +7,7 @@ import { LandingHeader } from './components/LandingHeader';
 import { LandingFooter } from './components/LandingFooter';
 import { ScholarshipsDirectorySection } from './components/ScholarshipsDirectorySection';
 import { ScholarshipsAdvisorySection } from './components/ScholarshipsAdvisorySection';
-import { EASE_OUT } from './union-data';
+import { EASE_OUT, MOTION_DURATION } from './union-data';
 import { UnionContentProvider, useUnionBlock } from './useUnionContent';
 
 const DEFAULT_SCHOLARSHIPS_HERO = {
@@ -44,7 +44,7 @@ function ScholarshipsHeroSection() {
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
           animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          transition={{ duration: 0.65, ease: EASE_OUT }}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_OUT }}
           className="flex max-w-3xl flex-col gap-4"
         >
           <nav

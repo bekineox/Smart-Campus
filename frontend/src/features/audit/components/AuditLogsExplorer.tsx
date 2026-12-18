@@ -211,7 +211,7 @@ export function AuditLogsExplorer() {
     return params.toString();
   }, [currentPage, filterParamsObject]);
 
-  const { data, isLoading, isError, error } = useQuery<AuditLogsPagedResponse>({
+  const { data, isLoading, isError, error, refetch } = useQuery<AuditLogsPagedResponse>({
     queryKey: ['admin-audit-logs', queryString],
     queryFn: async () => {
       const res = await fetchWithAuth(`/api/audit-logs?${queryString}`);
@@ -509,7 +509,11 @@ export function AuditLogsExplorer() {
                 <Button variant="outline" size="sm" onClick={handleResetFilters}>
                   Clear Filters
                 </Button>
-              ) : undefined
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => void refetch()}>
+                  Refresh Logs
+                </Button>
+              )
             }
           />
         ) : (

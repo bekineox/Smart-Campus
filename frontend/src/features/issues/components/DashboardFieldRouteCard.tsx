@@ -120,6 +120,11 @@ export function DashboardFieldRouteCard({
             icon={RouteIcon}
             title="No active field stops"
             description="Assigned and in-progress tickets grouped by building will appear here."
+            action={
+              <ButtonLink href="/department/issues" variant="outline" size="sm">
+                Open Work Queue
+              </ButtonLink>
+            }
           />
         ) : (
           <div className="space-y-3">

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { downloadCsv, getCsvDateStamp, type CsvCell } from '@/lib/csv';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/feedback/empty-state';
@@ -259,6 +259,11 @@ export function DepartmentSlaScorecard({ rows, range }: DepartmentSlaScorecardPr
               icon={Building2}
               title="No department scorecard data"
               description="No departments or reported issues were found for this date window."
+              action={
+                <ButtonLink href="/admin/departments" variant="outline" size="sm">
+                  Manage Departments
+                </ButtonLink>
+              }
             />
           </div>
         ) : (

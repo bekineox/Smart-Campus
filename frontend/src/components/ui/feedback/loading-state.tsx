@@ -13,13 +13,16 @@ export function LoadingState({
 }: LoadingStateProps) {
   return (
     <div
+      role="status"
+      aria-busy="true"
+      aria-live="polite"
       className={cn(
         'mica-surface flex flex-col items-center justify-center rounded-lg px-6 py-14 text-center',
         className
       )}
       {...props}
     >
-      <Loader2 className="mb-3 h-6 w-6 animate-spin text-[var(--accent-signal)]" />
+      <Loader2 className="mb-3 h-6 w-6 animate-spin text-[var(--accent-signal)]" aria-hidden="true" />
       <p className="text-[13px] font-medium text-muted-foreground">{message}</p>
     </div>
   );

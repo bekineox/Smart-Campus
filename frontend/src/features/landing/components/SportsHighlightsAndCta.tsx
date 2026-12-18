@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Trophy } from 'lucide-react';
-import { EASE_OUT, fadeUp, staggerContainer } from '../union-data';
+import { EASE_OUT, MOTION_DURATION, fadeUp, staggerContainer } from '../union-data';
 import { useUnionBlock } from '../useUnionContent';
 
 const SPORTS_TRACKS = [
@@ -118,7 +118,7 @@ export function SportsHighlightsAndCta() {
               initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
               whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.reveal, ease: EASE_OUT }}
               className="grid grid-cols-2 gap-4 lg:col-span-7"
             >
               <div className="group aspect-[4/5] w-full overflow-hidden rounded-md border border-[#E6E2DA] bg-[#F4F0E8]">
@@ -205,7 +205,7 @@ export function SportsHighlightsAndCta() {
             initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
             whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
             viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.55, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.reveal, ease: EASE_OUT }}
             className="grid grid-cols-1 gap-6 lg:grid-cols-12"
           >
             <figure className="group relative aspect-[16/10] w-full overflow-hidden rounded-md border border-[#E6E2DA] bg-[#142438] lg:col-span-8">

@@ -193,6 +193,20 @@ export default function DepartmentsAdminPage() {
                 icon={Building2}
                 title="No departments found"
                 description="No departments are registered yet."
+                action={
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      const input = document.getElementById('deptName');
+                      input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      input?.focus();
+                    }}
+                  >
+                    <Plus className="mr-1.5 h-3.5 w-3.5" />
+                    Add Department
+                  </Button>
+                }
               />
             ) : (
               <div className="overflow-hidden rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">

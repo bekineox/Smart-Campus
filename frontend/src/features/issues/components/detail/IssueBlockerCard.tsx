@@ -64,7 +64,7 @@ export function IssueBlockerCard({
   };
 
   return (
-    <Card className="shadow-xs">
+    <Card className="shadow-xs" elevation="primary">
       <CardContent className="space-y-3.5 p-5">
         <div className="flex items-start justify-between gap-2">
           <div>

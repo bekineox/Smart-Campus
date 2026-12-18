@@ -19,7 +19,7 @@ import {
 import { EmptyState } from '@/components/ui/feedback/empty-state';
 import { ErrorState, InlineErrorAlert } from '@/components/ui/feedback/error-state';
 import { CardSkeletonList } from '@/components/ui/feedback/loading-state';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { AlertTriangle, PlusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IssueCard } from '@/features/issues/components/issue-card';
@@ -41,7 +41,8 @@ function AllIssuesPageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const votedOnly = searchParams.get('voted') === 'true';
+  const votedOnly =
+    searchParams.get('voted') === 'true' || pathname === '/student/saved-issues';
 
   const upvoteMutation = useUpvoteIssue();
 
@@ -58,6 +59,7 @@ function AllIssuesPageContent() {
   const {
     data: issuesPage,
     isLoading,
+    isFetching,
     isError,
     error,
     refetch,
@@ -161,22 +163,21 @@ function AllIssuesPageContent() {
 
   const handleQuickTab = (tab: QuickTab) => {
     setCurrentPage(1);
-    const params = new URLSearchParams(searchParams.toString());
     if (tab === 'supported') {
+      router.push('/student/saved-issues');
+      return;
+    }
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('voted');
+    if (tab === 'all') {
       params.delete('status');
-      params.set('voted', 'true');
+    } else if (tab === 'active') {
+      params.set('status', 'ACTIVE');
     } else {
-      params.delete('voted');
-      if (tab === 'all') {
-        params.delete('status');
-      } else if (tab === 'active') {
-        params.set('status', 'ACTIVE');
-      } else {
-        params.set('status', 'RESOLVED');
-      }
+      params.set('status', 'RESOLVED');
     }
     const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    router.push(qs ? `/student/issues?${qs}` : '/student/issues');
   };
 
   const quickTabs: Array<{ key: QuickTab; label: string; count?: number }> = [
@@ -278,6 +279,7 @@ function AllIssuesPageContent() {
           }}
           showSortFilter
           buildings={buildings}
+          isBusy={isFetching}
         />
 
         {upvoteMutation.isError && (
@@ -311,10 +313,31 @@ function AllIssuesPageContent() {
           <EmptyState
             icon={AlertTriangle}
             title="No matching issues"
-            description="No issues found matching your selected search query or filters."
+            description={
+              hasActiveFilters
+                ? 'No issues found matching your selected search query or filters.'
+                : votedOnly
+                ? 'You have not supported any issues yet. Support an issue to keep track of it here.'
+                : 'No issues found matching your selected search query or filters.'
+            }
+            action={
+              hasActiveFilters ? (
+                <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              ) : votedOnly ? (
+                <ButtonLink href="/student/issues" variant="outline" size="sm">
+                  Browse all issues
+                </ButtonLink>
+              ) : (
+                <ButtonLink href="/student/report-issue" size="sm">
+                  Report an Issue
+                </ButtonLink>
+              )
+            }
           />
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3" aria-busy={isFetching || undefined}>
             {finalFilteredIssues.map((issue) => (
               <IssueCard
                 key={issue.id}
@@ -334,6 +357,7 @@ function AllIssuesPageContent() {
               totalItems={meta.total}
               pageSize={meta.limit}
               onPageChange={setCurrentPage}
+              isBusy={isFetching}
             />
           </div>
         )}

@@ -448,6 +448,27 @@ export default function AdminDepartmentWorkloadPage() {
                           icon={CheckCircle2}
                           title="No issues in this view"
                           description={`No ${dept.name} tickets match this filter right now.`}
+                          action={
+                            activeTab !== 'all' ? (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setActiveTab('all')}
+                              >
+                                View All Tickets
+                              </Button>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => void refetch()}
+                              >
+                                Refresh Department
+                              </Button>
+                            )
+                          }
                         />
                       </div>
                     ) : (

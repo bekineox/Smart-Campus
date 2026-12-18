@@ -300,7 +300,7 @@ export default function DashboardPage() {
                   </section>
 
                   <div className="space-y-5">
-                    <Card className="py-0">
+                    <Card className="py-0" elevation="primary">
                       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
                         <div>
                           <h2 className="text-[14px] font-semibold text-foreground">
@@ -320,7 +320,7 @@ export default function DashboardPage() {
                           </div>
                         ) : (
                           <>
-                            <div className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg border border-border bg-muted/25">
+                            <div className="elevation-nested grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg">
                               <Link
                                 href="/student/issues?status=ACTIVE"
                                 className="p-3 transition-colors hover:bg-[var(--surface-hover)]"
@@ -365,7 +365,7 @@ export default function DashboardPage() {
                       </CardContent>
                     </Card>
 
-                    <Card className="py-0">
+                    <Card className="py-0" elevation="primary">
                       <div className="border-b border-border px-4 py-3.5">
                         <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
                           Recent Updates
@@ -465,6 +465,11 @@ export default function DashboardPage() {
                       issues={trendingIssues}
                       getRouteUrl={(id) => `/student/issues/${id}`}
                       isLoading={isLoading}
+                      emptyAction={
+                        <ButtonLink href="/student/issues?status=ACTIVE" variant="outline" size="sm">
+                          Browse Active Issues
+                        </ButtonLink>
+                      }
                       headerAction={
                         <Link
                           href="/student/issues?status=ACTIVE"

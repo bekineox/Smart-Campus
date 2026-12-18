@@ -294,6 +294,11 @@ export function DepartmentTeamWorkspace() {
                 icon={Users}
                 title="No technicians assigned to this department"
                 description="Ask a campus administrator to assign staff accounts to your department."
+                action={
+                  <ButtonLink href="/department/issues" size="sm">
+                    Go to Work Queue
+                  </ButtonLink>
+                }
               />
             ) : (
               <Card className="py-0 overflow-hidden">

@@ -642,6 +642,21 @@ export function PreventiveWorkspace({ portal }: PreventiveWorkspaceProps) {
                   icon={CalendarClock}
                   title="No preventive schedules configured yet"
                   description="Convert a chronic fault alert above or create a new schedule to track recurring facility checkups."
+                  action={
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setDialogError(null);
+                        setSelectedAlert(null);
+                        setEditingSchedule(null);
+                        setDialogOpen(true);
+                      }}
+                    >
+                      <Plus className="mr-1.5 h-3.5 w-3.5" />
+                      New PM Schedule
+                    </Button>
+                  }
                 />
               ) : (
                 <Card className="overflow-hidden py-0">

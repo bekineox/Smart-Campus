@@ -255,7 +255,7 @@ export function IssueActions({
 
   return (
     <>
-      <Card className="shadow-xs">
+      <Card className="shadow-xs" elevation="primary">
         <CardContent className="p-5">
         <div className="mb-3.5">
           <h2 className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground">

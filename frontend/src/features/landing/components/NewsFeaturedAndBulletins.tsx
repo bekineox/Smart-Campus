@@ -10,7 +10,7 @@ import {
   PublicAdvisoryItem,
   PublicOverviewResponse,
 } from '../services-data';
-import { EASE_OUT } from '../union-data';
+import { EASE_OUT, MOTION_DURATION } from '../union-data';
 import { mergeNewsWithCms, useUnionContent } from '../useUnionContent';
 
 function formatAdvisoryDate(iso: string): string {
@@ -63,7 +63,7 @@ export function NewsFeaturedAndBulletins() {
           initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
           whileInView={{ opacity: 1, transform: 'translateY(0px)' }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
+          transition={{ duration: MOTION_DURATION.reveal, ease: EASE_OUT }}
           className="group flex flex-col gap-4 lg:col-span-7"
         >
           <div className="overflow-hidden rounded-md border border-[#E6E2DA]">

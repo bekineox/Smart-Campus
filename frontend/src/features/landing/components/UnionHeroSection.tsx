@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { EASE_OUT, fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { EASE_OUT, MOTION_DURATION, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 function optimizeCloudinaryVideoUrl(rawUrl: string): string {
@@ -218,7 +218,7 @@ export function UnionHeroSection({
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(8px)' }}
           animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          transition={{ duration: 0.5, delay: 0.2, ease: EASE_OUT }}
+          transition={{ duration: MOTION_DURATION.reveal, delay: MOTION_DURATION.base, ease: EASE_OUT }}
           className="mt-10 grid grid-cols-2 divide-x divide-y divide-[#38485D] overflow-hidden rounded-lg border border-[#38485D] bg-[#0B1C30]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:grid-cols-4 sm:divide-y-0"
         >
           <div className="px-4 py-3">

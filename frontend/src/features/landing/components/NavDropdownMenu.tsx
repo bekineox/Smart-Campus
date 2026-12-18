@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
-import { EASE_OUT } from '@/features/landing/union-data';
+import { EASE_OUT, MOTION_DURATION } from '@/features/landing/union-data';
 
 export interface NavDropdownItem {
   label: string;
@@ -88,7 +88,7 @@ export function NavDropdownMenu({
                   ? { opacity: 0 }
                   : { opacity: 0, transform: 'scale(0.96) translateY(-4px)' }
               }
-              transition={{ duration: 0.15, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.fast, ease: EASE_OUT }}
               style={{ transformOrigin: 'top left' }}
               className="w-full rounded-lg border border-[#38485D] bg-[#142438]/92 p-1.5 text-[#F4F0E8] shadow-[0_16px_40px_rgba(11,28,48,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150"
             >

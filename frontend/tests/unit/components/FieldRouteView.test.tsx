@@ -115,6 +115,7 @@ describe('Building-Grouped Field Route components', () => {
         getHref={(id) => `/department/issues/${id}`}
         emptyTitle="Empty"
         emptyDescription="No issues"
+        emptyAction={<button type="button">Reset filters</button>}
       />
     );
 

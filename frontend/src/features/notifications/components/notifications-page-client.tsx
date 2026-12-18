@@ -383,6 +383,22 @@ export function NotificationsPageClient({ getIssueUrl }: NotificationsPageClient
                 ? 'Every notification has been read. Switch to All to review earlier updates.'
                 : 'No notifications right now. We will alert you when there are updates on campus issues.'
             }
+            action={
+              filter === 'unread' ? (
+                <Button type="button" variant="outline" size="sm" onClick={() => setFilter('all')}>
+                  View all notifications
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void queryClient.invalidateQueries({ queryKey: ['notifications'] })}
+                >
+                  Refresh notifications
+                </Button>
+              )
+            }
           />
         ) : (
           <div className="space-y-6">

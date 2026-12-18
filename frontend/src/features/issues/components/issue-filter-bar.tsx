@@ -49,6 +49,8 @@ interface IssueFilterBarProps {
   showAssignmentFilter?: boolean;
   showSortFilter?: boolean;
   buildings?: string[];
+  /** Marks the filter bar as updating while the filtered query is in flight. */
+  isBusy?: boolean;
 }
 
 export function IssueFilterBar({
@@ -60,6 +62,7 @@ export function IssueFilterBar({
   showAssignmentFilter = false,
   showSortFilter = false,
   buildings,
+  isBusy = false,
 }: IssueFilterBarProps) {
   const { allCategories } = useIssueCategories();
   const categoryOptions = [
@@ -107,7 +110,7 @@ export function IssueFilterBar({
   };
 
   return (
-    <div className="mica-surface space-y-3 rounded-lg p-3.5">
+    <div className="mica-surface space-y-3 rounded-lg p-3.5" aria-busy={isBusy || undefined}>
       <div className="relative">
         <Search className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input

@@ -522,6 +522,11 @@ export default function DepartmentDashboardPage() {
                       getRouteUrl={(id) => `/department/issues/${id}`}
                       showDepartment={false}
                       isLoading={isLoading}
+                      emptyAction={
+                        <ButtonLink href="/department/issues?status=ACTIVE" variant="outline" size="sm">
+                          Open Full Queue
+                        </ButtonLink>
+                      }
                       headerAction={
                         <Link
                           href="/department/issues?status=ACTIVE"
@@ -597,7 +602,7 @@ export default function DepartmentDashboardPage() {
                         }
                       />
                     ) : (
-                      <Card className="py-0">
+                      <Card className="py-0" elevation="primary">
                         <CardContent className="p-4 text-[13px] text-muted-foreground">
                           SLA-risk tickets assigned to you appear in the work queue. Ask your
                           department manager to reassign a lead or add helper crew.
@@ -618,7 +623,7 @@ export default function DepartmentDashboardPage() {
                         : 'space-y-5'
                     }
                   >
-                    <Card className="py-0">
+                    <Card className="py-0" elevation="primary">
                       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
                         <div>
                           <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
@@ -642,7 +647,7 @@ export default function DepartmentDashboardPage() {
                           </div>
                         ) : (
                           <>
-                            <div className="grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg border border-border bg-muted/25">
+                            <div className="elevation-nested grid grid-cols-2 divide-x divide-border overflow-hidden rounded-lg">
                               <div className="p-3">
                                 <p className="text-[12px] font-medium text-muted-foreground">
                                   Avg Resolution
@@ -710,7 +715,7 @@ export default function DepartmentDashboardPage() {
                     </Card>
 
                     {scoreboard.length > 0 && (
-                      <Card className="py-0">
+                      <Card className="py-0" elevation="primary">
                         <div className="flex items-center justify-between border-b border-border px-4 py-3">
                           <h2 className="text-[14px] font-semibold text-foreground">
                             Team Resolution Breakdown

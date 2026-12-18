@@ -28,6 +28,7 @@ import {
   Info,
   LifeBuoy,
   Sparkles,
+  Bookmark,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -322,6 +323,12 @@ const studentNavigation: PortalConfig = {
           href: '/student/issues',
           icon: List,
           shortcut: 'G then I',
+        },
+        {
+          label: 'Saved Issues',
+          href: '/student/saved-issues',
+          icon: Bookmark,
+          shortcut: 'G then S',
         },
       ],
     },

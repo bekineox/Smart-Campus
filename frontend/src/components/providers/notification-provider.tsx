@@ -12,6 +12,7 @@ import { useSession } from '@/components/providers/session-provider';
 import { Bell, X, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { fluentTransition } from '@/lib/motion';
 
 const StreamStatusContext = createContext<StreamConnectionState>('idle');
 
@@ -93,7 +94,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
               initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
               animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.97 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              transition={fluentTransition}
               onClick={() => handleToastClick(toast)}
               className="acrylic-surface group pointer-events-auto relative flex cursor-pointer items-start gap-3 overflow-hidden rounded-lg p-3.5 text-foreground transition-colors hover:border-[var(--border-hover)]"
             >

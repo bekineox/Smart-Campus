@@ -492,6 +492,17 @@ function AssignmentsContent() {
                 ? 'Zero active tickets are currently breaching their SLA targets.'
                 : 'No active reports match the current filter.'
             }
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void refetchIssues()}
+              >
+                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                Refresh Queue
+              </Button>
+            }
           />
         ) : (
           <div className="space-y-4">

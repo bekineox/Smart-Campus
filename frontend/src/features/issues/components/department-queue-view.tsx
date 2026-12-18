@@ -118,7 +118,7 @@ interface DepartmentQueueViewProps {
   getHref: (issueId: string) => string;
   emptyTitle: string;
   emptyDescription: string;
-  emptyAction?: React.ReactNode;
+  emptyAction: React.ReactNode;
   currentUserId?: string;
   canAssignStaff?: boolean;
   staffMembers?: StaffOption[];

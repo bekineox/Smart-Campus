@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CampusActivityItem } from '../activities-data';
-import { EASE_OUT } from '../union-data';
+import { EASE_OUT, MOTION_DURATION } from '../union-data';
 
 export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityItem }) {
   const reduceMotion = useReducedMotion();
@@ -51,7 +51,7 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
-            transition={{ duration: 0.65, ease: EASE_OUT }}
+            transition={{ duration: MOTION_DURATION.reveal, ease: EASE_OUT }}
             className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12"
           >
             <div className="flex flex-col gap-4 lg:col-span-8">

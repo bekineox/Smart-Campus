@@ -7,6 +7,7 @@ import { ArrowRight, Check, Users, X } from 'lucide-react';
 import {
   CLUB_DIRECTORY,
   EASE_OUT,
+  MOTION_DURATION,
   VIEWPORT_ONCE,
   cardReveal,
   fadeUp,
@@ -283,7 +284,7 @@ export function CommunityClubsSection() {
                   ? { opacity: 0 }
                   : { opacity: 0, transform: 'translateY(6px)' }
               }
-              transition={{ duration: 0.22, ease: EASE_OUT }}
+              transition={{ duration: MOTION_DURATION.base, ease: EASE_OUT }}
               className="mt-10 rounded-md border border-[#38485D] bg-[#0B1C30] p-6 md:p-8"
             >
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#38485D] pb-4">
