@@ -55,8 +55,8 @@ const DEFAULT_HOME_REPRESENTATION = {
 };
 
 interface RepresentationSectionProps {
-  openIssuesCount: number;
-  resolvedIssuesCount: number;
+  openIssuesCount: number | null;
+  resolvedIssuesCount: number | null;
 }
 
 const ADVOCACY_ROWS = [
@@ -166,7 +166,9 @@ export function RepresentationSection({
               {repBlock.eyebrow}
             </span>
             <span className="rounded-md border border-[#E6E2DA] bg-[#FEFCF8] px-2.5 py-1 font-mono text-[12px] font-medium tabular-nums text-[#364B41]">
-              {resolvedIssuesCount} resolved · {openIssuesCount} active Campus Care cases
+              {resolvedIssuesCount !== null && openIssuesCount !== null
+                ? `${resolvedIssuesCount} resolved · ${openIssuesCount} active Campus Care cases`
+                : '— resolved · — active Campus Care cases'}
             </span>
           </div>
 

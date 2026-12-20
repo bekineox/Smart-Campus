@@ -24,8 +24,8 @@ interface PublicOverviewApiResponse {
 }
 
 export function LandingPage() {
-  const [openIssuesCount, setOpenIssuesCount] = useState(12);
-  const [resolvedIssuesCount, setResolvedIssuesCount] = useState(48);
+  const [openIssuesCount, setOpenIssuesCount] = useState<number | null>(null);
+  const [resolvedIssuesCount, setResolvedIssuesCount] = useState<number | null>(null);
   const [liveAdvisories, setLiveAdvisories] = useState<PublicAdvisoryItem[]>([]);
 
   useEffect(() => {
