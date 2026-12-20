@@ -658,9 +658,18 @@ export class IssueService {
           });
         }
 
+        const updateDataWithClock: Record<string, unknown> = { ...issueFields };
+        if (
+          typeof issueFields.status === 'string' &&
+          issueFields.status !== existingIssue.status
+        ) {
+          updateDataWithClock.verificationStartedAt =
+            issueFields.status === 'VERIFICATION' ? new Date() : null;
+        }
+
         const issue = await tx.issue.update({
           where: { id },
-          data: issueFields as Prisma.IssueUpdateInput,
+          data: updateDataWithClock as Prisma.IssueUpdateInput,
           include: updateInclude,
         });
 
@@ -1735,7 +1744,12 @@ export class IssueService {
 
     const updated = await this.prisma.issue.update({
       where: { id },
-      data: { status: newStatus as IssueStatus },
+      data: {
+        status: newStatus as IssueStatus,
+        ...(newStatus !== issue.status
+          ? { verificationStartedAt: newStatus === 'VERIFICATION' ? new Date() : null }
+          : {}),
+      },
     });
 
     if (
@@ -1929,6 +1943,7 @@ export class IssueService {
         where: { id },
         data: {
           status: 'RESOLVED',
+          verificationStartedAt: null,
           rating: normalizedRating,
           resolutionFeedback: normalizedFeedback,
         },
@@ -1957,7 +1972,7 @@ export class IssueService {
     const cleanReason = reason!.trim();
     const updated = await this.prisma.issue.update({
       where: { id },
-      data: { status: 'IN_PROGRESS' },
+      data: { status: 'IN_PROGRESS', verificationStartedAt: null },
     });
 
     await this.prisma.comment.create({

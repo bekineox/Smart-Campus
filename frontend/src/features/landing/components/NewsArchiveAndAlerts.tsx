@@ -16,8 +16,6 @@ const DEFAULT_NEWS_ARCHIVE = {
 interface SubscriptionFeedback {
   email: string;
   message: string;
-  unsubscribeToken: string | null;
-  unsubscribed?: boolean;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,7 +28,6 @@ export function NewsArchiveAndAlerts() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [emailInput, setEmailInput] = useState('');
   const [isSubscribing, setIsSubscribing] = useState(false);
-  const [isUnsubscribing, setIsUnsubscribing] = useState(false);
   const [subscribeError, setSubscribeError] = useState<string | null>(null);
   const [subscription, setSubscription] = useState<SubscriptionFeedback | null>(null);
 
@@ -83,7 +80,6 @@ export function NewsArchiveAndAlerts() {
         email?: string;
         alreadySubscribed?: boolean;
         reactivated?: boolean;
-        unsubscribeToken?: string | null;
       };
 
       if (!res.ok) {
@@ -105,8 +101,6 @@ export function NewsArchiveAndAlerts() {
       setSubscription({
         email: resolvedEmail,
         message,
-        unsubscribeToken: payload.unsubscribeToken ?? null,
-        unsubscribed: false,
       });
       setEmailInput('');
     } catch (err) {
@@ -117,42 +111,6 @@ export function NewsArchiveAndAlerts() {
       );
     } finally {
       setIsSubscribing(false);
-    }
-  };
-
-  const handleUnsubscribe = async () => {
-    if (!subscription?.unsubscribeToken || isUnsubscribing) return;
-    setSubscribeError(null);
-    setIsUnsubscribing(true);
-
-    try {
-      const res = await fetch('/api/public/newsletter/unsubscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: subscription.unsubscribeToken }),
-      });
-
-      const payload = (await res.json().catch(() => ({}))) as { message?: string };
-      if (!res.ok) {
-        throw new Error(payload.message || 'Unable to unsubscribe right now.');
-      }
-
-      setSubscription((prev) =>
-        prev
-          ? {
-              ...prev,
-              message: `Unsubscribed ${prev.email} from the weekly AMU Student Union Dispatch.`,
-              unsubscribeToken: null,
-              unsubscribed: true,
-            }
-          : null,
-      );
-    } catch (err) {
-      setSubscribeError(
-        err instanceof Error ? err.message : 'Unable to unsubscribe right now.',
-      );
-    } finally {
-      setIsUnsubscribing(false);
     }
   };
 
@@ -373,16 +331,6 @@ export function NewsArchiveAndAlerts() {
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{subscription.message}</span>
                 </span>
-                {subscription.unsubscribeToken && !subscription.unsubscribed && (
-                  <button
-                    type="button"
-                    disabled={isUnsubscribing}
-                    onClick={handleUnsubscribe}
-                    className="text-[12px] font-medium text-[#B98256] underline underline-offset-4 hover:text-white cursor-pointer disabled:opacity-60"
-                  >
-                    {isUnsubscribing ? 'Unsubscribing...' : 'Unsubscribe'}
-                  </button>
-                )}
               </div>
             )}
 

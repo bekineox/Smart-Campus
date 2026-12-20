@@ -54,6 +54,102 @@ describe('Admin & Preventive Modules', () => {
     expect(policy.highHours).toBe(DEFAULT_SLA_POLICY.highHours);
   });
 
+  it('measures verification auto-close age from verificationStartedAt instead of updatedAt', async () => {
+    const now = new Date('2026-12-21T12:00:00.000Z');
+    const started125hAgo = new Date(now.getTime() - 125 * 60 * 60 * 1000);
+    const updated10hAgo = new Date(now.getTime() - 10 * 60 * 60 * 1000);
+    const started50hAgo = new Date(now.getTime() - 50 * 60 * 60 * 1000);
+    const issueUpdate = jest.fn().mockResolvedValue({});
+    const createNotification = jest.fn().mockResolvedValue(null);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        SlaPolicyService,
+        {
+          provide: PrismaService,
+          useValue: {
+            slaPolicy: {
+              findUnique: jest.fn().mockResolvedValue(null),
+              upsert: jest.fn().mockResolvedValue({}),
+            },
+            issue: {
+              findMany: jest.fn().mockResolvedValue([
+                {
+                  id: 'issue-autoclose',
+                  title: 'Leaky pipe',
+                  status: 'VERIFICATION',
+                  priority: 'MEDIUM',
+                  createdAt: started125hAgo,
+                  // Simulates updatedAt bumped by reminder sweep or comment
+                  updatedAt: updated10hAgo,
+                  escalatedAt: updated10hAgo,
+                  escalationCount: 0,
+                  verificationStartedAt: started125hAgo,
+                  assignedDepartmentId: 'd-water',
+                  authorId: 'student-1',
+                },
+                {
+                  id: 'issue-remind',
+                  title: 'Broken fan',
+                  status: 'VERIFICATION',
+                  priority: 'LOW',
+                  createdAt: started50hAgo,
+                  updatedAt: started50hAgo,
+                  escalatedAt: null,
+                  escalationCount: 0,
+                  // Legacy row without verificationStartedAt should be backfilled on remind
+                  verificationStartedAt: null,
+                  assignedDepartmentId: 'd-elec',
+                  authorId: 'student-2',
+                },
+              ]),
+            },
+            $transaction: jest.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+              cb({ issue: { update: issueUpdate } }),
+            ),
+          },
+        },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+        { provide: NotificationsService, useValue: { createNotification } },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(SlaPolicyService);
+    const summary = await service.runWatchdogSweep(
+      {
+        id: 'admin-1',
+        email: 'admin@amu.edu.et',
+        name: 'Admin',
+        role: 'ADMIN',
+      },
+      undefined,
+      now,
+    );
+
+    expect(summary.verificationAutoClosedCount).toBe(1);
+    expect(summary.autoClosedIssueIds).toEqual(['issue-autoclose']);
+    expect(summary.verificationRemindedCount).toBe(1);
+
+    expect(issueUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'issue-autoclose' },
+        data: expect.objectContaining({
+          status: 'RESOLVED',
+          verificationStartedAt: null,
+        }),
+      }),
+    );
+    expect(issueUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'issue-remind' },
+        data: {
+          escalatedAt: now,
+          verificationStartedAt: started50hAgo,
+        },
+      }),
+    );
+  });
+
   it('denies preventive maintenance access to non-manager staff and students', async () => {
     const moduleRef = await Test.createTestingModule({
       providers: [

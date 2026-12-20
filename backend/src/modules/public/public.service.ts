@@ -567,7 +567,6 @@ export class PublicService {
               email: existing.email,
               status: 'SUBSCRIBED',
               alreadySubscribed: true,
-              unsubscribeToken: existing.unsubscribeToken,
             };
           }
 
@@ -588,7 +587,6 @@ export class PublicService {
             status: 'SUBSCRIBED',
             alreadySubscribed: false,
             reactivated: true,
-            unsubscribeToken: reactivated.unsubscribeToken,
           };
         }
 
@@ -606,7 +604,6 @@ export class PublicService {
           email: created.email,
           status: 'SUBSCRIBED',
           alreadySubscribed: false,
-          unsubscribeToken: created.unsubscribeToken,
         };
       }
 

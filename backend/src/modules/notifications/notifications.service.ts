@@ -49,7 +49,7 @@ export class NotificationsService {
 
   async notifyAdmins(message: string, issueId?: string) {
     const admins = await this.prisma.user.findMany({
-      where: { role: 'ADMIN' },
+      where: { role: 'ADMIN', isActive: true },
       select: { id: true },
     });
 
@@ -76,6 +76,7 @@ export class NotificationsService {
         role: 'STAFF',
         departmentId,
         isManager: true,
+        isActive: true,
       },
       select: { id: true },
     });

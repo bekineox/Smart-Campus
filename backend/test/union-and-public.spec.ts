@@ -280,6 +280,7 @@ describe('UnionCms & Public Modules', () => {
     ).rejects.toThrow(BadRequestException);
 
     // Newsletter subscription: new, duplicate active, reactivation, and unsubscribe
+    // None of the public intake responses should leak unsubscribeToken
     const newSub = await service.submitUnionIntake({
       kind: 'newsletter-subscribe',
       email: 'STUDENT@AMU.EDU.ET',
@@ -290,8 +291,8 @@ describe('UnionCms & Public Modules', () => {
       email: 'student@amu.edu.et',
       status: 'SUBSCRIBED',
       alreadySubscribed: false,
-      unsubscribeToken: 'tok-new-1234567890',
     });
+    expect(newSub).not.toHaveProperty('unsubscribeToken');
 
     const dupSub = await service.submitUnionIntake({
       kind: 'newsletter-subscribe',
@@ -302,8 +303,8 @@ describe('UnionCms & Public Modules', () => {
       email: 'student@amu.edu.et',
       status: 'SUBSCRIBED',
       alreadySubscribed: true,
-      unsubscribeToken: 'tok-active-1234567890',
     });
+    expect(dupSub).not.toHaveProperty('unsubscribeToken');
 
     const reactivatedSub = await service.submitUnionIntake({
       kind: 'newsletter-subscribe',
@@ -315,8 +316,8 @@ describe('UnionCms & Public Modules', () => {
       status: 'SUBSCRIBED',
       alreadySubscribed: false,
       reactivated: true,
-      unsubscribeToken: 'tok-reactivated-123456',
     });
+    expect(reactivatedSub).not.toHaveProperty('unsubscribeToken');
 
     const unsub = await service.unsubscribeNewsletter('tok-active-1234567890');
     expect(unsub).toEqual({

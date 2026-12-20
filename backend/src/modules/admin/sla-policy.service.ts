@@ -177,6 +177,7 @@ export class SlaPolicyService {
         updatedAt: true,
         escalatedAt: true,
         escalationCount: true,
+        verificationStartedAt: true,
         assignedDepartmentId: true,
         authorId: true,
       },
@@ -191,7 +192,8 @@ export class SlaPolicyService {
         issue.escalatedAt !== null && issue.escalatedAt.getTime() >= cooldownCutoffMs;
 
       if (issue.status === 'VERIFICATION') {
-        const verificationAgeHours = (nowMs - issue.updatedAt.getTime()) / (60 * 60 * 1000);
+        const verificationAnchor = issue.verificationStartedAt ?? issue.updatedAt;
+        const verificationAgeHours = (nowMs - verificationAnchor.getTime()) / (60 * 60 * 1000);
 
         if (
           policy.autoCloseVerificationHours > 0 &&
@@ -241,6 +243,7 @@ export class SlaPolicyService {
           where: { id: issue.id },
           data: {
             status: 'RESOLVED',
+            verificationStartedAt: null,
             resolutionFeedback: `Auto-closed after ${policy.autoCloseVerificationHours}h verification window elapsed without dispute.`,
           },
         });
@@ -250,7 +253,10 @@ export class SlaPolicyService {
       for (const issue of verificationToRemind) {
         await tx.issue.update({
           where: { id: issue.id },
-          data: { escalatedAt: now },
+          data: {
+            escalatedAt: now,
+            verificationStartedAt: issue.verificationStartedAt ?? issue.updatedAt,
+          },
         });
         remindedIssueIds.push(issue.id);
       }

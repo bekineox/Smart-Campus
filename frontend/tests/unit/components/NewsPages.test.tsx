@@ -32,7 +32,6 @@ beforeEach(() => {
             email: body.email ?? 'dawit.kebede@amu.edu.et',
             status: 'SUBSCRIBED',
             alreadySubscribed: false,
-            unsubscribeToken: 'tok-1234567890abcdef',
           }),
           { status: 201, headers: { 'Content-Type': 'application/json' } }
         )
@@ -124,7 +123,7 @@ describe('NewsPage (/news)', () => {
       screen.getByRole('alert')
     ).toHaveTextContent(/Please enter a valid university or personal email address\./i);
 
-    // Persists valid email via POST /api/public/union-intake and supports 1-click unsubscribe
+    // Persists valid email via POST /api/public/union-intake without exposing unsubscribe controls
     fireEvent.change(screen.getByLabelText(/University email address/i), {
       target: { value: 'Dawit.Kebede@amu.edu.et' },
     });
@@ -148,20 +147,7 @@ describe('NewsPage (/news)', () => {
       })
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /^Unsubscribe$/i }));
-    await waitFor(() => {
-      expect(
-        screen.getByText(/Unsubscribed dawit\.kebede@amu\.edu\.et from the weekly AMU Student Union Dispatch\./i)
-      ).toBeInTheDocument();
-    });
-
-    expect(mockFetch).toHaveBeenCalledWith(
-      '/api/public/newsletter/unsubscribe',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ token: 'tok-1234567890abcdef' }),
-      })
-    );
+    expect(screen.queryByRole('button', { name: /^Unsubscribe$/i })).not.toBeInTheDocument();
   });
 });
 

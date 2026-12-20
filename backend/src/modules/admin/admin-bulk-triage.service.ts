@@ -162,6 +162,30 @@ export class AdminBulkTriageService {
             },
           });
         }
+
+        const enteringVerificationIds =
+          validated.status === 'VERIFICATION'
+            ? statusChangedIssues.map((issue) => issue.id)
+            : [];
+        const leavingVerificationIds =
+          validated.status !== 'VERIFICATION'
+            ? statusChangedIssues
+                .filter((issue) => issue.status === 'VERIFICATION')
+                .map((issue) => issue.id)
+            : [];
+
+        if (enteringVerificationIds.length > 0) {
+          await tx.issue.updateMany({
+            where: { id: { in: enteringVerificationIds } },
+            data: { verificationStartedAt: new Date() },
+          });
+        }
+        if (leavingVerificationIds.length > 0) {
+          await tx.issue.updateMany({
+            where: { id: { in: leavingVerificationIds } },
+            data: { verificationStartedAt: null },
+          });
+        }
       } else if (validated.assignedDepartmentId) {
         const reassignedSet = new Set(reassignedDepartmentIds);
         const nonReportedSameDeptIds = nonReportedIds.filter((id) => !reassignedSet.has(id));

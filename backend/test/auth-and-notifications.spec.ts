@@ -51,6 +51,42 @@ describe('Auth & Notifications NestJS modules', () => {
     expect(createMock).not.toHaveBeenCalled();
   });
 
+  it('filters out inactive accounts in notifyAdmins and notifyDepartmentManagers', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        NotificationsService,
+        NotificationPreferencesService,
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+        {
+          provide: PrismaService,
+          useValue: {
+            user: { findMany },
+            notification: { createManyAndReturn: jest.fn().mockResolvedValue([]) },
+          },
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(NotificationsService);
+    await service.notifyAdmins('Admin alert', 'issue-1');
+    expect(findMany).toHaveBeenCalledWith({
+      where: { role: 'ADMIN', isActive: true },
+      select: { id: true },
+    });
+
+    await service.notifyDepartmentManagers('dept-1', 'Manager alert', 'issue-1');
+    expect(findMany).toHaveBeenCalledWith({
+      where: {
+        role: 'STAFF',
+        departmentId: 'dept-1',
+        isManager: true,
+        isActive: true,
+      },
+      select: { id: true },
+    });
+  });
+
   it('rejects login when user does not exist', async () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
