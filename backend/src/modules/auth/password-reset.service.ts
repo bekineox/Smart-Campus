@@ -137,39 +137,11 @@ export class PasswordResetService {
 
   async hasUserConfiguredPassword(userId: string): Promise<boolean> {
     try {
-      const logs = await this.prisma.auditLog.findMany({
-        where: {
-          targetType: 'User',
-          targetId: userId,
-          action: {
-            in: [
-              'auth.google.account_created',
-              'auth.password_set',
-              'auth.password_changed',
-              'auth.password_reset',
-            ],
-          },
-        },
-        select: { action: true },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { hasPassword: true },
       });
-
-      if (!Array.isArray(logs) || logs.length === 0) {
-        return true;
-      }
-
-      const hasGoogleCreation = logs.some((l) => l.action === 'auth.google.account_created');
-      if (!hasGoogleCreation) {
-        return true;
-      }
-
-      return logs.some(
-        (l) =>
-          l.action === 'auth.password_set' ||
-          l.action === 'auth.password_changed' ||
-          l.action === 'auth.password_reset',
-      );
+      return user?.hasPassword ?? true;
     } catch {
       return true;
     }

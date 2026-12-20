@@ -292,6 +292,7 @@ export class AuthService {
           name,
           password: hashedPassword,
           role: 'STUDENT',
+          hasPassword: false,
         },
         include: { department: true },
       });
@@ -312,9 +313,7 @@ export class AuthService {
     await this.tokenService.recordLoginHistorySafely(user.id, ipAddress, userAgent);
 
     const tokens = await this.tokenService.generateTokenPair(user, ipAddress, userAgent);
-    const hasPassword = createdNewAccount
-      ? false
-      : await this.passwordResetService.hasUserConfiguredPassword(user.id);
+    const hasPassword = createdNewAccount ? false : user.hasPassword;
 
     this.tokenService.setAuthCookies(res, tokens, req);
     return {
@@ -510,7 +509,7 @@ export class AuthService {
       throw new NotFoundException('User not found');
     }
 
-    const userHasPassword = await this.passwordResetService.hasUserConfiguredPassword(user.id);
+    const userHasPassword = fullUser.hasPassword;
     if (userHasPassword) {
       if (!currentPassword) {
         throw new BadRequestException('Missing passwords');
@@ -526,6 +525,7 @@ export class AuthService {
       where: { id: user.id },
       data: {
         password: hashedPassword,
+        hasPassword: true,
         tokenVersion: { increment: 1 },
         refreshTokens: {
           updateMany: {
@@ -627,6 +627,7 @@ export class AuthService {
       where: { id: verifiedUser.id },
       data: {
         password: hashedPassword,
+        hasPassword: true,
         tokenVersion: { increment: 1 },
         refreshTokens: {
           updateMany: {
@@ -664,11 +665,12 @@ export class AuthService {
           isManager: true,
           availability: true,
           specialty: true,
+          hasPassword: true,
           department: { select: { id: true, name: true } },
         },
       });
       const baseUser = dbUser ?? user;
-      const hasPassword = await this.passwordResetService.hasUserConfiguredPassword(user.id);
+      const hasPassword = dbUser?.hasPassword ?? true;
       if (baseUser.role === 'STUDENT') {
         const [savedZones, notificationPreferences] = await Promise.all([
           this.buildingWatchService.getStudentSavedZones(user.id),

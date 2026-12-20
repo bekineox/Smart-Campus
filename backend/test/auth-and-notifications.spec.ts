@@ -32,9 +32,9 @@ describe('Auth & Notifications NestJS modules', () => {
         {
           provide: PrismaService,
           useValue: {
-            auditLog: {
-              findFirst: jest.fn().mockResolvedValue({
-                metadata: { verificationReminders: false },
+            user: {
+              findUnique: jest.fn().mockResolvedValue({
+                notificationPreferences: { verificationReminders: false },
               }),
             },
             notification: {
@@ -48,8 +48,9 @@ describe('Auth & Notifications NestJS modules', () => {
     const service = moduleRef.get(NotificationsService);
     const res = await service.createNotification(
       'user-1',
-      'Verification Reminder: Issue marked as fixed',
+      'Issue marked as fixed',
       'issue-1',
+      'VERIFICATION',
     );
 
     expect(res).toBeNull();
@@ -90,6 +91,22 @@ describe('Auth & Notifications NestJS modules', () => {
       },
       select: { id: true },
     });
+  });
+
+  it('reads hasPassword directly from User column instead of scanning AuditLog', async () => {
+    const findUnique = jest.fn().mockResolvedValue({ hasPassword: false });
+    const auditFindMany = jest.fn();
+    const resetService = new PasswordResetService({
+      user: { findUnique },
+      auditLog: { findMany: auditFindMany },
+    } as never);
+
+    await expect(resetService.hasUserConfiguredPassword('google-user-1')).resolves.toBe(false);
+    expect(findUnique).toHaveBeenCalledWith({
+      where: { id: 'google-user-1' },
+      select: { hasPassword: true },
+    });
+    expect(auditFindMany).not.toHaveBeenCalled();
   });
 
   it('fans out cross-instance notifications and typing events via PgPubSubService while ignoring self-origin', () => {

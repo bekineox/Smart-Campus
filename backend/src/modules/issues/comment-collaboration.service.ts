@@ -206,7 +206,9 @@ export class CommentCollaborationService {
     const sendOnce = (userId: string | null | undefined, message: string) => {
       if (!userId || notifiedUserIds.has(userId)) return;
       notifiedUserIds.add(userId);
-      tasks.push(this.notifications.createNotification(userId, message, issue.id));
+      tasks.push(
+        this.notifications.createNotification(userId, message, issue.id, 'COMMENT_MENTION'),
+      );
     };
 
     for (const target of mentionedUsers) {
@@ -228,7 +230,12 @@ export class CommentCollaborationService {
       );
       if (managerCandidates.length === 0 && issue.assignedDepartmentId) {
         tasks.push(
-          this.notifications.notifyDepartmentManagers(issue.assignedDepartmentId, internalMsg, issue.id),
+          this.notifications.notifyDepartmentManagers(
+            issue.assignedDepartmentId,
+            internalMsg,
+            issue.id,
+            'COMMENT_MENTION',
+          ),
         );
       }
     } else {

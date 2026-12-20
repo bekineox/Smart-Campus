@@ -134,6 +134,7 @@ export class AdvisoriesService {
               data: recipients.map((recipient) => ({
                 userId: recipient.id,
                 message: notifText,
+                category: 'BUILDING_WATCH',
               })),
             })
           : [];

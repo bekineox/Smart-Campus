@@ -6,6 +6,7 @@ import {
   OnModuleInit,
   Optional,
 } from '@nestjs/common';
+import type { NotificationCategory } from '@prisma/client';
 import type { Request } from 'express';
 import { Subject } from 'rxjs';
 import type { AuthenticatedUser } from '@smart-campus/shared';
@@ -21,6 +22,7 @@ export interface NotificationPayload {
   id: string;
   userId: string;
   message: string;
+  category?: NotificationCategory;
   read: boolean;
   issueId?: string | null;
   createdAt: string | Date;
@@ -64,21 +66,32 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     this.pubSub?.publish(PG_NOTIFY_CHANNELS.NOTIFICATIONS, payload);
   }
 
-  async createNotification(userId: string, message: string, issueId?: string) {
-    const prefs = await this.preferencesService.getPreferences(userId);
-    const category = this.preferencesService.classifyCategory(message);
-    if (prefs[category] === false) {
-      return null;
+  async createNotification(
+    userId: string,
+    message: string,
+    issueId?: string,
+    category: NotificationCategory = 'ISSUE_STATUS',
+  ) {
+    const prefKey = this.preferencesService.getPreferenceKeyForCategory(category);
+    if (prefKey) {
+      const prefs = await this.preferencesService.getPreferences(userId);
+      if (prefs[prefKey] === false) {
+        return null;
+      }
     }
 
     const notification = await this.prisma.notification.create({
-      data: { userId, message, issueId },
+      data: { userId, message, issueId, category },
     });
     this.emitCreated(notification);
     return notification;
   }
 
-  async notifyAdmins(message: string, issueId?: string) {
+  async notifyAdmins(
+    message: string,
+    issueId?: string,
+    category: NotificationCategory = 'ISSUE_STATUS',
+  ) {
     const admins = await this.prisma.user.findMany({
       where: { role: 'ADMIN', isActive: true },
       select: { id: true },
@@ -91,6 +104,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         userId: admin.id,
         message,
         issueId,
+        category,
       })),
     });
 
@@ -101,7 +115,12 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     return created;
   }
 
-  async notifyDepartmentManagers(departmentId: string, message: string, issueId?: string) {
+  async notifyDepartmentManagers(
+    departmentId: string,
+    message: string,
+    issueId?: string,
+    category: NotificationCategory = 'ISSUE_STATUS',
+  ) {
     const managers = await this.prisma.user.findMany({
       where: {
         role: 'STAFF',
@@ -119,6 +138,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         userId: manager.id,
         message,
         issueId,
+        category,
       })),
     });
 
@@ -255,6 +275,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       data: users.map((recipient) => ({
         userId: recipient.id,
         message,
+        category: 'ANNOUNCEMENT',
       })),
     });
 

@@ -21,8 +21,10 @@ model User {
   isManager        Boolean           @default(false)
   availability     StaffAvailability @default(AVAILABLE)
   specialty        String?
-  savedZones       String[]          @default([])
-  tokenVersion     Int               @default(0)
+  savedZones              String[]          @default([])
+  hasPassword             Boolean           @default(true)
+  notificationPreferences Json?
+  tokenVersion            Int               @default(0)
   comments         Comment[]
   auditLogs        AuditLog[]        @relation("AuditActor")
   assignedIssues   Issue[]           @relation("AssignedStaff")
@@ -115,6 +117,8 @@ model Issue {
   impacts               IssueImpact[]
   upvotes               Upvote[]
   helpers               IssueHelper[]
+
+  @@index([latitude, longitude])
 }
 
 model IssueHelper {
@@ -165,13 +169,17 @@ model Upvote {
 }
 
 model Notification {
-  id        String   @id @default(uuid())
+  id        String               @id @default(uuid())
   userId    String
   message   String
-  read      Boolean  @default(false)
-  createdAt DateTime @default(now())
+  category  NotificationCategory @default(ISSUE_STATUS)
+  read      Boolean              @default(false)
+  createdAt DateTime             @default(now())
   issueId   String?
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+  @@index([userId, category, createdAt])
 }
 
 model RefreshToken {
@@ -580,6 +588,14 @@ model UnionNewsletterSubscriber {
   updatedAt        DateTime  @updatedAt
 
   @@index([status, createdAt])
+}
+
+enum NotificationCategory {
+  ISSUE_STATUS
+  COMMENT_MENTION
+  BUILDING_WATCH
+  VERIFICATION
+  ANNOUNCEMENT
 }
 
 enum AdvisoryAudience {

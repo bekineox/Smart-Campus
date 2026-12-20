@@ -292,7 +292,12 @@ export class AdminBulkTriageService {
           const statusMessage = getBulkStatusMessage(validated.status!, issue.title);
           if (statusMessage && issue.authorId) {
             await this.notifications
-              .createNotification(issue.authorId, statusMessage, issue.id)
+              .createNotification(
+                issue.authorId,
+                statusMessage,
+                issue.id,
+                validated.status === 'VERIFICATION' ? 'VERIFICATION' : 'ISSUE_STATUS',
+              )
               .catch(() => undefined);
           }
         }),

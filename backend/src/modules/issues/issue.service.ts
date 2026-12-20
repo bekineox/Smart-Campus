@@ -1040,7 +1040,12 @@ export class IssueService {
         } else if (sanitizedData.status === 'REJECTED') message = 'Your report has been rejected.';
 
         if (message) {
-          await this.notifications.createNotification(updatedIssue.authorId, message, issueId);
+          await this.notifications.createNotification(
+            updatedIssue.authorId,
+            message,
+            issueId,
+            sanitizedData.status === 'VERIFICATION' ? 'VERIFICATION' : 'ISSUE_STATUS',
+          );
         }
       }
 
@@ -1789,6 +1794,7 @@ export class IssueService {
         issue.authorId,
         'Your report has been marked as fixed. Please verify.',
         id,
+        'VERIFICATION',
       );
     } else if (newStatus === 'IN_PROGRESS') {
       await this.notifications.createNotification(

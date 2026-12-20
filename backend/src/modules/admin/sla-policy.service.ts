@@ -297,6 +297,7 @@ export class SlaPolicyService {
           issue.authorId,
           `Verification Reminder: "${issue.title}" has been fixed by Facilities. Please verify or reopen if unresolved.`,
           issue.id,
+          'VERIFICATION',
         )
         .catch(() => undefined);
     }

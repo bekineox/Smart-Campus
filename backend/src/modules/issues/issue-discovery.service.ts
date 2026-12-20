@@ -57,6 +57,22 @@ interface TypingEntry {
   expiresAt: number;
 }
 
+function buildBoundingBox(
+  latitude: number | undefined,
+  longitude: number | undefined,
+  radiusMeters: number,
+): Prisma.IssueWhereInput | null {
+  if (latitude === undefined || longitude === undefined) return null;
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  const latDelta = radiusMeters / 111_320;
+  const cosLat = Math.max(Math.cos((latitude * Math.PI) / 180), 0.01);
+  const lngDelta = radiusMeters / (111_320 * cosLat);
+  return {
+    latitude: { gte: latitude - latDelta, lte: latitude + latDelta },
+    longitude: { gte: longitude - lngDelta, lte: longitude + lngDelta },
+  };
+}
+
 function normalizeText(value: string) {
   return value
     .toLowerCase()
@@ -214,6 +230,8 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
 
     const locationTerms = Array.from(locationTermSet).slice(0, 8);
     const titleTerms = Array.from(new Set(tokenize(title))).slice(0, 5);
+    const descriptionTerms = Array.from(new Set(tokenize(description))).slice(0, 5);
+    const duplicateBbox = buildBoundingBox(latitude, longitude, 260);
     const targetedClauses: Prisma.IssueWhereInput[] = [
       ...locationTerms.map((term) => ({
         location: { contains: term, mode: 'insensitive' as const },
@@ -221,6 +239,10 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
       ...titleTerms.map((term) => ({
         title: { contains: term, mode: 'insensitive' as const },
       })),
+      ...descriptionTerms.map((term) => ({
+        description: { contains: term, mode: 'insensitive' as const },
+      })),
+      ...(duplicateBbox ? [duplicateBbox] : []),
     ];
 
     const [recentCandidates, targetedCandidates] = await Promise.all([
@@ -385,6 +407,14 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
       upvotes: { where: { userId: user.id }, select: { id: true } },
     } as const;
 
+    const locationBbox = buildBoundingBox(latitude, longitude, 60);
+    const targetedLocationClauses: Prisma.IssueWhereInput[] = [
+      ...searchTerms.map((term) => ({
+        location: { contains: term, mode: 'insensitive' as const },
+      })),
+      ...(locationBbox ? [locationBbox] : []),
+    ];
+
     const [recentCandidates, targetedCandidates] = await Promise.all([
       this.prisma.issue.findMany({
         where: scopedWhere,
@@ -392,15 +422,13 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
         orderBy: { createdAt: 'desc' },
         take: 200,
       }),
-      searchTerms.length > 0
+      targetedLocationClauses.length > 0
         ? this.prisma.issue.findMany({
             where: {
               AND: [
                 scopedWhere,
                 {
-                  OR: searchTerms.map((term) => ({
-                    location: { contains: term, mode: 'insensitive' as const },
-                  })),
+                  OR: targetedLocationClauses,
                 },
               ],
             },
