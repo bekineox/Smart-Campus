@@ -119,7 +119,7 @@ export function StudioVideoField({
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Uploads directly to Cloudinary and streams your original video file cleanly without quality recompression. Keeps your Section Photo above as the instant poster on slow connections.
+        Uploads your original video cleanly to Cloudinary. The public Hero renders your Section Photo immediately on first load, then streams across 3 quality divisions (Medium, Normal, Original) selectable by visitors.
       </p>
 
       <input

@@ -87,6 +87,7 @@ describe('Public pages live CMS wiring', () => {
   });
 
   it('renders looping muted hero background video with poster fallback when videoUrl is saved in Union Studio', async () => {
+    localStorage.clear();
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) => {
@@ -140,7 +141,7 @@ describe('Public pages live CMS wiring', () => {
     expect(videoEl).toBeTruthy();
     expect(videoEl).toHaveAttribute(
       'src',
-      'https://res.cloudinary.com/demo/video/upload/smart-campus/union/campus-tour.mp4'
+      'https://res.cloudinary.com/demo/video/upload/w_1600,c_limit,f_auto,q_auto:good,vc_auto/smart-campus/union/campus-tour.mp4'
     );
     expect(videoEl).toHaveAttribute('poster', '/images/union/hero-campus.jpg');
     expect(videoEl).toHaveClass('opacity-0');
@@ -155,6 +156,28 @@ describe('Public pages live CMS wiring', () => {
       fireEvent.playing(videoEl);
     }
     expect(videoEl).toHaveClass('opacity-100');
+
+    // 3-division video quality selector: Medium -> Normal -> Original
+    fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
+    expect(container.querySelector('video')).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/video/upload/w_960,c_limit,f_auto,q_auto:eco,vc_auto/smart-campus/union/campus-tour.mp4'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Original' }));
+    expect(container.querySelector('video')).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/video/upload/smart-campus/union/campus-tour.mp4'
+    );
+
+    // If the configured hero image fails, fall back first to Cloudinary video poster, then local campus image
+    fireEvent.error(posterImg);
+    expect(posterImg).toHaveAttribute(
+      'src',
+      'https://res.cloudinary.com/demo/video/upload/so_0,f_jpg,q_auto:good,w_1920/smart-campus/union/campus-tour.jpg'
+    );
+    fireEvent.error(posterImg);
+    expect(posterImg).toHaveAttribute('src', '/images/union/about-hero.jpg');
   });
 
   it('renders live executive cabinet portraits uploaded in Union Studio on About Us', async () => {
