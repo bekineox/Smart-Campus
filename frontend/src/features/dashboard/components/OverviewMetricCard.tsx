@@ -19,49 +19,63 @@ export function OverviewMetricCard({
   const cardContent = (
     <Card
       className={cn(
-        'group h-full py-0 transition-[border-color,background-color] duration-150',
-        isFeatured && 'border-[var(--accent-signal)]/25',
-        metric.href ? 'cursor-pointer hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]' : ''
+        'group h-full py-0 transition-all duration-150',
+        isFeatured && 'hero-kpi-card',
+        metric.href
+          ? isFeatured
+            ? 'cursor-pointer hover:opacity-95'
+            : 'cursor-pointer hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]'
+          : ''
       )}
     >
-      <CardContent className="flex h-full flex-col justify-between p-4">
+      <CardContent className="flex h-full flex-col justify-between p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <p
                 className={cn(
-                  'text-[12px] font-medium text-muted-foreground',
-                  metric.href && 'group-hover:text-foreground transition-colors'
+                  'text-[12.5px] font-medium transition-colors',
+                  isFeatured
+                    ? 'opacity-75'
+                    : 'text-muted-foreground group-hover:text-foreground'
                 )}
               >
                 {metric.label}
               </p>
               {metric.href && (
                 <ArrowUpRight
-                  className="h-3.5 w-3.5 text-muted-foreground/60 opacity-0 transition-opacity group-hover:opacity-100"
+                  className={cn(
+                    'h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100',
+                    isFeatured ? 'text-current/70' : 'text-muted-foreground/60'
+                  )}
                   aria-hidden="true"
                 />
               )}
             </div>
           </div>
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/70">
-            <Icon className={cn('h-3.5 w-3.5', isFeatured ? 'text-[var(--accent-signal)]' : metric.color)} aria-hidden="true" />
+          <div
+            className={cn(
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+              isFeatured ? 'bg-white/10 dark:bg-black/10' : 'bg-secondary'
+            )}
+          >
+            <Icon className={cn('h-4 w-4', isFeatured ? 'text-current' : metric.color)} aria-hidden="true" />
           </div>
         </div>
 
-        <div className="mt-3">
+        <div className="mt-4">
           {isLoading ? (
             <div className="space-y-2">
-              <div className="h-7 w-16 animate-pulse rounded bg-muted" />
-              <div className="h-3 w-28 animate-pulse rounded bg-muted" />
+              <div className={cn('h-8 w-16 animate-pulse rounded-lg', isFeatured ? 'bg-current/15' : 'bg-muted')} />
+              <div className={cn('h-3 w-28 animate-pulse rounded', isFeatured ? 'bg-current/15' : 'bg-muted')} />
             </div>
           ) : (
             <>
-              <p className="font-mono text-[26px] font-semibold leading-none tracking-tight tabular-nums text-foreground">
+              <p className="text-[30px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
                 {metric.value}
               </p>
               {metric.subtitle && (
-                <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
+                <p className={cn('mt-2 text-[12px] leading-relaxed', isFeatured ? 'opacity-65' : 'text-muted-foreground')}>
                   {metric.subtitle}
                 </p>
               )}

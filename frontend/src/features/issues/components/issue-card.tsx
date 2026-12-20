@@ -46,7 +46,7 @@ export function IssueCard({
     <article
       onClick={!href ? onClick : undefined}
       className={cn(
-        'elevation-primary group relative flex h-full w-full flex-col justify-between rounded-lg p-4 text-left transition-[border-color,background-color] duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]',
+        'elevation-primary group relative flex h-full w-full flex-col justify-between rounded-[20px] p-4 sm:p-5 text-left transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]',
         (onClick || href) && 'cursor-pointer',
         className
       )}
@@ -54,7 +54,7 @@ export function IssueCard({
       {href && (
         <Link
           href={href}
-          className="absolute inset-0 z-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="absolute inset-0 z-0 rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           aria-label={`View details for ${issue.title}`}
         />
       )}
@@ -140,10 +140,10 @@ export function IssueCard({
               aria-label={hasUpvoted ? 'Remove support vote' : 'Add support vote'}
               aria-pressed={hasUpvoted}
               className={cn(
-                'relative z-10 inline-flex h-7 items-center gap-1.5 rounded-md border px-2 font-mono text-[12px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                'relative z-10 inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 hasUpvoted
-                  ? 'border-[var(--accent-signal)]/35 bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]'
-                  : 'border-border bg-background text-muted-foreground hover:border-[var(--border-hover)] hover:bg-secondary hover:text-foreground'
+                  ? 'border-transparent bg-primary text-primary-foreground'
+                  : 'border-border bg-secondary/70 text-muted-foreground hover:border-[var(--border-hover)] hover:bg-secondary hover:text-foreground'
               )}
             >
               <ThumbsUp className={cn('h-3 w-3', hasUpvoted && 'fill-current')} />

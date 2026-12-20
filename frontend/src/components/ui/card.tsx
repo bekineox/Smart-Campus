@@ -21,9 +21,9 @@ function Card({
       data-size={size}
       data-elevation={elevation}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-lg border border-border bg-card py-(--card-spacing) text-sm text-card-foreground shadow-[inset_0_1px_0_var(--specular-edge)] transition-[border-color,background-color] duration-150 [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg",
+        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-[22px] border border-[var(--elevation-primary-border)] bg-card py-(--card-spacing) text-sm text-card-foreground shadow-[var(--elevation-primary-shadow)] transition-[border-color,background-color,box-shadow] duration-150 [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(4)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[22px] *:[img:last-child]:rounded-b-[22px]",
         elevation === "primary" && "elevation-primary",
-        elevation === "nested" && "elevation-nested",
+        elevation === "nested" && "elevation-nested rounded-[16px]",
         className
       )}
       {...props}

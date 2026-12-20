@@ -179,12 +179,7 @@ export default function AdminDashboardPage() {
       <PageContainer>
         <PageHeader>
           <div>
-            <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
-              University Operations Center
-            </p>
-            <PageHeaderHeading className="mt-1">
-              Executive Operations Dashboard
-            </PageHeaderHeading>
+            <PageHeaderHeading>Operations</PageHeaderHeading>
             <PageHeaderDescription>
               Real-time campus maintenance volume, SLA health, and departmental accountability.
             </PageHeaderDescription>
@@ -221,16 +216,16 @@ export default function AdminDashboardPage() {
               label: 'Overview',
               content: (
                 <div className="space-y-5">
-                  {/* Unified Border-Grid Issue Lifecycle Strip */}
+                  {/* Clean Issue Lifecycle Strip */}
                   <section
                     aria-label="Campus issue lifecycle breakdown"
-                    className="mica-surface grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-lg sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0"
+                    className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
                   >
                     {lifecycleStages.map((stage) => (
                       <Link
                         key={stage.label}
                         href={stage.href}
-                        className="group block px-4 py-3 transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                        className="elevation-primary group block rounded-[18px] px-4 py-3.5 transition-all duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
                           <span
@@ -239,7 +234,7 @@ export default function AdminDashboardPage() {
                           />
                           {stage.label}
                         </div>
-                        <p className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-foreground">
+                        <p className="mt-2 text-[22px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-foreground">
                           {isLoading ? '—' : stage.value}
                         </p>
                       </Link>
@@ -248,21 +243,21 @@ export default function AdminDashboardPage() {
 
                   {/* Monthly Volume & Resolution Telemetry */}
                   <Card className="py-0" elevation="primary">
-                    <div className="flex flex-col gap-2.5 border-b border-border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-2.5 px-5 pt-5 pb-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <h2 className="text-[14px] font-semibold tracking-tight text-foreground">
+                        <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
                           Resolution &amp; Volume Telemetry
                         </h2>
-                        <p className="mt-0.5 font-mono text-[12px] text-muted-foreground tabular-nums">
+                        <p className="mt-0.5 text-[12.5px] text-muted-foreground tabular-nums">
                           {dashboard.resolutionRate}% resolved · {dashboard.assignmentRate}% assigned · avg {avgResolutionLabel}
                         </p>
                       </div>
-                      <div className="inline-flex h-7 items-center gap-1.5 self-start rounded-md border border-border bg-secondary/70 px-2.5 font-mono text-[12px] font-medium text-muted-foreground">
+                      <div className="inline-flex h-7.5 items-center gap-1.5 self-start rounded-full bg-secondary px-3 text-[12px] font-medium text-muted-foreground">
                         <Clock3 className="h-3 w-3" aria-hidden="true" />
                         Last 8 months
                       </div>
                     </div>
-                    <CardContent className="p-4">
+                    <CardContent className="px-5 pt-1 pb-5">
                       <TrendChart data={dashboard.trend} />
                     </CardContent>
                   </Card>
@@ -311,9 +306,9 @@ export default function AdminDashboardPage() {
                                     <span className="font-semibold text-foreground">{count}</span> ({pct}%)
                                   </span>
                                 </div>
-                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
+                                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-secondary">
                                   <div
-                                    className="h-full rounded-full bg-[var(--accent-signal)] transition-all"
+                                    className="h-full rounded-full bg-primary transition-all"
                                     style={{ width: `${pct}%` }}
                                   />
                                 </div>

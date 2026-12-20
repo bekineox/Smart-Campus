@@ -498,29 +498,20 @@ function NavLink({
         href={item.href}
         title={collapsed ? item.label : undefined}
         className={cn(
-          'group touch-target relative flex items-center gap-2.5 rounded-md transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          nested ? 'py-[5.5px]' : 'py-[7px]',
-          collapsed ? 'justify-center px-0' : 'px-2.5',
+          'group touch-target relative flex items-center gap-2.5 rounded-full transition-[background-color,color] duration-150 ease-[var(--ease-fluent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          nested ? 'py-[6px]' : 'py-[8px]',
+          collapsed ? 'justify-center px-0' : 'px-3',
           active
-            ? 'bg-foreground/[0.06] font-semibold text-foreground'
+            ? 'bg-primary font-semibold text-primary-foreground shadow-[0_1px_2px_rgba(17,17,16,0.14)]'
             : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-item-hover)] hover:text-foreground',
         )}
         aria-current={active ? 'page' : undefined}
       >
-      {/* Windows 11 Fluent 2 signature 3px vertical accent indicator pill */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'absolute top-1/2 left-0 w-[3px] -translate-y-1/2 rounded-full bg-[var(--accent-signal)] transition-[opacity,transform] duration-150 ease-[var(--ease-fluent)]',
-          active ? 'h-4 scale-y-100 opacity-100' : 'h-3 scale-y-50 opacity-0',
-        )}
-      />
-
       <Icon
         className={cn(
           'h-4 w-4 shrink-0 transition-colors duration-150',
           active
-            ? 'text-[var(--accent-signal)]'
+            ? 'text-primary-foreground'
             : 'text-muted-foreground group-hover:text-foreground',
         )}
       />
@@ -566,7 +557,7 @@ export function MobileMenuTrigger() {
   return (
     <button
       onClick={() => setMobileOpen(true)}
-      className="touch-icon flex h-8 w-8 items-center justify-center rounded-md text-foreground transition-colors hover:bg-[var(--sidebar-item-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+      className="floating-pill touch-icon flex h-9.5 w-9.5 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
       aria-label="Open navigation menu"
     >
       <Menu className="h-4 w-4" />

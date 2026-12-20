@@ -35,27 +35,25 @@ const TONE_STYLES: Record<
   { section: string; icon: string; eyebrow: string }
 > = {
   critical: {
-    section:
-      'border-[var(--color-status-critical-border)] bg-[var(--color-status-critical)]/50 dark:bg-rose-500/[0.08]',
+    section: 'elevation-primary border-[var(--color-status-critical-border)]',
     icon:
-      'border border-[var(--color-status-critical-border)] bg-[var(--color-status-critical)] text-[var(--color-status-critical-fg)]',
+      'bg-[var(--color-status-critical)] text-[var(--color-status-critical-fg)]',
     eyebrow: 'text-[var(--color-status-critical-fg)]',
   },
   warning: {
-    section: 'border-amber-500/35 bg-amber-500/[0.06] dark:bg-amber-500/[0.08]',
-    icon: 'border border-amber-500/25 bg-amber-500/15 text-amber-700 dark:text-amber-300',
-    eyebrow: 'text-amber-800 dark:text-amber-300',
+    section: 'elevation-primary border-amber-500/25',
+    icon: 'bg-amber-500/12 text-amber-700 dark:text-amber-300',
+    eyebrow: 'text-amber-700 dark:text-amber-300',
   },
   accent: {
-    section: 'border-[var(--accent-signal)]/30 bg-[var(--accent-signal-soft)]',
-    icon: 'border border-[var(--accent-signal)]/25 bg-[var(--accent-signal)]/15 text-[var(--accent-signal-foreground)]',
-    eyebrow: 'text-[var(--accent-signal-foreground)]',
+    section: 'elevation-primary',
+    icon: 'bg-primary text-primary-foreground',
+    eyebrow: 'text-muted-foreground',
   },
   clear: {
-    section:
-      'border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)]/60 dark:bg-emerald-500/[0.08]',
+    section: 'elevation-primary',
     icon:
-      'border border-[var(--color-status-resolved-border)] bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]',
+      'bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]',
     eyebrow: 'text-[var(--color-status-resolved-fg)]',
   },
 };
@@ -132,16 +130,16 @@ export function NextActionHero({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'rounded-xl border p-4 shadow-[inset_0_1px_0_var(--specular-edge)] sm:p-5',
+        'rounded-[22px] p-4 sm:p-5',
         styles.section,
         className
       )}
     >
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
+        <div className="flex min-w-0 items-start gap-3.5">
           <div
             className={cn(
-              'mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+              'mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full',
               styles.icon
             )}
             aria-hidden="true"
@@ -152,7 +150,7 @@ export function NextActionHero({
           <div className="min-w-0 flex-1 space-y-1">
             <p
               className={cn(
-                'font-mono text-[12px] font-semibold uppercase tracking-wider',
+                'text-[11.5px] font-semibold uppercase tracking-wider',
                 styles.eyebrow
               )}
             >

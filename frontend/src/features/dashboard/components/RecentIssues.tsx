@@ -27,7 +27,7 @@ export function RecentIssueRow({
   return (
     <article
       className={cn(
-        'group relative flex items-start gap-3 px-4 py-3 transition-colors duration-150',
+        'group relative flex items-start gap-3.5 px-5 py-3.5 transition-colors duration-150',
         isInteractive ? 'hover:bg-[var(--surface-hover)] focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset' : ''
       )}
     >
@@ -111,10 +111,10 @@ export function RecentIssues({
 }) {
   return (
     <Card className="py-0" elevation="primary">
-      <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3.5">
+      <div className="flex items-start justify-between gap-3 border-b border-border/70 px-5 py-4">
         <div>
-          <h2 className="text-[14px] font-semibold tracking-tight text-foreground">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-[12px] text-muted-foreground">{subtitle}</p>}
+          <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-[12.5px] text-muted-foreground">{subtitle}</p>}
         </div>
         {headerAction && <div className="shrink-0">{headerAction}</div>}
       </div>

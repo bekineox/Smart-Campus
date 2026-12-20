@@ -18,7 +18,7 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        'mx-auto w-full space-y-5 p-4 sm:p-6',
+        'mx-auto w-full space-y-6 px-4 pt-3 pb-10 sm:px-6 lg:px-8',
         SIZE_CLASSES[size],
         className
       )}

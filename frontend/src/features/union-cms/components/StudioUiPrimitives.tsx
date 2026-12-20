@@ -76,7 +76,7 @@ export function StudioAutoRefreshControl({
   return (
     <div
       className={cn(
-        'inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-muted/45 px-2 py-1 text-xs',
+        'floating-pill inline-flex flex-wrap items-center gap-1 rounded-full px-2 py-1 text-xs',
         className,
       )}
     >
@@ -86,10 +86,10 @@ export function StudioAutoRefreshControl({
         aria-label={autoRefresh.enabled ? 'Disable auto-refresh' : 'Enable auto-refresh'}
         onClick={autoRefresh.toggleEnabled}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           active
-            ? 'bg-muted/40 text-primary'
-            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            ? 'bg-secondary text-foreground'
+            : 'text-muted-foreground hover:bg-secondary/70 hover:text-foreground',
         )}
       >
         <span
@@ -97,7 +97,7 @@ export function StudioAutoRefreshControl({
           className={cn(
             'h-1.5 w-1.5 rounded-full',
             active
-              ? 'bg-primary animate-pulse'
+              ? 'bg-emerald-500 animate-pulse'
               : autoRefresh.isPaused && autoRefresh.enabled
                 ? 'bg-amber-500'
                 : 'bg-muted-foreground/50',
@@ -115,7 +115,7 @@ export function StudioAutoRefreshControl({
           onChange={(e) =>
             autoRefresh.setIntervalMs(Number(e.target.value) as StudioRefreshIntervalMs)
           }
-          className="h-6 rounded-md border border-border/70 bg-background px-1.5 text-[12px] font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+          className="h-6.5 rounded-full border border-border bg-secondary/50 px-2 text-[11.5px] font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
         >
           {STUDIO_REFRESH_INTERVALS.map((opt) => (
             <option key={opt.value} value={String(opt.value)}>
@@ -131,10 +131,10 @@ export function StudioAutoRefreshControl({
         disabled={autoRefresh.isRefreshing}
         aria-label="Refresh studio data"
         title="Refresh now"
-        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-foreground transition-colors hover:bg-background disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <RefreshCw
-          className={cn('h-3 w-3 text-primary', autoRefresh.isRefreshing && 'animate-spin')}
+          className={cn('h-3 w-3 text-foreground', autoRefresh.isRefreshing && 'animate-spin')}
           aria-hidden="true"
         />
         <span className="hidden sm:inline">
@@ -145,7 +145,7 @@ export function StudioAutoRefreshControl({
       {syncedLabel && (
         <span
           suppressHydrationWarning
-          className="hidden border-l border-border/80 pl-2 text-[12px] tabular-nums text-muted-foreground md:inline"
+          className="hidden border-l border-border/80 pr-1.5 pl-2 text-[11.5px] tabular-nums text-muted-foreground md:inline"
         >
           {syncedLabel}
         </span>
@@ -166,15 +166,11 @@ export function StudioWorkspaceNav({
   const pathname = usePathname() || '';
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-border bg-card px-3 py-2 shadow-xs">
-      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-2.5 py-1 text-[12px] font-semibold tracking-wide text-secondary-foreground sm:inline-flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-          Union Studio
-        </span>
+    <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="floating-pill flex min-w-0 items-center gap-1 overflow-x-auto rounded-full p-1">
         <nav
           aria-label="Union Studio sections"
-          className="flex items-center gap-1"
+          className="flex items-center gap-0.5"
         >
           {STUDIO_NAV_LINKS.map((item) => {
             const Icon = item.icon;
@@ -187,10 +183,10 @@ export function StudioWorkspaceNav({
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
                     ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                 )}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -207,7 +203,7 @@ export function StudioWorkspaceNav({
           href={publicHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-primary/25 bg-muted/40 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="floating-pill inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span>{publicLabel}</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -266,9 +262,9 @@ export function StudioEmptyState({
   return (
     <div
       role="status"
-      className="mt-3 flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/15 px-4 py-8 text-center"
+      className="mt-3 flex flex-col items-center justify-center rounded-[20px] border border-dashed border-border bg-secondary/40 px-4 py-8 text-center"
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/40 text-primary">
+      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-card text-foreground shadow-xs">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </div>
       <p className="mt-3 text-sm font-semibold text-foreground">{title}</p>
@@ -298,7 +294,7 @@ export function StudioSegmentedFilter<T extends string>({
       role="group"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex w-full items-center gap-1 rounded-lg border border-border/70 bg-muted/60 p-1',
+        'inline-flex w-full items-center gap-1 rounded-full bg-muted/85 p-1 shadow-[inset_0_1px_2px_rgba(17,17,16,0.04)]',
         className,
       )}
     >
@@ -311,9 +307,9 @@ export function StudioSegmentedFilter<T extends string>({
             aria-pressed={selected}
             onClick={() => onChange(opt.key)}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               selected
-                ? 'bg-card text-foreground shadow-xs font-semibold'
+                ? 'bg-card text-foreground shadow-[0_1px_2px_rgba(17,17,16,0.08)] font-semibold'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -321,10 +317,10 @@ export function StudioSegmentedFilter<T extends string>({
             {opt.count !== undefined && (
               <span
                 className={cn(
-                  'rounded px-1.5 py-0.2 text-[12px] tabular-nums',
+                  'rounded-full px-1.5 py-0.2 text-[11px] font-semibold tabular-nums',
                   selected
-                    ? 'bg-primary/10 text-primary'
-                    : 'bg-background/60 text-muted-foreground',
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-card/70 text-muted-foreground',
                 )}
               >
                 {opt.count}
@@ -663,7 +659,7 @@ export function StudioSearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-8 bg-background pr-7 pl-8 text-xs"
+        className="h-9 rounded-full bg-card pr-8 pl-8.5 text-[12.5px]"
       />
       {value && (
         <button

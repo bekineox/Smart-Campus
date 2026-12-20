@@ -9,7 +9,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 border-b border-border pb-4 md:flex-row md:items-center md:justify-between',
+        'flex flex-col gap-3 pb-1 md:flex-row md:items-end md:justify-between',
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ export function PageHeaderHeading({
 }: React.ComponentProps<'h1'>) {
   return (
     <h1
-      className={cn('text-[22px] leading-tight font-semibold tracking-tight text-foreground', className)}
+      className={cn('text-[30px] leading-[1.12] font-semibold tracking-[-0.03em] text-foreground sm:text-[34px]', className)}
       {...props}
     >
       {children}
@@ -41,7 +41,7 @@ export function PageHeaderDescription({
 }: React.ComponentProps<'p'>) {
   return (
     <p
-      className={cn('mt-1 text-[13px] text-muted-foreground', className)}
+      className={cn('mt-1.5 text-[13.5px] text-muted-foreground', className)}
       {...props}
     >
       {children}

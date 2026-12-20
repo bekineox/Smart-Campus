@@ -25,14 +25,14 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'mica-surface elevation-primary architectural-grid relative flex flex-col items-center justify-center rounded-lg px-6 py-14 text-center',
+        'mica-surface relative flex flex-col items-center justify-center rounded-[22px] px-6 py-14 text-center',
         className
       )}
       {...props}
     >
       {Icon && (
-        <div className="mb-3.5 flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card shadow-[inset_0_1px_0_var(--specular-edge)]">
-          <Icon className="h-4 w-4 text-muted-foreground" />
+        <div className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+          <Icon className="h-5 w-5" />
         </div>
       )}
       <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>

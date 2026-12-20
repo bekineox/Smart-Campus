@@ -62,45 +62,39 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label={isStudent ? 'Student portal mobile navigation' : 'Staff portal mobile navigation'}
-      className="mobile-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-popover/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(9,9,13,0.08)] backdrop-blur-xl backdrop-saturate-150 md:hidden print:hidden"
+      className="mobile-tab-bar fixed inset-x-3 bottom-3 z-40 rounded-full border border-border bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_8px_28px_rgba(17,17,16,0.14)] backdrop-blur-xl md:hidden print:hidden"
     >
       <ul role="list" className="flex items-stretch">
         {tabs.map((tab) => {
           const active = isRouteActive(pathname, tab.href, tab.exact);
           const Icon = tab.icon;
           return (
-            <li key={tab.href} className="min-w-0 flex-1">
+            <li key={tab.href} className="min-w-0 flex-1 py-1.5">
               <Link
                 href={tab.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative flex h-14 w-full flex-col items-center justify-center gap-1 px-1 text-[12px] font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  'relative flex h-11 w-full flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                   active
-                    ? 'text-primary'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 h-0.5 w-8 rounded-full bg-primary"
-                  />
-                )}
-                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{tab.label}</span>
               </Link>
             </li>
           );
         })}
         {isStaff && (
-          <li className="min-w-0 flex-1">
+          <li className="min-w-0 flex-1 py-1.5">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="flex h-14 w-full flex-col items-center justify-center gap-1 px-1 text-[12px] font-medium leading-none text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="flex h-11 w-full flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-medium leading-none text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               aria-label="Open more staff navigation"
             >
-              <Menu className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <Menu className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
               <span>More</span>
             </button>
           </li>

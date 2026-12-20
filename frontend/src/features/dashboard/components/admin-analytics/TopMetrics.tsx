@@ -41,25 +41,39 @@ export function TopMetrics({ stats }: { stats: AnalyticsStats }) {
   ];
 
   return (
-    <div className="mica-surface grid grid-cols-1 divide-y divide-border overflow-hidden rounded-lg sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
-      {items.map((item) => {
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      {items.map((item, idx) => {
         const Icon = item.icon;
+        const isHero = idx === 0;
         return (
           <Link
             key={item.label}
             href={item.href}
-            className="group block p-4 transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className={`group block rounded-[22px] p-5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              isHero
+                ? 'hero-kpi-card hover:opacity-95'
+                : 'elevation-primary hover:bg-[var(--surface-hover)]'
+            }`}
           >
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[12px] font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+              <p
+                className={`text-[12.5px] font-medium transition-colors ${
+                  isHero ? 'opacity-75' : 'text-muted-foreground group-hover:text-foreground'
+                }`}
+              >
                 {item.label}
               </p>
-              <Icon className={`h-3.5 w-3.5 shrink-0 ${item.color}`} aria-hidden="true" />
+              <Icon
+                className={`h-4 w-4 shrink-0 ${isHero ? 'opacity-70' : item.color}`}
+                aria-hidden="true"
+              />
             </div>
-            <p className="mt-2 font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">
+            <p className="mt-3 text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
               {item.value}
             </p>
-            <p className="mt-1.5 text-[12px] text-muted-foreground">{item.detail}</p>
+            <p className={`mt-2 text-[12px] ${isHero ? 'opacity-65' : 'text-muted-foreground'}`}>
+              {item.detail}
+            </p>
           </Link>
         );
       })}

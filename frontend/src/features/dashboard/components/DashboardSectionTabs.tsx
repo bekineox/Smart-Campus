@@ -73,11 +73,11 @@ export function DashboardSectionTabs({
   const panelDomId = (id: string) => `${baseId}-panel-${id}`;
 
   return (
-    <div className={cn('space-y-4', className)}>
+    <div className={cn('space-y-5', className)}>
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-1"
+        className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full bg-muted/85 p-1 shadow-[inset_0_1px_2px_rgba(17,17,16,0.04)]"
       >
         {tabs.map((tab, index) => {
           const isActive = tab.id === activeTab.id;
@@ -96,20 +96,20 @@ export function DashboardSectionTabs({
               onClick={() => setActiveId(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={cn(
-                'touch-target inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'touch-target inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 isActive
-                  ? 'border-border bg-card text-foreground shadow-[inset_0_1px_0_var(--specular-edge)]'
-                  : 'border-transparent text-muted-foreground hover:bg-[var(--surface-hover)] hover:text-foreground'
+                  ? 'bg-card text-foreground shadow-[0_1px_2px_rgba(17,17,16,0.08)] font-semibold'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               <span>{tab.label}</span>
               {tab.badge !== undefined && tab.badge !== null && (
                 <span
                   className={cn(
-                    'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[12px] font-semibold leading-none tabular-nums',
+                    'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums',
                     isActive
-                      ? 'bg-[var(--accent-signal-soft)] text-[var(--accent-signal-foreground)]'
-                      : 'bg-secondary text-muted-foreground'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-card/70 text-muted-foreground'
                   )}
                 >
                   {tab.badge}

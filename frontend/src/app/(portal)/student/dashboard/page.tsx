@@ -94,12 +94,7 @@ export default function DashboardPage() {
       <PageContainer>
         <PageHeader>
           <div>
-            <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
-              Student Portal
-            </p>
-            <PageHeaderHeading className="mt-1">
-              Campus Issue Tracker
-            </PageHeaderHeading>
+            <PageHeaderHeading>Campus Hub</PageHeaderHeading>
             <PageHeaderDescription>
               Submit facility requests, endorse high-impact campus priorities, and follow resolution progress.
             </PageHeaderDescription>
@@ -353,9 +348,9 @@ export default function DashboardPage() {
                                   {campusResolutionPct}%
                                 </span>
                               </div>
-                              <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+                              <div className="h-2 overflow-hidden rounded-full bg-secondary">
                                 <div
-                                  className="h-full rounded-full bg-[var(--accent-signal)] transition-all"
+                                  className="h-full rounded-full bg-primary transition-all"
                                   style={{ width: `${campusResolutionPct}%` }}
                                 />
                               </div>

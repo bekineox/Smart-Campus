@@ -20,17 +20,19 @@ export interface KpiStripItem {
 
 function MiniSparkline({
   values,
-  color = 'var(--accent-signal)',
+  color = 'currentColor',
+  isHero = false,
 }: {
   values: number[];
   color?: string;
+  isHero?: boolean;
 }) {
   if (values.length < 2) return null;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const range = Math.max(1, max - min);
   const w = 56;
-  const h = 20;
+  const h = 22;
 
   const points = values
     .map((val, idx) => {
@@ -50,8 +52,9 @@ function MiniSparkline({
     >
       <polyline
         fill="none"
-        stroke={color}
-        strokeWidth="1.5"
+        stroke={isHero ? 'currentColor' : color}
+        strokeOpacity={isHero ? 0.6 : 0.8}
+        strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
         points={points}
@@ -83,32 +86,48 @@ export function KpiStrip({
   return (
     <div
       className={cn(
-        'grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-[inset_0_1px_0_var(--specular-edge)]',
+        'grid grid-cols-2 gap-3 sm:gap-4',
         columnsClassName,
         className
       )}
     >
       {items.map((item, index) => {
         const Icon = item.icon;
+        const isHero = index === 0;
         const hideOnMobile = index >= mobileLimit;
         const spanFullMobile = hasOddMobileCount && index === mobileVisibleCount - 1;
+
         const inner = (
-          <div className="flex h-full flex-col justify-between gap-1.5 p-3 sm:gap-2.5 sm:p-4">
+          <div className="flex h-full flex-col justify-between gap-4 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1.5">
                 {Icon && (
                   <Icon
-                    className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground', item.iconClassName)}
+                    className={cn(
+                      'h-3.5 w-3.5 shrink-0',
+                      isHero ? 'opacity-70' : 'text-muted-foreground',
+                      !isHero && item.iconClassName
+                    )}
                     aria-hidden="true"
                   />
                 )}
-                <span className="truncate text-[12px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                <span
+                  className={cn(
+                    'truncate text-[12.5px] font-medium transition-colors',
+                    isHero
+                      ? 'opacity-75'
+                      : 'text-muted-foreground group-hover:text-foreground'
+                  )}
+                >
                   {item.label}
                 </span>
               </div>
               {item.href && (
                 <ArrowUpRight
-                  className="hidden h-3.5 w-3.5 shrink-0 text-muted-foreground/50 opacity-0 transition-opacity group-hover:opacity-100 sm:block"
+                  className={cn(
+                    'hidden h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 sm:block',
+                    isHero ? 'text-current/70' : 'text-muted-foreground'
+                  )}
                   aria-hidden="true"
                 />
               )}
@@ -117,19 +136,28 @@ export function KpiStrip({
             <div className="flex items-end justify-between gap-3">
               <div className="min-w-0">
                 {isLoading ? (
-                  <div className="h-7 w-12 animate-pulse rounded bg-muted sm:w-16" />
+                  <div
+                    className={cn(
+                      'h-8 w-16 animate-pulse rounded-lg sm:w-20',
+                      isHero ? 'bg-current/15' : 'bg-muted'
+                    )}
+                  />
                 ) : (
-                  <div className="flex items-baseline gap-1.5 sm:gap-2">
-                    <span className="font-mono text-xl font-semibold leading-none tracking-tight tabular-nums text-foreground sm:text-2xl">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:text-[32px]">
                       {item.value}
                     </span>
                     {item.delta && (
                       <span
                         className={cn(
-                          'font-mono text-[12px] font-medium tabular-nums',
-                          item.deltaTone === 'positive' && 'text-[var(--color-status-resolved-fg)]',
-                          item.deltaTone === 'negative' && 'text-[var(--color-status-critical-fg)]',
-                          (!item.deltaTone || item.deltaTone === 'neutral') && 'text-muted-foreground'
+                          'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums leading-none',
+                          isHero
+                            ? 'bg-[var(--hero-card-pill-bg)] text-[var(--hero-card-pill-fg)]'
+                            : item.deltaTone === 'positive'
+                              ? 'bg-[var(--color-status-resolved)] text-[var(--color-status-resolved-fg)]'
+                              : item.deltaTone === 'negative'
+                                ? 'bg-[var(--color-status-critical)] text-[var(--color-status-critical-fg)]'
+                                : 'bg-secondary text-muted-foreground'
                         )}
                       >
                         {item.delta}
@@ -138,14 +166,23 @@ export function KpiStrip({
                   </div>
                 )}
                 {item.subtitle && (
-                  <p className="mt-1 truncate text-[12px] text-muted-foreground sm:mt-1.5">
+                  <p
+                    className={cn(
+                      'mt-2 truncate text-[12px]',
+                      isHero ? 'opacity-65' : 'text-muted-foreground'
+                    )}
+                  >
                     {isLoading ? 'Loading…' : item.subtitle}
                   </p>
                 )}
               </div>
 
               {!isLoading && item.sparkline && item.sparkline.length >= 2 && (
-                <MiniSparkline values={item.sparkline} color={item.sparklineColor} />
+                <MiniSparkline
+                  values={item.sparkline}
+                  color={item.sparklineColor ?? 'var(--foreground)'}
+                  isHero={isHero}
+                />
               )}
             </div>
           </div>
@@ -156,7 +193,10 @@ export function KpiStrip({
             key={item.label}
             data-mobile-hidden={hideOnMobile ? 'true' : undefined}
             className={cn(
-              'min-w-0 bg-card',
+              'min-w-0 overflow-hidden rounded-[22px] transition-all duration-150',
+              isHero
+                ? 'hero-kpi-card'
+                : 'elevation-primary text-card-foreground',
               hideOnMobile && 'max-md:hidden',
               spanFullMobile && 'max-md:col-span-2'
             )}
@@ -164,7 +204,12 @@ export function KpiStrip({
             {item.href ? (
               <Link
                 href={item.href}
-                className="group block h-full transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                className={cn(
+                  'group block h-full rounded-[22px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  isHero
+                    ? 'hover:bg-white/[0.04] dark:hover:bg-black/[0.04]'
+                    : 'hover:bg-[var(--surface-hover)]'
+                )}
               >
                 {inner}
               </Link>

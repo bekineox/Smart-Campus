@@ -345,12 +345,12 @@ export function CommandPalette() {
           setActiveIndex(0);
           setOpen(true);
         }}
-        className="touch-target inline-flex h-8 items-center gap-2 rounded-md border border-border bg-card/70 px-2.5 text-[12px] text-muted-foreground shadow-[inset_0_1px_0_var(--specular-edge)] transition-colors duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="floating-pill touch-target inline-flex h-9.5 items-center gap-2 rounded-full px-3.5 text-[13px] text-muted-foreground transition-colors duration-150 hover:border-[var(--border-hover)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="Open quick navigation (Ctrl+K)"
       >
         <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Command...</span>
-        <kbd className="hidden items-center gap-0.5 rounded border border-border bg-background/80 px-1.5 py-0.5 font-mono text-[12px] font-medium text-muted-foreground md:inline-flex">
+        <span className="hidden xl:inline pr-2">Search...</span>
+        <kbd className="hidden items-center gap-0.5 rounded-full bg-secondary px-2 py-0.5 font-sans text-[11px] font-medium text-muted-foreground xl:inline-flex">
           ⌘K
         </kbd>
       </button>
@@ -359,7 +359,7 @@ export function CommandPalette() {
         <ModalContent
           variant="bare"
           onKeyDown={handleListKeyDown}
-          className="acrylic-surface fixed top-[16%] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg outline-none"
+          className="acrylic-surface fixed top-[16%] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-[24px] outline-none"
         >
           <ModalTitle className="sr-only">
             Quick navigation command palette
@@ -413,23 +413,17 @@ export function CommandPalette() {
                             onMouseEnter={() => setActiveIndex(globalIndex)}
                             onClick={() => handleSelect(action)}
                             className={cn(
-                              'relative flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[13px] transition-colors',
+                              'relative flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition-colors',
                               isActive
-                                ? 'bg-[var(--accent-signal-soft)] font-medium text-foreground'
+                                ? 'bg-primary font-medium text-primary-foreground'
                                 : 'text-foreground hover:bg-[var(--sidebar-item-hover)]'
                             )}
                           >
-                            {isActive && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute top-1/2 left-0 h-4 w-[2.5px] -translate-y-1/2 rounded-full bg-[var(--accent-signal)]"
-                              />
-                            )}
                             <span className="flex items-center gap-2.5 truncate">
                               <Icon
                                 className={cn(
                                   'h-3.5 w-3.5 shrink-0',
-                                  isActive ? 'text-[var(--accent-signal)]' : 'text-muted-foreground'
+                                  isActive ? 'text-primary-foreground' : 'text-muted-foreground'
                                 )}
                                 aria-hidden="true"
                               />
@@ -441,7 +435,12 @@ export function CommandPalette() {
                                   {keys.map((k) => (
                                     <kbd
                                       key={k}
-                                      className="rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[12px] text-muted-foreground"
+                                      className={cn(
+                                        'rounded-md border px-1.5 py-0.5 font-mono text-[11px]',
+                                        isActive
+                                          ? 'border-white/20 bg-white/15 text-primary-foreground'
+                                          : 'border-border bg-card text-muted-foreground'
+                                      )}
                                     >
                                       {k}
                                     </kbd>
@@ -449,7 +448,7 @@ export function CommandPalette() {
                                 </span>
                               )}
                               {isActive && (
-                                <CornerDownLeft className="h-3.5 w-3.5 text-[var(--accent-signal)]" aria-hidden="true" />
+                                <CornerDownLeft className="h-3.5 w-3.5 text-primary-foreground/80" aria-hidden="true" />
                               )}
                             </span>
                           </button>

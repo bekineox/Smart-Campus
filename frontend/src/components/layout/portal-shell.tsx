@@ -17,8 +17,6 @@ import {
 } from '@/components/layout/portal-topbar-context';
 import {
   useSidebar,
-  SIDEBAR_WIDTH,
-  SIDEBAR_COLLAPSED_WIDTH,
 } from '@/components/layout/sidebar-context';
 import { fetchWithAuth, markAuthenticated } from '@/lib/api';
 import { buildLoginRedirectUrl } from '@/lib/auth-redirect';
@@ -83,7 +81,7 @@ export function PortalShell({
     routerRef.current = router;
   }, [router]);
   const pathname = usePathname() || '';
-  const { collapsed, isMobile } = useSidebar();
+  const { isMobile } = useSidebar();
 
   const [clientAccess, setClientAccess] = useState<{
     role: string;
@@ -166,12 +164,6 @@ export function PortalShell({
     }
   }, [verifiedAccess, requiredRole, isManagerOnlyPath, requiredPermission, nonManagerFallbackRoute]);
 
-  const marginLeft = isMobile
-    ? 0
-    : collapsed
-      ? SIDEBAR_COLLAPSED_WIDTH
-      : SIDEBAR_WIDTH;
-
   const hasMobileTabBar =
     verifiedAccess?.role === 'STUDENT' || verifiedAccess?.role === 'STAFF';
 
@@ -193,14 +185,14 @@ export function PortalShell({
 
   const content = isCheckingAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="flex items-center gap-2 font-mono text-[13px] font-medium text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-signal)]" />
+      <div className="floating-pill inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-[13px] font-medium text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-foreground" />
         {isManagerOnlyPath ? 'Verifying manager access...' : 'Verifying session...'}
       </div>
     </div>
   ) : isDeniedManagerAccess ? (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="mica-surface max-w-sm space-y-2 rounded-lg p-6 text-center">
+      <div className="mica-surface max-w-sm space-y-2 rounded-[24px] p-6 text-center">
         <ShieldAlert className="mx-auto h-6 w-6 text-amber-500" />
         <h2 className="text-[15px] font-semibold tracking-tight text-foreground">
           {isManagerOnlyPath ? 'Manager access required' : 'Access restricted'}
@@ -219,22 +211,22 @@ export function PortalShell({
   return (
     <SessionProvider initialUser={initialUser}>
       <PortalTopbarProvider>
-        <div className="flex min-h-screen bg-background">
-          <Sidebar />
-          <main
-            className="min-w-0 flex-1 transition-[margin-left] duration-200 ease-[var(--ease-fluent)] md:pt-1.5 md:pr-1.5 print:!m-0 print:!p-0"
-            style={{ marginLeft }}
-          >
+        <div className="flex min-h-screen flex-col bg-background">
+          {/* Keep Sidebar mounted as the slide-out drawer on compact viewports */}
+          <div className={cn('lg:hidden', !isMobile && 'hidden')}>
+            <Sidebar />
+          </div>
+          <main className="min-w-0 flex-1 print:!m-0 print:!p-0">
             <div
               className={cn(
-                'min-h-screen bg-[#FAFAFB] dark:bg-[#0D0D12] md:min-h-[calc(100vh-0.375rem)] md:rounded-tl-xl md:rounded-tr-lg md:border-t md:border-r md:border-l md:border-border md:shadow-[inset_0_1px_0_var(--specular-edge)] print:border-0 print:bg-white',
-                hasMobileTabBar && 'max-md:pb-[calc(4rem+env(safe-area-inset-bottom))] print:pb-0',
+                'min-h-screen bg-background print:bg-white',
+                hasMobileTabBar && 'max-md:pb-[calc(4.75rem+env(safe-area-inset-bottom))] print:pb-0',
               )}
               style={
                 hasMobileTabBar
                   ? ({
                       '--mobile-action-dock-bottom':
-                        'calc(3.5rem + env(safe-area-inset-bottom))',
+                        'calc(4.25rem + env(safe-area-inset-bottom))',
                     } as React.CSSProperties)
                   : undefined
               }

@@ -74,7 +74,7 @@ export function PerformanceMetrics({ data, scope }: PerformanceMetricsProps) {
   return (
     <KpiStrip
       items={items}
-      columnsClassName="sm:grid-cols-2 lg:grid-cols-3 [&>*:nth-child(n+4)]:border-t [&>*:nth-child(n+4)]:border-border"
+      columnsClassName="sm:grid-cols-2 lg:grid-cols-3"
     />
   );
 }

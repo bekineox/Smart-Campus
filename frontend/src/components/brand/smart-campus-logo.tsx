@@ -4,10 +4,10 @@ type MarkSize = 'xs' | 'sm' | 'md' | 'lg';
 type MarkTone = 'primary' | 'inverted';
 
 const MARK_SIZE_MAP: Record<MarkSize, string> = {
-  xs: 'h-6 w-6 rounded-[6px]',
-  sm: 'h-7 w-7 rounded-md',
-  md: 'h-8 w-8 rounded-md',
-  lg: 'h-9 w-9 rounded-lg',
+  xs: 'h-6 w-6 rounded-full',
+  sm: 'h-8 w-8 rounded-full',
+  md: 'h-9 w-9 rounded-full',
+  lg: 'h-10 w-10 rounded-full',
 };
 
 /**
@@ -61,7 +61,7 @@ export function SmartCampusMark({
           width="1.75"
           height="6"
           rx="0.875"
-          className={isPrimary ? 'fill-[var(--accent-signal)]' : 'fill-[#3B82F6]'}
+          className={isPrimary ? 'fill-current opacity-75' : 'fill-[#3B82F6]'}
         />
       </svg>
     </span>
@@ -108,7 +108,7 @@ export function SmartCampusLogo({
           {subtitle && (
             <span
               className={cn(
-                'font-mono text-[12px] font-medium tracking-tight whitespace-nowrap',
+                'text-[11.5px] font-medium tracking-tight whitespace-nowrap',
                 isPrimary ? 'text-muted-foreground' : 'text-zinc-400'
               )}
             >

@@ -352,12 +352,7 @@ export default function DepartmentDashboardPage() {
         <div className="space-y-5 print:hidden">
           <PageHeader>
             <div>
-              <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--accent-signal-foreground)]">
-                Department Operations
-              </p>
-              <PageHeaderHeading className="mt-1">
-                Department Workflow &amp; Queue
-              </PageHeaderHeading>
+              <PageHeaderHeading>Staff Workspace</PageHeaderHeading>
               <PageHeaderDescription>
                 Prioritize assigned campus work orders, resolve SLA-sensitive tasks, and monitor response speed.
               </PageHeaderDescription>
@@ -545,35 +540,35 @@ export default function DepartmentDashboardPage() {
                 badge: slaRiskCount > 0 ? slaRiskCount : undefined,
                 content: (
                   <div className="space-y-5">
-                    {/* Issue Resolution Lifecycle Border-Grid */}
+                    {/* Issue Resolution Lifecycle Cards */}
                     <section
                       aria-label="Issue Resolution Lifecycle"
-                      className="mica-surface grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-lg sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4"
+                      className="grid grid-cols-2 gap-3 lg:grid-cols-4"
                     >
                       {lifecycleStages.map((stage) => (
                         <Link
                           key={stage.label}
                           href={stage.href}
-                          className="group flex items-center justify-between px-4 py-3 transition-colors duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                          className="elevation-primary group flex items-center justify-between rounded-[20px] px-4 py-4 transition-all duration-150 hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2 font-mono text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
+                            <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground group-hover:text-foreground">
                               <span
                                 className={`h-1.5 w-1.5 rounded-full ${stage.dot} ${stage.pulse ? 'motion-safe:animate-pulse' : ''}`}
                                 aria-hidden="true"
                               />
-                              <span className="tabular-nums">{stage.step}</span>
+                              <span className="tabular-nums opacity-65">{stage.step}</span>
                               <span>{stage.label}</span>
                             </div>
-                            <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
+                            <p className="mt-2 text-[26px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-foreground">
                               {isLoading ? '—' : stage.count}
                             </p>
-                            <p className="mt-0.5 text-[12px] text-muted-foreground">
+                            <p className="mt-1.5 text-[12px] text-muted-foreground">
                               {stage.hint}
                             </p>
                           </div>
                           <ArrowRight
-                            className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                            className="h-4 w-4 shrink-0 text-muted-foreground/45 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
                             aria-hidden="true"
                           />
                         </Link>

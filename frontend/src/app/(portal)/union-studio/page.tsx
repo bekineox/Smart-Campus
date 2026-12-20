@@ -217,132 +217,139 @@ export default function UnionStudioOverviewPage() {
         subtitle="Editorial control center for Arba Minch University Student Union"
       />
       <PageContainer>
-        {/* Studio Header */}
-        <section className="mica-surface rounded-lg p-6 sm:p-7">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-signal)]/25 bg-[var(--accent-signal-soft)] px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-secondary-foreground">
-                <Sparkles className="h-3 w-3 text-primary" aria-hidden="true" />
-                <span>AMU Student Union CMS</span>
-              </div>
-              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                Student Union Content Studio
-              </h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                Publish dispatches, update hero video &amp; photography via Cloudinary, customize all 11 public pages, manage campus clubs, and review student submissions.
-              </p>
-            </div>
+        {/* Clean Editorial Studio Header */}
+        <section className="flex flex-col justify-between gap-4 pb-1 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <h1 className="text-[30px] leading-[1.12] font-semibold tracking-[-0.03em] text-foreground sm:text-[34px]">
+              Union Studio
+            </h1>
+            <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-muted-foreground">
+              Publish dispatches, update hero video &amp; photography, customize all 11 public pages, manage campus clubs, and review student submissions.
+            </p>
+          </div>
 
-            <div className="flex flex-col items-start gap-2.5 lg:items-end">
-              <StudioAutoRefreshControl autoRefresh={autoRefresh} />
-              <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href="/union-studio/pages"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Customize Pages</span>
-                </Link>
-                <Link
-                  href="/union-studio/news"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <Plus className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  <span>New Dispatch</span>
-                </Link>
-                <Link
-                  href="/union-studio/activities"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <CalendarClock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  <span>Schedule Event</span>
-                </Link>
-                <Link
-                  href="/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-muted/40 px-3.5 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <span>View Public Website</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+            <StudioAutoRefreshControl autoRefresh={autoRefresh} />
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="floating-pill inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>View Public Site</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/union-studio/news"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground shadow-[0_1px_2px_rgba(17,17,16,0.14)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>New Dispatch</span>
+            </Link>
           </div>
         </section>
+
+        {/* Secondary Quick Action Pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/union-studio/pages"
+            className="floating-pill inline-flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <FileText className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            <span>Customize Pages</span>
+          </Link>
+          <Link
+            href="/union-studio/activities"
+            className="floating-pill inline-flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <CalendarClock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            <span>Schedule Event</span>
+          </Link>
+          <Link
+            href="/union-studio/clubs"
+            className="floating-pill inline-flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Users className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            <span>Review Clubs</span>
+          </Link>
+          <span className="ml-auto hidden items-center gap-1.5 rounded-full bg-secondary/80 px-3 py-1 text-[11.5px] font-medium text-muted-foreground sm:inline-flex">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            AMU Student Union CMS
+          </span>
+        </div>
 
         {loadError && (
           <div
             role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            className="rounded-[18px] border border-destructive/25 bg-destructive/10 px-4 py-3 text-sm text-destructive"
           >
             {loadError}
           </div>
         )}
 
-        {/* KPI Cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="rounded-lg border-border bg-card shadow-xs">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardDescription className="font-medium">Customized Page Sections</CardDescription>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/40 text-primary">
-                  <Layers className="h-4 w-4" aria-hidden="true" />
-                </div>
+        {/* Signature Hero Dark KPI + 3 Crisp White Sibling KPI Cards */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          <div className="hero-kpi-card overflow-hidden rounded-[22px] p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12.5px] font-medium opacity-75">Customized Page Sections</p>
+              <Layers className="h-4 w-4 opacity-65" aria-hidden="true" />
+            </div>
+            {isInitialLoading ? (
+              <div className="mt-4 space-y-2.5 animate-pulse" aria-busy="true">
+                <div className="h-8 w-20 rounded-lg bg-current/15" />
+                <div className="h-2 w-full rounded-full bg-current/15" />
               </div>
-              {isInitialLoading ? (
-                <div className="mt-2 space-y-2 animate-pulse" aria-busy="true">
-                  <div className="h-8 w-20 rounded bg-muted" />
-                  <div className="h-2 w-full rounded-full bg-muted" />
-                </div>
-              ) : (
-                <>
-                  <CardTitle className="mt-1 text-3xl tabular-nums">
+            ) : (
+              <>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
                     {metrics ? metrics.blocksCount : '—'}
-                    <span className="ml-1.5 text-sm font-normal text-muted-foreground">
-                      / {UNION_PAGE_SECTIONS.length} sections
+                  </span>
+                  {metrics && (
+                    <span className="inline-flex items-center rounded-full bg-[var(--hero-card-pill-bg)] px-2 py-0.5 text-[11px] font-semibold tabular-nums leading-none text-[var(--hero-card-pill-fg)]">
+                      {customizationPct}%
                     </span>
-                  </CardTitle>
+                  )}
+                </div>
+                <p className="mt-2 text-[12px] opacity-65">
+                  of {UNION_PAGE_SECTIONS.length} live sections customized
+                </p>
+                <div
+                  role="progressbar"
+                  aria-label="Page customization coverage"
+                  aria-valuenow={customizationPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-current/15"
+                >
                   <div
-                    role="progressbar"
-                    aria-label="Page customization coverage"
-                    aria-valuenow={customizationPct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-muted"
-                  >
-                    <div
-                      className="h-full rounded-full bg-primary transition-all duration-300"
-                      style={{ width: `${customizationPct}%` }}
-                    />
-                  </div>
-                </>
-              )}
-            </CardHeader>
-          </Card>
+                    className="h-full rounded-full bg-current transition-all duration-300"
+                    style={{ width: `${customizationPct}%` }}
+                  />
+                </div>
+              </>
+            )}
+          </div>
 
-          <Card className="rounded-lg border-border bg-card shadow-xs">
-            <CardHeader className="pb-3">
+          <Card className="rounded-[22px] py-0">
+            <CardHeader className="p-5">
               <div className="flex items-center justify-between">
-                <CardDescription className="font-medium">Newsroom &amp; Activities</CardDescription>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/40 text-primary">
+                <CardDescription className="text-[12.5px] font-medium">Newsroom &amp; Activities</CardDescription>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-foreground">
                   <Megaphone className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
               {isInitialLoading ? (
-                <div className="mt-2 space-y-2 animate-pulse" aria-busy="true">
-                  <div className="h-8 w-24 rounded bg-muted" />
+                <div className="mt-3 space-y-2 animate-pulse" aria-busy="true">
+                  <div className="h-8 w-24 rounded-lg bg-muted" />
                   <div className="h-3.5 w-32 rounded bg-muted" />
                 </div>
               ) : (
                 <>
-                  <CardTitle className="mt-1 text-3xl tabular-nums">
+                  <CardTitle className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
                     {metrics ? metrics.newsCount + metrics.activitiesCount : '—'}
-                    <span className="ml-1.5 text-sm font-normal text-muted-foreground">
-                      CMS entries
-                    </span>
                   </CardTitle>
-                  <p className="mt-1.5 text-xs text-muted-foreground">
+                  <p className="mt-2 text-[12px] text-muted-foreground">
                     {metrics
                       ? `${metrics.newsCount} news · ${metrics.activitiesCount} events`
                       : 'Unavailable'}
@@ -352,30 +359,27 @@ export default function UnionStudioOverviewPage() {
             </CardHeader>
           </Card>
 
-          <Card className="rounded-lg border-border bg-card shadow-xs">
-            <CardHeader className="pb-3">
+          <Card className="rounded-[22px] py-0">
+            <CardHeader className="p-5">
               <div className="flex items-center justify-between">
-                <CardDescription className="font-medium">Clubs, Leaders &amp; Grants</CardDescription>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/40 text-primary">
+                <CardDescription className="text-[12.5px] font-medium">Clubs, Leaders &amp; Grants</CardDescription>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-foreground">
                   <Users className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
               {isInitialLoading ? (
-                <div className="mt-2 space-y-2 animate-pulse" aria-busy="true">
-                  <div className="h-8 w-24 rounded bg-muted" />
+                <div className="mt-3 space-y-2 animate-pulse" aria-busy="true">
+                  <div className="h-8 w-24 rounded-lg bg-muted" />
                   <div className="h-3.5 w-36 rounded bg-muted" />
                 </div>
               ) : (
                 <>
-                  <CardTitle className="mt-1 text-3xl tabular-nums">
+                  <CardTitle className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
                     {metrics
                       ? metrics.clubsCount + metrics.leadersCount + metrics.opportunitiesCount
                       : '—'}
-                    <span className="ml-1.5 text-sm font-normal text-muted-foreground">
-                      directory items
-                    </span>
                   </CardTitle>
-                  <p className="mt-1.5 text-xs text-muted-foreground">
+                  <p className="mt-2 text-[12px] text-muted-foreground">
                     {metrics
                       ? `${metrics.clubsCount} clubs · ${metrics.leadersCount} leaders · ${metrics.opportunitiesCount} grants`
                       : 'Unavailable'}
@@ -385,30 +389,27 @@ export default function UnionStudioOverviewPage() {
             </CardHeader>
           </Card>
 
-          <Card className="rounded-lg border-border bg-card shadow-xs">
-            <CardHeader className="pb-3">
+          <Card className="rounded-[22px] py-0">
+            <CardHeader className="p-5">
               <div className="flex items-center justify-between">
-                <CardDescription className="font-medium">Pending Student Requests</CardDescription>
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                <CardDescription className="text-[12.5px] font-medium">Pending Student Requests</CardDescription>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/12 text-amber-700 dark:text-amber-300">
                   <Inbox className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
               {isInitialLoading ? (
-                <div className="mt-2 space-y-2 animate-pulse" aria-busy="true">
-                  <div className="h-8 w-16 rounded bg-muted" />
+                <div className="mt-3 space-y-2 animate-pulse" aria-busy="true">
+                  <div className="h-8 w-16 rounded-lg bg-muted" />
                   <div className="h-3.5 w-40 rounded bg-muted" />
                 </div>
               ) : (
                 <>
-                  <CardTitle className="mt-1 text-3xl tabular-nums">
+                  <CardTitle className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums">
                     {metrics ? totalPendingInbox : '—'}
-                    <span className="ml-1.5 text-sm font-normal text-muted-foreground">
-                      awaiting review
-                    </span>
                   </CardTitle>
-                  <p className="mt-1.5 text-xs text-muted-foreground">
+                  <p className="mt-2 text-[12px] text-muted-foreground">
                     {metrics
-                      ? `${metrics.pendingClubRegistrationsCount} club sign-ups · ${metrics.pendingProposalsCount} charters · ${metrics.pendingEndorsementsCount} endorsements`
+                      ? `${metrics.pendingClubRegistrationsCount} sign-ups · ${metrics.pendingProposalsCount} charters · ${metrics.pendingEndorsementsCount} endorsements`
                       : 'Unavailable'}
                   </p>
                 </>
@@ -417,29 +418,31 @@ export default function UnionStudioOverviewPage() {
           </Card>
         </div>
 
-        {/* Actionable Pending Inbox Strip (shown when items await review) */}
+        {/* Actionable Pending Inbox Strip */}
         {metrics && totalPendingInbox > 0 && (
-          <section className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+          <section className="mica-surface rounded-[22px] border border-amber-500/25 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5">
               <div className="flex items-center gap-2">
-                <Inbox className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                <h2 className="text-sm font-semibold text-foreground">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                  <Inbox className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <h2 className="text-[14px] font-semibold text-foreground">
                   Action Queue · {totalPendingInbox} Student Submission
                   {totalPendingInbox === 1 ? '' : 's'} Pending
                 </h2>
               </div>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-[12px] text-muted-foreground">
                 Review directly in the Clubs or Scholarships queues
               </span>
             </div>
-            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {metrics.pendingProposalsCount > 0 && (
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3.5 shadow-xs">
+                <div className="elevation-nested flex items-center justify-between gap-3 rounded-[16px] p-4">
                   <div className="min-w-0">
-                    <span className="text-[12px] font-semibold uppercase text-primary">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Club Charter Proposals ({metrics.pendingProposalsCount})
                     </span>
-                    <p className="mt-0.5 truncate text-sm font-medium text-foreground">
+                    <p className="mt-0.5 truncate text-[13.5px] font-medium text-foreground">
                       {metrics.pendingProposals
                         .map((p) => p.clubName || 'New Club Proposal')
                         .join(', ')}
@@ -447,7 +450,7 @@ export default function UnionStudioOverviewPage() {
                   </div>
                   <Link
                     href="/union-studio/clubs"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>Review</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -456,12 +459,12 @@ export default function UnionStudioOverviewPage() {
               )}
 
               {metrics.pendingEndorsementsCount > 0 && (
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3.5 shadow-xs">
+                <div className="elevation-nested flex items-center justify-between gap-3 rounded-[16px] p-4">
                   <div className="min-w-0">
-                    <span className="text-[12px] font-semibold uppercase text-primary">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Endorsement Requests ({metrics.pendingEndorsementsCount})
                     </span>
-                    <p className="mt-0.5 truncate text-sm font-medium text-foreground">
+                    <p className="mt-0.5 truncate text-[13.5px] font-medium text-foreground">
                       {metrics.pendingEndorsements
                         .map((e) => e.studentName || 'Student Request')
                         .join(', ')}
@@ -469,7 +472,7 @@ export default function UnionStudioOverviewPage() {
                   </div>
                   <Link
                     href="/union-studio/opportunities"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>Review</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -478,12 +481,12 @@ export default function UnionStudioOverviewPage() {
               )}
 
               {metrics.pendingClubRegistrationsCount > 0 && (
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-3.5 shadow-xs">
+                <div className="elevation-nested flex items-center justify-between gap-3 rounded-[16px] p-4">
                   <div className="min-w-0">
-                    <span className="text-[12px] font-semibold uppercase text-primary">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                       Club Member Sign-ups ({metrics.pendingClubRegistrationsCount})
                     </span>
-                    <p className="mt-0.5 truncate text-sm font-medium text-foreground">
+                    <p className="mt-0.5 truncate text-[13.5px] font-medium text-foreground">
                       {metrics.pendingClubRegistrations
                         .map((r) =>
                           r.club?.name ? `${r.studentName || 'Student'} (${r.club.name})` : r.studentName || 'Student'
@@ -493,7 +496,7 @@ export default function UnionStudioOverviewPage() {
                   </div>
                   <Link
                     href="/union-studio/clubs"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>Review &amp; Export</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -505,8 +508,8 @@ export default function UnionStudioOverviewPage() {
         )}
 
         {metrics && totalPendingInbox === 0 && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground shadow-xs">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <div className="mica-surface flex items-center gap-2.5 rounded-full px-4 py-2.5 text-[12.5px] text-muted-foreground w-fit">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-status-resolved-fg)]" aria-hidden="true" />
             <span>Inbox clear — all club charter proposals and endorsement requests are up to date.</span>
           </div>
         )}
@@ -520,31 +523,31 @@ export default function UnionStudioOverviewPage() {
                 <Link
                   key={card.href}
                   href={card.href}
-                  className="group flex flex-col justify-between rounded-lg border border-border bg-card p-5 shadow-xs transition-all duration-150 hover:border-primary/45 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="elevation-primary group flex flex-col justify-between rounded-[22px] p-5 transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/40 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                        <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                       </div>
-                      <span className="rounded-full border border-border/80 bg-muted/50 px-2.5 py-0.5 text-[12px] font-medium text-muted-foreground">
+                      <span className="rounded-full bg-secondary px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground">
                         {card.badge}
                       </span>
                     </div>
-                    <h2 className="mt-4 text-base font-semibold text-foreground transition-colors group-hover:text-primary">
+                    <h2 className="mt-4 text-[16px] font-semibold tracking-tight text-foreground">
                       {card.title}
                     </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
                       {card.description}
                     </p>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3.5 text-xs">
+                  <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-3.5 text-[12.5px]">
                     <span className="font-medium tabular-nums text-muted-foreground">
                       {card.countLabel}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-primary">
-                      <span>Open Studio</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                      <span>Open</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
                         aria-hidden="true"

@@ -47,9 +47,9 @@ type OverlaySize = ModalSize;
 
 const VARIANT_CLASSES: Record<Exclude<ModalVariant, 'bare'>, string> = {
   center:
-    'acrylic-surface fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-lg p-5 outline-none',
+    'acrylic-surface fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-[24px] p-5 outline-none',
   'responsive-sheet':
-    'fixed inset-x-0 bottom-0 top-10 z-50 flex flex-col overflow-hidden rounded-t-2xl border border-border bg-card shadow-2xl outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg',
+    'fixed inset-x-0 bottom-0 top-10 z-50 flex flex-col overflow-hidden rounded-t-[24px] border border-border bg-card shadow-2xl outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[24px]',
   lightbox: 'fixed inset-0 z-50 flex items-center justify-center p-4 outline-none',
 };
 
@@ -295,7 +295,7 @@ export function PopoverContent({
       >
         <PopoverPrimitive.Popup
           className={cn(
-            'acrylic-surface rounded-lg outline-none duration-150 ease-[var(--ease-fluent)] motion-reduce:animate-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+            'acrylic-surface rounded-[20px] outline-none duration-150 ease-[var(--ease-fluent)] motion-reduce:animate-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
             className,
           )}
           {...props}
