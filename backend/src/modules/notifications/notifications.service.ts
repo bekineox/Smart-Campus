@@ -1,8 +1,19 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+  Optional,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { Subject } from 'rxjs';
 import type { AuthenticatedUser } from '@smart-campus/shared';
 import { AuditService } from '../../common/services/audit.service';
+import {
+  PG_NOTIFY_CHANNELS,
+  PgPubSubService,
+} from '../../common/services/pg-pubsub.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationPreferencesService } from './notification-preferences.service';
 
@@ -16,14 +27,33 @@ export interface NotificationPayload {
 }
 
 @Injectable()
-export class NotificationsService {
+export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   private readonly events$ = new Subject<NotificationPayload>();
+  private unsubscribePubSub: (() => void) | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly preferencesService: NotificationPreferencesService,
     private readonly auditService: AuditService,
+    @Optional() private readonly pubSub?: PgPubSubService,
   ) {}
+
+  onModuleInit(): void {
+    if (!this.pubSub) return;
+    this.unsubscribePubSub = this.pubSub.subscribe<NotificationPayload>(
+      PG_NOTIFY_CHANNELS.NOTIFICATIONS,
+      (payload) => {
+        if (payload?.id && payload.userId) {
+          this.events$.next(payload);
+        }
+      },
+    );
+  }
+
+  onModuleDestroy(): void {
+    this.unsubscribePubSub?.();
+    this.unsubscribePubSub = null;
+  }
 
   get stream$() {
     return this.events$.asObservable();
@@ -31,6 +61,7 @@ export class NotificationsService {
 
   emitCreated(payload: NotificationPayload): void {
     this.events$.next(payload);
+    this.pubSub?.publish(PG_NOTIFY_CHANNELS.NOTIFICATIONS, payload);
   }
 
   async createNotification(userId: string, message: string, issueId?: string) {

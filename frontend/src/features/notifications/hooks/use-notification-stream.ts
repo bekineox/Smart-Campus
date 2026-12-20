@@ -17,6 +17,20 @@ export type StreamConnectionState = 'idle' | 'connecting' | 'live' | 'polling';
 
 const POLL_INTERVAL_MS = 10_000;
 const SSE_RETRY_DELAY_MS = 3_000;
+const MAX_SEEN_IDS = 500;
+const EVENT_SOURCE_CLOSED = 2;
+
+function rememberBoundedId(seenIds: Set<string>, id: string, maxSize = MAX_SEEN_IDS): void {
+  if (seenIds.has(id)) {
+    seenIds.delete(id);
+  }
+  seenIds.add(id);
+  while (seenIds.size > maxSize) {
+    const oldest = seenIds.values().next().value;
+    if (oldest === undefined) break;
+    seenIds.delete(oldest);
+  }
+}
 
 function hasAuthCookieMarker(): boolean {
   if (typeof document === 'undefined') return false;
@@ -75,14 +89,9 @@ export function useNotificationStream(
           cursorIso = item.createdAt;
         }
         if (!seenIds.has(item.id)) {
-          seenIds.add(item.id);
+          rememberBoundedId(seenIds, item.id);
           fresh.push(item);
         }
-      }
-
-      if (seenIds.size > 500) {
-        seenIds.clear();
-        for (const item of incoming) seenIds.add(item.id);
       }
 
       if (fresh.length === 0) return;
@@ -188,21 +197,6 @@ export function useNotificationStream(
         }
       });
 
-      source.addEventListener('reconnect', (event) => {
-        try {
-          const payload = JSON.parse((event as MessageEvent<string>).data) as { since?: string };
-          if (payload?.since && payload.since > cursorIso) {
-            cursorIso = payload.since;
-          }
-        } catch {
-          // Keep local cursorIso
-        }
-        closeEventSource();
-        if (!isCancelled) {
-          reconnectTimerId = window.setTimeout(connectSse, 100);
-        }
-      });
-
       source.onerror = () => {
         closeEventSource();
         if (isCancelled) return;
@@ -219,6 +213,13 @@ export function useNotificationStream(
         stopPolling();
         return;
       }
+
+      const isStreamHealthy =
+        eventSource !== null && eventSource.readyState !== EVENT_SOURCE_CLOSED;
+      if (isStreamHealthy) {
+        return;
+      }
+
       void pollUpdates();
       connectSse();
     };

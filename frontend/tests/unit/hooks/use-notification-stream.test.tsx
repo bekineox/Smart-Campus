@@ -13,6 +13,7 @@ class MockEventSource {
   static instances: MockEventSource[] = [];
   url: string;
   withCredentials: boolean;
+  readyState = 0;
   listeners = new Map<string, Array<(event: MessageEvent<string>) => void>>();
   onerror: ((ev: Event) => void) | null = null;
   closed = false;
@@ -30,6 +31,9 @@ class MockEventSource {
   }
 
   emit(type: string, data: unknown) {
+    if (type === 'connected') {
+      this.readyState = 1;
+    }
     const event = { data: JSON.stringify(data) } as MessageEvent<string>;
     for (const listener of this.listeners.get(type) ?? []) {
       listener(event);
@@ -38,6 +42,7 @@ class MockEventSource {
 
   close() {
     this.closed = true;
+    this.readyState = 2;
   }
 }
 
@@ -148,5 +153,74 @@ describe('useNotificationStream', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('keeps healthy live SSE open on window focus and reconnects only after closing', () => {
+    const { wrapper } = createWrapper();
+    renderHook(() => useNotificationStream(), { wrapper });
+
+    expect(MockEventSource.instances).toHaveLength(1);
+    const first = MockEventSource.instances[0];
+    act(() => {
+      first.emit('connected', { userId: 'u1' });
+    });
+
+    // Focus while stream is OPEN should not tear down or reopen SSE
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(first.closed).toBe(false);
+    expect(MockEventSource.instances).toHaveLength(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Once stream closes, focus should reconnect
+    act(() => {
+      first.close();
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(MockEventSource.instances).toHaveLength(2);
+  });
+
+  it('uses FIFO eviction at 500 IDs instead of clearing recent notification IDs', () => {
+    const onNew = vi.fn();
+    const { wrapper } = createWrapper();
+    renderHook(() => useNotificationStream(onNew), { wrapper });
+
+    const es = MockEventSource.instances[0];
+    act(() => {
+      es.emit('connected', { userId: 'u1' });
+      for (let i = 0; i < 505; i += 1) {
+        es.emit('notification', {
+          id: `n-${i}`,
+          userId: 'u1',
+          message: `Msg ${i}`,
+          read: false,
+          issueId: null,
+          createdAt: '2026-12-01T00:10:00.000Z',
+        });
+      }
+      // Recent ID (504) must still be deduplicated; oldest evicted ID (0) is accepted again
+      es.emit('notification', {
+        id: 'n-504',
+        userId: 'u1',
+        message: 'Duplicate recent',
+        read: false,
+        issueId: null,
+        createdAt: '2026-12-01T00:10:00.000Z',
+      });
+      es.emit('notification', {
+        id: 'n-0',
+        userId: 'u1',
+        message: 'Evicted oldest',
+        read: false,
+        issueId: null,
+        createdAt: '2026-12-01T00:10:00.000Z',
+      });
+    });
+
+    expect(onNew).toHaveBeenCalledTimes(506);
+    expect(onNew).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'n-0', message: 'Evicted oldest' })
+    );
   });
 });

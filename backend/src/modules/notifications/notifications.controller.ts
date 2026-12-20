@@ -20,6 +20,20 @@ import { RequirePermissions } from '../../common/decorators/permissions.decorato
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { NotificationsService, type NotificationPayload } from './notifications.service';
 
+const MAX_DELIVERED_IDS = 500;
+
+function rememberDeliveredId(set: Set<string>, id: string): void {
+  if (set.has(id)) {
+    set.delete(id);
+  }
+  set.add(id);
+  while (set.size > MAX_DELIVERED_IDS) {
+    const oldest = set.values().next().value;
+    if (oldest === undefined) break;
+    set.delete(oldest);
+  }
+}
+
 const AnnouncementSchema = z
   .object({
     message: z.string().trim().min(5, 'Announcement message is too short').max(500),
@@ -108,8 +122,7 @@ export class NotificationsController {
 
     const sendNotification = (payload: NotificationPayload) => {
       if (payload.userId !== user.id || deliveredIds.has(payload.id)) return;
-      if (deliveredIds.size > 500) deliveredIds.clear();
-      deliveredIds.add(payload.id);
+      rememberDeliveredId(deliveredIds, payload.id);
 
       const created =
         payload.createdAt instanceof Date ? payload.createdAt : new Date(payload.createdAt);

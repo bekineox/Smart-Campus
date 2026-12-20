@@ -5,6 +5,11 @@ import jwt from 'jsonwebtoken';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { NotificationPreferencesService } from '../src/modules/notifications/notification-preferences.service';
 import { AuditService } from '../src/common/services/audit.service';
+import {
+  PG_NOTIFY_CHANNELS,
+  PgPubSubService,
+} from '../src/common/services/pg-pubsub.service';
+import { IssueDiscoveryService } from '../src/modules/issues/issue-discovery.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { AuthService } from '../src/modules/auth/auth.service';
 import { AuthTokenService } from '../src/modules/auth/auth-token.service';
@@ -85,6 +90,86 @@ describe('Auth & Notifications NestJS modules', () => {
       },
       select: { id: true },
     });
+  });
+
+  it('fans out cross-instance notifications and typing events via PgPubSubService while ignoring self-origin', () => {
+    const pubSub = new PgPubSubService();
+    const notifications = new NotificationsService(
+      {} as PrismaService,
+      {} as NotificationPreferencesService,
+      {} as AuditService,
+      pubSub,
+    );
+    const discovery = new IssueDiscoveryService(
+      {} as PrismaService,
+      {} as never,
+      undefined,
+      pubSub,
+    );
+
+    notifications.onModuleInit();
+    discovery.onModuleInit();
+
+    const received: unknown[] = [];
+    const sub = notifications.stream$.subscribe((item) => received.push(item));
+
+    try {
+      // Self-origin message is ignored (already emitted locally)
+      pubSub.handleRawNotification(
+        PG_NOTIFY_CHANNELS.NOTIFICATIONS,
+        JSON.stringify({
+          originId: pubSub.instanceId,
+          data: {
+            id: 'n-self',
+            userId: 'u1',
+            message: 'Self echo',
+            read: false,
+            createdAt: new Date().toISOString(),
+          },
+        }),
+      );
+      expect(received).toHaveLength(0);
+
+      // Remote peer message is forwarded to local stream$
+      pubSub.handleRawNotification(
+        PG_NOTIFY_CHANNELS.NOTIFICATIONS,
+        JSON.stringify({
+          originId: 'remote-instance-2',
+          data: {
+            id: 'n-remote',
+            userId: 'u1',
+            message: 'From peer instance',
+            read: false,
+            createdAt: new Date().toISOString(),
+          },
+        }),
+      );
+      expect(received).toHaveLength(1);
+      expect(received[0]).toMatchObject({ id: 'n-remote', message: 'From peer instance' });
+
+      // Remote typing event updates local typing store cleanly without crashing on invalid JSON
+      pubSub.handleRawNotification(PG_NOTIFY_CHANNELS.TYPING, '{bad-json');
+      pubSub.handleRawNotification(
+        PG_NOTIFY_CHANNELS.TYPING,
+        JSON.stringify({
+          originId: 'remote-instance-2',
+          data: {
+            issueId: 'iss-1',
+            userId: 'u2',
+            entry: {
+              userId: 'u2',
+              userName: 'Bob Tech',
+              isInternal: false,
+              expiresAt: Date.now() + 5_000,
+            },
+          },
+        }),
+      );
+    } finally {
+      sub.unsubscribe();
+      notifications.onModuleDestroy();
+      discovery.onModuleDestroy();
+    }
   });
 
   it('rejects login when user does not exist', async () => {

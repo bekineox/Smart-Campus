@@ -5,6 +5,8 @@ import {
   HttpException,
   Injectable,
   NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
   Optional,
 } from '@nestjs/common';
 import type { IssueStatus, Prisma } from '@prisma/client';
@@ -31,6 +33,10 @@ import {
 } from '@smart-campus/shared';
 import { AuditService } from '../../common/services/audit.service';
 import { CloudinaryService } from '../../common/services/cloudinary.service';
+import {
+  PG_NOTIFY_CHANNELS,
+  PgPubSubService,
+} from '../../common/services/pg-pubsub.service';
 import {
   UploadValidationError,
   validateMulterImageFile,
@@ -65,15 +71,61 @@ function tokens(value: string, stopWords: Set<string>) {
     .filter((token) => token.length >= 2 && !stopWords.has(token));
 }
 
+interface TypingEventPayload {
+  issueId: string;
+  userId: string;
+  entry: TypingEntry | null;
+}
+
 @Injectable()
-export class IssueDiscoveryService {
+export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
   private readonly typingStore = new Map<string, Map<string, TypingEntry>>();
+  private unsubscribeTypingPubSub: (() => void) | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly cloudinary: CloudinaryService,
     @Optional() private readonly auditService?: AuditService,
+    @Optional() private readonly pubSub?: PgPubSubService,
   ) {}
+
+  onModuleInit(): void {
+    if (!this.pubSub) return;
+    this.unsubscribeTypingPubSub = this.pubSub.subscribe<TypingEventPayload>(
+      PG_NOTIFY_CHANNELS.TYPING,
+      (payload) => {
+        if (!payload?.issueId || !payload.userId) return;
+        this.applyTypingEntry(payload.issueId, payload.userId, payload.entry);
+      },
+    );
+  }
+
+  onModuleDestroy(): void {
+    this.unsubscribeTypingPubSub?.();
+    this.unsubscribeTypingPubSub = null;
+  }
+
+  private applyTypingEntry(issueId: string, userId: string, entry: TypingEntry | null): void {
+    const now = Date.now();
+    if (!entry || entry.expiresAt <= now) {
+      const existing = this.typingStore.get(issueId);
+      if (existing) {
+        existing.delete(userId);
+        if (existing.size === 0) this.typingStore.delete(issueId);
+      }
+      return;
+    }
+
+    let issueMap = this.typingStore.get(issueId);
+    if (!issueMap) {
+      issueMap = new Map<string, TypingEntry>();
+      this.typingStore.set(issueId, issueMap);
+    }
+    for (const [uid, existingEntry] of issueMap.entries()) {
+      if (existingEntry.expiresAt <= now) issueMap.delete(uid);
+    }
+    issueMap.set(userId, entry);
+  }
 
   async findDuplicates(
     user: AuthenticatedUser,
@@ -613,29 +665,27 @@ export class IssueDiscoveryService {
     const isTyping = typeof body?.isTyping === 'boolean' ? body.isTyping : true;
     const isInternal = body?.isInternal === true && canViewInternalIssueData(user, issue);
 
-    let issueMap = this.typingStore.get(issueId);
     if (!isTyping) {
-      if (issueMap) {
-        issueMap.delete(user.id);
-        if (issueMap.size === 0) this.typingStore.delete(issueId);
-      }
+      this.applyTypingEntry(issueId, user.id, null);
+      this.pubSub?.publish<TypingEventPayload>(PG_NOTIFY_CHANNELS.TYPING, {
+        issueId,
+        userId: user.id,
+        entry: null,
+      });
       return { ok: true };
     }
 
-    if (!issueMap) {
-      issueMap = new Map<string, TypingEntry>();
-      this.typingStore.set(issueId, issueMap);
-    }
-
-    const now = Date.now();
-    for (const [uid, entry] of issueMap.entries()) {
-      if (entry.expiresAt <= now) issueMap.delete(uid);
-    }
-    issueMap.set(user.id, {
+    const entry: TypingEntry = {
       userId: user.id,
       userName: user.name,
       isInternal,
-      expiresAt: now + TYPING_TTL_MS,
+      expiresAt: Date.now() + TYPING_TTL_MS,
+    };
+    this.applyTypingEntry(issueId, user.id, entry);
+    this.pubSub?.publish<TypingEventPayload>(PG_NOTIFY_CHANNELS.TYPING, {
+      issueId,
+      userId: user.id,
+      entry,
     });
 
     return { ok: true };
