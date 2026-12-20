@@ -2,24 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { Pause, Play } from 'lucide-react';
 import { HeroBackdropScrim } from '@/features/landing/components/HeroBackdropScrim';
 import { EASE_OUT, MOTION_DURATION, fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 export type HeroVideoQuality = 'medium' | 'normal' | 'original';
-
-const HERO_VIDEO_QUALITY_STORAGE_KEY = 'amu_hero_video_quality';
-
-const HERO_VIDEO_QUALITIES: ReadonlyArray<{
-  id: HeroVideoQuality;
-  label: string;
-  hint: string;
-}> = [
-  { id: 'medium', label: 'Medium', hint: 'Lightweight fast stream (960px, data-friendly)' },
-  { id: 'normal', label: 'Normal', hint: 'Balanced HD stream (1600px, auto-tuned)' },
-  { id: 'original', label: 'Original', hint: '100% untouched original uploaded file' },
-];
 
 export function resolveHeroVideoUrl(
   rawUrl: string,
@@ -85,10 +72,6 @@ function isLowBandwidthMode(): boolean {
   return Boolean(conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g');
 }
 
-function isValidQuality(value: string | null): value is HeroVideoQuality {
-  return value === 'medium' || value === 'normal' || value === 'original';
-}
-
 const DEFAULT_HERO = {
   eyebrow: 'Arba Minch University · Student Union',
   headline: 'Where voices become a force.',
@@ -118,7 +101,6 @@ export function UnionHeroSection({
   const sectionRef = useRef<HTMLElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const resumeTimeRef = useRef<number>(0);
   const block = useUnionBlock('home', 'hero', DEFAULT_HERO);
   const [posterSettledUrl, setPosterSettledUrl] = useState<string | null>(null);
   const [posterErrorStage, setPosterErrorStage] = useState<{ src: string; stage: number }>({
@@ -126,8 +108,6 @@ export function UnionHeroSection({
     stage: 0,
   });
   const [videoQuality, setVideoQuality] = useState<HeroVideoQuality>('normal');
-  const [isVideoPaused, setIsVideoPaused] = useState(false);
-  const [allowLowBandwidthVideo, setAllowLowBandwidthVideo] = useState(false);
   const [readyVideoUrl, setReadyVideoUrl] = useState<string | null>(null);
   const [failedVideoUrl, setFailedVideoUrl] = useState<string | null>(null);
   const [lowBandwidth, setLowBandwidth] = useState(false);
@@ -135,16 +115,6 @@ export function UnionHeroSection({
   useEffect(() => {
     const lowBw = isLowBandwidthMode();
     setLowBandwidth(lowBw);
-
-    try {
-      const saved = window.localStorage.getItem(HERO_VIDEO_QUALITY_STORAGE_KEY);
-      if (isValidQuality(saved)) {
-        setVideoQuality(saved);
-        return;
-      }
-    } catch {
-      // Ignore storage access issues
-    }
 
     const conn = getNetworkInfo();
     if (conn?.effectiveType === '3g' || lowBw) {
@@ -167,11 +137,10 @@ export function UnionHeroSection({
         : EMERGENCY_LOCAL_POSTER;
 
   const heroVideoUrl = resolveHeroVideoUrl(rawVideoUrl, videoQuality);
-  const hasConfiguredVideo = Boolean(rawVideoUrl);
   const showHeroVideo = Boolean(
     heroVideoUrl &&
       !reduceMotion &&
-      (!lowBandwidth || allowLowBandwidthVideo) &&
+      !lowBandwidth &&
       failedVideoUrl !== heroVideoUrl
   );
   const isPosterSettled = posterSettledUrl === resolvedPosterUrl;
@@ -193,14 +162,6 @@ export function UnionHeroSection({
     if (!showHeroVideo || !isPosterSettled) return;
     const video = videoRef.current;
     if (!video) return;
-    if (isVideoPaused) {
-      try {
-        video.pause?.();
-      } catch {
-        // Ignore unimplemented media pause in test environments
-      }
-      return;
-    }
     if (video.paused) {
       try {
         const playResult = video.play?.();
@@ -213,42 +174,7 @@ export function UnionHeroSection({
         // Ignore unimplemented or blocked media playback
       }
     }
-  }, [showHeroVideo, isPosterSettled, isVideoPaused, heroVideoUrl]);
-
-  const handleTogglePause = () => {
-    const next = !isVideoPaused;
-    setIsVideoPaused(next);
-    const video = videoRef.current;
-    if (!video) return;
-    try {
-      if (next) {
-        video.pause?.();
-      } else {
-        const playResult = video.play?.();
-        if (playResult && typeof playResult.catch === 'function') {
-          void playResult.catch(() => {
-            // Ignore blocked playback
-          });
-        }
-      }
-    } catch {
-      // Ignore unimplemented media methods in jsdom
-    }
-  };
-
-  const handleQualitySelect = (nextQuality: HeroVideoQuality) => {
-    if (nextQuality !== videoQuality) {
-      resumeTimeRef.current = videoRef.current?.currentTime ?? 0;
-      setVideoQuality(nextQuality);
-    }
-    setAllowLowBandwidthVideo(true);
-    setFailedVideoUrl(null);
-    try {
-      window.localStorage.setItem(HERO_VIDEO_QUALITY_STORAGE_KEY, nextQuality);
-    } catch {
-      // Ignore storage write errors
-    }
-  };
+  }, [showHeroVideo, isPosterSettled, heroVideoUrl]);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -303,12 +229,6 @@ export function UnionHeroSection({
             playsInline
             preload={isPosterSettled ? 'auto' : 'none'}
             aria-hidden="true"
-            onLoadedMetadata={(e) => {
-              if (resumeTimeRef.current > 0 && e.currentTarget.duration > resumeTimeRef.current) {
-                e.currentTarget.currentTime = resumeTimeRef.current;
-              }
-              resumeTimeRef.current = 0;
-            }}
             onCanPlayThrough={() => setReadyVideoUrl(heroVideoUrl)}
             onPlaying={() => setReadyVideoUrl(heroVideoUrl)}
             onTimeUpdate={(e) => {
@@ -381,62 +301,6 @@ export function UnionHeroSection({
               </a>
             </motion.div>
           </motion.div>
-
-          {hasConfiguredVideo && !reduceMotion && (
-            <div className="flex flex-wrap items-center gap-2 self-start lg:self-end">
-              {showHeroVideo && (
-                <button
-                  type="button"
-                  onClick={handleTogglePause}
-                  aria-pressed={isVideoPaused}
-                  aria-label={isVideoPaused ? 'Play background video' : 'Pause background video'}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-white/15 bg-[#071322]/75 px-3 font-mono text-[11px] font-medium text-[#F4F0E8] backdrop-blur-md transition-colors duration-150 hover:border-[#B98256] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-                >
-                  {isVideoPaused ? (
-                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>{isVideoPaused ? 'Play' : 'Pause'}</span>
-                </button>
-              )}
-              <div
-                role="group"
-                aria-label="Hero video quality"
-                className="inline-flex w-fit items-center gap-1 rounded-md border border-white/15 bg-[#071322]/75 p-1 backdrop-blur-md"
-              >
-                <span className="px-2 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#F4F0E8]/60">
-                  Quality
-                </span>
-                {HERO_VIDEO_QUALITIES.map((tier) => {
-                  const isActive = videoQuality === tier.id && (!lowBandwidth || allowLowBandwidthVideo);
-                  const isBuffering = isActive && showHeroVideo && !isVideoReady && !isVideoPaused;
-                  return (
-                    <button
-                      key={tier.id}
-                      type="button"
-                      title={tier.hint}
-                      aria-pressed={isActive}
-                      onClick={() => handleQualitySelect(tier.id)}
-                      className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded px-2.5 font-mono text-[11px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
-                        isActive
-                          ? 'bg-[#B98256] font-semibold text-[#142438]'
-                          : 'text-[#F4F0E8]/75 hover:bg-white/10 hover:text-white'
-                      }`}
-                    >
-                      {isBuffering && (
-                        <span
-                          className="h-1.5 w-1.5 rounded-full bg-[#142438] motion-safe:animate-ping"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>{tier.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Live Campus Telemetry Strip in original Midnight Navy + Warm Bronze palette */}

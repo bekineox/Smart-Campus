@@ -157,35 +157,14 @@ describe('Public pages live CMS wiring', () => {
     }
     expect(videoEl).toHaveClass('opacity-100');
 
-    // 3-division video quality selector: Medium -> Normal -> Original
-    fireEvent.click(screen.getByRole('button', { name: 'Medium' }));
-    expect(container.querySelector('video')).toHaveAttribute(
-      'src',
-      'https://res.cloudinary.com/demo/video/upload/w_960,c_limit,f_auto,q_auto:eco,vc_auto/smart-campus/union/campus-tour.mp4'
-    );
-
-    // WCAG 2.2.2 pause/play toggle for looping hero video
-    const pauseBtn = screen.getByRole('button', { name: /Pause background video/i });
-    expect(pauseBtn).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(pauseBtn);
-    const playBtn = screen.getByRole('button', { name: /Play background video/i });
-    expect(playBtn).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(playBtn);
-    expect(screen.getByRole('button', { name: /Pause background video/i })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
+    // Hero video pause/quality overlay controls are removed
+    expect(screen.queryByRole('button', { name: /Pause background video/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Hero video quality/i })).not.toBeInTheDocument();
 
     // Hero strip shows plain copy and "—" when live overview data is absent
     expect(screen.getByText('Live Tracking')).toBeInTheDocument();
     expect(screen.queryByText('Real-time SSE')).not.toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Original' }));
-    expect(container.querySelector('video')).toHaveAttribute(
-      'src',
-      'https://res.cloudinary.com/demo/video/upload/smart-campus/union/campus-tour.mp4'
-    );
 
     // If the configured hero image fails, fall back first to Cloudinary video poster, then local campus image
     fireEvent.error(posterImg);
