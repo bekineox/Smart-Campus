@@ -36,6 +36,7 @@ export function buildSlaBreachedWhere(
   return {
     AND: [
       { status: { notIn: ['RESOLVED', 'REJECTED', 'VERIFICATION'] } },
+      { activeBlockerReason: null },
       {
         OR: priorities.map((priority) => ({
           priority,

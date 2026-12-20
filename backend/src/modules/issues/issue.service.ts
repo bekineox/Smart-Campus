@@ -511,6 +511,7 @@ export class IssueService {
         impactLevel: issue.impactLevel,
         supportVotesCount: issue.supportVotesCount,
         afterImageUrl: issue.afterImageUrl,
+        autoClosedAt: issue.autoClosedAt,
         rating: issue.rating,
         resolutionFeedback: issue.resolutionFeedback,
         author: issue.author,
@@ -664,6 +665,7 @@ export class IssueService {
         ) {
           updateDataWithClock.verificationStartedAt =
             issueFields.status === 'VERIFICATION' ? new Date() : null;
+          updateDataWithClock.verificationRemindedAt = null;
           if (!isBlockerEligibleStatus(issueFields.status)) {
             Object.assign(updateDataWithClock, CLEARED_BLOCKER_DATA);
           }
@@ -1755,7 +1757,10 @@ export class IssueService {
       data: {
         status: newStatus as IssueStatus,
         ...(newStatus !== issue.status
-          ? { verificationStartedAt: newStatus === 'VERIFICATION' ? new Date() : null }
+          ? {
+              verificationStartedAt: newStatus === 'VERIFICATION' ? new Date() : null,
+              verificationRemindedAt: null,
+            }
           : {}),
         ...(!isBlockerEligibleStatus(newStatus) ? CLEARED_BLOCKER_DATA : {}),
       },
@@ -1955,6 +1960,7 @@ export class IssueService {
         data: {
           status: 'RESOLVED',
           verificationStartedAt: null,
+          verificationRemindedAt: null,
           ...CLEARED_BLOCKER_DATA,
           rating: normalizedRating,
           resolutionFeedback: normalizedFeedback,
@@ -1984,7 +1990,11 @@ export class IssueService {
     const cleanReason = reason!.trim();
     const updated = await this.prisma.issue.update({
       where: { id },
-      data: { status: 'IN_PROGRESS', verificationStartedAt: null },
+      data: {
+        status: 'IN_PROGRESS',
+        verificationStartedAt: null,
+        verificationRemindedAt: null,
+      },
     });
 
     await this.prisma.comment.create({

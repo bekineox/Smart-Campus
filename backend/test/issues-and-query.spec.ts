@@ -61,7 +61,7 @@ describe('IssuesModule & Query Utils', () => {
     });
   });
 
-  it('builds SLA breach filter excluding resolved, rejected, and verification issues', () => {
+  it('builds SLA breach filter excluding resolved, rejected, verification, and blocked issues', () => {
     const now = new Date('2026-01-10T12:00:00.000Z');
     const where = buildSlaBreachedWhere(
       { CRITICAL: 4, HIGH: 24, MEDIUM: 72, LOW: 168 },
@@ -72,7 +72,8 @@ describe('IssuesModule & Query Utils', () => {
     expect(andClauses[0]).toEqual({
       status: { notIn: ['RESOLVED', 'REJECTED', 'VERIFICATION'] },
     });
-    expect(Array.isArray(andClauses[1].OR)).toBe(true);
+    expect(andClauses[1]).toEqual({ activeBlockerReason: null });
+    expect(Array.isArray(andClauses[2].OR)).toBe(true);
   });
 
   it('blocks viewing issues owned by another student when visibility check fails', async () => {

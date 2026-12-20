@@ -111,6 +111,8 @@ model Issue {
   escalatedAt            DateTime?
   escalationCount        Int           @default(0)
   verificationStartedAt  DateTime?
+  verificationRemindedAt DateTime?
+  autoClosedAt           DateTime?
   activeBlockerReason    String?
   activeBlockerEtaNote   String?
   activeBlockerSetAt     DateTime?

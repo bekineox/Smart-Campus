@@ -189,13 +189,13 @@ export class AdminBulkTriageService {
         if (enteringVerificationIds.length > 0) {
           await tx.issue.updateMany({
             where: { id: { in: enteringVerificationIds } },
-            data: { verificationStartedAt: new Date() },
+            data: { verificationStartedAt: new Date(), verificationRemindedAt: null },
           });
         }
         if (leavingVerificationIds.length > 0) {
           await tx.issue.updateMany({
             where: { id: { in: leavingVerificationIds } },
-            data: { verificationStartedAt: null },
+            data: { verificationStartedAt: null, verificationRemindedAt: null },
           });
         }
       } else if (validated.assignedDepartmentId) {

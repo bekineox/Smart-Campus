@@ -11,6 +11,7 @@ import {
   DEFAULT_SLA_POLICY,
   SlaPolicyService,
 } from '../src/modules/admin/sla-policy.service';
+import { buildSlaBreachedWhere } from '../src/modules/issues/issue-query.util';
 import { MaintenanceController } from '../src/modules/maintenance/maintenance.controller';
 import { MaintenanceService } from '../src/modules/maintenance/maintenance.service';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
@@ -85,6 +86,8 @@ describe('Admin & Preventive Modules', () => {
                   escalatedAt: updated10hAgo,
                   escalationCount: 0,
                   verificationStartedAt: started125hAgo,
+                  verificationRemindedAt: updated10hAgo,
+                  activeBlockerReason: null,
                   assignedDepartmentId: 'd-water',
                   authorId: 'student-1',
                 },
@@ -95,10 +98,13 @@ describe('Admin & Preventive Modules', () => {
                   priority: 'LOW',
                   createdAt: started50hAgo,
                   updatedAt: started50hAgo,
-                  escalatedAt: null,
-                  escalationCount: 0,
+                  // Recent SLA escalation must NOT suppress verification reminder
+                  escalatedAt: updated10hAgo,
+                  escalationCount: 1,
                   // Legacy row without verificationStartedAt should be backfilled on remind
                   verificationStartedAt: null,
+                  verificationRemindedAt: null,
+                  activeBlockerReason: null,
                   assignedDepartmentId: 'd-elec',
                   authorId: 'student-2',
                 },
@@ -133,18 +139,151 @@ describe('Admin & Preventive Modules', () => {
     expect(issueUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'issue-autoclose' },
-        data: expect.objectContaining({
+        data: {
           status: 'RESOLVED',
           verificationStartedAt: null,
-        }),
+          verificationRemindedAt: null,
+          autoClosedAt: now,
+          activeBlockerReason: null,
+          activeBlockerEtaNote: null,
+          activeBlockerSetAt: null,
+          activeBlockerSetById: null,
+          activeBlockerSetByName: null,
+        },
       }),
     );
     expect(issueUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'issue-remind' },
         data: {
-          escalatedAt: now,
+          verificationRemindedAt: now,
           verificationStartedAt: started50hAgo,
+        },
+      }),
+    );
+    expect(createNotification).toHaveBeenCalledWith(
+      'student-1',
+      expect.stringContaining('automatically marked Resolved'),
+      'issue-autoclose',
+      'VERIFICATION',
+    );
+    expect(createNotification).toHaveBeenCalledWith(
+      'student-2',
+      expect.stringContaining('Verification Reminder'),
+      'issue-remind',
+      'VERIFICATION',
+    );
+  });
+
+  it('pauses SLA breach queries and escalations on active blockers and records cron-system telemetry', async () => {
+    const now = new Date('2026-12-21T12:00:00.000Z');
+    const created30hAgo = new Date(now.getTime() - 30 * 60 * 60 * 1000);
+    const issueUpdate = jest.fn().mockResolvedValue({});
+    const slaPolicyUpsert = jest.fn().mockResolvedValue({});
+    const notifyDepartmentManagers = jest.fn().mockResolvedValue([]);
+
+    // Query helper must exclude blocked issues from SLA breach views
+    const breachedWhere = buildSlaBreachedWhere(undefined, now);
+    expect(breachedWhere).toEqual(
+      expect.objectContaining({
+        AND: expect.arrayContaining([{ activeBlockerReason: null }]),
+      }),
+    );
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        SlaPolicyService,
+        {
+          provide: PrismaService,
+          useValue: {
+            slaPolicy: {
+              findUnique: jest.fn().mockResolvedValue(null),
+              upsert: slaPolicyUpsert,
+            },
+            issue: {
+              findMany: jest.fn().mockResolvedValue([
+                {
+                  id: 'issue-blocked',
+                  title: 'Elevator motor order',
+                  status: 'IN_PROGRESS',
+                  priority: 'HIGH',
+                  createdAt: created30hAgo,
+                  updatedAt: created30hAgo,
+                  escalatedAt: null,
+                  escalationCount: 0,
+                  verificationStartedAt: null,
+                  verificationRemindedAt: null,
+                  activeBlockerReason: 'WAITING_PARTS',
+                  assignedDepartmentId: 'd-mech',
+                  authorId: 'student-1',
+                },
+                {
+                  id: 'issue-unblocked',
+                  title: 'Broken outlet',
+                  status: 'IN_PROGRESS',
+                  priority: 'HIGH',
+                  createdAt: created30hAgo,
+                  updatedAt: created30hAgo,
+                  escalatedAt: null,
+                  escalationCount: 0,
+                  verificationStartedAt: null,
+                  verificationRemindedAt: null,
+                  activeBlockerReason: null,
+                  assignedDepartmentId: 'd-elec',
+                  authorId: 'student-2',
+                },
+              ]),
+            },
+            $transaction: jest.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+              cb({ issue: { update: issueUpdate } }),
+            ),
+          },
+        },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+        {
+          provide: NotificationsService,
+          useValue: { notifyDepartmentManagers, notifyAdmins: jest.fn(), createNotification: jest.fn() },
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(SlaPolicyService);
+    const summary = await service.runWatchdogSweep(
+      {
+        id: 'cron-system',
+        email: 'cron@smart-campus.local',
+        name: 'Scheduled Maintenance Cron',
+        role: 'ADMIN',
+      },
+      undefined,
+      now,
+    );
+
+    expect(summary.pausedByBlockerCount).toBe(1);
+    expect(summary.escalatedCount).toBe(1);
+    expect(summary.escalatedIssueIds).toEqual(['issue-unblocked']);
+    expect(issueUpdate).toHaveBeenCalledTimes(1);
+    expect(issueUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'issue-unblocked' },
+        data: expect.objectContaining({
+          priority: 'CRITICAL',
+          escalatedAt: now,
+        }),
+      }),
+    );
+
+    expect(slaPolicyUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'default' },
+        create: expect.objectContaining({
+          updatedById: null,
+          lastSweepAt: now,
+          lastSweepSummary: summary,
+        }),
+        update: {
+          lastSweepAt: now,
+          lastSweepSummary: summary,
         },
       }),
     );

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import {
+  CLEARED_BLOCKER_DATA,
   getSlaHoursForPriority,
   slaPolicyToTargetMap,
   type AuthenticatedUser,
@@ -23,6 +24,7 @@ export interface SlaPolicyConfig {
   lastSweepAt: string | null;
   lastSweepSummary: {
     escalatedCount?: number;
+    pausedByBlockerCount?: number;
     verificationRemindedCount?: number;
     verificationAutoClosedCount?: number;
   } | null;
@@ -178,6 +180,8 @@ export class SlaPolicyService {
         escalatedAt: true,
         escalationCount: true,
         verificationStartedAt: true,
+        verificationRemindedAt: true,
+        activeBlockerReason: true,
         assignedDepartmentId: true,
         authorId: true,
       },
@@ -186,14 +190,15 @@ export class SlaPolicyService {
     const breachedToEscalate: typeof openIssues = [];
     const verificationToAutoClose: typeof openIssues = [];
     const verificationToRemind: typeof openIssues = [];
+    let pausedByBlockerCount = 0;
 
     for (const issue of openIssues) {
-      const recentlyNudged =
-        issue.escalatedAt !== null && issue.escalatedAt.getTime() >= cooldownCutoffMs;
-
       if (issue.status === 'VERIFICATION') {
         const verificationAnchor = issue.verificationStartedAt ?? issue.updatedAt;
         const verificationAgeHours = (nowMs - verificationAnchor.getTime()) / (60 * 60 * 1000);
+        const recentlyReminded =
+          issue.verificationRemindedAt !== null &&
+          issue.verificationRemindedAt.getTime() >= cooldownCutoffMs;
 
         if (
           policy.autoCloseVerificationHours > 0 &&
@@ -203,16 +208,23 @@ export class SlaPolicyService {
         } else if (
           policy.verificationReminderHours > 0 &&
           verificationAgeHours >= policy.verificationReminderHours &&
-          !recentlyNudged
+          !recentlyReminded
         ) {
           verificationToRemind.push(issue);
         }
         continue;
       }
 
+      if (issue.activeBlockerReason) {
+        pausedByBlockerCount += 1;
+        continue;
+      }
+
+      const recentlyEscalated =
+        issue.escalatedAt !== null && issue.escalatedAt.getTime() >= cooldownCutoffMs;
       const targetHours = getSlaHoursForPriority(issue.priority, targetMap);
       const elapsedHours = (nowMs - issue.createdAt.getTime()) / (60 * 60 * 1000);
-      if (elapsedHours > targetHours && !recentlyNudged) {
+      if (elapsedHours > targetHours && !recentlyEscalated) {
         breachedToEscalate.push(issue);
       }
     }
@@ -244,7 +256,9 @@ export class SlaPolicyService {
           data: {
             status: 'RESOLVED',
             verificationStartedAt: null,
-            resolutionFeedback: `Auto-closed after ${policy.autoCloseVerificationHours}h verification window elapsed without dispute.`,
+            verificationRemindedAt: null,
+            autoClosedAt: now,
+            ...CLEARED_BLOCKER_DATA,
           },
         });
         autoClosedIssueIds.push(issue.id);
@@ -254,7 +268,7 @@ export class SlaPolicyService {
         await tx.issue.update({
           where: { id: issue.id },
           data: {
-            escalatedAt: now,
+            verificationRemindedAt: now,
             verificationStartedAt: issue.verificationStartedAt ?? issue.updatedAt,
           },
         });
@@ -287,6 +301,7 @@ export class SlaPolicyService {
           issue.authorId,
           `Your issue "${issue.title}" was automatically marked Resolved after ${policy.autoCloseVerificationHours}h in Verification.`,
           issue.id,
+          'VERIFICATION',
         )
         .catch(() => undefined);
     }
@@ -305,34 +320,34 @@ export class SlaPolicyService {
     const summary = {
       escalatedCount: escalatedIssueIds.length,
       escalatedIssueIds,
+      pausedByBlockerCount,
       verificationRemindedCount: remindedIssueIds.length,
       verificationAutoClosedCount: autoClosedIssueIds.length,
       autoClosedIssueIds,
       lastSweepAt: now.toISOString(),
     };
 
-    if (actor.id !== 'cron-system') {
-      await this.prisma.slaPolicy.upsert({
-        where: { id: 'default' },
-        create: {
-          id: 'default',
-          criticalHours: policy.criticalHours,
-          highHours: policy.highHours,
-          mediumHours: policy.mediumHours,
-          lowHours: policy.lowHours,
-          verificationReminderHours: policy.verificationReminderHours,
-          autoCloseVerificationHours: policy.autoCloseVerificationHours,
-          autoBumpPriorityOnSweep: policy.autoBumpPriorityOnSweep,
-          lastSweepAt: now,
-          lastSweepSummary: summary,
-          updatedById: actor.id,
-        },
-        update: {
-          lastSweepAt: now,
-          lastSweepSummary: summary,
-        },
-      });
-    }
+    const updatedById = actor.id === 'cron-system' ? null : actor.id;
+    await this.prisma.slaPolicy.upsert({
+      where: { id: 'default' },
+      create: {
+        id: 'default',
+        criticalHours: policy.criticalHours,
+        highHours: policy.highHours,
+        mediumHours: policy.mediumHours,
+        lowHours: policy.lowHours,
+        verificationReminderHours: policy.verificationReminderHours,
+        autoCloseVerificationHours: policy.autoCloseVerificationHours,
+        autoBumpPriorityOnSweep: policy.autoBumpPriorityOnSweep,
+        lastSweepAt: now,
+        lastSweepSummary: summary,
+        updatedById,
+      },
+      update: {
+        lastSweepAt: now,
+        lastSweepSummary: summary,
+      },
+    });
 
     await this.auditService.createAuditLog({
       req,

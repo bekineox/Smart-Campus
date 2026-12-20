@@ -167,6 +167,7 @@ export interface SlaPolicyConfig {
   lastSweepAt: string | null;
   lastSweepSummary: {
     escalatedCount?: number;
+    pausedByBlockerCount?: number;
     verificationRemindedCount?: number;
     verificationAutoClosedCount?: number;
   } | null;
