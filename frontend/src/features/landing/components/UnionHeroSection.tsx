@@ -80,7 +80,7 @@ const DEFAULT_HERO = {
   ctaHref: '#about',
   secondaryCtaLabel: 'Explore Our Community',
   secondaryCtaHref: '#community',
-  imageUrl: '/images/union/hero-campus.jpg',
+  imageUrl: '/images/union/about-hero.jpg',
   imageAlt: 'Arba Minch University main campus courtyard and architecture',
   meta: {
     videoUrl: '',
@@ -89,6 +89,13 @@ const DEFAULT_HERO = {
 };
 
 const EMERGENCY_LOCAL_POSTER = '/images/union/about-hero.jpg';
+const MISSING_LEGACY_HERO_IMAGE = '/images/union/hero-campus.jpg';
+
+function normalizeHeroPosterUrl(rawUrl: string | undefined | null): string {
+  const clean = rawUrl?.trim() || '';
+  if (!clean || clean === MISSING_LEGACY_HERO_IMAGE) return '';
+  return clean;
+}
 
 export function UnionHeroSection({
   openIssuesCount = null,
@@ -103,6 +110,7 @@ export function UnionHeroSection({
   const videoRef = useRef<HTMLVideoElement>(null);
   const block = useUnionBlock('home', 'hero', DEFAULT_HERO);
   const [posterSettledUrl, setPosterSettledUrl] = useState<string | null>(null);
+  const [posterBrokenUrl, setPosterBrokenUrl] = useState<string | null>(null);
   const [posterErrorStage, setPosterErrorStage] = useState<{ src: string; stage: number }>({
     src: '',
     stage: 0,
@@ -126,7 +134,8 @@ export function UnionHeroSection({
 
   const rawVideoUrl = block.meta?.videoUrl?.trim() || '';
   const cloudinaryPoster = deriveCloudinaryVideoPosterUrl(rawVideoUrl);
-  const primaryPoster = block.imageUrl?.trim() || cloudinaryPoster || EMERGENCY_LOCAL_POSTER;
+  const primaryPoster =
+    normalizeHeroPosterUrl(block.imageUrl) || cloudinaryPoster || EMERGENCY_LOCAL_POSTER;
   const currentErrorStage = posterErrorStage.src === primaryPoster ? posterErrorStage.stage : 0;
 
   const resolvedPosterUrl =
@@ -207,15 +216,21 @@ export function UnionHeroSection({
           loading="eager"
           decoding="async"
           fetchPriority="high"
-          onLoad={() => setPosterSettledUrl(resolvedPosterUrl)}
+          onLoad={() => {
+            setPosterBrokenUrl(null);
+            setPosterSettledUrl(resolvedPosterUrl);
+          }}
           onError={() => {
+            setPosterBrokenUrl(resolvedPosterUrl);
             setPosterErrorStage((prev) => {
               const prevStage = prev.src === primaryPoster ? prev.stage : 0;
               return prevStage < 2 ? { src: primaryPoster, stage: prevStage + 1 } : prev;
             });
             setPosterSettledUrl(resolvedPosterUrl);
           }}
-          className="h-full w-full object-cover opacity-100 saturate-[1.06] contrast-[1.04]"
+          className={`h-full w-full select-none object-cover text-transparent saturate-[1.06] contrast-[1.04] transition-opacity duration-300 ${
+            posterBrokenUrl === resolvedPosterUrl ? 'opacity-0' : 'opacity-100'
+          }`}
         />
         {showHeroVideo && (
           <video

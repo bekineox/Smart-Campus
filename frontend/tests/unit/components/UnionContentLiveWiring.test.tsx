@@ -102,7 +102,7 @@ describe('Public pages live CMS wiring', () => {
                     pageKey: 'home',
                     sectionKey: 'hero',
                     headline: 'Campus Motion Hero.',
-                    imageUrl: '/images/union/hero-campus.jpg',
+                    imageUrl: '/images/union/about-hero.jpg',
                     imageAlt: 'Campus aerial video fallback',
                     metaJson: {
                       videoUrl: 'https://res.cloudinary.com/demo/video/upload/smart-campus/union/campus-tour.mp4',
@@ -135,7 +135,7 @@ describe('Public pages live CMS wiring', () => {
     });
 
     const posterImg = screen.getByAltText('Campus aerial video fallback');
-    expect(posterImg).toHaveAttribute('src', '/images/union/hero-campus.jpg');
+    expect(posterImg).toHaveAttribute('src', '/images/union/about-hero.jpg');
 
     const videoEl = container.querySelector('video');
     expect(videoEl).toBeTruthy();
@@ -143,7 +143,7 @@ describe('Public pages live CMS wiring', () => {
       'src',
       'https://res.cloudinary.com/demo/video/upload/w_1600,c_limit,f_auto,q_auto:good,vc_auto/smart-campus/union/campus-tour.mp4'
     );
-    expect(videoEl).toHaveAttribute('poster', '/images/union/hero-campus.jpg');
+    expect(videoEl).toHaveAttribute('poster', '/images/union/about-hero.jpg');
     expect(videoEl).toHaveClass('opacity-0');
 
     // Early canPlay should keep the fallback image visible until playback starts or buffers through
@@ -166,12 +166,13 @@ describe('Public pages live CMS wiring', () => {
     expect(screen.queryByText('Real-time SSE')).not.toBeInTheDocument();
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2);
 
-    // If the configured hero image fails, fall back first to Cloudinary video poster, then local campus image
+    // If the configured hero image fails, hide broken alt/icon and fall back first to Cloudinary video poster, then local campus image
     fireEvent.error(posterImg);
     expect(posterImg).toHaveAttribute(
       'src',
       'https://res.cloudinary.com/demo/video/upload/so_0,f_jpg,q_auto:good,w_1920/smart-campus/union/campus-tour.jpg'
     );
+    expect(posterImg).toHaveClass('text-transparent');
     fireEvent.error(posterImg);
     expect(posterImg).toHaveAttribute('src', '/images/union/about-hero.jpg');
   });

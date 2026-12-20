@@ -39,7 +39,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '/student/report-issue',
     secondaryCtaLabel: 'Sign In',
     secondaryCtaHref: '/login',
-    imageUrl: '/images/union/hero-campus.jpg',
+    imageUrl: '/images/union/about-hero.jpg',
     imageAlt: 'AMU Student Union campus header brand',
     meta: {
       bannerEnabled: false,
@@ -94,7 +94,7 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     ctaHref: '#about',
     secondaryCtaLabel: 'Explore Our Community',
     secondaryCtaHref: '#community',
-    imageUrl: '/images/union/hero-campus.jpg',
+    imageUrl: '/images/union/about-hero.jpg',
     imageAlt: 'Arba Minch University students walking across campus courtyard',
     meta: {
       videoUrl: '',

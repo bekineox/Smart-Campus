@@ -73,7 +73,7 @@ function recordRecentUpload(url: string, publicId: string | null, fileName: stri
 
 const CAMPUS_MEDIA_PRESETS = [
   {
-    url: '/images/union/hero-campus.jpg',
+    url: '/images/union/about-courtyard.jpg',
     label: 'Main Campus Courtyard',
     tag: 'Hero',
   },
@@ -488,7 +488,7 @@ export function StudioPhotoField({
                   imageAlt,
                 })
               }
-              placeholder="/images/union/hero-campus.jpg"
+              placeholder="/images/union/about-hero.jpg"
               className="mt-1 h-8 text-xs font-mono"
             />
           </div>
