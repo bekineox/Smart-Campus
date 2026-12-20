@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { SESSION_CLEARED_STORAGE_KEY } from './session-storage';
 
 const COOKIE_AUTH_TOKEN_MARKER = '__smart_campus_cookie_auth__';
 
@@ -14,8 +15,20 @@ function hasAuthCookieMarker(): boolean {
   return document.cookie.split(';').some((cookie) => cookie.trim().startsWith('sc_auth_present='));
 }
 
-const getAuthTokenSnapshot = (): string | null | undefined =>
-  localStorage.getItem('token') || (hasAuthCookieMarker() ? COOKIE_AUTH_TOKEN_MARKER : null);
+const getAuthTokenSnapshot = (): string | null | undefined => {
+  try {
+    if (localStorage.getItem(SESSION_CLEARED_STORAGE_KEY) === '1') {
+      return null;
+    }
+    return (
+      localStorage.getItem('token') ||
+      (localStorage.getItem('smartCampusUser') ? COOKIE_AUTH_TOKEN_MARKER : null) ||
+      (hasAuthCookieMarker() ? COOKIE_AUTH_TOKEN_MARKER : null)
+    );
+  } catch {
+    return hasAuthCookieMarker() ? COOKIE_AUTH_TOKEN_MARKER : null;
+  }
+};
 const getServerAuthTokenSnapshot = (): string | null | undefined => undefined;
 
 export function useAuthToken() {

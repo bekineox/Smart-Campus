@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, LayoutDashboard } from 'lucide-react';
 import { VIEWPORT_ONCE, cardReveal, editorialMedia, fadeUp, staggerContainer } from '@/features/landing/union-data';
+import { useLandingAuthSession } from '@/features/landing/useLandingAuthSession';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
 
 const OPPORTUNITY_ROWS = [
@@ -73,6 +74,7 @@ export function OpportunitiesAndCtaSection() {
   const reduceMotion = useReducedMotion();
   const oppBlock = useUnionBlock('home', 'opportunities', DEFAULT_OPPORTUNITIES_BLOCK);
   const ctaBlock = useUnionBlock('home', 'cta', DEFAULT_CTA_BLOCK);
+  const { isAuthenticated, dashboardHref } = useLandingAuthSession();
   const opportunityRows = (oppBlock.meta?.items ?? DEFAULT_OPPORTUNITIES_BLOCK.meta.items).map(
     (item, idx) => ({
       title: item.title,
@@ -179,18 +181,38 @@ export function OpportunitiesAndCtaSection() {
               {ctaBlock.subheadline}
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
-                href={ctaBlock.ctaHref}
-                className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-              >
-                {ctaBlock.ctaLabel}
-              </Link>
-              <Link
-                href={ctaBlock.secondaryCtaHref}
-                className="pressable inline-flex items-center justify-center rounded-md border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
-              >
-                {ctaBlock.secondaryCtaLabel}
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    href={dashboardHref}
+                    className="pressable inline-flex items-center justify-center gap-2 rounded-md bg-white px-10 py-4 text-[14px] leading-5 font-semibold tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                  >
+                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                    <span>Go to Dashboard</span>
+                  </Link>
+                  <Link
+                    href="/services/track-concerns"
+                    className="pressable inline-flex items-center justify-center rounded-md border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
+                  >
+                    Track Reported Concerns
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href={ctaBlock.ctaHref}
+                    className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-12 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                  >
+                    {ctaBlock.ctaLabel}
+                  </Link>
+                  <Link
+                    href={ctaBlock.secondaryCtaHref}
+                    className="pressable inline-flex items-center justify-center rounded-md border border-[#38485D] px-8 py-4 text-[14px] leading-5 font-medium tracking-[0.2px] text-[#F4F0E8] transition-colors duration-150 hover:border-[#B98256] hover:text-white"
+                  >
+                    {ctaBlock.secondaryCtaLabel}
+                  </Link>
+                </>
+              )}
             </div>
           </motion.div>
 

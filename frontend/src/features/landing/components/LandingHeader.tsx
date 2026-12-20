@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { Menu, Search, X } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, User, X } from 'lucide-react';
 import { EASE_OUT, MOTION_DURATION } from '@/features/landing/union-data';
 import { NavDropdownMenu } from '@/features/landing/components/NavDropdownMenu';
+import { useLandingAuthSession } from '@/features/landing/useLandingAuthSession';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
+import { logout } from '@/lib/api';
 import {
   ModalClose,
   Sheet,
@@ -116,10 +118,33 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const closeDropdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoverOpenedRef = useRef<{ menu: 'community' | 'services'; at: number } | null>(null);
+  const { user, isAuthenticated, dashboardHref, profileHref, roleLabel } = useLandingAuthSession();
+
+  const userInitials =
+    (user?.name || user?.email || 'U')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('') || 'U';
+  const shortUserName = user?.name?.trim().split(/\s+/)[0] || 'Account';
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    setAccountMenuOpen(false);
+    setMobileDrawerOpen(false);
+    try {
+      await logout({ redirectToLogin: false });
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
 
   const clearCloseTimer = () => {
     if (closeDropdownTimerRef.current) {
@@ -175,11 +200,13 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
     const handleClickOutside = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setOpenDropdown(null);
+        setAccountMenuOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpenDropdown(null);
+        setAccountMenuOpen(false);
         setSearchOpen(false);
         setMobileDrawerOpen(false);
       }
@@ -373,19 +400,111 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <Link
-              href="/login"
-              className="hidden rounded-md px-3 py-1.5 text-[13px] font-medium text-[#F4F0E8] transition-colors duration-150 hover:bg-white/10 hover:text-[#B98256] sm:inline-flex"
-            >
-              Sign in
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <div className="relative hidden sm:block">
+                  <button
+                    type="button"
+                    aria-label="Account menu"
+                    aria-expanded={accountMenuOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setAccountMenuOpen((prev) => !prev)}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-white/15 bg-[#0B1C30]/55 px-2.5 text-[12.5px] font-medium text-[#F4F0E8] backdrop-blur-md transition-colors duration-150 hover:border-[#B98256]/60 hover:bg-[#142438]/90 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                  >
+                    <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-[#B98256]/25 font-mono text-[10px] font-semibold text-[#FFEDE3]">
+                      {userInitials}
+                    </span>
+                    <span className="max-w-[100px] truncate">{shortUserName}</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 text-[#F4F0E8]/70 transition-transform duration-150 ${
+                        accountMenuOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
 
-            <Link
-              href="/register"
-              className="pressable hidden h-8 items-center justify-center rounded-md bg-[#B98256] px-3.5 text-[13px] font-semibold text-[#142438] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-colors duration-150 hover:bg-[#83542C] hover:text-white sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
-            >
-              Join the Union
-            </Link>
+                  {accountMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Account options"
+                      className="absolute right-0 z-50 mt-2 w-60 rounded-lg border border-[#38485D] bg-[#142438]/95 p-1.5 text-white shadow-[0_18px_45px_rgba(7,19,34,0.55)] backdrop-blur-xl"
+                    >
+                      <div className="border-b border-[#38485D] px-2.5 py-2">
+                        <p className="truncate text-[13px] font-semibold text-white">
+                          {user?.name || 'Active Session'}
+                        </p>
+                        {user?.email && (
+                          <p className="truncate font-mono text-[11px] text-[#F4F0E8]/65">
+                            {user.email}
+                          </p>
+                        )}
+                        <span className="mt-1.5 inline-flex rounded border border-[#B98256]/35 bg-[#B98256]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FFEDE3]">
+                          {roleLabel}
+                        </span>
+                      </div>
+
+                      <div className="py-1">
+                        <Link
+                          role="menuitem"
+                          href={dashboardHref}
+                          onClick={() => setAccountMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-[#F4F0E8] transition-colors hover:bg-white/10 hover:text-white"
+                        >
+                          <LayoutDashboard className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
+                          <span>Go to Dashboard</span>
+                        </Link>
+                        <Link
+                          role="menuitem"
+                          href={profileHref}
+                          onClick={() => setAccountMenuOpen(false)}
+                          className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-[#F4F0E8] transition-colors hover:bg-white/10 hover:text-white"
+                        >
+                          <User className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
+                          <span>Profile &amp; Settings</span>
+                        </Link>
+                      </div>
+
+                      <div className="border-t border-[#38485D] pt-1">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          disabled={isSigningOut}
+                          onClick={() => void handleSignOut()}
+                          className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium text-rose-200 transition-colors hover:bg-rose-500/15 hover:text-rose-100 disabled:opacity-60"
+                        >
+                          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{isSigningOut ? 'Signing out...' : 'Sign out'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <Link
+                  href={dashboardHref}
+                  className="pressable hidden h-8 items-center gap-1.5 rounded-md bg-white px-3.5 text-[13px] font-semibold text-[#142438] shadow-[0_1px_2px_rgba(0,0,0,0.25),inset_0_1px_0_rgba(255,255,255,0.65)] transition-colors duration-150 hover:bg-[#B98256] hover:text-[#142438] sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                >
+                  <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Dashboard</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden rounded-md px-3 py-1.5 text-[13px] font-medium text-[#F4F0E8] transition-colors duration-150 hover:bg-white/10 hover:text-[#B98256] sm:inline-flex"
+                >
+                  Sign in
+                </Link>
+
+                <Link
+                  href="/register"
+                  className="pressable hidden h-8 items-center justify-center rounded-md bg-[#B98256] px-3.5 text-[13px] font-semibold text-[#142438] shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] transition-colors duration-150 hover:bg-[#83542C] hover:text-white sm:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                >
+                  Join the Union
+                </Link>
+              </>
+            )}
 
             <button
               id="mobile-menu-open"
@@ -594,20 +713,57 @@ export function LandingHeader({ activePage = 'home' }: LandingHeaderProps) {
                   About
                 </Link>
                 <div className="mt-4 space-y-2 border-t border-[#38485D] pt-5">
-                  <Link
-                    href="/register"
-                    onClick={() => setMobileDrawerOpen(false)}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-md bg-[#B98256] px-4 text-[13.5px] font-semibold text-[#142438]"
-                  >
-                    Join the Union
-                  </Link>
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileDrawerOpen(false)}
-                    className="inline-flex h-9 w-full items-center justify-center rounded-md border border-[#38485D] px-4 text-[13.5px] font-medium text-[#F4F0E8]"
-                  >
-                    Sign in to Student Portal
-                  </Link>
+                  {isAuthenticated ? (
+                    <>
+                      <div className="flex items-center gap-2.5 rounded-md border border-[#38485D] bg-[#0B1C30]/75 px-3 py-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#B98256]/25 font-mono text-[11px] font-semibold text-[#FFEDE3]">
+                          {userInitials}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[13px] font-semibold text-white">
+                            {user?.name || 'Active Session'}
+                          </p>
+                          <p className="truncate font-mono text-[10.5px] uppercase tracking-wider text-[#B98256]">
+                            {roleLabel}
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        href={dashboardHref}
+                        onClick={() => setMobileDrawerOpen(false)}
+                        className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md bg-white px-4 text-[13.5px] font-semibold text-[#142438] transition-colors hover:bg-[#B98256]"
+                      >
+                        <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                        <span>Dashboard</span>
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={isSigningOut}
+                        onClick={() => void handleSignOut()}
+                        className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-[#38485D] px-4 text-[13.5px] font-medium text-[#F4F0E8] hover:border-rose-400/50 hover:text-rose-200 disabled:opacity-60"
+                      >
+                        <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{isSigningOut ? 'Signing out...' : 'Sign out'}</span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href="/register"
+                        onClick={() => setMobileDrawerOpen(false)}
+                        className="inline-flex h-9 w-full items-center justify-center rounded-md bg-[#B98256] px-4 text-[13.5px] font-semibold text-[#142438]"
+                      >
+                        Join the Union
+                      </Link>
+                      <Link
+                        href="/login"
+                        onClick={() => setMobileDrawerOpen(false)}
+                        className="inline-flex h-9 w-full items-center justify-center rounded-md border border-[#38485D] px-4 text-[13.5px] font-medium text-[#F4F0E8]"
+                      >
+                        Sign in to Student Portal
+                      </Link>
+                    </>
+                  )}
                 </div>
               </nav>
         </SheetContent>

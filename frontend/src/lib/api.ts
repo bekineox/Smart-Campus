@@ -112,7 +112,7 @@ export async function fetchWithAuth(
  * Call the backend logout endpoint to revoke the current refresh token,
  * then clear all auth state from the client.
  */
-export async function logout(): Promise<void> {
+export async function logout(options?: { redirectToLogin?: boolean }): Promise<void> {
   try {
     await fetch(`${API_BASE_URL}/api/auth/logout`, {
       method: 'POST',
@@ -121,14 +121,17 @@ export async function logout(): Promise<void> {
   } catch {
     // Best-effort: even if the network request fails, we still clear local state
   }
+  if (options?.redirectToLogin === false) {
+    clearLocalSessionState();
+    return;
+  }
   clearAuth();
 }
 
 /**
- * Clear all local auth state without calling the backend.
- * Use this when the server has already invalidated tokens (e.g., logout-all-devices).
+ * Clear local auth storage markers without forcing a navigation redirect.
  */
-export function clearAuth(): void {
+export function clearLocalSessionState(): void {
   try {
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
@@ -138,6 +141,14 @@ export function clearAuth(): void {
   } catch {
     // Ignore storage access errors in restricted contexts.
   }
+}
+
+/**
+ * Clear all local auth state without calling the backend.
+ * Use this when the server has already invalidated tokens (e.g., logout-all-devices).
+ */
+export function clearAuth(): void {
+  clearLocalSessionState();
   if (
     typeof window !== 'undefined' &&
     window.location.pathname !== '/login' &&
