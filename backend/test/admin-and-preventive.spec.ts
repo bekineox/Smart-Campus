@@ -315,6 +315,45 @@ describe('Admin & Preventive Modules', () => {
     );
   });
 
+  it('keeps PreventiveService.getOverviewForUser read-only without calling runDueSchedules', async () => {
+    const issueCreate = jest.fn();
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        PreventiveService,
+        {
+          provide: PrismaService,
+          useValue: {
+            issue: {
+              findMany: jest.fn().mockResolvedValue([]),
+              create: issueCreate,
+            },
+            preventiveSchedule: {
+              findMany: jest.fn().mockResolvedValue([]),
+            },
+          },
+        },
+        { provide: NotificationsService, useValue: {} },
+        { provide: AuditService, useValue: {} },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(PreventiveService);
+    const runDueSpy = jest.spyOn(service, 'runDueSchedules');
+
+    const overview = await service.getOverviewForUser({
+      id: 'admin-1',
+      email: 'admin@amu.edu.et',
+      name: 'Admin',
+      role: 'ADMIN',
+      departmentId: null,
+      isManager: false,
+    });
+
+    expect(overview.schedules).toEqual([]);
+    expect(runDueSpy).not.toHaveBeenCalled();
+    expect(issueCreate).not.toHaveBeenCalled();
+  });
+
   it('prevents GET-CSRF on /cron/maintenance and verifies CRON_SECRET in constant time', async () => {
     const prevCronSecret = process.env.CRON_SECRET;
     process.env.CRON_SECRET = 'super-secret-cron-token-123';

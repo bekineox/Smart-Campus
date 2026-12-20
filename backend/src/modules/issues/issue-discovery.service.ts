@@ -49,6 +49,25 @@ const ACTIVE_STATUSES: IssueStatus[] = ['REPORTED', 'ASSIGNED', 'IN_PROGRESS', '
 const NON_ALPHANUMERIC_REGEX = /[^a-z0-9\s]/g;
 const WHITESPACE_REGEX = /\s+/g;
 const TYPING_TTL_MS = 4_500;
+const TYPING_PRUNE_INTERVAL_MS = 60_000;
+const MAX_TYPING_ISSUES = 500;
+const MAX_TYPING_USERS_PER_ISSUE = 20;
+
+interface DuplicateCandidateRow {
+  id: string;
+  title: string;
+  description: string;
+  status: IssueStatus;
+  location: string;
+  latitude: number | null;
+  longitude: number | null;
+  supportVotesCount: number;
+  affectedStudentsCount: number;
+  hasUpvoted: boolean;
+  ftsRank?: number | null;
+  titleSim?: number | null;
+  locationSim?: number | null;
+}
 
 interface TypingEntry {
   userId: string;
@@ -97,6 +116,7 @@ interface TypingEventPayload {
 export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
   private readonly typingStore = new Map<string, Map<string, TypingEntry>>();
   private unsubscribeTypingPubSub: (() => void) | null = null;
+  private pruneTimer: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -106,6 +126,13 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit(): void {
+    if (!this.pruneTimer) {
+      this.pruneTimer = setInterval(() => {
+        this.pruneExpiredTypingEntries();
+      }, TYPING_PRUNE_INTERVAL_MS);
+      this.pruneTimer.unref?.();
+    }
+
     if (!this.pubSub) return;
     this.unsubscribeTypingPubSub = this.pubSub.subscribe<TypingEventPayload>(
       PG_NOTIFY_CHANNELS.TYPING,
@@ -117,13 +144,41 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
   }
 
   onModuleDestroy(): void {
+    if (this.pruneTimer) {
+      clearInterval(this.pruneTimer);
+      this.pruneTimer = null;
+    }
     this.unsubscribeTypingPubSub?.();
     this.unsubscribeTypingPubSub = null;
   }
 
+  pruneExpiredTypingEntries(now: number = Date.now()): number {
+    let removed = 0;
+    for (const [issueId, issueMap] of this.typingStore.entries()) {
+      for (const [uid, existingEntry] of issueMap.entries()) {
+        if (existingEntry.expiresAt <= now) {
+          issueMap.delete(uid);
+          removed += 1;
+        }
+      }
+      if (issueMap.size === 0) {
+        this.typingStore.delete(issueId);
+      }
+    }
+    while (this.typingStore.size > MAX_TYPING_ISSUES) {
+      const oldestIssueId = this.typingStore.keys().next().value;
+      if (oldestIssueId === undefined) break;
+      const evicted = this.typingStore.get(oldestIssueId);
+      removed += evicted?.size ?? 0;
+      this.typingStore.delete(oldestIssueId);
+    }
+    return removed;
+  }
+
   private applyTypingEntry(issueId: string, userId: string, entry: TypingEntry | null): void {
     const now = Date.now();
-    if (!entry || entry.expiresAt <= now) {
+    const clampedExpiry = entry ? Math.min(entry.expiresAt, now + TYPING_TTL_MS) : 0;
+    if (!entry || clampedExpiry <= now) {
       const existing = this.typingStore.get(issueId);
       if (existing) {
         existing.delete(userId);
@@ -135,12 +190,27 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
     let issueMap = this.typingStore.get(issueId);
     if (!issueMap) {
       issueMap = new Map<string, TypingEntry>();
-      this.typingStore.set(issueId, issueMap);
+    } else {
+      // Refresh LRU insertion order for active issues
+      this.typingStore.delete(issueId);
     }
     for (const [uid, existingEntry] of issueMap.entries()) {
       if (existingEntry.expiresAt <= now) issueMap.delete(uid);
     }
-    issueMap.set(userId, entry);
+    if (issueMap.has(userId)) {
+      issueMap.delete(userId);
+    }
+    issueMap.set(userId, { ...entry, expiresAt: clampedExpiry });
+    while (issueMap.size > MAX_TYPING_USERS_PER_ISSUE) {
+      const oldestUid = issueMap.keys().next().value;
+      if (oldestUid === undefined) break;
+      issueMap.delete(oldestUid);
+    }
+    this.typingStore.set(issueId, issueMap);
+
+    if (this.typingStore.size > MAX_TYPING_ISSUES) {
+      this.pruneExpiredTypingEntries(now);
+    }
   }
 
   async findDuplicates(
@@ -154,19 +224,22 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
       longitude?: string;
     },
   ) {
-    if (user.role !== 'STUDENT') {
-      throw new ForbiddenException('Only students can check duplicate reports.');
+    if (!canAccessIssueWorkspace(user)) {
+      throw new ForbiddenException('You do not have permission to check duplicate reports.');
     }
 
     const title = query.title ?? '';
     const description = query.description ?? '';
     const location = query.location ?? '';
+    const titleTrimmed = title.trim();
+    const descriptionTrimmed = description.trim();
+    const locationTrimmed = location.trim();
     const latNum = query.latitude ? Number(query.latitude) : NaN;
     const lonNum = query.longitude ? Number(query.longitude) : NaN;
     const latitude = Number.isFinite(latNum) ? latNum : undefined;
     const longitude = Number.isFinite(lonNum) ? lonNum : undefined;
 
-    if (!title.trim() && !location.trim() && !description.trim()) {
+    if (!titleTrimmed && !locationTrimmed && !descriptionTrimmed) {
       return [];
     }
 
@@ -197,85 +270,196 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
       return matches / Math.max(leftTokens.size, rightTokens.size);
     };
 
-    const where: Prisma.IssueWhereInput = { status: { in: ACTIVE_STATUSES } };
     const normalizedCategory = query.category ? toCategoryKey(query.category) : '';
-    if (normalizedCategory) {
-      where.category = { equals: normalizedCategory, mode: 'insensitive' };
+    const searchQueryText = [titleTrimmed, descriptionTrimmed, locationTrimmed]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+
+    let candidates: DuplicateCandidateRow[] | null = null;
+
+    // Prefer PostgreSQL FTS + pg_trgm similarity so matching happens in the DB via GIN indexes.
+    if (typeof this.prisma.$queryRaw === 'function') {
+      try {
+        const latDelta = 260 / 111_320;
+        const lngDelta =
+          latitude !== undefined
+            ? 260 / (111_320 * Math.max(Math.cos((latitude * Math.PI) / 180), 0.01))
+            : 0;
+        const hasCoords = latitude !== undefined && longitude !== undefined;
+        const minLat = hasCoords ? latitude - latDelta : null;
+        const maxLat = hasCoords ? latitude + latDelta : null;
+        const minLng = hasCoords ? longitude - lngDelta : null;
+        const maxLng = hasCoords ? longitude + lngDelta : null;
+        const categoryFilter = normalizedCategory || null;
+
+        candidates = await this.prisma.$queryRaw<DuplicateCandidateRow[]>`
+          SELECT
+            i."id",
+            i."title",
+            i."description",
+            i."status",
+            i."location",
+            i."latitude",
+            i."longitude",
+            i."supportVotesCount",
+            i."affectedStudentsCount",
+            EXISTS (
+              SELECT 1 FROM "Upvote" u
+              WHERE u."issueId" = i."id" AND u."userId" = ${user.id}
+            ) AS "hasUpvoted",
+            ts_rank_cd(
+              to_tsvector(
+                'english',
+                coalesce(i."title", '') || ' ' || coalesce(i."description", '') || ' ' || coalesce(i."location", '')
+              ),
+              plainto_tsquery('english', ${searchQueryText})
+            ) AS "ftsRank",
+            CASE WHEN ${titleTrimmed} <> '' THEN similarity(lower(i."title"), lower(${titleTrimmed})) ELSE 0 END AS "titleSim",
+            CASE WHEN ${locationTrimmed} <> '' THEN similarity(lower(i."location"), lower(${locationTrimmed})) ELSE 0 END AS "locationSim"
+          FROM "Issue" i
+          WHERE i."status" IN ('REPORTED', 'ASSIGNED', 'IN_PROGRESS', 'VERIFICATION')
+            AND (${categoryFilter}::text IS NULL OR LOWER(i."category") = LOWER(${categoryFilter}))
+            AND (
+              (
+                ${searchQueryText} <> ''
+                AND to_tsvector(
+                  'english',
+                  coalesce(i."title", '') || ' ' || coalesce(i."description", '') || ' ' || coalesce(i."location", '')
+                ) @@ plainto_tsquery('english', ${searchQueryText})
+              )
+              OR (${titleTrimmed} <> '' AND similarity(lower(i."title"), lower(${titleTrimmed})) >= 0.22)
+              OR (${locationTrimmed} <> '' AND similarity(lower(i."location"), lower(${locationTrimmed})) >= 0.25)
+              OR (
+                ${hasCoords}
+                AND i."latitude" BETWEEN ${minLat} AND ${maxLat}
+                AND i."longitude" BETWEEN ${minLng} AND ${maxLng}
+              )
+            )
+          ORDER BY
+            (
+              LEAST(ts_rank_cd(
+                to_tsvector(
+                  'english',
+                  coalesce(i."title", '') || ' ' || coalesce(i."description", '') || ' ' || coalesce(i."location", '')
+                ),
+                plainto_tsquery('english', ${searchQueryText})
+              ), 1) * 0.4
+              + CASE WHEN ${titleTrimmed} <> '' THEN similarity(lower(i."title"), lower(${titleTrimmed})) ELSE 0 END * 0.35
+              + CASE WHEN ${locationTrimmed} <> '' THEN similarity(lower(i."location"), lower(${locationTrimmed})) ELSE 0 END * 0.25
+            ) DESC,
+            i."createdAt" DESC
+          LIMIT 25
+        `;
+      } catch {
+        // Fall back to Prisma query if pg_trgm/FTS is unavailable (e.g., older Postgres or test double).
+        candidates = null;
+      }
     }
 
-    const selectFields = {
-      id: true,
-      title: true,
-      description: true,
-      status: true,
-      location: true,
-      latitude: true,
-      longitude: true,
-      supportVotesCount: true,
-      affectedStudentsCount: true,
-      upvotes: { where: { userId: user.id }, select: { id: true } },
-    } as const;
+    if (candidates === null) {
+      const where: Prisma.IssueWhereInput = { status: { in: ACTIVE_STATUSES } };
+      if (normalizedCategory) {
+        where.category = { equals: normalizedCategory, mode: 'insensitive' };
+      }
 
-    const locationTermSet = new Set<string>();
-    if (location.trim()) {
-      const { buildingKey, room } = parseLocationHierarchy(location.trim());
-      if (buildingKey && buildingKey !== 'unspecified building') {
-        for (const variant of getZoneVariants(buildingKey)) {
-          locationTermSet.add(variant.toLowerCase());
+      const selectFields = {
+        id: true,
+        title: true,
+        description: true,
+        status: true,
+        location: true,
+        latitude: true,
+        longitude: true,
+        supportVotesCount: true,
+        affectedStudentsCount: true,
+        upvotes: { where: { userId: user.id }, select: { id: true } },
+      } as const;
+
+      const locationTermSet = new Set<string>();
+      if (locationTrimmed) {
+        const { buildingKey, room } = parseLocationHierarchy(locationTrimmed);
+        if (buildingKey && buildingKey !== 'unspecified building') {
+          for (const variant of getZoneVariants(buildingKey)) {
+            locationTermSet.add(variant.toLowerCase());
+          }
+        }
+        if (room) locationTermSet.add(room.trim().toLowerCase());
+        for (const t of tokenize(location)) locationTermSet.add(t);
+      }
+
+      const locationTerms = Array.from(locationTermSet).slice(0, 8);
+      const titleTerms = Array.from(new Set(tokenize(title))).slice(0, 5);
+      const descriptionTerms = Array.from(new Set(tokenize(description))).slice(0, 5);
+      const duplicateBbox = buildBoundingBox(latitude, longitude, 260);
+      const targetedClauses: Prisma.IssueWhereInput[] = [
+        ...locationTerms.map((term) => ({
+          location: { contains: term, mode: 'insensitive' as const },
+        })),
+        ...titleTerms.map((term) => ({
+          title: { contains: term, mode: 'insensitive' as const },
+        })),
+        ...descriptionTerms.map((term) => ({
+          description: { contains: term, mode: 'insensitive' as const },
+        })),
+        ...(duplicateBbox ? [duplicateBbox] : []),
+      ];
+
+      const [recentCandidates, targetedCandidates] = await Promise.all([
+        this.prisma.issue.findMany({
+          where,
+          select: selectFields,
+          orderBy: { createdAt: 'desc' },
+          take: 150,
+        }),
+        targetedClauses.length > 0
+          ? this.prisma.issue.findMany({
+              where: { ...where, OR: targetedClauses },
+              select: selectFields,
+              orderBy: { createdAt: 'desc' },
+              take: 150,
+            })
+          : Promise.resolve([]),
+      ]);
+
+      const candidateMap = new Map<string, DuplicateCandidateRow>();
+      for (const row of [...targetedCandidates, ...recentCandidates]) {
+        if (!candidateMap.has(row.id)) {
+          candidateMap.set(row.id, {
+            id: row.id,
+            title: row.title,
+            description: row.description,
+            status: row.status,
+            location: row.location,
+            latitude: row.latitude,
+            longitude: row.longitude,
+            supportVotesCount: row.supportVotesCount ?? 0,
+            affectedStudentsCount: row.affectedStudentsCount ?? 0,
+            hasUpvoted: Boolean(row.upvotes && row.upvotes.length > 0),
+          });
         }
       }
-      if (room) locationTermSet.add(room.trim().toLowerCase());
-      for (const t of tokenize(location)) locationTermSet.add(t);
-    }
-
-    const locationTerms = Array.from(locationTermSet).slice(0, 8);
-    const titleTerms = Array.from(new Set(tokenize(title))).slice(0, 5);
-    const descriptionTerms = Array.from(new Set(tokenize(description))).slice(0, 5);
-    const duplicateBbox = buildBoundingBox(latitude, longitude, 260);
-    const targetedClauses: Prisma.IssueWhereInput[] = [
-      ...locationTerms.map((term) => ({
-        location: { contains: term, mode: 'insensitive' as const },
-      })),
-      ...titleTerms.map((term) => ({
-        title: { contains: term, mode: 'insensitive' as const },
-      })),
-      ...descriptionTerms.map((term) => ({
-        description: { contains: term, mode: 'insensitive' as const },
-      })),
-      ...(duplicateBbox ? [duplicateBbox] : []),
-    ];
-
-    const [recentCandidates, targetedCandidates] = await Promise.all([
-      this.prisma.issue.findMany({
-        where,
-        select: selectFields,
-        orderBy: { createdAt: 'desc' },
-        take: 150,
-      }),
-      targetedClauses.length > 0
-        ? this.prisma.issue.findMany({
-            where: { ...where, OR: targetedClauses },
-            select: selectFields,
-            orderBy: { createdAt: 'desc' },
-            take: 150,
-          })
-        : Promise.resolve([]),
-    ]);
-
-    const candidateMap = new Map<string, (typeof recentCandidates)[number]>();
-    for (const row of [...targetedCandidates, ...recentCandidates]) {
-      if (!candidateMap.has(row.id)) candidateMap.set(row.id, row);
+      candidates = Array.from(candidateMap.values());
     }
 
     const titleTokens = new Set(tokenize(title));
     const locationTokens = new Set(tokenize(location));
     const descriptionTokens = new Set(tokenize(description));
 
-    return Array.from(candidateMap.values())
+    return candidates
       .map((issue) => {
-        const titleScore = overlapScore(titleTokens, issue.title);
-        const locationScore = overlapScore(locationTokens, issue.location);
-        const descriptionScore = overlapScore(descriptionTokens, issue.description);
+        const titleScore = Math.max(
+          overlapScore(titleTokens, issue.title),
+          typeof issue.titleSim === 'number' ? issue.titleSim : 0,
+        );
+        const locationScore = Math.max(
+          overlapScore(locationTokens, issue.location),
+          typeof issue.locationSim === 'number' ? issue.locationSim : 0,
+        );
+        const descriptionScore = Math.max(
+          overlapScore(descriptionTokens, issue.description),
+          typeof issue.ftsRank === 'number' ? Math.min(issue.ftsRank, 1) * 0.7 : 0,
+        );
         const distance = distanceMeters(latitude, longitude, issue.latitude, issue.longitude);
         const coordinateScore =
           distance === null
@@ -318,7 +502,7 @@ export class IssueDiscoveryService implements OnModuleInit, OnModuleDestroy {
         longitude: item.issue.longitude,
         supportVotesCount: item.issue.supportVotesCount ?? 0,
         affectedStudentsCount: item.issue.affectedStudentsCount ?? 0,
-        hasUpvoted: Boolean(item.issue.upvotes && item.issue.upvotes.length > 0),
+        hasUpvoted: item.issue.hasUpvoted,
         duplicateScore: Math.round(item.score * 100),
         duplicateReasons: item.reasons,
         distanceMeters: item.distanceMeters,

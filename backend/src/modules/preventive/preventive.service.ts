@@ -60,11 +60,6 @@ export class PreventiveService {
   async getOverviewForUser(user: AuthenticatedUser, windowDays = 30) {
     this.assertManagerOrAdmin(user);
 
-    await this.runDueSchedules({
-      departmentId: user.role === 'STAFF' ? user.departmentId ?? undefined : undefined,
-      fallbackActorId: user.id,
-    }).catch(() => ({ processedCount: 0, createdIssueIds: [] }));
-
     const safeWindowDays = Math.min(90, Math.max(7, Math.floor(windowDays)));
     const cutoffDate = new Date(Date.now() - safeWindowDays * 24 * 60 * 60 * 1000);
 

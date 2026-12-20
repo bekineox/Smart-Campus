@@ -951,4 +951,103 @@ describe('IssuesModule & Query Utils', () => {
     expect(issueUpdate).not.toHaveBeenCalled();
     expect(auditCreate).not.toHaveBeenCalled();
   });
+
+  it('bounds and prunes IssueDiscoveryService typingStore and broadens findDuplicates with FTS/pg_trgm fallback', async () => {
+    const queryRaw = jest.fn().mockResolvedValue([
+      {
+        id: 'dup-1',
+        title: 'Water leak in Dorm A',
+        description: 'Pipe leaking near sink',
+        status: 'IN_PROGRESS',
+        location: 'Dormitory Block A - Room 101',
+        latitude: null,
+        longitude: null,
+        supportVotesCount: 3,
+        affectedStudentsCount: 2,
+        hasUpvoted: false,
+        ftsRank: 0.7,
+        titleSim: 0.82,
+        locationSim: 0.65,
+      },
+    ]);
+    const issueFindMany = jest.fn().mockResolvedValue([]);
+
+    const discovery = new IssueDiscoveryService(
+      {
+        $queryRaw: queryRaw,
+        issue: { findMany: issueFindMany },
+      } as never,
+      {} as never,
+    );
+
+    // UNION_PRESIDENT remains blocked; STAFF/ADMIN can check duplicates
+    await expect(
+      discovery.findDuplicates(unionPresidentUser, { title: 'Water leak' }),
+    ).rejects.toThrow(ForbiddenException);
+
+    const staffMatches = await discovery.findDuplicates(staffUser, {
+      title: 'Water leak in Dorm A',
+      location: 'Dormitory Block A',
+    });
+    expect(queryRaw).toHaveBeenCalledTimes(1);
+    expect(issueFindMany).not.toHaveBeenCalled();
+    expect(staffMatches).toHaveLength(1);
+    expect(staffMatches[0]).toMatchObject({ id: 'dup-1', hasUpvoted: false });
+
+    // Falls back cleanly to Prisma query if pg_trgm/FTS throws
+    queryRaw.mockRejectedValueOnce(new Error('function similarity does not exist'));
+    issueFindMany.mockResolvedValue([
+      {
+        id: 'dup-fallback',
+        title: 'Water leak in Dorm A',
+        description: 'Pipe leaking',
+        status: 'REPORTED',
+        location: 'Dormitory Block A - Room 102',
+        latitude: null,
+        longitude: null,
+        supportVotesCount: 1,
+        affectedStudentsCount: 1,
+        upvotes: [],
+      },
+    ]);
+    const fallbackMatches = await discovery.findDuplicates(
+      { id: 'admin-1', email: 'admin@amu.edu.et', name: 'Admin', role: 'ADMIN' },
+      {
+        title: 'Water leak in Dorm A',
+        location: 'Dormitory Block A',
+      },
+    );
+    expect(issueFindMany).toHaveBeenCalled();
+    expect(fallbackMatches[0].id).toBe('dup-fallback');
+
+    // Prune expired typing entries and enforce MAX_TYPING_ISSUES (500) cap
+    const store = (
+      discovery as unknown as {
+        typingStore: Map<string, Map<string, { userId: string; userName: string; isInternal: boolean; expiresAt: number }>>;
+      }
+    ).typingStore;
+    const now = 10_000;
+    for (let i = 0; i < 510; i += 1) {
+      store.set(
+        `iss-${i}`,
+        new Map([
+          [
+            `u-${i}`,
+            {
+              userId: `u-${i}`,
+              userName: `User ${i}`,
+              isInternal: false,
+              expiresAt: i < 5 ? now - 1 : now + 4_000,
+            },
+          ],
+        ]),
+      );
+    }
+
+    const removed = discovery.pruneExpiredTypingEntries(now);
+    expect(removed).toBe(10); // 5 expired + 5 oldest active over 500 cap
+    expect(store.size).toBe(500);
+    expect(store.has('iss-0')).toBe(false);
+    expect(store.has('iss-509')).toBe(true);
+  });
 });
