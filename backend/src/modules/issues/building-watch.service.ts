@@ -7,7 +7,7 @@ import {
   doesLocationMatchZone,
   isAdvisoryRelevantToZone,
   isAdvisoryVisibleToViewer,
-  isBlockerEligibleStatus,
+  parseBlockerFromIssue,
   parseLocationHierarchy,
   type AuthenticatedUser,
   type BuildingWatchAdvisory,
@@ -16,16 +16,12 @@ import {
 } from '@smart-campus/shared';
 import { getClientIp, getUserAgent } from '../../common/utils/request-meta';
 import { PrismaService } from '../../prisma/prisma.service';
-import { WorkBlockerService } from './work-blocker.service';
 
 export const SAVED_ZONES_AUDIT_ACTION = 'student.preferences.saved_zones';
 
 @Injectable()
 export class BuildingWatchService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly workBlockerService: WorkBlockerService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async getStudentSavedZones(userId: string): Promise<string[]> {
     try {
@@ -179,6 +175,11 @@ export class BuildingWatchService {
           supportVotesCount: true,
           createdAt: true,
           updatedAt: true,
+          activeBlockerReason: true,
+          activeBlockerEtaNote: true,
+          activeBlockerSetAt: true,
+          activeBlockerSetById: true,
+          activeBlockerSetByName: true,
           impacts: {
             where: { studentId: user.id },
             select: { id: true },
@@ -252,10 +253,6 @@ export class BuildingWatchService {
       ...openIssuesRaw,
     ]);
 
-    const blockerMap = await this.workBlockerService.getLatestBlockersForIssues(
-      openIssuesRaw.map((i) => i.id),
-    );
-
     const visibleAdvisories = advisoriesRaw.filter((adv) =>
       isAdvisoryVisibleToViewer(adv, user, now),
     );
@@ -286,9 +283,7 @@ export class BuildingWatchService {
             hasUpvoted: (issue.upvotes?.length ?? 0) > 0,
             createdAt: issue.createdAt.toISOString(),
             updatedAt: issue.updatedAt.toISOString(),
-            blocker: isBlockerEligibleStatus(issue.status)
-              ? blockerMap.get(issue.id) ?? null
-              : null,
+            blocker: parseBlockerFromIssue(issue),
           };
         });
 

@@ -802,6 +802,152 @@ describe('IssuesModule & Query Utils', () => {
       'Broken Fan',
       adminUser,
       req,
+      false,
     );
+  });
+
+  it('denormalizes active blockers onto Issue and reads them without scanning AuditLog', async () => {
+    const issueFindMany = jest.fn().mockResolvedValue([
+      {
+        id: 'issue-b1',
+        status: 'IN_PROGRESS',
+        activeBlockerReason: 'WAITING_PARTS',
+        activeBlockerEtaNote: 'Arriving Tue 10 AM',
+        activeBlockerSetAt: new Date('2026-12-20T08:00:00.000Z'),
+        activeBlockerSetById: 'tech-1',
+        activeBlockerSetByName: 'Alex Tech',
+      },
+      {
+        id: 'issue-b2',
+        status: 'VERIFICATION',
+        activeBlockerReason: 'WAITING_PARTS',
+        activeBlockerEtaNote: 'Should be hidden',
+        activeBlockerSetAt: new Date('2026-12-20T08:00:00.000Z'),
+        activeBlockerSetById: 'tech-1',
+        activeBlockerSetByName: 'Alex Tech',
+      },
+    ]);
+    const issueFindUnique = jest.fn().mockResolvedValue({
+      id: 'issue-b1',
+      title: 'Pump fault',
+      status: 'IN_PROGRESS',
+      authorId: 'student-1',
+      assignedDepartmentId: 'dept-water',
+      assignedStaffId: 'tech-1',
+      helpers: [],
+      activeBlockerReason: null,
+    });
+    const issueUpdate = jest.fn().mockResolvedValue({});
+    const auditCreate = jest.fn().mockResolvedValue({});
+    const auditFindMany = jest.fn();
+    const auditFindFirst = jest.fn();
+
+    const prismaMock = {
+      issue: {
+        findMany: issueFindMany,
+        findUnique: issueFindUnique,
+        update: issueUpdate,
+      },
+      auditLog: {
+        create: auditCreate,
+        findMany: auditFindMany,
+        findFirst: auditFindFirst,
+      },
+      $transaction: jest.fn((cb: (tx: unknown) => unknown) => cb(prismaMock)),
+    };
+
+    const notificationsMock = {
+      createNotification: jest.fn().mockResolvedValue(undefined),
+      notifyDepartmentManagers: jest.fn().mockResolvedValue(undefined),
+      notifyAdmins: jest.fn().mockResolvedValue(undefined),
+    };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        WorkBlockerService,
+        { provide: PrismaService, useValue: prismaMock },
+        { provide: NotificationsService, useValue: notificationsMock },
+      ],
+    }).compile();
+
+    const blockerService = moduleRef.get(WorkBlockerService);
+
+    // Reading blockers queries Issue directly and never touches AuditLog
+    const map = await blockerService.getLatestBlockersForIssues(['issue-b1', 'issue-b2']);
+    expect(map.get('issue-b1')).toEqual({
+      reason: 'WAITING_PARTS',
+      label: 'Waiting for Spare Parts',
+      etaNote: 'Arriving Tue 10 AM',
+      setAt: '2026-12-20T08:00:00.000Z',
+      setById: 'tech-1',
+      setByName: 'Alex Tech',
+    });
+    expect(map.get('issue-b2')).toBeNull();
+    expect(auditFindMany).not.toHaveBeenCalled();
+    expect(auditFindFirst).not.toHaveBeenCalled();
+
+    // Setting a blocker persists denormalized fields on Issue + append-only AuditLog
+    const techUser: AuthenticatedUser = {
+      id: 'tech-1',
+      name: 'Alex Tech',
+      email: 'tech@campus.edu',
+      role: 'STAFF',
+      isManager: false,
+      departmentId: 'dept-water',
+    };
+    const created = await blockerService.setIssueBlocker(
+      'issue-b1',
+      { reason: 'EXTERNAL_VENDOR', etaNote: '  Vendor Thu 2 PM  ' },
+      techUser,
+    );
+    expect(created).toMatchObject({
+      reason: 'EXTERNAL_VENDOR',
+      etaNote: 'Vendor Thu 2 PM',
+      setById: 'tech-1',
+      setByName: 'Alex Tech',
+    });
+    expect(issueUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'issue-b1' },
+        data: expect.objectContaining({
+          activeBlockerReason: 'EXTERNAL_VENDOR',
+          activeBlockerEtaNote: 'Vendor Thu 2 PM',
+          activeBlockerSetById: 'tech-1',
+          activeBlockerSetByName: 'Alex Tech',
+        }),
+      }),
+    );
+    expect(auditCreate).toHaveBeenCalledTimes(1);
+
+    // Clearing a blocker nulls out denormalized columns on Issue
+    issueUpdate.mockClear();
+    const cleared = await blockerService.setIssueBlocker('issue-b1', { reason: null }, techUser);
+    expect(cleared).toBeNull();
+    expect(issueUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'issue-b1' },
+        data: expect.objectContaining({
+          activeBlockerReason: null,
+          activeBlockerEtaNote: null,
+          activeBlockerSetAt: null,
+          activeBlockerSetById: null,
+          activeBlockerSetByName: null,
+        }),
+      }),
+    );
+
+    // Terminal transition with hadActiveBlocker=false skips both Issue update and AuditLog write
+    issueUpdate.mockClear();
+    auditCreate.mockClear();
+    await blockerService.clearBlockerOnTerminalTransition(
+      'issue-b1',
+      'VERIFICATION',
+      'Pump fault',
+      techUser,
+      undefined,
+      false,
+    );
+    expect(issueUpdate).not.toHaveBeenCalled();
+    expect(auditCreate).not.toHaveBeenCalled();
   });
 });

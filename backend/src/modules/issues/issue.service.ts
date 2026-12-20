@@ -19,6 +19,7 @@ import {
   canViewIssue,
   canViewParticipantEmails,
   CLAIMABLE_POOL_STATUSES,
+  CLEARED_BLOCKER_DATA,
   CreateCommentSchema,
   CreateIssueSchema,
   EscalateIssueSchema,
@@ -29,7 +30,9 @@ import {
   hasDiagnosticContent,
   hasPermission,
   isBlockerEligibleStatus,
+  omitActiveBlockerFields,
   omitEmail,
+  parseBlockerFromIssue,
   sanitizeIssueParticipants,
   slaPolicyToTargetMap,
   StudentUpdateIssueSchema,
@@ -266,16 +269,12 @@ export class IssueService {
         : Promise.resolve(undefined),
     ]);
 
-    const blockerMap = await this.workBlockerService.getLatestBlockersForIssues(
-      issues.map((i) => i.id),
-    );
-
     const data = issues.map(({ upvotes, ...issue }) =>
       sanitizeIssueParticipants(
         {
-          ...issue,
+          ...omitActiveBlockerFields(issue),
           hasUpvoted: upvotes.length > 0,
-          blocker: isBlockerEligibleStatus(issue.status) ? blockerMap.get(issue.id) ?? null : null,
+          blocker: parseBlockerFromIssue(issue),
         },
         includeEmails,
       ),
@@ -467,8 +466,8 @@ export class IssueService {
 
     const isAffected = (issue.impacts?.length ?? 0) > 0;
 
-    const [blocker, auditLogs, slaPolicy] = await Promise.all([
-      this.workBlockerService.getLatestBlockerForIssue(issue.id, issue.status),
+    const blocker = parseBlockerFromIssue(issue);
+    const [auditLogs, slaPolicy] = await Promise.all([
       this.prisma.auditLog
         .findMany({
           where: { targetType: 'Issue', targetId: issue.id },
@@ -665,6 +664,9 @@ export class IssueService {
         ) {
           updateDataWithClock.verificationStartedAt =
             issueFields.status === 'VERIFICATION' ? new Date() : null;
+          if (!isBlockerEligibleStatus(issueFields.status)) {
+            Object.assign(updateDataWithClock, CLEARED_BLOCKER_DATA);
+          }
         }
 
         const issue = await tx.issue.update({
@@ -737,13 +739,14 @@ export class IssueService {
         updatedIssue.title,
         user,
         req,
+        Boolean(existingIssue.activeBlockerReason),
       );
     }
 
     await this.dispatchUpdateNotifications(existingIssue, updatedIssue, sanitizedData, id);
     const { upvotes, ...restUpdatedIssue } = updatedIssue;
     return {
-      ...restUpdatedIssue,
+      ...omitActiveBlockerFields(restUpdatedIssue),
       hasUpvoted: Array.isArray(upvotes) && upvotes.length > 0,
     };
   }
@@ -1754,6 +1757,7 @@ export class IssueService {
         ...(newStatus !== issue.status
           ? { verificationStartedAt: newStatus === 'VERIFICATION' ? new Date() : null }
           : {}),
+        ...(!isBlockerEligibleStatus(newStatus) ? CLEARED_BLOCKER_DATA : {}),
       },
     });
 
@@ -1787,6 +1791,7 @@ export class IssueService {
       issue.title,
       user,
       req,
+      Boolean(issue.activeBlockerReason),
     );
 
     if (newStatus === 'VERIFICATION') {
@@ -1950,6 +1955,7 @@ export class IssueService {
         data: {
           status: 'RESOLVED',
           verificationStartedAt: null,
+          ...CLEARED_BLOCKER_DATA,
           rating: normalizedRating,
           resolutionFeedback: normalizedFeedback,
         },

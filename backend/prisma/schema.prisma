@@ -62,6 +62,8 @@ model Comment {
   imageUrl   String?
   author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   issue      Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+  @@index([issueId, createdAt])
 }
 
 model LoginHistory {
@@ -106,19 +108,33 @@ model Issue {
   rating                Int?
   resolutionFeedback    String?
   afterImagePublicId    String?
-  escalatedAt           DateTime?
-  escalationCount       Int           @default(0)
-  verificationStartedAt DateTime?
-  comments              Comment[]
-  assignedDepartment    Department?   @relation(fields: [assignedDepartmentId], references: [id])
-  assignedStaff         User?         @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
-  author                User          @relation("IssueAuthor", fields: [authorId], references: [id])
-  images                IssueImage[]
-  impacts               IssueImpact[]
-  upvotes               Upvote[]
-  helpers               IssueHelper[]
+  escalatedAt            DateTime?
+  escalationCount        Int           @default(0)
+  verificationStartedAt  DateTime?
+  activeBlockerReason    String?
+  activeBlockerEtaNote   String?
+  activeBlockerSetAt     DateTime?
+  activeBlockerSetById   String?
+  activeBlockerSetByName String?
+  comments               Comment[]
+  assignedDepartment     Department?   @relation(fields: [assignedDepartmentId], references: [id])
+  assignedStaff          User?         @relation("AssignedStaff", fields: [assignedStaffId], references: [id])
+  author                 User          @relation("IssueAuthor", fields: [authorId], references: [id])
+  images                 IssueImage[]
+  impacts                IssueImpact[]
+  upvotes                Upvote[]
+  helpers                IssueHelper[]
 
   @@index([latitude, longitude])
+  @@index([status, createdAt])
+  @@index([assignedDepartmentId, status, createdAt])
+  @@index([assignedStaffId, status])
+  @@index([authorId, createdAt])
+  @@index([priority, status])
+  @@index([category, status])
+  @@index([createdAt])
+  @@index([updatedAt])
+  @@index([activeBlockerReason])
 }
 
 model IssueHelper {
@@ -156,6 +172,7 @@ model IssueImpact {
   student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, issueId])
+  @@index([issueId])
 }
 
 model Upvote {
@@ -166,6 +183,7 @@ model Upvote {
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, issueId])
+  @@index([issueId])
 }
 
 model Notification {
@@ -213,6 +231,7 @@ model AuditLog {
   @@index([actorId])
   @@index([action])
   @@index([targetType, targetId])
+  @@index([targetType, action, targetId, createdAt])
   @@index([createdAt])
 }
 

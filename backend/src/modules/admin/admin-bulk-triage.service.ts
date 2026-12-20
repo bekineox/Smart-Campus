@@ -1,6 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Request } from 'express';
-import type { AdminBulkTriageDto, AuthenticatedUser } from '@smart-campus/shared';
+import {
+  CLEARED_BLOCKER_DATA,
+  isBlockerEligibleStatus,
+  type AdminBulkTriageDto,
+  type AuthenticatedUser,
+} from '@smart-campus/shared';
 import { getClientIp, getUserAgent } from '../../common/utils/request-meta';
 import { PrismaService } from '../../prisma/prisma.service';
 import { WorkBlockerService } from '../issues/work-blocker.service';
@@ -59,6 +64,7 @@ export class AdminBulkTriageService {
         afterImageUrl: true,
         assignedDepartmentId: true,
         assignedStaffId: true,
+        activeBlockerReason: true,
       },
     });
 
@@ -138,6 +144,10 @@ export class AdminBulkTriageService {
         const idsToClearStaff = isRevertingToReported ? foundIds : reassignedDepartmentIds;
         const idsKeepingStaff = foundIds.filter((id) => !reassignedSet.has(id));
 
+        const clearedBlockerData = !isBlockerEligibleStatus(validated.status)
+          ? CLEARED_BLOCKER_DATA
+          : {};
+
         if (idsToClearStaff.length > 0) {
           await tx.issue.updateMany({
             where: { id: { in: idsToClearStaff } },
@@ -146,6 +156,7 @@ export class AdminBulkTriageService {
               assignedStaffId: null,
               ...(validated.priority !== undefined ? { priority: validated.priority } : {}),
               status: validated.status,
+              ...clearedBlockerData,
             },
           });
         }
@@ -159,6 +170,7 @@ export class AdminBulkTriageService {
                 : {}),
               ...(validated.priority !== undefined ? { priority: validated.priority } : {}),
               status: validated.status,
+              ...clearedBlockerData,
             },
           });
         }
@@ -279,15 +291,18 @@ export class AdminBulkTriageService {
     if (validated.status !== undefined && statusChangedIssues.length > 0) {
       await Promise.all(
         statusChangedIssues.map(async (issue) => {
-          await this.workBlockerService
-            .clearBlockerOnTerminalTransition(
-              issue.id,
-              validated.status!,
-              issue.title,
-              user,
-              req,
-            )
-            .catch(() => undefined);
+          if (issue.activeBlockerReason) {
+            await this.workBlockerService
+              .clearBlockerOnTerminalTransition(
+                issue.id,
+                validated.status!,
+                issue.title,
+                user,
+                req,
+                true,
+              )
+              .catch(() => undefined);
+          }
 
           const statusMessage = getBulkStatusMessage(validated.status!, issue.title);
           if (statusMessage && issue.authorId) {

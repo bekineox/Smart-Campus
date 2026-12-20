@@ -4,7 +4,9 @@ import {
   BLOCKER_SET_ACTION,
   getWorkBlockerMeta,
   isBlockerEligibleStatus,
+  omitActiveBlockerFields,
   parseBlockerFromAuditLog,
+  parseBlockerFromIssue,
   WORK_BLOCKER_OPTIONS,
 } from '@/features/issues/utils/work-blocker';
 import { SetIssueBlockerSchema, ShiftHandoffSchema } from '@/shared';
@@ -77,5 +79,36 @@ describe('work-blocker utilities and schemas', () => {
         handoffNote: 'Replaced fuse; needs load test.',
       }).action
     ).toBe('RELEASE');
+  });
+
+  it('parses denormalized active blocker fields from Issue and omits raw columns', () => {
+    const rawIssue = {
+      id: 'issue-9',
+      title: 'Broken AC',
+      status: 'IN_PROGRESS',
+      activeBlockerReason: 'EXTERNAL_VENDOR',
+      activeBlockerEtaNote: '  Contractor Thu 2 PM  ',
+      activeBlockerSetAt: '2026-12-20T09:00:00.000Z',
+      activeBlockerSetById: 'staff-4',
+      activeBlockerSetByName: 'Sam Tech',
+    };
+
+    expect(parseBlockerFromIssue(rawIssue)).toEqual({
+      reason: 'EXTERNAL_VENDOR',
+      label: 'External Vendor Needed',
+      etaNote: 'Contractor Thu 2 PM',
+      setAt: '2026-12-20T09:00:00.000Z',
+      setById: 'staff-4',
+      setByName: 'Sam Tech',
+    });
+
+    expect(parseBlockerFromIssue({ ...rawIssue, status: 'VERIFICATION' })).toBeNull();
+    expect(parseBlockerFromIssue({ ...rawIssue, activeBlockerReason: null })).toBeNull();
+
+    expect(omitActiveBlockerFields(rawIssue)).toEqual({
+      id: 'issue-9',
+      title: 'Broken AC',
+      status: 'IN_PROGRESS',
+    });
   });
 });

@@ -12,9 +12,9 @@ import {
   findCoreCategoryForDepartmentName,
   getLoadLevel,
   getSlaInfo,
-  isBlockerEligibleStatus,
   isCoreCategory,
   normalizeStaffSpecialty,
+  parseBlockerFromIssue,
   slaPolicyToTargetMap,
   StaffAvailabilityEnum,
   StaffSpecialtySchema,
@@ -27,7 +27,6 @@ import {
 import { z } from 'zod';
 import { AuditService } from '../../common/services/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { WorkBlockerService } from '../issues/work-blocker.service';
 import { NotificationsService } from '../notifications/notifications.service';
 
 const USER_SELECT = {
@@ -93,7 +92,6 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly notifications: NotificationsService,
-    private readonly workBlockerService: WorkBlockerService,
   ) {}
 
   private normalizeEmail(email: string): string {
@@ -898,6 +896,11 @@ export class UsersService {
           updatedAt: true,
           rating: true,
           affectedStudentsCount: true,
+          activeBlockerReason: true,
+          activeBlockerEtaNote: true,
+          activeBlockerSetAt: true,
+          activeBlockerSetById: true,
+          activeBlockerSetByName: true,
           author: { select: { id: true, name: true } },
           assignedStaff: { select: { id: true, name: true, availability: true } },
         },
@@ -912,9 +915,6 @@ export class UsersService {
 
     const slaTargets = slaPolicyToTargetMap(slaPolicy);
     const openIssues = rawIssues.filter((i) => i.status !== 'RESOLVED' && i.status !== 'REJECTED');
-    const blockerMap = await this.workBlockerService.getLatestBlockersForIssues(
-      openIssues.map((i) => i.id),
-    );
 
     let resolvedCount = 0;
     let overdueCount = 0;
@@ -1004,9 +1004,7 @@ export class UsersService {
           targetLabel: sla.targetLabel,
           progressPercent: sla.progressPercent,
         },
-        blocker: isBlockerEligibleStatus(issue.status)
-          ? blockerMap.get(issue.id) ?? null
-          : null,
+        blocker: parseBlockerFromIssue(issue),
       };
     });
 

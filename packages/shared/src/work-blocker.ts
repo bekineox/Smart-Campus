@@ -64,6 +64,76 @@ export function isBlockerEligibleStatus(status?: string | null): boolean {
   return status === 'REPORTED' || status === 'ASSIGNED' || status === 'IN_PROGRESS';
 }
 
+export interface IssueBlockerFields {
+  activeBlockerReason?: string | null;
+  activeBlockerEtaNote?: string | null;
+  activeBlockerSetAt?: Date | string | null;
+  activeBlockerSetById?: string | null;
+  activeBlockerSetByName?: string | null;
+}
+
+export const CLEARED_BLOCKER_DATA = {
+  activeBlockerReason: null,
+  activeBlockerEtaNote: null,
+  activeBlockerSetAt: null,
+  activeBlockerSetById: null,
+  activeBlockerSetByName: null,
+} as const;
+
+export function parseBlockerFromIssue(
+  issue?: (IssueBlockerFields & { status?: string | null }) | null,
+): IssueBlockerInfo | null {
+  if (!issue) return null;
+  if (issue.status !== undefined && !isBlockerEligibleStatus(issue.status)) {
+    return null;
+  }
+
+  const rawReason =
+    typeof issue.activeBlockerReason === 'string' ? issue.activeBlockerReason : '';
+  const option = OPTION_BY_REASON.get(rawReason as WorkBlockerReason);
+  if (!option || !issue.activeBlockerSetAt) return null;
+
+  const etaNote =
+    typeof issue.activeBlockerEtaNote === 'string' &&
+    issue.activeBlockerEtaNote.trim().length > 0
+      ? issue.activeBlockerEtaNote.trim()
+      : null;
+
+  const setByName =
+    typeof issue.activeBlockerSetByName === 'string' &&
+    issue.activeBlockerSetByName.trim().length > 0
+      ? issue.activeBlockerSetByName.trim()
+      : null;
+
+  return {
+    reason: option.reason,
+    label: option.label,
+    etaNote,
+    setAt: new Date(issue.activeBlockerSetAt).toISOString(),
+    setById: issue.activeBlockerSetById ?? null,
+    setByName,
+  };
+}
+
+export function omitActiveBlockerFields<T extends IssueBlockerFields>(
+  record: T,
+): Omit<T, keyof IssueBlockerFields> {
+  const {
+    activeBlockerReason: _reason,
+    activeBlockerEtaNote: _eta,
+    activeBlockerSetAt: _setAt,
+    activeBlockerSetById: _setById,
+    activeBlockerSetByName: _setByName,
+    ...rest
+  } = record;
+  void _reason;
+  void _eta;
+  void _setAt;
+  void _setById;
+  void _setByName;
+  return rest;
+}
+
 export interface BlockerAuditLogInput {
   action: string;
   targetId: string | null;

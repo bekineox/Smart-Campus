@@ -9,18 +9,28 @@ import {
   BLOCKER_CLEARED_ACTION,
   BLOCKER_SET_ACTION,
   canExecuteIssueWork,
+  CLEARED_BLOCKER_DATA,
   getIssueExecuteForbiddenMessage,
   getWorkBlockerMeta,
   isBlockerEligibleStatus,
-  parseBlockerFromAuditLog,
+  parseBlockerFromIssue,
   type AuthenticatedUser,
-  type BlockerAuditLogInput,
   type IssueBlockerInfo,
   type SetIssueBlockerDto,
 } from '@smart-campus/shared';
 import { getClientIp, getUserAgent } from '../../common/utils/request-meta';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+
+const BLOCKER_ISSUE_SELECT = {
+  id: true,
+  status: true,
+  activeBlockerReason: true,
+  activeBlockerEtaNote: true,
+  activeBlockerSetAt: true,
+  activeBlockerSetById: true,
+  activeBlockerSetByName: true,
+} as const;
 
 @Injectable()
 export class WorkBlockerService {
@@ -36,21 +46,13 @@ export class WorkBlockerService {
     if (issueIds.length === 0) return result;
 
     try {
-      const logs = await this.prisma.auditLog.findMany({
-        where: {
-          targetType: 'Issue',
-          targetId: { in: issueIds },
-          action: { in: [BLOCKER_SET_ACTION, BLOCKER_CLEARED_ACTION] },
-        },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          actor: { select: { id: true, name: true } },
-        },
+      const issues = await this.prisma.issue.findMany({
+        where: { id: { in: issueIds } },
+        select: BLOCKER_ISSUE_SELECT,
       });
 
-      for (const log of logs as unknown as BlockerAuditLogInput[]) {
-        if (!log.targetId || result.has(log.targetId)) continue;
-        result.set(log.targetId, parseBlockerFromAuditLog(log));
+      for (const issue of issues) {
+        result.set(issue.id, parseBlockerFromIssue(issue));
       }
     } catch (err) {
       console.warn('Unable to load issue work blockers:', err);
@@ -66,8 +68,17 @@ export class WorkBlockerService {
     if (!isBlockerEligibleStatus(status)) {
       return null;
     }
-    const map = await this.getLatestBlockersForIssues([issueId]);
-    return map.get(issueId) ?? null;
+
+    try {
+      const issue = await this.prisma.issue.findUnique({
+        where: { id: issueId },
+        select: BLOCKER_ISSUE_SELECT,
+      });
+      return parseBlockerFromIssue(issue);
+    } catch (err) {
+      console.warn('Unable to load issue work blocker:', err);
+      return null;
+    }
   }
 
   async setIssueBlocker(
@@ -112,7 +123,10 @@ export class WorkBlockerService {
       await this.prisma.$transaction(async (tx) => {
         await tx.issue.update({
           where: { id: issueId },
-          data: { updatedAt: now },
+          data: {
+            updatedAt: now,
+            ...CLEARED_BLOCKER_DATA,
+          },
         });
 
         await tx.auditLog.create({
@@ -147,14 +161,24 @@ export class WorkBlockerService {
     }
 
     const meta = getWorkBlockerMeta(payload.reason);
+    const activeBlockerFields = {
+      activeBlockerReason: meta.reason,
+      activeBlockerEtaNote: cleanEta,
+      activeBlockerSetAt: now,
+      activeBlockerSetById: user.id,
+      activeBlockerSetByName: user.name?.trim() || null,
+    };
 
-    const createdLog = await this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction(async (tx) => {
       await tx.issue.update({
         where: { id: issueId },
-        data: { updatedAt: now },
+        data: {
+          updatedAt: now,
+          ...activeBlockerFields,
+        },
       });
 
-      return tx.auditLog.create({
+      await tx.auditLog.create({
         data: {
           actorId: user.id,
           action: BLOCKER_SET_ACTION,
@@ -171,9 +195,6 @@ export class WorkBlockerService {
           ),
           ipAddress,
           userAgent,
-        },
-        include: {
-          actor: { select: { id: true, name: true } },
         },
       });
     });
@@ -207,7 +228,10 @@ export class WorkBlockerService {
         .catch((err) => console.warn('Admin blocker notification skipped:', err));
     }
 
-    return parseBlockerFromAuditLog(createdLog as unknown as BlockerAuditLogInput);
+    return parseBlockerFromIssue({
+      status: issue.status,
+      ...activeBlockerFields,
+    });
   }
 
   async clearBlockerOnTerminalTransition(
@@ -216,11 +240,26 @@ export class WorkBlockerService {
     title: string,
     user: AuthenticatedUser,
     req?: Request,
+    hadActiveBlocker?: boolean,
   ): Promise<void> {
     if (isBlockerEligibleStatus(nextStatus)) return;
     try {
-      const existing = await this.getLatestBlockerForIssue(issueId, 'IN_PROGRESS');
-      if (!existing) return;
+      let shouldClear = hadActiveBlocker;
+      if (shouldClear === undefined) {
+        const existing = await this.prisma.issue.findUnique({
+          where: { id: issueId },
+          select: { activeBlockerReason: true },
+        });
+        shouldClear = Boolean(existing?.activeBlockerReason);
+      }
+      if (!shouldClear) return;
+
+      await this.prisma.issue
+        .update({
+          where: { id: issueId },
+          data: { ...CLEARED_BLOCKER_DATA },
+        })
+        .catch(() => undefined);
 
       await this.prisma.auditLog.create({
         data: {

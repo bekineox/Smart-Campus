@@ -11,7 +11,8 @@ import {
   formatLeaderboardDisplayName,
   getRangeStartDate,
   getSlaInfo,
-  isBlockerEligibleStatus,
+  omitActiveBlockerFields,
+  parseBlockerFromIssue,
   rankStudentContributors,
   slaPolicyToTargetMap,
   type AnalyticsRange,
@@ -23,7 +24,6 @@ import {
 } from '@smart-campus/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { buildSlaBreachedWhere } from '../issues/issue-query.util';
-import { WorkBlockerService } from '../issues/work-blocker.service';
 
 const ADMIN_OVERVIEW_CACHE_TTL_MS = 15_000;
 
@@ -37,7 +37,6 @@ export class DashboardService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly workBlockerService: WorkBlockerService,
   ) {}
 
   async getAdminOverview(range: AnalyticsRange = 'all') {
@@ -594,14 +593,9 @@ export class DashboardService {
       }),
     ]);
 
-    const blockerMap = await this.workBlockerService.getLatestBlockersForIssues(
-      allActiveIssues.map((issue) => issue.id),
-    );
     const enrichedAllOpen = allActiveIssues.map((issue) => ({
-      ...issue,
-      blocker: isBlockerEligibleStatus(issue.status)
-        ? blockerMap.get(issue.id) ?? null
-        : null,
+      ...omitActiveBlockerFields(issue),
+      blocker: parseBlockerFromIssue(issue),
     }));
 
     const enrichedActiveIssues = enrichedAllOpen.filter(
