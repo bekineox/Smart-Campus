@@ -181,4 +181,83 @@ describe('Operations Modules (Advisories, Assets, AuditLogs)', () => {
       totalPages: 1,
     });
   });
+
+  it('tags created campus advisory notifications as ANNOUNCEMENT instead of BUILDING_WATCH', async () => {
+    const createManyAndReturn = jest.fn().mockImplementation(async (args: { data: Array<{ userId: string; message: string; category: string }> }) =>
+      args.data.map((row, idx) => ({
+        id: `adv-n-${idx}`,
+        ...row,
+        read: false,
+        issueId: null,
+        createdAt: new Date(),
+      })),
+    );
+    const emitCreated = jest.fn();
+
+    const txMock = {
+      campusAdvisory: {
+        create: jest.fn().mockResolvedValue({
+          id: 'adv-1',
+          title: 'Water Shutoff',
+          message: 'Scheduled tank cleaning',
+          audience: 'ALL',
+          severity: 'MAINTENANCE',
+          departmentId: null,
+          pinBanner: true,
+          expiresAt: null,
+          isActive: true,
+          recipientCount: 1,
+          createdAt: new Date(),
+          department: null,
+          createdBy: { id: 'admin-1', name: 'Admin', email: 'admin@amu.edu.et' },
+        }),
+      },
+      notification: { createManyAndReturn },
+    };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AdvisoriesService,
+        {
+          provide: PrismaService,
+          useValue: {
+            user: { findMany: jest.fn().mockResolvedValue([{ id: 'stu-1' }]) },
+            department: { findUnique: jest.fn() },
+            $transaction: jest.fn(async (cb: (tx: typeof txMock) => Promise<unknown>) => cb(txMock)),
+          },
+        },
+        { provide: NotificationsService, useValue: { emitCreated } },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(AdvisoriesService);
+    const result = await service.create(
+      {
+        id: 'admin-1',
+        email: 'admin@amu.edu.et',
+        name: 'Admin',
+        role: 'ADMIN',
+      },
+      {
+        title: 'Water Shutoff',
+        message: 'Scheduled tank cleaning',
+        audience: 'ALL',
+        severity: 'MAINTENANCE',
+        pinBanner: true,
+      },
+      {} as never,
+    );
+
+    expect(result.count).toBe(1);
+    expect(createManyAndReturn).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          userId: 'stu-1',
+          category: 'ANNOUNCEMENT',
+        }),
+      ],
+    });
+    expect(emitCreated).toHaveBeenCalledTimes(1);
+  });
 });

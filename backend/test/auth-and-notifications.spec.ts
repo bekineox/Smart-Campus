@@ -670,4 +670,162 @@ describe('Auth & Notifications NestJS modules', () => {
     });
     expect(extraFieldChange.success).toBe(false);
   });
+
+  it('fetches Building Watch data per saved zone so one busy building cannot truncate another', async () => {
+    const issueFindMany = jest.fn().mockImplementation(async (args: { where?: { status?: unknown; location?: unknown; OR?: unknown }; distinct?: string[] }) => {
+      if (args.distinct) return [];
+      const whereJson = JSON.stringify(args.where ?? {});
+      if (args.where?.status === 'RESOLVED') {
+        if (whereJson.toLowerCase().includes('dormitory block a')) {
+          return [
+            {
+              id: 'fix-a1',
+              title: 'Fixed pipe in Dorm A',
+              category: 'WATER',
+              location: 'Dormitory Block A - Room 101',
+              updatedAt: new Date('2026-12-20T10:00:00.000Z'),
+              rating: 5,
+              afterImageUrl: null,
+            },
+          ];
+        }
+        if (whereJson.toLowerCase().includes('main library')) {
+          return [
+            {
+              id: 'fix-lib1',
+              title: 'Fixed light in Main Library',
+              category: 'ELECTRICITY',
+              location: 'Main Library - Floor 2',
+              updatedAt: new Date('2026-12-19T10:00:00.000Z'),
+              rating: 4,
+              afterImageUrl: null,
+            },
+          ];
+        }
+        return [];
+      }
+      return [];
+    });
+
+    const advisoryFindMany = jest.fn().mockImplementation(async (args: { where?: unknown }) => {
+      const whereJson = JSON.stringify(args.where ?? {});
+      if (whereJson.toLowerCase().includes('main library')) {
+        return [
+          {
+            id: 'adv-lib',
+            title: 'Main Library AC maintenance',
+            message: 'AC inspection on Floor 2 in Main Library',
+            severity: 'MAINTENANCE',
+            audience: 'ALL',
+            departmentId: null,
+            pinBanner: true,
+            isActive: true,
+            expiresAt: null,
+            createdAt: new Date('2026-12-20T09:00:00.000Z'),
+          },
+        ];
+      }
+      return [];
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        BuildingWatchService,
+        {
+          provide: PrismaService,
+          useValue: {
+            campusAsset: { findMany: jest.fn().mockResolvedValue([]) },
+            issue: { findMany: issueFindMany },
+            preventiveSchedule: { findMany: jest.fn().mockResolvedValue([]) },
+            campusAdvisory: { findMany: advisoryFindMany },
+          },
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(BuildingWatchService);
+    const result = await service.getStudentBuildingWatch(
+      {
+        id: 'stu-watch',
+        email: 'stu@amu.edu.et',
+        name: 'Watcher',
+        role: 'STUDENT',
+      },
+      ['Dormitory Block A', 'Main Library'],
+    );
+
+    expect(result.buildings).toHaveLength(2);
+    expect(result.buildings[0].zone).toBe('Dormitory Block A');
+    expect(result.buildings[0].verifiedFixes.map((f) => f.id)).toEqual(['fix-a1']);
+    expect(result.buildings[1].zone).toBe('Main Library');
+    expect(result.buildings[1].verifiedFixes.map((f) => f.id)).toEqual(['fix-lib1']);
+    expect(result.buildings[1].advisories.map((a) => a.id)).toEqual(['adv-lib']);
+    expect(result.highlightedAdvisories).toHaveLength(1);
+    expect(result.highlightedAdvisories[0].matchedZones).toEqual(['Main Library']);
+    expect(advisoryFindMany).toHaveBeenCalledTimes(2);
+  });
+
+  it('emits proactive BUILDING_WATCH notifications respecting aliases, reporter exclusion, and preferences', async () => {
+    const createManyAndReturn = jest.fn().mockImplementation(async (args: { data: Array<{ userId: string; category: string; message: string; issueId?: string }> }) =>
+      args.data.map((item, idx) => ({
+        id: `n-${idx}`,
+        ...item,
+        read: false,
+        createdAt: new Date(),
+      })),
+    );
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        NotificationsService,
+        {
+          provide: PrismaService,
+          useValue: {
+            user: {
+              findMany: jest.fn().mockResolvedValue([
+                {
+                  id: 'stu-alias',
+                  savedZones: ['Dorm A'],
+                  notificationPreferences: { buildingWatchAlerts: true },
+                },
+                {
+                  id: 'stu-muted',
+                  savedZones: ['Dormitory Block A'],
+                  notificationPreferences: { buildingWatchAlerts: false },
+                },
+                {
+                  id: 'stu-other',
+                  savedZones: ['Main Library'],
+                  notificationPreferences: null,
+                },
+              ]),
+            },
+            notification: { createManyAndReturn },
+          },
+        },
+        { provide: NotificationPreferencesService, useValue: {} },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(NotificationsService);
+    const created = await service.notifyBuildingWatchers(
+      'Dormitory Block A - Room 204',
+      'New issue reported in a building you watch',
+      'issue-99',
+      'stu-reporter',
+    );
+
+    expect(created).toHaveLength(1);
+    expect(createManyAndReturn).toHaveBeenCalledWith({
+      data: [
+        {
+          userId: 'stu-alias',
+          message: 'New issue reported in a building you watch',
+          issueId: 'issue-99',
+          category: 'BUILDING_WATCH',
+        },
+      ],
+    });
+  });
 });

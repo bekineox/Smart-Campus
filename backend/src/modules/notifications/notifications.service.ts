@@ -9,7 +9,11 @@ import {
 import type { NotificationCategory } from '@prisma/client';
 import type { Request } from 'express';
 import { Subject } from 'rxjs';
-import type { AuthenticatedUser } from '@smart-campus/shared';
+import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  doesLocationMatchZone,
+  type AuthenticatedUser,
+} from '@smart-campus/shared';
 import { AuditService } from '../../common/services/audit.service';
 import {
   PG_NOTIFY_CHANNELS,
@@ -139,6 +143,71 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         message,
         issueId,
         category,
+      })),
+    });
+
+    for (const notification of created) {
+      this.emitCreated(notification);
+    }
+
+    return created;
+  }
+
+  async notifyBuildingWatchers(
+    location: string,
+    message: string,
+    issueId?: string,
+    excludeUserId?: string,
+  ) {
+    const trimmedLocation = location?.trim();
+    if (!trimmedLocation) return [];
+
+    const students = await this.prisma.user.findMany({
+      where: {
+        role: 'STUDENT',
+        isActive: true,
+        savedZones: { isEmpty: false },
+        ...(excludeUserId ? { id: { not: excludeUserId } } : {}),
+      },
+      select: {
+        id: true,
+        savedZones: true,
+        notificationPreferences: true,
+      },
+    });
+
+    if (students.length === 0) return [];
+
+    const recipientIds: string[] = [];
+    for (const student of students) {
+      const prefs =
+        student.notificationPreferences &&
+        typeof student.notificationPreferences === 'object' &&
+        !Array.isArray(student.notificationPreferences)
+          ? (student.notificationPreferences as Record<string, unknown>)
+          : {};
+      const watchEnabled =
+        typeof prefs.buildingWatchAlerts === 'boolean'
+          ? prefs.buildingWatchAlerts
+          : DEFAULT_NOTIFICATION_PREFERENCES.buildingWatchAlerts;
+      if (!watchEnabled) continue;
+
+      const watchesBuilding = (student.savedZones ?? []).some((zone) =>
+        doesLocationMatchZone(trimmedLocation, zone),
+      );
+      if (watchesBuilding) {
+        recipientIds.push(student.id);
+      }
+    }
+
+    if (recipientIds.length === 0) return [];
+
+    const created = await this.prisma.notification.createManyAndReturn({
+      data: recipientIds.map((userId) => ({
+        userId,
+        message,
+        issueId,
+        category: 'BUILDING_WATCH',
       })),
     });
 

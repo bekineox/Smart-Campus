@@ -394,6 +394,15 @@ export class IssueService {
       );
     }
 
+    await this.notifications
+      .notifyBuildingWatchers?.(
+        issueWithImages.location,
+        `New issue reported in a building you watch: "${issueWithImages.title}" (${issueWithImages.location}).`,
+        issueWithImages.id,
+        user.id,
+      )
+      .catch(() => undefined);
+
     return issueWithImages;
   }
 
@@ -1983,6 +1992,17 @@ export class IssueService {
 
       const ratingSuffix = normalizedRating ? ` (${normalizedRating}/5 rating)` : '';
       await notifyStakeholders(`Student verified resolution for "${issue.title}"${ratingSuffix}.`);
+
+      if (issue.location) {
+        await this.notifications
+          .notifyBuildingWatchers?.(
+            issue.location,
+            `Issue resolved in a building you watch: "${issue.title}" (${issue.location}).`,
+            id,
+            user.id,
+          )
+          .catch(() => undefined);
+      }
 
       return updated;
     }
