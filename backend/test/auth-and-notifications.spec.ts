@@ -57,8 +57,12 @@ describe('Auth & Notifications NestJS modules', () => {
     expect(createMock).not.toHaveBeenCalled();
   });
 
-  it('filters out inactive accounts in notifyAdmins and notifyDepartmentManagers', async () => {
-    const findMany = jest.fn().mockResolvedValue([]);
+  it('filters out inactive accounts and respects preferences in notifyAdmins and notifyDepartmentManagers', async () => {
+    const findMany = jest.fn().mockResolvedValue([
+      { id: 'u-on', notificationPreferences: { issueStatusUpdates: true } },
+      { id: 'u-off', notificationPreferences: { issueStatusUpdates: false } },
+    ]);
+    const createManyAndReturn = jest.fn().mockResolvedValue([]);
     const moduleRef = await Test.createTestingModule({
       providers: [
         NotificationsService,
@@ -68,7 +72,7 @@ describe('Auth & Notifications NestJS modules', () => {
           provide: PrismaService,
           useValue: {
             user: { findMany },
-            notification: { createManyAndReturn: jest.fn().mockResolvedValue([]) },
+            notification: { createManyAndReturn },
           },
         },
       ],
@@ -78,9 +82,20 @@ describe('Auth & Notifications NestJS modules', () => {
     await service.notifyAdmins('Admin alert', 'issue-1');
     expect(findMany).toHaveBeenCalledWith({
       where: { role: 'ADMIN', isActive: true },
-      select: { id: true },
+      select: { id: true, notificationPreferences: true },
+    });
+    expect(createManyAndReturn).toHaveBeenCalledWith({
+      data: [
+        {
+          userId: 'u-on',
+          message: 'Admin alert',
+          issueId: 'issue-1',
+          category: 'ISSUE_STATUS',
+        },
+      ],
     });
 
+    createManyAndReturn.mockClear();
     await service.notifyDepartmentManagers('dept-1', 'Manager alert', 'issue-1');
     expect(findMany).toHaveBeenCalledWith({
       where: {
@@ -89,7 +104,17 @@ describe('Auth & Notifications NestJS modules', () => {
         isManager: true,
         isActive: true,
       },
-      select: { id: true },
+      select: { id: true, notificationPreferences: true },
+    });
+    expect(createManyAndReturn).toHaveBeenCalledWith({
+      data: [
+        {
+          userId: 'u-on',
+          message: 'Manager alert',
+          issueId: 'issue-1',
+          category: 'ISSUE_STATUS',
+        },
+      ],
     });
   });
 
@@ -803,7 +828,7 @@ describe('Auth & Notifications NestJS modules', () => {
             notification: { createManyAndReturn },
           },
         },
-        { provide: NotificationPreferencesService, useValue: {} },
+        { provide: NotificationPreferencesService, useClass: NotificationPreferencesService },
         { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
       ],
     }).compile();
@@ -827,5 +852,100 @@ describe('Auth & Notifications NestJS modules', () => {
         },
       ],
     });
+  });
+
+  it('batches broadcastAnnouncement inserts, emits one broadcast event, and uses gt/keyset cursor in findMissedSince', async () => {
+    const createMany = jest.fn().mockImplementation(async (args: { data: unknown[] }) => ({
+      count: args.data.length,
+    }));
+    const notificationFindMany = jest.fn().mockResolvedValue([]);
+    const pubSubPublish = jest.fn().mockReturnValue(true);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        NotificationsService,
+        NotificationPreferencesService,
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+        {
+          provide: PgPubSubService,
+          useValue: {
+            subscribe: jest.fn(() => () => undefined),
+            publish: pubSubPublish,
+          },
+        },
+        {
+          provide: PrismaService,
+          useValue: {
+            user: {
+              findMany: jest.fn().mockResolvedValue(
+                Array.from({ length: 505 }, (_, i) => ({
+                  id: `u-${i}`,
+                  notificationPreferences: null,
+                })),
+              ),
+            },
+            notification: {
+              createMany,
+              findMany: notificationFindMany,
+            },
+            campusAdvisory: {
+              create: jest.fn().mockResolvedValue({ id: 'adv-b1' }),
+            },
+          },
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(NotificationsService);
+    const individualEvents: unknown[] = [];
+    const broadcastEvents: unknown[] = [];
+    const s1 = service.stream$.subscribe((e) => individualEvents.push(e));
+    const s2 = service.broadcast$.subscribe((e) => broadcastEvents.push(e));
+
+    try {
+      const result = await service.broadcastAnnouncement(
+        { id: 'admin-1', email: 'admin@amu.edu.et', name: 'Admin', role: 'ADMIN' },
+        'Campus-wide notice',
+        {} as never,
+      );
+
+      expect(result).toEqual({ count: 505, advisoryId: 'adv-b1' });
+      expect(createMany).toHaveBeenCalledTimes(2);
+      expect(individualEvents).toHaveLength(0);
+      expect(broadcastEvents).toHaveLength(1);
+      expect(pubSubPublish).toHaveBeenCalledTimes(1);
+      expect(pubSubPublish).toHaveBeenCalledWith(
+        PG_NOTIFY_CHANNELS.NOTIFICATIONS,
+        expect.objectContaining({
+          kind: 'broadcast',
+          category: 'ANNOUNCEMENT',
+          recipientCount: 505,
+        }),
+      );
+
+      const cursor = new Date('2026-12-21T00:00:00.000Z');
+      await service.findMissedSince('u-1', cursor);
+      expect(notificationFindMany).toHaveBeenCalledWith({
+        where: { userId: 'u-1', createdAt: { gt: cursor } },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        take: 50,
+      });
+
+      await service.findMissedSince('u-1', cursor, 'n-10');
+      expect(notificationFindMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'u-1',
+          OR: [
+            { createdAt: { gt: cursor } },
+            { createdAt: cursor, id: { gt: 'n-10' } },
+          ],
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        take: 50,
+      });
+    } finally {
+      s1.unsubscribe();
+      s2.unsubscribe();
+    }
   });
 });

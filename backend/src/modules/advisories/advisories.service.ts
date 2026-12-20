@@ -100,13 +100,19 @@ export class AdvisoriesService {
     }
 
     const recipientWhere = buildAdvisoryRecipientWhere(input.audience, departmentId);
-    const recipients = await this.prisma.user.findMany({
+    const recipientsRaw = await this.prisma.user.findMany({
       where: recipientWhere,
-      select: { id: true },
+      select: { id: true, notificationPreferences: true },
     });
+    const recipients =
+      this.notificationsService.filterRecipientsForCategory?.(
+        recipientsRaw,
+        'ANNOUNCEMENT',
+      ) ?? recipientsRaw;
 
     const notifText = `${formatNotificationPrefix(input.severity, title)}${input.message}`;
     const expiresAtDate = input.expiresAt ? new Date(input.expiresAt) : null;
+    const broadcastAt = new Date();
 
     const { advisory, createdNotifications } = await this.prisma.$transaction(async (tx) => {
       const createdAdvisory = await tx.campusAdvisory.create({
@@ -135,6 +141,7 @@ export class AdvisoriesService {
                 userId: recipient.id,
                 message: notifText,
                 category: 'ANNOUNCEMENT',
+                createdAt: broadcastAt,
               })),
             })
           : [];
@@ -142,8 +149,20 @@ export class AdvisoriesService {
       return { advisory: createdAdvisory, createdNotifications: notifs };
     });
 
-    for (const notification of createdNotifications) {
-      this.notificationsService.emitCreated(notification);
+    if (
+      createdNotifications.length > 10 &&
+      this.notificationsService.emitBroadcastCreated
+    ) {
+      this.notificationsService.emitBroadcastCreated({
+        category: 'ANNOUNCEMENT',
+        createdAt: broadcastAt.toISOString(),
+        recipientCount: createdNotifications.length,
+        advisoryId: advisory.id,
+      });
+    } else {
+      for (const notification of createdNotifications) {
+        this.notificationsService.emitCreated(notification);
+      }
     }
 
     await this.auditService.createAuditLog({

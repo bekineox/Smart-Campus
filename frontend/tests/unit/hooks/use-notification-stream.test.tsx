@@ -223,4 +223,108 @@ describe('useNotificationStream', () => {
       expect.objectContaining({ id: 'n-0', message: 'Evicted oldest' })
     );
   });
+
+  it('uses exponential backoff with jitter on repeated SSE errors and resets after connect', async () => {
+    vi.useFakeTimers();
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.5); // jitterFactor = 1.0
+    try {
+      const { wrapper } = createWrapper();
+      renderHook(() => useNotificationStream(), { wrapper });
+
+      expect(MockEventSource.instances).toHaveLength(1);
+
+      // 1st error -> retry after ~2s
+      act(() => {
+        MockEventSource.instances[0].onerror?.(new Event('error'));
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1_900);
+      });
+      expect(MockEventSource.instances).toHaveLength(1);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(200);
+      });
+      expect(MockEventSource.instances).toHaveLength(2);
+
+      // 2nd consecutive error -> retry after ~4s
+      act(() => {
+        MockEventSource.instances[1].onerror?.(new Event('error'));
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3_500);
+      });
+      expect(MockEventSource.instances).toHaveLength(2);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(600);
+      });
+      expect(MockEventSource.instances).toHaveLength(3);
+
+      // Successful connect resets backoff back to ~2s
+      act(() => {
+        MockEventSource.instances[2].emit('connected', { userId: 'u1' });
+        MockEventSource.instances[2].onerror?.(new Event('error'));
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2_100);
+      });
+      expect(MockEventSource.instances).toHaveLength(4);
+    } finally {
+      randomSpy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('preserves paginated { data, meta } cache shape when receiving live notifications', () => {
+    const { client, wrapper } = createWrapper();
+    client.setQueryData(['notifications'], {
+      data: [
+        {
+          id: 'old-1',
+          userId: 'u1',
+          message: 'Existing notification',
+          read: false,
+          issueId: null,
+          createdAt: '2026-12-01T00:05:00.000Z',
+        },
+      ],
+      meta: {
+        total: 1,
+        unreadCount: 1,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
+      },
+    });
+
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+    renderHook(() => useNotificationStream(), { wrapper });
+
+    const es = MockEventSource.instances[0];
+    act(() => {
+      es.emit('connected', { userId: 'u1' });
+      es.emit('notification', {
+        id: 'new-1',
+        userId: 'u1',
+        message: 'Live update',
+        read: false,
+        issueId: null,
+        createdAt: '2026-12-01T00:10:00.000Z',
+      });
+    });
+
+    expect(client.getQueryData(['notifications'])).toEqual({
+      data: [
+        expect.objectContaining({ id: 'new-1' }),
+        expect.objectContaining({ id: 'old-1' }),
+      ],
+      meta: {
+        total: 2,
+        unreadCount: 2,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
+      },
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['notifications', 'paginated'] });
+  });
 });

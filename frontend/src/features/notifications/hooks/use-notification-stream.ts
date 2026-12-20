@@ -16,9 +16,42 @@ export interface RealtimeNotification {
 export type StreamConnectionState = 'idle' | 'connecting' | 'live' | 'polling';
 
 const POLL_INTERVAL_MS = 10_000;
-const SSE_RETRY_DELAY_MS = 3_000;
+const SSE_INITIAL_RETRY_MS = 2_000;
+const SSE_MAX_RETRY_MS = 30_000;
 const MAX_SEEN_IDS = 500;
 const EVENT_SOURCE_CLOSED = 2;
+
+interface PaginatedNotificationCache {
+  data: RealtimeNotification[];
+  meta: {
+    total: number;
+    unreadCount: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+function isPaginatedNotificationCache(value: unknown): value is PaginatedNotificationCache {
+  return (
+    Boolean(value) &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    Array.isArray((value as { data?: unknown }).data) &&
+    typeof (value as { meta?: unknown }).meta === 'object' &&
+    (value as { meta?: unknown }).meta !== null
+  );
+}
+
+function computeReconnectDelayMs(attempt: number): number {
+  const exponential = Math.min(
+    SSE_INITIAL_RETRY_MS * 2 ** Math.max(0, attempt - 1),
+    SSE_MAX_RETRY_MS
+  );
+  // Apply jitter (±20%) to prevent synchronized reconnect storms.
+  const jitterFactor = 0.8 + Math.random() * 0.4;
+  return Math.min(Math.round(exponential * jitterFactor), SSE_MAX_RETRY_MS);
+}
 
 function rememberBoundedId(seenIds: Set<string>, id: string, maxSize = MAX_SEEN_IDS): void {
   if (seenIds.has(id)) {
@@ -79,6 +112,7 @@ export function useNotificationStream(
     let eventSource: EventSource | null = null;
     let pollIntervalId: number | null = null;
     let reconnectTimerId: number | null = null;
+    let retryAttempt = 0;
 
     const handleIncoming = (incoming: RealtimeNotification[]) => {
       if (isCancelled || incoming.length === 0) return;
@@ -96,15 +130,43 @@ export function useNotificationStream(
 
       if (fresh.length === 0) return;
 
-      queryClient.setQueryData<RealtimeNotification[]>(['notifications'], (oldData) => {
-        const existing = oldData ?? [];
-        const existingIds = new Set(existing.map((n) => n.id));
-        const uniqueNew = fresh.filter((n) => !existingIds.has(n.id));
-        if (uniqueNew.length === 0) return oldData;
-        return [...uniqueNew.reverse(), ...existing];
-      });
+      queryClient.setQueryData<RealtimeNotification[] | PaginatedNotificationCache>(
+        ['notifications'],
+        (oldData) => {
+          if (isPaginatedNotificationCache(oldData)) {
+            const existingIds = new Set(oldData.data.map((n) => n.id));
+            const uniqueNew = fresh.filter((n) => !existingIds.has(n.id));
+            if (uniqueNew.length === 0) return oldData;
+            const addedUnread = uniqueNew.filter((n) => !n.read).length;
+            const nextTotal = oldData.meta.total + uniqueNew.length;
+            const nextLimit = oldData.meta.limit || oldData.data.length || 20;
+            return {
+              data:
+                oldData.meta.page === 1
+                  ? [...uniqueNew.reverse(), ...oldData.data].slice(0, nextLimit)
+                  : oldData.data,
+              meta: {
+                ...oldData.meta,
+                total: nextTotal,
+                unreadCount: oldData.meta.unreadCount + addedUnread,
+                totalPages: nextTotal > 0 ? Math.ceil(nextTotal / nextLimit) : 0,
+              },
+            };
+          }
 
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+          if (oldData !== undefined && !Array.isArray(oldData)) {
+            return oldData;
+          }
+
+          const existing = oldData ?? [];
+          const existingIds = new Set(existing.map((n) => n.id));
+          const uniqueNew = fresh.filter((n) => !existingIds.has(n.id));
+          if (uniqueNew.length === 0) return oldData;
+          return [...uniqueNew.reverse(), ...existing];
+        }
+      );
+
+      void queryClient.invalidateQueries({ queryKey: ['notifications', 'paginated'] });
 
       for (const notification of fresh) {
         callbackRef.current?.(notification);
@@ -180,6 +242,7 @@ export function useNotificationStream(
       eventSource = source;
 
       source.addEventListener('connected', () => {
+        retryAttempt = 0;
         stopPolling();
         if (!isCancelled) {
           setStreamState('live');
@@ -201,7 +264,11 @@ export function useNotificationStream(
         closeEventSource();
         if (isCancelled) return;
         startPolling();
-        reconnectTimerId = window.setTimeout(connectSse, SSE_RETRY_DELAY_MS);
+        retryAttempt += 1;
+        reconnectTimerId = window.setTimeout(
+          connectSse,
+          computeReconnectDelayMs(retryAttempt)
+        );
       };
     };
 

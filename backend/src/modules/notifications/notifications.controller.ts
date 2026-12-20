@@ -102,7 +102,7 @@ export class NotificationsController {
       ? lastEventIdHeader[0]
       : lastEventIdHeader;
 
-    const { cursorDate: initialCursor, hasExplicitCursor } =
+    const { cursorDate: initialCursor, cursorId: initialCursorId, hasExplicitCursor } =
       await this.notificationsService.resolveInitialCursor(user.id, since, lastEventId);
 
     res.setHeader('Content-Type', 'text/event-stream');
@@ -113,6 +113,7 @@ export class NotificationsController {
 
     let isClosed = false;
     let cursorDate = initialCursor;
+    let cursorId = initialCursorId;
     const deliveredIds = new Set<string>();
 
     const writeChunk = (chunk: string) => {
@@ -126,8 +127,16 @@ export class NotificationsController {
 
       const created =
         payload.createdAt instanceof Date ? payload.createdAt : new Date(payload.createdAt);
-      if (!Number.isNaN(created.getTime()) && created > cursorDate) {
-        cursorDate = created;
+      if (!Number.isNaN(created.getTime())) {
+        if (created > cursorDate) {
+          cursorDate = created;
+          cursorId = payload.id;
+        } else if (
+          created.getTime() === cursorDate.getTime() &&
+          (!cursorId || payload.id > cursorId)
+        ) {
+          cursorId = payload.id;
+        }
       }
       const createdIso = !Number.isNaN(created.getTime())
         ? created.toISOString()
@@ -136,21 +145,29 @@ export class NotificationsController {
       writeChunk(`id: ${createdIso}\nevent: notification\ndata: ${JSON.stringify(payload)}\n\n`);
     };
 
+    const syncMissed = async () => {
+      if (isClosed || res.writableEnded) return;
+      const missed = await this.notificationsService
+        .findMissedSince(user.id, cursorDate, cursorId)
+        .catch(() => []);
+      for (const item of missed) {
+        sendNotification(item);
+      }
+    };
+
     writeChunk(
       `event: connected\ndata: ${JSON.stringify({ userId: user.id, since: cursorDate.toISOString() })}\n\n`,
     );
 
     if (hasExplicitCursor) {
-      const missed = await this.notificationsService
-        .findMissedSince(user.id, cursorDate)
-        .catch(() => []);
-      for (const item of missed) {
-        sendNotification(item);
-      }
+      await syncMissed();
     }
 
     const subscription = this.notificationsService.stream$.subscribe((payload) => {
       sendNotification(payload);
+    });
+    const broadcastSubscription = this.notificationsService.broadcast$?.subscribe(() => {
+      void syncMissed();
     });
 
     const pingInterval = setInterval(() => {
@@ -162,6 +179,7 @@ export class NotificationsController {
       isClosed = true;
       clearInterval(pingInterval);
       subscription.unsubscribe();
+      broadcastSubscription?.unsubscribe();
       req.off('close', cleanup);
       if (!res.writableEnded) {
         res.end();

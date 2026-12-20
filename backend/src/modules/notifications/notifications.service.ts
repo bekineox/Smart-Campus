@@ -32,9 +32,40 @@ export interface NotificationPayload {
   createdAt: string | Date;
 }
 
+export interface BroadcastNotificationEvent {
+  kind: 'broadcast';
+  category: NotificationCategory;
+  createdAt: string | Date;
+  recipientCount: number;
+  advisoryId?: string | null;
+}
+
+type NotificationPubSubMessage = NotificationPayload | BroadcastNotificationEvent;
+
+const BROADCAST_INSERT_CHUNK_SIZE = 500;
+
+function isBroadcastEvent(
+  payload: NotificationPubSubMessage | null | undefined,
+): payload is BroadcastNotificationEvent {
+  return Boolean(payload && 'kind' in payload && payload.kind === 'broadcast');
+}
+
+function isNotificationPreferenceEnabled(
+  rawPrefs: unknown,
+  prefKey: keyof typeof DEFAULT_NOTIFICATION_PREFERENCES | null,
+): boolean {
+  if (!prefKey) return true;
+  if (!rawPrefs || typeof rawPrefs !== 'object' || Array.isArray(rawPrefs)) {
+    return DEFAULT_NOTIFICATION_PREFERENCES[prefKey];
+  }
+  const value = (rawPrefs as Record<string, unknown>)[prefKey];
+  return typeof value === 'boolean' ? value : DEFAULT_NOTIFICATION_PREFERENCES[prefKey];
+}
+
 @Injectable()
 export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   private readonly events$ = new Subject<NotificationPayload>();
+  private readonly broadcastEvents$ = new Subject<BroadcastNotificationEvent>();
   private unsubscribePubSub: (() => void) | null = null;
 
   constructor(
@@ -46,9 +77,13 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     if (!this.pubSub) return;
-    this.unsubscribePubSub = this.pubSub.subscribe<NotificationPayload>(
+    this.unsubscribePubSub = this.pubSub.subscribe<NotificationPubSubMessage>(
       PG_NOTIFY_CHANNELS.NOTIFICATIONS,
       (payload) => {
+        if (isBroadcastEvent(payload)) {
+          this.broadcastEvents$.next(payload);
+          return;
+        }
         if (payload?.id && payload.userId) {
           this.events$.next(payload);
         }
@@ -65,9 +100,29 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     return this.events$.asObservable();
   }
 
+  get broadcast$() {
+    return this.broadcastEvents$.asObservable();
+  }
+
   emitCreated(payload: NotificationPayload): void {
     this.events$.next(payload);
     this.pubSub?.publish(PG_NOTIFY_CHANNELS.NOTIFICATIONS, payload);
+  }
+
+  emitBroadcastCreated(payload: Omit<BroadcastNotificationEvent, 'kind'>): void {
+    const event: BroadcastNotificationEvent = { kind: 'broadcast', ...payload };
+    this.broadcastEvents$.next(event);
+    this.pubSub?.publish(PG_NOTIFY_CHANNELS.NOTIFICATIONS, event);
+  }
+
+  filterRecipientsForCategory<
+    T extends { id: string; notificationPreferences?: unknown },
+  >(recipients: T[], category: NotificationCategory): T[] {
+    const prefKey = this.preferencesService?.getPreferenceKeyForCategory?.(category) ?? null;
+    if (!prefKey) return recipients;
+    return recipients.filter((recipient) =>
+      isNotificationPreferenceEnabled(recipient.notificationPreferences, prefKey),
+    );
   }
 
   async createNotification(
@@ -98,13 +153,14 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   ) {
     const admins = await this.prisma.user.findMany({
       where: { role: 'ADMIN', isActive: true },
-      select: { id: true },
+      select: { id: true, notificationPreferences: true },
     });
 
-    if (admins.length === 0) return [];
+    const eligibleAdmins = this.filterRecipientsForCategory(admins, category);
+    if (eligibleAdmins.length === 0) return [];
 
     const created = await this.prisma.notification.createManyAndReturn({
-      data: admins.map((admin) => ({
+      data: eligibleAdmins.map((admin) => ({
         userId: admin.id,
         message,
         issueId,
@@ -132,13 +188,14 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         isManager: true,
         isActive: true,
       },
-      select: { id: true },
+      select: { id: true, notificationPreferences: true },
     });
 
-    if (managers.length === 0) return [];
+    const eligibleManagers = this.filterRecipientsForCategory(managers, category);
+    if (eligibleManagers.length === 0) return [];
 
     const created = await this.prisma.notification.createManyAndReturn({
-      data: managers.map((manager) => ({
+      data: eligibleManagers.map((manager) => ({
         userId: manager.id,
         message,
         issueId,
@@ -178,20 +235,9 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
 
     if (students.length === 0) return [];
 
+    const eligibleStudents = this.filterRecipientsForCategory(students, 'BUILDING_WATCH');
     const recipientIds: string[] = [];
-    for (const student of students) {
-      const prefs =
-        student.notificationPreferences &&
-        typeof student.notificationPreferences === 'object' &&
-        !Array.isArray(student.notificationPreferences)
-          ? (student.notificationPreferences as Record<string, unknown>)
-          : {};
-      const watchEnabled =
-        typeof prefs.buildingWatchAlerts === 'boolean'
-          ? prefs.buildingWatchAlerts
-          : DEFAULT_NOTIFICATION_PREFERENCES.buildingWatchAlerts;
-      if (!watchEnabled) continue;
-
+    for (const student of eligibleStudents) {
       const watchesBuilding = (student.savedZones ?? []).some((zone) =>
         doesLocationMatchZone(trimmedLocation, zone),
       );
@@ -337,16 +383,25 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   async broadcastAnnouncement(actor: AuthenticatedUser, message: string, req: Request) {
     const users = await this.prisma.user.findMany({
       where: { isActive: true },
-      select: { id: true },
+      select: { id: true, notificationPreferences: true },
     });
 
-    const result = await this.prisma.notification.createManyAndReturn({
-      data: users.map((recipient) => ({
-        userId: recipient.id,
-        message,
-        category: 'ANNOUNCEMENT',
-      })),
-    });
+    const eligibleUsers = this.filterRecipientsForCategory(users, 'ANNOUNCEMENT');
+    const createdAt = new Date();
+    let insertedCount = 0;
+
+    for (let i = 0; i < eligibleUsers.length; i += BROADCAST_INSERT_CHUNK_SIZE) {
+      const chunk = eligibleUsers.slice(i, i + BROADCAST_INSERT_CHUNK_SIZE);
+      const batch = await this.prisma.notification.createMany({
+        data: chunk.map((recipient) => ({
+          userId: recipient.id,
+          message,
+          category: 'ANNOUNCEMENT',
+          createdAt,
+        })),
+      });
+      insertedCount += batch.count ?? chunk.length;
+    }
 
     const advisory = await this.prisma.campusAdvisory
       .create({
@@ -357,14 +412,20 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
           severity: 'INFO',
           pinBanner: false,
           isActive: true,
-          recipientCount: result.length,
+          recipientCount: insertedCount,
           createdById: actor.id,
         },
       })
       .catch(() => null);
 
-    for (const notification of result) {
-      this.emitCreated(notification);
+    if (insertedCount > 0) {
+      // Emit a single broadcast event instead of N per-user pg_notify calls.
+      this.emitBroadcastCreated({
+        category: 'ANNOUNCEMENT',
+        createdAt: createdAt.toISOString(),
+        recipientCount: insertedCount,
+        advisoryId: advisory?.id ?? null,
+      });
     }
 
     await this.auditService.createAuditLog({
@@ -374,14 +435,14 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       targetType: 'Announcement',
       targetId: advisory?.id ?? null,
       metadata: {
-        recipients: result.length,
+        recipients: insertedCount,
         advisoryId: advisory?.id ?? null,
         messagePreview: message.slice(0, 500),
       },
     });
 
     return {
-      count: result.length,
+      count: insertedCount,
       ...(advisory?.id ? { advisoryId: advisory.id } : {}),
     };
   }
@@ -390,7 +451,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     userId: string,
     sinceParam?: string,
     lastEventId?: string,
-  ): Promise<{ cursorDate: Date; hasExplicitCursor: boolean }> {
+  ): Promise<{ cursorDate: Date; cursorId?: string; hasExplicitCursor: boolean }> {
     const parseDateValue = (value: string | Date): Date | null => {
       const date = value instanceof Date ? value : new Date(value);
       return Number.isNaN(date.getTime()) ? null : date;
@@ -412,24 +473,32 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       const record = await this.prisma.notification
         .findFirst({
           where: { id: lastEventId.trim(), userId },
-          select: { createdAt: true },
+          select: { id: true, createdAt: true },
         })
         .catch(() => null);
       if (record?.createdAt) {
-        return { cursorDate: record.createdAt, hasExplicitCursor: true };
+        return { cursorDate: record.createdAt, cursorId: record.id, hasExplicitCursor: true };
       }
     }
 
     return { cursorDate: new Date(), hasExplicitCursor: false };
   }
 
-  async findMissedSince(userId: string, cursorDate: Date) {
+  async findMissedSince(userId: string, cursorDate: Date, afterId?: string) {
     return this.prisma.notification.findMany({
-      where: {
-        userId,
-        createdAt: { gte: cursorDate },
-      },
-      orderBy: { createdAt: 'asc' },
+      where: afterId
+        ? {
+            userId,
+            OR: [
+              { createdAt: { gt: cursorDate } },
+              { createdAt: cursorDate, id: { gt: afterId } },
+            ],
+          }
+        : {
+            userId,
+            createdAt: { gt: cursorDate },
+          },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       take: 50,
     });
   }

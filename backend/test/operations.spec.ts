@@ -260,4 +260,86 @@ describe('Operations Modules (Advisories, Assets, AuditLogs)', () => {
     });
     expect(emitCreated).toHaveBeenCalledTimes(1);
   });
+
+  it('emits a single broadcast event for large campus advisories instead of per-user NOTIFY calls', async () => {
+    const recipients = Array.from({ length: 12 }, (_, idx) => ({
+      id: `stu-${idx}`,
+      notificationPreferences: null,
+    }));
+    const createManyAndReturn = jest.fn().mockImplementation(async (args: { data: Array<{ userId: string; message: string; category: string }> }) =>
+      args.data.map((row, idx) => ({
+        id: `adv-n-${idx}`,
+        ...row,
+        read: false,
+        issueId: null,
+        createdAt: new Date(),
+      })),
+    );
+    const emitCreated = jest.fn();
+    const emitBroadcastCreated = jest.fn();
+
+    const txMock = {
+      campusAdvisory: {
+        create: jest.fn().mockResolvedValue({
+          id: 'adv-big',
+          title: 'Campus Maintenance',
+          message: 'Planned outage tonight',
+          audience: 'ALL',
+          severity: 'MAINTENANCE',
+          departmentId: null,
+          pinBanner: true,
+          expiresAt: null,
+          isActive: true,
+          recipientCount: recipients.length,
+          createdAt: new Date(),
+          department: null,
+          createdBy: { id: 'admin-1', name: 'Admin', email: 'admin@amu.edu.et' },
+        }),
+      },
+      notification: { createManyAndReturn },
+    };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AdvisoriesService,
+        {
+          provide: PrismaService,
+          useValue: {
+            user: { findMany: jest.fn().mockResolvedValue(recipients) },
+            department: { findUnique: jest.fn() },
+            $transaction: jest.fn(async (cb: (tx: typeof txMock) => Promise<unknown>) => cb(txMock)),
+          },
+        },
+        {
+          provide: NotificationsService,
+          useValue: { emitCreated, emitBroadcastCreated },
+        },
+        { provide: AuditService, useValue: { createAuditLog: jest.fn() } },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(AdvisoriesService);
+    const result = await service.create(
+      { id: 'admin-1', email: 'admin@amu.edu.et', name: 'Admin', role: 'ADMIN' },
+      {
+        title: 'Campus Maintenance',
+        message: 'Planned outage tonight',
+        audience: 'ALL',
+        severity: 'MAINTENANCE',
+        pinBanner: true,
+      },
+      {} as never,
+    );
+
+    expect(result.count).toBe(12);
+    expect(emitCreated).not.toHaveBeenCalled();
+    expect(emitBroadcastCreated).toHaveBeenCalledTimes(1);
+    expect(emitBroadcastCreated).toHaveBeenCalledWith(
+      expect.objectContaining({
+        category: 'ANNOUNCEMENT',
+        recipientCount: 12,
+        advisoryId: 'adv-big',
+      }),
+    );
+  });
 });
