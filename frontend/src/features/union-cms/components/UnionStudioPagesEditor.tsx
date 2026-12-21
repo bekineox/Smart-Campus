@@ -28,7 +28,7 @@ import {
 } from '@/features/union-cms/client-api';
 import {
   PageSectionDefault,
-  UNION_PAGE_SECTIONS,
+  STUDIO_EDITABLE_PAGE_SECTIONS,
 } from '@/features/union-cms/catalog-defaults';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
 import { SectionMetaEditor } from '@/features/union-cms/components/SectionMetaEditor';
@@ -55,6 +55,20 @@ export interface UnionStudioPagesEditorProps {
   pageSubtitle?: string;
   companionLinks?: ReadonlyArray<{ href: string; label: string }>;
 }
+
+const PAGE_COMPANION_LINKS: Record<string, ReadonlyArray<{ href: string; label: string }>> = {
+  about: [{ href: '/union-studio/leadership', label: 'Manage Leadership Roster' }],
+  activities: [{ href: '/union-studio/activities', label: 'Manage Events & RSVPs' }],
+  'activities-past': [{ href: '/union-studio/activities', label: 'Manage Events & Archive' }],
+  news: [{ href: '/union-studio/news', label: 'Manage Newsroom Dispatches' }],
+  'community-clubs': [
+    { href: '/union-studio/clubs', label: 'Manage Club Directory' },
+    { href: '/union-studio/clubs?tab=president', label: 'Edit Clubs President Profile' },
+  ],
+  'services-scholarships': [
+    { href: '/union-studio/opportunities', label: 'Manage Scholarships & Endorsements' },
+  ],
+};
 
 interface BlockFormState {
   eyebrow: string;
@@ -120,14 +134,14 @@ export function UnionStudioPagesEditor({
   const scopedSections = useMemo(() => {
     if (relatedPageKeys && relatedPageKeys.length > 0) {
       const allowed = new Set(relatedPageKeys);
-      const matches = UNION_PAGE_SECTIONS.filter((sec) => allowed.has(sec.pageKey));
+      const matches = STUDIO_EDITABLE_PAGE_SECTIONS.filter((sec) => allowed.has(sec.pageKey));
       if (matches.length > 0) return matches;
     }
     if (lockPageFilter && initialPageKey) {
-      const matches = UNION_PAGE_SECTIONS.filter((sec) => sec.pageKey === initialPageKey);
+      const matches = STUDIO_EDITABLE_PAGE_SECTIONS.filter((sec) => sec.pageKey === initialPageKey);
       if (matches.length > 0) return matches;
     }
-    return UNION_PAGE_SECTIONS;
+    return STUDIO_EDITABLE_PAGE_SECTIONS;
   }, [initialPageKey, lockPageFilter, relatedPageKeys]);
 
   const initialDefault = useMemo(() => {
@@ -135,7 +149,7 @@ export function UnionStudioPagesEditor({
       const match = scopedSections.find((sec) => sec.pageKey === initialPageKey);
       if (match) return match;
     }
-    return scopedSections[0] ?? UNION_PAGE_SECTIONS[0];
+    return scopedSections[0] ?? STUDIO_EDITABLE_PAGE_SECTIONS[0];
   }, [initialPageKey, scopedSections]);
 
   const [savedBlocks, setSavedBlocks] = useState<CmsPageBlockRecord[]>([]);
@@ -168,7 +182,7 @@ export function UnionStudioPagesEditor({
 
   const selectedDefault =
     scopedSections.find((s) => `${s.pageKey}:${s.sectionKey}` === selectedKey) ??
-    UNION_PAGE_SECTIONS.find((s) => `${s.pageKey}:${s.sectionKey}` === selectedKey) ??
+    STUDIO_EDITABLE_PAGE_SECTIONS.find((s) => `${s.pageKey}:${s.sectionKey}` === selectedKey) ??
     initialDefault;
   const selectedDefaultRef = useRef(selectedDefault);
 
@@ -388,23 +402,30 @@ export function UnionStudioPagesEditor({
 
   const showPageDropdown = !lockPageFilter || uniquePages.length > 1;
 
+  const activeCompanionLinks = useMemo(() => {
+    if (companionLinks.length > 0) return companionLinks;
+    return PAGE_COMPANION_LINKS[selectedDefault.pageKey] ?? [];
+  }, [companionLinks, selectedDefault.pageKey]);
+
   return (
     <>
       <PageTopbar title={pageTitle} subtitle={pageSubtitle} />
       <PageContainer>
         <StudioWorkspaceNav
+          title={pageTitle}
+          subtitle={pageSubtitle}
           publicHref={selectedDefault.publicHref}
           publicLabel={`Preview ${selectedDefault.pageLabel}`}
           autoRefresh={autoRefresh}
         />
 
-        {companionLinks.length > 0 && (
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            {companionLinks.map((link) => (
+        {activeCompanionLinks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {activeCompanionLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
               >
                 <span>{link.label}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
@@ -547,9 +568,9 @@ export function UnionStudioPagesEditor({
                     <span aria-hidden="true">·</span>
                     <span>{selectedDefault.sectionKey}</span>
                   </div>
-                  <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+                  <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                     {selectedDefault.pageLabel} — {selectedDefault.sectionLabel}
-                  </h1>
+                  </h2>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -609,15 +630,6 @@ export function UnionStudioPagesEditor({
                       </>
                     )}
                   </Button>
-                  <Link
-                    href={selectedDefault.publicHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
-                  >
-                    <span>Open Live Page</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
                   {undoHistory[selectedKey] && (
                     <Button
                       type="button"

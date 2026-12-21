@@ -96,6 +96,13 @@ const EMPTY_FORM: OpportunityFormState = {
 export default function UnionStudioOpportunitiesPage() {
   const toast = useToast();
   const [tab, setTab] = useState<'listings' | 'endorsements'>('listings');
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    if (requested === 'listings' || requested === 'endorsements') {
+      setTab(requested);
+    }
+  }, []);
   const [items, setItems] = useState<OpportunityRecord[]>([]);
   const [endorsements, setEndorsements] = useState<EndorsementRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -352,9 +359,9 @@ export default function UnionStudioOpportunitiesPage() {
             </section>
 
             <section className="rounded-lg border border-border bg-card p-6 shadow-xs lg:col-span-7">
-              <h1 className="border-b border-border pb-3 text-xl font-semibold tracking-tight text-foreground">
+              <h2 className="border-b border-border pb-3 text-xl font-semibold tracking-tight text-foreground">
                 {form.id ? 'Edit Opportunity' : 'Publish New Opportunity'}
-              </h1>
+              </h2>
               <form onSubmit={handleSave} className="mt-5 space-y-4">
                 <div>
                   <Label htmlFor="opp-title">Program Title</Label>

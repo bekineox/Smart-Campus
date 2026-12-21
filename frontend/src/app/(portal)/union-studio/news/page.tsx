@@ -491,13 +491,13 @@ export default function UnionStudioNewsPage() {
           <section className="rounded-lg border border-border bg-card p-6 shadow-xs lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <h1 className="text-xl font-semibold tracking-tight text-foreground">
+                <h2 className="text-xl font-semibold tracking-tight text-foreground">
                   {form.id
                     ? 'Edit Dispatch'
                     : form.isBuiltInSample
                       ? 'Customize Sample Dispatch'
                       : 'Publish New Dispatch'}
-                </h1>
+                </h2>
                 <p className="text-xs text-muted-foreground">
                   Compose official announcements with cover photography and structured takeaways.
                 </p>

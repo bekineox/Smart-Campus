@@ -12,7 +12,6 @@ import {
   Inbox,
   Layers,
   Megaphone,
-  Plus,
   ShieldCheck,
   Sparkles,
   Users,
@@ -26,7 +25,11 @@ import {
   type StudioRefreshSource,
   useStudioAutoRefresh,
 } from '@/features/union-cms/hooks/use-studio-auto-refresh';
-import { UNION_PAGE_SECTIONS } from '@/features/union-cms/catalog-defaults';
+import { STUDIO_EDITABLE_PAGE_SECTIONS } from '@/features/union-cms/catalog-defaults';
+
+const EDITABLE_SECTION_KEYS = new Set(
+  STUDIO_EDITABLE_PAGE_SECTIONS.map((sec) => `${sec.pageKey}:${sec.sectionKey}`),
+);
 
 interface StudioProposalPreview {
   id?: string;
@@ -80,7 +83,9 @@ export default function UnionStudioOverviewPage() {
     try {
       const [blocksRes, newsRes, actRes, clubsRes, leadersRes, oppRes, inboxRes] =
         await Promise.all([
-          cmsJsonRequest<{ blocks: unknown[] }>('/api/union-cms/blocks'),
+          cmsJsonRequest<{ blocks: Array<{ pageKey: string; sectionKey: string }> }>(
+            '/api/union-cms/blocks',
+          ),
           cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/news'),
           cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/activities'),
           cmsJsonRequest<{ items: unknown[] }>('/api/union-cms/clubs'),
@@ -105,9 +110,13 @@ export default function UnionStudioOverviewPage() {
       const pendingEndorsements = endorsements.filter((e) => e.status === 'PENDING');
       const pendingClubRegistrations = clubRegistrations.filter((r) => r.status === 'PENDING');
 
+      const customizedEditableBlocks = blocksRes.blocks.filter((b) =>
+        EDITABLE_SECTION_KEYS.has(`${b.pageKey}:${b.sectionKey}`),
+      ).length;
+
       setLoadError(null);
       setMetrics({
-        blocksCount: blocksRes.blocks.length,
+        blocksCount: customizedEditableBlocks,
         newsCount: newsRes.items.length,
         activitiesCount: actRes.items.length,
         clubsCount: clubsRes.items.length,
@@ -142,7 +151,7 @@ export default function UnionStudioOverviewPage() {
     (metrics?.pendingClubRegistrationsCount ?? 0);
 
   const customizationPct = metrics
-    ? Math.min(100, Math.round((metrics.blocksCount / UNION_PAGE_SECTIONS.length) * 100))
+    ? Math.min(100, Math.round((metrics.blocksCount / STUDIO_EDITABLE_PAGE_SECTIONS.length) * 100))
     : 0;
 
   const workspaceCards = [
@@ -153,7 +162,9 @@ export default function UnionStudioOverviewPage() {
       href: '/union-studio/pages',
       icon: FileText,
       badge: 'Live copy & media',
-      countLabel: metrics ? `${metrics.blocksCount}/${UNION_PAGE_SECTIONS.length} customized` : 'Sections',
+      countLabel: metrics
+        ? `${metrics.blocksCount}/${STUDIO_EDITABLE_PAGE_SECTIONS.length} customized`
+        : 'Sections',
     },
     {
       title: 'Newsroom Dispatch',
@@ -229,6 +240,10 @@ export default function UnionStudioOverviewPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+            <span className="hidden items-center gap-1.5 rounded-full bg-secondary/80 px-3 py-1.5 text-[11.5px] font-medium text-muted-foreground sm:inline-flex">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              AMU Student Union CMS
+            </span>
             <StudioAutoRefreshControl autoRefresh={autoRefresh} />
             <Link
               href="/"
@@ -239,44 +254,8 @@ export default function UnionStudioOverviewPage() {
               <span>View Public Site</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-            <Link
-              href="/union-studio/news"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground shadow-[0_1px_2px_rgba(17,17,16,0.14)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>New Dispatch</span>
-            </Link>
           </div>
         </section>
-
-        {/* Secondary Quick Action Pills */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/union-studio/pages"
-            className="floating-pill inline-flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <FileText className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-            <span>Customize Pages</span>
-          </Link>
-          <Link
-            href="/union-studio/activities"
-            className="floating-pill inline-flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <CalendarClock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-            <span>Schedule Event</span>
-          </Link>
-          <Link
-            href="/union-studio/clubs"
-            className="floating-pill inline-flex h-8.5 items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Users className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-            <span>Review Clubs</span>
-          </Link>
-          <span className="ml-auto hidden items-center gap-1.5 rounded-full bg-secondary/80 px-3 py-1 text-[11.5px] font-medium text-muted-foreground sm:inline-flex">
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            AMU Student Union CMS
-          </span>
-        </div>
 
         {loadError && (
           <div
@@ -312,7 +291,7 @@ export default function UnionStudioOverviewPage() {
                   )}
                 </div>
                 <p className="mt-2 text-[12px] opacity-65">
-                  of {UNION_PAGE_SECTIONS.length} live sections customized
+                  of {STUDIO_EDITABLE_PAGE_SECTIONS.length} live sections customized
                 </p>
                 <div
                   role="progressbar"
@@ -449,7 +428,7 @@ export default function UnionStudioOverviewPage() {
                     </p>
                   </div>
                   <Link
-                    href="/union-studio/clubs"
+                    href="/union-studio/clubs?tab=proposals"
                     className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>Review</span>
@@ -471,7 +450,7 @@ export default function UnionStudioOverviewPage() {
                     </p>
                   </div>
                   <Link
-                    href="/union-studio/opportunities"
+                    href="/union-studio/opportunities?tab=endorsements"
                     className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>Review</span>
@@ -495,7 +474,7 @@ export default function UnionStudioOverviewPage() {
                     </p>
                   </div>
                   <Link
-                    href="/union-studio/clubs"
+                    href="/union-studio/clubs?tab=registrations"
                     className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-primary px-3.5 text-[12px] font-medium text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span>Review &amp; Export</span>

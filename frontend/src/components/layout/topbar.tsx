@@ -73,7 +73,7 @@ type PillNavEntry = {
 
 const COMPACT_LABEL_MAP: Record<string, string> = {
   'Studio Overview': 'Overview',
-  'Pages & Photos': 'Pages & Photos',
+  'Pages & Photos': 'Pages',
   'Newsroom Dispatch': 'Newsroom',
   'Activities & Gallery': 'Activities',
   'Clubs & Proposals': 'Clubs',
@@ -103,11 +103,9 @@ function buildPillNavEntries(
   const normalized = effectiveRole.toUpperCase();
 
   if (normalized === 'UNION_PRESIDENT') {
-    const pagesGroupItems = navItems.filter((item) =>
-      item.href.startsWith('/union-studio/pages'),
-    );
     const orderedHrefs = [
       '/union-studio',
+      '/union-studio/pages',
       '/union-studio/news',
       '/union-studio/activities',
       '/union-studio/clubs',
@@ -115,30 +113,9 @@ function buildPillNavEntries(
       '/union-studio/opportunities',
     ];
     const byHref = new Map(navItems.map((i) => [i.href, i]));
-    const overview = byHref.get('/union-studio');
     const primary: PillNavEntry[] = [];
 
-    if (overview) {
-      primary.push({
-        id: 'studio-overview',
-        label: 'Overview',
-        href: overview.href,
-        icon: overview.icon,
-        exact: true,
-      });
-    }
-    if (pagesGroupItems.length > 0) {
-      // Put "Pages & Photos" overview first inside the dropdown
-      const allPages = byHref.get('/union-studio/pages');
-      const restPages = pagesGroupItems.filter((i) => i.href !== '/union-studio/pages');
-      primary.push({
-        id: 'studio-pages',
-        label: 'Pages',
-        icon: allPages?.icon ?? LayoutGrid,
-        items: allPages ? [allPages, ...restPages] : restPages,
-      });
-    }
-    for (const href of orderedHrefs.slice(1)) {
+    for (const href of orderedHrefs) {
       const item = byHref.get(href);
       if (item) {
         primary.push({

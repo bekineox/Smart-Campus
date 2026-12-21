@@ -1,13 +1,5 @@
-import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
+import { redirect } from 'next/navigation';
 
 export default function UnionStudioAboutPageEditor() {
-  return (
-    <UnionStudioPagesEditor
-      initialPageKey="about"
-      lockPageFilter
-      pageTitle="Customize About Page"
-      pageSubtitle="Edit story, mission, mandate, leadership intro, and impact sections on /about"
-      companionLinks={[{ href: '/union-studio/leadership', label: 'Manage Leadership Roster' }]}
-    />
-  );
+  redirect('/union-studio/pages?page=about');
 }

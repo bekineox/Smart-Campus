@@ -107,6 +107,13 @@ const EMPTY_FORM: ActivityFormState = {
 export default function UnionStudioActivitiesPage() {
   const toast = useToast();
   const [tab, setTab] = useState<'events' | 'rsvps'>('events');
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    if (requested === 'events' || requested === 'rsvps') {
+      setTab(requested);
+    }
+  }, []);
   const [items, setItems] = useState<ActivityRecord[]>([]);
   const [registrations, setRegistrations] = useState<RegistrationRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -385,9 +392,9 @@ export default function UnionStudioActivitiesPage() {
             </section>
 
             <section className="rounded-lg border border-border bg-card p-6 shadow-xs lg:col-span-7">
-              <h1 className="border-b border-border pb-3 text-xl font-semibold tracking-tight text-foreground">
+              <h2 className="border-b border-border pb-3 text-xl font-semibold tracking-tight text-foreground">
                 {form.id ? 'Edit Activity' : 'Create Activity'}
-              </h1>
+              </h2>
               <form onSubmit={handleSave} className="mt-5 space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>

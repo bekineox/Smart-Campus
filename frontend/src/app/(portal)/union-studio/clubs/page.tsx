@@ -174,6 +174,18 @@ function toPresidentForm(block?: CmsPageBlockRecord | null): ClubsPresidentFormS
 export default function UnionStudioClubsPage() {
   const toast = useToast();
   const [tab, setTab] = useState<'clubs' | 'president' | 'registrations' | 'proposals'>('clubs');
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    if (
+      requested === 'clubs' ||
+      requested === 'president' ||
+      requested === 'registrations' ||
+      requested === 'proposals'
+    ) {
+      setTab(requested);
+    }
+  }, []);
   const [clubs, setClubs] = useState<ClubRecord[]>([]);
   const [proposals, setProposals] = useState<ProposalRecord[]>([]);
   const [registrations, setRegistrations] = useState<ExportableClubMember[]>([]);
@@ -753,9 +765,9 @@ export default function UnionStudioClubsPage() {
             </section>
 
             <section className="rounded-lg border border-border bg-card p-6 shadow-xs lg:col-span-7">
-              <h1 className="border-b border-border pb-3 text-xl font-semibold tracking-tight text-foreground">
+              <h2 className="border-b border-border pb-3 text-xl font-semibold tracking-tight text-foreground">
                 {form.id ? 'Edit Club' : 'Publish New Club'}
-              </h1>
+              </h2>
               <form onSubmit={handleSave} className="mt-5 space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>

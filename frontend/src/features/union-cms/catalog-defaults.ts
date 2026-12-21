@@ -1544,3 +1544,17 @@ export const UNION_PAGE_SECTIONS: readonly PageSectionDefault[] = [
     },
   },
 ] as const;
+
+/**
+ * Sections managed in dedicated Union Studio workspaces rather than inside the
+ * generic Pages & Photos editor so each feature has a single canonical editor.
+ * - `community-clubs:clubs-president` is edited in `/union-studio/clubs?tab=president`.
+ */
+export const DEDICATED_STUDIO_SECTION_KEYS = new Set<string>([
+  'community-clubs:clubs-president',
+]);
+
+export const STUDIO_EDITABLE_PAGE_SECTIONS: readonly PageSectionDefault[] =
+  UNION_PAGE_SECTIONS.filter(
+    (sec) => !DEDICATED_STUDIO_SECTION_KEYS.has(`${sec.pageKey}:${sec.sectionKey}`),
+  );

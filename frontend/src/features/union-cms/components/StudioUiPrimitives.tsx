@@ -11,7 +11,6 @@ import {
   Check,
   FileText,
   GraduationCap,
-  LayoutDashboard,
   ListChecks,
   Maximize2,
   Megaphone,
@@ -35,19 +34,48 @@ import {
 } from '@/features/union-cms/hooks/use-studio-auto-refresh';
 import { cn } from '@/lib/utils';
 
-const STUDIO_NAV_LINKS: ReadonlyArray<{
+const STUDIO_WORKSPACE_META: ReadonlyArray<{
   href: string;
-  label: string;
+  title: string;
+  subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
-  exact?: boolean;
 }> = [
-  { href: '/union-studio', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { href: '/union-studio/pages', label: 'Pages & Photos', icon: FileText },
-  { href: '/union-studio/news', label: 'Newsroom', icon: Megaphone },
-  { href: '/union-studio/activities', label: 'Activities', icon: CalendarClock },
-  { href: '/union-studio/clubs', label: 'Clubs', icon: Users },
-  { href: '/union-studio/leadership', label: 'Leadership', icon: ShieldCheck },
-  { href: '/union-studio/opportunities', label: 'Scholarships', icon: GraduationCap },
+  {
+    href: '/union-studio/pages',
+    title: 'Pages & Photos',
+    subtitle: 'Edit hero video, photography, headlines, and calls to action across all public pages.',
+    icon: FileText,
+  },
+  {
+    href: '/union-studio/news',
+    title: 'Newsroom Dispatch',
+    subtitle: 'Publish official notices, union updates, and manage weekly briefing subscribers.',
+    icon: Megaphone,
+  },
+  {
+    href: '/union-studio/activities',
+    title: 'Activities & Gallery',
+    subtitle: 'Schedule campus events, update registration status, and review student RSVPs.',
+    icon: CalendarClock,
+  },
+  {
+    href: '/union-studio/clubs',
+    title: 'Clubs & Proposals',
+    subtitle: 'Manage published clubs, Clubs President profile, member rosters, and charter proposals.',
+    icon: Users,
+  },
+  {
+    href: '/union-studio/leadership',
+    title: 'Leadership Roster',
+    subtitle: 'Maintain elected Student Union Executive portraits, offices, and bios.',
+    icon: ShieldCheck,
+  },
+  {
+    href: '/union-studio/opportunities',
+    title: 'Scholarships & Inbox',
+    subtitle: 'Publish funded pathways and process student union endorsement requests.',
+    icon: GraduationCap,
+  },
 ];
 
 function formatSyncTime(timestamp: number | null): string | null {
@@ -158,46 +186,46 @@ export function StudioWorkspaceNav({
   publicHref = '/',
   publicLabel = 'View Live Site',
   autoRefresh,
+  title,
+  subtitle,
 }: {
   publicHref?: string;
   publicLabel?: string;
   autoRefresh?: StudioAutoRefreshState;
+  title?: string;
+  subtitle?: string;
 }) {
   const pathname = usePathname() || '';
+  const meta = STUDIO_WORKSPACE_META.find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
+  const Icon = meta?.icon;
+  const heading = title ?? meta?.title;
+  const description = subtitle ?? meta?.subtitle;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5">
-      <div className="floating-pill flex min-w-0 items-center gap-1 overflow-x-auto rounded-full p-1">
-        <nav
-          aria-label="Union Studio sections"
-          className="flex items-center gap-0.5"
-        >
-          {STUDIO_NAV_LINKS.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.exact
-              ? pathname === item.href
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  isActive
-                    ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-                )}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div className="min-w-0">
+        {heading && (
+          <div className="flex items-center gap-2.5">
+            {Icon && (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+            )}
+            <h1 className="truncate text-[24px] leading-[1.15] font-semibold tracking-[-0.025em] text-foreground sm:text-[28px]">
+              {heading}
+            </h1>
+          </div>
+        )}
+        {description && (
+          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
+            {description}
+          </p>
+        )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         {autoRefresh && <StudioAutoRefreshControl autoRefresh={autoRefresh} />}
         <Link
           href={publicHref}

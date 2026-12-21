@@ -1,12 +1,5 @@
-import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
+import { redirect } from 'next/navigation';
 
 export default function UnionStudioCommunityAcademicPageEditor() {
-  return (
-    <UnionStudioPagesEditor
-      initialPageKey="community-academic"
-      lockPageFilter
-      pageTitle="Customize Academic & Innovation"
-      pageSubtitle="Edit hero, academic circles, innovation stories, and programs on /community/academic"
-    />
-  );
+  redirect('/union-studio/pages?page=community-academic');
 }

@@ -24,10 +24,6 @@ import {
   QrCode,
   ShieldCheck,
   Route,
-  Home,
-  Info,
-  LifeBuoy,
-  Sparkles,
   Bookmark,
   type LucideIcon,
 } from 'lucide-react';
@@ -354,127 +350,45 @@ const unionStudioNavigation: PortalConfig = {
   settingsHref: '/union-studio',
   profileHref: '/union-studio',
   groups: [
-      {
-        label: 'Overview',
-        items: [
-          {
-            label: 'Studio Overview',
-            href: '/union-studio',
-            icon: LayoutDashboard,
-            exact: true,
-            permission: 'union:cms',
-            shortcut: 'G then O',
-          },
-        ],
-      },
-      {
-        label: 'Public Pages',
-        items: [
-          {
-            label: 'Home',
-            href: '/union-studio/pages/home',
-            icon: Home,
-            permission: 'union:cms',
-          },
-          {
-            label: 'Community',
-            href: '/union-studio/pages/community',
-            icon: Users,
-            permission: 'union:cms',
-            children: [
-              {
-                label: 'Clubs & Organizations',
-                href: '/union-studio/pages/community/clubs',
-                icon: Users,
-                permission: 'union:cms',
-              },
-              {
-                label: 'Academic & Innovation',
-                href: '/union-studio/pages/community/academic',
-                icon: GraduationCap,
-                permission: 'union:cms',
-              },
-              {
-                label: 'Culture, Arts & Sports',
-                href: '/union-studio/pages/community/culture',
-                icon: Sparkles,
-                permission: 'union:cms',
-              },
-            ],
-          },
-          {
-            label: 'Activities',
-            href: '/union-studio/pages/activities',
-            icon: CalendarClock,
-            permission: 'union:cms',
-          },
-          {
-            label: 'Student Services',
-            href: '/union-studio/pages/services',
-            icon: LifeBuoy,
-            permission: 'union:cms',
-            children: [
-              {
-                label: 'Report a Campus Issue',
-                href: '/union-studio/pages/services/report-issue',
-                icon: PlusCircle,
-                permission: 'union:cms',
-              },
-              {
-                label: 'Track Reported Concerns',
-                href: '/union-studio/pages/services/track-concerns',
-                icon: ClipboardList,
-                permission: 'union:cms',
-              },
-              {
-                label: 'Scholarships & Internships',
-                href: '/union-studio/pages/services/scholarships',
-                icon: GraduationCap,
-                permission: 'union:cms',
-              },
-            ],
-          },
-          {
-            label: 'News',
-            href: '/union-studio/pages/news',
-            icon: Megaphone,
-            permission: 'union:cms',
-          },
-          {
-            label: 'About',
-            href: '/union-studio/pages/about',
-            icon: Info,
-            permission: 'union:cms',
-          },
-        ],
-      },
-      {
-        label: 'Content & Media',
-        items: [
-          {
-            label: 'Pages & Photos',
-            href: '/union-studio/pages',
-            icon: FileText,
-            exact: true,
-            permission: 'union:cms',
-            shortcut: 'G then P',
-          },
-          {
-            label: 'Newsroom Dispatch',
-            href: '/union-studio/news',
-            icon: Megaphone,
-            permission: 'union:cms',
-            shortcut: 'G then N',
-          },
-          {
-            label: 'Activities & Gallery',
-            href: '/union-studio/activities',
-            icon: CalendarClock,
-            permission: 'union:cms',
-            shortcut: 'G then A',
-          },
-        ],
-      },
+    {
+      label: 'Overview',
+      items: [
+        {
+          label: 'Studio Overview',
+          href: '/union-studio',
+          icon: LayoutDashboard,
+          exact: true,
+          permission: 'union:cms',
+          shortcut: 'G then O',
+        },
+      ],
+    },
+    {
+      label: 'Content & Media',
+      items: [
+        {
+          label: 'Pages & Photos',
+          href: '/union-studio/pages',
+          icon: FileText,
+          permission: 'union:cms',
+          shortcut: 'G then P',
+        },
+        {
+          label: 'Newsroom Dispatch',
+          href: '/union-studio/news',
+          icon: Megaphone,
+          permission: 'union:cms',
+          shortcut: 'G then N',
+        },
+        {
+          label: 'Activities & Gallery',
+          href: '/union-studio/activities',
+          icon: CalendarClock,
+          permission: 'union:cms',
+          shortcut: 'G then A',
+        },
+      ],
+    },
     {
       label: 'Community & Inbox',
       items: [

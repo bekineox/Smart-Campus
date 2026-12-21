@@ -1,12 +1,5 @@
-import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
+import { redirect } from 'next/navigation';
 
 export default function UnionStudioServiceTrackConcernsPageEditor() {
-  return (
-    <UnionStudioPagesEditor
-      initialPageKey="services-track"
-      lockPageFilter
-      pageTitle="Customize Track Reported Concerns"
-      pageSubtitle="Edit hero and public transparency board copy shown on /services/track-concerns"
-    />
-  );
+  redirect('/union-studio/pages?page=services-track');
 }
