@@ -11,7 +11,7 @@ function deriveDirectUrl(databaseUrl: string): string {
     const parsed = new URL(databaseUrl);
     let changed = false;
 
-    // Neon pooled connections use `-pooler.<region>` (PgBouncer transaction mode),
+    // Supabase pooled connections use `-pooler.<region>` (PgBouncer transaction mode),
     // which breaks Prisma Migrate's session-level pg_advisory_lock.
     if (parsed.hostname.includes('-pooler.')) {
       parsed.hostname = parsed.hostname.replace('-pooler.', '.');
