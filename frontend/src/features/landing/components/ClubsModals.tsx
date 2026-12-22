@@ -107,7 +107,7 @@ export function OrganizationProfileModal({ org, onClose }: OrganizationProfileMo
         <ModalContent
           variant="bare"
           backdropClassName="bg-[#0B1C30]/80 backdrop-blur-xs"
-          className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-[#E6E2DA] bg-white text-[#142438] shadow-xl"
+          className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[#E6E2DA] bg-white text-[#142438] shadow-2xl outline-none"
         >
           <div className="relative">
             <img

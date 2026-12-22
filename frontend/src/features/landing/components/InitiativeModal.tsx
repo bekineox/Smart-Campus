@@ -47,7 +47,7 @@ export function InitiativeModal({ isOpen, initialTitle = '', onClose }: Initiati
         variant="bare"
         initialFocus={inputRef}
         backdropClassName="bg-[#0B1C30]/80 backdrop-blur-xs"
-        className="relative z-10 w-full max-w-lg rounded-md border border-[#E6E2DA] bg-white p-8 text-[#142438] shadow-xl"
+        className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-2xl outline-none sm:p-8"
       >
         <div className="mb-6 flex items-center justify-between border-b border-[#E6E2DA] pb-4">
           <ModalTitle

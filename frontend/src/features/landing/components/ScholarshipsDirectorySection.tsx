@@ -448,7 +448,7 @@ export function ScholarshipsDirectorySection() {
           <ModalContent
             variant="bare"
             backdropClassName="bg-[#0B1C30]/80 backdrop-blur-xs"
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-2xl md:p-8"
+            className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[#E6E2DA] bg-white p-6 text-[#142438] shadow-2xl outline-none md:p-8"
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#E6E2DA] pb-4">
               <div>
