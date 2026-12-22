@@ -1,14 +1,60 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
+import { CalendarPlus, Check, Link2 } from 'lucide-react';
 import { CampusActivityItem } from '../activities-data';
 import { EASE_OUT, MOTION_DURATION } from '../union-data';
 import { HeroBackdropScrim } from './HeroBackdropScrim';
 
+function downloadEventIcs(event: CampusActivityItem): void {
+  if (typeof window === 'undefined' || typeof Blob === 'undefined') return;
+  const parsed = Date.parse(event.dateLabel);
+  const dt = Number.isNaN(parsed) ? new Date() : new Date(parsed);
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  const dateStamp = `${y}${m}${d}`;
+  const safe = (v: string) => v.replace(/[\r\n,;]/g, ' ').trim();
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//AMU Student Union//Campus Activities//EN',
+    'BEGIN:VEVENT',
+    `UID:${event.slug}@amu.edu.et`,
+    `DTSTART;VALUE=DATE:${dateStamp}`,
+    `SUMMARY:${safe(event.title)}`,
+    `LOCATION:${safe(`${event.venue}, ${event.campusLocation}`)}`,
+    `DESCRIPTION:${safe(event.summary)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${event.slug}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
 export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityItem }) {
   const reduceMotion = useReducedMotion();
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyLink = async () => {
+    if (typeof window === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
 
   return (
     <>
@@ -85,6 +131,33 @@ export function EventDetailsHeroAndOverview({ event }: { event: CampusActivityIt
               >
                 Register for Event
               </a>
+              <div className="mt-1 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => downloadEventIcs(event)}
+                  className="pressable inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-[12.5px] font-medium text-[#F4F0E8] transition-colors hover:border-[#B98256] hover:text-[#E5B88E]"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add (.ics)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyLink()}
+                  className="pressable inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-[12.5px] font-medium text-[#F4F0E8] transition-colors hover:border-[#B98256] hover:text-[#E5B88E]"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[#DEF7E8]" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Copy link</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </motion.div>
         </div>

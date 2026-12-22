@@ -39,12 +39,12 @@ const DEFAULT_ABOUT_JOIN = {
   ctaLabel: 'Join the Union',
   ctaHref: '/register',
   secondaryCtaLabel: 'Report a Campus Issue',
-  secondaryCtaHref: '/student/report-issue',
+  secondaryCtaHref: '/services/report-issue',
 };
 
 interface AboutImpactAndCtaProps {
-  resolvedIssuesCount: number;
-  openIssuesCount: number;
+  resolvedIssuesCount: number | null;
+  openIssuesCount: number | null;
 }
 
 export function AboutImpactAndCta({
@@ -93,6 +93,8 @@ export function AboutImpactAndCta({
             <img
               src={impactBlock.imageUrl}
               alt={impactBlock.imageAlt}
+              loading="lazy"
+              decoding="async"
               className="aspect-[16/9] w-full object-cover"
             />
           </figure>
@@ -112,14 +114,15 @@ export function AboutImpactAndCta({
 
             <div className="flex flex-col gap-1">
               <span className="text-[24px] leading-[30px] font-medium tracking-[-0.2px] tabular-nums text-[#142438] md:text-[32px] md:leading-[38px]">
-                {resolvedIssuesCount} Resolved
+                {resolvedIssuesCount !== null ? `${resolvedIssuesCount} Resolved` : 'Live Tracking'}
               </span>
               <span className="text-[16px] leading-6 font-semibold text-[#83542C]">
                 Campus Care Initiatives
               </span>
               <p className="text-[14px] leading-[22px] text-[#667085]">
-                Student-verified facility fixes closed alongside {openIssuesCount} active Campus
-                Care cases.
+                {resolvedIssuesCount !== null && openIssuesCount !== null
+                  ? `Student-verified facility fixes closed alongside ${openIssuesCount} active Campus Care cases.`
+                  : 'Student-verified facility fixes and active Campus Care cases tracked transparently.'}
               </p>
             </div>
           </div>

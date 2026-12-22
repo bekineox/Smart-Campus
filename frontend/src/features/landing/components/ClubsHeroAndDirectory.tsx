@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { HeroBackdropScrim } from '@/features/landing/components/HeroBackdropScrim';
@@ -27,6 +27,7 @@ import {
   useUnionContent,
 } from '@/features/landing/useUnionContent';
 import { ClubsPresidentSection } from '@/features/landing/components/ClubsPresidentSection';
+import { readUrlSearchParam, syncUrlSearchParams } from '@/features/landing/url-query-helpers';
 
 interface ClubsHeroAndDirectoryProps {
   onSelectOrg: (org: StudentOrgProfile) => void;
@@ -133,6 +134,8 @@ function FeaturedClubCard({
         <img
           src={org.cover}
           alt={org.name}
+          loading="lazy"
+          decoding="async"
           className="media-zoom h-full w-full object-cover"
         />
         <div
@@ -209,6 +212,8 @@ function DirectoryClubCard({
         <img
           src={org.cover}
           alt={org.name}
+          loading="lazy"
+          decoding="async"
           className="media-zoom h-full w-full object-cover"
         />
         <div
@@ -326,6 +331,32 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
   const [statusFilter, setStatusFilter] = useState('all');
   const [activeCategory, setActiveCategory] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
+  useEffect(() => {
+    const q = readUrlSearchParam('q');
+    const dept = readUrlSearchParam('dept');
+    const status = readUrlSearchParam('status');
+    const cat = readUrlSearchParam('cat');
+    const view = readUrlSearchParam('view');
+    if (q) setSearchQuery(q);
+    if (dept) setDeptFilter(dept);
+    if (status === 'open' || status === 'selective') setStatusFilter(status);
+    if (cat) setActiveCategory(cat);
+    if (view === 'list' || view === 'grid') setViewMode(view);
+    setUrlHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    syncUrlSearchParams({
+      q: searchQuery.trim() || null,
+      dept: deptFilter,
+      status: statusFilter,
+      cat: activeCategory,
+      view: viewMode === 'list' ? 'list' : null,
+    });
+  }, [urlHydrated, searchQuery, deptFilter, statusFilter, activeCategory, viewMode]);
 
   const directoryMetrics = useMemo(() => {
     const openCount = allOrganizations.filter((org) => org.status === 'open').length;
@@ -394,6 +425,9 @@ export function ClubsHeroAndDirectory({ onSelectOrg }: ClubsHeroAndDirectoryProp
         <img
           src={clubsHero.imageUrl}
           alt={clubsHero.imageAlt}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover opacity-100 saturate-[1.05] contrast-[1.03]"
         />
         <HeroBackdropScrim bottomStrength="deep" />

@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Palette, Sparkles } from 'lucide-react';
 import { EASE_OUT, MOTION_DURATION, fadeUp, staggerContainer } from '../union-data';
 import { useUnionBlock } from '../useUnionContent';
+import { HeroBackdropScrim } from './HeroBackdropScrim';
+import { getNextTabIndex } from '../url-query-helpers';
 
 interface CulturalFocusItem {
   id: string;
@@ -157,6 +159,7 @@ export function CultureAndArtsSections() {
   const artsBlock = useUnionBlock('community-culture', 'arts', DEFAULT_ARTS_SECTION);
   const [selectedCulturalId, setSelectedCulturalId] = useState<string>('heritage');
   const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>('photography');
+  const disciplineTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const culturalFocusItems = (culturalBlock.meta?.items ?? DEFAULT_CULTURAL_SECTION.meta.items).map(
     (item, idx) => {
@@ -193,45 +196,55 @@ export function CultureAndArtsSections() {
       {/* SECTION A — HERO */}
       <section
         id="culture-hero"
-        className="relative flex min-h-[78vh] items-center overflow-hidden bg-[#142438] text-white"
+        className="relative flex min-h-[75vh] items-end overflow-hidden bg-[#142438] text-white"
       >
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
             src={cultureHero.imageUrl}
             alt={cultureHero.imageAlt}
-            className="h-full w-full object-cover opacity-55"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="h-full w-full object-cover saturate-[1.05] contrast-[1.03]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B1C30]/95 via-[#142438]/75 to-[#142438]/30" />
+          <HeroBackdropScrim bottomStrength="deep" />
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-6 py-24 lg:px-12 lg:py-32">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, transform: 'translateY(14px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
             transition={{ duration: MOTION_DURATION.reveal, ease: EASE_OUT }}
-            className="max-w-3xl"
+            className="flex max-w-3xl flex-col gap-4"
           >
-            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-[13px] text-[#F4F0E8]/70">
-              <Link href="/" className="transition-colors hover:text-[#B98256]">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-2 text-[12px] font-semibold uppercase tracking-[1.2px]"
+            >
+              <Link href="/" className="text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]">
                 Home
               </Link>
-              <span aria-hidden="true">/</span>
-              <Link href="/community/clubs" className="transition-colors hover:text-[#B98256]">
+              <span className="text-[#FFEDE3]" aria-hidden="true">
+                /
+              </span>
+              <Link href="/#community" className="text-[#F4F0E8]/80 transition-colors hover:text-[#FFEDE3]">
                 Community
               </Link>
-              <span aria-hidden="true">/</span>
-              <span className="font-medium text-[#B98256]">Culture, Arts &amp; Sports</span>
+              <span className="text-[#FFEDE3]" aria-hidden="true">
+                /
+              </span>
+              <span className="text-[#FFEDE3]">Culture, Arts &amp; Sports</span>
             </nav>
 
-            <h1 className="mb-6 text-[40px] leading-[1.1] font-bold tracking-[-0.02em] text-white sm:text-[52px] lg:text-[62px]">
+            <h1 className="text-balance text-[36px] leading-[1.12] font-medium tracking-[-0.02em] text-white sm:text-[48px] lg:text-[62px] lg:leading-[68px]">
               {cultureHero.headline}
             </h1>
 
-            <p className="mb-10 max-w-2xl text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
+            <p className="max-w-2xl text-pretty text-[17px] leading-[28px] text-[#F4F0E8]/90 sm:text-[18px]">
               {cultureHero.subheadline}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href={cultureHero.ctaHref}
                 className="pressable inline-flex items-center justify-center rounded-md bg-[#B98256] px-7 py-3.5 text-[14px] font-medium tracking-[0.2px] text-[#142438] transition-colors duration-150 hover:bg-[#83542C] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
@@ -399,15 +412,27 @@ export function CultureAndArtsSections() {
                 aria-label="Creative disciplines"
                 className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3"
               >
-                {creativeDisciplines.map((discipline) => {
+                {creativeDisciplines.map((discipline, idx) => {
                   const isSelected = discipline.id === activeDiscipline.id;
                   return (
                     <button
                       key={discipline.id}
+                      ref={(el) => {
+                        disciplineTabRefs.current[idx] = el;
+                      }}
                       type="button"
                       role="tab"
+                      tabIndex={isSelected ? 0 : -1}
                       aria-selected={isSelected}
                       onClick={() => setSelectedDisciplineId(discipline.id)}
+                      onKeyDown={(e) => {
+                        const next = getNextTabIndex(e.key, idx, creativeDisciplines.length);
+                        if (next !== null) {
+                          e.preventDefault();
+                          setSelectedDisciplineId(creativeDisciplines[next].id);
+                          disciplineTabRefs.current[next]?.focus();
+                        }
+                      }}
                       className={`border-t pt-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                         isSelected
                           ? 'border-[#B98256] text-white'

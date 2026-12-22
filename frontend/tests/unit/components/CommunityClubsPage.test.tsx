@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommunityClubsPage } from '@/features/landing/CommunityClubsPage';
 
 beforeAll(() => {
@@ -19,6 +19,10 @@ beforeAll(() => {
 });
 
 describe('CommunityClubsPage (AMU Student Union Clubs & Organizations)', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
   it('renders hero, breadcrumb, directory, featured orgs, and membership steps without online club charter registration', () => {
     render(<CommunityClubsPage />);
 

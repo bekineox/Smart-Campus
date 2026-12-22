@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, ArrowRight, CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
 import {
   FALLBACK_PUBLIC_ADVISORIES,
   INTAKE_CATEGORY_GUIDES,
-  PublicAdvisoryItem,
-  PublicOverviewResponse,
 } from '../services-data';
 import { useUnionBlock } from '../useUnionContent';
+import { usePublicOverview } from '../usePublicOverview';
+import { getNextTabIndex } from '../url-query-helpers';
 
 const DEFAULT_REPORT_TRIAGE = {
   eyebrow: 'Campus Care Triage · /services/report-issue',
@@ -55,31 +55,20 @@ export function ReportIssuePreTriage() {
     })
   );
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(INTAKE_CATEGORY_GUIDES[0].id);
-  const [advisories, setAdvisories] = useState<readonly PublicAdvisoryItem[]>(
-    FALLBACK_PUBLIC_ADVISORIES
-  );
-  const [hasLiveFeed, setHasLiveFeed] = useState(false);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const overview = usePublicOverview();
+  const hasLiveFeed = overview.hasLiveData;
+  const advisories =
+    overview.advisories.length > 0 ? overview.advisories : FALLBACK_PUBLIC_ADVISORIES;
 
-  useEffect(() => {
-    let active = true;
-    fetch('/api/public/overview')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: PublicOverviewResponse | null) => {
-        if (!active || !payload) return;
-        if (payload.hasLiveData) {
-          setHasLiveFeed(true);
-          if (payload.advisories.length > 0) {
-            setAdvisories(payload.advisories);
-          }
-        }
-      })
-      .catch(() => {
-        // Fallback remains visible
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const openCountForCategory = useMemo(() => {
+    if (!overview.issues.length) return 0;
+    return overview.issues.filter(
+      (issue) =>
+        issue.category.toUpperCase() === selectedCategoryId.toUpperCase() &&
+        issue.status.toUpperCase() !== 'RESOLVED'
+    ).length;
+  }, [overview.issues, selectedCategoryId]);
 
   const selectedGuide =
     INTAKE_CATEGORY_GUIDES.find((g) => g.id === selectedCategoryId) ?? INTAKE_CATEGORY_GUIDES[0];
@@ -123,15 +112,27 @@ export function ReportIssuePreTriage() {
                 aria-label="Campus issue categories"
                 className="grid grid-cols-1 gap-3 sm:grid-cols-2"
               >
-                {INTAKE_CATEGORY_GUIDES.map((guide) => {
+                {INTAKE_CATEGORY_GUIDES.map((guide, idx) => {
                   const selected = guide.id === selectedGuide.id;
                   return (
                     <button
                       key={guide.id}
+                      ref={(el) => {
+                        tabRefs.current[idx] = el;
+                      }}
                       type="button"
                       role="tab"
+                      tabIndex={selected ? 0 : -1}
                       aria-selected={selected}
                       onClick={() => setSelectedCategoryId(guide.id)}
+                      onKeyDown={(e) => {
+                        const next = getNextTabIndex(e.key, idx, INTAKE_CATEGORY_GUIDES.length);
+                        if (next !== null) {
+                          e.preventDefault();
+                          setSelectedCategoryId(INTAKE_CATEGORY_GUIDES[next].id);
+                          tabRefs.current[next]?.focus();
+                        }
+                      }}
                       className={`rounded-md border p-4 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
                         selected
                           ? 'border-[#142438] bg-[#142438] text-white'
@@ -172,6 +173,24 @@ export function ReportIssuePreTriage() {
                   <strong className="font-semibold text-[#142438]">Common examples:</strong>{' '}
                   {selectedGuide.examples}
                 </p>
+
+                {openCountForCategory > 0 && (
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E6E2DA] bg-[#F4F0E8]/70 px-3.5 py-2.5 text-[13px] text-[#223146]">
+                    <span>
+                      <strong className="font-semibold tabular-nums text-[#142438]">
+                        {openCountForCategory}
+                      </strong>{' '}
+                      open {openCountForCategory === 1 ? 'report' : 'reports'} currently active in{' '}
+                      {selectedGuide.title}.
+                    </span>
+                    <Link
+                      href={`/services/track-concerns?unit=${encodeURIComponent(selectedGuide.title)}`}
+                      className="font-medium text-[#83542C] underline underline-offset-4 hover:text-[#142438]"
+                    >
+                      Inspect before reporting
+                    </Link>
+                  </div>
+                )}
 
                 <div className="mt-6 flex flex-wrap items-center gap-4">
                   <Link

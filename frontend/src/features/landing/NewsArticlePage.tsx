@@ -1,33 +1,62 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { MotionConfig } from 'framer-motion';
-import { ArrowLeft, CheckCircle2, Clock } from 'lucide-react';
+import { motion, MotionConfig, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { ArrowLeft, Check, CheckCircle2, Clock, Link2 } from 'lucide-react';
 import { LandingHeader } from './components/LandingHeader';
 import { LandingFooter } from './components/LandingFooter';
+import { HeroBackdropScrim } from './components/HeroBackdropScrim';
 import { getNewsArticleBySlug, NEWS_ARTICLES } from './news-data';
 import { mergeNewsWithCms, UnionContentProvider, useUnionContent } from './useUnionContent';
 
 function NewsArticleBody({ slug }: { slug: string }) {
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const progressScale = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 30,
+    restDelta: 0.001,
+  });
+  const [copied, setCopied] = useState(false);
+
   const { news: liveNews } = useUnionContent();
   const merged = mergeNewsWithCms(NEWS_ARTICLES, liveNews);
   const article = merged.find((item) => item.slug === slug) ?? getNewsArticleBySlug(slug);
   const related = merged.filter((item) => item.slug !== article.slug).slice(0, 2);
 
+  const handleCopyLink = async () => {
+    if (typeof window === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  };
+
   return (
     <>
+      {!reduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: progressScale, transformOrigin: 'left' }}
+          className="fixed inset-x-0 top-16 z-30 h-[2px] bg-[#B98256]"
+        />
+      )}
+
       <section className="relative flex min-h-[62vh] items-end overflow-hidden bg-[#142438] text-white">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img
             src={article.image}
             alt={article.imageAlt}
-            className="h-full w-full object-cover opacity-55"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="h-full w-full object-cover saturate-[1.05] contrast-[1.03]"
           />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/85 to-[#142438]/55"
-          />
+          <HeroBackdropScrim bottomStrength="deep" />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-5xl px-6 pt-32 pb-14 md:px-12">
@@ -54,13 +83,33 @@ function NewsArticleBody({ slug }: { slug: string }) {
             {article.title}
           </h1>
 
-          <div className="mt-5 flex flex-wrap items-center gap-4 text-[13px] text-[#F4F0E8]/85">
-            <span className="font-medium text-[#B98256]">{article.authorUnit}</span>
-            <span>·</span>
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Clock className="h-3.5 w-3.5 text-[#B98256]" aria-hidden="true" />
-              {article.dateLabel} · {article.readTime}
-            </span>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-4 text-[13px] text-[#F4F0E8]/90">
+              <span className="font-medium text-[#E5B88E]">{article.authorUnit}</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Clock className="h-3.5 w-3.5 text-[#E5B88E]" aria-hidden="true" />
+                {article.dateLabel} · {article.readTime}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyLink()}
+              className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/25 bg-[#0B1C30]/60 px-3 py-1.5 text-[12.5px] font-medium text-[#F4F0E8] backdrop-blur-md transition-colors hover:border-[#B98256] hover:text-[#E5B88E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#DEF7E8]" aria-hidden="true" />
+                  <span>Link copied</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Copy link</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </section>

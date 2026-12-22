@@ -80,9 +80,8 @@ describe('CultureArtsSportsPage (AMU Student Union Culture, Arts & Sports)', () 
     const communityTrigger = screen.getByRole('button', { name: 'Community' });
     fireEvent.click(communityTrigger);
 
-    const communityLinks = screen.getAllByRole('link', { name: /Culture, Arts & Sports/i });
-    expect(communityLinks.length).toBeGreaterThanOrEqual(2);
-    expect(communityLinks[0]).toHaveAttribute('aria-current', 'page');
-    expect(communityLinks[0]).toHaveAttribute('href', '/community/culture-arts-sports');
+    const activeMenuItem = screen.getByRole('menuitem', { name: /Culture, Arts & Sports/i });
+    expect(activeMenuItem).toHaveAttribute('aria-current', 'page');
+    expect(activeMenuItem).toHaveAttribute('href', '/community/culture-arts-sports');
   });
 });

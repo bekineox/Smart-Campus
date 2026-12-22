@@ -37,10 +37,6 @@ function buildCalendarMonthConfig(monthKey: string): CalendarMonthConfig | null 
 
 export function ActivitiesCalendarSection() {
   const { activities: liveActivities } = useUnionContent();
-  const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
-  const [monthIndex, setMonthIndex] = useState(0);
-  const [selectedDay, setSelectedDay] = useState(18);
-
   const mergedActivities = useMemo(
     () => mergeActivitiesWithCms(CAMPUS_ACTIVITIES, liveActivities),
     [liveActivities]
@@ -63,6 +59,29 @@ export function ActivitiesCalendarSection() {
     }
     return Array.from(byKey.values()).sort((a, b) => a.key.localeCompare(b.key));
   }, [mergedActivities]);
+
+  const initialSelection = useMemo(() => {
+    const firstUpcomingWithDay = mergedActivities
+      .filter((item) => item.timeframe === 'upcoming' && item.calendarDay)
+      .sort((a, b) => {
+        const keyCmp = a.calendarDay!.monthKey.localeCompare(b.calendarDay!.monthKey);
+        return keyCmp !== 0 ? keyCmp : a.calendarDay!.day - b.calendarDay!.day;
+      })[0];
+    if (!firstUpcomingWithDay?.calendarDay) {
+      return { monthIndex: 0, day: 1 };
+    }
+    const idx = calendarMonths.findIndex(
+      (m) => m.key === firstUpcomingWithDay.calendarDay!.monthKey
+    );
+    return {
+      monthIndex: idx >= 0 ? idx : 0,
+      day: firstUpcomingWithDay.calendarDay.day,
+    };
+  }, [mergedActivities, calendarMonths]);
+
+  const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
+  const [monthIndex, setMonthIndex] = useState(initialSelection.monthIndex);
+  const [selectedDay, setSelectedDay] = useState(initialSelection.day);
 
   const safeMonthIndex = monthIndex < calendarMonths.length ? monthIndex : 0;
   const currentMonth = calendarMonths[safeMonthIndex] ?? CALENDAR_MONTHS[0];

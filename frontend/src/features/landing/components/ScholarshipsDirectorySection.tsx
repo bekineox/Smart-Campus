@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Bookmark,
@@ -18,12 +18,26 @@ import {
   StudentOpportunityItem,
 } from '../services-data';
 import { mergeOpportunitiesWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
+import { readUrlSearchParam, syncUrlSearchParams } from '../url-query-helpers';
 import {
   Modal,
   ModalClose,
   ModalContent,
   ModalTitle,
 } from '@/components/ui/modal';
+
+const SAVED_OPPS_STORAGE_KEY = 'amu_saved_opportunities_v1';
+
+function getDeadlineCountdown(deadlineLabel: string): string | null {
+  const parsed = Date.parse(deadlineLabel);
+  if (Number.isNaN(parsed)) return null;
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const diffDays = Math.ceil((parsed - Date.now()) / msPerDay);
+  if (diffDays < 0 || diffDays > 60) return null;
+  if (diffDays === 0) return 'Closes today';
+  if (diffDays === 1) return 'Closes tomorrow';
+  return `${diffDays}d left`;
+}
 
 const DEFAULT_SCHOLARSHIPS_DIR = {
   eyebrow: 'Pathways Directory · /services/scholarships-internships',
@@ -53,6 +67,55 @@ export function ScholarshipsDirectorySection() {
   const [eligibility, setEligibility] = useState<'all' | EligibilityLevel>('all');
   const [savedOnly, setSavedOnly] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [storageReady, setStorageReady] = useState(false);
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SAVED_OPPS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setSavedIds(parsed.filter((item): item is string => typeof item === 'string'));
+        }
+      }
+    } catch {
+      // Ignore storage restrictions
+    } finally {
+      setStorageReady(true);
+    }
+
+    const q = readUrlSearchParam('q');
+    const cat = readUrlSearchParam('cat');
+    const elig = readUrlSearchParam('elig');
+    const saved = readUrlSearchParam('saved');
+    if (q) setSearchQuery(q);
+    if (cat) setActiveCategory(cat);
+    if (elig === 'All Students' || elig === 'Undergraduate' || elig === 'Postgraduate') {
+      setEligibility(elig);
+    }
+    if (saved === '1') setSavedOnly(true);
+    setUrlHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      window.localStorage.setItem(SAVED_OPPS_STORAGE_KEY, JSON.stringify(savedIds));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [storageReady, savedIds]);
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    syncUrlSearchParams({
+      q: searchQuery.trim() || null,
+      cat: activeCategory,
+      elig: eligibility,
+      saved: savedOnly ? '1' : null,
+    });
+  }, [urlHydrated, searchQuery, activeCategory, eligibility, savedOnly]);
 
   const [activeOpportunity, setActiveOpportunity] = useState<StudentOpportunityItem | null>(null);
   const [endorseName, setEndorseName] = useState('');
@@ -302,6 +365,7 @@ export function ScholarshipsDirectorySection() {
           <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
             {filteredItems.map((item) => {
               const isSaved = savedIds.includes(item.id);
+              const countdown = getDeadlineCountdown(item.deadlineLabel);
               return (
                 <article
                   key={item.id}
@@ -331,9 +395,14 @@ export function ScholarshipsDirectorySection() {
                   <div className="border-t border-[#E6E2DA] pt-4">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#223146]">
                       <span className="font-semibold">{item.fundingOrStipend}</span>
-                      <span className="inline-flex items-center gap-1 text-[#667085] tabular-nums">
+                      <span className="inline-flex items-center gap-1.5 text-[#667085] tabular-nums">
                         <Calendar className="h-3.5 w-3.5 text-[#83542C]" aria-hidden="true" />
-                        Deadline: {item.deadlineLabel}
+                        <span>Deadline: {item.deadlineLabel}</span>
+                        {countdown && (
+                          <span className="rounded bg-[#FFEDE3] px-1.5 py-0.5 text-[11px] font-semibold text-[#83542C]">
+                            {countdown}
+                          </span>
+                        )}
                       </span>
                     </div>
 
@@ -426,7 +495,7 @@ export function ScholarshipsDirectorySection() {
                 </p>
               </div>
 
-              <form onSubmit={handleEndorsementSubmit} className="space-y-3 border-t border-[#E6E2DA] pt-4">
+              <form onSubmit={handleEndorsementSubmit} noValidate className="space-y-3 border-t border-[#E6E2DA] pt-4">
                 <p className="text-[13px] font-semibold text-[#142438]">
                   Request Student Union Endorsement / Advisory Slot
                 </p>

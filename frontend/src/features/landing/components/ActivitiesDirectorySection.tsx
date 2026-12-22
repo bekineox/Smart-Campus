@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CalendarDays, RotateCcw, Search } from 'lucide-react';
 import {
@@ -10,6 +10,7 @@ import {
   CampusActivityItem,
 } from '../activities-data';
 import { mergeActivitiesWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
+import { readUrlSearchParam, syncUrlSearchParams } from '../url-query-helpers';
 
 const DEFAULT_ACTIVITIES_DIRECTORY = {
   eyebrow: 'Discover Activities · /activities',
@@ -38,6 +39,31 @@ export function ActivitiesDirectorySection() {
   const [timeframe, setTimeframe] = useState<'upcoming' | 'all' | 'past'>('upcoming');
   const [dateRange, setDateRange] = useState<'all' | 'this-week' | 'this-month' | 'next-month'>('all');
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
+  useEffect(() => {
+    const q = readUrlSearchParam('q');
+    const time = readUrlSearchParam('time');
+    const range = readUrlSearchParam('range');
+    const cat = readUrlSearchParam('cat');
+    if (q) setSearchQuery(q);
+    if (time === 'upcoming' || time === 'all' || time === 'past') setTimeframe(time);
+    if (range === 'this-week' || range === 'this-month' || range === 'next-month') {
+      setDateRange(range);
+    }
+    if (cat) setActiveCategory(cat);
+    setUrlHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    syncUrlSearchParams({
+      q: searchQuery.trim() || null,
+      time: timeframe === 'upcoming' ? null : timeframe,
+      range: dateRange,
+      cat: activeCategory,
+    });
+  }, [urlHydrated, searchQuery, timeframe, dateRange, activeCategory]);
 
   const directoryPool = useMemo(
     () => mergeActivitiesWithCms(CAMPUS_ACTIVITIES, liveActivities).filter((item) => !item.featured),
@@ -254,6 +280,8 @@ function FeaturedActivityRow({ event }: { event: CampusActivityItem }) {
         <img
           src={event.image}
           alt={event.imageAlt}
+          loading="lazy"
+          decoding="async"
           className="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-fine:group-hover:scale-105"
         />
       </div>
@@ -300,6 +328,8 @@ function CompactActivityRow({ event }: { event: CampusActivityItem }) {
         <img
           src={event.image}
           alt={event.imageAlt}
+          loading="lazy"
+          decoding="async"
           className="aspect-[4/3] w-full object-cover"
         />
       </div>

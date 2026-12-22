@@ -44,7 +44,7 @@ export function LandingFooter() {
             </svg>
             <div>
               <p className="text-[15px] leading-5 font-semibold tracking-tight text-white">{footerBlock.headline}</p>
-              <p className="font-mono text-[12px] leading-4 font-semibold uppercase tracking-[0.08em] text-[#B98256]">
+              <p className="text-[11px] leading-4 font-semibold uppercase tracking-[0.12em] text-[#B98256]">
                 {footerBlock.eyebrow}
               </p>
             </div>
@@ -55,7 +55,7 @@ export function LandingFooter() {
         </div>
 
         <div className="flex flex-col gap-2 lg:col-span-2">
-          <h3 className="mb-1 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
+          <h3 className="mb-1 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#B98256]">
             Navigation
           </h3>
           <Link href="/" className="text-[13.5px] text-[#F4F0E8]/80 transition-colors hover:text-white">
@@ -85,10 +85,10 @@ export function LandingFooter() {
         </div>
 
         <div className="flex flex-col gap-2 lg:col-span-3">
-          <h3 className="mb-1 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
+          <h3 className="mb-1 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#B98256]">
             Student Services
           </h3>
-          <Link href="/student/report-issue" className="text-[13.5px] text-[#F4F0E8]/80 transition-colors hover:text-white">
+          <Link href="/services/report-issue" className="text-[13.5px] text-[#F4F0E8]/80 transition-colors hover:text-white">
             Report an Issue
           </Link>
           <Link href="/services/track-concerns" className="text-[13.5px] text-[#F4F0E8]/80 transition-colors hover:text-white">
@@ -103,13 +103,13 @@ export function LandingFooter() {
         </div>
 
         <div className="flex flex-col gap-2 lg:col-span-3">
-          <h3 className="mb-1 font-mono text-[12px] font-semibold uppercase tracking-[0.08em] text-[#B98256]">
+          <h3 className="mb-1 text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[#B98256]">
             Contact
           </h3>
           <p className="text-[13.5px] leading-relaxed text-[#F4F0E8]/80">
             {footerBlock.body}
           </p>
-          <p className="font-mono text-[13px] text-[#F4F0E8]/90">{footerBlock.ctaLabel}</p>
+          <p className="text-[13px] font-medium text-[#F4F0E8]/90">{footerBlock.ctaLabel}</p>
           <div className="flex flex-wrap items-center gap-4 pt-1">
             {socialLinks.map((soc) => (
               <Link
@@ -125,7 +125,7 @@ export function LandingFooter() {
       </div>
 
       <div className="border-t border-[#38485D]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-5 font-mono text-[12px] text-[#F4F0E8]/70 sm:flex-row md:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-5 text-[12px] text-[#F4F0E8]/70 sm:flex-row md:px-10">
           <p>{footerBlock.meta?.caption}</p>
           <p>{footerBlock.secondaryCtaLabel}</p>
         </div>

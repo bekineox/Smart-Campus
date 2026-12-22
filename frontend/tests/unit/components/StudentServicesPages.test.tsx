@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ServiceReportIssuePage } from '@/features/landing/ServiceReportIssuePage';
 import { ServiceTrackConcernsPage } from '@/features/landing/ServiceTrackConcernsPage';
 import { ServiceScholarshipsPage } from '@/features/landing/ServiceScholarshipsPage';
@@ -64,6 +64,11 @@ beforeAll(() => {
 });
 
 describe('Student Services Pages', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+    localStorage.clear();
+  });
+
   it('renders Report a Campus Issue triage guide, switches category routing, and marks dropdown active', async () => {
     render(<ServiceReportIssuePage />);
 

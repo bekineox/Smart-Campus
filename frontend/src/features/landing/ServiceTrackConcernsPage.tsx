@@ -8,6 +8,7 @@ import { LandingFooter } from './components/LandingFooter';
 import { TrackConcernsBoard } from './components/TrackConcernsBoard';
 import { EASE_OUT, MOTION_DURATION } from './union-data';
 import { UnionContentProvider, useUnionBlock } from './useUnionContent';
+import { HeroBackdropScrim } from './components/HeroBackdropScrim';
 
 const DEFAULT_TRACK_HERO = {
   headline: 'Transparent follow-through on every concern.',
@@ -42,12 +43,12 @@ function TrackConcernsHeroAndClosingCta() {
           <img
             src={hero.imageUrl}
             alt={hero.imageAlt}
-            className="h-full w-full object-cover opacity-55"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="h-full w-full object-cover saturate-[1.05] contrast-[1.03]"
           />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/85 to-[#142438]/55"
-          />
+          <HeroBackdropScrim bottomStrength="deep" />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-20">

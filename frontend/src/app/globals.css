@@ -105,6 +105,22 @@
   /* Soft floating pill bar shadow */
   --pill-shadow: 0 1px 2px rgba(17, 17, 16, 0.04), 0 8px 24px rgba(17, 17, 16, 0.045);
 
+  /* AMU Student Union Editorial Brand Tokens */
+  --union-navy: #142438;
+  --union-navy-deep: #0B1C30;
+  --union-navy-ink: #071322;
+  --union-slate: #223146;
+  --union-slate-border: #38485D;
+  --union-ivory: #F4F0E8;
+  --union-paper: #FEFCF8;
+  --union-sand: #E6E2DA;
+  --union-bronze: #B98256;
+  --union-bronze-dark: #83542C;
+  --union-blush: #FFEDE3;
+  --union-forest: #364B41;
+  --union-sage-soft: #DEF7E8;
+  --union-muted: #667085;
+
   --radius: 16px;
 
   /* Smooth exponential deceleration curves */

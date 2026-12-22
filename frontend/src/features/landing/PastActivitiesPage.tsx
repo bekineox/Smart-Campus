@@ -9,6 +9,7 @@ import { PastActivitiesArchiveSection } from './components/PastActivitiesArchive
 import { PastHighlightsGalleryAndCta } from './components/PastHighlightsGalleryAndCta';
 import { EASE_OUT, MOTION_DURATION } from './union-data';
 import { UnionContentProvider, useUnionBlock } from './useUnionContent';
+import { HeroBackdropScrim } from './components/HeroBackdropScrim';
 
 const DEFAULT_PAST_HERO = {
   headline: 'Moments worth remembering.',
@@ -28,12 +29,12 @@ function PastActivitiesHeroSection() {
         <img
           src={hero.imageUrl}
           alt={hero.imageAlt}
-          className="h-full w-full object-cover opacity-65"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          className="h-full w-full object-cover saturate-[1.05] contrast-[1.03]"
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#142438] via-[#142438]/80 to-[#142438]/55"
-        />
+        <HeroBackdropScrim bottomStrength="deep" />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-32 pb-16 md:px-12 md:pb-24">
@@ -83,7 +84,7 @@ export function PastActivitiesPage() {
     <MotionConfig reducedMotion="user">
       <UnionContentProvider>
         <div className="min-h-screen bg-[#F4F0E8] text-[#142438] antialiased selection:bg-[#B98256] selection:text-[#142438]">
-          <LandingHeader activePage="activities" />
+          <LandingHeader activePage="activities-past" />
           <main>
             <PastActivitiesHeroSection />
             <PastActivitiesArchiveSection />

@@ -70,9 +70,9 @@ describe('LandingPage (AMU Student Union Editorial Design)', () => {
     fireEvent.click(searchToggle);
     const searchInput = screen.getByLabelText(/Search clubs, events, or student services/i);
     fireEvent.change(searchInput, { target: { value: 'issue' } });
-    expect(screen.getByRole('link', { name: 'Report a Campus Issue' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Report a Campus Issue/i })).toHaveAttribute(
       'href',
-      '/student/report-issue'
+      '/services/report-issue'
     );
 
     // Community dropdown (click + hover)
@@ -199,11 +199,12 @@ describe('LandingPage (AMU Student Union Editorial Design)', () => {
     );
   });
 
-  it('links Report an Issue actions directly to Campus Care intake', () => {
+  it('links Report an Issue actions to Campus Care intake or pre-triage', () => {
     render(<LandingPage />);
 
     const reportLinks = screen.getAllByRole('link', { name: /Report an Issue/i });
     expect(reportLinks.length).toBeGreaterThanOrEqual(2);
     expect(reportLinks[0]).toHaveAttribute('href', '/student/report-issue');
+    expect(reportLinks[reportLinks.length - 1]).toHaveAttribute('href', '/services/report-issue');
   });
 });

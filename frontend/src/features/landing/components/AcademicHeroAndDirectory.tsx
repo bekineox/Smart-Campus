@@ -1,12 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { HeroBackdropScrim } from '@/features/landing/components/HeroBackdropScrim';
 import { fadeUp, staggerContainer } from '@/features/landing/union-data';
 import { useUnionBlock } from '@/features/landing/useUnionContent';
+import { readUrlSearchParam, syncUrlSearchParams } from '@/features/landing/url-query-helpers';
 
 const FEATURED_DISCIPLINES = [
   {
@@ -75,35 +76,63 @@ const DEFAULT_ACAD_DIRECTORY = {
   headline: 'Academic & innovation communities.',
 };
 
+const ACADEMIC_TRACK_FILTERS = [
+  { value: 'all', label: 'All Tracks' },
+  { value: 'featured', label: 'Labs & Engineering' },
+  { value: 'research', label: 'Research & Startups' },
+] as const;
+
 export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDirectoryProps) {
   const reduceMotion = useReducedMotion();
   const acadHero = useUnionBlock('community-academic', 'hero', DEFAULT_ACAD_HERO);
   const acadDirectory = useUnionBlock('community-academic', 'directory', DEFAULT_ACAD_DIRECTORY);
   const [filterText, setFilterText] = useState('');
+  const [trackFilter, setTrackFilter] = useState<'all' | 'featured' | 'research'>('all');
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
+  useEffect(() => {
+    const q = readUrlSearchParam('q');
+    const track = readUrlSearchParam('track');
+    if (q) setFilterText(q);
+    if (track === 'featured' || track === 'research') setTrackFilter(track);
+    setUrlHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    syncUrlSearchParams({
+      q: filterText.trim() || null,
+      track: trackFilter,
+    });
+  }, [urlHydrated, filterText, trackFilter]);
 
   const q = filterText.trim().toLowerCase();
 
   const visibleFeatured = useMemo(
     () =>
-      FEATURED_DISCIPLINES.filter(
-        (item) =>
-          !q ||
-          item.title.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q) ||
-          item.eyebrow.toLowerCase().includes(q)
-      ),
-    [q]
+      trackFilter === 'research'
+        ? []
+        : FEATURED_DISCIPLINES.filter(
+            (item) =>
+              !q ||
+              item.title.toLowerCase().includes(q) ||
+              item.description.toLowerCase().includes(q) ||
+              item.eyebrow.toLowerCase().includes(q)
+          ),
+    [q, trackFilter]
   );
 
   const visibleRows = useMemo(
     () =>
-      DISCIPLINE_ROWS.filter(
-        (item) =>
-          !q ||
-          item.title.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q)
-      ),
-    [q]
+      trackFilter === 'featured'
+        ? []
+        : DISCIPLINE_ROWS.filter(
+            (item) =>
+              !q ||
+              item.title.toLowerCase().includes(q) ||
+              item.description.toLowerCase().includes(q)
+          ),
+    [q, trackFilter]
   );
 
   const totalVisible = visibleFeatured.length + visibleRows.length;
@@ -118,6 +147,9 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
         <img
           src={acadHero.imageUrl}
           alt={acadHero.imageAlt}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover opacity-100 saturate-[1.05] contrast-[1.03]"
         />
         <HeroBackdropScrim bottomStrength="deep" />
@@ -242,6 +274,31 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
             </div>
           </div>
 
+          <div
+            className="flex flex-wrap items-center gap-2 border-b border-[#E6E2DA] py-4"
+            role="group"
+            aria-label="Academic track filters"
+          >
+            {ACADEMIC_TRACK_FILTERS.map((track) => {
+              const active = trackFilter === track.value;
+              return (
+                <button
+                  key={track.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTrackFilter(track.value)}
+                  className={`pressable cursor-pointer rounded-md px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.6px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256] ${
+                    active
+                      ? 'bg-[#142438] text-white'
+                      : 'border border-[#E6E2DA] bg-white text-[#142438] hover:border-[#B98256]'
+                  }`}
+                >
+                  {track.label}
+                </button>
+              );
+            })}
+          </div>
+
           {totalVisible === 0 ? (
             <div
               role="status"
@@ -255,7 +312,10 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
               </p>
               <button
                 type="button"
-                onClick={() => setFilterText('')}
+                onClick={() => {
+                  setFilterText('');
+                  setTrackFilter('all');
+                }}
                 className="pressable mt-4 rounded-md bg-[#142438] px-5 py-2 text-[13px] font-medium text-white hover:bg-[#83542C] cursor-pointer"
               >
                 Reset Filter
@@ -276,6 +336,8 @@ export function AcademicHeroAndDirectory({ onOpenInitiative }: AcademicHeroAndDi
                       <img
                         src={card.image}
                         alt={card.alt}
+                        loading="lazy"
+                        decoding="async"
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                       />
                       <div

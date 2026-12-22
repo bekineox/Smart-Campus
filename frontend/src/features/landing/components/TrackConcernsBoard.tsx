@@ -3,20 +3,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   RotateCcw,
   Search,
   ThumbsUp,
   Users,
   Wrench,
 } from 'lucide-react';
-import {
-  FALLBACK_PUBLIC_CONCERNS,
-  PublicConcernSummary,
-  PublicOverviewResponse,
-} from '../services-data';
+import { FALLBACK_PUBLIC_CONCERNS } from '../services-data';
 import { useUnionBlock } from '../useUnionContent';
+import { usePublicOverview } from '../usePublicOverview';
+import { readUrlSearchParam, syncUrlSearchParams } from '../url-query-helpers';
 
 const DEFAULT_TRACK_BOARD = {
   eyebrow: 'Public Transparency Ledger · /services/track-concerns',
@@ -64,6 +64,13 @@ function getStatusBadge(status: string) {
   };
 }
 
+function formatUpdatedLabel(iso: string | null): string | null {
+  if (!iso) return null;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+
 const TIMELINE_STAGES = [
   'Submitted by Student',
   'Triaged & Routed',
@@ -73,44 +80,41 @@ const TIMELINE_STAGES = [
 
 export function TrackConcernsBoard() {
   const boardBlock = useUnionBlock('services-track', 'board', DEFAULT_TRACK_BOARD);
-  const [issues, setIssues] = useState<readonly PublicConcernSummary[]>(FALLBACK_PUBLIC_CONCERNS);
-  const [stats, setStats] = useState({
-    openCount: 12,
-    resolvedCount: 48,
-    teamsCount: 6,
-    avgResponseLabel: '18m',
-  });
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasLiveData, setHasLiveData] = useState(false);
+  const overview = usePublicOverview();
+  const isLoading = overview.isLoading;
+  const hasLiveData = overview.hasLiveData;
+  const stats = overview.stats;
+  const issues =
+    overview.issues.length > 0 ? overview.issues : FALLBACK_PUBLIC_CONCERNS;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'progress' | 'resolved'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string>(FALLBACK_PUBLIC_CONCERNS[0].id);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [urlHydrated, setUrlHydrated] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    fetch('/api/public/overview')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: PublicOverviewResponse | null) => {
-        if (!active || !payload) return;
-        setStats(payload.stats);
-        if (payload.issues.length > 0) {
-          setIssues(payload.issues);
-          setSelectedIssueId(payload.issues[0].id);
-        }
-        setHasLiveData(Boolean(payload.hasLiveData));
-      })
-      .catch(() => {
-        // Retain clean fallback concerns
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+    const q = readUrlSearchParam('q');
+    const st = readUrlSearchParam('status');
+    const unit = readUrlSearchParam('unit');
+    const ticket = readUrlSearchParam('ticket');
+    if (q) setSearchQuery(q);
+    if (st === 'open' || st === 'progress' || st === 'resolved') setStatusFilter(st);
+    if (unit) setCategoryFilter(unit);
+    if (ticket) setSelectedIssueId(ticket);
+    setUrlHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    syncUrlSearchParams({
+      q: searchQuery.trim() || null,
+      status: statusFilter,
+      unit: categoryFilter,
+      ticket: selectedIssueId || null,
+    });
+  }, [urlHydrated, searchQuery, statusFilter, categoryFilter, selectedIssueId]);
 
   const categories = useMemo(() => {
     const unique = new Set<string>();
@@ -137,11 +141,47 @@ export function TrackConcernsBoard() {
   const inspectedIssue =
     filteredIssues.find((item) => item.id === selectedIssueId) ?? filteredIssues[0] ?? null;
 
+  const lastUpdatedLabel = formatUpdatedLabel(overview.lastUpdatedAt);
+
   const resetFilters = () => {
     setSearchQuery('');
     setStatusFilter('all');
     setCategoryFilter('all');
   };
+
+  const handleCopyTicket = async (id: string) => {
+    if (typeof window === 'undefined' || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
+  const metricItems = [
+    {
+      label: 'Active Cases',
+      value: stats ? String(stats.openCount) : '—',
+      accent: 'text-[#83542C]',
+    },
+    {
+      label: 'Verified Resolved',
+      value: stats ? String(stats.resolvedCount) : '—',
+      accent: 'text-[#364B41]',
+    },
+    {
+      label: 'Median Response',
+      value: stats ? stats.avgResponseLabel : '—',
+      accent: 'text-[#83542C]',
+    },
+    {
+      label: 'Dispatch Units',
+      value: stats ? String(stats.teamsCount) : '—',
+      accent: 'text-[#364B41]',
+    },
+  ];
 
   return (
     <section
@@ -152,38 +192,23 @@ export function TrackConcernsBoard() {
       <div className="mx-auto max-w-7xl px-6 md:px-12">
         {/* Summary Metrics */}
         <div className="mb-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
-              Active Cases
-            </span>
-            <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
-              {stats.openCount}
-            </p>
-          </div>
-          <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
-              Verified Resolved
-            </span>
-            <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
-              {stats.resolvedCount}
-            </p>
-          </div>
-          <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#83542C]">
-              Median Response
-            </span>
-            <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
-              {stats.avgResponseLabel}
-            </p>
-          </div>
-          <div className="rounded-md border border-[#E6E2DA] bg-white p-5">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.8px] text-[#364B41]">
-              Dispatch Units
-            </span>
-            <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
-              {stats.teamsCount}
-            </p>
-          </div>
+          {metricItems.map((metric) => (
+            <div key={metric.label} className="rounded-md border border-[#E6E2DA] bg-white p-5">
+              <span className={`text-[12px] font-semibold uppercase tracking-[0.8px] ${metric.accent}`}>
+                {metric.label}
+              </span>
+              {isLoading ? (
+                <div
+                  aria-hidden="true"
+                  className="mt-2 h-8 w-20 animate-pulse rounded bg-[#E6E2DA]/70"
+                />
+              ) : (
+                <p className="mt-1 text-[32px] font-medium tabular-nums text-[#142438]">
+                  {metric.value}
+                </p>
+              )}
+            </div>
+          ))}
         </div>
 
         {/* Filter Bar */}
@@ -196,6 +221,11 @@ export function TrackConcernsBoard() {
               <span className="rounded-md bg-white px-2 py-0.5 text-[12px] font-semibold uppercase tracking-[0.6px] text-[#364B41]">
                 {hasLiveData ? 'Live campus sync' : 'Representative log'}
               </span>
+              {lastUpdatedLabel && (
+                <span className="text-[12px] tabular-nums text-[#667085]">
+                  Updated {lastUpdatedLabel}
+                </span>
+              )}
             </div>
             <h2
               id="concerns-tracker-heading"
@@ -351,9 +381,29 @@ export function TrackConcernsBoard() {
             {/* Selected Case Timeline Inspector (5 cols) */}
             {inspectedIssue && (
               <aside className="rounded-md border border-[#E6E2DA] bg-white p-6 md:p-7 lg:col-span-5">
-                <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
-                  Case Inspector · {inspectedIssue.id}
-                </span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold uppercase tracking-[1px] text-[#83542C]">
+                    Case Inspector · {inspectedIssue.id}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyTicket(inspectedIssue.id)}
+                    aria-label={`Copy ticket ID ${inspectedIssue.id}`}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#E6E2DA] bg-[#F4F0E8] px-2 py-1 text-[11.5px] font-medium text-[#142438] transition-colors hover:border-[#B98256] hover:text-[#83542C]"
+                  >
+                    {copiedId === inspectedIssue.id ? (
+                      <>
+                        <Check className="h-3 w-3 text-[#364B41]" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        <span>Copy ID</span>
+                      </>
+                    )}
+                  </button>
+                </div>
                 <h3 className="mt-1.5 text-[24px] leading-[30px] font-medium text-[#142438]">
                   {inspectedIssue.title}
                 </h3>

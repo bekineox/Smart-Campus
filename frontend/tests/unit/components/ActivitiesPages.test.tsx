@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActivitiesPage } from '@/features/landing/ActivitiesPage';
 import { EventDetailsPage } from '@/features/landing/EventDetailsPage';
 import { PastActivitiesPage } from '@/features/landing/PastActivitiesPage';
@@ -21,6 +21,10 @@ beforeAll(() => {
 });
 
 describe('ActivitiesPage (/activities)', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
   it('renders hero, featured festival, filters, calendar, participation tracks, and past preview', () => {
     render(<ActivitiesPage />);
 

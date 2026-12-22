@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Mail, RotateCcw, Search } from 'lucide-react';
 import { NEWS_ARTICLES, NEWS_CATEGORIES } from '../news-data';
 import { mergeNewsWithCms, useUnionBlock, useUnionContent } from '../useUnionContent';
+import { readUrlSearchParam, syncUrlSearchParams } from '../url-query-helpers';
 
 const DEFAULT_NEWS_ARCHIVE = {
   eyebrow: 'The Dispatch Archive · /news',
@@ -26,10 +27,28 @@ export function NewsArchiveAndAlerts() {
   const allArticles = useMemo(() => mergeNewsWithCms(NEWS_ARTICLES, liveNews), [liveNews]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [visibleCount, setVisibleCount] = useState(9);
+  const [urlHydrated, setUrlHydrated] = useState(false);
   const [emailInput, setEmailInput] = useState('');
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [subscribeError, setSubscribeError] = useState<string | null>(null);
   const [subscription, setSubscription] = useState<SubscriptionFeedback | null>(null);
+
+  useEffect(() => {
+    const q = readUrlSearchParam('q');
+    const cat = readUrlSearchParam('cat');
+    if (q) setSearchQuery(q);
+    if (cat) setSelectedCategory(cat);
+    setUrlHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlHydrated) return;
+    syncUrlSearchParams({
+      q: searchQuery.trim() || null,
+      cat: selectedCategory,
+    });
+  }, [urlHydrated, searchQuery, selectedCategory]);
 
   const filteredArticles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -214,50 +233,65 @@ export function NewsArchiveAndAlerts() {
               </button>
             </div>
           ) : (
-            <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {filteredArticles.map((article) => (
-                <article
-                  key={article.slug}
-                  className="group flex flex-col justify-between gap-4 rounded-md border border-[#E6E2DA] bg-[#FEFCF8] p-5"
-                >
-                  <div>
-                    <div className="mb-4 overflow-hidden rounded-md border border-[#E6E2DA]">
-                      <img
-                        src={article.image}
-                        alt={article.imageAlt}
-                        className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-fine:group-hover:scale-105"
-                      />
+            <>
+              <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {filteredArticles.slice(0, visibleCount).map((article) => (
+                  <article
+                    key={article.slug}
+                    className="group flex flex-col justify-between gap-4 rounded-md border border-[#E6E2DA] bg-[#FEFCF8] p-5"
+                  >
+                    <div>
+                      <div className="mb-4 overflow-hidden rounded-md border border-[#E6E2DA]">
+                        <img
+                          src={article.image}
+                          alt={article.imageAlt}
+                          loading="lazy"
+                          decoding="async"
+                          className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-fine:group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-semibold uppercase tracking-[0.8px]">
+                        <span className="text-[#83542C]">{article.category}</span>
+                        <span className="tabular-nums text-[#667085]">{article.dateLabel}</span>
+                      </div>
+                      <h3 className="mt-2 text-[21px] leading-[27px] font-medium text-[#142438]">
+                        <Link
+                          href={`/news/${article.slug}`}
+                          className="transition-colors group-hover:text-[#83542C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                        >
+                          {article.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 text-[14px] leading-[22px] text-[#667085]">
+                        {article.summary}
+                      </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-semibold uppercase tracking-[0.8px]">
-                      <span className="text-[#83542C]">{article.category}</span>
-                      <span className="tabular-nums text-[#667085]">{article.dateLabel}</span>
-                    </div>
-                    <h3 className="mt-2 text-[21px] leading-[27px] font-medium text-[#142438]">
+
+                    <div className="flex items-center justify-between border-t border-[#E6E2DA] pt-3 text-[13px]">
+                      <span className="text-[#364B41]">{article.readTime}</span>
                       <Link
                         href={`/news/${article.slug}`}
-                        className="transition-colors group-hover:text-[#83542C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                        className="icon-nudge inline-flex items-center gap-1 font-medium text-[#142438] hover:text-[#83542C]"
                       >
-                        {article.title}
+                        <span>Read story</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform" aria-hidden="true" />
                       </Link>
-                    </h3>
-                    <p className="mt-2 text-[14px] leading-[22px] text-[#667085]">
-                      {article.summary}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between border-t border-[#E6E2DA] pt-3 text-[13px]">
-                    <span className="text-[#364B41]">{article.readTime}</span>
-                    <Link
-                      href={`/news/${article.slug}`}
-                      className="icon-nudge inline-flex items-center gap-1 font-medium text-[#142438] hover:text-[#83542C]"
-                    >
-                      <span>Read story</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {filteredArticles.length > visibleCount && (
+                <div className="mt-10 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 6)}
+                    className="pressable cursor-pointer rounded-md border border-[#142438] px-6 py-2.5 text-[13.5px] font-medium text-[#142438] transition-colors hover:bg-[#142438] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B98256]"
+                  >
+                    Load more dispatches ({filteredArticles.length - visibleCount} remaining)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

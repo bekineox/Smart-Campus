@@ -1,5 +1,9 @@
 import { UnionContentProvider } from '@/features/landing/useUnionContent';
-import { fetchServerUnionContent } from '@/lib/server-union-content';
+import { PublicOverviewProvider } from '@/features/landing/usePublicOverview';
+import {
+  fetchServerPublicOverview,
+  fetchServerUnionContent,
+} from '@/lib/server-union-content';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,7 +12,16 @@ export default async function MarketingLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const initialData = await fetchServerUnionContent();
+  const [initialData, initialOverview] = await Promise.all([
+    fetchServerUnionContent(),
+    fetchServerPublicOverview(),
+  ]);
 
-  return <UnionContentProvider initialData={initialData}>{children}</UnionContentProvider>;
+  return (
+    <UnionContentProvider initialData={initialData}>
+      <PublicOverviewProvider initialData={initialOverview}>
+        {children}
+      </PublicOverviewProvider>
+    </UnionContentProvider>
+  );
 }

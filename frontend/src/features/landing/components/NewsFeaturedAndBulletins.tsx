@@ -1,17 +1,14 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, BellRing, Clock } from 'lucide-react';
 import { NEWS_ARTICLES } from '../news-data';
-import {
-  FALLBACK_PUBLIC_ADVISORIES,
-  PublicAdvisoryItem,
-  PublicOverviewResponse,
-} from '../services-data';
+import { FALLBACK_PUBLIC_ADVISORIES } from '../services-data';
 import { EASE_OUT, MOTION_DURATION } from '../union-data';
 import { mergeNewsWithCms, useUnionContent } from '../useUnionContent';
+import { usePublicOverview } from '../usePublicOverview';
 
 function formatAdvisoryDate(iso: string): string {
   const d = new Date(iso);
@@ -22,34 +19,13 @@ function formatAdvisoryDate(iso: string): string {
 export function NewsFeaturedAndBulletins() {
   const reduceMotion = useReducedMotion();
   const { news: liveNews } = useUnionContent();
-  const [advisories, setAdvisories] = useState<readonly PublicAdvisoryItem[]>(
-    FALLBACK_PUBLIC_ADVISORIES
-  );
-  const [hasLiveFeed, setHasLiveFeed] = useState(false);
+  const overview = usePublicOverview();
+  const hasLiveFeed = overview.hasLiveData;
+  const advisories =
+    overview.advisories.length > 0 ? overview.advisories : FALLBACK_PUBLIC_ADVISORIES;
 
   const articles = mergeNewsWithCms(NEWS_ARTICLES, liveNews);
   const featured = articles.find((item) => item.featured) ?? articles[0];
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/public/overview')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: PublicOverviewResponse | null) => {
-        if (!active || !payload) return;
-        if (payload.hasLiveData) {
-          setHasLiveFeed(true);
-          if (payload.advisories.length > 0) {
-            setAdvisories(payload.advisories);
-          }
-        }
-      })
-      .catch(() => {
-        // Fallback advisories stay rendered
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   return (
     <section
@@ -70,6 +46,8 @@ export function NewsFeaturedAndBulletins() {
             <img
               src={featured.image}
               alt={featured.imageAlt}
+              loading="lazy"
+              decoding="async"
               className="aspect-[16/9] w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-fine:group-hover:scale-105"
             />
           </div>
