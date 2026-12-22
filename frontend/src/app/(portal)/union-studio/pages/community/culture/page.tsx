@@ -1,5 +1,12 @@
-import { redirect } from 'next/navigation';
+import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
 
 export default function UnionStudioCommunityCulturePageEditor() {
-  redirect('/union-studio/pages?page=community-culture');
+  return (
+    <UnionStudioPagesEditor
+      initialPageKey="community-culture"
+      lockPageFilter
+      pageTitle="Culture, Arts & Sports"
+      pageSubtitle="Edit cultural highlights, arts, and athletics showcase sections on /community/culture-arts-sports"
+    />
+  );
 }

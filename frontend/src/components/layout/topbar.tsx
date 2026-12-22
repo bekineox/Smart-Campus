@@ -103,30 +103,23 @@ function buildPillNavEntries(
   const normalized = effectiveRole.toUpperCase();
 
   if (normalized === 'UNION_PRESIDENT') {
-    const orderedHrefs = [
-      '/union-studio',
-      '/union-studio/pages',
-      '/union-studio/news',
-      '/union-studio/activities',
-      '/union-studio/clubs',
-      '/union-studio/leadership',
-      '/union-studio/opportunities',
-    ];
-    const byHref = new Map(navItems.map((i) => [i.href, i]));
-    const primary: PillNavEntry[] = [];
-
-    for (const href of orderedHrefs) {
-      const item = byHref.get(href);
-      if (item) {
-        primary.push({
-          id: href,
-          label: shortenLabel(item.label),
-          href: item.href,
+    const primary: PillNavEntry[] = navItems.map((item) => {
+      if (item.children && item.children.length > 0) {
+        return {
+          id: item.label,
+          label: item.label,
           icon: item.icon,
-          exact: item.exact,
-        });
+          items: item.children,
+        };
       }
-    }
+      return {
+        id: item.href,
+        label: item.label,
+        href: item.href,
+        icon: item.icon,
+        exact: item.exact,
+      };
+    });
     return { primary, overflow: [] };
   }
 

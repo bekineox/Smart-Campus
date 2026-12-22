@@ -156,66 +156,66 @@ export default function UnionStudioOverviewPage() {
 
   const workspaceCards = [
     {
-      title: 'Pages & Photos',
+      title: 'Home',
       description:
-        'Replace hero banners, section photography, headlines, and calls to action across Home, About, Community, Activities, and News.',
-      href: '/union-studio/pages',
+        'Edit hero banner, background video, homepage sections, and global header/footer settings shown on /.',
+      href: '/union-studio/pages/home',
       icon: FileText,
-      badge: 'Live copy & media',
+      badge: 'Homepage & chrome',
       countLabel: metrics
         ? `${metrics.blocksCount}/${STUDIO_EDITABLE_PAGE_SECTIONS.length} customized`
         : 'Sections',
     },
     {
-      title: 'Newsroom Dispatch',
+      title: 'Clubs & Organizations',
       description:
-        'Publish official union notices, welfare inspection summaries, student features, and upload press imagery.',
-      href: '/union-studio/news',
-      icon: Megaphone,
-      badge: 'Editorial CRUD',
-      countLabel: metrics ? `${metrics.newsCount} dispatches` : 'Dispatches',
+        'Manage published clubs, Clubs President, member registrations, charter proposals, and Community page copy.',
+      href: '/union-studio/clubs',
+      icon: Users,
+      badge:
+        metrics && metrics.pendingProposalsCount > 0
+          ? `${metrics.pendingProposalsCount} pending`
+          : 'Community',
+      countLabel: metrics ? `${metrics.clubsCount} clubs` : 'Clubs',
     },
     {
-      title: 'Activities & Gallery',
+      title: 'Activities',
       description:
-        'Schedule upcoming campus events, update registration capacity, archive past highlights, and review student RSVPs.',
+        'Schedule upcoming events, archive past highlights, review student RSVPs, and edit Activities page sections.',
       href: '/union-studio/activities',
       icon: CalendarClock,
       badge: 'Events & RSVPs',
       countLabel: metrics ? `${metrics.activitiesCount} events` : 'Events',
     },
     {
-      title: 'Clubs & Proposals',
+      title: 'Scholarships & Internships',
       description:
-        'Update chartered society profiles and approve or review student "Start a New Organization" proposals.',
-      href: '/union-studio/clubs',
-      icon: Users,
-      badge:
-        metrics && metrics.pendingProposalsCount > 0
-          ? `${metrics.pendingProposalsCount} pending`
-          : 'Directory & inbox',
-      countLabel: metrics ? `${metrics.clubsCount} clubs` : 'Clubs',
-    },
-    {
-      title: 'Leadership Roster',
-      description:
-        'Maintain elected Student Union Executive portraits, cabinet roles, campus designations, and official bios.',
-      href: '/union-studio/leadership',
-      icon: ShieldCheck,
-      badge: 'Executive cabinet',
-      countLabel: metrics ? `${metrics.leadersCount} officers` : 'Roster',
-    },
-    {
-      title: 'Scholarships & Inbox',
-      description:
-        'Post funded scholarships, internships, and research grants, and process union endorsement requests.',
+        'Post funded scholarships and internships, process endorsement requests, and edit Services page sections.',
       href: '/union-studio/opportunities',
       icon: GraduationCap,
       badge:
         metrics && metrics.pendingEndorsementsCount > 0
           ? `${metrics.pendingEndorsementsCount} pending`
-          : 'Pathways & requests',
+          : 'Student Services',
       countLabel: metrics ? `${metrics.opportunitiesCount} pathways` : 'Pathways',
+    },
+    {
+      title: 'News',
+      description:
+        'Publish official union notices, manage weekly briefing subscribers, and edit Newsroom page sections.',
+      href: '/union-studio/news',
+      icon: Megaphone,
+      badge: 'Dispatches',
+      countLabel: metrics ? `${metrics.newsCount} dispatches` : 'Dispatches',
+    },
+    {
+      title: 'About',
+      description:
+        'Maintain elected Student Union Executive portraits and bios, and edit all About page sections.',
+      href: '/union-studio/leadership',
+      icon: ShieldCheck,
+      badge: 'Leadership & page',
+      countLabel: metrics ? `${metrics.leadersCount} officers` : 'Roster',
     },
   ];
 
@@ -235,7 +235,7 @@ export default function UnionStudioOverviewPage() {
               Union Studio
             </h1>
             <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-muted-foreground">
-              Publish dispatches, update hero video &amp; photography, customize all 11 public pages, manage campus clubs, and review student submissions.
+              Manage every section of the public Student Union website using the same structure as the site navbar — Home, Community, Activities, Student Services, News, and About.
             </p>
           </div>
 

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function UnionStudioAboutPageEditor() {
-  redirect('/union-studio/pages?page=about');
+  redirect('/union-studio/leadership?tab=page');
 }

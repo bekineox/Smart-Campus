@@ -25,6 +25,7 @@ import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { downloadCsv, getCsvDateStamp } from '@/lib/csv';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
 import {
   StudioEmptyState,
   StudioListBuilder,
@@ -111,7 +112,15 @@ const EMPTY_FORM: NewsFormState = {
 
 export default function UnionStudioNewsPage() {
   const toast = useToast();
+  const [tab, setTab] = useState<'dispatches' | 'page'>('dispatches');
   const [items, setItems] = useState<NewsRecord[]>([]);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    if (requested === 'dispatches' || requested === 'page') {
+      setTab(requested);
+    }
+  }, []);
   const [subscribers, setSubscribers] = useState<NewsletterSubscriberRecord[]>([]);
   const [subscriberSearch, setSubscriberSearch] = useState('');
   const [subscriberFilter, setSubscriberFilter] = useState<'all' | 'SUBSCRIBED' | 'UNSUBSCRIBED'>('all');
@@ -357,6 +366,27 @@ export default function UnionStudioNewsPage() {
           autoRefresh={autoRefresh}
         />
 
+        <div className="flex flex-wrap gap-2 border-b border-border pb-4">
+          <Button
+            type="button"
+            variant={tab === 'dispatches' ? 'default' : 'outline'}
+            onClick={() => setTab('dispatches')}
+          >
+            Dispatches &amp; Subscribers ({allDispatches.length})
+          </Button>
+          <Button
+            type="button"
+            variant={tab === 'page' ? 'default' : 'outline'}
+            onClick={() => setTab('page')}
+          >
+            Page Content
+          </Button>
+        </div>
+
+        {tab === 'page' ? (
+          <UnionStudioPagesEditor initialPageKey="news" lockPageFilter embedded />
+        ) : (
+        <>
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Published & Draft List (5 cols) */}
           <section className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
@@ -812,6 +842,8 @@ export default function UnionStudioNewsPage() {
             </div>
           )}
         </section>
+        </>
+        )}
       </PageContainer>
 
       <ConfirmDialog

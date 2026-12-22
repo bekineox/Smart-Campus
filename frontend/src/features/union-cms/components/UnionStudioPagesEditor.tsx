@@ -54,6 +54,7 @@ export interface UnionStudioPagesEditorProps {
   pageTitle?: string;
   pageSubtitle?: string;
   companionLinks?: ReadonlyArray<{ href: string; label: string }>;
+  embedded?: boolean;
 }
 
 const PAGE_COMPANION_LINKS: Record<string, ReadonlyArray<{ href: string; label: string }>> = {
@@ -128,6 +129,7 @@ export function UnionStudioPagesEditor({
   pageTitle = 'Pages & Photos',
   pageSubtitle = 'Edit hero photography, headlines, and calls to action across all public Student Union pages',
   companionLinks = [],
+  embedded = false,
 }: UnionStudioPagesEditorProps) {
   const toast = useToast();
 
@@ -403,37 +405,12 @@ export function UnionStudioPagesEditor({
   const showPageDropdown = !lockPageFilter || uniquePages.length > 1;
 
   const activeCompanionLinks = useMemo(() => {
+    if (embedded) return [];
     if (companionLinks.length > 0) return companionLinks;
     return PAGE_COMPANION_LINKS[selectedDefault.pageKey] ?? [];
-  }, [companionLinks, selectedDefault.pageKey]);
+  }, [companionLinks, embedded, selectedDefault.pageKey]);
 
-  return (
-    <>
-      <PageTopbar title={pageTitle} subtitle={pageSubtitle} />
-      <PageContainer>
-        <StudioWorkspaceNav
-          title={pageTitle}
-          subtitle={pageSubtitle}
-          publicHref={selectedDefault.publicHref}
-          publicLabel={`Preview ${selectedDefault.pageLabel}`}
-          autoRefresh={autoRefresh}
-        />
-
-        {activeCompanionLinks.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            {activeCompanionLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
-              >
-                <span>{link.label}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        )}
-
+  const editorGrid = (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Section Picker (4 cols) */}
           <aside className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-4 lg:sticky lg:top-20">
@@ -885,7 +862,43 @@ export function UnionStudioPagesEditor({
             </div>
           </div>
         </div>
-      </PageContainer>
+  );
+
+  return (
+    <>
+      {embedded ? (
+        editorGrid
+      ) : (
+        <>
+          <PageTopbar title={pageTitle} subtitle={pageSubtitle} />
+          <PageContainer>
+            <StudioWorkspaceNav
+              title={pageTitle}
+              subtitle={pageSubtitle}
+              publicHref={selectedDefault.publicHref}
+              publicLabel={`Preview ${selectedDefault.pageLabel}`}
+              autoRefresh={autoRefresh}
+            />
+
+            {activeCompanionLinks.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {activeCompanionLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--surface-hover)]"
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {editorGrid}
+          </PageContainer>
+        </>
+      )}
 
       <ConfirmDialog
         open={resetOpen}

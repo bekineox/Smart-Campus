@@ -41,6 +41,36 @@ const STUDIO_WORKSPACE_META: ReadonlyArray<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
+    href: '/union-studio/pages/home',
+    title: 'Home',
+    subtitle: 'Edit hero video, homepage sections, and global header/footer settings shown on /.',
+    icon: FileText,
+  },
+  {
+    href: '/union-studio/pages/community/academic',
+    title: 'Academic & Innovation',
+    subtitle: 'Edit hero, academic circles, innovation stories, and programs on /community/academic-innovation.',
+    icon: GraduationCap,
+  },
+  {
+    href: '/union-studio/pages/community/culture',
+    title: 'Culture, Arts & Sports',
+    subtitle: 'Edit cultural highlights, arts, and athletics sections on /community/culture-arts-sports.',
+    icon: Sparkles,
+  },
+  {
+    href: '/union-studio/pages/services/report-issue',
+    title: 'Report a Campus Issue',
+    subtitle: 'Edit hero and pre-triage intake guidance shown on /services/report-issue.',
+    icon: FileText,
+  },
+  {
+    href: '/union-studio/pages/services/track-concerns',
+    title: 'Track Reported Concerns',
+    subtitle: 'Edit hero and transparency ledger copy shown on /services/track-concerns.',
+    icon: FileText,
+  },
+  {
     href: '/union-studio/pages',
     title: 'Pages & Photos',
     subtitle: 'Edit hero video, photography, headlines, and calls to action across all public pages.',
@@ -48,32 +78,32 @@ const STUDIO_WORKSPACE_META: ReadonlyArray<{
   },
   {
     href: '/union-studio/news',
-    title: 'Newsroom Dispatch',
-    subtitle: 'Publish official notices, union updates, and manage weekly briefing subscribers.',
+    title: 'News',
+    subtitle: 'Manage official dispatches, weekly briefing subscribers, and Newsroom page sections.',
     icon: Megaphone,
   },
   {
     href: '/union-studio/activities',
-    title: 'Activities & Gallery',
-    subtitle: 'Schedule campus events, update registration status, and review student RSVPs.',
+    title: 'Activities',
+    subtitle: 'Schedule events, manage student RSVPs, and customize Activities & Past Highlights sections.',
     icon: CalendarClock,
   },
   {
     href: '/union-studio/clubs',
-    title: 'Clubs & Proposals',
-    subtitle: 'Manage published clubs, Clubs President profile, member rosters, and charter proposals.',
+    title: 'Clubs & Organizations',
+    subtitle: 'Manage published clubs, Clubs President, member rosters, proposals, and page sections.',
     icon: Users,
   },
   {
     href: '/union-studio/leadership',
-    title: 'Leadership Roster',
-    subtitle: 'Maintain elected Student Union Executive portraits, offices, and bios.',
+    title: 'About',
+    subtitle: 'Manage the Student Union Leadership Roster and customize the public /about page.',
     icon: ShieldCheck,
   },
   {
     href: '/union-studio/opportunities',
-    title: 'Scholarships & Inbox',
-    subtitle: 'Publish funded pathways and process student union endorsement requests.',
+    title: 'Scholarships & Internships',
+    subtitle: 'Manage funded pathways, endorsement requests, and Scholarships page sections.',
     icon: GraduationCap,
   },
 ];

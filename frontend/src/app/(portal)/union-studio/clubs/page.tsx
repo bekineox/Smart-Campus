@@ -29,6 +29,7 @@ import { STUDENT_ORGANIZATIONS } from '@/features/landing/clubs-data';
 import { UNION_PAGE_SECTIONS } from '@/features/union-cms/catalog-defaults';
 import { type CmsPageBlockRecord, cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
 import {
   StudioEmptyState,
   StudioListSkeleton,
@@ -173,7 +174,7 @@ function toPresidentForm(block?: CmsPageBlockRecord | null): ClubsPresidentFormS
 
 export default function UnionStudioClubsPage() {
   const toast = useToast();
-  const [tab, setTab] = useState<'clubs' | 'president' | 'registrations' | 'proposals'>('clubs');
+  const [tab, setTab] = useState<'clubs' | 'president' | 'registrations' | 'proposals' | 'page'>('clubs');
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('tab');
@@ -181,7 +182,8 @@ export default function UnionStudioClubsPage() {
       requested === 'clubs' ||
       requested === 'president' ||
       requested === 'registrations' ||
-      requested === 'proposals'
+      requested === 'proposals' ||
+      requested === 'page'
     ) {
       setTab(requested);
     }
@@ -593,9 +595,22 @@ export default function UnionStudioClubsPage() {
           >
             New Charter Proposals ({proposals.length})
           </Button>
+          <Button
+            type="button"
+            variant={tab === 'page' ? 'default' : 'outline'}
+            onClick={() => setTab('page')}
+          >
+            Page Content
+          </Button>
         </div>
 
-        {tab === 'clubs' ? (
+        {tab === 'page' ? (
+          <UnionStudioPagesEditor
+            initialPageKey="community-clubs"
+            lockPageFilter
+            embedded
+          />
+        ) : tab === 'clubs' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             <section className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
               <div className="space-y-3 border-b border-border pb-3">

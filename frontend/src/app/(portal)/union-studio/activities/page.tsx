@@ -12,6 +12,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
 import {
   StudioEmptyState,
   StudioListSkeleton,
@@ -106,11 +107,11 @@ const EMPTY_FORM: ActivityFormState = {
 
 export default function UnionStudioActivitiesPage() {
   const toast = useToast();
-  const [tab, setTab] = useState<'events' | 'rsvps'>('events');
+  const [tab, setTab] = useState<'events' | 'rsvps' | 'page'>('events');
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('tab');
-    if (requested === 'events' || requested === 'rsvps') {
+    if (requested === 'events' || requested === 'rsvps' || requested === 'page') {
       setTab(requested);
     }
   }, []);
@@ -287,9 +288,23 @@ export default function UnionStudioActivitiesPage() {
           >
             Student RSVPs ({registrations.length})
           </Button>
+          <Button
+            type="button"
+            variant={tab === 'page' ? 'default' : 'outline'}
+            onClick={() => setTab('page')}
+          >
+            Page Content
+          </Button>
         </div>
 
-        {tab === 'events' ? (
+        {tab === 'page' ? (
+          <UnionStudioPagesEditor
+            initialPageKey="activities"
+            relatedPageKeys={['activities', 'activities-past']}
+            lockPageFilter
+            embedded
+          />
+        ) : tab === 'events' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             <section className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
               <div className="space-y-3 border-b border-border pb-3">

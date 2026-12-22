@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
+import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
 import {
   StudioEmptyState,
   StudioListBuilder,
@@ -95,11 +96,11 @@ const EMPTY_FORM: OpportunityFormState = {
 
 export default function UnionStudioOpportunitiesPage() {
   const toast = useToast();
-  const [tab, setTab] = useState<'listings' | 'endorsements'>('listings');
+  const [tab, setTab] = useState<'listings' | 'endorsements' | 'page'>('listings');
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get('tab');
-    if (requested === 'listings' || requested === 'endorsements') {
+    if (requested === 'listings' || requested === 'endorsements' || requested === 'page') {
       setTab(requested);
     }
   }, []);
@@ -268,9 +269,22 @@ export default function UnionStudioOpportunitiesPage() {
           >
             Endorsement Requests ({endorsements.length})
           </Button>
+          <Button
+            type="button"
+            variant={tab === 'page' ? 'default' : 'outline'}
+            onClick={() => setTab('page')}
+          >
+            Page Content
+          </Button>
         </div>
 
-        {tab === 'listings' ? (
+        {tab === 'page' ? (
+          <UnionStudioPagesEditor
+            initialPageKey="services-scholarships"
+            lockPageFilter
+            embedded
+          />
+        ) : tab === 'listings' ? (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             <section className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
               <div className="space-y-3 border-b border-border pb-3">

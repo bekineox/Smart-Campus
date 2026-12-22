@@ -26,8 +26,10 @@ vi.mock('@/components/layout/topbar', () => ({
 }));
 
 import UnionStudioOverviewPage from '@/app/(portal)/union-studio/page';
-import UnionStudioPagesEditor from '@/app/(portal)/union-studio/pages/page';
-import { UnionStudioPagesEditor as ScopedUnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
+import {
+  UnionStudioPagesEditor,
+  UnionStudioPagesEditor as ScopedUnionStudioPagesEditor,
+} from '@/features/union-cms/components/UnionStudioPagesEditor';
 import UnionStudioNewsPage from '@/app/(portal)/union-studio/news/page';
 import UnionStudioClubsPage from '@/app/(portal)/union-studio/clubs/page';
 
@@ -67,7 +69,14 @@ describe('Union Studio Pages (/union-studio/*)', () => {
 
   it('renders Studio Overview KPI counts and launchpad links', async () => {
     mockFetchWithAuth.mockImplementation((url: string) => {
-      if (url.includes('/blocks')) return jsonResponse({ blocks: [{ id: '1' }, { id: '2' }] });
+      if (url.includes('/blocks')) {
+        return jsonResponse({
+          blocks: [
+            { id: '1', pageKey: 'home', sectionKey: 'hero' },
+            { id: '2', pageKey: 'about', sectionKey: 'hero' },
+          ],
+        });
+      }
       if (url.includes('/inbox')) {
         return jsonResponse({
           clubProposals: [{ reviewStatus: 'PENDING' }],
@@ -80,18 +89,18 @@ describe('Union Studio Pages (/union-studio/*)', () => {
     render(<UnionStudioOverviewPage />);
 
     expect(
-      screen.getByRole('heading', { name: /Student Union Content Studio/i })
+      screen.getByRole('heading', { name: /^Union Studio$/i })
     ).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getAllByText('2').length).toBeGreaterThanOrEqual(2);
     });
 
-    expect(screen.getByRole('link', { name: /Pages & Photos/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Home/i })).toHaveAttribute(
       'href',
-      '/union-studio/pages'
+      '/union-studio/pages/home'
     );
-    expect(screen.getByRole('link', { name: /Leadership Roster/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /About/i })).toHaveAttribute(
       'href',
       '/union-studio/leadership'
     );

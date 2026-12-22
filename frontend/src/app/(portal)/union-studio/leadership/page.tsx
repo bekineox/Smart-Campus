@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/providers/toast-provider';
 import { cmsJsonRequest } from '@/features/union-cms/client-api';
 import { StudioPhotoField } from '@/features/union-cms/components/StudioPhotoField';
+import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
 import {
   StudioEmptyState,
   StudioListSkeleton,
@@ -62,7 +63,15 @@ const EMPTY_FORM: LeaderFormState = {
 
 export default function UnionStudioLeadershipPage() {
   const toast = useToast();
+  const [tab, setTab] = useState<'leadership' | 'page'>('leadership');
   const [items, setItems] = useState<LeaderRecord[]>([]);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    if (requested === 'leadership' || requested === 'page') {
+      setTab(requested);
+    }
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [form, setForm] = useState<LeaderFormState>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
@@ -174,11 +183,31 @@ export default function UnionStudioLeadershipPage() {
       />
       <PageContainer>
         <StudioWorkspaceNav
-          publicHref="/about#leadership"
-          publicLabel="View About Leadership"
+          publicHref="/about"
+          publicLabel="View About Page"
           autoRefresh={autoRefresh}
         />
 
+        <div className="flex flex-wrap gap-2 border-b border-border pb-4">
+          <Button
+            type="button"
+            variant={tab === 'leadership' ? 'default' : 'outline'}
+            onClick={() => setTab('leadership')}
+          >
+            Leadership Roster ({items.length})
+          </Button>
+          <Button
+            type="button"
+            variant={tab === 'page' ? 'default' : 'outline'}
+            onClick={() => setTab('page')}
+          >
+            Page Content
+          </Button>
+        </div>
+
+        {tab === 'page' ? (
+          <UnionStudioPagesEditor initialPageKey="about" lockPageFilter embedded />
+        ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           <section className="rounded-lg border border-border bg-card p-4 shadow-xs lg:col-span-5 lg:sticky lg:top-20">
             <div className="space-y-3 border-b border-border pb-3">
@@ -379,6 +408,7 @@ export default function UnionStudioLeadershipPage() {
             </form>
           </section>
         </div>
+        )}
       </PageContainer>
 
       <ConfirmDialog

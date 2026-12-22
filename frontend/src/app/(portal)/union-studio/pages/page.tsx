@@ -1,7 +1,19 @@
-import { UnionStudioPagesEditor } from '@/features/union-cms/components/UnionStudioPagesEditor';
-import { STUDIO_EDITABLE_PAGE_SECTIONS } from '@/features/union-cms/catalog-defaults';
+import { redirect } from 'next/navigation';
 
-const VALID_PAGE_KEYS = new Set(STUDIO_EDITABLE_PAGE_SECTIONS.map((s) => s.pageKey));
+const PAGE_ROUTE_MAP: Record<string, string> = {
+  home: '/union-studio/pages/home',
+  site: '/union-studio/pages/home',
+  about: '/union-studio/leadership?tab=page',
+  activities: '/union-studio/activities?tab=page',
+  'activities-past': '/union-studio/activities?tab=page',
+  news: '/union-studio/news?tab=page',
+  'community-clubs': '/union-studio/clubs?tab=page',
+  'community-academic': '/union-studio/pages/community/academic',
+  'community-culture': '/union-studio/pages/community/culture',
+  'services-report': '/union-studio/pages/services/report-issue',
+  'services-track': '/union-studio/pages/services/track-concerns',
+  'services-scholarships': '/union-studio/opportunities?tab=page',
+};
 
 export default async function UnionStudioPagesPage({
   searchParams,
@@ -9,9 +21,6 @@ export default async function UnionStudioPagesPage({
   searchParams?: Promise<{ page?: string }>;
 }) {
   const params = searchParams ? await searchParams : {};
-  const requestedPage = typeof params.page === 'string' ? params.page : undefined;
-  const initialPageKey =
-    requestedPage && VALID_PAGE_KEYS.has(requestedPage) ? requestedPage : undefined;
-
-  return <UnionStudioPagesEditor key={initialPageKey ?? 'all'} initialPageKey={initialPageKey} />;
+  const requestedPage = typeof params.page === 'string' ? params.page : '';
+  redirect(PAGE_ROUTE_MAP[requestedPage] ?? '/union-studio/pages/home');
 }
